@@ -1,7 +1,7 @@
 # Story 6647 — Clean as we go: the slowest backend host tests move down
 
-Delivered 2026-11-28. ADO #6647 (Continuous Improvement, unparented). The Story stays open as the home for further
-clean-as-we-go items; this record covers what was done under it on 2026-11-28.
+Delivered 2026-11-28. ADO #6647 (Continuous Improvement, unparented), closed with this delivery. What it left open
+moved to the follow-up Story #6723.
 Workspace: `docs/feature/story-6647-a-fetch-fingerprint/`, plus step 6 of
 `docs/feature/story-6537-t10-backend-rules-at-unit-level/feature-delta.md`.
 
@@ -44,8 +44,8 @@ Workspace: `docs/feature/story-6647-a-fetch-fingerprint/`, plus step 6 of
 
 - **The CI timing of the class (E2)** is judged after the push. The allowlist entry (91 s) stays until five plain CI
   runs show its largest time × 2.1 at or under 34 s.
-- **The first EXAMINE** recorded E1 and E4 as met and E3 and E5 as observation gaps, with no contradiction observed.
-  The diff it took against `main` was the stale worktree base; it runs again on the rebased tree before the push.
+- **EXAMINE closed indeterminate**: E3 and E4 met; E1 and E5 observation gaps (no contradiction), waived by the
+  maintainer; E2 (CI timing) and E6 not examined. #6723 makes `feature-proof` show what the examiner missed.
 - Non-blocking review notes: the S3 id table could name `FetchShapingPropertyGuardTest` for the keep-history rule after
   a state-mapping edit; `acceptance.md`'s S1 text says every removed row maps to `WorkItemServiceFetchDecisionTest`,
   while two map to `RefreshRoundSummaryLineReasonTest`. Both are oracle text, frozen by their approvals.

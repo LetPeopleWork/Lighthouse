@@ -834,6 +834,20 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>Waivers</h3>
 
+<h4>E1</h4>
+
+<pre><code>the maintainer (2026-11-28, in chat)
+</code></pre>
+
+<pre><code>2026-11-28T20:58:19Z
+</code></pre>
+
+<pre><code>EXAMINE recorded E1 as an observation gap, not a contradiction: feature-proof oracles prints only differences and the exit code, not each expected id&#x27;s pass state. The maintainer waived it; Story #6723 makes the tool print each id&#x27;s outcome.
+</code></pre>
+
+<pre><code>The examiner observed every slice oracle exit 0 with observed ids equal to expected (S1 8/8, S2 2/2, S3 18/18). The full backend suite on the rebased candidate passed 15,921 with 0 failed, and the candidate review ran each slice&#x27;s oracle tests green (runs/review.candidate.json).
+</code></pre>
+
 <h4>E3</h4>
 
 <pre><code>the maintainer (2026-11-28 21:2x, in chat)
@@ -868,6 +882,101 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Examination</h2>
 
-<p>None.</p>
+<h3>E1</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>feature-proof oracles (via summary, probe exit 0): s1_compare_ids.py exit 0 observed=8 expected=8 differences=0; s2_compare_ids.py exit 0 observed=2 expected=2 differences=0; s3_compare_ids.py exit 0 observed=18 expected=18 differences=0. Oracle exit 0 means the observed test ids equal the expected ids and no guarded file changed (feature-proof help text). Pass state of each id is not printed by the oracle line.
+</code></pre>
+
+<pre><code>feature-proof table 1, 2 and 3 (probe exit 0, static tables) map every removed host row to a named proving row: slice 1 rows 2 and 11 to WorkItemServiceFetchDecisionTest TeamEdited/PortfolioEdited, TeamMissing/PortfolioMissing, TeamUnchanged/PortfolioUnchanged and RefreshRoundSummaryLineReasonTest, with break ids and red rows; slice 2 cases of rows 3 and 4 to FetchFingerprintTest digest rows and seam rows; slice 3 rows 5 to 10, 12, 13 to FetchFingerprintTest rows (StateMappings, Move, Connection, Reordered, TeamSettings, PortfolioSettings, Excluded, TeamEdit, PortfolioEdit) with breaks. Tables state the mapping; this observation does not re-run the named rows.
+</code></pre>
+
+<pre><code>feature-proof summary main, slice 1 break A1 (&#x27;a changed fingerprint is read as unchanged and an unchanged one as changed&#x27;): 6 of 6 WorkItemServiceFetchDecisionTest rows went red (UpdateFeaturesForPortfolio and UpdateWorkItemsForTeam: NoFingerprintWasEverStored, NothingWasEditedSinceTheLastRefresh, TheQueryWasEditedSinceTheLastRefresh). Summary reported &#x27;production files after the breaks: git diff is clean&#x27;.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>the maintainer (2026-11-28, in chat)
+</code></pre>
+
+<pre><code>2026-11-28T20:58:19Z
+</code></pre>
+
+<pre><code>EXAMINE recorded E1 as an observation gap, not a contradiction: feature-proof oracles prints only differences and the exit code, not each expected id&#x27;s pass state. The maintainer waived it; Story #6723 makes the tool print each id&#x27;s outcome.
+</code></pre>
+
+<pre><code>The examiner observed every slice oracle exit 0 with observed ids equal to expected (S1 8/8, S2 2/2, S3 18/18). The full backend suite on the rebased candidate passed 15,921 with 0 failed, and the candidate review ran each slice&#x27;s oracle tests green (runs/review.candidate.json).
+</code></pre>
+
+<h3>E2</h3>
+
+<p>not_examined</p>
+
+<pre><code>CI tier wall-clock time is not observable at EXAMINE; no CI timing was captured.
+</code></pre>
+
+<h3>E3</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>feature-proof table 1, 2 and 3 (probe exit 0, static tables) map every removed host row to a named proving row: slice 1 rows 2 and 11 to WorkItemServiceFetchDecisionTest TeamEdited/PortfolioEdited, TeamMissing/PortfolioMissing, TeamUnchanged/PortfolioUnchanged and RefreshRoundSummaryLineReasonTest, with break ids and red rows; slice 2 cases of rows 3 and 4 to FetchFingerprintTest digest rows and seam rows; slice 3 rows 5 to 10, 12, 13 to FetchFingerprintTest rows (StateMappings, Move, Connection, Reordered, TeamSettings, PortfolioSettings, Excluded, TeamEdit, PortfolioEdit) with breaks. Tables state the mapping; this observation does not re-run the named rows.
+</code></pre>
+
+<pre><code>feature-proof oracles (via summary, probe exit 0): s1_compare_ids.py exit 0 observed=8 expected=8 differences=0; s2_compare_ids.py exit 0 observed=2 expected=2 differences=0; s3_compare_ids.py exit 0 observed=18 expected=18 differences=0. Oracle exit 0 means the observed test ids equal the expected ids and no guarded file changed (feature-proof help text). Pass state of each id is not printed by the oracle line.
+</code></pre>
+
+<h3>E4</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>feature-proof summary main, slice 1 break A1 (&#x27;a changed fingerprint is read as unchanged and an unchanged one as changed&#x27;): 6 of 6 WorkItemServiceFetchDecisionTest rows went red (UpdateFeaturesForPortfolio and UpdateWorkItemsForTeam: NoFingerprintWasEverStored, NothingWasEditedSinceTheLastRefresh, TheQueryWasEditedSinceTheLastRefresh). Summary reported &#x27;production files after the breaks: git diff is clean&#x27;.
+</code></pre>
+
+<pre><code>feature-proof break (probe, exit 0 each, one break per slice): slice 2 S1 (saved team query not copied to model): &#x27;Every_fetch_shaping_team_setting_the_operator_saves_reaches_the_team&#x27; failed, 1 of 1 red; slice 3 M1 (state columns digested as one set): &#x27;For_AStateMovedFromTheDoingToTheDoneColumn...&#x27; failed, 1 of 1 red; slice 2 D1 (query leaves digest): &#x27;For_ARegisteredPropertyChanges_ProducesADifferentFingerprint(DataRetrievalValue)&#x27; failed, 1 failed and 13 passed. Each run printed &#x27;production files after the breaks: git diff is clean&#x27;. Sampled breaks only; backend-tests run of the seam classes was not run.
+</code></pre>
+
+<h3>E5</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>feature-proof summary main (probe, about 3 minutes) printed: &#x27;diff since main (includes other work merged meanwhile)&#x27;: production files changed 30, including Lighthouse.Backend modules OrganisationSetup and Program.cs; time budget files changed 0; host-user guard list lines added and removed: none. Feature-proof cannot separate this feature&#x27;s own commits from other work in that diff, and scope reports no scope check. Summary then printed slice 1 break A1 and stopped (exit 1).
+</code></pre>
+
+<pre><code>feature-proof scope for story-6647-a-fetch-fingerprint (probe exit 0) printed: no scope check for story-6647-a-fetch-fingerprint. No scope check ran, so no production, budget or guard-list diff was checked by it.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>the maintainer (2026-11-28 21:2x, in chat)
+</code></pre>
+
+<pre><code>2026-11-28T20:20:51Z
+</code></pre>
+
+<pre><code>EXAMINE recorded E5 as an observation gap, not a contradiction: its diff against main ran on the stale worktree base, 143 commits behind, so it listed other merged work. The maintainer waived it.
+</code></pre>
+
+<pre><code>Every slice oracle checks against git merge-base origin/main HEAD that no production file and no test-time-budget.json changed and that the HostUsersStillToMove guard list gained no line, and prints CHANGED or GUARD otherwise. All three oracles ran green in the candidate review (runs/review.candidate.json), and no review found a new host fixture.
+</code></pre>
+
+<h3>E6</h3>
+
+<p>not_examined</p>
+
+<pre><code>backend-tests of the seam classes was not run in this invocation; no field-to-model save-route result was observed.
+</code></pre>
 
 </body></html>
