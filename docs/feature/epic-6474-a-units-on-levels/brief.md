@@ -61,12 +61,18 @@ None.
 Outcome
 
 ```text
-Every Team is a unit on level 1 and every Portfolio a unit on level 2, keeping its id, its /teams/{id} or /portfolios/{id} route and its payloads; creating a Team or Portfolio creates its unit, and deleting one removes it with the same clean-up as today (members, reports, snapshots, refresh log).
+Every Team is a unit on level 1 and every Portfolio a unit on level 2, keeping its id, its /teams/{id} or /portfolios/{id} route and its payloads; creating a Team or Portfolio creates its unit, and deleting one removes it with everything keyed to it: its members (user permissions, SSO group mappings, and API-key permissions, where a key left with no permission is deleted rather than widened), its reports, its snapshots and its refresh log.
 ```
 
 #### Amendment
 
-None.
+```text
+maintainer, 2026-11-28: 'B', then 'Both A', then 'Option A'
+```
+
+```text
+Today's delete leaves members and snapshots behind; the maintainer chose to remove them, including SSO group mappings and API-key permissions, deleting a key that would otherwise be left with none.
+```
 
 ### P5
 

@@ -432,10 +432,10 @@
 "C": 2,
 "D": 18,
 "E": 6,
-"F": 680,
+"F": 698,
 "K": 6,
 "L": 5,
-"N": 15,
+"N": 17,
 "P": 6,
 "S": 5,
 "T": 16,
@@ -1105,6 +1105,86 @@
 "site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingStore.cs",
 "statement": "F347",
 "symbol": "ForConnection"
+}
+]
+},
+{
+"assumptions": [
+"F686"
+],
+"atoms": [
+{
+"kind": "State",
+"name": "rows",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/ApiKeyPermission.cs",
+"symbol": "ApiKeyPermission"
+},
+{
+"kind": "State",
+"name": "keyExists",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/Auth/ApiKey.cs",
+"symbol": "ApiKey"
+},
+{
+"kind": "State",
+"name": "token",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/Auth/ApiKey.cs",
+"symbol": "ConcurrencyToken"
+},
+{
+"atomicity": "F683",
+"kind": "Action",
+"name": "claimK",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs",
+"symbol": "RbacAdministrationService"
+},
+{
+"atomicity": "F684",
+"kind": "Action",
+"name": "recount",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs",
+"symbol": "RbacAdministrationService"
+},
+{
+"atomicity": "F685",
+"kind": "Action",
+"name": "commitTx",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs",
+"symbol": "RbacAdministrationService"
+}
+],
+"language": "Quint",
+"mutants": [
+{
+"description": "F687",
+"id": "N16",
+"kills": [
+"NoUnrestrictedKey"
+]
+},
+{
+"description": "F688",
+"id": "N17",
+"kills": [
+"BothDoneRetiresKey"
+]
+}
+],
+"path": "docs/feature/epic-6474-a-units-on-levels/design/models/api_key_unit_retirement.qnt",
+"properties": [
+{
+"kind": "Invariant",
+"name": "NoUnrestrictedKey",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs",
+"statement": "F681",
+"symbol": "GetEffectiveAccessAsync"
+},
+{
+"kind": "Invariant",
+"name": "BothDoneRetiresKey",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs",
+"statement": "F682",
+"symbol": "RbacAdministrationService"
 }
 ]
 }
@@ -1994,13 +2074,13 @@
 ]
 },
 "public_oracle": {
-"expected": "F615",
-"falsifier": "F616",
+"expected": "F690",
+"falsifier": "F691",
 "promises": [
 "P4",
 "P1"
 ],
-"stimulus": "F614"
+"stimulus": "F689"
 },
 "records": {
 "agreement": [
@@ -2107,11 +2187,11 @@
 "F617",
 "F408",
 "F549",
-"F618",
-"F619",
+"F692",
+"F693",
 "F620",
 "F621",
-"F622"
+"F694"
 ],
 "impact": [
 {
@@ -2297,12 +2377,6 @@
 {
 "decision": "Changed",
 "kind": "application",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IApiKeyService.cs:1",
-"reason": "F652"
-},
-{
-"decision": "Changed",
-"kind": "application",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs:1",
 "reason": "F653"
 },
@@ -2344,12 +2418,6 @@
 },
 {
 "decision": "Changed",
-"kind": "application",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:1",
-"reason": "F658"
-},
-{
-"decision": "Changed",
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/UnitDeletedMembershipCleanupHandlerTest.cs:1",
 "reason": "F632"
@@ -2359,12 +2427,6 @@
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/RbacAdministrationServiceTest.cs:1",
 "reason": "F633"
-},
-{
-"decision": "Changed",
-"kind": "test",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceTest.cs:1",
-"reason": "F634"
 },
 {
 "decision": "Changed",
@@ -2663,12 +2725,6 @@
 "symbol": "RemoveTeamMemberAsync"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:1",
-"reason": "F627",
-"symbol": "ApiKeyService"
-},
-{
 "decision": "Reuse",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:6",
 "reason": "F628",
@@ -2705,12 +2761,6 @@
 "symbol": "UnitDeletedSnapshotCleanupHandler"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IApiKeyService.cs:1",
-"reason": "F631",
-"symbol": "IApiKeyService"
-},
-{
 "decision": "CreateNew",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/UnitDeletedMembershipCleanupHandlerTest.cs:1",
 "reason": "F632",
@@ -2721,12 +2771,6 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/RbacAdministrationServiceTest.cs:1",
 "reason": "F633",
 "symbol": "RbacAdministrationServiceTest"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceTest.cs:1",
-"reason": "F634",
-"symbol": "ApiKeyServiceTest"
 },
 {
 "decision": "CreateNew",
@@ -2853,6 +2897,12 @@
 "locator": "docs/feature/epic-6474-a-units-on-levels/brief.md:64",
 "reason": "F650",
 "symbol": "Every Team is a unit"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Auth/ApiKey.cs:1",
+"reason": "F695",
+"symbol": "ConcurrencyToken"
 }
 ],
 "risks": [
@@ -3012,16 +3062,6 @@
 "reason": "F591"
 },
 {
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IApiKeyService.cs",
-"reason": "F592"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs",
-"reason": "F593"
-},
-{
 "change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs",
 "reason": "F594"
@@ -3040,11 +3080,6 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/RbacAdministrationServiceTest.cs",
 "reason": "F597"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceTest.cs",
-"reason": "F598"
 },
 {
 "change": "Create",
@@ -4699,15 +4734,11 @@
 "F59": "Per unit: item counts by type, 90-day throughput, Work Item Age, every Feature's When-forecast percentiles 50/70/85/95 on pinned draws",
 "F590": "RemoveUnitAssignmentsAsync",
 "F591": "RemoveUnitAssignmentsAsync removes user permissions and group mappings of one scope",
-"F592": "RemoveUnitScopeAsync",
-"F593": "RemoveUnitScopeAsync removes the scope's key rows and deletes a key left with none",
 "F594": "Access reaction to UnitDeleted",
 "F595": "Flow metrics reaction to UnitDeleted",
 "F596": "Unit rows: level mapping, other level and other number untouched, other levels ignored",
 "F597": "RemoveUnitAssignmentsAsync rows: every role and group mapping on the scope, same number on the other kind untouched, System refused with reason, repeat succeeds",
-"F598": "RemoveUnitScopeAsync rows: scope rows gone, key left with none deleted, key with another unit kept and limited",
 "F599": "Unit rows: four tables, other owner type untouched, repeat changes nothing",
-"F6": "Every Team is a unit on level 1 and every Portfolio a unit on level 2, keeping its id, its /teams/{id} or /portfolios/{id} route and its payloads; creating a Team or Portfolio creates its unit, and deleting one removes it with the same clean-up as today (members, reports, snapshots, refresh log).",
 "F60": "Which code path computed the number; respelled type strings when counts agree",
 "F600": "Handler block lists gain the two handlers",
 "F601": "Ordered block gains the two handlers",
@@ -4724,29 +4755,20 @@
 "F611": "Organisation set-up -> Access edge is realised by UnitDeleted; per-unit membership of Teams and Portfolios follows deletion",
 "F612": "Section 4: the same edge and the two new reactions",
 "F613": "Line 64: deletion now also removes access rows and snapshots, not only today's clean-up",
-"F614": "Through the Organisation set-up services: list units per level on the upgrade fixture; create a Team and a Portfolio; give Team 3 and Portfolio 3 (same number, both levels) and one other Team each a user permission, an SSO group mapping, an API key restricted to that unit, a row in each of the four snapshot tables and a report, plus one API key restricted to Team 3 and the other Team; delete Team 3 while Portfolio 3 exists; then delete a Portfolio",
-"F615": "Every Team is on level 1 and every Portfolio on level 2 with unchanged ids; create publishes UnitCreated and the unit appears; deleting Team 3 removes its user permissions, group mappings and API-key permissions, its reports, its rows in the four snapshot tables and its refresh log, deletes the API key that was restricted to Team 3 alone, keeps the two-unit key limited to the other Team, re-triggers forecasts of the Portfolios that referenced it, and leaves Portfolio 3's and the other Team's rows intact; deleting the Portfolio does the same for its own rows on level 2 and leaves the Team with the same number intact; slice 01 numbers unchanged",
-"F616": "UnitDeleted handled by its bare number: Portfolio 3's members, snapshots and refresh log are removed when Team 3 is deleted; or a clean-up not registered: Team 3's rows remain; or the last API-key row removed without deleting the key: that key afterwards answers with its owner's full access",
 "F617": "Unit lifecycle: TeamController and PortfolioController create and delete through Organisation set-up services that publish UnitCreated(UnitId) and UnitDeleted(UnitId, UnitsThatReferencedIt) after commit; TeamDeleted and PortfolioDeleted are deleted, and their three handlers subscribe to UnitDeleted in the old order. Five reactions now follow a deletion: the refresh log, the forecast retrigger, the orphaned Features, the unit's access rows and its snapshots. A unit directory query (IUnitDirectory in Organisation set-up Contracts) lists units per level with UnitId; ids and routes unchanged.",
-"F618": "Members leave with their unit (maintainer decision 2026-11-28, answers B then A). Access owns the removal of every access row scoped to a deleted Team or Portfolio, as a reaction to UnitDeleted: Access owns those rows, only RbacAdministrationService may read UserPermissions and RbacGroupMappings, all RBAC logic flows through IRbacAdministrationService, and Organisation set-up's Application may not reach Access. The context map already names this edge: Access is a conformist of Organisation set-up, memberships follow the units that exist, carried by unit identifiers. UnitDeletedMembershipCleanupHandler (namespace Lighthouse.Backend.Modules.Access.Application, file Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs, not a Policies folder, because the Access layout rule places every listed Application type in that exact namespace) maps the unit's level to PermissionScopeType by comparing with UnitId.ForTeam and UnitId.ForPortfolio, does nothing for any other level, and calls IRbacAdministrationService.RemoveUnitAssignmentsAsync(PermissionScopeType scopeType, int scopeId, CancellationToken cancellationToken = default) and IApiKeyService.RemoveUnitScopeAsync(PermissionScopeType scopeType, int scopeId). RemoveUnitAssignmentsAsync removes every UserPermission and every RbacGroupMapping with that ScopeType and ScopeId, whatever the role, in one SaveChanges; it refuses PermissionScopeType.System with an RbacOperationResult failure that says what failed, why and how to fix it; it succeeds when there is nothing to remove; it checks neither enforcement nor licence, because it is clean-up, not an administration act. One member with the scope instead of two per-kind members, because it is the same knowledge on both levels. Access's contract stays primitive (enum and int), with no UnitId in it.",
-"F619": "API-key permissions of a deleted unit: ApiKeyService owns ApiKeyPermission rows (it already holds IRepository<ApiKeyPermission> and the API key repository). RemoveUnitScopeAsync removes every ApiKeyPermission with that ScopeType and ScopeId, and deletes every API key whose permission rows were all on that unit, in one save. Reason: RbacAdministrationService.GetEffectiveAccessAsync treats a key with zero permission rows as a legacy key and returns its owner's full access, so removing the last row of a key that was restricted to the deleted unit would widen it from one unit to everything its owner may do. Deleting such a key keeps the rule that a deletion only ever takes access away. A key that still holds a row on another unit keeps working, limited to its remaining rows. CONFIRMATION PENDING with the maintainer: the alternative is to keep API-key rows (inert, because a row on a missing unit grants nothing), which deletes no key; if chosen, this decision and the ApiKeyService targets are removed and the oracle pins only user permissions and group mappings.",
 "F62": "Order of first appearance beyond the list order",
 "F620": "Snapshots leave with their unit. Flow metrics owns BlockedCountSnapshot, PercentilesOverTimeSnapshot, ProcessBehaviorSnapshot and WithinSleSnapshot, keyed by OwnerId and OwnerType with no foreign key. UnitDeletedSnapshotCleanupHandler (Modules/FlowMetrics/Application/Policies) maps the unit's level to OwnerType as the membership handler does and, through the four existing repository ports, takes GetAllByPredicate(OwnerId equals the number and OwnerType equals the type), removes each row and saves. No new repository member, because the existing ports already express the removal. The four repositories share the dispatcher scope's context, so one save may commit the others' removals; every removal is idempotent, so a partial run converges when repeated. Reports need no handler: Report.TeamId and Report.PortfolioId cascade on delete and ReportNote cascades from Report. DeliveryMetricSnapshot follows its Delivery by foreign key and is not a unit snapshot.",
 "F621": "Order and failure of the UnitDeleted reactions. The two clean-ups are registered in Program.cs's ordered handler block after the existing three: refresh log, forecast retrigger, orphaned Features, then access rows (Access), then snapshots (Flow metrics). No reaction reads what another writes, so the order is not correctness; appending keeps the three pinned entries unchanged, and access rows go first because they matter more. A reaction that throws after the delete committed is logged by the dispatcher and the others still run; the unit stays deleted and Delete still answers Deleted. Leftover rows are inert: ids are never reused (autoincrement on SQLite, identity on Postgres) and the recording handlers skip an owner that no longer exists. No start-up sweep in this slice (maintainer decision 2026-11-28, answer A to question 2). There is no permission audit trail in the code, so removing access rows writes none. Auth-off installs run the same reactions; their access tables are usually empty, so the reaction does nothing.",
-"F622": "Prefactoring for the clean-up delta, per touched existing file: IRbacAdministrationService.cs, RbacAdministrationService.cs, IApiKeyService.cs, ApiKeyService.cs and Program.cs each hold one top-level type, so nothing moves; each touched architecture test and test class holds one type; the two handlers are new files with one type each.",
 "F623": "Auth-off installs and RBAC audit: the access clean-up runs in every auth mode, with no enforcement or licence check; access tables hold rows on auth-off installs only if RBAC was on earlier (row counts not measured). There is no permission audit trail in the code (searched), so the clean-up writes none; an audit would be a new requirement.",
 "F624": "No existing type owned a deletion keyed by UnitId; UnitDeleted replaces TeamDeleted and PortfolioDeleted, which the slice 03 behaviour commit deleted: the same facts, one deletion event per unit instead of one per kind",
 "F625": "Sole owner of user permissions and group mappings; gains RemoveUnitAssignmentsAsync",
 "F626": "Removes one user's membership only; removing a unit needs every row on the scope, so a new member beside it, not a loop over users",
-"F627": "Already owns and writes ApiKeyPermission rows; gains RemoveUnitScopeAsync",
 "F628": "GetAllByPredicate, Remove and Save express the removal",
 "F629": "No Access type reacts to a domain event today; Access owns the rows",
 "F63": "Per unit: its effective item types, as /teams and /portfolios workItemTypes and as the fetch receives them",
 "F630": "The recording handlers write per refresh; none removes per deletion",
-"F631": "Owner's port for API-key rows; gains RemoveUnitScopeAsync",
 "F632": "Unit test of the new Access reaction; no test owns it",
 "F633": "Rows for RemoveUnitAssignmentsAsync",
-"F634": "Rows for RemoveUnitScopeAsync",
 "F635": "Unit test of the new Flow metrics reaction; no test owns it",
 "F636": "AccessApplication gains the handler",
 "F637": "One listed edge into the platform",
@@ -4766,13 +4788,11 @@
 "F65": "The eight Terminology entries from GET /terminology/all",
 "F650": "Line 64 states the clean-up a deletion performs",
 "F651": "Additive member; existing callers and Moq doubles compile unchanged",
-"F652": "Additive member; ApiKeysController and doubles compile unchanged",
 "F653": "New consumer of UnitDeleted",
 "F654": "Two registrations appended to the ordered UnitDeleted block",
 "F655": "Deleted in the behaviour commit; every publisher and handler moved to UnitDeleted",
 "F656": "Context-map edge realised",
 "F657": "Implements RemoveUnitAssignmentsAsync over its own tables",
-"F658": "Implements RemoveUnitScopeAsync",
 "F659": "Section 4 mirrors the context map",
 "F66": "Whether a word came from a Level or a Terminology row",
 "F660": "Event unchanged; two more consumers in the same commit",
@@ -4798,7 +4818,25 @@
 "F679": "The singleton IDomainEventDispatcher (ADR-027) carries UnitCreated and UnitDeleted to their handlers after commit, as it carried the deleted TeamDeleted and PortfolioDeleted",
 "F68": "Equal when every recorded number per unit is equal exactly, unit named by kind and id",
 "F680": "Domain events (ADR-273 decision 6, kept for feature A): UnitCreated(UnitId) and UnitDeleted(UnitId, UnitsThatReferencedIt) are published after commit by Organisation set-up through the existing IDomainEventDispatcher (ADR-027) and live in Modules/OrganisationSetup/Contracts. TeamDeleted and PortfolioDeleted are deleted (slice 03): their three handlers (TeamDeletedRefreshLogCleanupHandler, TeamDeletedForecastRetriggerHandler, PortfolioDeletedOrphanedFeatureCleanupHandler) re-subscribe to UnitDeleted in place, filtering on the level they handle, in today's order pinned by DomainEventHandlerOrderPinTest; slice 03 appends the Access and Flow metrics clean-ups of a deleted unit's access rows and snapshots. LevelRenamed and ConnectionItemTypesChanged are named but not built in feature A (no consumer until features C and D).",
+"F681": "A key that still exists has at least one permission row: no interleaving of two deletions leaves a restricted key unrestricted",
+"F682": "When both deletions of a key's two units have finished, the key is deleted",
+"F683": "One ExecuteUpdate statement inside the call's transaction (DESIGNED_NOT_BUILT: RemoveUnitAssignmentsAsync)",
+"F684": "One count query inside the same transaction (DESIGNED_NOT_BUILT)",
+"F685": "The transaction commit (DESIGNED_NOT_BUILT)",
+"F686": "Each deletion is one transaction under read-committed visibility (Postgres default; SQLite has one writer at a time, which is stricter); a claim's UPDATE holds the key row's lock until commit or rollback",
+"F687": "Claim without compare-and-set and without the row lock (every claim succeeds): both deletions count the other's row, both commit, the key exists with no rows; quint run finds keyExists true, rows Set()",
+"F688": "Never retire a key on zero rows: both deletions finish and the key survives; quint run finds the violation",
+"F689": "Through the Organisation set-up services: list units per level on the upgrade fixture; create a Team and a Portfolio; give Team 3 and Portfolio 3 (same number, both levels) and one other Team each a user permission, an SSO group mapping, an API key restricted to that unit, a row in each of the four snapshot tables and a report, plus one API key restricted to Team 3 and the other Team, and one API key restricted to Team 3 and Portfolio 3; delete Team 3 while Portfolio 3 exists; then delete Portfolio 3; separately, on Postgres, delete a Team and a Portfolio that share one API key at the same time",
 "F69": "Each level of a connection lists the union of its own units' types on that connection, once each ignoring case; a type both levels read sits on both; no unit gains or loses a type at upgrade",
+"F690": "Every Team is on level 1 and every Portfolio on level 2 with unchanged ids; create publishes UnitCreated and the unit appears; deleting Team 3 removes its user permissions, group mappings and API-key permissions, its reports, its rows in the four snapshot tables and its refresh log, deletes the API key that was restricted to Team 3 alone, keeps the Team 3 and other Team key limited to the other Team, keeps the Team 3 and Portfolio 3 key limited to Portfolio 3, re-triggers forecasts of the Portfolios that referenced it, and leaves Portfolio 3's and the other Team's rows intact; deleting Portfolio 3 then removes its own rows and deletes the shared key, now without rows; the two concurrent deletions end with the shared key deleted, never with the key present and no rows; slice 01 numbers unchanged",
+"F691": "UnitDeleted handled by its bare number: Portfolio 3's members, snapshots and refresh log are removed when Team 3 is deleted; or a clean-up not registered: Team 3's rows remain; or the last API-key row removed without deleting the key, alone or by two concurrent deletions: that key then answers with its owner's full access",
+"F692": "Members leave with their unit (maintainer decisions 2026-11-28: B, then A on both questions). Access owns the removal of every access row scoped to a deleted Team or Portfolio, as a reaction to UnitDeleted: Access owns those rows, only RbacAdministrationService may read UserPermissions and RbacGroupMappings, all RBAC logic flows through IRbacAdministrationService, and Organisation set-up's Application may not reach Access. The context map already names this edge: Access is a conformist of Organisation set-up, memberships follow the units that exist, carried by unit identifiers. UnitDeletedMembershipCleanupHandler (namespace Lighthouse.Backend.Modules.Access.Application, file Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs, not a Policies folder, because the Access layout rule places every listed Application type in that exact namespace) maps the unit's level to PermissionScopeType by comparing with UnitId.ForTeam and UnitId.ForPortfolio, does nothing for any other level, and calls one member, IRbacAdministrationService.RemoveUnitAssignmentsAsync(PermissionScopeType scopeType, int scopeId, CancellationToken cancellationToken = default). It removes every UserPermission, every RbacGroupMapping and every ApiKeyPermission with that ScopeType and ScopeId, whatever the role, and deletes every API key it leaves without a permission row, all in one transaction (next decision). It refuses PermissionScopeType.System with an RbacOperationResult failure that says what failed, why and how to fix it; it succeeds when there is nothing to remove; it checks neither enforcement nor licence, because it is clean-up, not an administration act. One member with the scope instead of two per-kind members, because it is the same knowledge on both levels. Access's contract stays primitive (enum and int), with no UnitId in it. The API-key part lives in RbacAdministrationService rather than ApiKeyService because it needs one transaction over the key rows and the database context, which RbacAdministrationService already holds through listed edges, and because that service is the one that reads zero rows as an owner-wide key, so it also guarantees a deletion never produces one.",
+"F693": "A deleted unit never widens an API key (CONFIRMED, maintainer 2026-11-28: A). GetEffectiveAccessAsync reads a key with zero ApiKeyPermission rows as a legacy key with its owner's full access, so removing the last row of a restricted key must delete the key in the same decision. Counterexample this closes: key K has rows on Team 1 and Portfolio 2; both are deleted concurrently in separate scopes; each sees the other's row, removes only its own, both commit, K is left with zero rows. Design: RemoveUnitAssignmentsAsync runs one transaction per call: (1) read the ids and concurrency tokens of the API keys that hold a row on the scope, in ascending id order; (2) claim each key by compare-and-set on its ApiKey.ConcurrencyToken (ExecuteUpdate setting a new token where Id and the read token match); an affected count of 0 means another deletion changed the key, so the transaction rolls back and the call starts again; (3) delete the scope's ApiKeyPermission, UserPermission and RbacGroupMapping rows; (4) re-count each claimed key's remaining rows and delete the keys with none (their permission rows cascade); (5) commit. Why this works on both providers: on Postgres the claim's UPDATE takes the key row's lock until commit, a second claim waits and then re-checks the token against the committed value, finds it changed and retries, and its retry sees the first deletion's committed rows; claiming in ascending id order avoids deadlocks. On SQLite there is one writer at a time; a transaction that read before another committed fails its claim (or gets SQLITE_BUSY) and retries. Rejected: SELECT ... FOR UPDATE (raw SQL, Postgres only, no SQLite equivalent through EF); a serializable transaction with retry (the same retry loop, plus provider-specific serialization errors, and no gain over the token the key already carries); a database constraint or trigger (EF cannot express a row-count constraint across tables portably on both providers). The retry is bounded at five attempts; a transaction that still fails rolls back as a whole and is logged by the handler; nothing is removed then, so the key keeps every row and stays restricted. This reuses the project's compare-and-set idiom (ExecuteUpdateAsync plus the affected-row count) and the concurrency token ApiKey already has. Checked in the Quint model api_key_unit_retirement.qnt.",
+"F694": "Prefactoring for the clean-up delta, per touched existing file: IRbacAdministrationService.cs, RbacAdministrationService.cs and Program.cs each hold one top-level type, so nothing moves; each touched architecture test and test class holds one type; the two handlers are new files with one type each.",
+"F695": "The key's existing concurrency token is the claim of the compare-and-set; no new column",
+"F696": "Every Team is a unit on level 1 and every Portfolio a unit on level 2, keeping its id, its /teams/{id} or /portfolios/{id} route and its payloads; creating a Team or Portfolio creates its unit, and deleting one removes it with everything keyed to it: its members (user permissions, SSO group mappings, and API-key permissions, where a key left with no permission is deleted rather than widened), its reports, its snapshots and its refresh log.",
+"F697": "maintainer, 2026-11-28: 'B', then 'Both A', then 'Option A'",
+"F698": "Today's delete leaves members and snapshots behind; the maintainer chose to remove them, including SSO group mappings and API-key permissions, deleting a key that would otherwise be left with none.",
 "F7": "A unit reads exactly its own subset of the types its connection maps to its level, equal after the upgrade to its old list ignoring case; an empty list keeps today's meaning for connectors that do not use types; a /teams or /portfolios write naming a type the connection does not map to the unit's level is refused with 400 naming the type, the level and the connection (for example: Spike is not on the Team level of letpeoplework.atlassian.net), for everyone, System Admins included, and nothing is saved; a Jira, Azure DevOps or CSV unit left with no types is marked as needing item types and is not refreshed until one is ticked, keeping its data.",
 "F70": "1-3 connections; 0-6 Teams and 0-4 Portfolios each on a connection; each unit 0-5 types drawn from a pool of 6 names with random case variants",
 "F71": "a type read on both levels of one connection",
@@ -4851,9 +4889,13 @@
 "text": "F5"
 },
 {
+"amendment": {
+"authority": "F697",
+"reason": "F698"
+},
 "id": "P4",
 "kind": "Outcome",
-"text": "F6"
+"text": "F696"
 },
 {
 "id": "P5",

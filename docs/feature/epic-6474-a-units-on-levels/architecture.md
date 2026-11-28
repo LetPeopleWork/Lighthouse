@@ -1252,6 +1252,132 @@ The save stores the requested types without resolving them
 
 LateSubsetWithinMapping
 
+Quint
+
+docs\/feature\/epic\-6474\-a\-units\-on\-levels\/design\/models\/api\_key\_unit\_retirement\.qnt
+
+##### Properties
+
+NoUnrestrictedKey
+
+Invariant
+
+```text
+A key that still exists has at least one permission row: no interleaving of two deletions leaves a restricted key unrestricted
+```
+
+GetEffectiveAccessAsync
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/RbacAdministrationService\.cs
+
+BothDoneRetiresKey
+
+Invariant
+
+```text
+When both deletions of a key's two units have finished, the key is deleted
+```
+
+RbacAdministrationService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/RbacAdministrationService\.cs
+
+##### Atoms
+
+State
+
+rows
+
+ApiKeyPermission
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Authorization\/ApiKeyPermission\.cs
+
+None.
+
+State
+
+keyExists
+
+ApiKey
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Auth\/ApiKey\.cs
+
+None.
+
+State
+
+token
+
+ConcurrencyToken
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Auth\/ApiKey\.cs
+
+None.
+
+Action
+
+claimK
+
+RbacAdministrationService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/RbacAdministrationService\.cs
+
+```text
+One ExecuteUpdate statement inside the call's transaction (DESIGNED_NOT_BUILT: RemoveUnitAssignmentsAsync)
+```
+
+Action
+
+recount
+
+RbacAdministrationService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/RbacAdministrationService\.cs
+
+```text
+One count query inside the same transaction (DESIGNED_NOT_BUILT)
+```
+
+Action
+
+commitTx
+
+RbacAdministrationService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/RbacAdministrationService\.cs
+
+```text
+The transaction commit (DESIGNED_NOT_BUILT)
+```
+
+##### Assumptions
+
+```text
+Each deletion is one transaction under read-committed visibility (Postgres default; SQLite has one writer at a time, which is stricter); a claim's UPDATE holds the key row's lock until commit or rollback
+```
+
+##### Mutants
+
+###### N16
+
+```text
+Claim without compare-and-set and without the row lock (every claim succeeds): both deletions count the other's row, both commit, the key exists with no rows; quint run finds keyExists true, rows Set()
+```
+
+###### Kills
+
+NoUnrestrictedKey
+
+###### N17
+
+```text
+Never retire a key on zero rows: both deletions finish and the key survives; quint run finds the violation
+```
+
+###### Kills
+
+BothDoneRetiresKey
+
 ### Closure
 
 ```text
@@ -2998,22 +3124,6 @@ Extend
 RemoveUnitAssignmentsAsync removes user permissions and group mappings of one scope
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/IApiKeyService\.cs
-
-Extend
-
-```text
-RemoveUnitScopeAsync
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/ApiKeyService\.cs
-
-Extend
-
-```text
-RemoveUnitScopeAsync removes the scope's key rows and deletes a key left with none
-```
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/UnitDeletedMembershipCleanupHandler\.cs
 
 Create
@@ -3044,14 +3154,6 @@ Extend
 
 ```text
 RemoveUnitAssignmentsAsync rows: every role and group mapping on the scope, same number on the other kind untouched, System refused with reason, repeat succeeds
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/ApiKeyServiceTest\.cs
-
-Extend
-
-```text
-RemoveUnitScopeAsync rows: scope rows gone, key left with none deleted, key with another unit kept and limited
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/Policies\/UnitDeletedSnapshotCleanupHandlerTest\.cs
@@ -3243,15 +3345,15 @@ None.
 #### Public oracle
 
 ```text
-Through the Organisation set-up services: list units per level on the upgrade fixture; create a Team and a Portfolio; give Team 3 and Portfolio 3 (same number, both levels) and one other Team each a user permission, an SSO group mapping, an API key restricted to that unit, a row in each of the four snapshot tables and a report, plus one API key restricted to Team 3 and the other Team; delete Team 3 while Portfolio 3 exists; then delete a Portfolio
+Through the Organisation set-up services: list units per level on the upgrade fixture; create a Team and a Portfolio; give Team 3 and Portfolio 3 (same number, both levels) and one other Team each a user permission, an SSO group mapping, an API key restricted to that unit, a row in each of the four snapshot tables and a report, plus one API key restricted to Team 3 and the other Team, and one API key restricted to Team 3 and Portfolio 3; delete Team 3 while Portfolio 3 exists; then delete Portfolio 3; separately, on Postgres, delete a Team and a Portfolio that share one API key at the same time
 ```
 
 ```text
-Every Team is on level 1 and every Portfolio on level 2 with unchanged ids; create publishes UnitCreated and the unit appears; deleting Team 3 removes its user permissions, group mappings and API-key permissions, its reports, its rows in the four snapshot tables and its refresh log, deletes the API key that was restricted to Team 3 alone, keeps the two-unit key limited to the other Team, re-triggers forecasts of the Portfolios that referenced it, and leaves Portfolio 3's and the other Team's rows intact; deleting the Portfolio does the same for its own rows on level 2 and leaves the Team with the same number intact; slice 01 numbers unchanged
+Every Team is on level 1 and every Portfolio on level 2 with unchanged ids; create publishes UnitCreated and the unit appears; deleting Team 3 removes its user permissions, group mappings and API-key permissions, its reports, its rows in the four snapshot tables and its refresh log, deletes the API key that was restricted to Team 3 alone, keeps the Team 3 and other Team key limited to the other Team, keeps the Team 3 and Portfolio 3 key limited to Portfolio 3, re-triggers forecasts of the Portfolios that referenced it, and leaves Portfolio 3's and the other Team's rows intact; deleting Portfolio 3 then removes its own rows and deletes the shared key, now without rows; the two concurrent deletions end with the shared key deleted, never with the key present and no rows; slice 01 numbers unchanged
 ```
 
 ```text
-UnitDeleted handled by its bare number: Portfolio 3's members, snapshots and refresh log are removed when Team 3 is deleted; or a clean-up not registered: Team 3's rows remain; or the last API-key row removed without deleting the key: that key afterwards answers with its owner's full access
+UnitDeleted handled by its bare number: Portfolio 3's members, snapshots and refresh log are removed when Team 3 is deleted; or a clean-up not registered: Team 3's rows remain; or the last API-key row removed without deleting the key, alone or by two concurrent deletions: that key then answers with its owner's full access
 ```
 
 ##### Promises
@@ -3301,11 +3403,11 @@ PortfolioController.DeletePortfolio removes refresh logs inline through WorkItem
 ```
 
 ```text
-Members leave with their unit (maintainer decision 2026-11-28, answers B then A). Access owns the removal of every access row scoped to a deleted Team or Portfolio, as a reaction to UnitDeleted: Access owns those rows, only RbacAdministrationService may read UserPermissions and RbacGroupMappings, all RBAC logic flows through IRbacAdministrationService, and Organisation set-up's Application may not reach Access. The context map already names this edge: Access is a conformist of Organisation set-up, memberships follow the units that exist, carried by unit identifiers. UnitDeletedMembershipCleanupHandler (namespace Lighthouse.Backend.Modules.Access.Application, file Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs, not a Policies folder, because the Access layout rule places every listed Application type in that exact namespace) maps the unit's level to PermissionScopeType by comparing with UnitId.ForTeam and UnitId.ForPortfolio, does nothing for any other level, and calls IRbacAdministrationService.RemoveUnitAssignmentsAsync(PermissionScopeType scopeType, int scopeId, CancellationToken cancellationToken = default) and IApiKeyService.RemoveUnitScopeAsync(PermissionScopeType scopeType, int scopeId). RemoveUnitAssignmentsAsync removes every UserPermission and every RbacGroupMapping with that ScopeType and ScopeId, whatever the role, in one SaveChanges; it refuses PermissionScopeType.System with an RbacOperationResult failure that says what failed, why and how to fix it; it succeeds when there is nothing to remove; it checks neither enforcement nor licence, because it is clean-up, not an administration act. One member with the scope instead of two per-kind members, because it is the same knowledge on both levels. Access's contract stays primitive (enum and int), with no UnitId in it.
+Members leave with their unit (maintainer decisions 2026-11-28: B, then A on both questions). Access owns the removal of every access row scoped to a deleted Team or Portfolio, as a reaction to UnitDeleted: Access owns those rows, only RbacAdministrationService may read UserPermissions and RbacGroupMappings, all RBAC logic flows through IRbacAdministrationService, and Organisation set-up's Application may not reach Access. The context map already names this edge: Access is a conformist of Organisation set-up, memberships follow the units that exist, carried by unit identifiers. UnitDeletedMembershipCleanupHandler (namespace Lighthouse.Backend.Modules.Access.Application, file Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs, not a Policies folder, because the Access layout rule places every listed Application type in that exact namespace) maps the unit's level to PermissionScopeType by comparing with UnitId.ForTeam and UnitId.ForPortfolio, does nothing for any other level, and calls one member, IRbacAdministrationService.RemoveUnitAssignmentsAsync(PermissionScopeType scopeType, int scopeId, CancellationToken cancellationToken = default). It removes every UserPermission, every RbacGroupMapping and every ApiKeyPermission with that ScopeType and ScopeId, whatever the role, and deletes every API key it leaves without a permission row, all in one transaction (next decision). It refuses PermissionScopeType.System with an RbacOperationResult failure that says what failed, why and how to fix it; it succeeds when there is nothing to remove; it checks neither enforcement nor licence, because it is clean-up, not an administration act. One member with the scope instead of two per-kind members, because it is the same knowledge on both levels. Access's contract stays primitive (enum and int), with no UnitId in it. The API-key part lives in RbacAdministrationService rather than ApiKeyService because it needs one transaction over the key rows and the database context, which RbacAdministrationService already holds through listed edges, and because that service is the one that reads zero rows as an owner-wide key, so it also guarantees a deletion never produces one.
 ```
 
 ```text
-API-key permissions of a deleted unit: ApiKeyService owns ApiKeyPermission rows (it already holds IRepository<ApiKeyPermission> and the API key repository). RemoveUnitScopeAsync removes every ApiKeyPermission with that ScopeType and ScopeId, and deletes every API key whose permission rows were all on that unit, in one save. Reason: RbacAdministrationService.GetEffectiveAccessAsync treats a key with zero permission rows as a legacy key and returns its owner's full access, so removing the last row of a key that was restricted to the deleted unit would widen it from one unit to everything its owner may do. Deleting such a key keeps the rule that a deletion only ever takes access away. A key that still holds a row on another unit keeps working, limited to its remaining rows. CONFIRMATION PENDING with the maintainer: the alternative is to keep API-key rows (inert, because a row on a missing unit grants nothing), which deletes no key; if chosen, this decision and the ApiKeyService targets are removed and the oracle pins only user permissions and group mappings.
+A deleted unit never widens an API key (CONFIRMED, maintainer 2026-11-28: A). GetEffectiveAccessAsync reads a key with zero ApiKeyPermission rows as a legacy key with its owner's full access, so removing the last row of a restricted key must delete the key in the same decision. Counterexample this closes: key K has rows on Team 1 and Portfolio 2; both are deleted concurrently in separate scopes; each sees the other's row, removes only its own, both commit, K is left with zero rows. Design: RemoveUnitAssignmentsAsync runs one transaction per call: (1) read the ids and concurrency tokens of the API keys that hold a row on the scope, in ascending id order; (2) claim each key by compare-and-set on its ApiKey.ConcurrencyToken (ExecuteUpdate setting a new token where Id and the read token match); an affected count of 0 means another deletion changed the key, so the transaction rolls back and the call starts again; (3) delete the scope's ApiKeyPermission, UserPermission and RbacGroupMapping rows; (4) re-count each claimed key's remaining rows and delete the keys with none (their permission rows cascade); (5) commit. Why this works on both providers: on Postgres the claim's UPDATE takes the key row's lock until commit, a second claim waits and then re-checks the token against the committed value, finds it changed and retries, and its retry sees the first deletion's committed rows; claiming in ascending id order avoids deadlocks. On SQLite there is one writer at a time; a transaction that read before another committed fails its claim (or gets SQLITE_BUSY) and retries. Rejected: SELECT ... FOR UPDATE (raw SQL, Postgres only, no SQLite equivalent through EF); a serializable transaction with retry (the same retry loop, plus provider-specific serialization errors, and no gain over the token the key already carries); a database constraint or trigger (EF cannot express a row-count constraint across tables portably on both providers). The retry is bounded at five attempts; a transaction that still fails rolls back as a whole and is logged by the handler; nothing is removed then, so the key keeps every row and stays restricted. This reuses the project's compare-and-set idiom (ExecuteUpdateAsync plus the affected-row count) and the concurrency token ApiKey already has. Checked in the Quint model api_key_unit_retirement.qnt.
 ```
 
 ```text
@@ -3317,7 +3419,7 @@ Order and failure of the UnitDeleted reactions. The two clean-ups are registered
 ```
 
 ```text
-Prefactoring for the clean-up delta, per touched existing file: IRbacAdministrationService.cs, RbacAdministrationService.cs, IApiKeyService.cs, ApiKeyService.cs and Program.cs each hold one top-level type, so nothing moves; each touched architecture test and test class holds one type; the two handlers are new files with one type each.
+Prefactoring for the clean-up delta, per touched existing file: IRbacAdministrationService.cs, RbacAdministrationService.cs and Program.cs each hold one top-level type, so nothing moves; each touched architecture test and test class holds one type; the two handlers are new files with one type each.
 ```
 
 ##### Constraints
@@ -3608,16 +3710,6 @@ Extend
 Removes one user's membership only; removing a unit needs every row on the scope, so a new member beside it, not a loop over users
 ```
 
-ApiKeyService
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/ApiKeyService\.cs\:1
-
-Extend
-
-```text
-Already owns and writes ApiKeyPermission rows; gains RemoveUnitScopeAsync
-```
-
 IBlockedCountSnapshotRepository
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/IBlockedCountSnapshotRepository\.cs\:6
@@ -3678,16 +3770,6 @@ CreateNew
 The recording handlers write per refresh; none removes per deletion
 ```
 
-IApiKeyService
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/IApiKeyService\.cs\:1
-
-Extend
-
-```text
-Owner's port for API-key rows; gains RemoveUnitScopeAsync
-```
-
 UnitDeletedMembershipCleanupHandlerTest
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/UnitDeletedMembershipCleanupHandlerTest\.cs\:1
@@ -3706,16 +3788,6 @@ Extend
 
 ```text
 Rows for RemoveUnitAssignmentsAsync
-```
-
-ApiKeyServiceTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/ApiKeyServiceTest\.cs\:1
-
-Extend
-
-```text
-Rows for RemoveUnitScopeAsync
 ```
 
 UnitDeletedSnapshotCleanupHandlerTest
@@ -3926,6 +3998,16 @@ Extend
 
 ```text
 Line 64 states the clean-up a deletion performs
+```
+
+ConcurrencyToken
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Auth\/ApiKey\.cs\:1
+
+Reuse
+
+```text
+The key's existing concurrency token is the claim of the compare-and-set; no new column
 ```
 
 ##### Impact
@@ -4232,16 +4314,6 @@ Additive member; existing callers and Moq doubles compile unchanged
 
 application
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/IApiKeyService\.cs\:1
-
-Changed
-
-```text
-Additive member; ApiKeysController and doubles compile unchanged
-```
-
-application
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/UnitDeletedMembershipCleanupHandler\.cs\:1
 
 Changed
@@ -4310,16 +4382,6 @@ Changed
 Implements RemoveUnitAssignmentsAsync over its own tables
 ```
 
-application
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/ApiKeyService\.cs\:1
-
-Changed
-
-```text
-Implements RemoveUnitScopeAsync
-```
-
 test
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/UnitDeletedMembershipCleanupHandlerTest\.cs\:1
@@ -4338,16 +4400,6 @@ Changed
 
 ```text
 Rows for RemoveUnitAssignmentsAsync
-```
-
-test
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/ApiKeyServiceTest\.cs\:1
-
-Changed
-
-```text
-Rows for RemoveUnitScopeAsync
 ```
 
 test
