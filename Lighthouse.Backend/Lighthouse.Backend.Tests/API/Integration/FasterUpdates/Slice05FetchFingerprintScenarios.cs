@@ -20,8 +20,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
     /// </summary>
     [TestFixture]
     [Category("acceptance")]
-    [Category("epic-5687-faster-updates")]
-    [Category("slice-05")]
     public partial class Slice05FetchFingerprintTest
     {
         // The promise the slice is named after, in the one shape an operator recognises: edit the query,
