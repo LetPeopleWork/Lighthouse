@@ -2,6 +2,174 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+P2
+
+```text
+A Team or a Portfolio whose stored records have not moved is refreshed after its query was edited
+```
+
+```text
+The whole query is downloaded, the reason given is a configuration change, and the new fingerprint is remembered
+```
+
+```text
+The operator is told that their edit is why everything was downloaded, and the next refresh is cheap again
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/WorkItemServiceFetchDecisionTest\.cs
+
+WorkItemServiceFetchDecisionTest\: UpdateWorkItemsForTeam\_TheQueryWasEditedSinceTheLastRefresh\_\* and UpdateFeaturesForPortfolio\_TheQueryWasEditedSinceTheLastRefresh\_\*
+
+```text
+A refresh that downloads everything but names no reason, or names a reason but forgets the new fingerprint, would pass a row that checked only the mode; every one of mode, reason, remembered fingerprint and the whole-query call is asserted
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P2
+
+```text
+A Team or a Portfolio that never stored a fingerprint is refreshed
+```
+
+```text
+The whole query is downloaded, no reason is given, and the fingerprint is remembered
+```
+
+```text
+An instance upgrading into this release downloads everything once and is not told that a configuration change caused it
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/WorkItemServiceFetchDecisionTest\.cs
+
+WorkItemServiceFetchDecisionTest\: UpdateWorkItemsForTeam\_NoFingerprintWasEverStored\_\* and UpdateFeaturesForPortfolio\_NoFingerprintWasEverStored\_\*
+
+```text
+Blaming a configuration change for a missing fingerprint would pass a row that did not assert the reason is empty; the reason is asserted null beside the full download
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P2
+
+```text
+A Team or a Portfolio whose query was not edited is refreshed with no record moved
+```
+
+```text
+Only what moved is downloaded (nothing), no reason is given, and the stored fingerprint is unchanged
+```
+
+```text
+A refresh after no edit stays the cheap one
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/WorkItemServiceFetchDecisionTest\.cs
+
+WorkItemServiceFetchDecisionTest\: UpdateWorkItemsForTeam\_NothingWasEditedSinceTheLastRefresh\_\* and UpdateFeaturesForPortfolio\_NothingWasEditedSinceTheLastRefresh\_\*
+
+```text
+A service that always downloads everything would pass the two rows above; this row asserts delta mode, zero records fetched and no whole-query call
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Each of the twelve deliberate breaks of the full-or-delta decision, its reason or the stored fingerprint is applied to its production line and the unit rows run
+```
+
+```text
+Each break turns its named unit rows red for a Team and for a Portfolio, and the production files are restored
+```
+
+```text
+No rule loses its test when the two host rows leave
+```
+
+##### Disposition
+
+Tested
+
+docs\/feature\/story\-6647\-a\-fetch\-fingerprint\/evidence\/s1\_breaks\.py
+
+s1\_breaks\.py breaks A1\-A4\, T1\-T4\, P1\-P4 with s1\-id\-table\.md and s1\-break\-evidence\.txt
+
+```text
+A mapping to a row that stays green under the break would pass a table that only named rows; the evidence file lists the red rows of every break
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P3
+
+```text
+The oracle runs the host class and the unit class and compares ids with the expected list, and the diff against the merge base with origin/main is read
+```
+
+```text
+The two host rows are gone, all six unit ids pass, and no production file, budget file or guard-list line changed
+```
+
+```text
+The backend Integration tier does less work and nothing a user sees changes
+```
+
+##### Disposition
+
+Tested
+
+docs\/feature\/story\-6647\-a\-fetch\-fingerprint\/evidence\/s1\_compare\_ids\.py
+
+s1\_compare\_ids\.py EXTRA\, MISSING\, OUTCOME\, CHANGED and GUARD lines
+
+```text
+A host row removed together with a production edit would pass a count-only check; the production tree, budget file and guard list are diffed
+```
+
+###### Obligations
+
 None.
 
 ## Expectations

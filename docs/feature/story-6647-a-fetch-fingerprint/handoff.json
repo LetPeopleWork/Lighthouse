@@ -1,7 +1,85 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F32",
+"test": "WorkItemServiceFetchDecisionTest: UpdateWorkItemsForTeam_TheQueryWasEditedSinceTheLastRefresh_* and UpdateFeaturesForPortfolio_TheQueryWasEditedSinceTheLastRefresh_*",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFetchDecisionTest.cs"
+},
+"expected": "F30",
+"stimulus": "F29",
+"user_result": "F31"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F36",
+"test": "WorkItemServiceFetchDecisionTest: UpdateWorkItemsForTeam_NoFingerprintWasEverStored_* and UpdateFeaturesForPortfolio_NoFingerprintWasEverStored_*",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFetchDecisionTest.cs"
+},
+"expected": "F34",
+"stimulus": "F33",
+"user_result": "F35"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F40",
+"test": "WorkItemServiceFetchDecisionTest: UpdateWorkItemsForTeam_NothingWasEditedSinceTheLastRefresh_* and UpdateFeaturesForPortfolio_NothingWasEditedSinceTheLastRefresh_*",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFetchDecisionTest.cs"
+},
+"expected": "F38",
+"stimulus": "F37",
+"user_result": "F39"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F44",
+"test": "s1_breaks.py breaks A1-A4, T1-T4, P1-P4 with s1-id-table.md and s1-break-evidence.txt",
+"test_path": "docs/feature/story-6647-a-fetch-fingerprint/evidence/s1_breaks.py"
+},
+"expected": "F42",
+"stimulus": "F41",
+"user_result": "F43"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F48",
+"test": "s1_compare_ids.py EXTRA, MISSING, OUTCOME, CHANGED and GUARD lines",
+"test_path": "docs/feature/story-6647-a-fetch-fingerprint/evidence/s1_compare_ids.py"
+},
+"expected": "F46",
+"stimulus": "F45",
+"user_result": "F47"
+}
+]
+},
 "counters": {
 "E": 6,
-"F": 28,
+"F": 48,
 "P": 3,
 "S": 3
 },
@@ -195,8 +273,28 @@
 "F26": "The diff shows changes since base only; it cannot show behaviour of production code that did not change in the diff.",
 "F27": "Fetch-shaping settings fields of a Team and of a Portfolio are still proven to reach the model through the real save route, visible in the backend-tests run of the relevant classes.",
 "F28": "Shows the named test classes pass, not that every fetch-shaping field is covered; a class fragment run cannot show the full suite.",
+"F29": "A Team or a Portfolio whose stored records have not moved is refreshed after its query was edited",
 "F3": "Each rule a Slice05FetchFingerprint host test proves is proven by a test at the lowest layer that can prove it (a unit test of WorkItemService with doubles, or of FetchFingerprint), so the backend Integration tier takes less time",
+"F30": "The whole query is downloaded, the reason given is a configuration change, and the new fingerprint is remembered",
+"F31": "The operator is told that their edit is why everything was downloaded, and the next refresh is cheap again",
+"F32": "A refresh that downloads everything but names no reason, or names a reason but forgets the new fingerprint, would pass a row that checked only the mode; every one of mode, reason, remembered fingerprint and the whole-query call is asserted",
+"F33": "A Team or a Portfolio that never stored a fingerprint is refreshed",
+"F34": "The whole query is downloaded, no reason is given, and the fingerprint is remembered",
+"F35": "An instance upgrading into this release downloads everything once and is not told that a configuration change caused it",
+"F36": "Blaming a configuration change for a missing fingerprint would pass a row that did not assert the reason is empty; the reason is asserted null beside the full download",
+"F37": "A Team or a Portfolio whose query was not edited is refreshed with no record moved",
+"F38": "Only what moved is downloaded (nothing), no reason is given, and the stored fingerprint is unchanged",
+"F39": "A refresh after no edit stays the cheap one",
 "F4": "No rule loses its test: every removed host row has an id-table row naming the test that now proves its rule, and one deliberate break of that rule's production line turns that test red",
+"F40": "A service that always downloads everything would pass the two rows above; this row asserts delta mode, zero records fetched and no whole-query call",
+"F41": "Each of the twelve deliberate breaks of the full-or-delta decision, its reason or the stored fingerprint is applied to its production line and the unit rows run",
+"F42": "Each break turns its named unit rows red for a Team and for a Portfolio, and the production files are restored",
+"F43": "No rule loses its test when the two host rows leave",
+"F44": "A mapping to a row that stays green under the break would pass a table that only named rows; the evidence file lists the red rows of every break",
+"F45": "The oracle runs the host class and the unit class and compares ids with the expected list, and the diff against the merge base with origin/main is read",
+"F46": "The two host rows are gone, all six unit ids pass, and no production file, budget file or guard-list line changed",
+"F47": "The backend Integration tier does less work and nothing a user sees changes",
+"F48": "A host row removed together with a production edit would pass a count-only check; the production tree, budget file and guard list are diffed",
 "F5": "No production file changes, the test-host guard list does not grow, no new host fixture is added, and every fetch-shaping settings field of a Team and a Portfolio is still proven to reach the model through the real save route",
 "F6": "The refresh skeleton row (a query edit makes the next refresh download everything, logged and recorded) and the four purge-or-keep rows of the controller's save path stay on the host; live connector tests; any production change; the 91 s allowlist entry, which changes only after five plain CI runs",
 "F7": "WorkItemService's full-or-delta decision for a Team and a Portfolio (a changed stored fingerprint means a full download with reason configuration-changed, a missing one a full download with no reason, an unchanged one a delta, and the new fingerprint is stored after the refresh) is proven by WorkItemServiceTest rows; host rows 2 and 11 of Slice05FetchFingerprintScenarios leave",

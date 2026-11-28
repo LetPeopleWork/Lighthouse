@@ -156,6 +156,154 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>A Team or a Portfolio whose stored records have not moved is refreshed after its query was edited
+</code></pre>
+
+<pre><code>The whole query is downloaded, the reason given is a configuration change, and the new fingerprint is remembered
+</code></pre>
+
+<pre><code>The operator is told that their edit is why everything was downloaded, and the next refresh is cheap again
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFetchDecisionTest.cs</p>
+
+<p>WorkItemServiceFetchDecisionTest: UpdateWorkItemsForTeam_TheQueryWasEditedSinceTheLastRefresh_* and UpdateFeaturesForPortfolio_TheQueryWasEditedSinceTheLastRefresh_*</p>
+
+<pre><code>A refresh that downloads everything but names no reason, or names a reason but forgets the new fingerprint, would pass a row that checked only the mode; every one of mode, reason, remembered fingerprint and the whole-query call is asserted
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>A Team or a Portfolio that never stored a fingerprint is refreshed
+</code></pre>
+
+<pre><code>The whole query is downloaded, no reason is given, and the fingerprint is remembered
+</code></pre>
+
+<pre><code>An instance upgrading into this release downloads everything once and is not told that a configuration change caused it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFetchDecisionTest.cs</p>
+
+<p>WorkItemServiceFetchDecisionTest: UpdateWorkItemsForTeam_NoFingerprintWasEverStored_* and UpdateFeaturesForPortfolio_NoFingerprintWasEverStored_*</p>
+
+<pre><code>Blaming a configuration change for a missing fingerprint would pass a row that did not assert the reason is empty; the reason is asserted null beside the full download
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>A Team or a Portfolio whose query was not edited is refreshed with no record moved
+</code></pre>
+
+<pre><code>Only what moved is downloaded (nothing), no reason is given, and the stored fingerprint is unchanged
+</code></pre>
+
+<pre><code>A refresh after no edit stays the cheap one
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFetchDecisionTest.cs</p>
+
+<p>WorkItemServiceFetchDecisionTest: UpdateWorkItemsForTeam_NothingWasEditedSinceTheLastRefresh_* and UpdateFeaturesForPortfolio_NothingWasEditedSinceTheLastRefresh_*</p>
+
+<pre><code>A service that always downloads everything would pass the two rows above; this row asserts delta mode, zero records fetched and no whole-query call
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Each of the twelve deliberate breaks of the full-or-delta decision, its reason or the stored fingerprint is applied to its production line and the unit rows run
+</code></pre>
+
+<pre><code>Each break turns its named unit rows red for a Team and for a Portfolio, and the production files are restored
+</code></pre>
+
+<pre><code>No rule loses its test when the two host rows leave
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>docs/feature/story-6647-a-fetch-fingerprint/evidence/s1_breaks.py</p>
+
+<p>s1_breaks.py breaks A1-A4, T1-T4, P1-P4 with s1-id-table.md and s1-break-evidence.txt</p>
+
+<pre><code>A mapping to a row that stays green under the break would pass a table that only named rows; the evidence file lists the red rows of every break
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>The oracle runs the host class and the unit class and compares ids with the expected list, and the diff against the merge base with origin/main is read
+</code></pre>
+
+<pre><code>The two host rows are gone, all six unit ids pass, and no production file, budget file or guard-list line changed
+</code></pre>
+
+<pre><code>The backend Integration tier does less work and nothing a user sees changes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>docs/feature/story-6647-a-fetch-fingerprint/evidence/s1_compare_ids.py</p>
+
+<p>s1_compare_ids.py EXTRA, MISSING, OUTCOME, CHANGED and GUARD lines</p>
+
+<pre><code>A host row removed together with a production edit would pass a count-only check; the production tree, budget file and guard list are diffed
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
 
 <h2>Expectations</h2>
