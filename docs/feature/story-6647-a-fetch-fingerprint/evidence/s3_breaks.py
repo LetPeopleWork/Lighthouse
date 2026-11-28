@@ -3,14 +3,22 @@ import re
 import subprocess
 import sys
 
+TOKENS = [
+    "AzureDevOpsLighthouseIntegrationTestToken", "JiraLighthouseIntegrationTestToken",
+    "JiraLighthouseRestrictedIntegrationTestToken", "JiraScopedTokenIntegrationTestToken",
+    "ServiceNowLighthouseIntegrationTestToken", "LinearAPIKey", "AzureDevOpsLighthouseE2ETestToken",
+]
 R = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
 B = "Lighthouse.Backend/Lighthouse.Backend/"
 DIGEST = B + "Modules/WorkItems/Domain/FetchFingerprint.cs"
 TEAM_UPDATER = B + "Services/Implementation/BackgroundServices/Update/TeamUpdater.cs"
+SUMMARY_LINE = B + "Platform/UpdateQueue/RefreshRoundSummaryLine.cs"
 PORTFOLIO_UPDATER = B + "Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs"
 
 TEAM_LOG = "FullyQualifiedName~RefreshLogKeepsTheSyncModeTest.ARefreshOfATeamThatDownloadedNothingNew"
 PORTFOLIO_LOG = "FullyQualifiedName~RefreshLogKeepsTheSyncModeTest.ARefreshOfAPortfolioThatDownloadedNothingNew"
+LINE_ROWS = ("FullyQualifiedName~RefreshRoundSummaryLineSkippedForecastTest.A_Team_round_whose_forecast_was_skipped"
+             "|FullyQualifiedName~RefreshRoundSummaryLineSkippedForecastTest.A_computed_forecast_still_reads_as_its_time_alone")
 UNIT = "FullyQualifiedName~Domain.FetchFingerprintTest."
 TEAM_ROWS = UNIT + "For_ATeamSettingThatChangesNothingAboutWhatIsFetchedChanges_"
 PORTFOLIO_ROWS = UNIT + "For_APortfolioSettingThatChangesNothingAboutWhatIsFetchedChanges_"
@@ -84,6 +92,9 @@ BREAKS = [
     ('R5 the stored refresh record of a Portfolio keeps a fetched count of one for a refresh that fetched none', PORTFOLIO_UPDATER, 'RecordsFetched = outcome.RecordsFetched,', 'RecordsFetched = 1,', [PORTFOLIO_LOG]),
     ('R6 the stored refresh record of a Team keeps no scanned count for a cheaper refresh', TEAM_UPDATER, 'RecordsScanned = outcome.RecordsScanned,', 'RecordsScanned = 0,', [TEAM_LOG]),
     ('R7 the stored refresh record of a Portfolio keeps no scanned count for a cheaper refresh', PORTFOLIO_UPDATER, 'RecordsScanned = outcome.RecordsScanned,', 'RecordsScanned = 0,', [PORTFOLIO_LOG]),
+    ('L1 the summary line of a cheaper refresh prints the full mode', SUMMARY_LINE, 'outcome.Mode, outcome.RecordsScanned', 'Lighthouse.Backend.Models.SyncMode.Full, outcome.RecordsScanned', [LINE_ROWS]),
+    ('L2 the summary line prints a fetched count of one for a refresh that fetched none', SUMMARY_LINE, 'outcome.RecordsFetched, summary.DurationMs', '1, summary.DurationMs', [LINE_ROWS]),
+    ('L3 the summary line prints no scanned count', SUMMARY_LINE, 'outcome.RecordsScanned, outcome.RecordsFetched', '0, outcome.RecordsFetched', [LINE_ROWS]),
 ]
 
 only = sys.argv[1:]
@@ -97,7 +108,7 @@ for name, path, old, new, own in BREAKS:
         continue
     open(full, "w", encoding="utf-8").write(src.replace(old, new))
     try:
-        p = subprocess.run(["env", "-u", "LinearAPIKey", "dotnet", "test", "Lighthouse.Backend/Lighthouse.Backend.Tests",
+        p = subprocess.run(["env"] + [flag for token in TOKENS for flag in ("-u", token)] + ["dotnet", "test", "Lighthouse.Backend/Lighthouse.Backend.Tests",
                             "-c", "Debug", "--filter", "|".join(own)], cwd=R, capture_output=True, text=True,
                            timeout=900)
         out = p.stdout + p.stderr

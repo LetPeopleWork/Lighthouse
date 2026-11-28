@@ -1,86 +1,98 @@
 === M1 the three state columns are digested as one set, so a state moved between columns is unseen
-Failed For_AStateMovedFromTheDoingToTheDoneColumn_ProducesADifferentFingerprintThoughTheUnionOfStatesIsUnchanged [44 ms]
-Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 44 ms - Lighthouse.Backend.Tests.dll (net11.0)
+Failed For_AStateMovedFromTheDoingToTheDoneColumn_ProducesADifferentFingerprintThoughTheUnionOfStatesIsUnchanged [39 ms]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 39 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === R1 collections keep their stored order in the digest (work item types)
-Failed For_EveryCollectionReversed_ProducesTheSameFingerprint [27 ms]
-Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 27 ms - Lighthouse.Backend.Tests.dll (net11.0)
-=== C1 the connection fields leave the digest
-Failed For_AFieldDefinitionAddedToTheConnection_ProducesADifferentFingerprintWithoutTouchingTheOwner [22 ms]
+Failed For_EveryCollectionReversed_ProducesTheSameFingerprint [22 ms]
 Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 22 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== C1 the connection fields leave the digest
+Failed For_AFieldDefinitionAddedToTheConnection_ProducesADifferentFingerprintWithoutTouchingTheOwner [24 ms]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 24 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === N1 the state mapping leaves the digest
 Failed For_ARegisteredPropertyChanges_ProducesADifferentFingerprint(StateMappings) [14 ms]
-Failed!  - Failed:     1, Passed:    13, Skipped:     0, Total:    14, Duration: 28 ms - Lighthouse.Backend.Tests.dll (net11.0)
+Failed!  - Failed:     1, Passed:    13, Skipped:     0, Total:    14, Duration: 26 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === X1 a team wait state is added to the digest
 Failed For_AnExcludedPropertyChanges_ProducesTheSameFingerprint(WaitStates) [17 ms]
 Failed For_ATeamSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(a wait state) [1 ms]
-Failed!  - Failed:     2, Passed:    21, Skipped:     0, Total:    23, Duration: 34 ms - Lighthouse.Backend.Tests.dll (net11.0)
+Failed!  - Failed:     2, Passed:    21, Skipped:     0, Total:    23, Duration: 35 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === X2 a team blocked rule is added to the digest
 Failed For_ATeamSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(a blocked rule) [14 ms]
-Failed!  - Failed:     1, Passed:     9, Skipped:     0, Total:    10, Duration: 23 ms - Lighthouse.Backend.Tests.dll (net11.0)
+Failed!  - Failed:     1, Passed:     9, Skipped:     0, Total:    10, Duration: 24 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === X3 the staleness threshold is added to the digest
-Failed For_AnExcludedPropertyChanges_ProducesTheSameFingerprint(StalenessThresholdDays) [17 ms]
+Failed For_AnExcludedPropertyChanges_ProducesTheSameFingerprint(StalenessThresholdDays) [14 ms]
 Failed For_ATeamSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(the staleness threshold) [< 1 ms]
-Failed!  - Failed:     2, Passed:    21, Skipped:     0, Total:    23, Duration: 35 ms - Lighthouse.Backend.Tests.dll (net11.0)
+Failed!  - Failed:     2, Passed:    21, Skipped:     0, Total:    23, Duration: 31 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === X4 the blocked staleness threshold is added to the digest
-Failed For_ATeamSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(the blocked staleness threshold) [14 ms]
-Failed!  - Failed:     1, Passed:     9, Skipped:     0, Total:    10, Duration: 23 ms - Lighthouse.Backend.Tests.dll (net11.0)
+Failed For_ATeamSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(the blocked staleness threshold) [15 ms]
+Failed!  - Failed:     1, Passed:     9, Skipped:     0, Total:    10, Duration: 24 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === X5 the named cycle times are added to the digest
 Failed For_ATeamSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(a named cycle time) [17 ms]
-Failed!  - Failed:     1, Passed:     9, Skipped:     0, Total:    10, Duration: 29 ms - Lighthouse.Backend.Tests.dll (net11.0)
+Failed!  - Failed:     1, Passed:     9, Skipped:     0, Total:    10, Duration: 27 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === X6 the service level expectation is added to the digest
-Failed For_APortfolioSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(the service level expectation) [18 ms]
+Failed For_APortfolioSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(the service level expectation) [24 ms]
 Failed For_ATeamSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(the service level expectation) [< 1 ms]
-Failed!  - Failed:     2, Passed:    11, Skipped:     0, Total:    13, Duration: 33 ms - Lighthouse.Backend.Tests.dll (net11.0)
+Failed!  - Failed:     2, Passed:    11, Skipped:     0, Total:    13, Duration: 40 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === X7 the system WIP limit is added to the digest
-Failed For_ATeamSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(the system WIP limit) [16 ms]
-Failed!  - Failed:     1, Passed:     9, Skipped:     0, Total:    10, Duration: 27 ms - Lighthouse.Backend.Tests.dll (net11.0)
+Failed For_ATeamSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(the system WIP limit) [17 ms]
+Failed!  - Failed:     1, Passed:     9, Skipped:     0, Total:    10, Duration: 28 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === X8 the throughput window is added to the digest
-Failed For_ATeamSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(the throughput window) [16 ms]
-Failed!  - Failed:     1, Passed:     9, Skipped:     0, Total:    10, Duration: 27 ms - Lighthouse.Backend.Tests.dll (net11.0)
+Failed For_ATeamSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(the throughput window) [17 ms]
+Failed!  - Failed:     1, Passed:     9, Skipped:     0, Total:    10, Duration: 29 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === X9 the team feature WIP is added to the digest
 Failed For_ATeamSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(how many features the team works on at once) [14 ms]
-Failed!  - Failed:     1, Passed:     9, Skipped:     0, Total:    10, Duration: 24 ms - Lighthouse.Backend.Tests.dll (net11.0)
+Failed!  - Failed:     1, Passed:     9, Skipped:     0, Total:    10, Duration: 23 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === X10 how estimates are read is added to the digest
-Failed For_AnExcludedPropertyChanges_ProducesTheSameFingerprint(EstimationAdditionalFieldDefinitionId) [15 ms]
+Failed For_AnExcludedPropertyChanges_ProducesTheSameFingerprint(EstimationAdditionalFieldDefinitionId) [18 ms]
 Failed For_ATeamSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(how estimates are read) [< 1 ms]
-Failed!  - Failed:     2, Passed:    21, Skipped:     0, Total:    23, Duration: 30 ms - Lighthouse.Backend.Tests.dll (net11.0)
+Failed!  - Failed:     2, Passed:    21, Skipped:     0, Total:    23, Duration: 36 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === X11 the default amount of work per feature is added to the digest
 Failed For_AnExcludedPropertyChanges_ProducesTheSameFingerprint(DefaultAmountOfWorkItemsPerFeature) [18 ms]
 Failed!  - Failed:     1, Passed:    12, Skipped:     0, Total:    13, Duration: 32 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === X12 the states sized by the default amount are added to the digest
-Failed For_APortfolioSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(which states are sized by the default amount of work anyway) [23 ms]
+Failed For_APortfolioSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(which states are sized by the default amount of work anyway) [22 ms]
 Failed!  - Failed:     1, Passed:     2, Skipped:     0, Total:     3, Duration: 24 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === X13 the percentile switch is added to the digest
-Failed For_APortfolioSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(whether the default amount of work comes from a percentile) [14 ms]
-Failed!  - Failed:     1, Passed:     2, Skipped:     0, Total:     3, Duration: 25 ms - Lighthouse.Backend.Tests.dll (net11.0)
-=== X14 the default percentile is added to the digest
 Failed For_APortfolioSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(whether the default amount of work comes from a percentile) [18 ms]
-Failed!  - Failed:     1, Passed:     2, Skipped:     0, Total:     3, Duration: 29 ms - Lighthouse.Backend.Tests.dll (net11.0)
+Failed!  - Failed:     1, Passed:     2, Skipped:     0, Total:     3, Duration: 28 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== X14 the default percentile is added to the digest
+Failed For_APortfolioSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(whether the default amount of work comes from a percentile) [34 ms]
+Failed!  - Failed:     1, Passed:     2, Skipped:     0, Total:     3, Duration: 65 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === I1 a portfolio digests the query of the team on its connection
-Failed For_ATeamQueryEdit_LeavesThePortfolioOnTheSameConnectionWithTheSameFingerprint [27 ms]
-Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 27 ms - Lighthouse.Backend.Tests.dll (net11.0)
+Failed For_ATeamQueryEdit_LeavesThePortfolioOnTheSameConnectionWithTheSameFingerprint [33 ms]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 33 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === I2 a team digests the query of the portfolio on its connection
-Failed For_APortfolioQueryEdit_LeavesTheTeamOnTheSameConnectionWithTheSameFingerprint [25 ms]
-Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 25 ms - Lighthouse.Backend.Tests.dll (net11.0)
+Failed For_APortfolioQueryEdit_LeavesTheTeamOnTheSameConnectionWithTheSameFingerprint [27 ms]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 27 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === K8 every fetch-shaping edit purges a Team's stored work and history (kept host row: a team whose query changed keeps its history)
-Failed A_team_whose_query_changed_keeps_the_history_it_already_recorded [3 s]
-Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 3 s - Lighthouse.Backend.Tests.dll (net11.0)
+Failed A_team_whose_query_changed_keeps_the_history_it_already_recorded [2 s]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 2 s - Lighthouse.Backend.Tests.dll (net11.0)
 === R2 the stored refresh record of a Team keeps the full mode for a cheaper refresh
-Failed ARefreshOfATeamThatDownloadedNothingNewStoresADeltaRecordWithItsCounts [52 ms]
-Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 52 ms - Lighthouse.Backend.Tests.dll (net11.0)
+Failed ARefreshOfATeamThatDownloadedNothingNewStoresADeltaRecordWithItsCounts [54 ms]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 54 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === R3 the stored refresh record of a Portfolio keeps the full mode for a cheaper refresh
-Failed ARefreshOfAPortfolioThatDownloadedNothingNewStoresADeltaRecordWithItsCounts [84 ms]
-Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 84 ms - Lighthouse.Backend.Tests.dll (net11.0)
+Failed ARefreshOfAPortfolioThatDownloadedNothingNewStoresADeltaRecordWithItsCounts [85 ms]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 85 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === R4 the stored refresh record of a Team keeps a fetched count of one for a refresh that fetched none
-Failed ARefreshOfATeamThatDownloadedNothingNewStoresADeltaRecordWithItsCounts [52 ms]
-Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 52 ms - Lighthouse.Backend.Tests.dll (net11.0)
+Failed ARefreshOfATeamThatDownloadedNothingNewStoresADeltaRecordWithItsCounts [70 ms]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 70 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === R5 the stored refresh record of a Portfolio keeps a fetched count of one for a refresh that fetched none
-Failed ARefreshOfAPortfolioThatDownloadedNothingNewStoresADeltaRecordWithItsCounts [66 ms]
-Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 66 ms - Lighthouse.Backend.Tests.dll (net11.0)
+Failed ARefreshOfAPortfolioThatDownloadedNothingNewStoresADeltaRecordWithItsCounts [73 ms]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 73 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === R6 the stored refresh record of a Team keeps no scanned count for a cheaper refresh
-Failed ARefreshOfATeamThatDownloadedNothingNewStoresADeltaRecordWithItsCounts [52 ms]
-Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 52 ms - Lighthouse.Backend.Tests.dll (net11.0)
+Failed ARefreshOfATeamThatDownloadedNothingNewStoresADeltaRecordWithItsCounts [56 ms]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 56 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === R7 the stored refresh record of a Portfolio keeps no scanned count for a cheaper refresh
-Failed ARefreshOfAPortfolioThatDownloadedNothingNewStoresADeltaRecordWithItsCounts [64 ms]
-Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 64 ms - Lighthouse.Backend.Tests.dll (net11.0)
+Failed ARefreshOfAPortfolioThatDownloadedNothingNewStoresADeltaRecordWithItsCounts [69 ms]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 69 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== L1 the summary line of a cheaper refresh prints the full mode
+Failed A_computed_forecast_still_reads_as_its_time_alone [20 ms]
+Failed A_Team_round_whose_forecast_was_skipped_ends_with_the_skip_and_its_time [< 1 ms]
+Failed!  - Failed:     2, Passed:     0, Skipped:     0, Total:     2, Duration: 21 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== L2 the summary line prints a fetched count of one for a refresh that fetched none
+Failed A_computed_forecast_still_reads_as_its_time_alone [24 ms]
+Failed A_Team_round_whose_forecast_was_skipped_ends_with_the_skip_and_its_time [< 1 ms]
+Failed!  - Failed:     2, Passed:     0, Skipped:     0, Total:     2, Duration: 26 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== L3 the summary line prints no scanned count
+Failed A_computed_forecast_still_reads_as_its_time_alone [25 ms]
+Failed A_Team_round_whose_forecast_was_skipped_ends_with_the_skip_and_its_time [< 1 ms]
+Failed!  - Failed:     2, Passed:     0, Skipped:     0, Total:     2, Duration: 26 ms - Lighthouse.Backend.Tests.dll (net11.0)
 === production files after the breaks: git diff is clean
