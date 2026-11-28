@@ -25,6 +25,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             "OrganisationSetup:IAppSettingService",
             "OrganisationSetup:IBlackoutPeriodService",
             "OrganisationSetup:IFeatureOrdering",
+            "OrganisationSetup:UnitCreated",
+            "OrganisationSetup:UnitDeleted",
+            "OrganisationSetup:UnitId",
         ];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(LighthouseAppContext).Assembly));
@@ -76,7 +79,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(
                 published,
                 Is.EqualTo(WhatTheOtherContextsReach),
-                $"The published types of Organisation set-up were read as [{string.Join(" | ", published)}]. Expected the three Organisation set-up types that the other contexts reach. Why it matters: an empty or shrunk list lets every check below pass without looking at anything. How to fix: keep the map of what each context publishes complete for Organisation set-up.");
+                $"The published types of Organisation set-up were read as [{string.Join(" | ", published)}]. Expected the Organisation set-up types that the other contexts reach. Why it matters: an empty or shrunk list lets every check below pass without looking at anything. How to fix: keep the map of what each context publishes complete for Organisation set-up.");
         }
 
         [Test]

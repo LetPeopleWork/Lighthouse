@@ -7,6 +7,7 @@ using Lighthouse.Backend.Modules.FlowMetrics.Domain;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Access.Application;
@@ -33,6 +34,7 @@ namespace Lighthouse.Backend.API
         IBlackoutPeriodService blackoutPeriodService,
         IRbacAdministrationService rbacAdministrationService,
         IForecastFilterRuleService forecastFilterRuleService,
+        IUnitLifecycle unitLifecycle,
         ILighthouseClock clock,
         OwnerSettingRefusals ownerSettingRefusals)
         : ControllerBase
@@ -160,8 +162,7 @@ namespace Lighthouse.Backend.API
                 }
             }
 
-            teamRepository.Add(newTeam);
-            await teamRepository.Save();
+            await unitLifecycle.CreateTeam(newTeam, cancellationToken);
 
             await rbacAdministrationService.EnsureCreatorTeamAdminAsync(User, newTeam.Id, cancellationToken);
 

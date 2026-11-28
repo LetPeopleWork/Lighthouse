@@ -1,4 +1,6 @@
 ﻿using Lighthouse.Backend.API;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
@@ -31,6 +33,7 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<IRepository<WorkTrackingSystemConnection>> workTrackingSystemConnectionRepoMock;
         private Mock<ITerminologyService> terminologyServiceMock;
         private Mock<IRbacAdministrationService> rbacAdministrationServiceMock;
+        private Mock<IUnitLifecycle> unitLifecycleMock;
 
         [SetUp]
         public void Setup()
@@ -42,6 +45,10 @@ namespace Lighthouse.Backend.Tests.API
             workTrackingSystemConnectionRepoMock = new Mock<IRepository<WorkTrackingSystemConnection>>();
             terminologyServiceMock = new Mock<ITerminologyService>();
             rbacAdministrationServiceMock = new Mock<IRbacAdministrationService>();
+            unitLifecycleMock = new Mock<IUnitLifecycle>();
+            unitLifecycleMock
+                .Setup(x => x.CreatePortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((Portfolio portfolio, CancellationToken _) => new UnitSaveOutcome.UnitSaved(UnitId.ForPortfolio(portfolio.Id)));
             rbacAdministrationServiceMock
                 .Setup(x => x.GetReadablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.Distinct().ToArray());
@@ -117,8 +124,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var result = await subject.CreatePortfolio(newPortfolioSetting);
 
-            portfolioRepoMock.Verify(x => x.Add(It.IsAny<Portfolio>()));
-            portfolioRepoMock.Verify(x => x.Save());
+            unitLifecycleMock.Verify(x => x.CreatePortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()), Times.Once);
 
             using (Assert.EnterMultipleScope())
             {
@@ -417,7 +423,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(result.Result.TheProblem()?.Extensions["code"], Is.EqualTo("portfolio-field-not-on-connection"));
             }
 
-            portfolioRepoMock.Verify(x => x.Add(It.IsAny<Portfolio>()), Times.Never);
+            unitLifecycleMock.Verify(x => x.CreatePortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Test]
@@ -428,7 +434,7 @@ namespace Lighthouse.Backend.Tests.API
             var result = await CreateSubject().AnsweringWithProblemDetails().CreatePortfolio(dto);
 
             Assert.That(result.Result.TheProblem()?.Extensions["code"], Is.EqualTo("portfolio-setting-source-unknown"));
-            portfolioRepoMock.Verify(x => x.Add(It.IsAny<Portfolio>()), Times.Never);
+            unitLifecycleMock.Verify(x => x.CreatePortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Test]
@@ -453,6 +459,7 @@ namespace Lighthouse.Backend.Tests.API
                 workTrackingSystemConnectionRepoMock.Object,
                 rbacAdministrationServiceMock.Object,
                 FeatureOrderingTestHelper.FollowingTheTracker(),
+                unitLifecycleMock.Object,
                 TestToday.Clock,
                 new OwnerSettingRefusals(workTrackingSystemConnectionRepoMock.Object, terminologyServiceMock.Object)
             );

@@ -8,6 +8,7 @@ using Lighthouse.Backend.Modules.FlowMetrics.Domain;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.UpdateQueue;
 using Lighthouse.Backend.Modules.Refinement.Application;
@@ -25,6 +26,10 @@ using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.API
 {
+    // S6960 counts the injected services and reads the one only the delete uses as a second job. It is one job:
+    // this controller answers for one Team on its own route, and its delete now hands the work to the unit
+    // lifecycle. Splitting it off would give the same route a second controller and the delete guard a second place to drift.
+#pragma warning disable S6960
     [Route("api/v1/teams/{teamId:int}")]
     [Route("api/latest/teams/{teamId:int}")]
     [ApiController]
@@ -34,7 +39,7 @@ namespace Lighthouse.Backend.API
         IWorkItemRepository workItemRepository,
         ITeamUpdater teamUpdateService,
         IBlackoutPeriodService blackoutPeriodService,
-        IUpdateQueueService updateQueueService,
+        IUnitLifecycle unitLifecycle,
         IRbacAdministrationService rbacAdministrationService,
         IForecastFilterRuleService forecastFilterRuleService,
         IBlockedItemService blockedItemService,
@@ -97,28 +102,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.CanDeleteUnit)]
         public async Task<IActionResult> DeleteTeam(int teamId, CancellationToken cancellationToken)
         {
-            var workedPortfolioIds = portfolioRepository.GetPortfolioIdsForTeam(teamId);
-
-            var owningPortfolioIds = portfolioRepository.GetAll()
-                .Where(p => p.OwningTeamId == teamId)
-                .Select(p => p.Id)
-                .ToList();
-
-            IReadOnlyList<int> allAffectedIds = workedPortfolioIds.Union(owningPortfolioIds).Distinct().ToList();
-
-            await updateQueueService.EnqueueAndAwaitAsync(
-                UpdateType.TeamDelete,
-                teamId,
-                async serviceProvider =>
-                {
-                    var teams = serviceProvider.GetRequiredService<IRepository<Team>>();
-                    teams.Remove(teamId);
-                    await teams.Save();
-
-                    var dispatcher = serviceProvider.GetRequiredService<IDomainEventDispatcher>();
-                    await dispatcher.PublishAsync(new TeamDeleted(teamId, allAffectedIds), cancellationToken);
-                },
-                cancellationToken);
+            await unitLifecycle.Delete(UnitId.ForTeam(teamId), cancellationToken);
 
             return NoContent();
         }
@@ -292,4 +276,5 @@ namespace Lighthouse.Backend.API
                 ?? RuleSetValidation.ValidateStageRules(teamSetting.Refinement?.StageRules, team, forecastFilterRuleService);
         }
     }
+#pragma warning restore S6960
 }

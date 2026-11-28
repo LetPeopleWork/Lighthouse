@@ -21,6 +21,7 @@ using Microsoft.AspNetCore.Mvc;
 using Moq;
 using System.Security.Claims;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 
 namespace Lighthouse.Backend.Tests.API
 {
@@ -38,6 +39,7 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
         private Mock<IRbacAdministrationService> rbacAdministrationServiceMock;
         private Mock<IForecastFilterRuleService> forecastFilterRuleServiceMock;
+        private Mock<IUnitLifecycle> unitLifecycleMock;
 
         [SetUp]
         public void Setup()
@@ -56,6 +58,10 @@ namespace Lighthouse.Backend.Tests.API
                 .Setup(x => x.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.Distinct().ToArray());
             forecastFilterRuleServiceMock = new Mock<IForecastFilterRuleService>();
+            unitLifecycleMock = new Mock<IUnitLifecycle>();
+            unitLifecycleMock
+                .Setup(x => x.CreateTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((Team team, CancellationToken _) => new UnitSaveOutcome.UnitSaved(UnitId.ForTeam(team.Id)));
         }
 
         [Test]
@@ -235,8 +241,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var result = await subject.CreateTeam(newTeamSettings);
 
-            teamRepositoryMock.Verify(x => x.Add(It.IsAny<Team>()));
-            teamRepositoryMock.Verify(x => x.Save());
+            unitLifecycleMock.Verify(x => x.CreateTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>()), Times.Once);
 
             using (Assert.EnterMultipleScope())
             {
@@ -335,7 +340,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
                 var badRequest = result.Result as BadRequestObjectResult;
                 Assert.That(badRequest?.Value, Is.EqualTo("Throughput history must be at least 1 day."));
-                teamRepositoryMock.Verify(x => x.Add(It.IsAny<Team>()), Times.Never);
+                unitLifecycleMock.Verify(x => x.CreateTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>()), Times.Never);
             }
         }
 
@@ -395,8 +400,7 @@ namespace Lighthouse.Backend.Tests.API
             var expectedStatusCode = hasPremium ? 200 : 403;
             var expectedTimes = hasPremium ? Times.Once() : Times.Never();
 
-            teamRepositoryMock.Verify(x => x.Add(It.IsAny<Team>()), expectedTimes);
-            teamRepositoryMock.Verify(x => x.Save(), expectedTimes);
+            unitLifecycleMock.Verify(x => x.CreateTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>()), expectedTimes);
 
             using (Assert.EnterMultipleScope())
             {
@@ -685,6 +689,7 @@ namespace Lighthouse.Backend.Tests.API
                 blackoutPeriodServiceMock.Object,
                 rbacAdministrationServiceMock.Object,
                 forecastFilterRuleServiceMock.Object,
+                unitLifecycleMock.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow),
                 new OwnerSettingRefusals(workTrackingSystemConnectionRepositoryMock.Object, terminologyServiceMock.Object));
         }

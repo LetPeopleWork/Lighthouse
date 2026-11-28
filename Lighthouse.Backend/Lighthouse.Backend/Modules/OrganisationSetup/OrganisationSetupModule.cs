@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
@@ -25,6 +26,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
             serviceCollection.AddScoped<IBlackoutPeriodService, BlackoutPeriodService>();
             serviceCollection.AddScoped<IRecurringBlackoutRuleService, RecurringBlackoutRuleService>();
             serviceCollection.AddScoped<IConnectionSaveService, Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.ConnectionSaveService>();
+            serviceCollection.AddScoped<IUnitLifecycle, UnitLifecycleService>();
+            serviceCollection.AddScoped<IUnitDirectory, UnitDirectory>();
 
             return serviceCollection;
         }

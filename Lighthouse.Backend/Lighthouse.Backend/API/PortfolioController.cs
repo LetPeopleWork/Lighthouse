@@ -6,6 +6,7 @@ using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.FlowMetrics.Domain;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Platform.UpdateQueue;
@@ -36,7 +37,8 @@ namespace Lighthouse.Backend.API
         IRbacAdministrationService rbacAdministrationService,
         IFeatureOrdering featureOrdering,
         IBlockedItemService blockedItemService,
-        IUpdateQueueService updateQueueService,
+        IUnitLifecycle unitLifecycle,
+        IRefreshLogService refreshLogService,
         ILighthouseClock clock,
         OwnerSettingRefusals ownerSettingRefusals)
         : ControllerBase
@@ -74,29 +76,15 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.CanDeleteUnit)]
         public async Task<IActionResult> DeletePortfolio(int portfolioId)
         {
-            if (!portfolioRepository.Exists(portfolioId))
+            var cancellationToken = HttpContext?.RequestAborted ?? default;
+
+            var outcome = await unitLifecycle.Delete(UnitId.ForPortfolio(portfolioId), cancellationToken);
+            if (outcome is DeletionOutcome.UnitNotFound)
             {
                 return NotFound();
             }
 
-            var cancellationToken = HttpContext?.RequestAborted ?? default;
-
-            await updateQueueService.EnqueueAndAwaitAsync(
-                UpdateType.PortfolioDelete,
-                portfolioId,
-                async sp =>
-                {
-                    var portfolios = sp.GetRequiredService<IRepository<Portfolio>>();
-                    portfolios.Remove(portfolioId);
-                    await portfolios.Save();
-
-                    var logs = sp.GetRequiredService<IRefreshLogService>();
-                    await logs.RemoveRefreshLogsForEntity(RefreshType.Portfolio, portfolioId);
-
-                    var dispatcher = sp.GetRequiredService<IDomainEventDispatcher>();
-                    await dispatcher.PublishAsync(new PortfolioDeleted(portfolioId), cancellationToken);
-                },
-                cancellationToken);
+            await refreshLogService.RemoveRefreshLogsForEntity(RefreshType.Portfolio, portfolioId);
 
             return NoContent();
         }

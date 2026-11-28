@@ -20,6 +20,7 @@ using Microsoft.AspNetCore.Mvc;
 using Moq;
 using System.Security.Claims;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 
 namespace Lighthouse.Backend.Tests.API
@@ -31,7 +32,8 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<IRbacAdministrationService> rbacAdministrationServiceMock;
 
         private Mock<IPortfolioUpdater> portfolioUpdaterMock;
-        private Mock<IUpdateQueueService> updateQueueServiceMock;
+        private Mock<IUnitLifecycle> unitLifecycleMock;
+        private Mock<IRefreshLogService> refreshLogServiceMock;
         private Mock<IBlockedItemService> blockedItemServiceMock;
         private Mock<IRepository<WorkTrackingSystemConnection>> connectionRepositoryMock;
         private Mock<ITerminologyService> terminologyServiceMock;
@@ -45,7 +47,11 @@ namespace Lighthouse.Backend.Tests.API
             teamRepoMock = new Mock<IRepository<Team>>();
             rbacAdministrationServiceMock = new Mock<IRbacAdministrationService>();
             portfolioUpdaterMock = new Mock<IPortfolioUpdater>();
-            updateQueueServiceMock = new Mock<IUpdateQueueService>();
+            refreshLogServiceMock = new Mock<IRefreshLogService>();
+            unitLifecycleMock = new Mock<IUnitLifecycle>();
+            unitLifecycleMock
+                .Setup(x => x.Delete(It.IsAny<UnitId>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((UnitId unit, CancellationToken _) => new DeletionOutcome.Deleted(unit, []));
             blockedItemServiceMock = new Mock<IBlockedItemService>();
             blockedItemServiceMock
                 .Setup(x => x.GetEffectiveRuleSet(It.IsAny<WorkTrackingSystemOptionsOwner>()))
@@ -912,68 +918,46 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task DeletePortfolio_PublishesPortfolioDeletedForThatPortfolioAfterTheSave()
-        {
-            const int portfolioId = 12;
-            var whatHappened = new List<string>();
-            var portfolios = new Mock<IRepository<Portfolio>>();
-            portfolios.Setup(x => x.Remove(It.IsAny<int>())).Callback((int id) => whatHappened.Add($"removed {id}"));
-            portfolios.Setup(x => x.Save()).Callback(() => whatHappened.Add("saved")).Returns(Task.CompletedTask);
-            var queuedDelete = new Mock<IServiceProvider>();
-            queuedDelete.Setup(x => x.GetService(typeof(IRepository<Portfolio>))).Returns(portfolios.Object);
-            queuedDelete.Setup(x => x.GetService(typeof(IRefreshLogService))).Returns(Mock.Of<IRefreshLogService>());
-            queuedDelete.Setup(x => x.GetService(typeof(IDomainEventDispatcher))).Returns(new RecordingDispatcher(whatHappened));
-            portfolioRepoMock.Setup(x => x.Exists(portfolioId)).Returns(true);
-            updateQueueServiceMock
-                .Setup(x => x.EnqueueAndAwaitAsync(It.IsAny<UpdateType>(), It.IsAny<int>(), It.IsAny<Func<IServiceProvider, Task>>(), It.IsAny<CancellationToken>()))
-                .Returns((UpdateType _, int _, Func<IServiceProvider, Task> queued, CancellationToken _) => queued(queuedDelete.Object));
-
-            await CreateSubject().DeletePortfolio(portfolioId);
-
-            Assert.That(whatHappened, Is.EqualTo(new[] { $"removed {portfolioId}", "saved", $"published PortfolioDeleted {portfolioId}" }),
-                "Deleting a Portfolio did not remove it, save, and then publish PortfolioDeleted for that Portfolio, in that order. " +
-                "Work Items cleans up the Features the deletion leaves in no Portfolio only when it hears of the deletion, and only after the save does the store show the Portfolio gone; " +
-                "without the event those Features stay on the Team's Features tab until the next refresh or start. " +
-                "Publish PortfolioDeleted with the Portfolio's id through the domain event dispatcher in the queued delete, after the save.");
-        }
-
-        [Test]
-        public async Task DeletePortfolio_QueuesTheDeleteAndPublishesPortfolioDeletedUnderTheRequestsAbortToken()
+        public async Task DeletePortfolio_AsksForThePortfoliosUnitToBeDeletedUnderTheRequestsAbortToken_AndAnswersNoContent()
         {
             const int portfolioId = 12;
             using var aborted = new CancellationTokenSource();
-            var dispatcher = new Mock<IDomainEventDispatcher>();
-            var queuedDelete = new Mock<IServiceProvider>();
-            queuedDelete.Setup(x => x.GetService(typeof(IRepository<Portfolio>))).Returns(Mock.Of<IRepository<Portfolio>>());
-            queuedDelete.Setup(x => x.GetService(typeof(IRefreshLogService))).Returns(Mock.Of<IRefreshLogService>());
-            queuedDelete.Setup(x => x.GetService(typeof(IDomainEventDispatcher))).Returns(dispatcher.Object);
-            portfolioRepoMock.Setup(x => x.Exists(portfolioId)).Returns(true);
-            var queueTokenSeen = CancellationToken.None;
-            updateQueueServiceMock
-                .Setup(x => x.EnqueueAndAwaitAsync(It.IsAny<UpdateType>(), It.IsAny<int>(), It.IsAny<Func<IServiceProvider, Task>>(), It.IsAny<CancellationToken>()))
-                .Returns((UpdateType _, int _, Func<IServiceProvider, Task> queued, CancellationToken token) =>
-                {
-                    queueTokenSeen = token;
-                    return queued(queuedDelete.Object);
-                });
             var subject = CreateSubject();
             subject.ControllerContext = new ControllerContext { HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext { RequestAborted = aborted.Token } };
 
-            await subject.DeletePortfolio(portfolioId);
+            var result = await subject.DeletePortfolio(portfolioId);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(queueTokenSeen, Is.EqualTo(aborted.Token), "The queued delete must stop when the caller goes away.");
-                dispatcher.Verify(x => x.PublishAsync(It.Is<PortfolioDeleted>(e => e.PortfolioId == portfolioId), aborted.Token), Times.Once);
+                Assert.That(result, Is.InstanceOf<NoContentResult>());
+                unitLifecycleMock.Verify(x => x.Delete(UnitId.ForPortfolio(portfolioId), aborted.Token), Times.Once);
             }
         }
 
-        private sealed class RecordingDispatcher(List<string> whatHappened) : IDomainEventDispatcher
+        [Test]
+        public async Task DeletePortfolio_OnceThePortfolioIsDeleted_RemovesItsRefreshLogs()
         {
-            public Task PublishAsync<TEvent>(TEvent domainEvent, CancellationToken cancellationToken = default) where TEvent : IDomainEvent
+            const int portfolioId = 12;
+
+            await CreateSubject().DeletePortfolio(portfolioId);
+
+            refreshLogServiceMock.Verify(x => x.RemoveRefreshLogsForEntity(RefreshType.Portfolio, portfolioId), Times.Once);
+        }
+
+        [Test]
+        public async Task DeletePortfolio_NoSuchPortfolio_AnswersNotFoundAndRemovesNoRefreshLogs()
+        {
+            const int portfolioId = 12;
+            unitLifecycleMock
+                .Setup(x => x.Delete(UnitId.ForPortfolio(portfolioId), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new DeletionOutcome.UnitNotFound(UnitId.ForPortfolio(portfolioId)));
+
+            var result = await CreateSubject().DeletePortfolio(portfolioId);
+
+            using (Assert.EnterMultipleScope())
             {
-                whatHappened.Add(domainEvent is PortfolioDeleted deleted ? $"published PortfolioDeleted {deleted.PortfolioId}" : $"published {typeof(TEvent).Name}");
-                return Task.CompletedTask;
+                Assert.That(result, Is.InstanceOf<NotFoundResult>());
+                refreshLogServiceMock.Verify(x => x.RemoveRefreshLogsForEntity(It.IsAny<RefreshType>(), It.IsAny<int>()), Times.Never);
             }
         }
 
@@ -986,7 +970,8 @@ namespace Lighthouse.Backend.Tests.API
                 rbacAdministrationServiceMock.Object,
                 FeatureOrderingTestHelper.FollowingTheTracker(),
                 blockedItemServiceMock.Object,
-                updateQueueServiceMock.Object,
+                unitLifecycleMock.Object,
+                refreshLogServiceMock.Object,
                 TestToday.Clock,
                 new OwnerSettingRefusals(connectionRepositoryMock.Object, terminologyServiceMock.Object)
             );

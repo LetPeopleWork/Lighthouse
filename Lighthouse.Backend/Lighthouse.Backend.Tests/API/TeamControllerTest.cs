@@ -23,6 +23,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using System.Security.Claims;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 
 namespace Lighthouse.Backend.Tests.API
 {
@@ -34,8 +35,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private Mock<ITeamUpdater> teamUpdateServiceMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
-        private Mock<IUpdateQueueService> updateQueueServiceMock;
-        private Mock<IDomainEventDispatcher> domainEventDispatcherMock;
+        private Mock<IUnitLifecycle> unitLifecycleMock;
         private Mock<IRbacAdministrationService> rbacAdministrationServiceMock;
         private Mock<IForecastFilterRuleService> forecastFilterRuleServiceMock;
         private Mock<IBlockedItemService> blockedItemServiceMock;
@@ -55,8 +55,6 @@ namespace Lighthouse.Backend.Tests.API
             teamUpdateServiceMock = new Mock<ITeamUpdater>();
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
             blackoutPeriodServiceMock.Setup(x => x.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
-            updateQueueServiceMock = new Mock<IUpdateQueueService>();
-            domainEventDispatcherMock = new Mock<IDomainEventDispatcher>();
             rbacAdministrationServiceMock = new Mock<IRbacAdministrationService>();
             forecastFilterRuleServiceMock = new Mock<IForecastFilterRuleService>();
             forecastFilterRuleServiceMock
@@ -75,89 +73,25 @@ namespace Lighthouse.Backend.Tests.API
                 .Setup(x => x.GetReadablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.Distinct().ToArray());
 
-            var scopedServiceProvider = new Mock<IServiceProvider>();
-            scopedServiceProvider.Setup(x => x.GetService(typeof(IRepository<Team>))).Returns(teamRepositoryMock.Object);
-            scopedServiceProvider.Setup(x => x.GetService(typeof(IDomainEventDispatcher))).Returns(domainEventDispatcherMock.Object);
-
-            updateQueueServiceMock
-                .Setup(x => x.EnqueueAndAwaitAsync(It.IsAny<UpdateType>(), It.IsAny<int>(), It.IsAny<Func<IServiceProvider, Task>>(), It.IsAny<CancellationToken>()))
-                .Returns((UpdateType _, int _, Func<IServiceProvider, Task> updateTask, CancellationToken _) => updateTask(scopedServiceProvider.Object));
+            unitLifecycleMock = new Mock<IUnitLifecycle>();
+            unitLifecycleMock
+                .Setup(x => x.Delete(It.IsAny<UnitId>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((UnitId unit, CancellationToken _) => new DeletionOutcome.Deleted(unit, []));
         }
 
         [Test]
-        public async Task Delete_RemovesTeamAndSaves()
+        public async Task Delete_AsksForTheTeamsUnitToBeDeletedUnderTheCallersToken_AndAnswersNoContent()
         {
             const int teamId = 12;
+            using var aborted = new CancellationTokenSource();
 
-            var subject = CreateSubject();
+            var result = await CreateSubject().DeleteTeam(teamId, aborted.Token);
 
-            await subject.DeleteTeam(teamId, CancellationToken.None);
-
-            teamRepositoryMock.Verify(x => x.Remove(teamId));
-            teamRepositoryMock.Verify(x => x.Save());
-        }
-
-        [Test]
-        public async Task Delete_PublishesTeamDeletedEvent()
-        {
-            const int teamId = 12;
-
-            var subject = CreateSubject();
-
-            await subject.DeleteTeam(teamId, CancellationToken.None);
-
-            domainEventDispatcherMock.Verify(
-                x => x.PublishAsync(It.Is<TeamDeleted>(e => e.TeamId == teamId), It.IsAny<CancellationToken>()),
-                Times.Once);
-        }
-
-        [Test]
-        public async Task Delete_WhenTeamWorksFeaturesOfPortfolio_PublishesTeamDeletedWithThatPortfolioId()
-        {
-            const int teamId = 42;
-
-            // The team reaches this portfolio only through the features it works on, and does not own it.
-            // Deleting a team used to read the affected portfolios from a stored team-to-portfolio relation
-            // that nothing deliberately maintained, so a portfolio like this one was left with stale numbers.
-            var workedPortfolio = CreatePortfolio(1, "Portfolio A");
-            var unrelatedPortfolio = CreatePortfolio(2, "Portfolio B");
-
-            portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(teamId)).Returns([workedPortfolio.Id]);
-
-            var subject = CreateSubject(portfolios: [workedPortfolio, unrelatedPortfolio]);
-
-            await subject.DeleteTeam(teamId, CancellationToken.None);
-
-            domainEventDispatcherMock.Verify(
-                x => x.PublishAsync(
-                    It.Is<TeamDeleted>(e => e.TeamId == teamId && e.AffectedPortfolioIds.SequenceEqual(new[] { workedPortfolio.Id })),
-                    It.IsAny<CancellationToken>()),
-                Times.Once);
-        }
-
-        [Test]
-        public async Task Delete_WhenTeamOwnsAndWorksPortfolios_PublishesEveryAffectedPortfolioIdOnce()
-        {
-            const int teamId = 42;
-
-            var ownedAndWorked = CreatePortfolio(1, "Owned And Worked");
-            ownedAndWorked.OwningTeamId = teamId;
-            var ownedOnly = CreatePortfolio(2, "Owned Only");
-            ownedOnly.OwningTeamId = teamId;
-            var workedOnly = CreatePortfolio(3, "Worked Only");
-            var unrelated = CreatePortfolio(4, "Unrelated");
-
-            portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(teamId)).Returns([ownedAndWorked.Id, workedOnly.Id]);
-
-            var subject = CreateSubject(portfolios: [ownedAndWorked, ownedOnly, workedOnly, unrelated]);
-
-            await subject.DeleteTeam(teamId, CancellationToken.None);
-
-            domainEventDispatcherMock.Verify(
-                x => x.PublishAsync(
-                    It.Is<TeamDeleted>(e => e.AffectedPortfolioIds.OrderBy(id => id).SequenceEqual(new[] { ownedAndWorked.Id, ownedOnly.Id, workedOnly.Id })),
-                    It.IsAny<CancellationToken>()),
-                Times.Once);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result, Is.InstanceOf<NoContentResult>());
+                unitLifecycleMock.Verify(x => x.Delete(UnitId.ForTeam(teamId), aborted.Token), Times.Once);
+            }
         }
 
         [Test]
@@ -1304,7 +1238,7 @@ namespace Lighthouse.Backend.Tests.API
             portfolioRepositoryMock.Setup(x => x.AllWithoutForecasts()).Returns(portfolios);
 
             return new TeamController(
-                teamRepositoryMock.Object, portfolioRepositoryMock.Object, workItemRepoMock.Object, teamUpdateServiceMock.Object, blackoutPeriodServiceMock.Object, updateQueueServiceMock.Object, rbacAdministrationServiceMock.Object, forecastFilterRuleServiceMock.Object, blockedItemServiceMock.Object, licenseServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), new OwnerSettingRefusals(connectionRepositoryMock.Object, terminologyServiceMock.Object));
+                teamRepositoryMock.Object, portfolioRepositoryMock.Object, workItemRepoMock.Object, teamUpdateServiceMock.Object, blackoutPeriodServiceMock.Object, unitLifecycleMock.Object, rbacAdministrationServiceMock.Object, forecastFilterRuleServiceMock.Object, blockedItemServiceMock.Object, licenseServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), new OwnerSettingRefusals(connectionRepositoryMock.Object, terminologyServiceMock.Object));
         }
     }
 }

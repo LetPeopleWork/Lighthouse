@@ -15,8 +15,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     /// namespace that is not set-up, so the allowance is set-up's and nobody else's. Tracker integration does not build on
     /// set-up: its rule still reads set-up as another context, and its list names no edge into set-up, so a made-up
     /// Tracker integration type asking set-up's Contracts passes its rule. Set-up's events
-    /// are constructed only in set-up's Application, except where the Team controller still publishes that a Team was
-    /// deleted, so a made-up controller publishing a blackout change is named. The rules and lists are read from the rule
+    /// are constructed only in set-up's Application, so a made-up controller publishing a blackout change is named. The rules and lists are read from the rule
     /// classes that apply them, the edges and constructions from the compiled assemblies.
     /// </summary>
     [TestFixture]
@@ -46,10 +45,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             TheEvents + ".FeatureRankChanged",
         ];
 
-        // The Team controller still publishes that a Team was deleted itself. The list only shrinks.
+        // The list only shrinks.
         private static readonly string[] SetUpEventsConstructedOutsideSetUpsApplication =
         [
-            "Lighthouse.Backend.API.TeamController -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.TeamDeleted",
         ];
 
         private static readonly string[] SetUpNamespacesOpenToDownstreamModules =

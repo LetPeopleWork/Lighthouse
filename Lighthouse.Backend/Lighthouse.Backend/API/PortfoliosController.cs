@@ -6,6 +6,7 @@ using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.FlowMetrics.Domain;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Access.Application;
@@ -31,6 +32,7 @@ namespace Lighthouse.Backend.API
         IRepository<WorkTrackingSystemConnection> workTrackingSystemConnectionRepository,
         IRbacAdministrationService rbacAdministrationService,
         IFeatureOrdering featureOrdering,
+        IUnitLifecycle unitLifecycle,
         ILighthouseClock clock,
         OwnerSettingRefusals ownerSettingRefusals)
         : ControllerBase
@@ -116,8 +118,7 @@ namespace Lighthouse.Backend.API
 
             newPortfolio.SyncWithPortfolioSettings(portfolioSetting, teamRepository);
 
-            portfolioRepository.Add(newPortfolio);
-            await portfolioRepository.Save();
+            await unitLifecycle.CreatePortfolio(newPortfolio, cancellationToken);
 
             await rbacAdministrationService.EnsureCreatorPortfolioAdminAsync(User, newPortfolio.Id, cancellationToken);
 
