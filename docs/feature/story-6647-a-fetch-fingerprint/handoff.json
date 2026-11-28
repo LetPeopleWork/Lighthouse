@@ -288,7 +288,7 @@
 },
 "counters": {
 "E": 6,
-"F": 100,
+"F": 106,
 "P": 3,
 "S": 3
 },
@@ -460,12 +460,32 @@
 ],
 "text": "F27"
 }
-]
+],
+"waivers": {
+"E3": {
+"by": "F101",
+"coverage": "F104",
+"reason": "F103",
+"waived_at": "F102"
+},
+"E5": {
+"by": "F101",
+"coverage": "F106",
+"reason": "F105",
+"waived_at": "F102"
+}
+}
 },
 "facts": {
 "F1": "Story 6647, item A: FasterUpdates.Slice05FetchFingerprintTest. Move each rule its host tests prove to the lowest layer that can prove it (WorkItemService with doubles for the full-or-delta decision and its reason; FetchFingerprint for what the digest covers), keep the host only for the one refresh skeleton, the four purge-or-keep rows of the controller's save path, and two new rows that prove every fetch-shaping settings field reaches the model through the real PUT. 47 host rows become 7. Plan: docs/feature/story-6647-a-fetch-fingerprint/feature-delta.md (DESIGN, slices S1 to S3) and the T10 screen, docs/feature/story-6537-t10-backend-rules-at-unit-level/evidence/step2/screen.md section 5. No production change.",
 "F10": "Run Slice05FetchFingerprintTest and WorkItemServiceFetchDecisionTest (Debug, tokens removed), compare the ids this slice owns with s1-expected-ids.txt, then apply one deliberate break per moved rule in WorkItemService and run the named unit rows",
 "F100": "A portfolio refresh finishes as a cheaper refresh that scanned 3 records and downloaded none",
+"F101": "the maintainer (2026-11-28 21:2x, in chat)",
+"F102": "2026-11-28T20:20:51Z",
+"F103": "EXAMINE recorded E3 as an observation gap, not a contradiction: its probe budget ran out before it read the S2 and S3 id tables and breaks. The maintainer waived it.",
+"F104": "Every removed host row is mapped in evidence/s1-, s2- and s3-id-table.md. The 18, 36 and 30 breaks were each run in full by an independent oracle reviewer, and the S1 slice review and the candidate review re-ran or read them (runs/review.oracle.S1-S3.json, review.slice.S1-S3.json, review.candidate.json).",
+"F105": "EXAMINE recorded E5 as an observation gap, not a contradiction: its diff against main ran on the stale worktree base, 143 commits behind, so it listed other merged work. The maintainer waived it.",
+"F106": "Every slice oracle checks against git merge-base origin/main HEAD that no production file and no test-time-budget.json changed and that the HostUsersStillToMove guard list gained no line, and prints CHANGED or GUARD otherwise. All three oracles ran green in the candidate review (runs/review.candidate.json), and no review found a new host fixture.",
 "F11": "The host rows The_operator_is_told_that_a_configuration_change_is_why_everything_was_downloaded and An_instance_that_upgraded_into_this_release_downloads_everything_on_its_first_refresh are gone; every id in s1-expected-ids.txt is present and passes; each removed host row maps in the id table to a named WorkItemServiceFetchDecisionTest row; each deliberate break of the full-or-delta decision, its reason or the stored fingerprint, for a Team and for a Portfolio, turns its named row red",
 "F12": "A removed host row with no lower-layer row that turns red for its rule's production line; an id this slice owns missing, extra or failing; a production file, the budget file or a new guard-list line in the diff",
 "F13": "Run Slice05FetchFingerprintTest (Debug, tokens removed), compare the ids this slice owns with s2-expected-ids.txt, then break the settings-to-model mapping of one fetch-shaping field at a time for a Team and for a Portfolio and run the two seam rows",

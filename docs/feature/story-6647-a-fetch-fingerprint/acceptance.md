@@ -768,7 +768,41 @@ None.
 
 ### Waivers
 
-None.
+#### E3
+
+```text
+the maintainer (2026-11-28 21:2x, in chat)
+```
+
+```text
+2026-11-28T20:20:51Z
+```
+
+```text
+EXAMINE recorded E3 as an observation gap, not a contradiction: its probe budget ran out before it read the S2 and S3 id tables and breaks. The maintainer waived it.
+```
+
+```text
+Every removed host row is mapped in evidence/s1-, s2- and s3-id-table.md. The 18, 36 and 30 breaks were each run in full by an independent oracle reviewer, and the S1 slice review and the candidate review re-ran or read them (runs/review.oracle.S1-S3.json, review.slice.S1-S3.json, review.candidate.json).
+```
+
+#### E5
+
+```text
+the maintainer (2026-11-28 21:2x, in chat)
+```
+
+```text
+2026-11-28T20:20:51Z
+```
+
+```text
+EXAMINE recorded E5 as an observation gap, not a contradiction: its diff against main ran on the stale worktree base, 143 commits behind, so it listed other merged work. The maintainer waived it.
+```
+
+```text
+Every slice oracle checks against git merge-base origin/main HEAD that no production file and no test-time-budget.json changed and that the HostUsersStillToMove guard list gained no line, and prints CHANGED or GUARD otherwise. All three oracles ran green in the candidate review (runs/review.candidate.json), and no review found a new host fixture.
+```
 
 ## Charter
 
