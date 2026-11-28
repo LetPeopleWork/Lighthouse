@@ -74,12 +74,42 @@
 "expected": "F46",
 "stimulus": "F45",
 "user_result": "F47"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F52",
+"test": "RefreshRoundSummaryLineReasonTest: A_full_download_caused_by_a_configuration_change_ends_the_line_with_that_reason",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/UpdateQueue/RefreshRoundSummaryLineReasonTest.cs"
+},
+"expected": "F50",
+"stimulus": "F49",
+"user_result": "F51"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F56",
+"test": "RefreshRoundSummaryLineReasonTest: A_full_download_with_no_reason_to_name_leaves_the_reason_off_the_line",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/UpdateQueue/RefreshRoundSummaryLineReasonTest.cs"
+},
+"expected": "F54",
+"stimulus": "F53",
+"user_result": "F55"
 }
 ]
 },
 "counters": {
 "E": 6,
-"F": 48,
+"F": 56,
 "P": 3,
 "S": 3
 },
@@ -296,7 +326,15 @@
 "F46": "The two host rows are gone, all six unit ids pass, and no production file, budget file or guard-list line changed",
 "F47": "The backend Integration tier does less work and nothing a user sees changes",
 "F48": "A host row removed together with a production edit would pass a count-only check; the production tree, budget file and guard list are diffed",
+"F49": "A refresh that downloaded everything because the query was edited is written to the operator's log as its one summary line",
 "F5": "No production file changes, the test-host guard list does not grow, no new host fixture is added, and every fetch-shaping settings field of a Team and a Portfolio is still proven to reach the model through the real save route",
+"F50": "The line ends with reason=configuration-changed after the success flag",
+"F51": "The operator reads in the log that their edit is why everything was downloaded",
+"F52": "A line that never prints the reason, or prints it under another key, would pass a row that read only the refresh outcome; the whole line is compared",
+"F53": "A refresh that downloaded everything with no reason to name is written to the operator's log as its one summary line",
+"F54": "The line ends after the success flag with no reason= at all",
+"F55": "The operator is not told a configuration change caused a download that it did not cause",
+"F56": "A line that always prints an empty reason= would pass a row that checked only that the reason text is absent; the whole line is compared",
 "F6": "The refresh skeleton row (a query edit makes the next refresh download everything, logged and recorded) and the four purge-or-keep rows of the controller's save path stay on the host; live connector tests; any production change; the 91 s allowlist entry, which changes only after five plain CI runs",
 "F7": "WorkItemService's full-or-delta decision for a Team and a Portfolio (a changed stored fingerprint means a full download with reason configuration-changed, a missing one a full download with no reason, an unchanged one a delta, and the new fingerprint is stored after the refresh) is proven by WorkItemServiceTest rows; host rows 2 and 11 of Slice05FetchFingerprintScenarios leave",
 "F8": "Every fetch-shaping settings field of a Team and of a Portfolio is proven to reach the model by two host rows, one PUT per field and no refresh; the 18 host cases of rows 3 and 4 (each such edit makes the next refresh full) leave, their digest half resting on FetchFingerprintTest and their decision half on S1",

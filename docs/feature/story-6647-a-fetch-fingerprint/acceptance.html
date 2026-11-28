@@ -306,6 +306,66 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>A refresh that downloaded everything because the query was edited is written to the operator&#x27;s log as its one summary line
+</code></pre>
+
+<pre><code>The line ends with reason=configuration-changed after the success flag
+</code></pre>
+
+<pre><code>The operator reads in the log that their edit is why everything was downloaded
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/UpdateQueue/RefreshRoundSummaryLineReasonTest.cs</p>
+
+<p>RefreshRoundSummaryLineReasonTest: A_full_download_caused_by_a_configuration_change_ends_the_line_with_that_reason</p>
+
+<pre><code>A line that never prints the reason, or prints it under another key, would pass a row that read only the refresh outcome; the whole line is compared
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>A refresh that downloaded everything with no reason to name is written to the operator&#x27;s log as its one summary line
+</code></pre>
+
+<pre><code>The line ends after the success flag with no reason= at all
+</code></pre>
+
+<pre><code>The operator is not told a configuration change caused a download that it did not cause
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/UpdateQueue/RefreshRoundSummaryLineReasonTest.cs</p>
+
+<p>RefreshRoundSummaryLineReasonTest: A_full_download_with_no_reason_to_name_leaves_the_reason_off_the_line</p>
+
+<pre><code>A line that always prints an empty reason= would pass a row that checked only that the reason text is absent; the whole line is compared
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

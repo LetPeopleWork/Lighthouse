@@ -172,6 +172,74 @@ A host row removed together with a production edit would pass a count-only check
 
 None.
 
+##### Covers
+
+P1
+
+P2
+
+```text
+A refresh that downloaded everything because the query was edited is written to the operator's log as its one summary line
+```
+
+```text
+The line ends with reason=configuration-changed after the success flag
+```
+
+```text
+The operator reads in the log that their edit is why everything was downloaded
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/UpdateQueue\/RefreshRoundSummaryLineReasonTest\.cs
+
+RefreshRoundSummaryLineReasonTest\: A\_full\_download\_caused\_by\_a\_configuration\_change\_ends\_the\_line\_with\_that\_reason
+
+```text
+A line that never prints the reason, or prints it under another key, would pass a row that read only the refresh outcome; the whole line is compared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P2
+
+```text
+A refresh that downloaded everything with no reason to name is written to the operator's log as its one summary line
+```
+
+```text
+The line ends after the success flag with no reason= at all
+```
+
+```text
+The operator is not told a configuration change caused a download that it did not cause
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/UpdateQueue\/RefreshRoundSummaryLineReasonTest\.cs
+
+RefreshRoundSummaryLineReasonTest\: A\_full\_download\_with\_no\_reason\_to\_name\_leaves\_the\_reason\_off\_the\_line
+
+```text
+A line that always prints an empty reason= would pass a row that checked only that the reason text is absent; the whole line is compared
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

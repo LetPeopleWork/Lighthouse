@@ -9,6 +9,8 @@ SERVICE = B + "Modules/WorkItems/Application/WorkItemService.cs"
 OUTCOME = B + "Models/SyncOutcome.cs"
 
 UNITS = "FullyQualifiedName~WorkItemServiceFetchDecisionTest."
+LINE = B + "Platform/UpdateQueue/RefreshRoundSummaryLine.cs"
+LINE_ROWS = "FullyQualifiedName~RefreshRoundSummaryLineReasonTest."
 
 BREAKS = [
     ("A1 a changed fingerprint is read as unchanged and an unchanged one as changed (Team and Portfolio)", SERVICE,
@@ -36,6 +38,15 @@ BREAKS = [
      "featureHalf.Outcome with { Reason = fetchShape.Reason }", "featureHalf.Outcome with { Reason = null }"),
     ("P4 a Portfolio does not store the new fingerprint after the refresh", SERVICE,
      "portfolio.FetchFingerprint = fetchShape.Fingerprint;", "_ = fetchShape.Fingerprint;"),
+    ("L1 the summary line never prints the reason", LINE,
+     'var reason = outcome.Reason == null ? string.Empty : $" | reason={outcome.Reason}";', 'var reason = string.Empty;',
+     [LINE_ROWS]),
+    ("L2 the summary line always prints a reason, empty when there is none", LINE,
+     'var reason = outcome.Reason == null ? string.Empty : $" | reason={outcome.Reason}";', 'var reason = $" | reason={outcome.Reason}";',
+     [LINE_ROWS]),
+    ("L3 the summary line names the reason under another key", LINE,
+     '$" | reason={outcome.Reason}"', '$" | why={outcome.Reason}"',
+     [LINE_ROWS]),
 ]
 
 only = sys.argv[1:]
@@ -50,7 +61,7 @@ for name, path, old, new, *own in BREAKS:
     open(full, "w", encoding="utf-8").write(src.replace(old, new))
     try:
         p = subprocess.run(["env", "-u", "LinearAPIKey", "dotnet", "test", "Lighthouse.Backend/Lighthouse.Backend.Tests",
-                            "-c", "Debug", "--filter", own[0] if own else UNITS], cwd=R, capture_output=True, text=True,
+                            "-c", "Debug", "--filter", "|".join(own[0]) if own else UNITS], cwd=R, capture_output=True, text=True,
                            timeout=900)
         out = p.stdout + p.stderr
         print("=== " + name, flush=True)

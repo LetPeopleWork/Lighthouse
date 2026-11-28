@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Runs the host class Slice05FetchFingerprintTest and the unit class WorkItemServiceFetchDecisionTest (Debug, tokens
-removed) and compares the ids this slice owns with s1-expected-ids.txt: every row of the unit class, plus the two host
+"""Runs the host class Slice05FetchFingerprintTest and the unit classes WorkItemServiceFetchDecisionTest and
+RefreshRoundSummaryLineReasonTest (Debug, tokens removed) and compares the ids this slice owns with s1-expected-ids.txt: every row of the two unit classes, plus the two host
 rows that must be gone (a host row of this list that is still observed is EXTRA). Other host rows belong to other slices
 or stay on the host, so they are not compared. It also checks that no production or budget file changed and that the
 host-user guard list lost and gained no line, prints every difference and exits non-zero on any difference or failed
@@ -23,11 +23,13 @@ TOKENS = [
 ]
 HOST_CLASS = "Lighthouse.Backend.Tests.API.Integration.FasterUpdates.Slice05FetchFingerprintTest"
 UNIT_CLASS = "Lighthouse.Backend.Tests.Modules.WorkItems.Application.WorkItemServiceFetchDecisionTest"
+LINE_CLASS = "Lighthouse.Backend.Tests.Platform.UpdateQueue.RefreshRoundSummaryLineReasonTest"
 HOST_ROWS_THAT_LEAVE = {
     HOST_CLASS + ".The_operator_is_told_that_a_configuration_change_is_why_everything_was_downloaded",
     HOST_CLASS + ".An_instance_that_upgraded_into_this_release_downloads_everything_on_its_first_refresh",
 }
-FILTER = "FullyQualifiedName~Slice05FetchFingerprintTest.|FullyQualifiedName~WorkItemServiceFetchDecisionTest."
+FILTER = ("FullyQualifiedName~Slice05FetchFingerprintTest.|FullyQualifiedName~WorkItemServiceFetchDecisionTest."
+          "|FullyQualifiedName~RefreshRoundSummaryLineReasonTest.")
 SLICE_BASE = "37487de70"
 GUARD = "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs"
 UNTOUCHED = [
@@ -103,7 +105,7 @@ def run_ids():
     for result in root.iterfind(".//t:UnitTestResult", ns):
         outcomes[classes[result.get("testId")]] = result.get("outcome")
     return {test_id: outcome for test_id, outcome in outcomes.items()
-            if test_id.startswith(UNIT_CLASS + ".") or test_id in HOST_ROWS_THAT_LEAVE}
+            if test_id.startswith((UNIT_CLASS + ".", LINE_CLASS + ".")) or test_id in HOST_ROWS_THAT_LEAVE}
 
 
 def main():
