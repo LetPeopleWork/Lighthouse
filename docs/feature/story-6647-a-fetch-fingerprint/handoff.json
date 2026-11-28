@@ -1,0 +1,215 @@
+{
+"counters": {
+"F": 19,
+"P": 6,
+"S": 3
+},
+"design": {
+"paradigm": "object_oriented",
+"slices": {
+"S1": {
+"oracle": "docs/feature/story-6647-a-fetch-fingerprint/evidence/s1_compare_ids.py",
+"public_oracle": {
+"expected": "F14",
+"falsifier": "F15",
+"promises": [
+"P4",
+"P5",
+"P6"
+],
+"stimulus": "F13"
+},
+"supports": [
+"docs/feature/story-6647-a-fetch-fingerprint/evidence/s1-expected-ids.txt",
+"docs/feature/story-6647-a-fetch-fingerprint/evidence/s1_breaks.py",
+"docs/feature/story-6647-a-fetch-fingerprint/evidence/s1-id-table.md",
+"docs/feature/story-6647-a-fetch-fingerprint/evidence/s1-break-evidence.txt",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFetchDecisionTest.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/Slice05FetchFingerprintScenarios.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/Slice05FetchFingerprintSpecifications.cs"
+}
+],
+"verification": [
+"python3 docs/feature/story-6647-a-fetch-fingerprint/evidence/s1_compare_ids.py"
+]
+},
+"S2": {
+"oracle": "docs/feature/story-6647-a-fetch-fingerprint/evidence/s2_compare_ids.py",
+"public_oracle": {
+"expected": "F17",
+"falsifier": "F15",
+"promises": [
+"P4",
+"P5",
+"P6"
+],
+"stimulus": "F16"
+},
+"supports": [
+"docs/feature/story-6647-a-fetch-fingerprint/evidence/s2-expected-ids.txt",
+"docs/feature/story-6647-a-fetch-fingerprint/evidence/s2_breaks.py",
+"docs/feature/story-6647-a-fetch-fingerprint/evidence/s2-id-table.md",
+"docs/feature/story-6647-a-fetch-fingerprint/evidence/s2-break-evidence.txt",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/Slice05FetchFingerprintSeamScenarios.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/Slice05FetchFingerprintScenarios.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/Slice05FetchFingerprintSpecifications.cs"
+}
+],
+"verification": [
+"python3 docs/feature/story-6647-a-fetch-fingerprint/evidence/s2_compare_ids.py"
+]
+},
+"S3": {
+"oracle": "docs/feature/story-6647-a-fetch-fingerprint/evidence/s3_compare_ids.py",
+"public_oracle": {
+"expected": "F19",
+"falsifier": "F15",
+"promises": [
+"P4",
+"P5",
+"P6"
+],
+"stimulus": "F18"
+},
+"supports": [
+"docs/feature/story-6647-a-fetch-fingerprint/evidence/s3-expected-ids.txt",
+"docs/feature/story-6647-a-fetch-fingerprint/evidence/s3_breaks.py",
+"docs/feature/story-6647-a-fetch-fingerprint/evidence/s3-id-table.md",
+"docs/feature/story-6647-a-fetch-fingerprint/evidence/s3-break-evidence.txt",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Domain/FetchFingerprintTest.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/Slice05FetchFingerprintScenarios.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/Slice05FetchFingerprintSpecifications.cs"
+}
+],
+"verification": [
+"python3 docs/feature/story-6647-a-fetch-fingerprint/evidence/s3_compare_ids.py"
+]
+}
+}
+},
+"facts": {
+"F1": "Story 6647, item A: FasterUpdates.Slice05FetchFingerprintTest. Move each rule its host tests prove to the lowest layer that can prove it (WorkItemService with doubles for the full-or-delta decision and its reason; FetchFingerprint for what the digest covers), keep the host only for the one refresh skeleton, the four purge-or-keep rows of the controller's save path, and two new rows that prove every fetch-shaping settings field reaches the model through the real PUT. 47 host rows become 7. Plan: docs/feature/story-6647-a-fetch-fingerprint/feature-delta.md (DESIGN, slices S1 to S3) and the T10 screen, docs/feature/story-6537-t10-backend-rules-at-unit-level/evidence/step2/screen.md section 5. No production change.",
+"F10": "P1",
+"F11": "P2",
+"F12": "P3",
+"F13": "Run Slice05FetchFingerprintTest and WorkItemServiceFetchDecisionTest (Debug, tokens removed), compare the ids this slice owns with s1-expected-ids.txt, then apply one deliberate break per moved rule in WorkItemService and run the named unit rows",
+"F14": "The host rows The_operator_is_told_that_a_configuration_change_is_why_everything_was_downloaded and An_instance_that_upgraded_into_this_release_downloads_everything_on_its_first_refresh are gone; every id in s1-expected-ids.txt is present and passes; each removed host row maps in the id table to a named WorkItemServiceFetchDecisionTest row; each deliberate break of the full-or-delta decision, its reason or the stored fingerprint, for a Team and for a Portfolio, turns its named row red",
+"F15": "A removed host row with no lower-layer row that turns red for its rule's production line; an id this slice owns missing, extra or failing; a production file, the budget file or a new guard-list line in the diff",
+"F16": "Run Slice05FetchFingerprintTest (Debug, tokens removed), compare the ids this slice owns with s2-expected-ids.txt, then break the settings-to-model mapping of one fetch-shaping field at a time for a Team and for a Portfolio and run the two seam rows",
+"F17": "The 18 cases of An_edit_to_a_fetch_shaping_team_setting_makes_the_next_refresh_download_everything and An_edit_to_a_fetch_shaping_portfolio_setting_makes_the_next_refresh_download_every_feature are gone; two seam rows in the same fixture send each fetch-shaping field through the real PUT and pass; each removed case maps in the id table to its FetchFingerprintTest digest row and its S1 decision row; each mapping break turns a seam row red and names the field",
+"F18": "Run Slice05FetchFingerprintTest and FetchFingerprintTest (Debug, tokens removed), compare the ids this slice owns with s3-expected-ids.txt, then apply one deliberate break per moved rule in FetchFingerprint and run the named unit rows",
+"F19": "Host rows 5 to 10, 12 and 13 of the screen (22 rows) are gone; every id in s3-expected-ids.txt is present and passes; each removed row maps in the id table to a named FetchFingerprintTest row; each deliberate break (a registered property dropped from the digest, an excluded one added, collection order kept, the connection fields left out, one owner digesting the other) turns its named row red",
+"F2": "The backend Integration tier spends less time re-proving which settings edits make the next refresh download everything, and every such rule still has a test that goes red when its production line breaks",
+"F3": "Each rule a Slice05FetchFingerprint host test proves is proven by a test at the lowest layer that can prove it (a unit test of WorkItemService with doubles, or of FetchFingerprint), so the backend Integration tier takes less time",
+"F4": "No rule loses its test: every removed host row has an id-table row naming the test that now proves its rule, and one deliberate break of that rule's production line turns that test red",
+"F5": "No production file changes, the test-host guard list does not grow, no new host fixture is added, and every fetch-shaping settings field of a Team and a Portfolio is still proven to reach the model through the real save route",
+"F6": "The refresh skeleton row (a query edit makes the next refresh download everything, logged and recorded) and the four purge-or-keep rows of the controller's save path stay on the host; live connector tests; any production change; the 91 s allowlist entry, which changes only after five plain CI runs",
+"F7": "WorkItemService's full-or-delta decision for a Team and a Portfolio (a changed stored fingerprint means a full download with reason configuration-changed, a missing one a full download with no reason, an unchanged one a delta, and the new fingerprint is stored after the refresh) is proven by WorkItemServiceTest rows; host rows 2 and 11 of Slice05FetchFingerprintScenarios leave",
+"F8": "Every fetch-shaping settings field of a Team and of a Portfolio is proven to reach the model by two host rows, one PUT per field and no refresh; the 18 host cases of rows 3 and 4 (each such edit makes the next refresh full) leave, their digest half resting on FetchFingerprintTest and their decision half on S1",
+"F9": "What the fingerprint digests (state mapping, a state moved between columns, a connection field added, collections reordered, the 16 settings that change nothing about the fetch, and each owner's fingerprint independent of the other's) is proven by FetchFingerprintTest rows; host rows 5 to 10, 12 and 13 (22 rows) leave"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F10"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F11"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F12"
+}
+],
+"scope_out": [
+"F6"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F7",
+"promises": [
+"P4",
+"P5",
+"P6"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F8",
+"promises": [
+"P4",
+"P5",
+"P6"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S3",
+"observation": "F9",
+"promises": [
+"P4",
+"P5",
+"P6"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6647-a-fetch-fingerprint",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}

@@ -118,3 +118,12 @@ behaviour-free and adds nothing a user can use.**
 - [ ] `dotnet build` clean, filtered `dotnet test` green, `Test-Fast.ps1` used inside the slices
 - [ ] #6647's table refreshed when the item closes
 - [ ] Mutation: N/A, because no production code changes (stated at close)
+
+## Wave: DELIVER / [REF] Maintainer decisions (2026-11-28)
+
+- **Slices S1 to S3 and D1 accepted** as in DESIGN. The seam rows of S2 go in a new partial file of the same fixture
+  (`Slice05FetchFingerprintSeamScenarios.cs`), so no new host is built. S1's new rows go in a new
+  `WorkItemServiceFetchDecisionTest.cs`, so the 3,400-line `WorkItemServiceTest` is not frozen by an oracle approval.
+- **Rigor profile: `standard` for every slice** (acceptance designer and crafter `sonnet`; reviewers and EXAMINE `haiku`).
+- UI sketch review: N/A, because nothing a user sees changes. Architecture review owed: none; no shared decision or ADR changes.
+- No lane: the item runs in this worktree and is committed here.
