@@ -4,13 +4,15 @@ using Lighthouse.Backend.Services.Interfaces.Update;
 
 namespace Lighthouse.Backend.Modules.Forecasting.Application.Policies
 {
-    public class TeamDeletedForecastRetriggerHandler(IPortfolioUpdater portfolioUpdater) : IDomainEventHandler<TeamDeleted>
+    public class TeamDeletedForecastRetriggerHandler(IPortfolioUpdater portfolioUpdater) : IDomainEventHandler<UnitDeleted>
     {
-        public Task HandleAsync(TeamDeleted domainEvent, CancellationToken cancellationToken)
+        public Task HandleAsync(UnitDeleted domainEvent, CancellationToken cancellationToken)
         {
-            foreach (var portfolioId in domainEvent.AffectedPortfolioIds)
+            ArgumentNullException.ThrowIfNull(domainEvent);
+
+            foreach (var portfolio in domainEvent.UnitsThatReferencedIt.Where(unit => unit == UnitId.ForPortfolio(unit.Number)))
             {
-                portfolioUpdater.TriggerUpdate(portfolioId);
+                portfolioUpdater.TriggerUpdate(portfolio.Number);
             }
 
             return Task.CompletedTask;

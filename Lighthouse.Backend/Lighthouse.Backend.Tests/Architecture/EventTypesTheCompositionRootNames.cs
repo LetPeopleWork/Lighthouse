@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ["OrganisationSetup"] =
             [
                 "BlackoutConfigurationChanged", "ConnectionFetchShapeChanged", "FeatureOrderingPolicyChanged",
-                "FeatureRankChanged", "PortfolioDeleted", "TeamDeleted",
+                "FeatureRankChanged", "UnitDeleted",
             ],
             ["WorkItems"] =
             [

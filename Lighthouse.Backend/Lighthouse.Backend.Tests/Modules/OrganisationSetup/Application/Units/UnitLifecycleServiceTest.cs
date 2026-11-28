@@ -11,6 +11,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
 {
     public class UnitLifecycleServiceTest
     {
+        private static readonly string[] SavedThenAnnouncedTeam7 = ["saved", "published created Team 7"];
+
         private Mock<IRepository<Team>> teamRepositoryMock;
         private Mock<IPortfolioRepository> portfolioRepositoryMock;
         private Mock<IUpdateQueueService> updateQueueServiceMock;
@@ -60,6 +62,21 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         }
 
         [Test]
+        public async Task CreateTeam_AnnouncesTheUnitOnceItIsSaved()
+        {
+            using var aborted = new CancellationTokenSource();
+            var team = new Team { Name = "New Team" };
+            var whatHappened = new List<string>();
+            teamRepositoryMock.Setup(x => x.Save()).Callback(() => { team.Id = 7; whatHappened.Add("saved"); }).Returns(Task.CompletedTask);
+
+            await new UnitLifecycleService(teamRepositoryMock.Object, portfolioRepositoryMock.Object, updateQueueServiceMock.Object, new RecordingDispatcher(whatHappened))
+                .CreateTeam(team, aborted.Token);
+
+            Assert.That(whatHappened, Is.EqualTo(SavedThenAnnouncedTeam7),
+                "Creating a Team did not save it and then announce its unit once, in that order. The new Team has its number only once it is saved, and a reaction to the announcement must find it stored.");
+        }
+
+        [Test]
         public async Task CreatePortfolio_AddsAndSavesThePortfolio_AndAnswersItsUnit()
         {
             var portfolio = new Portfolio { Name = "New Portfolio" };
@@ -72,6 +89,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
                 portfolioRepositoryMock.Verify(x => x.Add(portfolio), Times.Once);
                 portfolioRepositoryMock.Verify(x => x.Save(), Times.Once);
                 Assert.That(outcome, Is.EqualTo(new UnitSaveOutcome.UnitSaved(new UnitId("Portfolio", 9))));
+                domainEventDispatcherMock.Verify(x => x.PublishAsync(new UnitCreated(UnitId.ForPortfolio(9)), CancellationToken.None), Times.Once);
             }
         }
 
@@ -87,7 +105,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         }
 
         [Test]
-        public async Task Delete_ATeam_PublishesTeamDeletedUnderTheCallersToken()
+        public async Task Delete_ATeam_PublishesUnitDeletedUnderTheCallersToken()
         {
             const int teamId = 12;
             using var aborted = new CancellationTokenSource();
@@ -98,13 +116,13 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
             {
                 Assert.That(queueTokenSeen, Is.EqualTo(aborted.Token), "The queued delete must stop when the caller goes away.");
                 domainEventDispatcherMock.Verify(
-                    x => x.PublishAsync(It.Is<TeamDeleted>(e => e.TeamId == teamId), aborted.Token),
+                    x => x.PublishAsync(It.Is<UnitDeleted>(e => e.Unit == UnitId.ForTeam(teamId)), aborted.Token),
                     Times.Once);
             }
         }
 
         [Test]
-        public async Task Delete_ATeamThatWorksFeaturesOfAPortfolio_PublishesTeamDeletedWithThatPortfolioId()
+        public async Task Delete_ATeamThatWorksFeaturesOfAPortfolio_PublishesUnitDeletedReferredToByThatPortfolio()
         {
             const int teamId = 42;
 
@@ -120,7 +138,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
 
             domainEventDispatcherMock.Verify(
                 x => x.PublishAsync(
-                    It.Is<TeamDeleted>(e => e.TeamId == teamId && e.AffectedPortfolioIds.SequenceEqual(new[] { workedPortfolio.Id })),
+                    It.Is<UnitDeleted>(e => e.Unit == UnitId.ForTeam(teamId) && e.UnitsThatReferencedIt.SequenceEqual(new[] { UnitId.ForPortfolio(workedPortfolio.Id) })),
                     It.IsAny<CancellationToken>()),
                 Times.Once);
         }
@@ -141,13 +159,13 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
 
             domainEventDispatcherMock.Verify(
                 x => x.PublishAsync(
-                    It.Is<TeamDeleted>(e => e.AffectedPortfolioIds.OrderBy(id => id).SequenceEqual(new[] { ownedAndWorked.Id, ownedOnly.Id, workedOnly.Id })),
+                    It.Is<UnitDeleted>(e => e.UnitsThatReferencedIt.Select(unit => unit.Number).Order().SequenceEqual(new[] { ownedAndWorked.Id, ownedOnly.Id, workedOnly.Id })),
                     It.IsAny<CancellationToken>()),
                 Times.Once);
         }
 
         [Test]
-        public async Task Delete_APortfolio_RemovesItSavesAndThenPublishesPortfolioDeleted()
+        public async Task Delete_APortfolio_RemovesItSavesAndThenPublishesUnitDeleted()
         {
             const int portfolioId = 12;
             var whatHappened = new List<string>();
@@ -160,15 +178,15 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
 
             await CreateSubject().Delete(UnitId.ForPortfolio(portfolioId), CancellationToken.None);
 
-            Assert.That(whatHappened, Is.EqualTo(new[] { $"removed {portfolioId}", "saved", $"published PortfolioDeleted {portfolioId}" }),
-                "Deleting a Portfolio did not remove it, save, and then publish PortfolioDeleted for that Portfolio, in that order. " +
+            Assert.That(whatHappened, Is.EqualTo(new[] { $"removed {portfolioId}", "saved", $"published deleted Portfolio {portfolioId}" }),
+                "Deleting a Portfolio did not remove it, save, and then publish UnitDeleted for that Portfolio, in that order. " +
                 "Work Items cleans up the Features the deletion leaves in no Portfolio only when it hears of the deletion, and only after the save does the store show the Portfolio gone; " +
                 "without the event those Features stay on the Team's Features tab until the next refresh or start. " +
-                "Publish PortfolioDeleted with the Portfolio's id through the domain event dispatcher in the queued delete, after the save.");
+                "Publish UnitDeleted with the Portfolio's unit through the domain event dispatcher in the queued delete, after the save.");
         }
 
         [Test]
-        public async Task Delete_APortfolio_QueuesTheDeleteAndPublishesPortfolioDeletedUnderTheCallersToken()
+        public async Task Delete_APortfolio_QueuesTheDeleteAndPublishesUnitDeletedUnderTheCallersToken()
         {
             const int portfolioId = 12;
             using var aborted = new CancellationTokenSource();
@@ -179,18 +197,23 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(queueTokenSeen, Is.EqualTo(aborted.Token), "The queued delete must stop when the caller goes away.");
-                domainEventDispatcherMock.Verify(x => x.PublishAsync(It.Is<PortfolioDeleted>(e => e.PortfolioId == portfolioId), aborted.Token), Times.Once);
+                domainEventDispatcherMock.Verify(x => x.PublishAsync(It.Is<UnitDeleted>(e => e.Unit == UnitId.ForPortfolio(portfolioId)), aborted.Token), Times.Once);
             }
         }
 
         private UnitLifecycleService CreateSubject()
-            => new(teamRepositoryMock.Object, portfolioRepositoryMock.Object, updateQueueServiceMock.Object);
+            => new(teamRepositoryMock.Object, portfolioRepositoryMock.Object, updateQueueServiceMock.Object, domainEventDispatcherMock.Object);
 
         private sealed class RecordingDispatcher(List<string> whatHappened) : IDomainEventDispatcher
         {
             public Task PublishAsync<TEvent>(TEvent domainEvent, CancellationToken cancellationToken = default) where TEvent : IDomainEvent
             {
-                whatHappened.Add(domainEvent is PortfolioDeleted deleted ? $"published PortfolioDeleted {deleted.PortfolioId}" : $"published {typeof(TEvent).Name}");
+                whatHappened.Add(domainEvent switch
+                {
+                    UnitDeleted deleted => $"published deleted {deleted.Unit.Level} {deleted.Unit.Number}",
+                    UnitCreated created => $"published created {created.Unit.Level} {created.Unit.Number}",
+                    _ => $"published {typeof(TEvent).Name}",
+                });
                 return Task.CompletedTask;
             }
         }

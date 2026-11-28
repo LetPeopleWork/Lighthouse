@@ -6,17 +6,22 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 {
+    /// <summary>
+    /// Creates and deletes the units of both levels and is the only place that announces it. Each announcement goes
+    /// out once the change is saved, so a reaction that reads the store sees what was stored.
+    /// </summary>
     public sealed class UnitLifecycleService(
         IRepository<Team> teamRepository,
         IPortfolioRepository portfolioRepository,
-        IUpdateQueueService updateQueueService) : IUnitLifecycle
+        IUpdateQueueService updateQueueService,
+        IDomainEventDispatcher domainEventDispatcher) : IUnitLifecycle
     {
         public async Task<UnitSaveOutcome> CreateTeam(Team team, CancellationToken cancellationToken)
         {
             teamRepository.Add(team);
             await teamRepository.Save();
 
-            return new UnitSaveOutcome.UnitSaved(UnitId.ForTeam(team.Id));
+            return await Announced(UnitId.ForTeam(team.Id), cancellationToken);
         }
 
         public async Task<UnitSaveOutcome> CreatePortfolio(Portfolio portfolio, CancellationToken cancellationToken)
@@ -24,74 +29,80 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             portfolioRepository.Add(portfolio);
             await portfolioRepository.Save();
 
-            return new UnitSaveOutcome.UnitSaved(UnitId.ForPortfolio(portfolio.Id));
+            return await Announced(UnitId.ForPortfolio(portfolio.Id), cancellationToken);
         }
 
         public Task<DeletionOutcome> Delete(UnitId unit, CancellationToken cancellationToken)
         {
             if (unit == UnitId.ForTeam(unit.Number))
             {
-                return DeleteTeam(unit.Number, cancellationToken);
+                return DeleteTeam(unit, cancellationToken);
             }
 
             if (unit == UnitId.ForPortfolio(unit.Number))
             {
-                return DeletePortfolio(unit.Number, cancellationToken);
+                return DeletePortfolio(unit, cancellationToken);
             }
 
             return Task.FromResult<DeletionOutcome>(new DeletionOutcome.UnitNotFound(unit));
         }
 
-        private async Task<DeletionOutcome> DeleteTeam(int teamId, CancellationToken cancellationToken)
+        private async Task<UnitSaveOutcome> Announced(UnitId unit, CancellationToken cancellationToken)
         {
-            var workedPortfolioIds = portfolioRepository.GetPortfolioIdsForTeam(teamId);
+            await domainEventDispatcher.PublishAsync(new UnitCreated(unit), cancellationToken);
 
-            var owningPortfolioIds = portfolioRepository.GetAll()
-                .Where(p => p.OwningTeamId == teamId)
-                .Select(p => p.Id)
-                .ToList();
-
-            IReadOnlyList<int> allAffectedIds = workedPortfolioIds.Union(owningPortfolioIds).Distinct().ToList();
-
-            await updateQueueService.EnqueueAndAwaitAsync(
-                UpdateType.TeamDelete,
-                teamId,
-                async serviceProvider =>
-                {
-                    var teams = serviceProvider.GetRequiredService<IRepository<Team>>();
-                    teams.Remove(teamId);
-                    await teams.Save();
-
-                    var dispatcher = serviceProvider.GetRequiredService<IDomainEventDispatcher>();
-                    await dispatcher.PublishAsync(new TeamDeleted(teamId, allAffectedIds), cancellationToken);
-                },
-                cancellationToken);
-
-            return new DeletionOutcome.Deleted(UnitId.ForTeam(teamId), [.. allAffectedIds.Select(UnitId.ForPortfolio)]);
+            return new UnitSaveOutcome.UnitSaved(unit);
         }
 
-        private async Task<DeletionOutcome> DeletePortfolio(int portfolioId, CancellationToken cancellationToken)
+        private Task<DeletionOutcome> DeleteTeam(UnitId team, CancellationToken cancellationToken)
         {
-            if (!portfolioRepository.Exists(portfolioId))
+            var workedPortfolioIds = portfolioRepository.GetPortfolioIdsForTeam(team.Number);
+
+            var owningPortfolioIds = portfolioRepository.GetAll()
+                .Where(p => p.OwningTeamId == team.Number)
+                .Select(p => p.Id);
+
+            IReadOnlyList<UnitId> portfoliosThatReferencedIt = [.. workedPortfolioIds.Union(owningPortfolioIds).Select(UnitId.ForPortfolio)];
+
+            return DeleteQueued(UpdateType.TeamDelete, new UnitDeleted(team, portfoliosThatReferencedIt), RemoveAndSave<Team>, cancellationToken);
+        }
+
+        private Task<DeletionOutcome> DeletePortfolio(UnitId portfolio, CancellationToken cancellationToken)
+        {
+            if (!portfolioRepository.Exists(portfolio.Number))
             {
-                return new DeletionOutcome.UnitNotFound(UnitId.ForPortfolio(portfolioId));
+                return Task.FromResult<DeletionOutcome>(new DeletionOutcome.UnitNotFound(portfolio));
             }
 
+            return DeleteQueued(UpdateType.PortfolioDelete, new UnitDeleted(portfolio, []), RemoveAndSave<Portfolio>, cancellationToken);
+        }
+
+        private async Task<DeletionOutcome> DeleteQueued(
+            UpdateType updateType,
+            UnitDeleted deletion,
+            Func<IServiceProvider, int, Task> removeAndSave,
+            CancellationToken cancellationToken)
+        {
             await updateQueueService.EnqueueAndAwaitAsync(
-                UpdateType.PortfolioDelete,
-                portfolioId,
+                updateType,
+                deletion.Unit.Number,
                 async serviceProvider =>
                 {
-                    var portfolios = serviceProvider.GetRequiredService<IRepository<Portfolio>>();
-                    portfolios.Remove(portfolioId);
-                    await portfolios.Save();
+                    await removeAndSave(serviceProvider, deletion.Unit.Number);
 
                     var dispatcher = serviceProvider.GetRequiredService<IDomainEventDispatcher>();
-                    await dispatcher.PublishAsync(new PortfolioDeleted(portfolioId), cancellationToken);
+                    await dispatcher.PublishAsync(deletion, cancellationToken);
                 },
                 cancellationToken);
 
-            return new DeletionOutcome.Deleted(UnitId.ForPortfolio(portfolioId), []);
+            return new DeletionOutcome.Deleted(deletion.Unit, deletion.UnitsThatReferencedIt);
+        }
+
+        private static async Task RemoveAndSave<TUnit>(IServiceProvider serviceProvider, int id) where TUnit : class
+        {
+            var units = serviceProvider.GetRequiredService<IRepository<TUnit>>();
+            units.Remove(id);
+            await units.Save();
         }
     }
 }

@@ -69,7 +69,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
                 await portfolios.Save();
             }
 
-            await new PortfolioDeletedOrphanedFeatureCleanupHandler(store.TheCleanup()).HandleAsync(new PortfolioDeleted(portfolio.Id), CancellationToken.None);
+            await new PortfolioDeletedOrphanedFeatureCleanupHandler(store.TheCleanup()).HandleAsync(new UnitDeleted(UnitId.ForPortfolio(portfolio.Id), []), CancellationToken.None);
         }
 
         private async Task TheStoredFeaturesAre(params string[] references)

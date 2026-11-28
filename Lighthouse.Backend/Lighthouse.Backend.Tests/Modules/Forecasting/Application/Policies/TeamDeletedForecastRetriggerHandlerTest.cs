@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
         {
             var subject = CreateSubject();
 
-            await subject.HandleAsync(new TeamDeleted(42, [3, 7]), CancellationToken.None);
+            await subject.HandleAsync(new UnitDeleted(UnitId.ForTeam(42), [UnitId.ForPortfolio(3), UnitId.ForPortfolio(7)]), CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
@@ -36,7 +36,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
         {
             var subject = CreateSubject();
 
-            await subject.HandleAsync(new TeamDeleted(42, []), CancellationToken.None);
+            await subject.HandleAsync(new UnitDeleted(UnitId.ForTeam(42), []), CancellationToken.None);
 
             portfolioUpdaterMock.Verify(x => x.TriggerUpdate(It.IsAny<int>()), Times.Never);
         }

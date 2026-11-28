@@ -33,7 +33,6 @@ namespace Lighthouse.Backend.Tests.API
 
         private Mock<IPortfolioUpdater> portfolioUpdaterMock;
         private Mock<IUnitLifecycle> unitLifecycleMock;
-        private Mock<IRefreshLogService> refreshLogServiceMock;
         private Mock<IBlockedItemService> blockedItemServiceMock;
         private Mock<IRepository<WorkTrackingSystemConnection>> connectionRepositoryMock;
         private Mock<ITerminologyService> terminologyServiceMock;
@@ -47,7 +46,6 @@ namespace Lighthouse.Backend.Tests.API
             teamRepoMock = new Mock<IRepository<Team>>();
             rbacAdministrationServiceMock = new Mock<IRbacAdministrationService>();
             portfolioUpdaterMock = new Mock<IPortfolioUpdater>();
-            refreshLogServiceMock = new Mock<IRefreshLogService>();
             unitLifecycleMock = new Mock<IUnitLifecycle>();
             unitLifecycleMock
                 .Setup(x => x.Delete(It.IsAny<UnitId>(), It.IsAny<CancellationToken>()))
@@ -935,17 +933,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task DeletePortfolio_OnceThePortfolioIsDeleted_RemovesItsRefreshLogs()
-        {
-            const int portfolioId = 12;
-
-            await CreateSubject().DeletePortfolio(portfolioId);
-
-            refreshLogServiceMock.Verify(x => x.RemoveRefreshLogsForEntity(RefreshType.Portfolio, portfolioId), Times.Once);
-        }
-
-        [Test]
-        public async Task DeletePortfolio_NoSuchPortfolio_AnswersNotFoundAndRemovesNoRefreshLogs()
+        public async Task DeletePortfolio_NoSuchPortfolio_AnswersNotFound()
         {
             const int portfolioId = 12;
             unitLifecycleMock
@@ -954,11 +942,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var result = await CreateSubject().DeletePortfolio(portfolioId);
 
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result, Is.InstanceOf<NotFoundResult>());
-                refreshLogServiceMock.Verify(x => x.RemoveRefreshLogsForEntity(It.IsAny<RefreshType>(), It.IsAny<int>()), Times.Never);
-            }
+            Assert.That(result, Is.InstanceOf<NotFoundResult>());
         }
 
         private PortfolioController CreateSubject()
@@ -971,7 +955,6 @@ namespace Lighthouse.Backend.Tests.API
                 FeatureOrderingTestHelper.FollowingTheTracker(),
                 blockedItemServiceMock.Object,
                 unitLifecycleMock.Object,
-                refreshLogServiceMock.Object,
                 TestToday.Clock,
                 new OwnerSettingRefusals(connectionRepositoryMock.Object, terminologyServiceMock.Object)
             );

@@ -146,7 +146,6 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "Models/BlackoutDaysExtensions.cs",
                 "Models/FeatureOrderingPolicy.cs",
                 "Modules/OrganisationSetup/Domain/ManualRankComparer.cs",
-                "Modules/OrganisationSetup/Contracts/TeamDeleted.cs",
                 "Modules/OrganisationSetup/Contracts/BlackoutConfigurationChanged.cs",
                 "Modules/OrganisationSetup/Contracts/FeatureOrderingPolicyChanged.cs",
                 "Modules/OrganisationSetup/Contracts/FeatureRankChanged.cs"),

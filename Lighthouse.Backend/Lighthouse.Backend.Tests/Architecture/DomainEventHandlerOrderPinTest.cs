@@ -55,14 +55,10 @@ namespace Lighthouse.Backend.Tests.Architecture
             "FeatureRankChangedForecastTriggerHandler",
         ];
 
-        private static readonly string[] TeamDeletedOrder =
+        private static readonly string[] UnitDeletedOrder =
         [
             "TeamDeletedRefreshLogCleanupHandler",
             "TeamDeletedForecastRetriggerHandler",
-        ];
-
-        private static readonly string[] PortfolioDeletedOrder =
-        [
             "PortfolioDeletedOrphanedFeatureCleanupHandler",
         ];
 
@@ -89,9 +85,8 @@ namespace Lighthouse.Backend.Tests.Architecture
                 typeof(PortfolioFeaturesRefreshed),
                 typeof(FeatureOrderingPolicyChanged),
                 typeof(FeatureRankChanged),
-                typeof(TeamDeleted),
-                typeof(PortfolioForecastsUpdated),
-                typeof(PortfolioDeleted));
+                typeof(UnitDeleted),
+                typeof(PortfolioForecastsUpdated));
         }
 
         [Test]
@@ -141,13 +136,13 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
-        public void HandlersOfATeamDeletion_ForgetTheRefreshLogBeforeTheForecastsRetrigger()
+        public void HandlersOfAUnitDeletion_ForgetTheRefreshLogThenRetriggerTheForecastsThenCleanUpOrphanedFeatures()
         {
-            var handedOut = HandlersInTheOrderTheContainerHandsThemOut<TeamDeleted>();
+            var handedOut = HandlersInTheOrderTheContainerHandsThemOut<UnitDeleted>();
 
-            Assert.That(handedOut, Is.EqualTo(TeamDeletedOrder),
-                "The handlers of a team deletion no longer come in the order the start-up code registers them today. " +
-                "The dispatcher runs them in this order, so a new order changes what the forecast retrigger finds after a team is deleted. " +
+            Assert.That(handedOut, Is.EqualTo(UnitDeletedOrder),
+                "The handlers of a unit deletion no longer come in the order the start-up code registers them today: the refresh-log clean-up, the forecast retrigger, then the orphaned-Feature clean-up. " +
+                "The dispatcher runs them in this order, so a new order changes what the forecast retrigger finds after a Team is deleted, and without the last one deleting a Portfolio leaves its Features on the Team's Features tab until the next refresh or start. " +
                 "Put the registrations back in their old order, or, if the new order is intended, change the list in this test in the same commit and say why.");
         }
 
@@ -160,17 +155,6 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "The handlers of a portfolio forecast update no longer come in the order the start-up code registers them today: the Delivery metric snapshot recording, then the Delivery forecast publishing. " +
                 "The dispatcher runs them in this order, so publishing first would publish forecasts before the snapshot of the Delivery metrics is recorded, and a missing handler stops its reaction altogether. " +
                 "Put the registrations back in their old order, or, if the new order is intended, change the list in this test in the same commit and say why.");
-        }
-
-        [Test]
-        public void HandlersOfAPortfolioDeletion_AreTheOrphanedFeatureCleanupAlone()
-        {
-            var handedOut = HandlersInTheOrderTheContainerHandsThemOut<PortfolioDeleted>();
-
-            Assert.That(handedOut, Is.EqualTo(PortfolioDeletedOrder),
-                "The handlers of a Portfolio deletion are not the orphaned-Feature clean-up alone. " +
-                "Without that registration, deleting a Portfolio leaves its Features on the Team's Features tab until the next refresh or start. " +
-                "Register the clean-up reaction for PortfolioDeleted beside the Team deletion handlers, or, if another handler is intended, change the list in this test in the same commit and say why.");
         }
 
         [Test]

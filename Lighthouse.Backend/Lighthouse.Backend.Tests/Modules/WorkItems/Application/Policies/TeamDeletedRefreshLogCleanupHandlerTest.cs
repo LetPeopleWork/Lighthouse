@@ -24,9 +24,29 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
 
             var subject = CreateSubject();
 
-            await subject.HandleAsync(new TeamDeleted(teamId, []), CancellationToken.None);
+            await subject.HandleAsync(new UnitDeleted(UnitId.ForTeam(teamId), []), CancellationToken.None);
 
-            refreshLogServiceMock.Verify(x => x.RemoveRefreshLogsForEntity(RefreshType.Team, teamId), Times.Once);
+            using (Assert.EnterMultipleScope())
+            {
+                refreshLogServiceMock.Verify(x => x.RemoveRefreshLogsForEntity(RefreshType.Team, teamId), Times.Once);
+                refreshLogServiceMock.Verify(x => x.RemoveRefreshLogsForEntity(RefreshType.Portfolio, It.IsAny<int>()), Times.Never);
+            }
+        }
+
+        [Test]
+        public async Task HandleAsync_RemovesPortfolioRefreshLogsForDeletedPortfolio()
+        {
+            const int portfolioId = 12;
+
+            var subject = CreateSubject();
+
+            await subject.HandleAsync(new UnitDeleted(UnitId.ForPortfolio(portfolioId), []), CancellationToken.None);
+
+            using (Assert.EnterMultipleScope())
+            {
+                refreshLogServiceMock.Verify(x => x.RemoveRefreshLogsForEntity(RefreshType.Portfolio, portfolioId), Times.Once);
+                refreshLogServiceMock.Verify(x => x.RemoveRefreshLogsForEntity(RefreshType.Team, It.IsAny<int>()), Times.Never);
+            }
         }
 
         private TeamDeletedRefreshLogCleanupHandler CreateSubject()

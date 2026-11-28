@@ -38,7 +38,6 @@ namespace Lighthouse.Backend.API
         IFeatureOrdering featureOrdering,
         IBlockedItemService blockedItemService,
         IUnitLifecycle unitLifecycle,
-        IRefreshLogService refreshLogService,
         ILighthouseClock clock,
         OwnerSettingRefusals ownerSettingRefusals)
         : ControllerBase
@@ -83,8 +82,6 @@ namespace Lighthouse.Backend.API
             {
                 return NotFound();
             }
-
-            await refreshLogService.RemoveRefreshLogsForEntity(RefreshType.Portfolio, portfolioId);
 
             return NoContent();
         }

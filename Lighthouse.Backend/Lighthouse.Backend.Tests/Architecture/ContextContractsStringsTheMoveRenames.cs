@@ -21,7 +21,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             new(Tests + "Architecture/OrganisationSetupMembership.cs", "Models/Events/BlackoutConfigurationChanged", "Modules/OrganisationSetup/Contracts/BlackoutConfigurationChanged"),
             new(Tests + "Architecture/OrganisationSetupMembership.cs", "Models/Events/FeatureOrderingPolicyChanged", "Modules/OrganisationSetup/Contracts/FeatureOrderingPolicyChanged"),
             new(Tests + "Architecture/OrganisationSetupMembership.cs", "Models/Events/FeatureRankChanged", "Modules/OrganisationSetup/Contracts/FeatureRankChanged"),
-            new(Tests + "Architecture/OrganisationSetupMembership.cs", "Models/Events/TeamDeleted", "Modules/OrganisationSetup/Contracts/TeamDeleted"),
             new(Tests + "Architecture/OrganisationSetupMembershipArchUnitTest.cs", @"^Lighthouse\.Backend\.(Services\.Interfaces|Modules\.OrganisationSetup\.Application)\.IFeatureOrdering$", @"^Lighthouse\.Backend\.(Services\.Interfaces|Modules\.OrganisationSetup\.Contracts)\.IFeatureOrdering$"),
             new(Tests + "Architecture/OrganisationSetupStringsTheMoveRenames.cs", "Lighthouse.Backend.Modules.OrganisationSetup.Application.IAppSettingService", "Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IAppSettingService"),
             new(Tests + "Architecture/OrganisationSetupStringsTheMoveRenames.cs", "Lighthouse.Backend.Modules.OrganisationSetup.Application.IBlackoutPeriodService", "Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IBlackoutPeriodService"),

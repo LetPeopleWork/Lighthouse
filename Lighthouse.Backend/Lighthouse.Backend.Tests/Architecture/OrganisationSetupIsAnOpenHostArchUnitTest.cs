@@ -39,7 +39,8 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] SetUpEvents =
         [
-            TheEvents + ".TeamDeleted",
+            TheEvents + ".UnitCreated",
+            TheEvents + ".UnitDeleted",
             TheEvents + ".BlackoutConfigurationChanged",
             TheEvents + ".FeatureOrderingPolicyChanged",
             TheEvents + ".FeatureRankChanged",

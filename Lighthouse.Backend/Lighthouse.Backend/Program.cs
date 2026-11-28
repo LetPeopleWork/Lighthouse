@@ -1465,9 +1465,9 @@ namespace Lighthouse.Backend
              serviceCollection.AddScoped<IDomainEventHandler<PortfolioFeaturesRefreshed>, DemoBlockedHistoryBackfillHandler>();
              serviceCollection.AddScoped<IDomainEventHandler<TeamDataRefreshed>, DemoPercentilesBackfillHandler>();
              serviceCollection.AddScoped<IDomainEventHandler<PortfolioFeaturesRefreshed>, DemoPercentilesBackfillHandler>();
-            serviceCollection.AddScoped<IDomainEventHandler<TeamDeleted>, TeamDeletedRefreshLogCleanupHandler>();
-            serviceCollection.AddScoped<IDomainEventHandler<TeamDeleted>, TeamDeletedForecastRetriggerHandler>();
-            serviceCollection.AddScoped<IDomainEventHandler<PortfolioDeleted>, PortfolioDeletedOrphanedFeatureCleanupHandler>();
+            serviceCollection.AddScoped<IDomainEventHandler<UnitDeleted>, TeamDeletedRefreshLogCleanupHandler>();
+            serviceCollection.AddScoped<IDomainEventHandler<UnitDeleted>, TeamDeletedForecastRetriggerHandler>();
+            serviceCollection.AddScoped<IDomainEventHandler<UnitDeleted>, PortfolioDeletedOrphanedFeatureCleanupHandler>();
             serviceCollection.AddScoped<IDomainEventHandler<ConnectionFetchShapeChanged>, ConnectionFetchShapeChangedUpdateTriggerHandler>();
             serviceCollection.AddScoped<IDomainEventHandler<WorkItemBlocked>, WorkItemBlockedTransitionCaptureHandler>();
             serviceCollection.AddScoped<IDomainEventHandler<WorkItemUnblocked>, WorkItemBlockedTransitionCloseHandler>();

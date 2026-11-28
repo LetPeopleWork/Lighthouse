@@ -5,11 +5,24 @@ using Lighthouse.Backend.Platform.DomainEvents;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Application.Policies
 {
-    public class TeamDeletedRefreshLogCleanupHandler(IRefreshLogService refreshLogService) : IDomainEventHandler<TeamDeleted>
+    public class TeamDeletedRefreshLogCleanupHandler(IRefreshLogService refreshLogService) : IDomainEventHandler<UnitDeleted>
     {
-        public Task HandleAsync(TeamDeleted domainEvent, CancellationToken cancellationToken)
+        public Task HandleAsync(UnitDeleted domainEvent, CancellationToken cancellationToken)
         {
-            return refreshLogService.RemoveRefreshLogsForEntity(RefreshType.Team, domainEvent.TeamId);
+            ArgumentNullException.ThrowIfNull(domainEvent);
+
+            var unit = domainEvent.Unit;
+            if (unit == UnitId.ForTeam(unit.Number))
+            {
+                return refreshLogService.RemoveRefreshLogsForEntity(RefreshType.Team, unit.Number);
+            }
+
+            if (unit == UnitId.ForPortfolio(unit.Number))
+            {
+                return refreshLogService.RemoveRefreshLogsForEntity(RefreshType.Portfolio, unit.Number);
+            }
+
+            return Task.CompletedTask;
         }
     }
 }
