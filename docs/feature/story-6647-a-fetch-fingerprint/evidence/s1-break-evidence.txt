@@ -1,0 +1,51 @@
+=== A1 a changed fingerprint is read as unchanged and an unchanged one as changed (Team and Portfolio)
+Failed UpdateFeaturesForPortfolio_NoFingerprintWasEverStored_DownloadsEveryFeatureWithoutNamingAReason [241 ms]
+Failed UpdateFeaturesForPortfolio_NothingWasEditedSinceTheLastRefresh_DownloadsOnlyWhatMovedAndNamesNoReason [46 ms]
+Failed UpdateFeaturesForPortfolio_TheQueryWasEditedSinceTheLastRefresh_DownloadsEveryFeatureAndSaysAConfigurationChangeIsWhy [24 ms]
+Failed UpdateWorkItemsForTeam_NoFingerprintWasEverStored_DownloadsTheWholeQueryWithoutNamingAReason [29 ms]
+Failed UpdateWorkItemsForTeam_NothingWasEditedSinceTheLastRefresh_DownloadsOnlyWhatMovedAndNamesNoReason [26 ms]
+Failed UpdateWorkItemsForTeam_TheQueryWasEditedSinceTheLastRefresh_DownloadsTheWholeQueryAndSaysAConfigurationChangeIsWhy [18 ms]
+Failed!  - Failed:     6, Passed:     0, Skipped:     0, Total:     6, Duration: 388 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== A2 a missing fingerprint is blamed on a configuration change (Team and Portfolio)
+Failed UpdateFeaturesForPortfolio_NoFingerprintWasEverStored_DownloadsEveryFeatureWithoutNamingAReason [173 ms]
+Failed UpdateWorkItemsForTeam_NoFingerprintWasEverStored_DownloadsTheWholeQueryWithoutNamingAReason [26 ms]
+Failed!  - Failed:     2, Passed:     4, Skipped:     0, Total:     6, Duration: 276 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== A3 the reason goes to the missing fingerprint instead of the changed one (Team and Portfolio)
+Failed UpdateFeaturesForPortfolio_NoFingerprintWasEverStored_DownloadsEveryFeatureWithoutNamingAReason [194 ms]
+Failed UpdateFeaturesForPortfolio_TheQueryWasEditedSinceTheLastRefresh_DownloadsEveryFeatureAndSaysAConfigurationChangeIsWhy [21 ms]
+Failed UpdateWorkItemsForTeam_NoFingerprintWasEverStored_DownloadsTheWholeQueryWithoutNamingAReason [30 ms]
+Failed UpdateWorkItemsForTeam_TheQueryWasEditedSinceTheLastRefresh_DownloadsTheWholeQueryAndSaysAConfigurationChangeIsWhy [16 ms]
+Failed!  - Failed:     4, Passed:     2, Skipped:     0, Total:     6, Duration: 305 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== A4 the configuration-changed reason carries another word (Team and Portfolio)
+Failed UpdateFeaturesForPortfolio_TheQueryWasEditedSinceTheLastRefresh_DownloadsEveryFeatureAndSaysAConfigurationChangeIsWhy [43 ms]
+Failed UpdateWorkItemsForTeam_TheQueryWasEditedSinceTheLastRefresh_DownloadsTheWholeQueryAndSaysAConfigurationChangeIsWhy [17 ms]
+Failed!  - Failed:     2, Passed:     4, Skipped:     0, Total:     6, Duration: 318 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== T1 a Team always downloads the whole query even when nothing changed
+Failed UpdateWorkItemsForTeam_NothingWasEditedSinceTheLastRefresh_DownloadsOnlyWhatMovedAndNamesNoReason [52 ms]
+Failed!  - Failed:     1, Passed:     5, Skipped:     0, Total:     6, Duration: 370 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== T2 a Team never downloads the whole query because the fingerprint changed
+Failed UpdateWorkItemsForTeam_NoFingerprintWasEverStored_DownloadsTheWholeQueryWithoutNamingAReason [85 ms]
+Failed UpdateWorkItemsForTeam_TheQueryWasEditedSinceTheLastRefresh_DownloadsTheWholeQueryAndSaysAConfigurationChangeIsWhy [16 ms]
+Failed!  - Failed:     2, Passed:     4, Skipped:     0, Total:     6, Duration: 476 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== T3 a Team's refresh outcome drops the reason
+Failed UpdateWorkItemsForTeam_TheQueryWasEditedSinceTheLastRefresh_DownloadsTheWholeQueryAndSaysAConfigurationChangeIsWhy [86 ms]
+Failed!  - Failed:     1, Passed:     5, Skipped:     0, Total:     6, Duration: 689 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== T4 a Team does not store the new fingerprint after the refresh
+Failed UpdateWorkItemsForTeam_NoFingerprintWasEverStored_DownloadsTheWholeQueryWithoutNamingAReason [119 ms]
+Failed UpdateWorkItemsForTeam_TheQueryWasEditedSinceTheLastRefresh_DownloadsTheWholeQueryAndSaysAConfigurationChangeIsWhy [33 ms]
+Failed!  - Failed:     2, Passed:     4, Skipped:     0, Total:     6, Duration: 729 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== P1 a Portfolio always downloads every Feature even when nothing changed
+Failed UpdateFeaturesForPortfolio_NothingWasEditedSinceTheLastRefresh_DownloadsOnlyWhatMovedAndNamesNoReason [38 ms]
+Failed!  - Failed:     1, Passed:     5, Skipped:     0, Total:     6, Duration: 318 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== P2 a Portfolio never downloads every Feature because the fingerprint changed
+Failed UpdateFeaturesForPortfolio_NoFingerprintWasEverStored_DownloadsEveryFeatureWithoutNamingAReason [234 ms]
+Failed UpdateFeaturesForPortfolio_TheQueryWasEditedSinceTheLastRefresh_DownloadsEveryFeatureAndSaysAConfigurationChangeIsWhy [19 ms]
+Failed!  - Failed:     2, Passed:     4, Skipped:     0, Total:     6, Duration: 364 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== P3 a Portfolio's refresh outcome drops the reason
+Failed UpdateFeaturesForPortfolio_TheQueryWasEditedSinceTheLastRefresh_DownloadsEveryFeatureAndSaysAConfigurationChangeIsWhy [44 ms]
+Failed!  - Failed:     1, Passed:     5, Skipped:     0, Total:     6, Duration: 307 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== P4 a Portfolio does not store the new fingerprint after the refresh
+Failed UpdateFeaturesForPortfolio_NoFingerprintWasEverStored_DownloadsEveryFeatureWithoutNamingAReason [201 ms]
+Failed UpdateFeaturesForPortfolio_TheQueryWasEditedSinceTheLastRefresh_DownloadsEveryFeatureAndSaysAConfigurationChangeIsWhy [21 ms]
+Failed!  - Failed:     2, Passed:     4, Skipped:     0, Total:     6, Duration: 315 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== production files after the breaks: git diff is clean
