@@ -86,8 +86,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             Event("FeatureRankChanged", "OrganisationSetup"),
             Event("PortfolioDeleted", "OrganisationSetup"),
             Event("TeamDeleted", "OrganisationSetup"),
-            Seed("UnitCreated", "OrganisationSetup", "Application.Units"),
-            Seed("UnitDeleted", "OrganisationSetup", "Application.Units"),
+            Event("UnitCreated", "OrganisationSetup"),
+            Event("UnitDeleted", "OrganisationSetup"),
             Closure("UnitId", "OrganisationSetup", "Application.Units"),
         ];
 

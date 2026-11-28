@@ -385,7 +385,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Owned("Team", "OrganisationSetup", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached),
             CatalogueRow.Owned("TerminologyEntry", "OrganisationSetup", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.InfraReached),
             CatalogueRow.Owned("ThroughputSettings", "OrganisationSetup", Shared, KernelBlocker.HeldBy, KernelBlocker.Shared),
-            CatalogueRow.Owned("UpdateType", "Platform", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy),
+            CatalogueRow.Owned("UpdateType", "Platform", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.Shared),
             CatalogueRow.Owned("UsageData.UsageDataConsent", "Platform", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.InfraReached),
             CatalogueRow.Owned("UsageData.UsageDataDecision", "Platform", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.InfraReached),
             CatalogueRow.Owned("UsageData.UsageDataEventName", "Platform", Wire, KernelBlocker.Wire),
