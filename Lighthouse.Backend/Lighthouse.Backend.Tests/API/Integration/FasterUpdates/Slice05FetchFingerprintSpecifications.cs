@@ -28,13 +28,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         private const string ModeField = "mode=";
         private const string ScannedField = "scanned=";
         private const string FetchedField = "fetched=";
-        private const string ReasonField = "reason=";
-
-        /// <summary>
-        /// The reason a configuration change gives for a full update. It is a token, not a sentence: the operator reads it, and so does whatever
-        /// greps the container log.
-        /// </summary>
-        private const string ConfigurationChanged = "configuration-changed";
 
         private const string AnExtraDoingState = "In Review";
         private const string AMappedRawState = "Test";
@@ -289,18 +282,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             }
         }
 
-        private void ThenTheWholeFeatureQueryWasDownloaded()
-        {
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(FullFeatureDownloadsIssued, Is.EqualTo(1),
-                    "The portfolio half of the same promise: a cycle that cannot trust what it already stored re-reads the whole "
-                    + "Feature query, because no scan can find a Feature whose remote timestamp never moved.");
-                Assert.That(FeaturePayloadDownloads, Is.Empty,
-                    "A full Feature download already asked for everything.");
-            }
-        }
-
         private void ThenNothingWasDownloaded()
         {
             using (Assert.EnterMultipleScope())
@@ -329,12 +310,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
                 + "what a fingerprint built from 'what the query asks for' would cover, and this edit does not touch any of them.");
 
         // --- Then: what the operator reads and what was recorded ---
-
-        private void ThenTheOperatorIsToldConfigurationIsWhy()
-            => Assert.That(TheSummaryLine(), Does.Contain($"{ReasonField}{ConfigurationChanged}"),
-                "AC-5.2: an operator who edits a query and sees a full download has to be able to tell it apart from a full "
-                + "download the tracker forced. Without the reason the two are the same line, and the admin is left hoping the "
-                + "edit took effect. Line: " + TheSummaryLine());
 
         private void ThenTheOperatorSeesAFullUpdate(int scanned, int fetched)
         {

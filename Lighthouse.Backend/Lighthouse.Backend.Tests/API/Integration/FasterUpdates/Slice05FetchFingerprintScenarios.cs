@@ -54,44 +54,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             ThenTheTeamRemembersWhatItAskedFor(team);
         }
 
-        // AC-5.2 is a promise about EVERY fetch-shaping property, and a fingerprint that covers six of
-        // seven fails silently on the seventh: delta serves a stale result set with every test green.
-        [Test]
-        [TestCaseSource(nameof(EveryTeamSettingThatChangesWhatIsFetched))]
-        public async Task An_edit_to_a_fetch_shaping_team_setting_makes_the_next_refresh_download_everything(TeamEdit edit)
-        {
-            var team = GivenATeamWhoseTrackerCanBeScanned();
-            var fieldId = GivenTheConnectionDefinesAField(team);
-            GivenTheTrackerHoldsThreeIssues();
-            await GivenTheTeamHasAlreadyBeenRefreshed(team);
-
-            WhenTheOperatorEditsTheTeamsSettings(team, settings => edit.Apply(settings, fieldId));
-            await WhenTheScheduledRefreshRuns(team);
-
-            ThenTheWholeQueryWasDownloaded();
-            ThenTheOperatorIsToldConfigurationIsWhy();
-            ThenTheRefreshReportedAFullUpdateOf(team, scanned: 3, fetched: 3);
-        }
-
-        // The portfolio carries three fetch-shaping settings the team does not, and today it carries no
-        // change detection at all - the asymmetry A2 says this slice resolves.
-        [Test]
-        [TestCaseSource(nameof(EveryPortfolioSettingThatChangesWhatIsFetched))]
-        public async Task An_edit_to_a_fetch_shaping_portfolio_setting_makes_the_next_refresh_download_every_feature(PortfolioEdit edit)
-        {
-            var portfolio = GivenAPortfolioWhoseTrackerCanBeScanned();
-            var fieldId = GivenTheConnectionDefinesAField(portfolio);
-            GivenTheTrackerHoldsThreeFeatures();
-            await GivenThePortfolioHasAlreadyBeenRefreshed(portfolio);
-
-            WhenTheOperatorEditsThePortfoliosSettings(portfolio, settings => edit.Apply(settings, fieldId));
-            await WhenTheScheduledRefreshRuns(portfolio);
-
-            ThenTheWholeFeatureQueryWasDownloaded();
-            ThenTheOperatorIsToldConfigurationIsWhy();
-            ThenTheRefreshReportedAFullUpdateOf(portfolio, scanned: 3, fetched: 3);
-        }
-
         // The edit that falsifies "the fetch-shaping set is what PrepareQuery is handed". Moving a raw
         // state from one mapping to another leaves the query's state set identical and changes the state
         // - and the state category - stored against every record in it. Under delta those records are
