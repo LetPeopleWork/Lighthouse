@@ -188,6 +188,8 @@ docs\/feature\/story\-6647\-a\-fetch\-fingerprint\/evidence\/s3\-break\-evidence
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Domain\/FetchFingerprintTest\.cs
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/RefreshLogKeepsTheSyncModeTest\.cs
+
 None.
 
 None.
