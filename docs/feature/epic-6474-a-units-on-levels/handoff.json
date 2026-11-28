@@ -432,10 +432,10 @@
 "C": 2,
 "D": 18,
 "E": 6,
-"F": 698,
+"F": 706,
 "K": 6,
 "L": 5,
-"N": 17,
+"N": 20,
 "P": 6,
 "S": 5,
 "T": 16,
@@ -1151,22 +1151,50 @@
 "name": "commitTx",
 "site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs",
 "symbol": "RbacAdministrationService"
+},
+{
+"atomicity": "F700",
+"kind": "Action",
+"name": "createL",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs",
+"symbol": "ApiKeyService"
+},
+{
+"atomicity": "F700",
+"kind": "Action",
+"name": "addLRow",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs",
+"symbol": "ApiKeyService"
+},
+{
+"atomicity": "F701",
+"kind": "Action",
+"name": "removeRows",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs",
+"symbol": "RbacAdministrationService"
 }
 ],
 "language": "Quint",
 "mutants": [
 {
 "description": "F687",
-"id": "N16",
+"id": "N18",
 "kills": [
 "NoUnrestrictedKey"
 ]
 },
 {
 "description": "F688",
-"id": "N17",
+"id": "N19",
 "kills": [
 "BothDoneRetiresKey"
+]
+},
+{
+"description": "F702",
+"id": "N20",
+"kills": [
+"LateKeyStaysRestricted"
 ]
 }
 ],
@@ -1185,6 +1213,13 @@
 "site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs",
 "statement": "F682",
 "symbol": "RbacAdministrationService"
+},
+{
+"kind": "Invariant",
+"name": "LateKeyStaysRestricted",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs",
+"statement": "F699",
+"symbol": "GetEffectiveAccessAsync"
 }
 ]
 }
@@ -2074,13 +2109,13 @@
 ]
 },
 "public_oracle": {
-"expected": "F690",
-"falsifier": "F691",
+"expected": "F704",
+"falsifier": "F705",
 "promises": [
 "P4",
 "P1"
 ],
-"stimulus": "F689"
+"stimulus": "F703"
 },
 "records": {
 "agreement": [
@@ -2188,7 +2223,7 @@
 "F408",
 "F549",
 "F692",
-"F693",
+"F706",
 "F620",
 "F621",
 "F694"
@@ -4826,19 +4861,23 @@
 "F686": "Each deletion is one transaction under read-committed visibility (Postgres default; SQLite has one writer at a time, which is stricter); a claim's UPDATE holds the key row's lock until commit or rollback",
 "F687": "Claim without compare-and-set and without the row lock (every claim succeeds): both deletions count the other's row, both commit, the key exists with no rows; quint run finds keyExists true, rows Set()",
 "F688": "Never retire a key on zero rows: both deletions finish and the key survives; quint run finds the violation",
-"F689": "Through the Organisation set-up services: list units per level on the upgrade fixture; create a Team and a Portfolio; give Team 3 and Portfolio 3 (same number, both levels) and one other Team each a user permission, an SSO group mapping, an API key restricted to that unit, a row in each of the four snapshot tables and a report, plus one API key restricted to Team 3 and the other Team, and one API key restricted to Team 3 and Portfolio 3; delete Team 3 while Portfolio 3 exists; then delete Portfolio 3; separately, on Postgres, delete a Team and a Portfolio that share one API key at the same time",
 "F69": "Each level of a connection lists the union of its own units' types on that connection, once each ignoring case; a type both levels read sits on both; no unit gains or loses a type at upgrade",
-"F690": "Every Team is on level 1 and every Portfolio on level 2 with unchanged ids; create publishes UnitCreated and the unit appears; deleting Team 3 removes its user permissions, group mappings and API-key permissions, its reports, its rows in the four snapshot tables and its refresh log, deletes the API key that was restricted to Team 3 alone, keeps the Team 3 and other Team key limited to the other Team, keeps the Team 3 and Portfolio 3 key limited to Portfolio 3, re-triggers forecasts of the Portfolios that referenced it, and leaves Portfolio 3's and the other Team's rows intact; deleting Portfolio 3 then removes its own rows and deletes the shared key, now without rows; the two concurrent deletions end with the shared key deleted, never with the key present and no rows; slice 01 numbers unchanged",
-"F691": "UnitDeleted handled by its bare number: Portfolio 3's members, snapshots and refresh log are removed when Team 3 is deleted; or a clean-up not registered: Team 3's rows remain; or the last API-key row removed without deleting the key, alone or by two concurrent deletions: that key then answers with its owner's full access",
 "F692": "Members leave with their unit (maintainer decisions 2026-11-28: B, then A on both questions). Access owns the removal of every access row scoped to a deleted Team or Portfolio, as a reaction to UnitDeleted: Access owns those rows, only RbacAdministrationService may read UserPermissions and RbacGroupMappings, all RBAC logic flows through IRbacAdministrationService, and Organisation set-up's Application may not reach Access. The context map already names this edge: Access is a conformist of Organisation set-up, memberships follow the units that exist, carried by unit identifiers. UnitDeletedMembershipCleanupHandler (namespace Lighthouse.Backend.Modules.Access.Application, file Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs, not a Policies folder, because the Access layout rule places every listed Application type in that exact namespace) maps the unit's level to PermissionScopeType by comparing with UnitId.ForTeam and UnitId.ForPortfolio, does nothing for any other level, and calls one member, IRbacAdministrationService.RemoveUnitAssignmentsAsync(PermissionScopeType scopeType, int scopeId, CancellationToken cancellationToken = default). It removes every UserPermission, every RbacGroupMapping and every ApiKeyPermission with that ScopeType and ScopeId, whatever the role, and deletes every API key it leaves without a permission row, all in one transaction (next decision). It refuses PermissionScopeType.System with an RbacOperationResult failure that says what failed, why and how to fix it; it succeeds when there is nothing to remove; it checks neither enforcement nor licence, because it is clean-up, not an administration act. One member with the scope instead of two per-kind members, because it is the same knowledge on both levels. Access's contract stays primitive (enum and int), with no UnitId in it. The API-key part lives in RbacAdministrationService rather than ApiKeyService because it needs one transaction over the key rows and the database context, which RbacAdministrationService already holds through listed edges, and because that service is the one that reads zero rows as an owner-wide key, so it also guarantees a deletion never produces one.",
-"F693": "A deleted unit never widens an API key (CONFIRMED, maintainer 2026-11-28: A). GetEffectiveAccessAsync reads a key with zero ApiKeyPermission rows as a legacy key with its owner's full access, so removing the last row of a restricted key must delete the key in the same decision. Counterexample this closes: key K has rows on Team 1 and Portfolio 2; both are deleted concurrently in separate scopes; each sees the other's row, removes only its own, both commit, K is left with zero rows. Design: RemoveUnitAssignmentsAsync runs one transaction per call: (1) read the ids and concurrency tokens of the API keys that hold a row on the scope, in ascending id order; (2) claim each key by compare-and-set on its ApiKey.ConcurrencyToken (ExecuteUpdate setting a new token where Id and the read token match); an affected count of 0 means another deletion changed the key, so the transaction rolls back and the call starts again; (3) delete the scope's ApiKeyPermission, UserPermission and RbacGroupMapping rows; (4) re-count each claimed key's remaining rows and delete the keys with none (their permission rows cascade); (5) commit. Why this works on both providers: on Postgres the claim's UPDATE takes the key row's lock until commit, a second claim waits and then re-checks the token against the committed value, finds it changed and retries, and its retry sees the first deletion's committed rows; claiming in ascending id order avoids deadlocks. On SQLite there is one writer at a time; a transaction that read before another committed fails its claim (or gets SQLITE_BUSY) and retries. Rejected: SELECT ... FOR UPDATE (raw SQL, Postgres only, no SQLite equivalent through EF); a serializable transaction with retry (the same retry loop, plus provider-specific serialization errors, and no gain over the token the key already carries); a database constraint or trigger (EF cannot express a row-count constraint across tables portably on both providers). The retry is bounded at five attempts; a transaction that still fails rolls back as a whole and is logged by the handler; nothing is removed then, so the key keeps every row and stays restricted. This reuses the project's compare-and-set idiom (ExecuteUpdateAsync plus the affected-row count) and the concurrency token ApiKey already has. Checked in the Quint model api_key_unit_retirement.qnt.",
 "F694": "Prefactoring for the clean-up delta, per touched existing file: IRbacAdministrationService.cs, RbacAdministrationService.cs and Program.cs each hold one top-level type, so nothing moves; each touched architecture test and test class holds one type; the two handlers are new files with one type each.",
 "F695": "The key's existing concurrency token is the claim of the compare-and-set; no new column",
 "F696": "Every Team is a unit on level 1 and every Portfolio a unit on level 2, keeping its id, its /teams/{id} or /portfolios/{id} route and its payloads; creating a Team or Portfolio creates its unit, and deleting one removes it with everything keyed to it: its members (user permissions, SSO group mappings, and API-key permissions, where a key left with no permission is deleted rather than widened), its reports, its snapshots and its refresh log.",
 "F697": "maintainer, 2026-11-28: 'B', then 'Both A', then 'Option A'",
 "F698": "Today's delete leaves members and snapshots behind; the maintainer chose to remove them, including SSO group mappings and API-key permissions, deleting a key that would otherwise be left with none.",
+"F699": "A key created for the unit while that unit is being deleted, once its row is saved, keeps at least one row while it exists: the deletion removes only the rows of keys it claimed",
 "F7": "A unit reads exactly its own subset of the types its connection maps to its level, equal after the upgrade to its old list ignoring case; an empty list keeps today's meaning for connectors that do not use types; a /teams or /portfolios write naming a type the connection does not map to the unit's level is refused with 400 naming the type, the level and the connection (for example: Spike is not on the Team level of letpeoplework.atlassian.net), for everyone, System Admins included, and nothing is saved; a Jira, Azure DevOps or CSV unit left with no types is marked as needing item types and is not refreshed until one is ticked, keeping its data.",
 "F70": "1-3 connections; 0-6 Teams and 0-4 Portfolios each on a connection; each unit 0-5 types drawn from a pool of 6 names with random case variants",
+"F700": "One SaveChanges each: the key, then its rows",
+"F701": "One DELETE per table inside the call's transaction (DESIGNED_NOT_BUILT)",
+"F702": "Step (3) deletes every ApiKeyPermission row on the unit instead of only the claimed keys' rows (ScopeWideDelete = true): a key saved after the deletion read the keys loses its only row unclaimed; quint run finds a violation of LateKeyStaysRestricted",
+"F703": "Through the Organisation set-up services: list units per level on the upgrade fixture; create a Team and a Portfolio; give Team 3 and Portfolio 3 (same number, both levels) and one other Team each a user permission, an SSO group mapping, an API key restricted to that unit, a row in each of the four snapshot tables and a report, plus one API key restricted to Team 3 and the other Team, and one API key restricted to Team 3 and Portfolio 3; delete Team 3 while Portfolio 3 exists; then delete Portfolio 3; separately, on Postgres, delete a Team and a Portfolio that share one API key at the same time, and create an API key restricted to a Team while that Team is being deleted",
+"F704": "Every Team is on level 1 and every Portfolio on level 2 with unchanged ids; create publishes UnitCreated and the unit appears; deleting Team 3 removes its user permissions, group mappings and API-key permissions, its reports, its rows in the four snapshot tables and its refresh log, deletes the API key that was restricted to Team 3 alone, keeps the Team 3 and other Team key limited to the other Team, keeps the Team 3 and Portfolio 3 key limited to Portfolio 3, re-triggers forecasts of the Portfolios that referenced it, and leaves Portfolio 3's and the other Team's rows intact; deleting Portfolio 3 then removes its own rows and deletes the shared key, now without rows; the two concurrent deletions end with the shared key deleted; the key created during the deletion ends either deleted or still holding its row on the deleted Team, never present with no rows; slice 01 numbers unchanged",
+"F705": "UnitDeleted handled by its bare number: Portfolio 3's members, snapshots and refresh log are removed when Team 3 is deleted; or a clean-up not registered: Team 3's rows remain; or an API-key row removed without its key being claimed and re-counted (two concurrent deletions, or a key saved during the deletion and its row deleted by scope): that key is left with no rows and answers with its owner's full access",
+"F706": "A deleted unit never widens an API key (CONFIRMED, maintainer 2026-11-28: A). GetEffectiveAccessAsync reads a key with zero ApiKeyPermission rows as a legacy key with its owner's full access, so removing the last row of a restricted key must delete the key in the same decision. Counterexamples this closes: (a) key K has rows on Team 1 and Portfolio 2; both are deleted concurrently in separate scopes; each sees the other's row, removes only its own, both commit, K is left with zero rows; (b) review R13: while Team 1 is being deleted, a new key L for Team 1 is saved (ApiKeyService saves the key, then its row in a second save); a delete by scope removes L's row although L was never read, claimed or re-counted, and L is left with zero rows. Design: RemoveUnitAssignmentsAsync runs one transaction per call: (1) read the ids and concurrency tokens of the API keys that hold a row on the scope, in ascending id order; (2) claim each key by compare-and-set on its ApiKey.ConcurrencyToken (ExecuteUpdate setting a new token where Id and the read token match); an affected count of 0 means another deletion changed the key, so the transaction rolls back and the call starts again; (3) delete the scope's UserPermission and RbacGroupMapping rows, and only those ApiKeyPermission rows on the scope whose ApiKeyId is one of the keys claimed in step (2); rows on the scope of a key that was not read in step (1) stay, inert, because a unit id is never reused, so the key stays restricted; (4) re-count each claimed key's remaining rows and delete the keys with none (their permission rows cascade); (5) commit. Why this works on both providers: on Postgres the claim's UPDATE takes the key row's lock until commit, a second claim waits and then re-checks the token against the committed value, finds it changed and retries, and its retry sees the first deletion's committed rows; claiming in ascending id order avoids deadlocks. On SQLite there is one writer at a time; a transaction that read before another committed fails its claim (or gets SQLITE_BUSY) and retries. Rejected: SELECT ... FOR UPDATE (raw SQL, Postgres only, no SQLite equivalent through EF); a serializable transaction with retry (the same retry loop, plus provider-specific serialization errors, and no gain over the token the key already carries); a database constraint or trigger (EF cannot express a row-count constraint across tables portably on both providers); re-reading the key ids after the delete and claiming the new ones (a second round with the same race one step later). The retry is bounded at five attempts; a transaction that still fails rolls back as a whole and is logged by the handler; nothing is removed then, so every key keeps every row and stays restricted. This reuses the project's compare-and-set idiom (ExecuteUpdateAsync plus the affected-row count) and the concurrency token ApiKey already has. Checked in the Quint model api_key_unit_retirement.qnt, which includes the late-created key.",
 "F71": "a type read on both levels of one connection",
 "F72": "bug and Bug on two Teams",
 "F73": "a connection with no Portfolio",
