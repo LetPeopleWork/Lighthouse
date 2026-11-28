@@ -240,6 +240,104 @@ A line that always prints an empty reason= would pass a row that checked only th
 
 None.
 
+### S2
+
+##### Covers
+
+P1
+
+```text
+Run the fetch fingerprint host tests and compare the ids this slice owns with the expected list
+```
+
+```text
+The 18 cases of the team and portfolio fetch-shaping edit rows are gone; the two seam rows are present and pass
+```
+
+```text
+The backend Integration tier runs 18 fewer host cases, with the rules proven below the host
+```
+
+##### Disposition
+
+Tested
+
+docs\/feature\/story\-6647\-a\-fetch\-fingerprint\/evidence\/s2\_compare\_ids\.py
+
+s2\_compare\_ids\.py
+
+```text
+Some of the 18 cases stay, or a seam row is missing
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Break the digest, the save mapping or the refresh record line of each removed case's rule, one at a time, and run the rows named in the id table
+```
+
+```text
+Each break turns its named row red (seam rows name the field); every removed case maps to a digest row, a decision row and a seam row
+```
+
+```text
+No rule loses its test
+```
+
+##### Disposition
+
+Tested
+
+docs\/feature\/story\-6647\-a\-fetch\-fingerprint\/evidence\/s2\_breaks\.py
+
+s2\_breaks\.py breaks S1\-S18\, D1\-D11\, K1\-K7
+
+```text
+A removed case maps to a row that stays green under the break of its production line
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Send each fetch-shaping field of a Team (8) and of a Portfolio (11) through the real PUT, one owner per field, no refresh
+```
+
+```text
+The reloaded owner's fingerprint differs from before for every field; a failure names the field
+```
+
+```text
+Every fetch-shaping setting still reaches the model through the real save route
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FasterUpdates\/Slice05FetchFingerprintSeamScenarios\.cs
+
+Every\_fetch\_shaping\_team\_setting\_the\_operator\_saves\_reaches\_the\_team and Every\_fetch\_shaping\_portfolio\_setting\_the\_operator\_saves\_reaches\_the\_portfolio
+
+```text
+A field is saved but a different field's edit moves the fingerprint, or the dependency field is not sent
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

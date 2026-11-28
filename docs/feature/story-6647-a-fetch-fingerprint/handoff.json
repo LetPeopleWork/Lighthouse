@@ -105,11 +105,55 @@
 "stimulus": "F53",
 "user_result": "F55"
 }
+],
+"S2": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F60",
+"test": "s2_compare_ids.py",
+"test_path": "docs/feature/story-6647-a-fetch-fingerprint/evidence/s2_compare_ids.py"
+},
+"expected": "F58",
+"stimulus": "F57",
+"user_result": "F59"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F64",
+"test": "s2_breaks.py breaks S1-S18, D1-D11, K1-K7",
+"test_path": "docs/feature/story-6647-a-fetch-fingerprint/evidence/s2_breaks.py"
+},
+"expected": "F62",
+"stimulus": "F61",
+"user_result": "F63"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F68",
+"test": "Every_fetch_shaping_team_setting_the_operator_saves_reaches_the_team and Every_fetch_shaping_portfolio_setting_the_operator_saves_reaches_the_portfolio",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/Slice05FetchFingerprintSeamScenarios.cs"
+},
+"expected": "F66",
+"stimulus": "F65",
+"user_result": "F67"
+}
 ]
 },
 "counters": {
 "E": 6,
-"F": 56,
+"F": 68,
 "P": 3,
 "S": 3
 },
@@ -335,7 +379,19 @@
 "F54": "The line ends after the success flag with no reason= at all",
 "F55": "The operator is not told a configuration change caused a download that it did not cause",
 "F56": "A line that always prints an empty reason= would pass a row that checked only that the reason text is absent; the whole line is compared",
+"F57": "Run the fetch fingerprint host tests and compare the ids this slice owns with the expected list",
+"F58": "The 18 cases of the team and portfolio fetch-shaping edit rows are gone; the two seam rows are present and pass",
+"F59": "The backend Integration tier runs 18 fewer host cases, with the rules proven below the host",
 "F6": "The refresh skeleton row (a query edit makes the next refresh download everything, logged and recorded) and the four purge-or-keep rows of the controller's save path stay on the host; live connector tests; any production change; the 91 s allowlist entry, which changes only after five plain CI runs",
+"F60": "Some of the 18 cases stay, or a seam row is missing",
+"F61": "Break the digest, the save mapping or the refresh record line of each removed case's rule, one at a time, and run the rows named in the id table",
+"F62": "Each break turns its named row red (seam rows name the field); every removed case maps to a digest row, a decision row and a seam row",
+"F63": "No rule loses its test",
+"F64": "A removed case maps to a row that stays green under the break of its production line",
+"F65": "Send each fetch-shaping field of a Team (8) and of a Portfolio (11) through the real PUT, one owner per field, no refresh",
+"F66": "The reloaded owner's fingerprint differs from before for every field; a failure names the field",
+"F67": "Every fetch-shaping setting still reaches the model through the real save route",
+"F68": "A field is saved but a different field's edit moves the fingerprint, or the dependency field is not sent",
 "F7": "WorkItemService's full-or-delta decision for a Team and a Portfolio (a changed stored fingerprint means a full download with reason configuration-changed, a missing one a full download with no reason, an unchanged one a delta, and the new fingerprint is stored after the refresh) is proven by WorkItemServiceTest rows; host rows 2 and 11 of Slice05FetchFingerprintScenarios leave",
 "F8": "Every fetch-shaping settings field of a Team and of a Portfolio is proven to reach the model by two host rows, one PUT per field and no refresh; the 18 host cases of rows 3 and 4 (each such edit makes the next refresh full) leave, their digest half resting on FetchFingerprintTest and their decision half on S1",
 "F9": "What the fingerprint digests (state mapping, a state moved between columns, a connection field added, collections reordered, the 16 settings that change nothing about the fetch, and each owner's fingerprint independent of the other's) is proven by FetchFingerprintTest rows; host rows 5 to 10, 12 and 13 (22 rows) leave"

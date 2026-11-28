@@ -1,0 +1,133 @@
+=== S1 the query is not copied from the save onto a Team
+Failed Every_fetch_shaping_team_setting_the_operator_saves_reaches_the_team [2 s]
+These saved team settings did not change the stored team: the query itself. A setting that the save does not carry into the model can never move the fingerprint, so the next refresh serves records read under the old setting. Make the save copy that setting ont
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 2 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== S2 the work item types are not copied from the save onto a Team
+Failed Every_fetch_shaping_team_setting_the_operator_saves_reaches_the_team [2 s]
+These saved team settings did not change the stored team: which kinds of work count. A setting that the save does not carry into the model can never move the fingerprint, so the next refresh serves records read under the old setting. Make the save copy that se
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 2 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== S3 the finished-work cutoff is not copied from the save onto a Team
+Failed Every_fetch_shaping_team_setting_the_operator_saves_reaches_the_team [2 s]
+These saved team settings did not change the stored team: how far back finished work still counts. A setting that the save does not carry into the model can never move the fingerprint, so the next refresh serves records read under the old setting. Make the sav
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 2 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== S4 the not-started states are not copied from the save onto a Team
+Failed Every_fetch_shaping_team_setting_the_operator_saves_reaches_the_team [2 s]
+These saved team settings did not change the stored team: which states mean not started. A setting that the save does not carry into the model can never move the fingerprint, so the next refresh serves records read under the old setting. Make the save copy tha
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 2 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== S5 the in-progress states are not copied from the save onto a Team
+Failed Every_fetch_shaping_team_setting_the_operator_saves_reaches_the_team [2 s]
+These saved team settings did not change the stored team: which states mean in progress. A setting that the save does not carry into the model can never move the fingerprint, so the next refresh serves records read under the old setting. Make the save copy tha
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 2 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== S6 the finished states are not copied from the save onto a Team
+Failed Every_fetch_shaping_team_setting_the_operator_saves_reaches_the_team [2 s]
+These saved team settings did not change the stored team: which states mean finished. A setting that the save does not carry into the model can never move the fingerprint, so the next refresh serves records read under the old setting. Make the save copy that s
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 2 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== S7 the state mappings are not copied from the save onto a Team
+Failed Every_fetch_shaping_team_setting_the_operator_saves_reaches_the_team [4 s]
+These saved team settings did not change the stored team: how one tracker state is read. A setting that the save does not carry into the model can never move the fingerprint, so the next refresh serves records read under the old setting. Make the save copy tha
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 4 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== S8 the query not copied from the save onto a Portfolio
+Failed Every_fetch_shaping_portfolio_setting_the_operator_saves_reaches_the_portfolio [3 s]
+These saved portfolio settings did not change the stored portfolio: the query itself. A setting that the save does not carry into the model can never move the fingerprint, so the next refresh serves records read under the old setting. Make the save copy that s
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 3 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== S9 the work item types not copied from the save onto a Portfolio
+Failed Every_fetch_shaping_portfolio_setting_the_operator_saves_reaches_the_portfolio [3 s]
+These saved portfolio settings did not change the stored portfolio: which kinds of work count. A setting that the save does not carry into the model can never move the fingerprint, so the next refresh serves records read under the old setting. Make the save co
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 3 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== S10 the finished-work cutoff not copied from the save onto a Portfolio
+Failed Every_fetch_shaping_portfolio_setting_the_operator_saves_reaches_the_portfolio [3 s]
+These saved portfolio settings did not change the stored portfolio: how far back finished work still counts. A setting that the save does not carry into the model can never move the fingerprint, so the next refresh serves records read under the old setting. Ma
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 3 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== S11 the not-started states not copied from the save onto a Portfolio
+Failed Every_fetch_shaping_portfolio_setting_the_operator_saves_reaches_the_portfolio [2 s]
+These saved portfolio settings did not change the stored portfolio: which states mean not started. A setting that the save does not carry into the model can never move the fingerprint, so the next refresh serves records read under the old setting. Make the sav
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 2 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== S12 the in-progress states not copied from the save onto a Portfolio
+Failed Every_fetch_shaping_portfolio_setting_the_operator_saves_reaches_the_portfolio [3 s]
+These saved portfolio settings did not change the stored portfolio: which states mean in progress. A setting that the save does not carry into the model can never move the fingerprint, so the next refresh serves records read under the old setting. Make the sav
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 3 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== S13 the finished states not copied from the save onto a Portfolio
+Failed Every_fetch_shaping_portfolio_setting_the_operator_saves_reaches_the_portfolio [2 s]
+These saved portfolio settings did not change the stored portfolio: which states mean finished. A setting that the save does not carry into the model can never move the fingerprint, so the next refresh serves records read under the old setting. Make the save c
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 2 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== S14 the state mappings not copied from the save onto a Portfolio
+Failed Every_fetch_shaping_portfolio_setting_the_operator_saves_reaches_the_portfolio [3 s]
+These saved portfolio settings did not change the stored portfolio: how one tracker state is read. A setting that the save does not carry into the model can never move the fingerprint, so the next refresh serves records read under the old setting. Make the sav
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 3 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== S15 the owning-team field not copied from the save onto a Portfolio
+Failed Every_fetch_shaping_portfolio_setting_the_operator_saves_reaches_the_portfolio [2 s]
+These saved portfolio settings did not change the stored portfolio: which field names the owning team. A setting that the save does not carry into the model can never move the fingerprint, so the next refresh serves records read under the old setting. Make the
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 2 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== S16 the size-estimate field not copied from the save onto a Portfolio
+Failed Every_fetch_shaping_portfolio_setting_the_operator_saves_reaches_the_portfolio [4 s]
+These saved portfolio settings did not change the stored portfolio: which field carries the size estimate. A setting that the save does not carry into the model can never move the fingerprint, so the next refresh serves records read under the old setting. Make
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 4 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== S17 the dependency field not copied from the save onto a Portfolio
+Failed Every_fetch_shaping_portfolio_setting_the_operator_saves_reaches_the_portfolio [4 s]
+These saved portfolio settings did not change the stored portfolio: which field names a dependency. A setting that the save does not carry into the model can never move the fingerprint, so the next refresh serves records read under the old setting. Make the sa
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 4 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== S18 the parent field is not copied from the save onto a Team or a Portfolio
+Failed Every_fetch_shaping_portfolio_setting_the_operator_saves_reaches_the_portfolio [3 s]
+These saved portfolio settings did not change the stored portfolio: which field names the parent. A setting that the save does not carry into the model can never move the fingerprint, so the next refresh serves records read under the old setting. Make the save
+Failed Every_fetch_shaping_team_setting_the_operator_saves_reaches_the_team [478 ms]
+These saved team settings did not change the stored team: which field names the parent. A setting that the save does not carry into the model can never move the fingerprint, so the next refresh serves records read under the old setting. Make the save copy that
+Failed!  - Failed:     2, Passed:     0, Skipped:     0, Total:     2, Duration: 3 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== D1 the query leaves the digest
+Failed For_ARegisteredPropertyChanges_ProducesADifferentFingerprint(DataRetrievalValue) [29 ms]
+Failed!  - Failed:     1, Passed:    13, Skipped:     0, Total:    14, Duration: 33 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== D2 the work item types leaves the digest
+Failed For_ARegisteredPropertyChanges_ProducesADifferentFingerprint(WorkItemTypes) [14 ms]
+Failed!  - Failed:     1, Passed:    13, Skipped:     0, Total:    14, Duration: 27 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== D3 the finished-work cutoff leaves the digest
+Failed For_ARegisteredPropertyChanges_ProducesADifferentFingerprint(DoneItemsCutoffDays) [14 ms]
+Failed!  - Failed:     1, Passed:    13, Skipped:     0, Total:    14, Duration: 27 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== D4 the not-started states leaves the digest
+Failed For_ARegisteredPropertyChanges_ProducesADifferentFingerprint(ToDoStates) [14 ms]
+Failed!  - Failed:     1, Passed:    13, Skipped:     0, Total:    14, Duration: 28 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== D5 the in-progress states leaves the digest
+Failed For_ARegisteredPropertyChanges_ProducesADifferentFingerprint(DoingStates) [14 ms]
+Failed!  - Failed:     1, Passed:    13, Skipped:     0, Total:    14, Duration: 27 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== D6 the finished states leaves the digest
+Failed For_ARegisteredPropertyChanges_ProducesADifferentFingerprint(DoneStates) [13 ms]
+Failed!  - Failed:     1, Passed:    13, Skipped:     0, Total:    14, Duration: 27 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== D7 the state mappings leaves the digest
+Failed For_ARegisteredPropertyChanges_ProducesADifferentFingerprint(StateMappings) [17 ms]
+Failed!  - Failed:     1, Passed:    13, Skipped:     0, Total:    14, Duration: 32 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== D8 the parent sources leaves the digest
+Failed For_ARegisteredPropertyChanges_ProducesADifferentFingerprint(ParentSources) [14 ms]
+Failed!  - Failed:     1, Passed:    13, Skipped:     0, Total:    14, Duration: 27 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== D9 the owning-team field leaves the digest
+Failed For_ARegisteredPropertyChanges_ProducesADifferentFingerprint(FeatureOwnerAdditionalFieldDefinitionId) [14 ms]
+Failed!  - Failed:     1, Passed:    13, Skipped:     0, Total:    14, Duration: 27 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== D10 the size-estimate field leaves the digest
+Failed For_ARegisteredPropertyChanges_ProducesADifferentFingerprint(SizeEstimateAdditionalFieldDefinitionId) [13 ms]
+Failed!  - Failed:     1, Passed:    13, Skipped:     0, Total:    14, Duration: 26 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== D11 the dependency field leaves the digest
+Failed For_ARegisteredPropertyChanges_ProducesADifferentFingerprint(DependencyOverrideAdditionalFieldDefinitionId) [14 ms]
+Failed!  - Failed:     1, Passed:    13, Skipped:     0, Total:    14, Duration: 27 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== K1 a Team never downloads the whole query after an edit (kept host row: the refresh skeleton)
+Failed A_query_edit_makes_the_next_refresh_download_everything_again [3 s]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 3 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== K2 the stored refresh record of a Team keeps another mode (kept host row: the refresh skeleton)
+Failed A_query_edit_makes_the_next_refresh_download_everything_again [2 s]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 2 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== K3 the stored refresh record of a Team keeps no fetched count (kept host row: the refresh skeleton)
+Failed A_query_edit_makes_the_next_refresh_download_everything_again [2 s]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 2 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== K4 the stored refresh record of a Portfolio keeps another mode (kept host rows of the Portfolio)
+Failed A_portfolio_that_moves_to_a_different_connection_starts_from_nothing [3 s]
+Failed A_portfolio_whose_query_changed_keeps_the_features_it_already_stored [510 ms]
+Failed!  - Failed:     2, Passed:     0, Skipped:     0, Total:     2, Duration: 4 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== K5 the stored refresh record of a Portfolio keeps no scanned count (kept host rows of the Portfolio)
+Failed A_portfolio_that_moves_to_a_different_connection_starts_from_nothing [3 s]
+Failed A_portfolio_whose_query_changed_keeps_the_features_it_already_stored [501 ms]
+Failed!  - Failed:     2, Passed:     0, Skipped:     0, Total:     2, Duration: 4 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== K6 the stored refresh record of a Portfolio keeps no fetched count (kept host rows of the Portfolio)
+Failed A_portfolio_that_moves_to_a_different_connection_starts_from_nothing [3 s]
+Failed A_portfolio_whose_query_changed_keeps_the_features_it_already_stored [520 ms]
+Failed!  - Failed:     2, Passed:     0, Skipped:     0, Total:     2, Duration: 4 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== K7 the stored refresh record of a Portfolio is marked failed (kept host rows of the Portfolio)
+Failed A_portfolio_that_moves_to_a_different_connection_starts_from_nothing [3 s]
+Failed A_portfolio_whose_query_changed_keeps_the_features_it_already_stored [487 ms]
+Failed!  - Failed:     2, Passed:     0, Skipped:     0, Total:     2, Duration: 4 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== production files after the breaks: git diff is clean

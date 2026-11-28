@@ -366,6 +366,92 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Run the fetch fingerprint host tests and compare the ids this slice owns with the expected list
+</code></pre>
+
+<pre><code>The 18 cases of the team and portfolio fetch-shaping edit rows are gone; the two seam rows are present and pass
+</code></pre>
+
+<pre><code>The backend Integration tier runs 18 fewer host cases, with the rules proven below the host
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>docs/feature/story-6647-a-fetch-fingerprint/evidence/s2_compare_ids.py</p>
+
+<p>s2_compare_ids.py</p>
+
+<pre><code>Some of the 18 cases stay, or a seam row is missing
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Break the digest, the save mapping or the refresh record line of each removed case&#x27;s rule, one at a time, and run the rows named in the id table
+</code></pre>
+
+<pre><code>Each break turns its named row red (seam rows name the field); every removed case maps to a digest row, a decision row and a seam row
+</code></pre>
+
+<pre><code>No rule loses its test
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>docs/feature/story-6647-a-fetch-fingerprint/evidence/s2_breaks.py</p>
+
+<p>s2_breaks.py breaks S1-S18, D1-D11, K1-K7</p>
+
+<pre><code>A removed case maps to a row that stays green under the break of its production line
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Send each fetch-shaping field of a Team (8) and of a Portfolio (11) through the real PUT, one owner per field, no refresh
+</code></pre>
+
+<pre><code>The reloaded owner&#x27;s fingerprint differs from before for every field; a failure names the field
+</code></pre>
+
+<pre><code>Every fetch-shaping setting still reaches the model through the real save route
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/Slice05FetchFingerprintSeamScenarios.cs</p>
+
+<p>Every_fetch_shaping_team_setting_the_operator_saves_reaches_the_team and Every_fetch_shaping_portfolio_setting_the_operator_saves_reaches_the_portfolio</p>
+
+<pre><code>A field is saved but a different field&#x27;s edit moves the fingerprint, or the dependency field is not sent
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
