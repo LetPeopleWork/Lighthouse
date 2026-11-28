@@ -11,6 +11,8 @@ OUTCOME = B + "Models/SyncOutcome.cs"
 UNITS = "FullyQualifiedName~WorkItemServiceFetchDecisionTest."
 LINE = B + "Platform/UpdateQueue/RefreshRoundSummaryLine.cs"
 LINE_ROWS = "FullyQualifiedName~RefreshRoundSummaryLineReasonTest."
+TEAM_UPDATER = B + "Services/Implementation/BackgroundServices/Update/TeamUpdater.cs"
+SKELETON = "FullyQualifiedName~Slice05FetchFingerprintTest.A_query_edit_makes_the_next_refresh_download_everything_again"
 
 BREAKS = [
     ("A1 a changed fingerprint is read as unchanged and an unchanged one as changed (Team and Portfolio)", SERVICE,
@@ -47,6 +49,15 @@ BREAKS = [
     ("L3 the summary line names the reason under another key", LINE,
      '$" | reason={outcome.Reason}"', '$" | why={outcome.Reason}"',
      [LINE_ROWS]),
+    ("H1 the summary line of a full download prints no scanned count (kept host row: the refresh skeleton)", LINE,
+     "outcome.Mode, outcome.RecordsScanned, outcome.RecordsFetched, summary.DurationMs", "outcome.Mode, 0, outcome.RecordsFetched, summary.DurationMs",
+     [SKELETON]),
+    ("H2 the stored refresh record of a full download keeps no scanned count (kept host row: the refresh skeleton)", TEAM_UPDATER,
+     "RecordsScanned = outcome.RecordsScanned,", "RecordsScanned = 0,",
+     [SKELETON]),
+    ("H3 the stored refresh record of a full download is marked failed (kept host row: the refresh skeleton)", TEAM_UPDATER,
+     "Success = success,", "Success = false,",
+     [SKELETON]),
 ]
 
 only = sys.argv[1:]

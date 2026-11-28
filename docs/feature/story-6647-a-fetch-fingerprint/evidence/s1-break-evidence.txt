@@ -57,4 +57,13 @@ Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration:
 === L3 the summary line names the reason under another key
 Failed A_full_download_caused_by_a_configuration_change_ends_the_line_with_that_reason [33 ms]
 Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration: 35 ms - Lighthouse.Backend.Tests.dll (net11.0)
+=== H1 the summary line of a full download prints no scanned count (kept host row: the refresh skeleton)
+Failed A_query_edit_makes_the_next_refresh_download_everything_again [2 s]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 2 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== H2 the stored refresh record of a full download keeps no scanned count (kept host row: the refresh skeleton)
+Failed A_query_edit_makes_the_next_refresh_download_everything_again [2 s]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 2 s - Lighthouse.Backend.Tests.dll (net11.0)
+=== H3 the stored refresh record of a full download is marked failed (kept host row: the refresh skeleton)
+Failed A_query_edit_makes_the_next_refresh_download_everything_again [2 s]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 2 s - Lighthouse.Backend.Tests.dll (net11.0)
 === production files after the breaks: git diff is clean
