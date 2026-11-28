@@ -249,6 +249,138 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
             Assert.That(connection.AdditionalFieldDefinitions.Select(definition => definition.Id), Is.EqualTo(fieldsBefore));
         }
 
+        /// <summary>
+        /// The three state columns are read into the stored record as a state category, so a state that moves
+        /// between two columns changes every stored record in it while the set of states the query asks for,
+        /// the union of the three columns, stays the same.
+        /// </summary>
+        [Test]
+        public void For_AStateMovedFromTheDoingToTheDoneColumn_ProducesADifferentFingerprintThoughTheUnionOfStatesIsUnchanged()
+        {
+            var portfolio = APortfolio();
+            var before = FetchFingerprint.For(portfolio);
+            var everyStateBefore = portfolio.AllStates.ToList();
+
+            portfolio.DoingStates = ["Active"];
+            portfolio.DoneStates = ["Done", "Closed", "Committed"];
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(portfolio.AllStates, Is.EquivalentTo(everyStateBefore), "The edit must only move a state between columns, or it proves nothing about the columns.");
+                Assert.That(FetchFingerprint.For(portfolio), Is.Not.EqualTo(before), "A state moved to another column changes what every stored record in it means, but the fingerprint did not move.");
+            }
+        }
+
+        [TestCaseSource(nameof(EveryTeamSettingThatChangesNothingAboutWhatIsFetched))]
+        public void For_ATeamSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(string setting, Action<Team> anOperatorEdit)
+        {
+            var team = ATeam();
+            var before = FetchFingerprint.For(team);
+
+            anOperatorEdit(team);
+
+            Assert.That(FetchFingerprint.For(team), Is.EqualTo(before), $"{setting} costs nothing remote, so hashing it makes every refresh a full download for nothing.");
+        }
+
+        [TestCaseSource(nameof(EveryPortfolioSettingThatChangesNothingAboutWhatIsFetched))]
+        public void For_APortfolioSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint(string setting, Action<Portfolio> anOperatorEdit)
+        {
+            var portfolio = APortfolio();
+            var before = FetchFingerprint.For(portfolio);
+
+            anOperatorEdit(portfolio);
+
+            Assert.That(FetchFingerprint.For(portfolio), Is.EqualTo(before), $"{setting} costs nothing remote, so hashing it makes every refresh a full download for nothing.");
+        }
+
+        /// <summary>
+        /// A fingerprint is stored per owner. One that read anything the other owner on the connection can
+        /// edit would make a team edit cost its portfolio a full download.
+        /// </summary>
+        [Test]
+        public void For_ATeamQueryEdit_LeavesThePortfolioOnTheSameConnectionWithTheSameFingerprint()
+        {
+            var (team, portfolio) = ATeamAndAPortfolioOnOneConnection();
+            var teamBefore = FetchFingerprint.For(team);
+            var portfolioBefore = FetchFingerprint.For(portfolio);
+
+            team.DataRetrievalValue = "project = LH AND type = Task";
+            var teamAfter = FetchFingerprint.For(team);
+            var portfolioAfter = FetchFingerprint.For(portfolio);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(teamAfter, Is.Not.EqualTo(teamBefore), "Positive control: the edited team's own fingerprint must move.");
+                Assert.That(portfolioAfter, Is.EqualTo(portfolioBefore), "A team's query edit moved the fingerprint of the portfolio on the same connection, which costs it a full download.");
+            }
+        }
+
+        [Test]
+        public void For_APortfolioQueryEdit_LeavesTheTeamOnTheSameConnectionWithTheSameFingerprint()
+        {
+            var (team, portfolio) = ATeamAndAPortfolioOnOneConnection();
+            var portfolioBefore = FetchFingerprint.For(portfolio);
+            var teamBefore = FetchFingerprint.For(team);
+
+            portfolio.DataRetrievalValue = "project = LH AND type = Initiative";
+            var portfolioAfter = FetchFingerprint.For(portfolio);
+            var teamAfter = FetchFingerprint.For(team);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(portfolioAfter, Is.Not.EqualTo(portfolioBefore), "Positive control: the edited portfolio's own fingerprint must move.");
+                Assert.That(teamAfter, Is.EqualTo(teamBefore), "A portfolio's query edit moved the fingerprint of the team on the same connection, which costs it a full download.");
+            }
+        }
+
+        private static IEnumerable<TestCaseData> EveryTeamSettingThatChangesNothingAboutWhatIsFetched()
+        {
+            yield return TeamCase("a wait state", t => t.WaitStates = ["In Progress"]);
+            yield return TeamCase("a blocked rule", t => t.BlockedRuleSetJson = "{\"any\":true}");
+            yield return TeamCase("the staleness threshold", t => t.StalenessThresholdDays = 7);
+            yield return TeamCase("the blocked staleness threshold", t => t.BlockedStalenessThresholdDays = 14);
+            yield return TeamCase("a named cycle time", t => t.CycleTimeDefinitions.Add(new CycleTimeDefinition { Name = "Delivery", StartState = "New", EndState = "Done" }));
+            yield return TeamCase("the service level expectation", t =>
+            {
+                t.ServiceLevelExpectationProbability = 85;
+                t.ServiceLevelExpectationRange = 10;
+            });
+            yield return TeamCase("the system WIP limit", t => t.SystemWIPLimit = 5);
+            yield return TeamCase("the throughput window", t => t.ThroughputHistory = 60);
+            yield return TeamCase("how many features the team works on at once", t => t.FeatureWIP = 3);
+            yield return TeamCase("how estimates are read", t => t.OwnEstimation(new EstimationBundle(3, "points", false, [])));
+        }
+
+        private static IEnumerable<TestCaseData> EveryPortfolioSettingThatChangesNothingAboutWhatIsFetched()
+        {
+            yield return PortfolioCase("which states are sized by the default amount of work anyway", p => p.OverrideRealChildCountStates = ["In Progress"]);
+            yield return PortfolioCase("whether the default amount of work comes from a percentile", p =>
+            {
+                p.UsePercentileToCalculateDefaultAmountOfWorkItems = true;
+                p.DefaultWorkItemPercentile = 70;
+            });
+            yield return PortfolioCase("the service level expectation", p =>
+            {
+                p.ServiceLevelExpectationProbability = 85;
+                p.ServiceLevelExpectationRange = 10;
+            });
+        }
+
+        private static TestCaseData TeamCase(string setting, Action<Team> anOperatorEdit)
+            => new TestCaseData(setting, anOperatorEdit).SetArgDisplayNames(setting);
+
+        private static TestCaseData PortfolioCase(string setting, Action<Portfolio> anOperatorEdit)
+            => new TestCaseData(setting, anOperatorEdit).SetArgDisplayNames(setting);
+
+        private static (Team Team, Portfolio Portfolio) ATeamAndAPortfolioOnOneConnection()
+        {
+            var portfolio = APortfolio();
+            var team = ATeam();
+            team.WorkTrackingSystemConnection = portfolio.WorkTrackingSystemConnection;
+
+            return (team, portfolio);
+        }
+
         private static IEnumerable<TestCaseData> EveryEditToTheConnectionsFields()
         {
             yield return FieldEdit("added", true, c => c.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 9, DisplayName = "Risk", Reference = "customfield_10009" }));

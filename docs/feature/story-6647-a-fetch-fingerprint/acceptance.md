@@ -338,6 +338,310 @@ A field is saved but a different field's edit moves the fingerprint, or the depe
 
 None.
 
+### S3
+
+##### Covers
+
+P1
+
+P2
+
+```text
+A state is moved from the in-progress column to the finished column, so the set of all states is unchanged
+```
+
+```text
+The fingerprint of the work source differs from before, so the next refresh downloads everything
+```
+
+```text
+Re-sorting a state between columns re-reads every record in it, and no record keeps its old meaning
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Domain\/FetchFingerprintTest\.cs
+
+For\_AStateMovedFromTheDoingToTheDoneColumn\_ProducesADifferentFingerprintThoughTheUnionOfStatesIsUnchanged
+
+```text
+A digest over the union of states, or over the in-progress column only
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P2
+
+```text
+Each of ten team settings that change nothing about the fetch is edited: wait state, blocked rule, staleness, blocked staleness, cycle time, service level expectation, system WIP limit, throughput window, feature WIP, estimates
+```
+
+```text
+The team's fingerprint is the same as before
+```
+
+```text
+Saving such a setting costs no full download
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Domain\/FetchFingerprintTest\.cs
+
+For\_ATeamSettingThatChangesNothingAboutWhatIsFetchedChanges\_ProducesTheSameFingerprint
+
+```text
+A digest that adds one of the ten, or only some of the ten
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P2
+
+```text
+Each of three portfolio settings that change nothing about the fetch is edited: states sized by the default amount, the percentile choice, the service level expectation
+```
+
+```text
+The portfolio's fingerprint is the same as before
+```
+
+```text
+Saving such a setting costs no full download
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Domain\/FetchFingerprintTest\.cs
+
+For\_APortfolioSettingThatChangesNothingAboutWhatIsFetchedChanges\_ProducesTheSameFingerprint
+
+```text
+A digest that adds one of the three
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P2
+
+```text
+A team and a portfolio share one connection and the team's query is edited
+```
+
+```text
+The team's fingerprint moves and the portfolio's stays the same
+```
+
+```text
+A team edit does not cost its portfolio a full download
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Domain\/FetchFingerprintTest\.cs
+
+For\_ATeamQueryEdit\_LeavesThePortfolioOnTheSameConnectionWithTheSameFingerprint
+
+```text
+A fingerprint that never moves, or one that moves only for the team
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P2
+
+```text
+A team and a portfolio share one connection and the portfolio's query is edited
+```
+
+```text
+The portfolio's fingerprint moves and the team's stays the same
+```
+
+```text
+A portfolio edit does not cost its team a full download
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Domain\/FetchFingerprintTest\.cs
+
+For\_APortfolioQueryEdit\_LeavesTheTeamOnTheSameConnectionWithTheSameFingerprint
+
+```text
+A fingerprint that never moves, or one that moves only for the portfolio
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A state mapping changes, a field is added to the connection, or the same states are saved in another order
+```
+
+```text
+The mapping and the connection field move the fingerprint; the other order leaves it the same
+```
+
+```text
+Reading a state differently or adding a connection field re-reads everything; re-saving in another order does not
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Domain\/FetchFingerprintTest\.cs
+
+For\_ARegisteredPropertyChanges\_ProducesADifferentFingerprint
+
+```text
+A digest that ignores the connection fields or keeps the saved order
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P2
+
+P3
+
+```text
+Run the host class and the digest class, compare the ids this slice owns, and apply each deliberate break
+```
+
+```text
+The 22 host rows are gone, the 16 digest ids are present and pass, no production file, budget file or guard-list line changed, and each break turns its named row red
+```
+
+```text
+The suite does the same checks in less time and no rule loses its test
+```
+
+##### Disposition
+
+Tested
+
+docs\/feature\/story\-6647\-a\-fetch\-fingerprint\/evidence\/s3\_compare\_ids\.py
+
+s3\_compare\_ids\.py
+
+```text
+A host row removed with no digest row behind it, or a production edit slipped in
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A team refresh finishes as a cheaper refresh that scanned 3 records and downloaded none
+```
+
+```text
+It stores a refresh record with mode delta, 3 scanned, 0 fetched and success
+```
+
+```text
+The operator reads in the refresh history that the refresh was cheaper and what it scanned
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/RefreshLogKeepsTheSyncModeTest\.cs
+
+ARefreshOfATeamThatDownloadedNothingNewStoresADeltaRecordWithItsCounts
+
+```text
+A record that always says full, or drops the scanned or fetched count of a cheaper refresh
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A portfolio refresh finishes as a cheaper refresh that scanned 3 records and downloaded none
+```
+
+```text
+It stores a refresh record with mode delta, 3 scanned, 0 fetched and success
+```
+
+```text
+The operator reads in the refresh history that the refresh was cheaper and what it scanned
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/RefreshLogKeepsTheSyncModeTest\.cs
+
+ARefreshOfAPortfolioThatDownloadedNothingNewStoresADeltaRecordWithItsCounts
+
+```text
+A record that always says full, or drops the scanned or fetched count of a cheaper refresh
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

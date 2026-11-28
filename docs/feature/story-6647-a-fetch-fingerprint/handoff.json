@@ -149,11 +149,146 @@
 "stimulus": "F65",
 "user_result": "F67"
 }
+],
+"S3": [
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F72",
+"test": "For_AStateMovedFromTheDoingToTheDoneColumn_ProducesADifferentFingerprintThoughTheUnionOfStatesIsUnchanged",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Domain/FetchFingerprintTest.cs"
+},
+"expected": "F70",
+"stimulus": "F69",
+"user_result": "F71"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F76",
+"test": "For_ATeamSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Domain/FetchFingerprintTest.cs"
+},
+"expected": "F74",
+"stimulus": "F73",
+"user_result": "F75"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F79",
+"test": "For_APortfolioSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Domain/FetchFingerprintTest.cs"
+},
+"expected": "F78",
+"stimulus": "F77",
+"user_result": "F75"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F83",
+"test": "For_ATeamQueryEdit_LeavesThePortfolioOnTheSameConnectionWithTheSameFingerprint",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Domain/FetchFingerprintTest.cs"
+},
+"expected": "F81",
+"stimulus": "F80",
+"user_result": "F82"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F87",
+"test": "For_APortfolioQueryEdit_LeavesTheTeamOnTheSameConnectionWithTheSameFingerprint",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Domain/FetchFingerprintTest.cs"
+},
+"expected": "F85",
+"stimulus": "F84",
+"user_result": "F86"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F91",
+"test": "For_ARegisteredPropertyChanges_ProducesADifferentFingerprint",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Domain/FetchFingerprintTest.cs"
+},
+"expected": "F89",
+"stimulus": "F88",
+"user_result": "F90"
+},
+{
+"covers": [
+"P1",
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F95",
+"test": "s3_compare_ids.py",
+"test_path": "docs/feature/story-6647-a-fetch-fingerprint/evidence/s3_compare_ids.py"
+},
+"expected": "F93",
+"stimulus": "F92",
+"user_result": "F94"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F99",
+"test": "ARefreshOfATeamThatDownloadedNothingNewStoresADeltaRecordWithItsCounts",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/RefreshLogKeepsTheSyncModeTest.cs"
+},
+"expected": "F97",
+"stimulus": "F96",
+"user_result": "F98"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F99",
+"test": "ARefreshOfAPortfolioThatDownloadedNothingNewStoresADeltaRecordWithItsCounts",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/RefreshLogKeepsTheSyncModeTest.cs"
+},
+"expected": "F97",
+"stimulus": "F100",
+"user_result": "F98"
+}
 ]
 },
 "counters": {
 "E": 6,
-"F": 68,
+"F": 100,
 "P": 3,
 "S": 3
 },
@@ -244,7 +379,8 @@
 "docs/feature/story-6647-a-fetch-fingerprint/evidence/s3_breaks.py",
 "docs/feature/story-6647-a-fetch-fingerprint/evidence/s3-id-table.md",
 "docs/feature/story-6647-a-fetch-fingerprint/evidence/s3-break-evidence.txt",
-"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Domain/FetchFingerprintTest.cs"
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Domain/FetchFingerprintTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/RefreshLogKeepsTheSyncModeTest.cs"
 ],
 "targets": [
 {
@@ -329,6 +465,7 @@
 "facts": {
 "F1": "Story 6647, item A: FasterUpdates.Slice05FetchFingerprintTest. Move each rule its host tests prove to the lowest layer that can prove it (WorkItemService with doubles for the full-or-delta decision and its reason; FetchFingerprint for what the digest covers), keep the host only for the one refresh skeleton, the four purge-or-keep rows of the controller's save path, and two new rows that prove every fetch-shaping settings field reaches the model through the real PUT. 47 host rows become 7. Plan: docs/feature/story-6647-a-fetch-fingerprint/feature-delta.md (DESIGN, slices S1 to S3) and the T10 screen, docs/feature/story-6537-t10-backend-rules-at-unit-level/evidence/step2/screen.md section 5. No production change.",
 "F10": "Run Slice05FetchFingerprintTest and WorkItemServiceFetchDecisionTest (Debug, tokens removed), compare the ids this slice owns with s1-expected-ids.txt, then apply one deliberate break per moved rule in WorkItemService and run the named unit rows",
+"F100": "A portfolio refresh finishes as a cheaper refresh that scanned 3 records and downloaded none",
 "F11": "The host rows The_operator_is_told_that_a_configuration_change_is_why_everything_was_downloaded and An_instance_that_upgraded_into_this_release_downloads_everything_on_its_first_refresh are gone; every id in s1-expected-ids.txt is present and passes; each removed host row maps in the id table to a named WorkItemServiceFetchDecisionTest row; each deliberate break of the full-or-delta decision, its reason or the stored fingerprint, for a Team and for a Portfolio, turns its named row red",
 "F12": "A removed host row with no lower-layer row that turns red for its rule's production line; an id this slice owns missing, extra or failing; a production file, the budget file or a new guard-list line in the diff",
 "F13": "Run Slice05FetchFingerprintTest (Debug, tokens removed), compare the ids this slice owns with s2-expected-ids.txt, then break the settings-to-model mapping of one fetch-shaping field at a time for a Team and for a Portfolio and run the two seam rows",
@@ -392,9 +529,40 @@
 "F66": "The reloaded owner's fingerprint differs from before for every field; a failure names the field",
 "F67": "Every fetch-shaping setting still reaches the model through the real save route",
 "F68": "A field is saved but a different field's edit moves the fingerprint, or the dependency field is not sent",
+"F69": "A state is moved from the in-progress column to the finished column, so the set of all states is unchanged",
 "F7": "WorkItemService's full-or-delta decision for a Team and a Portfolio (a changed stored fingerprint means a full download with reason configuration-changed, a missing one a full download with no reason, an unchanged one a delta, and the new fingerprint is stored after the refresh) is proven by WorkItemServiceTest rows; host rows 2 and 11 of Slice05FetchFingerprintScenarios leave",
+"F70": "The fingerprint of the work source differs from before, so the next refresh downloads everything",
+"F71": "Re-sorting a state between columns re-reads every record in it, and no record keeps its old meaning",
+"F72": "A digest over the union of states, or over the in-progress column only",
+"F73": "Each of ten team settings that change nothing about the fetch is edited: wait state, blocked rule, staleness, blocked staleness, cycle time, service level expectation, system WIP limit, throughput window, feature WIP, estimates",
+"F74": "The team's fingerprint is the same as before",
+"F75": "Saving such a setting costs no full download",
+"F76": "A digest that adds one of the ten, or only some of the ten",
+"F77": "Each of three portfolio settings that change nothing about the fetch is edited: states sized by the default amount, the percentile choice, the service level expectation",
+"F78": "The portfolio's fingerprint is the same as before",
+"F79": "A digest that adds one of the three",
 "F8": "Every fetch-shaping settings field of a Team and of a Portfolio is proven to reach the model by two host rows, one PUT per field and no refresh; the 18 host cases of rows 3 and 4 (each such edit makes the next refresh full) leave, their digest half resting on FetchFingerprintTest and their decision half on S1",
-"F9": "What the fingerprint digests (state mapping, a state moved between columns, a connection field added, collections reordered, the 16 settings that change nothing about the fetch, and each owner's fingerprint independent of the other's) is proven by FetchFingerprintTest rows; host rows 5 to 10, 12 and 13 (22 rows) leave"
+"F80": "A team and a portfolio share one connection and the team's query is edited",
+"F81": "The team's fingerprint moves and the portfolio's stays the same",
+"F82": "A team edit does not cost its portfolio a full download",
+"F83": "A fingerprint that never moves, or one that moves only for the team",
+"F84": "A team and a portfolio share one connection and the portfolio's query is edited",
+"F85": "The portfolio's fingerprint moves and the team's stays the same",
+"F86": "A portfolio edit does not cost its team a full download",
+"F87": "A fingerprint that never moves, or one that moves only for the portfolio",
+"F88": "A state mapping changes, a field is added to the connection, or the same states are saved in another order",
+"F89": "The mapping and the connection field move the fingerprint; the other order leaves it the same",
+"F9": "What the fingerprint digests (state mapping, a state moved between columns, a connection field added, collections reordered, the 16 settings that change nothing about the fetch, and each owner's fingerprint independent of the other's) is proven by FetchFingerprintTest rows; host rows 5 to 10, 12 and 13 (22 rows) leave",
+"F90": "Reading a state differently or adding a connection field re-reads everything; re-saving in another order does not",
+"F91": "A digest that ignores the connection fields or keeps the saved order",
+"F92": "Run the host class and the digest class, compare the ids this slice owns, and apply each deliberate break",
+"F93": "The 22 host rows are gone, the 16 digest ids are present and pass, no production file, budget file or guard-list line changed, and each break turns its named row red",
+"F94": "The suite does the same checks in less time and no rule loses its test",
+"F95": "A host row removed with no digest row behind it, or a production edit slipped in",
+"F96": "A team refresh finishes as a cheaper refresh that scanned 3 records and downloaded none",
+"F97": "It stores a refresh record with mode delta, 3 scanned, 0 fetched and success",
+"F98": "The operator reads in the refresh history that the refresh was cheaper and what it scanned",
+"F99": "A record that always says full, or drops the scanned or fetched count of a cheaper refresh"
 },
 "product": {
 "promises": [

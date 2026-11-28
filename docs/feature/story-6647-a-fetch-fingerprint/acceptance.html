@@ -452,6 +452,274 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>A state is moved from the in-progress column to the finished column, so the set of all states is unchanged
+</code></pre>
+
+<pre><code>The fingerprint of the work source differs from before, so the next refresh downloads everything
+</code></pre>
+
+<pre><code>Re-sorting a state between columns re-reads every record in it, and no record keeps its old meaning
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Domain/FetchFingerprintTest.cs</p>
+
+<p>For_AStateMovedFromTheDoingToTheDoneColumn_ProducesADifferentFingerprintThoughTheUnionOfStatesIsUnchanged</p>
+
+<pre><code>A digest over the union of states, or over the in-progress column only
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>Each of ten team settings that change nothing about the fetch is edited: wait state, blocked rule, staleness, blocked staleness, cycle time, service level expectation, system WIP limit, throughput window, feature WIP, estimates
+</code></pre>
+
+<pre><code>The team&#x27;s fingerprint is the same as before
+</code></pre>
+
+<pre><code>Saving such a setting costs no full download
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Domain/FetchFingerprintTest.cs</p>
+
+<p>For_ATeamSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint</p>
+
+<pre><code>A digest that adds one of the ten, or only some of the ten
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>Each of three portfolio settings that change nothing about the fetch is edited: states sized by the default amount, the percentile choice, the service level expectation
+</code></pre>
+
+<pre><code>The portfolio&#x27;s fingerprint is the same as before
+</code></pre>
+
+<pre><code>Saving such a setting costs no full download
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Domain/FetchFingerprintTest.cs</p>
+
+<p>For_APortfolioSettingThatChangesNothingAboutWhatIsFetchedChanges_ProducesTheSameFingerprint</p>
+
+<pre><code>A digest that adds one of the three
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>A team and a portfolio share one connection and the team&#x27;s query is edited
+</code></pre>
+
+<pre><code>The team&#x27;s fingerprint moves and the portfolio&#x27;s stays the same
+</code></pre>
+
+<pre><code>A team edit does not cost its portfolio a full download
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Domain/FetchFingerprintTest.cs</p>
+
+<p>For_ATeamQueryEdit_LeavesThePortfolioOnTheSameConnectionWithTheSameFingerprint</p>
+
+<pre><code>A fingerprint that never moves, or one that moves only for the team
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>A team and a portfolio share one connection and the portfolio&#x27;s query is edited
+</code></pre>
+
+<pre><code>The portfolio&#x27;s fingerprint moves and the team&#x27;s stays the same
+</code></pre>
+
+<pre><code>A portfolio edit does not cost its team a full download
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Domain/FetchFingerprintTest.cs</p>
+
+<p>For_APortfolioQueryEdit_LeavesTheTeamOnTheSameConnectionWithTheSameFingerprint</p>
+
+<pre><code>A fingerprint that never moves, or one that moves only for the portfolio
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A state mapping changes, a field is added to the connection, or the same states are saved in another order
+</code></pre>
+
+<pre><code>The mapping and the connection field move the fingerprint; the other order leaves it the same
+</code></pre>
+
+<pre><code>Reading a state differently or adding a connection field re-reads everything; re-saving in another order does not
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Domain/FetchFingerprintTest.cs</p>
+
+<p>For_ARegisteredPropertyChanges_ProducesADifferentFingerprint</p>
+
+<pre><code>A digest that ignores the connection fields or keeps the saved order
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<pre><code>Run the host class and the digest class, compare the ids this slice owns, and apply each deliberate break
+</code></pre>
+
+<pre><code>The 22 host rows are gone, the 16 digest ids are present and pass, no production file, budget file or guard-list line changed, and each break turns its named row red
+</code></pre>
+
+<pre><code>The suite does the same checks in less time and no rule loses its test
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>docs/feature/story-6647-a-fetch-fingerprint/evidence/s3_compare_ids.py</p>
+
+<p>s3_compare_ids.py</p>
+
+<pre><code>A host row removed with no digest row behind it, or a production edit slipped in
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A team refresh finishes as a cheaper refresh that scanned 3 records and downloaded none
+</code></pre>
+
+<pre><code>It stores a refresh record with mode delta, 3 scanned, 0 fetched and success
+</code></pre>
+
+<pre><code>The operator reads in the refresh history that the refresh was cheaper and what it scanned
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/RefreshLogKeepsTheSyncModeTest.cs</p>
+
+<p>ARefreshOfATeamThatDownloadedNothingNewStoresADeltaRecordWithItsCounts</p>
+
+<pre><code>A record that always says full, or drops the scanned or fetched count of a cheaper refresh
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A portfolio refresh finishes as a cheaper refresh that scanned 3 records and downloaded none
+</code></pre>
+
+<pre><code>It stores a refresh record with mode delta, 3 scanned, 0 fetched and success
+</code></pre>
+
+<pre><code>The operator reads in the refresh history that the refresh was cheaper and what it scanned
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/RefreshLogKeepsTheSyncModeTest.cs</p>
+
+<p>ARefreshOfAPortfolioThatDownloadedNothingNewStoresADeltaRecordWithItsCounts</p>
+
+<pre><code>A record that always says full, or drops the scanned or fetched count of a cheaper refresh
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
