@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using Mono.Cecil;
@@ -14,12 +15,34 @@ namespace Lighthouse.Backend.Tests.Architecture
     {
         private static readonly TimeSpan PatternTimeout = TimeSpan.FromSeconds(1);
 
+        private static readonly ConcurrentDictionary<string, Lazy<ModuleDefinition>> Modules = new(StringComparer.Ordinal);
+
+        private static readonly LockingAssemblyResolver Resolver = new();
+
         /// <summary>
-        /// Reads an assembly into memory. A module is not safe to read from two threads at once, so each
-        /// test fixture reads its own and disposes it when the fixture ends.
+        /// The assembly's compiled code, read once per test run and shared by every fixture that asks for it.
+        /// A copy per fixture kept the same assembly in memory over a hundred times, which took the test
+        /// process past 13 GB. The whole module, method bodies included, is read on one thread before anyone
+        /// gets it, and the module is disposed straight after. So fixtures running in parallel work on what is
+        /// already in memory, and a fixture that disposes the module again when it ends changes nothing for
+        /// the others: that first dispose already happened before any fixture saw the module.
         /// </summary>
         public static ModuleDefinition ReadModule(Assembly assembly)
-            => ModuleDefinition.ReadModule(assembly.Location, new ReaderParameters { InMemory = true });
+            => Modules.GetOrAdd(assembly.Location, location => new Lazy<ModuleDefinition>(() => ReadWhole(location))).Value;
+
+        private static ModuleDefinition ReadWhole(string location)
+        {
+            var module = ModuleDefinition.ReadModule(location, new ReaderParameters(ReadingMode.Immediate) { InMemory = true, AssemblyResolver = Resolver });
+
+            foreach (var method in module.Types.SelectMany(TypeAndItsNestedTypes).SelectMany(type => type.Methods).Where(method => method.HasBody))
+            {
+                _ = method.Body.Instructions.Count + method.Body.Variables.Count + method.Body.ExceptionHandlers.Count;
+            }
+
+            module.Dispose();
+
+            return module;
+        }
 
         /// <summary>The types the code's authors wrote in the namespaces matching the pattern.</summary>
         public static List<string> TypesIn(ModuleDefinition module, string namespacePattern)
@@ -120,6 +143,31 @@ namespace Lighthouse.Backend.Tests.Architecture
                 TypeSpecification wrapper => Unwrapped(wrapper.ElementType),
                 _ => [type],
             };
+    }
+
+    /// <summary>
+    /// The shared modules resolve the framework types they reference through one resolver, and its cache
+    /// of assemblies is a plain dictionary, so fixtures running in parallel take turns.
+    /// </summary>
+    internal sealed class LockingAssemblyResolver : DefaultAssemblyResolver
+    {
+        private readonly Lock gate = new();
+
+        public override AssemblyDefinition Resolve(AssemblyNameReference name)
+        {
+            lock (gate)
+            {
+                return base.Resolve(name);
+            }
+        }
+
+        public override AssemblyDefinition Resolve(AssemblyNameReference name, ReaderParameters parameters)
+        {
+            lock (gate)
+            {
+                return base.Resolve(name, parameters);
+            }
+        }
     }
 
     /// <summary>A type caught referencing what a rule forbids, with the names of what it referenced.</summary>
