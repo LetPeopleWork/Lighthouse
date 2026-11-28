@@ -417,13 +417,175 @@
 "P4"
 ],
 "disposition": {
-"kind": "NotTested",
-"owner": "nw-solution-architect",
-"reason": "F589"
+"kind": "Tested",
+"still_passes_if": "F710",
+"test": "UnitsOnLevelsTest.Deleting_Team_3_removes_its_members_keys_reports_and_snapshots_and_narrows_the_keys_it_shared",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs"
 },
-"expected": "F587",
-"stimulus": "F586",
-"user_result": "F588"
+"expected": "F708",
+"stimulus": "F707",
+"user_result": "F709"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F714",
+"test": "UnitsOnLevelsTest.Deleting_Portfolio_3_after_Team_3_removes_its_rows_and_deletes_the_key_the_two_shared",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs"
+},
+"expected": "F712",
+"stimulus": "F711",
+"user_result": "F713"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F718",
+"test": "UnitsOnLevelsDeletedTogetherTest.A_Team_and_a_Portfolio_sharing_one_key_deleted_at_the_same_time_leave_the_key_deleted",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs"
+},
+"expected": "F716",
+"stimulus": "F715",
+"user_result": "F717"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F722",
+"test": "UnitsOnLevelsDeletedTogetherTest.A_key_saved_for_a_Team_while_the_Team_is_deleted_ends_deleted_or_still_limited_to_that_Team",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs"
+},
+"expected": "F720",
+"stimulus": "F719",
+"user_result": "F721"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T10"
+],
+"still_passes_if": "F726",
+"test": "DomainEventHandlerOrderPinTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventHandlerOrderPinTest.cs"
+},
+"expected": "F724",
+"stimulus": "F723",
+"user_result": "F725"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T11"
+],
+"still_passes_if": "F729",
+"test": "AccessModuleBoundariesArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F728",
+"stimulus": "F727",
+"user_result": "F725"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T12"
+],
+"still_passes_if": "F732",
+"test": "AccessTablesSingleReaderArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessTablesSingleReaderArchUnitTest.cs"
+},
+"expected": "F731",
+"stimulus": "F730",
+"user_result": "F725"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T13"
+],
+"still_passes_if": "F735",
+"test": "AccessApplicationLayoutArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessApplicationLayoutArchUnitTest.cs"
+},
+"expected": "F734",
+"stimulus": "F733",
+"user_result": "F725"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T14"
+],
+"still_passes_if": "F738",
+"test": "OrganisationSetupModuleBoundariesArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F737",
+"stimulus": "F736",
+"user_result": "F725"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T15"
+],
+"still_passes_if": "F741",
+"test": "FlowMetricsModuleLayoutArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs"
+},
+"expected": "F740",
+"stimulus": "F739",
+"user_result": "F725"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T16"
+],
+"still_passes_if": "F744",
+"test": "ProgramNamesModulesOnlyArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ProgramNamesModulesOnlyArchUnitTest.cs"
+},
+"expected": "F743",
+"stimulus": "F742",
+"user_result": "F725"
 }
 ]
 },
@@ -432,7 +594,7 @@
 "C": 2,
 "D": 18,
 "E": 6,
-"F": 706,
+"F": 744,
 "K": 6,
 "L": 5,
 "N": 20,
@@ -4762,10 +4924,6 @@
 "F583": "Every item count by type, 90-day throughput, Work Item Age and When-forecast percentile equals the recorded expectation, and two recordings agree",
 "F584": "Nobody's numbers change when Teams and Portfolios become units",
 "F585": "a number nobody records, such as a How Many forecast, moved",
-"F586": "Delete a Team or Portfolio that has members and stored snapshots",
-"F587": "Not pinned: the promise lists members and snapshots among today's clean-up, but no delete path today removes them, so the design states no expected result",
-"F588": "Unknown until the design says whether a deleted unit's members and snapshots are removed or kept",
-"F589": "The promise and the oracle expectation list members and snapshots among today's clean-up, but today a deleted unit's scoped memberships (user permissions keyed by scope kind and id) and its snapshots (keyed by owner kind and id, no foreign key) are removed by no delete path; pinning removal would invent new behaviour and pinning retention would contradict the promise",
 "F59": "Per unit: item counts by type, 90-day throughput, Work Item Age, every Feature's When-forecast percentiles 50/70/85/95 on pinned draws",
 "F590": "RemoveUnitAssignmentsAsync",
 "F591": "RemoveUnitAssignmentsAsync removes user permissions and group mappings of one scope",
@@ -4878,10 +5036,48 @@
 "F704": "Every Team is on level 1 and every Portfolio on level 2 with unchanged ids; create publishes UnitCreated and the unit appears; deleting Team 3 removes its user permissions, group mappings and API-key permissions, its reports, its rows in the four snapshot tables and its refresh log, deletes the API key that was restricted to Team 3 alone, keeps the Team 3 and other Team key limited to the other Team, keeps the Team 3 and Portfolio 3 key limited to Portfolio 3, re-triggers forecasts of the Portfolios that referenced it, and leaves Portfolio 3's and the other Team's rows intact; deleting Portfolio 3 then removes its own rows and deletes the shared key, now without rows; the two concurrent deletions end with the shared key deleted; the key created during the deletion ends either deleted or still holding its row on the deleted Team, never present with no rows; slice 01 numbers unchanged",
 "F705": "UnitDeleted handled by its bare number: Portfolio 3's members, snapshots and refresh log are removed when Team 3 is deleted; or a clean-up not registered: Team 3's rows remain; or an API-key row removed without its key being claimed and re-counted (two concurrent deletions, or a key saved during the deletion and its row deleted by scope): that key is left with no rows and answers with its owner's full access",
 "F706": "A deleted unit never widens an API key (CONFIRMED, maintainer 2026-11-28: A). GetEffectiveAccessAsync reads a key with zero ApiKeyPermission rows as a legacy key with its owner's full access, so removing the last row of a restricted key must delete the key in the same decision. Counterexamples this closes: (a) key K has rows on Team 1 and Portfolio 2; both are deleted concurrently in separate scopes; each sees the other's row, removes only its own, both commit, K is left with zero rows; (b) review R13: while Team 1 is being deleted, a new key L for Team 1 is saved (ApiKeyService saves the key, then its row in a second save); a delete by scope removes L's row although L was never read, claimed or re-counted, and L is left with zero rows. Design: RemoveUnitAssignmentsAsync runs one transaction per call: (1) read the ids and concurrency tokens of the API keys that hold a row on the scope, in ascending id order; (2) claim each key by compare-and-set on its ApiKey.ConcurrencyToken (ExecuteUpdate setting a new token where Id and the read token match); an affected count of 0 means another deletion changed the key, so the transaction rolls back and the call starts again; (3) delete the scope's UserPermission and RbacGroupMapping rows, and only those ApiKeyPermission rows on the scope whose ApiKeyId is one of the keys claimed in step (2); rows on the scope of a key that was not read in step (1) stay, inert, because a unit id is never reused, so the key stays restricted; (4) re-count each claimed key's remaining rows and delete the keys with none (their permission rows cascade); (5) commit. Why this works on both providers: on Postgres the claim's UPDATE takes the key row's lock until commit, a second claim waits and then re-checks the token against the committed value, finds it changed and retries, and its retry sees the first deletion's committed rows; claiming in ascending id order avoids deadlocks. On SQLite there is one writer at a time; a transaction that read before another committed fails its claim (or gets SQLITE_BUSY) and retries. Rejected: SELECT ... FOR UPDATE (raw SQL, Postgres only, no SQLite equivalent through EF); a serializable transaction with retry (the same retry loop, plus provider-specific serialization errors, and no gain over the token the key already carries); a database constraint or trigger (EF cannot express a row-count constraint across tables portably on both providers); re-reading the key ids after the delete and claiming the new ones (a second round with the same race one step later). The retry is bounded at five attempts; a transaction that still fails rolls back as a whole and is logged by the handler; nothing is removed then, so every key keeps every row and stays restricted. This reuses the project's compare-and-set idiom (ExecuteUpdateAsync plus the affected-row count) and the concurrency token ApiKey already has. Checked in the Quint model api_key_unit_retirement.qnt, which includes the late-created key.",
+"F707": "Team 3, Portfolio 3 and Team 1 each have a person's permission, an SSO group mapping, a key limited to that unit, a report and a row in each of the four snapshot tables; one key is limited to Team 3 and Team 1, one to Team 3 and Portfolio 3; delete Team 3",
+"F708": "Every row of Team 3 is gone and its own key is deleted; the Team 3 and Team 1 key is limited to Team 1 only; the Team 3 and Portfolio 3 key is limited to Portfolio 3 only; every row and key of Portfolio 3 and Team 1 is unchanged",
+"F709": "Deleting a Team removes who may see it, its reports and its history, and no API key gains access because a unit it named is gone",
 "F71": "a type read on both levels of one connection",
+"F710": "the access clean-up removed rows of a third level or of System scope, which this installation has none of",
+"F711": "With the same rows and keys, and Team 3 already deleted, delete Portfolio 3",
+"F712": "Every row of Portfolio 3 is gone, its own key is deleted, and the key once limited to Team 3 and Portfolio 3 is deleted now that it names no unit; Team 1 keeps every row and both its keys, the shared one limited to Team 1",
+"F713": "A key whose units are all deleted is deleted, never left reading with its owner's full access",
+"F714": "the clean-up ran twice for one deletion, since every removal is idempotent",
+"F715": "On Postgres, a Team and a Portfolio share one API key and both are deleted at the same moment",
+"F716": "The shared key ends deleted, never present with no unit",
+"F717": "Two people deleting units at once cannot leave a key with its owner's full access",
+"F718": "a racy clean-up whose bad interleaving this run did not happen to hit, since the overlap of the two transactions is not forced",
+"F719": "On Postgres, a Team has a key limited to it; a new key limited to that Team is saved while the Team is deleted",
 "F72": "bug and Bug on two Teams",
+"F720": "The earlier key is deleted; the new key ends either deleted or still limited to the deleted Team, never present with no unit",
+"F721": "A key saved during a deletion never ends with its owner's full access",
+"F722": "a clean-up that removes a late key's row by scope without claiming the key, when the save happened to land outside the deletion's transaction in this run",
+"F723": "Read the reactions the start-up code registers for a deleted unit",
+"F724": "They run as refresh log, forecast retrigger, orphaned Features, access rows, snapshots",
+"F725": "The deletion clean-up stays where its owners are, so it keeps working as the code changes",
+"F726": "a reaction registered twice in the right position",
+"F727": "Read every dependency of the Access module",
+"F728": "Access reaches Organisation set-up only through its Contracts and lists its one edge into the platform's event handler",
+"F729": "an edge through a type both lists already allow",
 "F73": "a connection with no Portfolio",
+"F730": "Read every type that touches user permissions or group mappings",
+"F731": "Only the RBAC administration service reads or writes them",
+"F732": "a reader through raw SQL text the IL scan cannot see",
+"F733": "Read the Access Application types and the RBAC service's public members",
+"F734": "The new reaction sits in the Access Application namespace and the service's members include the one unit clean-up member",
+"F735": "a member added with the pinned name but another meaning",
+"F736": "Read every dependency of Organisation set-up's Application",
+"F737": "It reaches no Access, Work Items or API type",
+"F738": "a dependency through a delegate resolved at run time",
+"F739": "Read the Flow metrics event handlers",
 "F74": "a Linear unit with no types",
+"F740": "The snapshot clean-up sits in the module's Policies",
+"F741": "a handler placed in Policies that handles another event",
+"F742": "Read the composition root's handler registrations",
+"F743": "Each context's handlers, the two new clean-ups included, are named only in its ordered block",
+"F744": "a handler registered from a module extension the block does not list",
 "F75": "drop units, then types, keeping the failing seed; no native shrinker, so the test reduces the input list by halving",
 "F76": "A reference fold written in the test: group by OrdinalIgnoreCase over each level's units",
 "F77": "Feature level wins: a Team reading Epic loses it when a Portfolio on the same connection reads Epic",

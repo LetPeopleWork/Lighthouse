@@ -877,23 +877,302 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P4</p>
 
-<pre><code>Delete a Team or Portfolio that has members and stored snapshots
+<pre><code>Team 3, Portfolio 3 and Team 1 each have a person&#x27;s permission, an SSO group mapping, a key limited to that unit, a report and a row in each of the four snapshot tables; one key is limited to Team 3 and Team 1, one to Team 3 and Portfolio 3; delete Team 3
 </code></pre>
 
-<pre><code>Not pinned: the promise lists members and snapshots among today&#x27;s clean-up, but no delete path today removes them, so the design states no expected result
+<pre><code>Every row of Team 3 is gone and its own key is deleted; the Team 3 and Team 1 key is limited to Team 1 only; the Team 3 and Portfolio 3 key is limited to Portfolio 3 only; every row and key of Portfolio 3 and Team 1 is unchanged
 </code></pre>
 
-<pre><code>Unknown until the design says whether a deleted unit&#x27;s members and snapshots are removed or kept
+<pre><code>Deleting a Team removes who may see it, its reports and its history, and no API key gains access because a unit it named is gone
 </code></pre>
 
 <h5>Disposition</h5>
 
-<p>NotTested</p>
+<p>Tested</p>
 
-<pre><code>The promise and the oracle expectation list members and snapshots among today&#x27;s clean-up, but today a deleted unit&#x27;s scoped memberships (user permissions keyed by scope kind and id) and its snapshots (keyed by owner kind and id, no foreign key) are removed by no delete path; pinning removal would invent new behaviour and pinning retention would contradict the promise
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs</p>
+
+<p>UnitsOnLevelsTest.Deleting_Team_3_removes_its_members_keys_reports_and_snapshots_and_narrows_the_keys_it_shared</p>
+
+<pre><code>the access clean-up removed rows of a third level or of System scope, which this installation has none of
 </code></pre>
 
-<p>nw-solution-architect</p>
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>With the same rows and keys, and Team 3 already deleted, delete Portfolio 3
+</code></pre>
+
+<pre><code>Every row of Portfolio 3 is gone, its own key is deleted, and the key once limited to Team 3 and Portfolio 3 is deleted now that it names no unit; Team 1 keeps every row and both its keys, the shared one limited to Team 1
+</code></pre>
+
+<pre><code>A key whose units are all deleted is deleted, never left reading with its owner&#x27;s full access
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs</p>
+
+<p>UnitsOnLevelsTest.Deleting_Portfolio_3_after_Team_3_removes_its_rows_and_deletes_the_key_the_two_shared</p>
+
+<pre><code>the clean-up ran twice for one deletion, since every removal is idempotent
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>On Postgres, a Team and a Portfolio share one API key and both are deleted at the same moment
+</code></pre>
+
+<pre><code>The shared key ends deleted, never present with no unit
+</code></pre>
+
+<pre><code>Two people deleting units at once cannot leave a key with its owner&#x27;s full access
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs</p>
+
+<p>UnitsOnLevelsDeletedTogetherTest.A_Team_and_a_Portfolio_sharing_one_key_deleted_at_the_same_time_leave_the_key_deleted</p>
+
+<pre><code>a racy clean-up whose bad interleaving this run did not happen to hit, since the overlap of the two transactions is not forced
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>On Postgres, a Team has a key limited to it; a new key limited to that Team is saved while the Team is deleted
+</code></pre>
+
+<pre><code>The earlier key is deleted; the new key ends either deleted or still limited to the deleted Team, never present with no unit
+</code></pre>
+
+<pre><code>A key saved during a deletion never ends with its owner&#x27;s full access
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs</p>
+
+<p>UnitsOnLevelsDeletedTogetherTest.A_key_saved_for_a_Team_while_the_Team_is_deleted_ends_deleted_or_still_limited_to_that_Team</p>
+
+<pre><code>a clean-up that removes a late key&#x27;s row by scope without claiming the key, when the save happened to land outside the deletion&#x27;s transaction in this run
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Read the reactions the start-up code registers for a deleted unit
+</code></pre>
+
+<pre><code>They run as refresh log, forecast retrigger, orphaned Features, access rows, snapshots
+</code></pre>
+
+<pre><code>The deletion clean-up stays where its owners are, so it keeps working as the code changes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventHandlerOrderPinTest.cs</p>
+
+<p>DomainEventHandlerOrderPinTest</p>
+
+<pre><code>a reaction registered twice in the right position
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Read every dependency of the Access module
+</code></pre>
+
+<pre><code>Access reaches Organisation set-up only through its Contracts and lists its one edge into the platform&#x27;s event handler
+</code></pre>
+
+<pre><code>The deletion clean-up stays where its owners are, so it keeps working as the code changes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>AccessModuleBoundariesArchUnitTest</p>
+
+<pre><code>an edge through a type both lists already allow
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Read every type that touches user permissions or group mappings
+</code></pre>
+
+<pre><code>Only the RBAC administration service reads or writes them
+</code></pre>
+
+<pre><code>The deletion clean-up stays where its owners are, so it keeps working as the code changes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessTablesSingleReaderArchUnitTest.cs</p>
+
+<p>AccessTablesSingleReaderArchUnitTest</p>
+
+<pre><code>a reader through raw SQL text the IL scan cannot see
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Read the Access Application types and the RBAC service&#x27;s public members
+</code></pre>
+
+<pre><code>The new reaction sits in the Access Application namespace and the service&#x27;s members include the one unit clean-up member
+</code></pre>
+
+<pre><code>The deletion clean-up stays where its owners are, so it keeps working as the code changes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessApplicationLayoutArchUnitTest.cs</p>
+
+<p>AccessApplicationLayoutArchUnitTest</p>
+
+<pre><code>a member added with the pinned name but another meaning
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Read every dependency of Organisation set-up&#x27;s Application
+</code></pre>
+
+<pre><code>It reaches no Access, Work Items or API type
+</code></pre>
+
+<pre><code>The deletion clean-up stays where its owners are, so it keeps working as the code changes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs</p>
+
+<p>OrganisationSetupModuleBoundariesArchUnitTest</p>
+
+<pre><code>a dependency through a delegate resolved at run time
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Read the Flow metrics event handlers
+</code></pre>
+
+<pre><code>The snapshot clean-up sits in the module&#x27;s Policies
+</code></pre>
+
+<pre><code>The deletion clean-up stays where its owners are, so it keeps working as the code changes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs</p>
+
+<p>FlowMetricsModuleLayoutArchUnitTest</p>
+
+<pre><code>a handler placed in Policies that handles another event
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Read the composition root&#x27;s handler registrations
+</code></pre>
+
+<pre><code>Each context&#x27;s handlers, the two new clean-ups included, are named only in its ordered block
+</code></pre>
+
+<pre><code>The deletion clean-up stays where its owners are, so it keeps working as the code changes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ProgramNamesModulesOnlyArchUnitTest.cs</p>
+
+<p>ProgramNamesModulesOnlyArchUnitTest</p>
+
+<pre><code>a handler registered from a module extension the block does not list
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

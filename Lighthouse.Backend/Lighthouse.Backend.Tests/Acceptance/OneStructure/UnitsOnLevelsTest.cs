@@ -1,3 +1,16 @@
+using Lighthouse.Backend.Models.Auth;
+using Lighthouse.Backend.Models.Authorization;
+using Lighthouse.Backend.Modules.Access;
+using Lighthouse.Backend.Modules.Access.Application;
+using Lighthouse.Backend.Modules.FlowMetrics;
+using Lighthouse.Backend.Modules.Licensing.Contracts;
+using Lighthouse.Backend.Platform.Encryption;
+using Lighthouse.Backend.Platform.Host;
+using Lighthouse.Backend.Tests.Integration.Containers;
+using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.Tests.Acceptance.OneStructure;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Time.Testing;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
@@ -57,7 +70,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private QueueThatRunsAtOnce queue = null!;
 
-        private EventsSeen seen = null!;
+        private UnitEventsSeen seen = null!;
 
         private ForecastsAskedFor forecastsAskedFor = null!;
 
@@ -69,10 +82,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         public void GiveTheScenarioItsOwnDatabase()
         {
             queue = new QueueThatRunsAtOnce();
-            seen = new EventsSeen();
+            seen = new UnitEventsSeen();
             forecastsAskedFor = new ForecastsAskedFor();
             harness = new ServicePortHarness(RegisterOrganisationSetUpAsTheProductBuildsIt);
-            queue.RunIn(harness);
+            queue.RunIn(harness.NewScope);
         }
 
         [TearDown]
@@ -382,22 +395,105 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private static string Describe(IEnumerable<UnitView> units)
             => string.Join(", ", units.Select(unit => $"{unit.Id.Level} {unit.Id.Number} {unit.Name} on connection {unit.ConnectionId}"));
 
+        [Test]
+        public async Task Deleting_Team_3_removes_its_members_keys_reports_and_snapshots_and_narrows_the_keys_it_shared()
+        {
+            await GivenAnUpgradedInstallationShapedLikeTheOnesPeopleUpgradeFrom();
+            await GivenAPortfolioIsCreated("Checkout Revamp", Jira);
+            await GivenMembersReportsSnapshotsAndKeysFor(UnitId.ForTeam(3), UnitId.ForPortfolio(3), UnitId.ForTeam(1));
+            await GivenKeysSharedBy([UnitId.ForTeam(3), UnitId.ForTeam(1)], [UnitId.ForTeam(3), UnitId.ForPortfolio(3)]);
+
+            await WhenTheUnitIsDeleted(UnitId.ForTeam(3));
+
+            ThenWhatIsKeyedToUnitsIs(
+                [.. UnitKeyedRows.EverythingOf(UnitId.ForTeam(1)), .. UnitKeyedRows.EverythingOf(UnitId.ForPortfolio(3)),
+                 UnitKeyedRows.KeyLimitedTo([UnitId.ForTeam(3), UnitId.ForTeam(1)], UnitId.ForTeam(1)),
+                 UnitKeyedRows.KeyLimitedTo([UnitId.ForTeam(3), UnitId.ForPortfolio(3)], UnitId.ForPortfolio(3))]);
+        }
+
+        [Test]
+        public async Task Deleting_Portfolio_3_after_Team_3_removes_its_rows_and_deletes_the_key_the_two_shared()
+        {
+            await GivenAnUpgradedInstallationShapedLikeTheOnesPeopleUpgradeFrom();
+            await GivenAPortfolioIsCreated("Checkout Revamp", Jira);
+            await GivenMembersReportsSnapshotsAndKeysFor(UnitId.ForTeam(3), UnitId.ForPortfolio(3), UnitId.ForTeam(1));
+            await GivenKeysSharedBy([UnitId.ForTeam(3), UnitId.ForTeam(1)], [UnitId.ForTeam(3), UnitId.ForPortfolio(3)]);
+            await GivenTheUnitIsDeleted(UnitId.ForTeam(3));
+
+            await WhenTheUnitIsDeleted(UnitId.ForPortfolio(3));
+
+            ThenWhatIsKeyedToUnitsIs(
+                [.. UnitKeyedRows.EverythingOf(UnitId.ForTeam(1)),
+                 UnitKeyedRows.KeyLimitedTo([UnitId.ForTeam(3), UnitId.ForTeam(1)], UnitId.ForTeam(1))]);
+        }
+
+        private async Task GivenMembersReportsSnapshotsAndKeysFor(params UnitId[] units)
+        {
+            using var scope = harness.NewScope();
+            await UnitKeyedRows.GiveEverythingTo(scope.ServiceProvider, units);
+        }
+
+        private async Task GivenKeysSharedBy(params UnitId[][] sharers)
+        {
+            using var scope = harness.NewScope();
+            foreach (var units in sharers)
+            {
+                await UnitKeyedRows.AKeyLimitedTo(scope.ServiceProvider, units);
+            }
+        }
+
+        private async Task GivenTheUnitIsDeleted(UnitId unit) => await WhenTheUnitIsDeleted(unit);
+
+        private void ThenWhatIsKeyedToUnitsIs(IReadOnlyList<string> expected)
+        {
+            using var scope = harness.NewScope();
+            var held = UnitKeyedRows.WhatIsKeyedToUnits(scope.ServiceProvider);
+
+            Assert.That(held, Is.EqualTo(expected.Order(StringComparer.Ordinal).ToList()),
+                $"What is kept for units:{Environment.NewLine}  {string.Join($"{Environment.NewLine}  ", held)}{Environment.NewLine}expected:{Environment.NewLine}  {string.Join($"{Environment.NewLine}  ", expected.Order(StringComparer.Ordinal))}{Environment.NewLine}Deleting a unit removes its user permissions, group mappings, reports, snapshots and its rows on API keys; a key left with no unit is deleted, never widened to its owner's full access; a key that still names another unit stays limited to it; nothing of a unit with the same number on the other level, or of any other unit, is touched.");
+        }
+
         // --- Organisation set-up as the product builds it, with the update queue and the forecast trigger as doubles ---
 
         private void RegisterOrganisationSetUpAsTheProductBuildsIt(IServiceCollection services)
+            => UnitServicesAsTheProductBuildsThem.Register(services, reactionsToADeletedUnit, queue, seen, forecastsAskedFor);
+    }
+}
+
+namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
+{
+    /// <summary>
+    /// Organisation set-up as the product builds it, with the reactions to a deleted unit as the start-up code
+    /// registers them. The update queue, the forecast trigger, the licence and the signed-in person are doubles.
+    /// </summary>
+    internal static class UnitServicesAsTheProductBuildsThem
+    {
+        private static readonly DateTimeOffset Now = new(2026, 11, 28, 9, 0, 0, TimeSpan.Zero);
+
+        public static void Register(IServiceCollection services, IReadOnlyList<ServiceDescriptor> reactionsToADeletedUnit, QueueThatRunsAtOnce queue, UnitEventsSeen seen, ForecastsAskedFor forecastsAskedFor)
         {
+            services.AddOptions();
+            services.AddSingleton<TimeProvider>(new FakeTimeProvider(Now));
+
             services.AddScoped<IRepository<Team>, TeamRepository>();
             services.AddScoped<IPortfolioRepository, PortfolioRepository>();
             services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<IPortfolioRepository>());
             services.AddScoped<IRepository<TerminologyEntry>, TerminologyRepository>();
             services.AddScoped<IRepository<RefreshLog>, RefreshLogRepository>();
             services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
+            services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
+            services.AddScoped<IRepository<UserProfile>, UserProfileRepository>();
+            services.AddScoped<IRepository<ApiKeyPermission>, ApiKeyPermissionRepository>();
             services.AddScoped<TerminologySeeder>();
 
             services.AddOrganisationSetup();
             services.AddOrganisationStructure();
+            services.AddAccess();
+            services.AddFlowMetrics();
 
             services.AddScoped(_ => new Mock<IAppSettingService>().Object);
+            services.AddScoped(_ => new Mock<ILicenseService>().Object);
+            services.AddScoped(_ => new Mock<ICurrentUserProfileService>().Object);
             services.AddScoped<IRefreshLogService, RefreshLogService>();
             services.AddSingleton<IOrphanedFeatureCleanupService, OrphanedFeatureCleanupService>();
             services.AddSingleton<IPortfolioUpdater>(forecastsAskedFor);
@@ -412,81 +508,405 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddSingleton<IDomainEventHandler<UnitCreated>>(seen);
             services.AddSingleton<IDomainEventHandler<UnitDeleted>>(seen);
         }
+    }
 
-        /// <summary>What Organisation set-up announced, in the order it did.</summary>
-        private sealed class EventsSeen : IDomainEventHandler<UnitCreated>, IDomainEventHandler<UnitDeleted>
+    /// <summary>
+    /// Everything stored against a unit outside its own row: who may see or administer it, through a person, an SSO
+    /// group or an API key, its reports and its rows in the four snapshot tables. Each key is named after the units it
+    /// is limited to.
+    /// </summary>
+    internal static class UnitKeyedRows
+    {
+        private static readonly DateTime At = new(2026, 11, 28, 8, 0, 0, DateTimeKind.Utc);
+
+        private static readonly DateOnly Day = new(2026, 11, 27);
+
+        public static IReadOnlyList<string> EverythingOf(UnitId unit) =>
+        [
+            $"user permission on {Named(unit)}",
+            $"group mapping on {Named(unit)}",
+            $"report of {Named(unit)}",
+            $"blocked count snapshot of {Named(unit)}",
+            $"percentiles snapshot of {Named(unit)}",
+            $"process behaviour snapshot of {Named(unit)}",
+            $"within SLE snapshot of {Named(unit)}",
+            KeyLimitedTo([unit], unit),
+        ];
+
+        public static string KeyLimitedTo(IReadOnlyList<UnitId> keyFor, params UnitId[] stillLimitedTo)
+            => $"key {KeyName(keyFor)} limited to [{string.Join(", ", stillLimitedTo.Select(Named).Order(StringComparer.Ordinal))}]";
+
+        public static async Task GiveEverythingTo(IServiceProvider services, params UnitId[] units)
         {
-            private readonly List<string> announcements = [];
+            var dbContext = services.GetRequiredService<LighthouseAppContext>();
+            var person = new UserProfile { Subject = "ada@letpeoplework.com", SubjectClaimType = "email", DisplayName = "Ada", CreatedAt = At };
+            dbContext.UserProfiles.Add(person);
+            await dbContext.SaveChangesAsync();
 
-            public IReadOnlyList<string> Announcements => announcements;
-
-            public void Forget() => announcements.Clear();
-
-            public Task HandleAsync(UnitCreated domainEvent, CancellationToken cancellationToken)
+            foreach (var unit in units)
             {
-                ArgumentNullException.ThrowIfNull(domainEvent);
-                announcements.Add($"created {domainEvent.Unit}");
-                return Task.CompletedTask;
+                var onTeam = unit.Level == "Team";
+                var owner = onTeam ? OwnerType.Team : OwnerType.Portfolio;
+                dbContext.UserPermissions.Add(new UserPermission { UserProfileId = person.Id, Role = AdminOf(unit), ScopeType = ScopeOf(unit), ScopeId = unit.Number, GrantedAt = At });
+                dbContext.RbacGroupMappings.Add(new RbacGroupMapping { GroupValue = $"admins of {Named(unit)}", Role = AdminOf(unit), ScopeType = ScopeOf(unit), ScopeId = unit.Number });
+                dbContext.Set<Report>().Add(new Report
+                {
+                    TeamId = onTeam ? unit.Number : null,
+                    PortfolioId = onTeam ? null : unit.Number,
+                    TemplateKey = "flow-overview",
+                    Name = $"Weekly flow of {Named(unit)}",
+                    CreatedAt = At,
+                    PayloadSchemaVersion = Report.CurrentPayloadSchemaVersion,
+                });
+                dbContext.Set<BlockedCountSnapshot>().Add(new BlockedCountSnapshot { OwnerId = unit.Number, OwnerType = owner, RecordedAt = Day, BlockedCount = 2 });
+                dbContext.Set<PercentilesOverTimeSnapshot>().Add(new PercentilesOverTimeSnapshot { OwnerId = unit.Number, OwnerType = owner, RecordedAt = Day, Horizon = PercentilesOverTimeSnapshot.NoHorizon });
+                dbContext.Set<ProcessBehaviorSnapshot>().Add(new ProcessBehaviorSnapshot { OwnerId = unit.Number, OwnerType = owner, RecordedAt = Day, Unpl = 9, Average = 5, Lnpl = 1 });
+                dbContext.Set<WithinSleSnapshot>().Add(new WithinSleSnapshot { OwnerId = unit.Number, OwnerType = owner, RecordedAt = Day, Horizon = 30, ClosedCount = 4, WithinCount = 3, SlePercentile = 85, SleDays = 10 });
             }
 
-            public Task HandleAsync(UnitDeleted domainEvent, CancellationToken cancellationToken)
+            await dbContext.SaveChangesAsync();
+
+            foreach (var unit in units)
             {
-                ArgumentNullException.ThrowIfNull(domainEvent);
-                ArgumentNullException.ThrowIfNull(domainEvent.UnitsThatReferencedIt);
-                announcements.Add($"deleted {domainEvent.Unit} referred to by [{string.Join(", ", InOrder(domainEvent.UnitsThatReferencedIt))}]");
-                return Task.CompletedTask;
+                await AKeyLimitedTo(services, unit);
             }
         }
 
-        /// <summary>The Portfolios asked to forecast again; the forecast itself does not run here.</summary>
-        private sealed class ForecastsAskedFor : IPortfolioUpdater
+        public static async Task<int> AKeyLimitedTo(IServiceProvider services, params UnitId[] units)
         {
-            private readonly List<int> portfolios = [];
+            var created = await services.GetRequiredService<IApiKeyService>().CreateApiKeyAsync(
+                KeyName(units), "Reads the units it is limited to", "Ada", "ada@letpeoplework.com",
+                [.. units.Select(unit => new ApiKeyScopeDto { Role = UserRole.Viewer, ScopeType = ScopeOf(unit), ScopeId = unit.Number })]);
+            return created.Id;
+        }
 
-            public IReadOnlyList<int> Portfolios => portfolios;
+        /// <summary>One line per row kept against a unit, and one per API key with the units it is still limited to.</summary>
+        public static IReadOnlyList<string> WhatIsKeyedToUnits(IServiceProvider services)
+        {
+            var dbContext = services.GetRequiredService<LighthouseAppContext>();
+            var lines = new List<string>();
 
-            public void TriggerUpdate(int id)
+            lines.AddRange(dbContext.UserPermissions.AsNoTracking().Where(row => row.ScopeType != PermissionScopeType.System).ToList()
+                .Select(row => $"user permission on {Named(row.ScopeType, row.ScopeId)}"));
+            lines.AddRange(dbContext.RbacGroupMappings.AsNoTracking().Where(row => row.ScopeType != PermissionScopeType.System).ToList()
+                .Select(row => $"group mapping on {Named(row.ScopeType, row.ScopeId)}"));
+            lines.AddRange(dbContext.Set<Report>().AsNoTracking().ToList()
+                .Select(report => $"report of {(report.TeamId is { } team ? Named(UnitId.ForTeam(team)) : Named(UnitId.ForPortfolio(report.PortfolioId!.Value)))}"));
+            lines.AddRange(dbContext.Set<BlockedCountSnapshot>().AsNoTracking().ToList().Select(row => $"blocked count snapshot of {Named(row.OwnerType, row.OwnerId)}"));
+            lines.AddRange(dbContext.Set<PercentilesOverTimeSnapshot>().AsNoTracking().ToList().Select(row => $"percentiles snapshot of {Named(row.OwnerType, row.OwnerId)}"));
+            lines.AddRange(dbContext.Set<ProcessBehaviorSnapshot>().AsNoTracking().ToList().Select(row => $"process behaviour snapshot of {Named(row.OwnerType, row.OwnerId)}"));
+            lines.AddRange(dbContext.Set<WithinSleSnapshot>().AsNoTracking().ToList().Select(row => $"within SLE snapshot of {Named(row.OwnerType, row.OwnerId)}"));
+            lines.AddRange(dbContext.ApiKeys.AsNoTracking().ToList().Select(key => KeyState(dbContext, key.Id)!));
+
+            return [.. lines.Order(StringComparer.Ordinal)];
+        }
+
+        /// <summary>A key as access reads it: gone, limited to the units it still names, or with no row at all, which means its owner's full access.</summary>
+        public static string? KeyState(LighthouseAppContext dbContext, int keyId)
+        {
+            var key = dbContext.ApiKeys.AsNoTracking().SingleOrDefault(stored => stored.Id == keyId);
+            if (key is null)
             {
-                ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
+                return null;
+            }
+
+            var limitedTo = dbContext.ApiKeyPermissions.AsNoTracking().Where(row => row.ApiKeyId == keyId).ToList()
+                .Select(row => Named(row.ScopeType, row.ScopeId)).Order(StringComparer.Ordinal).ToList();
+
+            return limitedTo.Count == 0
+                ? $"key {key.Name} with no unit, so with its owner's full access"
+                : $"key {key.Name} limited to [{string.Join(", ", limitedTo)}]";
+        }
+
+        private static string KeyName(IEnumerable<UnitId> units) => $"for {string.Join(" and ", units.Select(Named))}";
+
+        private static string Named(UnitId unit) => $"{unit.Level} {unit.Number}";
+
+        private static string Named(PermissionScopeType scope, int? id) => $"{scope} {id}";
+
+        private static string Named(OwnerType owner, int id) => $"{owner} {id}";
+
+        private static PermissionScopeType ScopeOf(UnitId unit) => unit.Level == "Team" ? PermissionScopeType.Team : PermissionScopeType.Portfolio;
+
+        private static UserRole AdminOf(UnitId unit) => unit.Level == "Team" ? UserRole.TeamAdmin : UserRole.PortfolioAdmin;
+    }
+
+    /// <summary>What Organisation set-up announced, in the order it did.</summary>
+    internal sealed class UnitEventsSeen : IDomainEventHandler<UnitCreated>, IDomainEventHandler<UnitDeleted>
+    {
+        private readonly List<string> announcements = [];
+
+        private readonly Lock guard = new();
+
+        public IReadOnlyList<string> Announcements
+        {
+            get
+            {
+                lock (guard)
+                {
+                    return [.. announcements];
+                }
+            }
+        }
+
+        public void Forget()
+        {
+            lock (guard)
+            {
+                announcements.Clear();
+            }
+        }
+
+        public Task HandleAsync(UnitCreated domainEvent, CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(domainEvent);
+            Note($"created {domainEvent.Unit}");
+            return Task.CompletedTask;
+        }
+
+        public Task HandleAsync(UnitDeleted domainEvent, CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(domainEvent);
+            ArgumentNullException.ThrowIfNull(domainEvent.UnitsThatReferencedIt);
+            var referredBy = domainEvent.UnitsThatReferencedIt.OrderBy(unit => unit.Level, StringComparer.Ordinal).ThenBy(unit => unit.Number);
+            Note($"deleted {domainEvent.Unit} referred to by [{string.Join(", ", referredBy)}]");
+            return Task.CompletedTask;
+        }
+
+        private void Note(string announcement)
+        {
+            lock (guard)
+            {
+                announcements.Add(announcement);
+            }
+        }
+    }
+
+    /// <summary>The Portfolios asked to forecast again; the forecast itself does not run here.</summary>
+    internal sealed class ForecastsAskedFor : IPortfolioUpdater
+    {
+        private readonly List<int> portfolios = [];
+
+        private readonly Lock guard = new();
+
+        public IReadOnlyList<int> Portfolios
+        {
+            get
+            {
+                lock (guard)
+                {
+                    return [.. portfolios];
+                }
+            }
+        }
+
+        public void TriggerUpdate(int id)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
+            lock (guard)
+            {
                 portfolios.Add(id);
             }
         }
+    }
 
-        /// <summary>
-        /// The product's queue runs each update in a scope of its own, one at a time, and the caller of an awaited
-        /// update continues once it is done. This one runs it at once, in a fresh scope of the scenario's container,
-        /// and lets whatever it throws reach the caller. The container is built after the queue is registered, so it
-        /// is handed over once it exists.
-        /// </summary>
-        private sealed class QueueThatRunsAtOnce : IUpdateQueueService
+    /// <summary>
+    /// The product's queue runs each update in a scope of its own and the caller of an awaited update continues once
+    /// it is done. This one runs it at once, in a fresh scope of the scenario's container, and lets whatever it throws
+    /// reach the caller. Two callers run their updates side by side, as two requests do. The container is built after
+    /// the queue is registered, so it is handed over once it exists.
+    /// </summary>
+    internal sealed class QueueThatRunsAtOnce : IUpdateQueueService
+    {
+        private Func<IServiceScope>? newScope;
+
+        public void RunIn(Func<IServiceScope> scopes) => newScope = scopes;
+
+        public void EnqueueUpdate(UpdateType updateType, int id, Func<IServiceProvider, Task> updateTask)
+            => EnqueueAndAwaitAsync(updateType, id, updateTask).GetAwaiter().GetResult();
+
+        public async Task EnqueueAndAwaitAsync(UpdateType updateType, int id, Func<IServiceProvider, Task> updateTask, CancellationToken cancellationToken = default)
         {
-            private ServicePortHarness? harness;
+            ArgumentNullException.ThrowIfNull(updateTask);
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
+            var scopes = newScope ?? throw new InvalidOperationException("An update was queued before the scenario's container existed.");
 
-            public void RunIn(ServicePortHarness scenarioHarness) => harness = scenarioHarness;
+            using var scope = scopes();
+            await updateTask(scope.ServiceProvider);
+        }
 
-            public void EnqueueUpdate(UpdateType updateType, int id, Func<IServiceProvider, Task> updateTask)
-                => EnqueueAndAwaitAsync(updateType, id, updateTask).GetAwaiter().GetResult();
+        public void HoldUntilQueuedWorkClears(UpdateKey heldFor, IReadOnlyCollection<UpdateKey> waitingOn, Action onQueuedWorkCleared)
+            => throw new InvalidOperationException("Creating or deleting a unit never waits for queued work.");
 
-            public async Task EnqueueAndAwaitAsync(UpdateType updateType, int id, Func<IServiceProvider, Task> updateTask, CancellationToken cancellationToken = default)
+        public bool IsHeld(UpdateKey heldFor) => false;
+
+        public Task CancelAsync(UpdateKey key) => Task.CompletedTask;
+
+        public Task CancelAllAsync() => Task.CompletedTask;
+
+        public Task DrainAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+    }
+}
+
+// Deletions that race each other run on Postgres, in a container, where two transactions really overlap. The test
+// tier guard knows a container fixture by this namespace, so the fast loop leaves it out.
+namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructure
+{
+    /// <summary>
+    /// A deleted unit never leaves an API key without a unit, because such a key would read with its owner's full
+    /// access: not when a Team and a Portfolio that share a key are deleted at the same moment, and not when a key for
+    /// a Team is saved while that Team is being deleted. One migrated database serves the class; each scenario creates
+    /// units and keys of its own in it.
+    /// </summary>
+    [TestFixture]
+    public class UnitsOnLevelsDeletedTogetherTest : IntegrationFixture
+    {
+        private SharedPostgresContainer postgres = null!;
+
+        private ServiceProvider services = null!;
+
+        private QueueThatRunsAtOnce queue = null!;
+
+        private int connectionId;
+
+        [OneTimeSetUp]
+        public async Task MigrateOnePostgresDatabase()
+        {
+            postgres = await SharedPostgresContainer.StartAsync();
+            var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+            queue = new QueueThatRunsAtOnce();
+
+            var collection = new ServiceCollection();
+            collection.AddLogging();
+            collection.AddSingleton<ICryptoService, FakeCryptoService>();
+            collection.AddSingleton<ILighthouseClock>(new FakeLighthouseClock(TestToday.FrozenNow));
+            collection.AddDbContext<LighthouseAppContext>(options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")));
+            UnitServicesAsTheProductBuildsThem.Register(collection, StartUpDomainEventHandlers.RegistrationsOf(typeof(UnitDeleted)), queue, new UnitEventsSeen(), new ForecastsAskedFor());
+            services = collection.BuildServiceProvider();
+            queue.RunIn(services.CreateScope);
+
+            using var scope = services.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            await dbContext.Database.MigrateAsync();
+            var jira = new WorkTrackingSystemConnection { Name = "letpeoplework.atlassian.net", WorkTrackingSystem = WorkTrackingSystems.Jira };
+            dbContext.WorkTrackingSystemConnections.Add(jira);
+            await dbContext.SaveChangesAsync();
+            connectionId = jira.Id;
+        }
+
+        [OneTimeTearDown]
+        public async Task StopPostgres()
+        {
+            await services.DisposeAsync();
+            await postgres.DisposeAsync();
+        }
+
+        [Test]
+        public async Task A_Team_and_a_Portfolio_sharing_one_key_deleted_at_the_same_time_leave_the_key_deleted()
+        {
+            var team = await GivenATeam("Payments");
+            var portfolio = await GivenAPortfolio("Checkout");
+            var shared = await GivenAKeyLimitedTo(team, portfolio);
+
+            await WhenTheseUnitsAreDeletedAtTheSameTime(team, portfolio);
+
+            ThenTheKeyIsDeleted(shared, $"limited to {team} and {portfolio}, both deleted at once");
+        }
+
+        [Test]
+        public async Task A_key_saved_for_a_Team_while_the_Team_is_deleted_ends_deleted_or_still_limited_to_that_Team()
+        {
+            var team = await GivenATeam("Platform");
+            var earlier = await GivenAKeyLimitedTo(team);
+
+            var late = await WhenAKeyIsSavedForTheTeamWhileItIsDeleted(team);
+
+            ThenNoKeyIsLeftWithoutAUnit(team, earlier, late);
+        }
+
+        private async Task<UnitId> GivenATeam(string name)
+        {
+            using var scope = services.CreateScope();
+            var outcome = await scope.ServiceProvider.GetRequiredService<IUnitLifecycle>().CreateTeam(new Team
             {
-                ArgumentNullException.ThrowIfNull(updateTask);
-                ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
-                var scenarioHarness = harness ?? throw new InvalidOperationException("An update was queued before the scenario's container existed.");
+                Name = $"{name} {Guid.NewGuid():N}",
+                WorkTrackingSystemConnectionId = connectionId,
+                DataRetrievalValue = $"project = {name.ToUpperInvariant()}",
+                WorkItemTypes = ["User Story", "Bug"],
+                ToDoStates = ["To Do"],
+                DoingStates = ["In Progress"],
+                DoneStates = ["Done"],
+                ThroughputHistory = 30,
+            }, CancellationToken.None);
+            return ((UnitSaveOutcome.UnitSaved)outcome).Unit;
+        }
 
-                using var scope = scenarioHarness.NewScope();
-                await updateTask(scope.ServiceProvider);
+        private async Task<UnitId> GivenAPortfolio(string name)
+        {
+            using var scope = services.CreateScope();
+            var outcome = await scope.ServiceProvider.GetRequiredService<IUnitLifecycle>().CreatePortfolio(new Portfolio
+            {
+                Name = $"{name} {Guid.NewGuid():N}",
+                WorkTrackingSystemConnectionId = connectionId,
+                DataRetrievalValue = $"project = {name.ToUpperInvariant()}",
+                WorkItemTypes = ["Epic"],
+                ToDoStates = ["To Do"],
+                DoingStates = ["In Progress"],
+                DoneStates = ["Done"],
+            }, CancellationToken.None);
+            return ((UnitSaveOutcome.UnitSaved)outcome).Unit;
+        }
+
+        private async Task<int> GivenAKeyLimitedTo(params UnitId[] units)
+        {
+            using var scope = services.CreateScope();
+            return await UnitKeyedRows.AKeyLimitedTo(scope.ServiceProvider, units);
+        }
+
+        private async Task WhenTheseUnitsAreDeletedAtTheSameTime(params UnitId[] units)
+            => await Task.WhenAll(units.Select(unit => Task.Run(() => Delete(unit))));
+
+        private async Task<int> WhenAKeyIsSavedForTheTeamWhileItIsDeleted(UnitId team)
+        {
+            var deletion = Task.Run(() => Delete(team));
+            var saving = Task.Run(() => GivenAKeyLimitedTo(team));
+            await Task.WhenAll(deletion, saving);
+            return await saving;
+        }
+
+        private async Task Delete(UnitId unit)
+        {
+            using var scope = services.CreateScope();
+            await scope.ServiceProvider.GetRequiredService<IUnitLifecycle>().Delete(unit, CancellationToken.None);
+        }
+
+        private void ThenTheKeyIsDeleted(int keyId, string what)
+        {
+            var state = KeyState(keyId);
+
+            Assert.That(state, Is.Null,
+                $"The key {what} is still there: {state}. A key whose units are all deleted is deleted with the last of them, however the deletions overlap; left with no unit it would read with its owner's full access.");
+        }
+
+        private void ThenNoKeyIsLeftWithoutAUnit(UnitId team, int earlierKey, int lateKey)
+        {
+            var earlier = KeyState(earlierKey);
+            var late = KeyState(lateKey);
+            var lateStillLimitedToTheTeam = $"key for {team.Level} {team.Number} limited to [{team.Level} {team.Number}]";
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(earlier, Is.Null,
+                    $"The key that was limited to {team} before the deletion is still there: {earlier}. Its only unit was deleted, so the key is deleted with it.");
+                Assert.That(late, Is.Null.Or.EqualTo(lateStillLimitedToTheTeam),
+                    $"The key saved for {team} while it was being deleted ended as: {late}. It may be deleted with the Team, or keep its row on the deleted Team, which grants nothing; it may never be left with no unit, which reads as its owner's full access.");
             }
+        }
 
-            public void HoldUntilQueuedWorkClears(UpdateKey heldFor, IReadOnlyCollection<UpdateKey> waitingOn, Action onQueuedWorkCleared)
-                => throw new InvalidOperationException("Creating or deleting a unit never waits for queued work.");
-
-            public bool IsHeld(UpdateKey heldFor) => false;
-
-            public Task CancelAsync(UpdateKey key) => Task.CompletedTask;
-
-            public Task CancelAllAsync() => Task.CompletedTask;
-
-            public Task DrainAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+        private string? KeyState(int keyId)
+        {
+            using var scope = services.CreateScope();
+            return UnitKeyedRows.KeyState(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>(), keyId);
         }
     }
 }
