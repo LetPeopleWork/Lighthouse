@@ -675,6 +675,226 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>List the units of the Team level and of the Portfolio level on an upgraded installation shaped like real installs
+</code></pre>
+
+<pre><code>The Team level lists Payments 1, Platform 2, Mobile 3, Service Desk 4 and Data 5 and the Portfolio level Checkout 1 and Roadmap 2, each with its own name and connection, in number order
+</code></pre>
+
+<pre><code>Every Team and every Portfolio is a unit on its level and keeps the number it is known by
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs</p>
+
+<p>UnitsOnLevelsTest.Every_Team_is_a_unit_on_the_Team_level_and_every_Portfolio_on_the_Portfolio_level_with_its_number_name_and_connection</p>
+
+<pre><code>the directory answered a level key it does not know with the Team units
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Create Team Search on the Jira connection of the upgraded installation
+</code></pre>
+
+<pre><code>The answer says the unit was saved as Team 6, one announcement that Team 6 was created is made, and the Team level then lists Search as unit 6 after the five existing Teams
+</code></pre>
+
+<pre><code>A new Team lands on the Team level and the rest of Lighthouse learns of it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs</p>
+
+<p>UnitsOnLevelsTest.Creating_a_Team_puts_its_unit_on_the_Team_level_and_announces_it</p>
+
+<pre><code>the announcement were made before the commit and the commit then succeeded
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Create Portfolio Checkout Revamp on the Jira connection of the upgraded installation
+</code></pre>
+
+<pre><code>The answer says the unit was saved as Portfolio 3, one announcement that Portfolio 3 was created is made, and the Portfolio level then lists Checkout Revamp as unit 3 after Checkout and Roadmap
+</code></pre>
+
+<pre><code>A new Portfolio lands on the Portfolio level and the rest of Lighthouse learns of it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs</p>
+
+<p>UnitsOnLevelsTest.Creating_a_Portfolio_puts_its_unit_on_the_Portfolio_level_and_announces_it</p>
+
+<pre><code>the announcement were made before the commit and the commit then succeeded
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Delete Team 3 Mobile, which owns Portfolio 2 Roadmap, while Portfolio 3 exists, Team 1, Team 3 and Portfolio 3 have refresh history, and Team 3 and Portfolio 3 have a report
+</code></pre>
+
+<pre><code>Team 3 is answered deleted and announced once as deleted, referred to by Portfolio 2; the Team level lists 1, 2, 4, 5 and the Portfolio level 1, 2, 3; only the refresh history of Team 1 and Portfolio 3 remains; only Portfolio 3&#x27;s report remains; Portfolio 2 alone is asked to forecast again
+</code></pre>
+
+<pre><code>Deleting a Team cleans up after that Team and no other unit, and the Portfolio that depended on it forecasts again
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs</p>
+
+<p>UnitsOnLevelsTest.Deleting_Team_3_cleans_up_after_it_reforecasts_the_Portfolio_it_owned_and_leaves_Portfolio_3_as_it_was</p>
+
+<pre><code>the three clean-up reactions ran in a different order than today, which the handler order check pins instead
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Delete Portfolio 3 Checkout Revamp while Team 3, Portfolio 1 and Portfolio 3 have refresh history
+</code></pre>
+
+<pre><code>Portfolio 3 is answered deleted and announced once as deleted, referred to by no unit; the Portfolio level lists 1 and 2; only the refresh history of Team 3 and Portfolio 1 remains
+</code></pre>
+
+<pre><code>Deleting a Portfolio removes its refresh history and leaves the history of the Team with the same number
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs</p>
+
+<p>UnitsOnLevelsTest.Deleting_Portfolio_3_removes_its_refresh_history_and_leaves_Team_3s</p>
+
+<pre><code>the orphaned Features of the deleted Portfolio were left behind, which this scenario does not read
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Delete Portfolio 9, which does not exist
+</code></pre>
+
+<pre><code>The answer is that Portfolio 9 was not found, nothing is announced, and the Portfolio level still lists 1 and 2
+</code></pre>
+
+<pre><code>Deleting a unit that is not there is refused and changes nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs</p>
+
+<p>UnitsOnLevelsTest.Deleting_a_Portfolio_that_does_not_exist_is_refused_announces_nothing_and_keeps_every_Portfolio</p>
+
+<pre><code>deleting a Team that does not exist were answered deleted
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Record every unit&#x27;s numbers for the demo data and the upgrade fixture after the units move onto their levels
+</code></pre>
+
+<pre><code>Every item count by type, 90-day throughput, Work Item Age and When-forecast percentile equals the recorded expectation, and two recordings agree
+</code></pre>
+
+<pre><code>Nobody&#x27;s numbers change when Teams and Portfolios become units
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs</p>
+
+<p>NumbersStayTheSameTest.Every_units_numbers_stay_as_recorded_and_two_recordings_agree</p>
+
+<pre><code>a number nobody records, such as a How Many forecast, moved
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Delete a Team or Portfolio that has members and stored snapshots
+</code></pre>
+
+<pre><code>Not pinned: the promise lists members and snapshots among today&#x27;s clean-up, but no delete path today removes them, so the design states no expected result
+</code></pre>
+
+<pre><code>Unknown until the design says whether a deleted unit&#x27;s members and snapshots are removed or kept
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>The promise and the oracle expectation list members and snapshots among today&#x27;s clean-up, but today a deleted unit&#x27;s scoped memberships (user permissions keyed by scope kind and id) and its snapshots (keyed by owner kind and id, no foreign key) are removed by no delete path; pinning removal would invent new behaviour and pinning retention would contradict the promise
+</code></pre>
+
+<p>nw-solution-architect</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

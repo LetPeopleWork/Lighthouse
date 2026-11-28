@@ -312,6 +312,119 @@
 "stimulus": "F532",
 "user_result": "F534"
 }
+],
+"S3": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F562",
+"test": "UnitsOnLevelsTest.Every_Team_is_a_unit_on_the_Team_level_and_every_Portfolio_on_the_Portfolio_level_with_its_number_name_and_connection",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs"
+},
+"expected": "F560",
+"stimulus": "F559",
+"user_result": "F561"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F566",
+"test": "UnitsOnLevelsTest.Creating_a_Team_puts_its_unit_on_the_Team_level_and_announces_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs"
+},
+"expected": "F564",
+"stimulus": "F563",
+"user_result": "F565"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F566",
+"test": "UnitsOnLevelsTest.Creating_a_Portfolio_puts_its_unit_on_the_Portfolio_level_and_announces_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs"
+},
+"expected": "F568",
+"stimulus": "F567",
+"user_result": "F569"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F573",
+"test": "UnitsOnLevelsTest.Deleting_Team_3_cleans_up_after_it_reforecasts_the_Portfolio_it_owned_and_leaves_Portfolio_3_as_it_was",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs"
+},
+"expected": "F571",
+"stimulus": "F570",
+"user_result": "F572"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F577",
+"test": "UnitsOnLevelsTest.Deleting_Portfolio_3_removes_its_refresh_history_and_leaves_Team_3s",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs"
+},
+"expected": "F575",
+"stimulus": "F574",
+"user_result": "F576"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F581",
+"test": "UnitsOnLevelsTest.Deleting_a_Portfolio_that_does_not_exist_is_refused_announces_nothing_and_keeps_every_Portfolio",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs"
+},
+"expected": "F579",
+"stimulus": "F578",
+"user_result": "F580"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F585",
+"test": "NumbersStayTheSameTest.Every_units_numbers_stay_as_recorded_and_two_recordings_agree",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs"
+},
+"expected": "F583",
+"stimulus": "F582",
+"user_result": "F584"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-solution-architect",
+"reason": "F589"
+},
+"expected": "F587",
+"stimulus": "F586",
+"user_result": "F588"
+}
 ]
 },
 "counters": {
@@ -319,7 +432,7 @@
 "C": 2,
 "D": 18,
 "E": 6,
-"F": 558,
+"F": 589,
 "K": 6,
 "L": 5,
 "N": 15,
@@ -3922,8 +4035,39 @@
 "F556": "Receives the moved GET settings rows",
 "F557": "Two commits before the oracle. (1) Signature step, no behaviour: create Modules/Forecasting/Contracts/LeafCapacityView.cs, LeafCapacityValues.cs and ILeafCapacityStore.cs, Domain/LeafCapacity.cs (no Contracts type), Adapters/Persistence/LeafCapacityStore.cs (All returns an empty list, ForTeam, Stage and StageForNewTeam throw NotImplementedException), Adapters/Startup/LeafCapacitySeeder.cs (Seed returns a completed task), AddLeafCapacity in ForecastingModule.cs (not yet called by Program.cs), and Application/Units/TeamSettingsView.cs with ReadTeamSettings on IUnitSettings. (2) Behaviour-preserving move: the load step of TeamController's GET settings moves unchanged into UnitSettingsService.ReadTeamSettings; the controller keeps mapping to TeamSettingDto through API.Helpers. In the same commit the GET settings rows of TeamControllerTest move down to UnitSettingsServiceTest and TeamControllerTest keeps its mapping rows with IUnitSettings mocked. Per touched existing file: TeamController.cs, TeamControllerTest.cs, UnitSettingsServiceTest.cs and ForecastingModule.cs each hold one type, nothing moves. Follow-up change: the controllers stage the capacity and read it from LeafCapacity",
 "F558": "Team settings payload and validation over the host, forecasts, slice 01 numbers, architecture rules",
+"F559": "List the units of the Team level and of the Portfolio level on an upgraded installation shaped like real installs",
 "F56": "IDomainEventDispatcher",
+"F560": "The Team level lists Payments 1, Platform 2, Mobile 3, Service Desk 4 and Data 5 and the Portfolio level Checkout 1 and Roadmap 2, each with its own name and connection, in number order",
+"F561": "Every Team and every Portfolio is a unit on its level and keeps the number it is known by",
+"F562": "the directory answered a level key it does not know with the Team units",
+"F563": "Create Team Search on the Jira connection of the upgraded installation",
+"F564": "The answer says the unit was saved as Team 6, one announcement that Team 6 was created is made, and the Team level then lists Search as unit 6 after the five existing Teams",
+"F565": "A new Team lands on the Team level and the rest of Lighthouse learns of it",
+"F566": "the announcement were made before the commit and the commit then succeeded",
+"F567": "Create Portfolio Checkout Revamp on the Jira connection of the upgraded installation",
+"F568": "The answer says the unit was saved as Portfolio 3, one announcement that Portfolio 3 was created is made, and the Portfolio level then lists Checkout Revamp as unit 3 after Checkout and Roadmap",
+"F569": "A new Portfolio lands on the Portfolio level and the rest of Lighthouse learns of it",
 "F57": "Tracker connectors (unchanged, receive each unit's effective types)",
+"F570": "Delete Team 3 Mobile, which owns Portfolio 2 Roadmap, while Portfolio 3 exists, Team 1, Team 3 and Portfolio 3 have refresh history, and Team 3 and Portfolio 3 have a report",
+"F571": "Team 3 is answered deleted and announced once as deleted, referred to by Portfolio 2; the Team level lists 1, 2, 4, 5 and the Portfolio level 1, 2, 3; only the refresh history of Team 1 and Portfolio 3 remains; only Portfolio 3's report remains; Portfolio 2 alone is asked to forecast again",
+"F572": "Deleting a Team cleans up after that Team and no other unit, and the Portfolio that depended on it forecasts again",
+"F573": "the three clean-up reactions ran in a different order than today, which the handler order check pins instead",
+"F574": "Delete Portfolio 3 Checkout Revamp while Team 3, Portfolio 1 and Portfolio 3 have refresh history",
+"F575": "Portfolio 3 is answered deleted and announced once as deleted, referred to by no unit; the Portfolio level lists 1 and 2; only the refresh history of Team 3 and Portfolio 1 remains",
+"F576": "Deleting a Portfolio removes its refresh history and leaves the history of the Team with the same number",
+"F577": "the orphaned Features of the deleted Portfolio were left behind, which this scenario does not read",
+"F578": "Delete Portfolio 9, which does not exist",
+"F579": "The answer is that Portfolio 9 was not found, nothing is announced, and the Portfolio level still lists 1 and 2",
+"F580": "Deleting a unit that is not there is refused and changes nothing",
+"F581": "deleting a Team that does not exist were answered deleted",
+"F582": "Record every unit's numbers for the demo data and the upgrade fixture after the units move onto their levels",
+"F583": "Every item count by type, 90-day throughput, Work Item Age and When-forecast percentile equals the recorded expectation, and two recordings agree",
+"F584": "Nobody's numbers change when Teams and Portfolios become units",
+"F585": "a number nobody records, such as a How Many forecast, moved",
+"F586": "Delete a Team or Portfolio that has members and stored snapshots",
+"F587": "Not pinned: the promise lists members and snapshots among today's clean-up, but no delete path today removes them, so the design states no expected result",
+"F588": "Unknown until the design says whether a deleted unit's members and snapshots are removed or kept",
+"F589": "The promise and the oracle expectation list members and snapshots among today's clean-up, but today a deleted unit's scoped memberships (user permissions keyed by scope kind and id) and its snapshots (keyed by owner kind and id, no foreign key) are removed by no delete path; pinning removal would invent new behaviour and pinning retention would contradict the promise",
 "F59": "Per unit: item counts by type, 90-day throughput, Work Item Age, every Feature's When-forecast percentiles 50/70/85/95 on pinned draws",
 "F6": "Every Team is a unit on level 1 and every Portfolio a unit on level 2, keeping its id, its /teams/{id} or /portfolios/{id} route and its payloads; creating a Team or Portfolio creates its unit, and deleting one removes it with the same clean-up as today (members, reports, snapshots, refresh log).",
 "F60": "Which code path computed the number; respelled type strings when counts agree",
