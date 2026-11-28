@@ -56,42 +56,6 @@ No production file changes, the test-host guard list does not grow, no new host 
 
 None.
 
-### P4
-
-Outcome
-
-```text
-P1
-```
-
-#### Amendment
-
-None.
-
-### P5
-
-Outcome
-
-```text
-P2
-```
-
-#### Amendment
-
-None.
-
-### P6
-
-Outcome
-
-```text
-P3
-```
-
-#### Amendment
-
-None.
-
 ## Scope
 
 None.
@@ -118,11 +82,11 @@ WorkItemService's full-or-delta decision for a Team and a Portfolio (a changed s
 
 #### Promises
 
-P4
+P1
 
-P5
+P2
 
-P6
+P3
 
 #### Depends on
 
@@ -140,11 +104,11 @@ Every fetch-shaping settings field of a Team and of a Portfolio is proven to rea
 
 #### Promises
 
-P4
+P1
 
-P5
+P2
 
-P6
+P3
 
 #### Depends on
 
@@ -162,11 +126,11 @@ What the fingerprint digests (state mapping, a state moved between columns, a co
 
 #### Promises
 
-P4
+P1
 
-P5
+P2
 
-P6
+P3
 
 #### Depends on
 

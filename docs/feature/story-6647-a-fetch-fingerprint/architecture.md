@@ -66,11 +66,11 @@ A removed host row with no lower-layer row that turns red for its rule's product
 
 ##### Promises
 
-P4
+P1
 
-P5
+P2
 
-P6
+P3
 
 #### Prefactoring
 
@@ -136,11 +136,11 @@ A removed host row with no lower-layer row that turns red for its rule's product
 
 ##### Promises
 
-P4
+P1
 
-P5
+P2
 
-P6
+P3
 
 #### Prefactoring
 
@@ -206,11 +206,11 @@ A removed host row with no lower-layer row that turns red for its rule's product
 
 ##### Promises
 
-P4
+P1
 
-P5
+P2
 
-P6
+P3
 
 #### Prefactoring
 
