@@ -199,7 +199,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>D8</h4>
 
-<pre><code>Domain events (ADR-273 decision 6, kept for feature A): UnitCreated(UnitId) and UnitDeleted(UnitId, UnitsThatReferencedIt) are published after commit by Organisation set-up through the existing IDomainEventDispatcher (ADR-027) and live in Modules/OrganisationSetup/Contracts. TeamDeleted and PortfolioDeleted are replaced: their three handlers (TeamDeletedRefreshLogCleanupHandler, TeamDeletedForecastRetriggerHandler, PortfolioDeletedOrphanedFeatureCleanupHandler) re-subscribe to UnitDeleted in place, filtering on the level they handle, in today&#x27;s order pinned by DomainEventHandlerOrderPinTest. LevelRenamed and ConnectionItemTypesChanged are named but not built in feature A (no consumer until features C and D).
+<pre><code>Domain events (ADR-273 decision 6, kept for feature A): UnitCreated(UnitId) and UnitDeleted(UnitId, UnitsThatReferencedIt) are published after commit by Organisation set-up through the existing IDomainEventDispatcher (ADR-027) and live in Modules/OrganisationSetup/Contracts. TeamDeleted and PortfolioDeleted are deleted (slice 03): their three handlers (TeamDeletedRefreshLogCleanupHandler, TeamDeletedForecastRetriggerHandler, PortfolioDeletedOrphanedFeatureCleanupHandler) re-subscribe to UnitDeleted in place, filtering on the level they handle, in today&#x27;s order pinned by DomainEventHandlerOrderPinTest; slice 03 appends the Access and Flow metrics clean-ups of a deleted unit&#x27;s access rows and snapshots. LevelRenamed and ConnectionItemTypesChanged are named but not built in feature A (no consumer until features C and D).
 </code></pre>
 
 <h4>D9</h4>
@@ -319,7 +319,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Reuse</p>
 
-<pre><code>After-commit in-process events (ADR-027): the dispatcher registered as a singleton already carries TeamDeleted and PortfolioDeleted to their handlers; UnitCreated and UnitDeleted use the same dispatcher.
+<pre><code>The singleton IDomainEventDispatcher (ADR-027) carries UnitCreated and UnitDeleted to their handlers after commit, as it carried the deleted TeamDeleted and PortfolioDeleted
 </code></pre>
 
 <p>OrganisationStructure</p>
@@ -2818,6 +2818,216 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>Its exact list loses TeamController -&gt; TeamDeleted in the move commit
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IRbacAdministrationService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>RemoveUnitAssignmentsAsync
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>RemoveUnitAssignmentsAsync removes user permissions and group mappings of one scope
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IApiKeyService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>RemoveUnitScopeAsync
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>RemoveUnitScopeAsync removes the scope&#x27;s key rows and deletes a key left with none
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs</p>
+
+<p>Create</p>
+
+<pre><code>Access reaction to UnitDeleted
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs</p>
+
+<p>Create</p>
+
+<pre><code>Flow metrics reaction to UnitDeleted
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/UnitDeletedMembershipCleanupHandlerTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>Unit rows: level mapping, other level and other number untouched, other levels ignored
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/RbacAdministrationServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>RemoveUnitAssignmentsAsync rows: every role and group mapping on the scope, same number on the other kind untouched, System refused with reason, repeat succeeds
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>RemoveUnitScopeAsync rows: scope rows gone, key left with none deleted, key with another unit kept and limited
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandlerTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>Unit rows: four tables, other owner type untouched, repeat changes nothing
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CompositionRootNamesModulesOnlyThroughTheirModuleArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Handler block lists gain the two handlers
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ProgramNamesModulesOnlyArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ordered block gains the two handlers
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>AccessApplication gains UnitDeletedMembershipCleanupHandler
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessApplicationLayoutArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Pinned RBAC service members gain RemoveUnitAssignmentsAsync
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Application edge into the platform: handler -&gt; IDomainEventHandler`1; edges into other contexts stay empty
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Policies gains UnitDeletedSnapshotCleanupHandler
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsUnitTestPlacementTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Placement of UnitDeletedSnapshotCleanupHandlerTest
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingUnitTestPlacementTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Placement of UnitDeletedMembershipCleanupHandlerTest
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Changed by the S3 commits, was not listed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Changed by the S3 commits, was not listed: the unit events join, the per-kind events leave
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsStringsTheMoveRenames.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Changed by the S3 commits, was not listed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Changed by the S3 commits, was not listed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Changed by the S3 commits, was not listed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Changed by the S3 commits, was not listed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandlerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Changed by the S3 behaviour commit, was not listed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Policies/PortfolioDeletedOrphanedFeatureCleanupHandlerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Changed by the S3 behaviour commit, was not listed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Policies/TeamDeletedRefreshLogCleanupHandlerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Changed by the S3 behaviour commit, was not listed
+</code></pre>
+
+<p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md</p>
+
+<p>Extend</p>
+
+<pre><code>Organisation set-up -&gt; Access edge is realised by UnitDeleted; per-unit membership of Teams and Portfolios follows deletion
+</code></pre>
+
+<p>ARCHITECTURE.md</p>
+
+<p>Extend</p>
+
+<pre><code>Section 4: the same edge and the two new reactions
+</code></pre>
+
+<p>docs/feature/epic-6474-a-units-on-levels/brief.md</p>
+
+<p>Extend</p>
+
+<pre><code>Line 64: deletion now also removes access rows and snapshots, not only today&#x27;s clean-up
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs</p>
 
 <h4>Verification</h4>
@@ -2837,13 +3047,13 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h4>Public oracle</h4>
 
-<pre><code>Through the Organisation set-up services: list units per level on the upgrade fixture; create a Team and a Portfolio; delete Team 3 while Portfolio 3 exists
+<pre><code>Through the Organisation set-up services: list units per level on the upgrade fixture; create a Team and a Portfolio; give Team 3 and Portfolio 3 (same number, both levels) and one other Team each a user permission, an SSO group mapping, an API key restricted to that unit, a row in each of the four snapshot tables and a report, plus one API key restricted to Team 3 and the other Team; delete Team 3 while Portfolio 3 exists; then delete a Portfolio
 </code></pre>
 
-<pre><code>Every Team is on level 1 and every Portfolio on level 2 with unchanged ids; create publishes UnitCreated and the unit appears; deleting Team 3 removes its members, reports, snapshots and refresh log and re-triggers forecasts of the Portfolios that referenced it, and leaves Portfolio 3 intact; slice 01 numbers unchanged
+<pre><code>Every Team is on level 1 and every Portfolio on level 2 with unchanged ids; create publishes UnitCreated and the unit appears; deleting Team 3 removes its user permissions, group mappings and API-key permissions, its reports, its rows in the four snapshot tables and its refresh log, deletes the API key that was restricted to Team 3 alone, keeps the two-unit key limited to the other Team, re-triggers forecasts of the Portfolios that referenced it, and leaves Portfolio 3&#x27;s and the other Team&#x27;s rows intact; deleting the Portfolio does the same for its own rows on level 2 and leaves the Team with the same number intact; slice 01 numbers unchanged
 </code></pre>
 
-<pre><code>UnitDeleted carrying a bare id: Portfolio 3&#x27;s refresh log is cleaned when Team 3 is deleted
+<pre><code>UnitDeleted handled by its bare number: Portfolio 3&#x27;s members, snapshots and refresh log are removed when Team 3 is deleted; or a clean-up not registered: Team 3&#x27;s rows remain; or the last API-key row removed without deleting the key: that key afterwards answers with its owner&#x27;s full access
 </code></pre>
 
 <h5>Promises</h5>
@@ -2877,7 +3087,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h5>Decisions</h5>
 
-<pre><code>Unit lifecycle: TeamController and PortfolioController create and delete through Organisation set-up services that publish UnitCreated(UnitId) and UnitDeleted(UnitId, UnitsThatReferencedIt) after commit; TeamDeleted and PortfolioDeleted are removed from the publishers and their three handlers re-subscribe to UnitDeleted in today&#x27;s order. A unit directory query (IUnitDirectory in Organisation set-up Contracts) lists units per level with UnitId; ids and routes unchanged.
+<pre><code>Unit lifecycle: TeamController and PortfolioController create and delete through Organisation set-up services that publish UnitCreated(UnitId) and UnitDeleted(UnitId, UnitsThatReferencedIt) after commit; TeamDeleted and PortfolioDeleted are deleted, and their three handlers subscribe to UnitDeleted in the old order. Five reactions now follow a deletion: the refresh log, the forecast retrigger, the orphaned Features, the unit&#x27;s access rows and its snapshots. A unit directory query (IUnitDirectory in Organisation set-up Contracts) lists units per level with UnitId; ids and routes unchanged.
 </code></pre>
 
 <pre><code>Read side and composition for slice 03: the oracle drives IUnitLifecycle and reads IUnitDirectory, both registered by AddOrganisationSetup; it observes the clean-up through the existing repositories and the refresh log service, and UnitCreated and UnitDeleted through a recording IDomainEventHandler it registers itself. Today the create and delete logic sits in TeamsController, TeamController, PortfoliosController and PortfolioController; the prefactoring step moves it unchanged into UnitLifecycleService, so the controllers call the port.
@@ -2886,29 +3096,27 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>PortfolioController.DeletePortfolio removes refresh logs inline through WorkItems.Contracts.IRefreshLogService. The move leaves that call in the controller (the API layer may reach Work Items), so Organisation set-up&#x27;s Application gains no edge into Work Items; slice 03&#x27;s behaviour commit then removes it from the controller and TeamDeletedRefreshLogCleanupHandler, re-subscribed to UnitDeleted, clears the refresh log of a deleted unit on either level. OrganisationSetupIsAnOpenHostArchUnitTest&#x27;s exact list of set-up events constructed outside set-up&#x27;s Application shrinks in the move commit: TeamController -&gt; TeamDeleted leaves it, because UnitLifecycleService now constructs the event.
 </code></pre>
 
+<pre><code>Members leave with their unit (maintainer decision 2026-11-28, answers B then A). Access owns the removal of every access row scoped to a deleted Team or Portfolio, as a reaction to UnitDeleted: Access owns those rows, only RbacAdministrationService may read UserPermissions and RbacGroupMappings, all RBAC logic flows through IRbacAdministrationService, and Organisation set-up&#x27;s Application may not reach Access. The context map already names this edge: Access is a conformist of Organisation set-up, memberships follow the units that exist, carried by unit identifiers. UnitDeletedMembershipCleanupHandler (namespace Lighthouse.Backend.Modules.Access.Application, file Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs, not a Policies folder, because the Access layout rule places every listed Application type in that exact namespace) maps the unit&#x27;s level to PermissionScopeType by comparing with UnitId.ForTeam and UnitId.ForPortfolio, does nothing for any other level, and calls IRbacAdministrationService.RemoveUnitAssignmentsAsync(PermissionScopeType scopeType, int scopeId, CancellationToken cancellationToken = default) and IApiKeyService.RemoveUnitScopeAsync(PermissionScopeType scopeType, int scopeId). RemoveUnitAssignmentsAsync removes every UserPermission and every RbacGroupMapping with that ScopeType and ScopeId, whatever the role, in one SaveChanges; it refuses PermissionScopeType.System with an RbacOperationResult failure that says what failed, why and how to fix it; it succeeds when there is nothing to remove; it checks neither enforcement nor licence, because it is clean-up, not an administration act. One member with the scope instead of two per-kind members, because it is the same knowledge on both levels. Access&#x27;s contract stays primitive (enum and int), with no UnitId in it.
+</code></pre>
+
+<pre><code>API-key permissions of a deleted unit: ApiKeyService owns ApiKeyPermission rows (it already holds IRepository&lt;ApiKeyPermission&gt; and the API key repository). RemoveUnitScopeAsync removes every ApiKeyPermission with that ScopeType and ScopeId, and deletes every API key whose permission rows were all on that unit, in one save. Reason: RbacAdministrationService.GetEffectiveAccessAsync treats a key with zero permission rows as a legacy key and returns its owner&#x27;s full access, so removing the last row of a key that was restricted to the deleted unit would widen it from one unit to everything its owner may do. Deleting such a key keeps the rule that a deletion only ever takes access away. A key that still holds a row on another unit keeps working, limited to its remaining rows. CONFIRMATION PENDING with the maintainer: the alternative is to keep API-key rows (inert, because a row on a missing unit grants nothing), which deletes no key; if chosen, this decision and the ApiKeyService targets are removed and the oracle pins only user permissions and group mappings.
+</code></pre>
+
+<pre><code>Snapshots leave with their unit. Flow metrics owns BlockedCountSnapshot, PercentilesOverTimeSnapshot, ProcessBehaviorSnapshot and WithinSleSnapshot, keyed by OwnerId and OwnerType with no foreign key. UnitDeletedSnapshotCleanupHandler (Modules/FlowMetrics/Application/Policies) maps the unit&#x27;s level to OwnerType as the membership handler does and, through the four existing repository ports, takes GetAllByPredicate(OwnerId equals the number and OwnerType equals the type), removes each row and saves. No new repository member, because the existing ports already express the removal. The four repositories share the dispatcher scope&#x27;s context, so one save may commit the others&#x27; removals; every removal is idempotent, so a partial run converges when repeated. Reports need no handler: Report.TeamId and Report.PortfolioId cascade on delete and ReportNote cascades from Report. DeliveryMetricSnapshot follows its Delivery by foreign key and is not a unit snapshot.
+</code></pre>
+
+<pre><code>Order and failure of the UnitDeleted reactions. The two clean-ups are registered in Program.cs&#x27;s ordered handler block after the existing three: refresh log, forecast retrigger, orphaned Features, then access rows (Access), then snapshots (Flow metrics). No reaction reads what another writes, so the order is not correctness; appending keeps the three pinned entries unchanged, and access rows go first because they matter more. A reaction that throws after the delete committed is logged by the dispatcher and the others still run; the unit stays deleted and Delete still answers Deleted. Leftover rows are inert: ids are never reused (autoincrement on SQLite, identity on Postgres) and the recording handlers skip an owner that no longer exists. No start-up sweep in this slice (maintainer decision 2026-11-28, answer A to question 2). There is no permission audit trail in the code, so removing access rows writes none. Auth-off installs run the same reactions; their access tables are usually empty, so the reaction does nothing.
+</code></pre>
+
+<pre><code>Prefactoring for the clean-up delta, per touched existing file: IRbacAdministrationService.cs, RbacAdministrationService.cs, IApiKeyService.cs, ApiKeyService.cs and Program.cs each hold one top-level type, so nothing moves; each touched architecture test and test class holds one type; the two handlers are new files with one type each.
+</code></pre>
+
 <h5>Constraints</h5>
 
-<p>None.</p>
+<pre><code>Auth-off installs and RBAC audit: the access clean-up runs in every auth mode, with no enforcement or licence check; access tables hold rows on auth-off installs only if RBAC was on earlier (row counts not measured). There is no permission audit trail in the code (searched), so the clean-up writes none; an audit would be a new requirement.
+</code></pre>
 
 <h5>Reuse</h5>
-
-<p>TeamDeleted</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/TeamDeleted.cs:5</p>
-
-<p>Replace</p>
-
-<pre><code>UnitDeleted carries the same facts keyed by UnitId; one deletion event per unit instead of one per kind
-</code></pre>
-
-<p>PortfolioDeleted</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/PortfolioDeleted.cs:5</p>
-
-<p>Replace</p>
-
-<pre><code>Same as TeamDeleted
-</code></pre>
 
 <p>UnitId</p>
 
@@ -2930,11 +3138,11 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>UnitDeleted</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitDeleted.cs:1</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitDeleted.cs:5</p>
 
 <p>CreateNew</p>
 
-<pre><code>No existing type owns UnitDeleted&#x27;s responsibility (searched the module and its Contracts); see the shared reuse rows
+<pre><code>No existing type owned a deletion keyed by UnitId; UnitDeleted replaces TeamDeleted and PortfolioDeleted, which the slice 03 behaviour commit deleted: the same facts, one deletion event per unit instead of one per kind
 </code></pre>
 
 <p>IUnitDirectory</p>
@@ -3142,6 +3350,312 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <p>Extend</p>
 
 <pre><code>Its exact list loses TeamController -&gt; TeamDeleted in the move commit
+</code></pre>
+
+<p>IRbacAdministrationService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IRbacAdministrationService.cs:6</p>
+
+<p>Extend</p>
+
+<pre><code>Sole owner of user permissions and group mappings; gains RemoveUnitAssignmentsAsync
+</code></pre>
+
+<p>RemoveTeamMemberAsync</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs:813</p>
+
+<p>Extend</p>
+
+<pre><code>Removes one user&#x27;s membership only; removing a unit needs every row on the scope, so a new member beside it, not a loop over users
+</code></pre>
+
+<p>ApiKeyService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns and writes ApiKeyPermission rows; gains RemoveUnitScopeAsync
+</code></pre>
+
+<p>IBlockedCountSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:6</p>
+
+<p>Reuse</p>
+
+<pre><code>GetAllByPredicate, Remove and Save express the removal
+</code></pre>
+
+<p>IPercentilesOverTimeSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs:6</p>
+
+<p>Reuse</p>
+
+<pre><code>GetAllByPredicate, Remove and Save express the removal
+</code></pre>
+
+<p>IProcessBehaviorSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs:6</p>
+
+<p>Reuse</p>
+
+<pre><code>GetAllByPredicate, Remove and Save express the removal
+</code></pre>
+
+<p>IWithinSleSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleSnapshotRepository.cs:6</p>
+
+<p>Reuse</p>
+
+<pre><code>GetAllByPredicate, Remove and Save express the removal
+</code></pre>
+
+<p>UnitDeletedMembershipCleanupHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No Access type reacts to a domain event today; Access owns the rows
+</code></pre>
+
+<p>UnitDeletedSnapshotCleanupHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>The recording handlers write per refresh; none removes per deletion
+</code></pre>
+
+<p>IApiKeyService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IApiKeyService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Owner&#x27;s port for API-key rows; gains RemoveUnitScopeAsync
+</code></pre>
+
+<p>UnitDeletedMembershipCleanupHandlerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/UnitDeletedMembershipCleanupHandlerTest.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Unit test of the new Access reaction; no test owns it
+</code></pre>
+
+<p>RbacAdministrationServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/RbacAdministrationServiceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Rows for RemoveUnitAssignmentsAsync
+</code></pre>
+
+<p>ApiKeyServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Rows for RemoveUnitScopeAsync
+</code></pre>
+
+<p>UnitDeletedSnapshotCleanupHandlerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandlerTest.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Unit test of the new Flow metrics reaction; no test owns it
+</code></pre>
+
+<p>CompositionRootNamesModulesOnlyThroughTheirModuleArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CompositionRootNamesModulesOnlyThroughTheirModuleArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Handler block lists gain the two handlers
+</code></pre>
+
+<p>ProgramNamesModulesOnlyArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ProgramNamesModulesOnlyArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Ordered block gains the two handlers
+</code></pre>
+
+<p>AccessAndLicensingMembership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>AccessApplication gains the handler
+</code></pre>
+
+<p>AccessApplicationLayoutArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessApplicationLayoutArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Pinned RBAC service members gain RemoveUnitAssignmentsAsync
+</code></pre>
+
+<p>AccessModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>One listed edge into the platform
+</code></pre>
+
+<p>FlowMetricsModuleLayoutArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Policies list gains the handler
+</code></pre>
+
+<p>FlowMetricsUnitTestPlacementTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsUnitTestPlacementTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Placement of the new test
+</code></pre>
+
+<p>AccessAndLicensingUnitTestPlacementTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingUnitTestPlacementTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Placement of the new test
+</code></pre>
+
+<p>NewPortfolioStartingValueTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Changed by the S3 commits to create through the unit lifecycle
+</code></pre>
+
+<p>ContextContractsMembership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Unit events join the published set, per-kind events leave
+</code></pre>
+
+<p>ContextContractsStringsTheMoveRenames</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsStringsTheMoveRenames.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Rename list follows the event change
+</code></pre>
+
+<p>OrganisationSetupPublishesItsContractsArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Published contracts follow the event change
+</code></pre>
+
+<p>KernelCatalogue</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>The kernel catalogue sees the shared update type
+</code></pre>
+
+<p>OrganisationSetupMembership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupMembership.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Membership follows the deleted events
+</code></pre>
+
+<p>TeamDeletedForecastRetriggerHandlerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandlerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Handler now takes UnitDeleted
+</code></pre>
+
+<p>PortfolioDeletedOrphanedFeatureCleanupHandlerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Policies/PortfolioDeletedOrphanedFeatureCleanupHandlerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Handler now takes UnitDeleted
+</code></pre>
+
+<p>TeamDeletedRefreshLogCleanupHandlerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Policies/TeamDeletedRefreshLogCleanupHandlerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Handler now takes UnitDeleted on both levels
+</code></pre>
+
+<p>Organisation set-up</p>
+
+<p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:208</p>
+
+<p>Extend</p>
+
+<pre><code>The context map owns the Organisation set-up to Access edge; S3 realises it, no second record
+</code></pre>
+
+<p>Access</p>
+
+<p>ARCHITECTURE.md:103</p>
+
+<p>Extend</p>
+
+<pre><code>Section 4 mirrors the context map; the Access row gains the reaction to a unit deletion
+</code></pre>
+
+<p>Every Team is a unit</p>
+
+<p>docs/feature/epic-6474-a-units-on-levels/brief.md:64</p>
+
+<p>Extend</p>
+
+<pre><code>Line 64 states the clean-up a deletion performs
 </code></pre>
 
 <h5>Impact</h5>
@@ -3407,9 +3921,337 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>Its exact list loses TeamController -&gt; TeamDeleted in the move commit
 </code></pre>
 
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IRbacAdministrationService.cs:6</p>
+
+<p>Changed</p>
+
+<pre><code>Additive member; existing callers and Moq doubles compile unchanged
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IApiKeyService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Additive member; ApiKeysController and doubles compile unchanged
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New consumer of UnitDeleted
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New consumer of UnitDeleted
+</code></pre>
+
+<p>composition-root</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Two registrations appended to the ordered UnitDeleted block
+</code></pre>
+
+<p>event-contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/TeamDeleted.cs:5</p>
+
+<p>Migrated</p>
+
+<pre><code>Deleted in the behaviour commit; every publisher and handler moved to UnitDeleted
+</code></pre>
+
+<p>event-contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/PortfolioDeleted.cs:5</p>
+
+<p>Migrated</p>
+
+<pre><code>Deleted in the behaviour commit; every publisher and handler moved to UnitDeleted
+</code></pre>
+
+<p>doc</p>
+
+<p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:208</p>
+
+<p>Changed</p>
+
+<pre><code>Context-map edge realised
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Implements RemoveUnitAssignmentsAsync over its own tables
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Implements RemoveUnitScopeAsync
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/UnitDeletedMembershipCleanupHandlerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Unit test of the new Access reaction; no test owns it
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/RbacAdministrationServiceTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Rows for RemoveUnitAssignmentsAsync
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Rows for RemoveUnitScopeAsync
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandlerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Unit test of the new Flow metrics reaction; no test owns it
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CompositionRootNamesModulesOnlyThroughTheirModuleArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Handler block lists gain the two handlers
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ProgramNamesModulesOnlyArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Ordered block gains the two handlers
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>AccessApplication gains the handler
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessApplicationLayoutArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Pinned RBAC service members gain RemoveUnitAssignmentsAsync
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>One listed edge into the platform
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Policies list gains the handler
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsUnitTestPlacementTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Placement of the new test
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingUnitTestPlacementTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Placement of the new test
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Changed by the S3 commits to create through the unit lifecycle
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Unit events join the published set, per-kind events leave
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsStringsTheMoveRenames.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Rename list follows the event change
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Published contracts follow the event change
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>The kernel catalogue sees the shared update type
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupMembership.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Membership follows the deleted events
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandlerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Handler now takes UnitDeleted
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Policies/PortfolioDeletedOrphanedFeatureCleanupHandlerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Handler now takes UnitDeleted
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Policies/TeamDeletedRefreshLogCleanupHandlerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Handler now takes UnitDeleted on both levels
+</code></pre>
+
+<p>doc</p>
+
+<p>ARCHITECTURE.md:1</p>
+
+<p>Changed</p>
+
+<pre><code>Section 4 mirrors the context map
+</code></pre>
+
+<p>doc</p>
+
+<p>docs/feature/epic-6474-a-units-on-levels/brief.md:1</p>
+
+<p>Changed</p>
+
+<pre><code>Line 64 states the clean-up a deletion performs
+</code></pre>
+
 <h5>Agreement</h5>
 
-<p>None.</p>
+<p>UnitDeleted</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitDeleted.cs:5</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Event unchanged; two more consumers in the same commit
+</code></pre>
+
+<p>UnitDeleted</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>New consumer, same deployable and commit
+</code></pre>
+
+<p>UnitDeleted</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>New consumer, same deployable and commit
+</code></pre>
 
 <h5>Not applicable</h5>
 
@@ -3486,11 +4328,119 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h5>Risks</h5>
 
-<p>None.</p>
+<h6>Y8</h6>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: every UnitDeleted reaction succeeds after the delete committed
+</code></pre>
+
+<pre><code>The unit stays deleted; Delete answers Deleted; the other reactions still run
+</code></pre>
+
+<pre><code>Some access or snapshot rows of the deleted unit remain, logged as a failed handler
+</code></pre>
+
+<pre><code>A leftover row grants access to, or shows data on, any existing unit; a deletion widens an API key
+</code></pre>
+
+<pre><code>Leftover rows are inert because ids are never reused and no read reaches a missing unit; no sweep by maintainer decision
+</code></pre>
+
+<p>Access and Flow metrics</p>
+
+<h6>Y9</h6>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: no snapshot is written for the unit after its clean-up ran (a background over-time fill for that unit may be in flight)
+</code></pre>
+
+<pre><code>No existing unit gains or loses a snapshot
+</code></pre>
+
+<pre><code>A late snapshot row of the deleted unit
+</code></pre>
+
+<pre><code>A late row attached to another unit
+</code></pre>
+
+<pre><code>Inert leftover row; owner Flow metrics; not modelled
+</code></pre>
+
+<p>Flow metrics</p>
 
 <h5>Architectural tests</h5>
 
-<p>None.</p>
+<h6>T10</h6>
+
+<pre><code>UnitDeleted reactions run in the pinned order: refresh log, forecast retrigger, orphaned Features, access rows, snapshots
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventHandlerOrderPinTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~DomainEventHandlerOrderPinTest
+</code></pre>
+
+<h6>T11</h6>
+
+<pre><code>Access reaches Organisation set-up only through its Contracts and lists its edge into the platform
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~AccessModuleBoundariesArchUnitTest
+</code></pre>
+
+<h6>T12</h6>
+
+<pre><code>Only the RBAC administration service reads and writes user permissions and group mappings
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessTablesSingleReaderArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~AccessTablesSingleReaderArchUnitTest
+</code></pre>
+
+<h6>T13</h6>
+
+<pre><code>Access Application types live in their layer and the RBAC service&#x27;s public members are pinned
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessApplicationLayoutArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~AccessApplicationLayoutArchUnitTest
+</code></pre>
+
+<h6>T14</h6>
+
+<pre><code>Organisation set-up&#x27;s Application reaches no Access, Work Items or API type
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~OrganisationSetupModuleBoundariesArchUnitTest
+</code></pre>
+
+<h6>T15</h6>
+
+<pre><code>Flow metrics event handlers live in the module&#x27;s Policies
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~FlowMetricsModuleLayoutArchUnitTest
+</code></pre>
+
+<h6>T16</h6>
+
+<pre><code>The composition root names each context&#x27;s handlers only in its ordered block
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ProgramNamesModulesOnlyArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ProgramNamesModulesOnlyArchUnitTest
+</code></pre>
 
 <h5>Contract tests</h5>
 

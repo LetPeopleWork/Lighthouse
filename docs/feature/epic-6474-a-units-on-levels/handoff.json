@@ -432,14 +432,14 @@
 "C": 2,
 "D": 18,
 "E": 6,
-"F": 589,
+"F": 680,
 "K": 6,
 "L": 5,
 "N": 15,
 "P": 6,
 "S": 5,
-"T": 9,
-"Y": 7
+"T": 16,
+"Y": 9
 },
 "design": {
 "paradigm": "object_oriented",
@@ -763,7 +763,7 @@
 },
 {
 "id": "D8",
-"text": "F27"
+"text": "F680"
 },
 {
 "id": "D9",
@@ -1165,7 +1165,7 @@
 {
 "decision": "Reuse",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1419",
-"reason": "F334",
+"reason": "F679",
 "symbol": "IDomainEventDispatcher"
 },
 {
@@ -1994,15 +1994,85 @@
 ]
 },
 "public_oracle": {
-"expected": "F193",
-"falsifier": "F194",
+"expected": "F615",
+"falsifier": "F616",
 "promises": [
 "P4",
 "P1"
 ],
-"stimulus": "F192"
+"stimulus": "F614"
 },
 "records": {
+"agreement": [
+{
+"contract": "UnitDeleted",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitDeleted.cs:5",
+"party": "Producer",
+"reason": "F660"
+},
+{
+"contract": "UnitDeleted",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs:1",
+"party": "Consumer",
+"reason": "F661"
+},
+{
+"contract": "UnitDeleted",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs:1",
+"party": "Consumer",
+"reason": "F661"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~DomainEventHandlerOrderPinTest",
+"id": "T10",
+"obligation": "F672",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventHandlerOrderPinTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~AccessModuleBoundariesArchUnitTest",
+"id": "T11",
+"obligation": "F673",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~AccessTablesSingleReaderArchUnitTest",
+"id": "T12",
+"obligation": "F674",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessTablesSingleReaderArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~AccessApplicationLayoutArchUnitTest",
+"id": "T13",
+"obligation": "F675",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessApplicationLayoutArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~OrganisationSetupModuleBoundariesArchUnitTest",
+"id": "T14",
+"obligation": "F676",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~FlowMetricsModuleLayoutArchUnitTest",
+"id": "T15",
+"obligation": "F677",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ProgramNamesModulesOnlyArchUnitTest",
+"id": "T16",
+"obligation": "F678",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ProgramNamesModulesOnlyArchUnitTest.cs"
+}
+],
+"constraints": [
+"F623"
+],
 "constructors": [
 {
 "name": "UnitCreated",
@@ -2034,9 +2104,14 @@
 }
 ],
 "decisions": [
-"F197",
+"F617",
 "F408",
-"F549"
+"F549",
+"F618",
+"F619",
+"F620",
+"F621",
+"F622"
 ],
 "impact": [
 {
@@ -2212,6 +2287,204 @@
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupIsAnOpenHostArchUnitTest.cs:1",
 "reason": "F546"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IRbacAdministrationService.cs:6",
+"reason": "F651"
+},
+{
+"decision": "Changed",
+"kind": "application",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IApiKeyService.cs:1",
+"reason": "F652"
+},
+{
+"decision": "Changed",
+"kind": "application",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs:1",
+"reason": "F653"
+},
+{
+"decision": "Changed",
+"kind": "application",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs:1",
+"reason": "F653"
+},
+{
+"decision": "Changed",
+"kind": "composition-root",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1",
+"reason": "F654"
+},
+{
+"decision": "Migrated",
+"kind": "event-contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/TeamDeleted.cs:5",
+"reason": "F655"
+},
+{
+"decision": "Migrated",
+"kind": "event-contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/PortfolioDeleted.cs:5",
+"reason": "F655"
+},
+{
+"decision": "Changed",
+"kind": "doc",
+"locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:208",
+"reason": "F656"
+},
+{
+"decision": "Changed",
+"kind": "application",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs:1",
+"reason": "F657"
+},
+{
+"decision": "Changed",
+"kind": "application",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:1",
+"reason": "F658"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/UnitDeletedMembershipCleanupHandlerTest.cs:1",
+"reason": "F632"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/RbacAdministrationServiceTest.cs:1",
+"reason": "F633"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceTest.cs:1",
+"reason": "F634"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandlerTest.cs:1",
+"reason": "F635"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CompositionRootNamesModulesOnlyThroughTheirModuleArchUnitTest.cs:1",
+"reason": "F600"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ProgramNamesModulesOnlyArchUnitTest.cs:1",
+"reason": "F601"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:1",
+"reason": "F636"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessApplicationLayoutArchUnitTest.cs:1",
+"reason": "F603"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs:1",
+"reason": "F637"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs:1",
+"reason": "F638"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsUnitTestPlacementTest.cs:1",
+"reason": "F639"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingUnitTestPlacementTest.cs:1",
+"reason": "F639"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs:1",
+"reason": "F640"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:1",
+"reason": "F641"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsStringsTheMoveRenames.cs:1",
+"reason": "F642"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs:1",
+"reason": "F643"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:1",
+"reason": "F644"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupMembership.cs:1",
+"reason": "F645"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandlerTest.cs:1",
+"reason": "F646"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Policies/PortfolioDeletedOrphanedFeatureCleanupHandlerTest.cs:1",
+"reason": "F646"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Policies/TeamDeletedRefreshLogCleanupHandlerTest.cs:1",
+"reason": "F647"
+},
+{
+"decision": "Changed",
+"kind": "doc",
+"locator": "ARCHITECTURE.md:1",
+"reason": "F659"
+},
+{
+"decision": "Changed",
+"kind": "doc",
+"locator": "docs/feature/epic-6474-a-units-on-levels/brief.md:1",
+"reason": "F650"
 }
 ],
 "not_applicable": [
@@ -2221,18 +2494,6 @@
 }
 ],
 "reuse": [
-{
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/TeamDeleted.cs:5",
-"reason": "F198",
-"symbol": "TeamDeleted"
-},
-{
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/PortfolioDeleted.cs:5",
-"reason": "F199",
-"symbol": "PortfolioDeleted"
-},
 {
 "decision": "CreateNew",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitId.cs:1",
@@ -2247,8 +2508,8 @@
 },
 {
 "decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitDeleted.cs:1",
-"reason": "F202",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitDeleted.cs:5",
+"reason": "F624",
 "symbol": "UnitDeleted"
 },
 {
@@ -2388,6 +2649,232 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupIsAnOpenHostArchUnitTest.cs:1",
 "reason": "F546",
 "symbol": "OrganisationSetupIsAnOpenHostArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IRbacAdministrationService.cs:6",
+"reason": "F625",
+"symbol": "IRbacAdministrationService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs:813",
+"reason": "F626",
+"symbol": "RemoveTeamMemberAsync"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:1",
+"reason": "F627",
+"symbol": "ApiKeyService"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:6",
+"reason": "F628",
+"symbol": "IBlockedCountSnapshotRepository"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs:6",
+"reason": "F628",
+"symbol": "IPercentilesOverTimeSnapshotRepository"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs:6",
+"reason": "F628",
+"symbol": "IProcessBehaviorSnapshotRepository"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleSnapshotRepository.cs:6",
+"reason": "F628",
+"symbol": "IWithinSleSnapshotRepository"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs:1",
+"reason": "F629",
+"symbol": "UnitDeletedMembershipCleanupHandler"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs:1",
+"reason": "F630",
+"symbol": "UnitDeletedSnapshotCleanupHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IApiKeyService.cs:1",
+"reason": "F631",
+"symbol": "IApiKeyService"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/UnitDeletedMembershipCleanupHandlerTest.cs:1",
+"reason": "F632",
+"symbol": "UnitDeletedMembershipCleanupHandlerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/RbacAdministrationServiceTest.cs:1",
+"reason": "F633",
+"symbol": "RbacAdministrationServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceTest.cs:1",
+"reason": "F634",
+"symbol": "ApiKeyServiceTest"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandlerTest.cs:1",
+"reason": "F635",
+"symbol": "UnitDeletedSnapshotCleanupHandlerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CompositionRootNamesModulesOnlyThroughTheirModuleArchUnitTest.cs:1",
+"reason": "F600",
+"symbol": "CompositionRootNamesModulesOnlyThroughTheirModuleArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ProgramNamesModulesOnlyArchUnitTest.cs:1",
+"reason": "F601",
+"symbol": "ProgramNamesModulesOnlyArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:1",
+"reason": "F636",
+"symbol": "AccessAndLicensingMembership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessApplicationLayoutArchUnitTest.cs:1",
+"reason": "F603",
+"symbol": "AccessApplicationLayoutArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs:1",
+"reason": "F637",
+"symbol": "AccessModuleBoundariesArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs:1",
+"reason": "F638",
+"symbol": "FlowMetricsModuleLayoutArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsUnitTestPlacementTest.cs:1",
+"reason": "F639",
+"symbol": "FlowMetricsUnitTestPlacementTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingUnitTestPlacementTest.cs:1",
+"reason": "F639",
+"symbol": "AccessAndLicensingUnitTestPlacementTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs:1",
+"reason": "F640",
+"symbol": "NewPortfolioStartingValueTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:1",
+"reason": "F641",
+"symbol": "ContextContractsMembership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsStringsTheMoveRenames.cs:1",
+"reason": "F642",
+"symbol": "ContextContractsStringsTheMoveRenames"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs:1",
+"reason": "F643",
+"symbol": "OrganisationSetupPublishesItsContractsArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:1",
+"reason": "F644",
+"symbol": "KernelCatalogue"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupMembership.cs:1",
+"reason": "F645",
+"symbol": "OrganisationSetupMembership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandlerTest.cs:1",
+"reason": "F646",
+"symbol": "TeamDeletedForecastRetriggerHandlerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Policies/PortfolioDeletedOrphanedFeatureCleanupHandlerTest.cs:1",
+"reason": "F646",
+"symbol": "PortfolioDeletedOrphanedFeatureCleanupHandlerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Policies/TeamDeletedRefreshLogCleanupHandlerTest.cs:1",
+"reason": "F647",
+"symbol": "TeamDeletedRefreshLogCleanupHandlerTest"
+},
+{
+"decision": "Extend",
+"locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:208",
+"reason": "F648",
+"symbol": "Organisation set-up"
+},
+{
+"decision": "Extend",
+"locator": "ARCHITECTURE.md:103",
+"reason": "F649",
+"symbol": "Access"
+},
+{
+"decision": "Extend",
+"locator": "docs/feature/epic-6474-a-units-on-levels/brief.md:64",
+"reason": "F650",
+"symbol": "Every Team is a unit"
+}
+],
+"risks": [
+{
+"allowed": "F664",
+"forbidden": "F665",
+"id": "Y8",
+"kind": "Stressor",
+"owner": "Access and Flow metrics",
+"preserved": "F663",
+"residue": "F666",
+"source": "F662"
+},
+{
+"allowed": "F669",
+"forbidden": "F670",
+"id": "Y9",
+"kind": "Stressor",
+"owner": "Flow metrics",
+"preserved": "F668",
+"residue": "F671",
+"source": "F667"
 }
 ]
 },
@@ -2513,6 +3000,156 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupIsAnOpenHostArchUnitTest.cs",
 "reason": "F546"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Contracts/IRbacAdministrationService.cs",
+"reason": "F590"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs",
+"reason": "F591"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IApiKeyService.cs",
+"reason": "F592"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs",
+"reason": "F593"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs",
+"reason": "F594"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs",
+"reason": "F595"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/UnitDeletedMembershipCleanupHandlerTest.cs",
+"reason": "F596"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/RbacAdministrationServiceTest.cs",
+"reason": "F597"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceTest.cs",
+"reason": "F598"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandlerTest.cs",
+"reason": "F599"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/CompositionRootNamesModulesOnlyThroughTheirModuleArchUnitTest.cs",
+"reason": "F600"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ProgramNamesModulesOnlyArchUnitTest.cs",
+"reason": "F601"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs",
+"reason": "F602"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessApplicationLayoutArchUnitTest.cs",
+"reason": "F603"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs",
+"reason": "F604"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsModuleLayoutArchUnitTest.cs",
+"reason": "F605"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsUnitTestPlacementTest.cs",
+"reason": "F606"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingUnitTestPlacementTest.cs",
+"reason": "F607"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs",
+"reason": "F608"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs",
+"reason": "F609"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsStringsTheMoveRenames.cs",
+"reason": "F608"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs",
+"reason": "F608"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs",
+"reason": "F608"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupMembership.cs",
+"reason": "F608"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandlerTest.cs",
+"reason": "F610"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Policies/PortfolioDeletedOrphanedFeatureCleanupHandlerTest.cs",
+"reason": "F610"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Policies/TeamDeletedRefreshLogCleanupHandlerTest.cs",
+"reason": "F610"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
+"reason": "F611"
+},
+{
+"change": "Extend",
+"path": "ARCHITECTURE.md",
+"reason": "F612"
+},
+{
+"change": "Extend",
+"path": "docs/feature/epic-6474-a-units-on-levels/brief.md",
+"reason": "F613"
 }
 ],
 "verification": [
@@ -3680,17 +4317,10 @@
 "F19": "The unit holds only structure; level-specific forecasting inputs belong to Forecasting.",
 "F190": "No production dependency changes",
 "F191": "No producer or consumer changes",
-"F192": "Through the Organisation set-up services: list units per level on the upgrade fixture; create a Team and a Portfolio; delete Team 3 while Portfolio 3 exists",
-"F193": "Every Team is on level 1 and every Portfolio on level 2 with unchanged ids; create publishes UnitCreated and the unit appears; deleting Team 3 removes its members, reports, snapshots and refresh log and re-triggers forecasts of the Portfolios that referenced it, and leaves Portfolio 3 intact; slice 01 numbers unchanged",
-"F194": "UnitDeleted carrying a bare id: Portfolio 3's refresh log is cleaned when Team 3 is deleted",
-"F197": "Unit lifecycle: TeamController and PortfolioController create and delete through Organisation set-up services that publish UnitCreated(UnitId) and UnitDeleted(UnitId, UnitsThatReferencedIt) after commit; TeamDeleted and PortfolioDeleted are removed from the publishers and their three handlers re-subscribe to UnitDeleted in today's order. A unit directory query (IUnitDirectory in Organisation set-up Contracts) lists units per level with UnitId; ids and routes unchanged.",
-"F198": "UnitDeleted carries the same facts keyed by UnitId; one deletion event per unit instead of one per kind",
-"F199": "Same as TeamDeleted",
 "F2": "Every Team and Portfolio sits as a unit on one of two levels whose names come from the organisation's own Terminology and whose item types each connection maps, while every unit reads exactly the items and shows exactly the numbers it did before the upgrade.",
 "F20": "Paradigm object_oriented (CLAUDE.md, ports and adapters). Organisation set-up owns structure, levels, connection mappings and units inside Modules/OrganisationSetup (created by S03i); no new module.",
 "F200": "No existing type owns UnitId's responsibility (searched the module and its Contracts); see the shared reuse rows",
 "F201": "No existing type owns UnitCreated's responsibility (searched the module and its Contracts); see the shared reuse rows",
-"F202": "No existing type owns UnitDeleted's responsibility (searched the module and its Contracts); see the shared reuse rows",
 "F203": "No existing type owns IUnitDirectory's responsibility (searched the module and its Contracts); see the shared reuse rows",
 "F204": "No existing type owns UnitDirectory's responsibility (searched the module and its Contracts); see the shared reuse rows",
 "F205": "TeamController already owns this responsibility in slice S3; extended in place, no parallel owner",
@@ -3750,7 +4380,6 @@
 "F267": "No existing type owns ResolveOutcome's responsibility (searched the module and its Contracts); see the shared reuse rows",
 "F268": "No existing type owns OrganisationStructureMigrationPlan's responsibility (searched the module and its Contracts); see the shared reuse rows",
 "F269": "No existing type owns OrganisationStructureMigrator's responsibility (searched the module and its Contracts); see the shared reuse rows",
-"F27": "Domain events (ADR-273 decision 6, kept for feature A): UnitCreated(UnitId) and UnitDeleted(UnitId, UnitsThatReferencedIt) are published after commit by Organisation set-up through the existing IDomainEventDispatcher (ADR-027) and live in Modules/OrganisationSetup/Contracts. TeamDeleted and PortfolioDeleted are replaced: their three handlers (TeamDeletedRefreshLogCleanupHandler, TeamDeletedForecastRetriggerHandler, PortfolioDeletedOrphanedFeatureCleanupHandler) re-subscribe to UnitDeleted in place, filtering on the level they handle, in today's order pinned by DomainEventHandlerOrderPinTest. LevelRenamed and ConnectionItemTypesChanged are named but not built in feature A (no consumer until features C and D).",
 "F270": "No existing type owns OrganisationStructureStore's responsibility (searched the module and its Contracts); see the shared reuse rows",
 "F271": "No existing type owns ConnectionMappingStore's responsibility (searched the module and its Contracts); see the shared reuse rows",
 "F272": "LighthouseAppContext already owns this responsibility in slice S2; extended in place, no parallel owner",
@@ -3815,7 +4444,6 @@
 "F331": "409 unit-needs-item-types; data kept",
 "F332": "ConnectionMapping (aggregate root per connection, Modules/OrganisationSetup/Domain/Mapping) lists per LevelId the item types of that connection, once per level ignoring case, in its own spelling. A type may sit on both levels of one connection (2026-11-27; MD6/VR3 dropped, no level wins); the overlap is recorded for the upgrade notice of feature C and blocks nothing. A connection with no mapping row (added after the upgrade, by the previous release or by an import) gets one with today's create defaults (level 1 User Story, Bug; level 2 Epic; nothing on a connector without types) the first time it is needed: IConnectionMappingStore.ForConnection creates it inside the transaction of the first Resolve, the first unit create on that connection, or the start that re-derives a unit on it. It is never derived from units' types after the first upgrade (VR8, ADR-274 rules 8 and 13). ConnectionMapping.Resolve(levelId, requested) is the single decider of a unit's subset: returns MappedSubset (mapping spelling, order of the mapping) or TypeNotMapped(type, level, connection).",
 "F333": "Startup migrator (ADR-275 decision 4, kept): OrganisationStructureMigrator implements ISeeder; its entry is ISeeder.Seed (Task Seed()), registered after TerminologySeeder in Program.cs. Its first-upgrade step runs only when no structure row exists: it reads Teams, Portfolios and the eight Terminology rows, asks the pure OrganisationStructureMigrationPlan.From (return-only) for levels, the mappings of connections that have units, and subsets, applies it in one transaction, then checks its own result (each unit's subset within its connection's level list, no unit gained or lost a type ignoring case, unit counts unchanged); a failed check rolls back and stops the start with a structured fatal message. Later starts only re-derive the subsets the previous release edited; a connection without a mapping row then gets the create defaults as in D4, never a mapping from its units. Case is folded in C# with StringComparer.OrdinalIgnoreCase, never in SQL. A second instance loses on the fixed structure key and re-reads. Replaced: the Feature-level-wins rule, the self-check one-level-per-type and the upgrade lost-type record (2026-11-27).",
-"F334": "After-commit in-process events (ADR-027): the dispatcher registered as a singleton already carries TeamDeleted and PortfolioDeleted to their handlers; UnitCreated and UnitDeleted use the same dispatcher.",
 "F335": "Reads WorkItemTypes; the dual-write keeps it equal to the effective list (a marked unit keeps its last list), so its answers do not change. Same for ForecastController, SuggestionsController, DataRetrievalSchemaDto and BoardInformation, which read it the same way",
 "F336": "Unchanged by the dual-write invariant",
 "F337": "Receives the effective list, equal to the dual-written column; matches types ignoring case as today",
@@ -4069,16 +4697,107 @@
 "F588": "Unknown until the design says whether a deleted unit's members and snapshots are removed or kept",
 "F589": "The promise and the oracle expectation list members and snapshots among today's clean-up, but today a deleted unit's scoped memberships (user permissions keyed by scope kind and id) and its snapshots (keyed by owner kind and id, no foreign key) are removed by no delete path; pinning removal would invent new behaviour and pinning retention would contradict the promise",
 "F59": "Per unit: item counts by type, 90-day throughput, Work Item Age, every Feature's When-forecast percentiles 50/70/85/95 on pinned draws",
+"F590": "RemoveUnitAssignmentsAsync",
+"F591": "RemoveUnitAssignmentsAsync removes user permissions and group mappings of one scope",
+"F592": "RemoveUnitScopeAsync",
+"F593": "RemoveUnitScopeAsync removes the scope's key rows and deletes a key left with none",
+"F594": "Access reaction to UnitDeleted",
+"F595": "Flow metrics reaction to UnitDeleted",
+"F596": "Unit rows: level mapping, other level and other number untouched, other levels ignored",
+"F597": "RemoveUnitAssignmentsAsync rows: every role and group mapping on the scope, same number on the other kind untouched, System refused with reason, repeat succeeds",
+"F598": "RemoveUnitScopeAsync rows: scope rows gone, key left with none deleted, key with another unit kept and limited",
+"F599": "Unit rows: four tables, other owner type untouched, repeat changes nothing",
 "F6": "Every Team is a unit on level 1 and every Portfolio a unit on level 2, keeping its id, its /teams/{id} or /portfolios/{id} route and its payloads; creating a Team or Portfolio creates its unit, and deleting one removes it with the same clean-up as today (members, reports, snapshots, refresh log).",
 "F60": "Which code path computed the number; respelled type strings when counts agree",
+"F600": "Handler block lists gain the two handlers",
+"F601": "Ordered block gains the two handlers",
+"F602": "AccessApplication gains UnitDeletedMembershipCleanupHandler",
+"F603": "Pinned RBAC service members gain RemoveUnitAssignmentsAsync",
+"F604": "Application edge into the platform: handler -> IDomainEventHandler`1; edges into other contexts stay empty",
+"F605": "Policies gains UnitDeletedSnapshotCleanupHandler",
+"F606": "Placement of UnitDeletedSnapshotCleanupHandlerTest",
+"F607": "Placement of UnitDeletedMembershipCleanupHandlerTest",
+"F608": "Changed by the S3 commits, was not listed",
+"F609": "Changed by the S3 commits, was not listed: the unit events join, the per-kind events leave",
 "F61": "Per connection and level: the mapped item types in mapping spelling",
+"F610": "Changed by the S3 behaviour commit, was not listed",
+"F611": "Organisation set-up -> Access edge is realised by UnitDeleted; per-unit membership of Teams and Portfolios follows deletion",
+"F612": "Section 4: the same edge and the two new reactions",
+"F613": "Line 64: deletion now also removes access rows and snapshots, not only today's clean-up",
+"F614": "Through the Organisation set-up services: list units per level on the upgrade fixture; create a Team and a Portfolio; give Team 3 and Portfolio 3 (same number, both levels) and one other Team each a user permission, an SSO group mapping, an API key restricted to that unit, a row in each of the four snapshot tables and a report, plus one API key restricted to Team 3 and the other Team; delete Team 3 while Portfolio 3 exists; then delete a Portfolio",
+"F615": "Every Team is on level 1 and every Portfolio on level 2 with unchanged ids; create publishes UnitCreated and the unit appears; deleting Team 3 removes its user permissions, group mappings and API-key permissions, its reports, its rows in the four snapshot tables and its refresh log, deletes the API key that was restricted to Team 3 alone, keeps the two-unit key limited to the other Team, re-triggers forecasts of the Portfolios that referenced it, and leaves Portfolio 3's and the other Team's rows intact; deleting the Portfolio does the same for its own rows on level 2 and leaves the Team with the same number intact; slice 01 numbers unchanged",
+"F616": "UnitDeleted handled by its bare number: Portfolio 3's members, snapshots and refresh log are removed when Team 3 is deleted; or a clean-up not registered: Team 3's rows remain; or the last API-key row removed without deleting the key: that key afterwards answers with its owner's full access",
+"F617": "Unit lifecycle: TeamController and PortfolioController create and delete through Organisation set-up services that publish UnitCreated(UnitId) and UnitDeleted(UnitId, UnitsThatReferencedIt) after commit; TeamDeleted and PortfolioDeleted are deleted, and their three handlers subscribe to UnitDeleted in the old order. Five reactions now follow a deletion: the refresh log, the forecast retrigger, the orphaned Features, the unit's access rows and its snapshots. A unit directory query (IUnitDirectory in Organisation set-up Contracts) lists units per level with UnitId; ids and routes unchanged.",
+"F618": "Members leave with their unit (maintainer decision 2026-11-28, answers B then A). Access owns the removal of every access row scoped to a deleted Team or Portfolio, as a reaction to UnitDeleted: Access owns those rows, only RbacAdministrationService may read UserPermissions and RbacGroupMappings, all RBAC logic flows through IRbacAdministrationService, and Organisation set-up's Application may not reach Access. The context map already names this edge: Access is a conformist of Organisation set-up, memberships follow the units that exist, carried by unit identifiers. UnitDeletedMembershipCleanupHandler (namespace Lighthouse.Backend.Modules.Access.Application, file Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs, not a Policies folder, because the Access layout rule places every listed Application type in that exact namespace) maps the unit's level to PermissionScopeType by comparing with UnitId.ForTeam and UnitId.ForPortfolio, does nothing for any other level, and calls IRbacAdministrationService.RemoveUnitAssignmentsAsync(PermissionScopeType scopeType, int scopeId, CancellationToken cancellationToken = default) and IApiKeyService.RemoveUnitScopeAsync(PermissionScopeType scopeType, int scopeId). RemoveUnitAssignmentsAsync removes every UserPermission and every RbacGroupMapping with that ScopeType and ScopeId, whatever the role, in one SaveChanges; it refuses PermissionScopeType.System with an RbacOperationResult failure that says what failed, why and how to fix it; it succeeds when there is nothing to remove; it checks neither enforcement nor licence, because it is clean-up, not an administration act. One member with the scope instead of two per-kind members, because it is the same knowledge on both levels. Access's contract stays primitive (enum and int), with no UnitId in it.",
+"F619": "API-key permissions of a deleted unit: ApiKeyService owns ApiKeyPermission rows (it already holds IRepository<ApiKeyPermission> and the API key repository). RemoveUnitScopeAsync removes every ApiKeyPermission with that ScopeType and ScopeId, and deletes every API key whose permission rows were all on that unit, in one save. Reason: RbacAdministrationService.GetEffectiveAccessAsync treats a key with zero permission rows as a legacy key and returns its owner's full access, so removing the last row of a key that was restricted to the deleted unit would widen it from one unit to everything its owner may do. Deleting such a key keeps the rule that a deletion only ever takes access away. A key that still holds a row on another unit keeps working, limited to its remaining rows. CONFIRMATION PENDING with the maintainer: the alternative is to keep API-key rows (inert, because a row on a missing unit grants nothing), which deletes no key; if chosen, this decision and the ApiKeyService targets are removed and the oracle pins only user permissions and group mappings.",
 "F62": "Order of first appearance beyond the list order",
+"F620": "Snapshots leave with their unit. Flow metrics owns BlockedCountSnapshot, PercentilesOverTimeSnapshot, ProcessBehaviorSnapshot and WithinSleSnapshot, keyed by OwnerId and OwnerType with no foreign key. UnitDeletedSnapshotCleanupHandler (Modules/FlowMetrics/Application/Policies) maps the unit's level to OwnerType as the membership handler does and, through the four existing repository ports, takes GetAllByPredicate(OwnerId equals the number and OwnerType equals the type), removes each row and saves. No new repository member, because the existing ports already express the removal. The four repositories share the dispatcher scope's context, so one save may commit the others' removals; every removal is idempotent, so a partial run converges when repeated. Reports need no handler: Report.TeamId and Report.PortfolioId cascade on delete and ReportNote cascades from Report. DeliveryMetricSnapshot follows its Delivery by foreign key and is not a unit snapshot.",
+"F621": "Order and failure of the UnitDeleted reactions. The two clean-ups are registered in Program.cs's ordered handler block after the existing three: refresh log, forecast retrigger, orphaned Features, then access rows (Access), then snapshots (Flow metrics). No reaction reads what another writes, so the order is not correctness; appending keeps the three pinned entries unchanged, and access rows go first because they matter more. A reaction that throws after the delete committed is logged by the dispatcher and the others still run; the unit stays deleted and Delete still answers Deleted. Leftover rows are inert: ids are never reused (autoincrement on SQLite, identity on Postgres) and the recording handlers skip an owner that no longer exists. No start-up sweep in this slice (maintainer decision 2026-11-28, answer A to question 2). There is no permission audit trail in the code, so removing access rows writes none. Auth-off installs run the same reactions; their access tables are usually empty, so the reaction does nothing.",
+"F622": "Prefactoring for the clean-up delta, per touched existing file: IRbacAdministrationService.cs, RbacAdministrationService.cs, IApiKeyService.cs, ApiKeyService.cs and Program.cs each hold one top-level type, so nothing moves; each touched architecture test and test class holds one type; the two handlers are new files with one type each.",
+"F623": "Auth-off installs and RBAC audit: the access clean-up runs in every auth mode, with no enforcement or licence check; access tables hold rows on auth-off installs only if RBAC was on earlier (row counts not measured). There is no permission audit trail in the code (searched), so the clean-up writes none; an audit would be a new requirement.",
+"F624": "No existing type owned a deletion keyed by UnitId; UnitDeleted replaces TeamDeleted and PortfolioDeleted, which the slice 03 behaviour commit deleted: the same facts, one deletion event per unit instead of one per kind",
+"F625": "Sole owner of user permissions and group mappings; gains RemoveUnitAssignmentsAsync",
+"F626": "Removes one user's membership only; removing a unit needs every row on the scope, so a new member beside it, not a loop over users",
+"F627": "Already owns and writes ApiKeyPermission rows; gains RemoveUnitScopeAsync",
+"F628": "GetAllByPredicate, Remove and Save express the removal",
+"F629": "No Access type reacts to a domain event today; Access owns the rows",
 "F63": "Per unit: its effective item types, as /teams and /portfolios workItemTypes and as the fetch receives them",
+"F630": "The recording handlers write per refresh; none removes per deletion",
+"F631": "Owner's port for API-key rows; gains RemoveUnitScopeAsync",
+"F632": "Unit test of the new Access reaction; no test owns it",
+"F633": "Rows for RemoveUnitAssignmentsAsync",
+"F634": "Rows for RemoveUnitScopeAsync",
+"F635": "Unit test of the new Flow metrics reaction; no test owns it",
+"F636": "AccessApplication gains the handler",
+"F637": "One listed edge into the platform",
+"F638": "Policies list gains the handler",
+"F639": "Placement of the new test",
 "F64": "Whether the stored subset or the old column produced it",
+"F640": "Changed by the S3 commits to create through the unit lifecycle",
+"F641": "Unit events join the published set, per-kind events leave",
+"F642": "Rename list follows the event change",
+"F643": "Published contracts follow the event change",
+"F644": "The kernel catalogue sees the shared update type",
+"F645": "Membership follows the deleted events",
+"F646": "Handler now takes UnitDeleted",
+"F647": "Handler now takes UnitDeleted on both levels",
+"F648": "The context map owns the Organisation set-up to Access edge; S3 realises it, no second record",
+"F649": "Section 4 mirrors the context map; the Access row gains the reaction to a unit deletion",
 "F65": "The eight Terminology entries from GET /terminology/all",
+"F650": "Line 64 states the clean-up a deletion performs",
+"F651": "Additive member; existing callers and Moq doubles compile unchanged",
+"F652": "Additive member; ApiKeysController and doubles compile unchanged",
+"F653": "New consumer of UnitDeleted",
+"F654": "Two registrations appended to the ordered UnitDeleted block",
+"F655": "Deleted in the behaviour commit; every publisher and handler moved to UnitDeleted",
+"F656": "Context-map edge realised",
+"F657": "Implements RemoveUnitAssignmentsAsync over its own tables",
+"F658": "Implements RemoveUnitScopeAsync",
+"F659": "Section 4 mirrors the context map",
 "F66": "Whether a word came from a Level or a Terminology row",
+"F660": "Event unchanged; two more consumers in the same commit",
+"F661": "New consumer, same deployable and commit",
+"F662": "Assumption negated: every UnitDeleted reaction succeeds after the delete committed",
+"F663": "The unit stays deleted; Delete answers Deleted; the other reactions still run",
+"F664": "Some access or snapshot rows of the deleted unit remain, logged as a failed handler",
+"F665": "A leftover row grants access to, or shows data on, any existing unit; a deletion widens an API key",
+"F666": "Leftover rows are inert because ids are never reused and no read reaches a missing unit; no sweep by maintainer decision",
+"F667": "Assumption negated: no snapshot is written for the unit after its clean-up ran (a background over-time fill for that unit may be in flight)",
+"F668": "No existing unit gains or loses a snapshot",
+"F669": "A late snapshot row of the deleted unit",
 "F67": "Two types are equal when they are equal under StringComparer.OrdinalIgnoreCase; stored in the mapping's spelling",
+"F670": "A late row attached to another unit",
+"F671": "Inert leftover row; owner Flow metrics; not modelled",
+"F672": "UnitDeleted reactions run in the pinned order: refresh log, forecast retrigger, orphaned Features, access rows, snapshots",
+"F673": "Access reaches Organisation set-up only through its Contracts and lists its edge into the platform",
+"F674": "Only the RBAC administration service reads and writes user permissions and group mappings",
+"F675": "Access Application types live in their layer and the RBAC service's public members are pinned",
+"F676": "Organisation set-up's Application reaches no Access, Work Items or API type",
+"F677": "Flow metrics event handlers live in the module's Policies",
+"F678": "The composition root names each context's handlers only in its ordered block",
+"F679": "The singleton IDomainEventDispatcher (ADR-027) carries UnitCreated and UnitDeleted to their handlers after commit, as it carried the deleted TeamDeleted and PortfolioDeleted",
 "F68": "Equal when every recorded number per unit is equal exactly, unit named by kind and id",
+"F680": "Domain events (ADR-273 decision 6, kept for feature A): UnitCreated(UnitId) and UnitDeleted(UnitId, UnitsThatReferencedIt) are published after commit by Organisation set-up through the existing IDomainEventDispatcher (ADR-027) and live in Modules/OrganisationSetup/Contracts. TeamDeleted and PortfolioDeleted are deleted (slice 03): their three handlers (TeamDeletedRefreshLogCleanupHandler, TeamDeletedForecastRetriggerHandler, PortfolioDeletedOrphanedFeatureCleanupHandler) re-subscribe to UnitDeleted in place, filtering on the level they handle, in today's order pinned by DomainEventHandlerOrderPinTest; slice 03 appends the Access and Flow metrics clean-ups of a deleted unit's access rows and snapshots. LevelRenamed and ConnectionItemTypesChanged are named but not built in feature A (no consumer until features C and D).",
 "F69": "Each level of a connection lists the union of its own units' types on that connection, once each ignoring case; a type both levels read sits on both; no unit gains or loses a type at upgrade",
 "F7": "A unit reads exactly its own subset of the types its connection maps to its level, equal after the upgrade to its old list ignoring case; an empty list keeps today's meaning for connectors that do not use types; a /teams or /portfolios write naming a type the connection does not map to the unit's level is refused with 400 naming the type, the level and the connection (for example: Spike is not on the Team level of letpeoplework.atlassian.net), for everyone, System Admins included, and nothing is saved; a Jira, Azure DevOps or CSV unit left with no types is marked as needing item types and is not refreshed until one is ticked, keeping its data.",
 "F70": "1-3 connections; 0-6 Teams and 0-4 Portfolios each on a connection; each unit 0-5 types drawn from a pool of 6 names with random case variants",
