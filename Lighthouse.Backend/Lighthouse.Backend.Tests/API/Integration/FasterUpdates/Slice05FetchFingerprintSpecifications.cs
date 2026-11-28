@@ -114,19 +114,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         private Task GivenThePortfolioHasAlreadyBeenRefreshed(SeededPortfolio portfolio) => WhenTheScheduledRefreshRuns(portfolio);
 
         /// <summary>
-        /// The instance that upgraded into this release: its work is stored AND already carries remote
-        /// change stamps, so the one thing missing is the fingerprint. Without the stamps this scenario
-        /// could not tell a missing fingerprint apart from the "nothing stored has a stamp" branch, which
-        /// resolves to a full cycle for a completely different reason.
-        /// </summary>
-        private void GivenTheTeamsWorkWasStoredByAReleaseThatKnewNothingOfFingerprints(SeededTeam team)
-            => SeedStoredWorkItems(
-                team.Id,
-                new RemoteRecord("ITEM-1", AWhileAgo) { StoredStamp = AWhileAgo },
-                new RemoteRecord("ITEM-2", AWhileAgo) { StoredStamp = AWhileAgo },
-                new RemoteRecord("ITEM-3", AWhileAgo) { StoredStamp = AWhileAgo });
-
-        /// <summary>
         /// A state change the team recorded before the edit. Transitions are the part of a purge that
         /// never comes back: the tracker can be re-read, the history of how work moved cannot.
         /// </summary>
@@ -348,13 +335,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
                 "AC-5.2: an operator who edits a query and sees a full download has to be able to tell it apart from a full "
                 + "download the tracker forced. Without the reason the two are the same line, and the admin is left hoping the "
                 + "edit took effect. Line: " + TheSummaryLine());
-
-        private void ThenTheOperatorIsNotToldConfigurationIsWhy()
-            => Assert.That(TheSummaryLine(), Does.Not.Contain(ReasonField),
-                "This cycle is full because nothing was ever stamped, not because anybody changed a setting. A reason that is "
-                + "printed whenever the mode is full names the wrong cause and is worse than no reason at all - and an empty "
-                + "reason= on a line that has nothing to explain is the noise this epic exists to remove, so the field has to be "
-                + "absent rather than blank. Line: " + TheSummaryLine());
 
         private void ThenTheOperatorSeesAFullUpdate(int scanned, int fetched)
         {

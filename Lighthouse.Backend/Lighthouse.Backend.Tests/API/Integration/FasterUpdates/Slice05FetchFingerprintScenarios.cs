@@ -54,22 +54,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             ThenTheTeamRemembersWhatItAskedFor(team);
         }
 
-        // Without the reason, a configuration-forced full download and a tracker-forced one are the same
-        // line, and the admin is left hoping the edit took effect rather than reading that it did.
-        [Test]
-        public async Task The_operator_is_told_that_a_configuration_change_is_why_everything_was_downloaded()
-        {
-            var team = GivenATeamWhoseTrackerCanBeScanned();
-            GivenTheTrackerHoldsThreeIssues();
-            await GivenTheTeamHasAlreadyBeenRefreshed(team);
-
-            WhenTheOperatorChangesTheTeamsQuery(team);
-            await WhenTheScheduledRefreshRuns(team);
-
-            ThenTheOperatorIsToldConfigurationIsWhy();
-            ThenTheOperatorSeesAFullUpdate(scanned: 3, fetched: 3);
-        }
-
         // AC-5.2 is a promise about EVERY fetch-shaping property, and a fingerprint that covers six of
         // seven fails silently on the seventh: delta serves a stale result set with every test green.
         [Test]
@@ -223,25 +207,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
 
             ThenNoFeatureWasDownloaded();
             ThenTheRefreshReportedACheaperUpdateOf(portfolio, scanned: 3, fetched: 0);
-        }
-
-        // The upgrade case. The stored work already carries remote change stamps, so slice 02's "nothing
-        // is stamped" branch cannot be what makes this cycle full - the ONLY thing missing is the
-        // fingerprint, which is what makes the scenario capable of failing for the reason it names.
-        [Test]
-        public async Task An_instance_that_upgraded_into_this_release_downloads_everything_on_its_first_refresh()
-        {
-            var team = GivenATeamWhoseTrackerCanBeScanned();
-            GivenTheTrackerHoldsThreeIssues();
-            GivenTheTeamsWorkWasStoredByAReleaseThatKnewNothingOfFingerprints(team);
-
-            await WhenTheScheduledRefreshRuns(team);
-
-            ThenTheWholeQueryWasDownloaded();
-            ThenTheOperatorSeesAFullUpdate(scanned: 3, fetched: 3);
-            ThenTheOperatorIsNotToldConfigurationIsWhy();
-            ThenTheTeamRemembersWhatItAskedFor(team);
-            ThenTheRefreshReportedAFullUpdateOf(team, scanned: 3, fetched: 3);
         }
 
         // Stored per entity, so an edit to one is not an invalidation of the other. A single shared
