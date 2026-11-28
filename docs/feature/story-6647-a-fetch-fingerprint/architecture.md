@@ -46,6 +46,8 @@ docs\/feature\/story\-6647\-a\-fetch\-fingerprint\/evidence\/s1\-break\-evidence
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/WorkItemServiceFetchDecisionTest\.cs
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/UpdateQueue\/RefreshRoundSummaryLineReasonTest\.cs
+
 None.
 
 None.
