@@ -1,6 +1,7 @@
 {
 "counters": {
-"F": 16,
+"E": 6,
+"F": 28,
 "P": 3,
 "S": 3
 },
@@ -108,6 +109,70 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"isolated": "no",
+"lacuna": "F18",
+"promises": [
+"P1"
+],
+"text": "F17"
+},
+{
+"blocking": "no",
+"id": "E2",
+"isolated": "no",
+"lacuna": "F20",
+"promises": [
+"P1"
+],
+"text": "F19"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"isolated": "no",
+"lacuna": "F22",
+"promises": [
+"P2"
+],
+"text": "F21"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"isolated": "yes",
+"lacuna": "F24",
+"promises": [
+"P2"
+],
+"text": "F23"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"isolated": "no",
+"lacuna": "F26",
+"promises": [
+"P3"
+],
+"text": "F25"
+},
+{
+"blocking": "yes",
+"id": "E6",
+"isolated": "no",
+"lacuna": "F28",
+"promises": [
+"P3"
+],
+"text": "F27"
+}
+]
+},
 "facts": {
 "F1": "Story 6647, item A: FasterUpdates.Slice05FetchFingerprintTest. Move each rule its host tests prove to the lowest layer that can prove it (WorkItemService with doubles for the full-or-delta decision and its reason; FetchFingerprint for what the digest covers), keep the host only for the one refresh skeleton, the four purge-or-keep rows of the controller's save path, and two new rows that prove every fetch-shaping settings field reaches the model through the real PUT. 47 host rows become 7. Plan: docs/feature/story-6647-a-fetch-fingerprint/feature-delta.md (DESIGN, slices S1 to S3) and the T10 screen, docs/feature/story-6537-t10-backend-rules-at-unit-level/evidence/step2/screen.md section 5. No production change.",
 "F10": "Run Slice05FetchFingerprintTest and WorkItemServiceFetchDecisionTest (Debug, tokens removed), compare the ids this slice owns with s1-expected-ids.txt, then apply one deliberate break per moved rule in WorkItemService and run the named unit rows",
@@ -117,7 +182,19 @@
 "F14": "The 18 cases of An_edit_to_a_fetch_shaping_team_setting_makes_the_next_refresh_download_everything and An_edit_to_a_fetch_shaping_portfolio_setting_makes_the_next_refresh_download_every_feature are gone; two seam rows in the same fixture send each fetch-shaping field through the real PUT and pass; each removed case maps in the id table to its FetchFingerprintTest digest row and its S1 decision row; each mapping break turns a seam row red and names the field",
 "F15": "Run Slice05FetchFingerprintTest and FetchFingerprintTest (Debug, tokens removed), compare the ids this slice owns with s3-expected-ids.txt, then apply one deliberate break per moved rule in FetchFingerprint and run the named unit rows",
 "F16": "Host rows 5 to 10, 12 and 13 of the screen (22 rows) are gone; every id in s3-expected-ids.txt is present and passes; each removed row maps in the id table to a named FetchFingerprintTest row; each deliberate break (a registered property dropped from the digest, an excluded one added, collection order kept, the connection fields left out, one owner digesting the other) turns its named row red",
+"F17": "Running feature-proof summary shows that the Slice05 host-level test rows are gone and that each rule they proved is now proved by a passing test at unit layer (WorkItemService with doubles or FetchFingerprint).",
+"F18": "Does not see the backend Integration tier wall-clock time; it shows test presence and pass state only, and the run is one slice sample, not every removed row.",
+"F19": "The Integration tier takes less time: the CI seconds saved by moving the rules down are observable later from CI runs, not at EXAMINE.",
 "F2": "The backend Integration tier spends less time re-proving which settings edits make the next refresh download everything, and every such rule still has a test that goes red when its production line breaks",
+"F20": "No CI timing is observable at EXAMINE; a local run cannot show the CI tier duration.",
+"F21": "Every removed host row appears in the feature-proof table for its slice, naming the test that now proves its rule.",
+"F22": "Shows the table content only; does not show that each named test really exercises the rule without running it.",
+"F23": "A deliberate break of a rule's production line, run through feature-proof break, turns the named proving test red and then restores the line.",
+"F24": "Only the breaks the tool exposes are sampled; a rule without a sampled break is not shown to turn red.",
+"F25": "feature-proof diff against base shows no production file changed, the host-user guard list is not longer, and no new host fixture was added.",
+"F26": "The diff shows changes since base only; it cannot show behaviour of production code that did not change in the diff.",
+"F27": "Fetch-shaping settings fields of a Team and of a Portfolio are still proven to reach the model through the real save route, visible in the backend-tests run of the relevant classes.",
+"F28": "Shows the named test classes pass, not that every fetch-shaping field is covered; a class fragment run cannot show the full suite.",
 "F3": "Each rule a Slice05FetchFingerprint host test proves is proven by a test at the lowest layer that can prove it (a unit test of WorkItemService with doubles, or of FetchFingerprint), so the backend Integration tier takes less time",
 "F4": "No rule loses its test: every removed host row has an id-table row naming the test that now proves its rule, and one deliberate break of that rule's production line turns that test red",
 "F5": "No production file changes, the test-host guard list does not grow, no new host fixture is added, and every fetch-shaping settings field of a Team and a Portfolio is still proven to reach the model through the real save route",

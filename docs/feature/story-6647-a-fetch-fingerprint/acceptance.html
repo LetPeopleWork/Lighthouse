@@ -160,6 +160,118 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Running feature-proof summary shows that the Slice05 host-level test rows are gone and that each rule they proved is now proved by a passing test at unit layer (WorkItemService with doubles or FetchFingerprint).
+</code></pre>
+
+<pre><code>Does not see the backend Integration tier wall-clock time; it shows test presence and pass state only, and the run is one slice sample, not every removed row.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>The Integration tier takes less time: the CI seconds saved by moving the rules down are observable later from CI runs, not at EXAMINE.
+</code></pre>
+
+<pre><code>No CI timing is observable at EXAMINE; a local run cannot show the CI tier duration.
+</code></pre>
+
+<p>no</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Every removed host row appears in the feature-proof table for its slice, naming the test that now proves its rule.
+</code></pre>
+
+<pre><code>Shows the table content only; does not show that each named test really exercises the rule without running it.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>A deliberate break of a rule&#x27;s production line, run through feature-proof break, turns the named proving test red and then restores the line.
+</code></pre>
+
+<pre><code>Only the breaks the tool exposes are sampled; a rule without a sampled break is not shown to turn red.
+</code></pre>
+
+<p>yes</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>feature-proof diff against base shows no production file changed, the host-user guard list is not longer, and no new host fixture was added.
+</code></pre>
+
+<pre><code>The diff shows changes since base only; it cannot show behaviour of production code that did not change in the diff.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>Fetch-shaping settings fields of a Team and of a Portfolio are still proven to reach the model through the real save route, visible in the backend-tests run of the relevant classes.
+</code></pre>
+
+<pre><code>Shows the named test classes pass, not that every fetch-shaping field is covered; a class fragment run cannot show the full suite.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
