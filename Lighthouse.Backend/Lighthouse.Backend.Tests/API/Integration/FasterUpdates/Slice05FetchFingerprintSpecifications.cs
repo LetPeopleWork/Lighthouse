@@ -29,18 +29,11 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         private const string ScannedField = "scanned=";
         private const string FetchedField = "fetched=";
 
-        private const string AnExtraDoingState = "In Review";
-        private const string AMappedRawState = "Test";
-        private const string TheReMappedName = "Done";
-
         private static readonly DateTime AWhileAgo = new(2026, 8, 1, 9, 0, 0, DateTimeKind.Utc);
 
         private readonly record struct SeededTeam(int Id, string Name, int ConnectionId);
 
         private readonly record struct SeededPortfolio(int Id, string Name, int ConnectionId);
-
-        /// <summary>What the tracker is asked for, rendered so that value equality means "the query did not change".</summary>
-        private readonly record struct TheQuery(string Rendered);
 
         /// <summary>One issue's recorded state changes, rendered so that value equality means "its history is intact".</summary>
         private readonly record struct RecordedHistory(int WorkItemId, string ReferenceId, string Rendered);
@@ -67,23 +60,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             TheTrackerCanBeScanned();
 
             return portfolio;
-        }
-
-        /// <summary>
-        /// A team and a portfolio on one connection, refreshed independently: two entities that share
-        /// everything except the fingerprint, so an edit to one must not cost the other a refetch.
-        /// </summary>
-        private (SeededTeam Team, SeededPortfolio Portfolio) GivenATeamAndAPortfolioOnTheSameConnection()
-        {
-            var connectionId = SeedConnection();
-            var portfolioName = $"Portfolio {Guid.NewGuid():N}";
-            var portfolioId = SeedPortfolio(connectionId, portfolioName);
-            var teamName = $"Team {Guid.NewGuid():N}";
-            var teamId = SeedTeam(connectionId, teamName);
-
-            TheTrackerCanBeScanned();
-
-            return (new SeededTeam(teamId, teamName, connectionId), new SeededPortfolio(portfolioId, portfolioName, connectionId));
         }
 
         private void GivenTheTrackerHoldsThreeIssues()
@@ -124,40 +100,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         }
 
         /// <summary>
-        /// One more state in the Doing column, written straight to storage because it is a precondition
-        /// rather than the edit under test. A single-state column cannot express a re-categorisation with
-        /// both columns left non-empty, which is the shape an operator would actually save.
-        /// </summary>
-        private void GivenTheTeamAlsoTracksAReviewState(SeededTeam team)
-        {
-            using var scope = Factory.Services.CreateScope();
-            var repository = scope.ServiceProvider.GetRequiredService<IRepository<Team>>();
-
-            var stored = repository.GetById(team.Id)!;
-            stored.DoingStates = ["In Progress", AnExtraDoingState];
-
-            repository.Update(stored);
-            repository.Save().GetAwaiter().GetResult();
-        }
-
-        /// <summary>
-        /// A Doing column expressed through a mapping: the tracker's raw states are "Dev" and "Test", and
-        /// both are stored under the mapped name "In Progress". This is the precondition that makes the
-        /// re-mapping edit possible while leaving the query's state set untouched.
-        /// </summary>
-        private void GivenTheTeamReadsTwoRawStatesAsOneMappedState(SeededTeam team)
-        {
-            using var scope = Factory.Services.CreateScope();
-            var repository = scope.ServiceProvider.GetRequiredService<IRepository<Team>>();
-
-            var stored = repository.GetById(team.Id)!;
-            stored.StateMappings = [new StateMapping { Name = "In Progress", States = ["Dev", AMappedRawState] }];
-
-            repository.Update(stored);
-            repository.Save().GetAwaiter().GetResult();
-        }
-
-        /// <summary>
         /// What the portfolio holds going into the edit. The snapshot exists for its positive control:
         /// "the portfolio started from nothing" is an ABSENCE, and an absence read against a portfolio
         /// that never held anything is true before the edit as well as after it.
@@ -171,12 +113,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
 
             return [.. stored];
         }
-
-        private int GivenTheConnectionDefinesAField(SeededTeam team) => SeedAdditionalFieldDefinition(team.ConnectionId, "Story Points");
-
-        private int GivenTheConnectionDefinesAField(SeededPortfolio portfolio) => SeedAdditionalFieldDefinition(portfolio.ConnectionId, "Story Points");
-
-        private TheQuery GivenWhatTheTrackerIsCurrentlyAskedFor(SeededTeam team) => WhatTheTrackerIsAskedFor(team);
 
         // --- When: the operator edits something ---
 
@@ -209,52 +145,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         private void WhenTheOperatorChangesThePortfoliosQuery(SeededPortfolio portfolio)
             => WhenTheOperatorEditsThePortfoliosSettings(portfolio, settings => settings.DataRetrievalValue = "project = SOMEWHEREELSE");
 
-        /// <summary>
-        /// "Test" is now read as "Done" instead of "In Progress". The lists hold the tracker's own states,
-        /// so the operator moves "Test" from the Doing list to the Done list along with the mapping; a save
-        /// that regroups it without moving it is refused. The raw state set is word-for-word the one before -
-        /// only which mapped name, and therefore which state category, "Test" lands in has moved.
-        /// </summary>
-        private void WhenTheOperatorReadsOneRawStateAsADifferentState(SeededTeam team)
-            => WhenTheOperatorEditsTheTeamsSettings(team, settings =>
-            {
-                settings.StateMappings =
-                [
-                    new StateMappingDto { Name = "In Progress", States = ["Dev"] },
-                    new StateMappingDto { Name = TheReMappedName, States = [TheReMappedName, AMappedRawState] },
-                ];
-                settings.DoingStates = [.. settings.DoingStates.Where(state => state != AMappedRawState)];
-                settings.DoneStates = [.. settings.DoneStates, AMappedRawState];
-            });
-
-        /// <summary>
-        /// A state moves from the Doing column to the Done column. The union the query is built from does
-        /// not move with it, so nothing about the request changes — but every stored record in that state
-        /// is now in a different state category.
-        /// </summary>
-        private void WhenTheOperatorMovesAStateToADifferentColumn(SeededTeam team)
-            => WhenTheOperatorEditsTheTeamsSettings(team, settings =>
-            {
-                settings.DoingStates = ["In Progress"];
-                settings.DoneStates = ["Done", AnExtraDoingState];
-            });
-
-        private void WhenTheOperatorReSavesTheSameStatesInADifferentOrder(SeededTeam team)
-            => WhenTheOperatorEditsTheTeamsSettings(team, settings =>
-            {
-                settings.WorkItemTypes = [.. Enumerable.Reverse(settings.WorkItemTypes)];
-                settings.ToDoStates = [.. Enumerable.Reverse(settings.ToDoStates)];
-                settings.DoingStates = [.. Enumerable.Reverse(settings.DoingStates)];
-                settings.DoneStates = [.. Enumerable.Reverse(settings.DoneStates)];
-            });
-
-        /// <summary>
-        /// An edit to the CONNECTION, which no team settings save can see. What the connector reads out of
-        /// a payload is defined here, so this changes what is stored for every team on the connection
-        /// while changing no property of any of them.
-        /// </summary>
-        private void WhenTheOperatorAddsAFieldToTheConnection(SeededTeam team) => SeedAdditionalFieldDefinition(team.ConnectionId, "Risk");
-
         private void WhenTheOperatorMovesTheTeamToADifferentConnection(SeededTeam team)
         {
             var elsewhere = SeedConnection();
@@ -282,33 +172,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             }
         }
 
-        private void ThenNothingWasDownloaded()
-        {
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(FullDownloadsIssued, Is.Zero,
-                    "KPI-4: an edit that changes nothing about what is fetched must cost zero payload downloads. Treating every "
-                    + "settings save as an invalidation is the safe answer that wastes the whole win.");
-                Assert.That(PayloadDownloads, Is.Empty,
-                    "Nothing moved on the tracker either, so there is nothing to fetch by reference id.");
-            }
-        }
-
-        private void ThenNoFeatureWasDownloaded()
-        {
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(FullFeatureDownloadsIssued, Is.Zero, "The portfolio half of KPI-4.");
-                Assert.That(FeaturePayloadDownloads, Is.Empty, "No Feature moved, so nothing is fetched by reference id.");
-            }
-        }
-
-        private void ThenWhatTheTrackerIsAskedForIsUnchanged(TheQuery before, SeededTeam team)
-            => Assert.That(WhatTheTrackerIsAskedFor(team), Is.EqualTo(before),
-                "positive control for this scenario: it only says anything if the REQUEST really is identical. The properties "
-                + "reachable from PrepareQuery - the work item types, the raw state set, the query text and the cutoff - are "
-                + "what a fingerprint built from 'what the query asks for' would cover, and this edit does not touch any of them.");
-
         // --- Then: what the operator reads and what was recorded ---
 
         private void ThenTheOperatorSeesAFullUpdate(int scanned, int fetched)
@@ -321,27 +184,11 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             }
         }
 
-        private void ThenTheOperatorSeesACheaperUpdate(int scanned, int fetched)
-        {
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(TheSummaryLine(), Does.Contain($"{ModeField}{SyncMode.Delta}").IgnoreCase);
-                Assert.That(TheSummaryLine(), Does.Contain($"{ScannedField}{scanned}"));
-                Assert.That(TheSummaryLine(), Does.Contain($"{FetchedField}{fetched}"));
-            }
-        }
-
         private void ThenTheRefreshReportedAFullUpdateOf(SeededTeam team, int scanned, int fetched)
             => ThenTheRefreshReported(RefreshType.Team, team.Id, SyncMode.Full, scanned, fetched);
 
-        private void ThenTheRefreshReportedACheaperUpdateOf(SeededTeam team, int scanned, int fetched)
-            => ThenTheRefreshReported(RefreshType.Team, team.Id, SyncMode.Delta, scanned, fetched);
-
         private void ThenTheRefreshReportedAFullUpdateOf(SeededPortfolio portfolio, int scanned, int fetched)
             => ThenTheRefreshReported(RefreshType.Portfolio, portfolio.Id, SyncMode.Full, scanned, fetched);
-
-        private void ThenTheRefreshReportedACheaperUpdateOf(SeededPortfolio portfolio, int scanned, int fetched)
-            => ThenTheRefreshReported(RefreshType.Portfolio, portfolio.Id, SyncMode.Delta, scanned, fetched);
 
         private void ThenTheRefreshReported(RefreshType type, int entityId, SyncMode mode, int scanned, int fetched)
         {
@@ -368,20 +215,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         private void ThenThePortfolioRemembersWhatItAskedFor(SeededPortfolio portfolio)
             => Assert.That(TheStoredFetchFingerprintForPortfolio(portfolio.Id), Is.Not.Null.And.Not.Empty,
                 "The portfolio half of the same promise.");
-
-        private void ThenTheTeamsFingerprintIsUnchangedBy(string? before, SeededTeam team)
-        {
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(before, Is.Not.Null.And.Not.Empty,
-                    "positive control: with nothing recorded before the edit, 'the fingerprint did not change' is true of two "
-                    + "nulls and says nothing about order-insensitivity at all.");
-
-                Assert.That(TheStoredFetchFingerprintForTeam(team.Id), Is.EqualTo(before),
-                    "The collections are sets, not sequences: re-saving the same states in a different order is not a change, "
-                    + "and a fingerprint that says it is turns every visit to the Settings screen into a full re-download.");
-            }
-        }
 
         // --- Then: what was kept and what was discarded ---
 
@@ -417,24 +250,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
                 + "loses every Feature's history to answer a question the next full cycle answers by itself.");
 
         // --- Reading storage and the log ---
-
-        /// <summary>
-        /// Everything <c>PrepareQuery</c> is handed, rendered. Order-normalised on purpose: the point of
-        /// the comparison is whether the tracker is asked a different question, and a set re-saved in a
-        /// different order is the same question.
-        /// </summary>
-        private TheQuery WhatTheTrackerIsAskedFor(SeededTeam team)
-        {
-            using var scope = Factory.Services.CreateScope();
-            var stored = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(team.Id)!;
-
-            return new TheQuery(string.Join(
-                " | ",
-                stored.DataRetrievalValue,
-                string.Join(",", stored.WorkItemTypes.OrderBy(type => type, StringComparer.Ordinal)),
-                string.Join(",", stored.AllStates.OrderBy(state => state, StringComparer.Ordinal)),
-                stored.DoneItemsCutoffDays.ToString()));
-        }
 
         private string TheHistoryOf(int workItemId)
             => string.Join(
@@ -520,54 +335,5 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             new("how one tracker state is read", (settings, _) => settings.StateMappings =
                 [new StateMappingDto { Name = "In Progress", States = ["Dev", "Test"] }]),
         ];
-
-        /// <summary>Everything an admin can tune without asking the tracker anything, so it costs no refetch.</summary>
-        private static TeamEdit[] EveryTeamSettingThatChangesNothingAboutWhatIsFetched() =>
-        [
-            new("a wait state", (settings, _) => settings.WaitStates = ["In Progress"]),
-            new("a blocked rule", (settings, _) => settings.BlockedRuleSetJson = ABlockedRuleSetMatching("In Progress")),
-            new("the staleness threshold", (settings, _) => settings.StalenessThresholdDays = 7),
-            new("the blocked staleness threshold", (settings, _) => settings.BlockedStalenessThresholdDays = 14),
-            new("a named cycle time", (settings, _) => settings.CycleTimeDefinitions =
-                [new CycleTimeDefinitionDto { Name = "Delivery", StartState = "New", EndState = "Done" }]),
-            new("the service level expectation", (settings, _) =>
-            {
-                settings.ServiceLevelExpectationProbability = 85;
-                settings.ServiceLevelExpectationRange = 10;
-            }),
-            new("the system WIP limit", (settings, _) => settings.SystemWIPLimit = 5),
-            new("the throughput window", (settings, _) => settings.ThroughputHistory = 60),
-            new("how many features the team works on at once", (settings, _) => settings.FeatureWIP = 3),
-            new("how estimates are read", (settings, fieldId) =>
-            {
-                settings.EstimationAdditionalFieldDefinitionId = fieldId;
-                settings.EstimationUnit = "points";
-            }),
-        ];
-
-        private static PortfolioEdit[] EveryPortfolioSettingThatChangesNothingAboutWhatIsFetched() =>
-        [
-            new("a wait state", (settings, _) => settings.WaitStates = ["In Progress"]),
-            new("the staleness threshold", (settings, _) => settings.StalenessThresholdDays = 7),
-            new("how big an unbroken-down feature is assumed to be", (settings, _) => settings.DefaultAmountOfWorkItemsPerFeature = 40),
-            new("which states are sized by that assumption anyway", (settings, _) => settings.OverrideRealChildCountStates = ["In Progress"]),
-            new("whether that assumption comes from a percentile", (settings, _) =>
-            {
-                settings.UsePercentileToCalculateDefaultAmountOfWorkItems = true;
-                settings.DefaultWorkItemPercentile = 70;
-            }),
-            new("the service level expectation", (settings, _) =>
-            {
-                settings.ServiceLevelExpectationProbability = 85;
-                settings.ServiceLevelExpectationRange = 10;
-            }),
-        ];
-
-        private static string ABlockedRuleSetMatching(string state)
-            => System.Text.Json.JsonSerializer.Serialize(new WorkItemRuleSet
-            {
-                Mode = WorkItemRuleSet.ModeOr,
-                Conditions = [new WorkItemRuleCondition { FieldKey = "workitem.state", Operator = RuleOperators.Equals, Value = state }],
-            });
     }
 }
