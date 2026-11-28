@@ -446,9 +446,9 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F718",
+"still_passes_if": "F745",
 "test": "UnitsOnLevelsDeletedTogetherTest.A_Team_and_a_Portfolio_sharing_one_key_deleted_at_the_same_time_leave_the_key_deleted",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs"
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsDeletedTogetherTest.cs"
 },
 "expected": "F716",
 "stimulus": "F715",
@@ -460,11 +460,11 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F722",
+"still_passes_if": "F747",
 "test": "UnitsOnLevelsDeletedTogetherTest.A_key_saved_for_a_Team_while_the_Team_is_deleted_ends_deleted_or_still_limited_to_that_Team",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs"
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsDeletedTogetherTest.cs"
 },
-"expected": "F720",
+"expected": "F746",
 "stimulus": "F719",
 "user_result": "F721"
 },
@@ -594,7 +594,7 @@
 "C": 2,
 "D": 18,
 "E": 6,
-"F": 744,
+"F": 747,
 "K": 6,
 "L": 5,
 "N": 20,
@@ -5048,12 +5048,9 @@
 "F715": "On Postgres, a Team and a Portfolio share one API key and both are deleted at the same moment",
 "F716": "The shared key ends deleted, never present with no unit",
 "F717": "Two people deleting units at once cannot leave a key with its owner's full access",
-"F718": "a racy clean-up whose bad interleaving this run did not happen to hit, since the overlap of the two transactions is not forced",
 "F719": "On Postgres, a Team has a key limited to it; a new key limited to that Team is saved while the Team is deleted",
 "F72": "bug and Bug on two Teams",
-"F720": "The earlier key is deleted; the new key ends either deleted or still limited to the deleted Team, never present with no unit",
 "F721": "A key saved during a deletion never ends with its owner's full access",
-"F722": "a clean-up that removes a late key's row by scope without claiming the key, when the save happened to land outside the deletion's transaction in this run",
 "F723": "Read the reactions the start-up code registers for a deleted unit",
 "F724": "They run as refresh log, forecast retrigger, orphaned Features, access rows, snapshots",
 "F725": "The deletion clean-up stays where its owners are, so it keeps working as the code changes",
@@ -5078,6 +5075,9 @@
 "F742": "Read the composition root's handler registrations",
 "F743": "Each context's handlers, the two new clean-ups included, are named only in its ordered block",
 "F744": "a handler registered from a module extension the block does not list",
+"F745": "a racy clean-up whose bad interleaving this run did not happen to hit, since the overlap of the two transactions is not forced, so a single green run is not proof",
+"F746": "The earlier key is deleted; the new key's save is refused, or the key ends deleted, or it stays limited to the deleted Team; it is never present with no unit",
+"F747": "a clean-up that removes a late key's row by scope without claiming the key, when the save happened to land outside the deletion's transaction in this run; the overlap is not forced, so a single green run is not proof",
 "F75": "drop units, then types, keeping the failing seed; no native shrinker, so the test reduces the input list by halving",
 "F76": "A reference fold written in the test: group by OrdinalIgnoreCase over each level's units",
 "F77": "Feature level wins: a Team reading Epic loses it when a Portfolio on the same connection reads Epic",

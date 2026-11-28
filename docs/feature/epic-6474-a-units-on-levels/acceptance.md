@@ -907,12 +907,12 @@ Two people deleting units at once cannot leave a key with its owner's full acces
 
 Tested
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitsOnLevelsTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitsOnLevelsDeletedTogetherTest\.cs
 
 UnitsOnLevelsDeletedTogetherTest\.A\_Team\_and\_a\_Portfolio\_sharing\_one\_key\_deleted\_at\_the\_same\_time\_leave\_the\_key\_deleted
 
 ```text
-a racy clean-up whose bad interleaving this run did not happen to hit, since the overlap of the two transactions is not forced
+a racy clean-up whose bad interleaving this run did not happen to hit, since the overlap of the two transactions is not forced, so a single green run is not proof
 ```
 
 ###### Obligations
@@ -928,7 +928,7 @@ On Postgres, a Team has a key limited to it; a new key limited to that Team is s
 ```
 
 ```text
-The earlier key is deleted; the new key ends either deleted or still limited to the deleted Team, never present with no unit
+The earlier key is deleted; the new key's save is refused, or the key ends deleted, or it stays limited to the deleted Team; it is never present with no unit
 ```
 
 ```text
@@ -939,12 +939,12 @@ A key saved during a deletion never ends with its owner's full access
 
 Tested
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitsOnLevelsTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitsOnLevelsDeletedTogetherTest\.cs
 
 UnitsOnLevelsDeletedTogetherTest\.A\_key\_saved\_for\_a\_Team\_while\_the\_Team\_is\_deleted\_ends\_deleted\_or\_still\_limited\_to\_that\_Team
 
 ```text
-a clean-up that removes a late key's row by scope without claiming the key, when the save happened to land outside the deletion's transaction in this run
+a clean-up that removes a late key's row by scope without claiming the key, when the save happened to land outside the deletion's transaction in this run; the overlap is not forced, so a single green run is not proof
 ```
 
 ###### Obligations

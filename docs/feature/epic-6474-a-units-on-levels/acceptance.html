@@ -946,11 +946,11 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Tested</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs</p>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsDeletedTogetherTest.cs</p>
 
 <p>UnitsOnLevelsDeletedTogetherTest.A_Team_and_a_Portfolio_sharing_one_key_deleted_at_the_same_time_leave_the_key_deleted</p>
 
-<pre><code>a racy clean-up whose bad interleaving this run did not happen to hit, since the overlap of the two transactions is not forced
+<pre><code>a racy clean-up whose bad interleaving this run did not happen to hit, since the overlap of the two transactions is not forced, so a single green run is not proof
 </code></pre>
 
 <h6>Obligations</h6>
@@ -964,7 +964,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>On Postgres, a Team has a key limited to it; a new key limited to that Team is saved while the Team is deleted
 </code></pre>
 
-<pre><code>The earlier key is deleted; the new key ends either deleted or still limited to the deleted Team, never present with no unit
+<pre><code>The earlier key is deleted; the new key&#x27;s save is refused, or the key ends deleted, or it stays limited to the deleted Team; it is never present with no unit
 </code></pre>
 
 <pre><code>A key saved during a deletion never ends with its owner&#x27;s full access
@@ -974,11 +974,11 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Tested</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs</p>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsDeletedTogetherTest.cs</p>
 
 <p>UnitsOnLevelsDeletedTogetherTest.A_key_saved_for_a_Team_while_the_Team_is_deleted_ends_deleted_or_still_limited_to_that_Team</p>
 
-<pre><code>a clean-up that removes a late key&#x27;s row by scope without claiming the key, when the save happened to land outside the deletion&#x27;s transaction in this run
+<pre><code>a clean-up that removes a late key&#x27;s row by scope without claiming the key, when the save happened to land outside the deletion&#x27;s transaction in this run; the overlap is not forced, so a single green run is not proof
 </code></pre>
 
 <h6>Obligations</h6>
