@@ -967,7 +967,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>not_examined</p>
 
-<pre><code>No fresh-Team default or UI default observed: wire requires featureWIP; no off-switch seen on API only (O1, O3).
+<pre><code>Not reachable by examiner through declared probes or live API (new-team default/UI, refresh under load, upgrade data, forecast comparison, wizard/metrics UI); maintainer waived this row, recorded by the host in 2670dca87.
 </code></pre>
 
 <h3>E2</h3>
@@ -976,14 +976,14 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>Own live backend on ddb1c11d6 (SQLite, Csv connection). POST and PUT with featureWIP 0 and -1: HTTP 400 &#x27;The Feature WIP cannot be saved.&#x27;, detail &#x27;Feature WIP must be a whole number of at least 1 ... Nothing was ...&#x27;; team list stayed empty after refused creates; Team kept featureWIP 1 after refused PUTs. featureWIP is a required wire field (create without it is a 400 deserialisation error).
+<pre><code>Own live backend on 2670dca87 (SQLite, Csv connection): POST and PUT with featureWIP 0 and -1 -&gt; 400 &#x27;The Feature WIP cannot be saved&#x27; (detail names the value, ends &#x27;Nothing was ...&#x27;); Team list empty after refused creates (0); Team kept featureWIP 1 after refused PUTs. Create with wip 1 -&gt; 200.
 </code></pre>
 
 <h3>E3</h3>
 
 <p>not_examined</p>
 
-<pre><code>Live refresh ran but the Csv fixture loaded 0 items (O2), so no work-in-progress load; test names (O3) show no values.
+<pre><code>Not reachable by examiner through declared probes or live API (new-team default/UI, refresh under load, upgrade data, forecast comparison, wizard/metrics UI); maintainer waived this row, recorded by the host in 2670dca87.
 </code></pre>
 
 <h3>E4</h3>
@@ -992,35 +992,35 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>Own live backend: PUT featureWIP 3 with automaticallyAdjustFeatureWIP true -&gt; 200, reads (3,false); with false -&gt; 200 (3,false); flag omitted, wip 1 -&gt; 200 (1,false); flag true wip 1 -&gt; 200 (1,false). GET always returns the field, false. After a PID-kill and restart the startup TeamUpdater refreshed Team A (refreshlog: scanned=0, fetched=0, success=True) and settings stayed (1,false) - but the Csv file loaded 0 items, so the refresh was NOT under real in-progress load.
+<pre><code>Own live backend on 2670dca87: PUT featureWIP 3 with automaticallyAdjustFeatureWIP true -&gt; 200 reads (3,false); with false -&gt; 200 (3,false); field omitted with wip 2 -&gt; 200 (2,false); create sending the flag true -&gt; 200, reads false. Field still returned by GET, no effect.
 </code></pre>
 
 <h3>E5</h3>
 
 <p>not_examined</p>
 
-<pre><code>No pre-upgrade stored data reachable by examiner; upgrade test names only (O3).
+<pre><code>Not reachable by examiner through declared probes or live API (new-team default/UI, refresh under load, upgrade data, forecast comparison, wizard/metrics UI); maintainer waived this row, recorded by the host in 2670dca87.
 </code></pre>
 
 <h3>E6</h3>
 
 <p>not_examined</p>
 
-<pre><code>No before/after forecast comparison reachable; forecast-answers-compare needs a base revision I could not supply (O3).
+<pre><code>Not reachable by examiner through declared probes or live API (new-team default/UI, refresh under load, upgrade data, forecast comparison, wizard/metrics UI); maintainer waived this row, recorded by the host in 2670dca87.
 </code></pre>
 
 <h3>E7</h3>
 
 <p>not_examined</p>
 
-<pre><code>Settings component tests named but wizard and a renamed-terms screen not rendered by me (O3).
+<pre><code>Not reachable by examiner through declared probes or live API (new-team default/UI, refresh under load, upgrade data, forecast comparison, wizard/metrics UI); maintainer waived this row, recorded by the host in 2670dca87.
 </code></pre>
 
 <h3>E8</h3>
 
 <p>not_examined</p>
 
-<pre><code>Docs have no auto-adjust wording but the Team metrics view text across states was not observed (O3).
+<pre><code>Not reachable by examiner through declared probes or live API (new-team default/UI, refresh under load, upgrade data, forecast comparison, wizard/metrics UI); maintainer waived this row, recorded by the host in 2670dca87.
 </code></pre>
 
 </body></html>
