@@ -18,5 +18,15 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence
                 .OrderByDescending(s => s.RecordedAt)
                 .FirstOrDefault();
         }
+
+        public async Task RemoveAllOf(int ownerId, OwnerType ownerType)
+        {
+            foreach (var snapshot in GetAllByPredicate(s => s.OwnerId == ownerId && s.OwnerType == ownerType).ToList())
+            {
+                Remove(snapshot);
+            }
+
+            await Save();
+        }
     }
 }

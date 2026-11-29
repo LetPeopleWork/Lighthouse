@@ -1,7 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 {
@@ -33,20 +32,10 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         private async Task RemoveSnapshotsOf(OwnerType ownerType, int ownerId)
         {
-            await RemoveAll(blockedCountSnapshots, blockedCountSnapshots.GetAllByPredicate(row => row.OwnerId == ownerId && row.OwnerType == ownerType));
-            await RemoveAll(percentilesSnapshots, percentilesSnapshots.GetAllByPredicate(row => row.OwnerId == ownerId && row.OwnerType == ownerType));
-            await RemoveAll(processBehaviorSnapshots, processBehaviorSnapshots.GetAllByPredicate(row => row.OwnerId == ownerId && row.OwnerType == ownerType));
-            await RemoveAll(withinSleSnapshots, withinSleSnapshots.GetAllByPredicate(row => row.OwnerId == ownerId && row.OwnerType == ownerType));
-        }
-
-        private static async Task RemoveAll<TSnapshot>(IRepository<TSnapshot> repository, IQueryable<TSnapshot> rows) where TSnapshot : class
-        {
-            foreach (var row in rows.ToList())
-            {
-                repository.Remove(row);
-            }
-
-            await repository.Save();
+            await blockedCountSnapshots.RemoveAllOf(ownerId, ownerType);
+            await percentilesSnapshots.RemoveAllOf(ownerId, ownerType);
+            await processBehaviorSnapshots.RemoveAllOf(ownerId, ownerType);
+            await withinSleSnapshots.RemoveAllOf(ownerId, ownerType);
         }
     }
 }

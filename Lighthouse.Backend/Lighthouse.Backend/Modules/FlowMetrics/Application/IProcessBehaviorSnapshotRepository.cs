@@ -12,5 +12,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         /// returns the full history. The bounds are composed onto the query so the database applies them.
         /// </summary>
         IReadOnlyList<ProcessBehaviorSnapshot> GetSeries(int ownerId, OwnerType ownerType, ProcessBehaviorMetricType metricType, DateOnly? from, DateOnly? to);
+
+        /// <summary>Removes and saves every row of one owner, and does nothing when it has none.</summary>
+        Task RemoveAllOf(int ownerId, OwnerType ownerType);
     }
 }
