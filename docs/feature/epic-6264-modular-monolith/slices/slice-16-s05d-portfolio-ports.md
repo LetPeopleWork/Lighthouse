@@ -1,5 +1,7 @@
 # Slice 16 — S05d Role-specific persistence ports for Portfolio
 
+> **Removed 2026-11-29 (ADO #6372): absorbed into S05c #6371** (`slice-15-s05c-team-ports.md`). Kept for its history; do not pick it up.
+
 Epic #6264 · `@infrastructure` · job_id: infrastructure-only · **Size M**
 
 ## Goal

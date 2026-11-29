@@ -88,7 +88,7 @@ G1  S01 ==> S02 (pilot gate) ======================+
     S05c/d/e, S06, S07a-d, S12a/b --- soft (less to move) ---+
 
     S05a ==> S05b..S05f ==> S05g
-    6474 slice 03 ==> S05c, S05d (Unit ports);   6474 feature D --> S05e
+    6474 slice 03 ==> S05c (Unit ports; S05d absorbed);   6474 feature D --> S05e
     S02 -?-> S05f            (S02's DESIGN decides whether it absorbs S05f)
     S03a..h ==> S04b
     S03a..h ==> S09a ==> S09b (also needs: no cycles between contexts)
@@ -260,7 +260,7 @@ Conventions for every Story: `@infrastructure` · `job_id: infrastructure-only` 
   - [ ] No `IQueryable`, `Expression` or `Func` in those port signatures.
   - [ ] Affected files are removed from both S05a baselines in the same PR.
   - [ ] Behaviour-free, tests green, mutation score held.
-- *Re-scoped 2026-11-29 (maintainer):* Epic 6474 slice 03 builds `IUnitReader`/`IUnitStore` for every unit, so **S05c and S05d wait for it**. Then they move the remaining `IRepository<Team>`/`<Portfolio>` consumers onto the Unit ports and remove the `ITeamUpdater`/`IPortfolioUpdater` facades that 6474 keeps. **S05e waits for 6474 feature D** (soft), because that feature changes connection mapping. See each brief's update block.
+- *Re-scoped 2026-11-29 (maintainer):* Epic 6474 slice 03 builds `IUnitReader`/`IUnitStore` for every unit, so **S05c and S05d wait for it**. Then they move the remaining `IRepository<Team>`/`<Portfolio>` consumers onto the Unit ports and remove the `ITeamUpdater`/`IPortfolioUpdater` facades that 6474 keeps. **Merged the same day (maintainer):** Team and Portfolio become units, so S05c #6371 does both halves and S05d #6372 is Removed. **S05e waits for 6474 feature D** (soft), because that feature changes connection mapping. See each brief's update block.
 
 #### S05f — Move the two metrics services off `GetAllByPredicate`
 
@@ -758,8 +758,8 @@ Created 2026-10-22 as children of Epic #6264, all in state New. The Story ID in 
 | #6368 | S04b Reduce `Models` to the shared kernel + kernel-size rule |
 | #6369 | S05a Ratchet guard: `GetAllByPredicate` callers + controllers on repositories |
 | #6370 | S05b Verify in-memory filtering via `Func` predicates; fix if confirmed |
-| #6371 | S05c Role-specific persistence ports for Team |
-| #6372 | S05d Role-specific persistence ports for Portfolio |
+| #6371 | S05c Move the remaining Team and Portfolio repository callers onto the Unit ports (absorbs S05d) |
+| #6372 | ~~S05d Role-specific persistence ports for Portfolio~~ Removed 2026-11-29, absorbed into S05c #6371 |
 | #6373 | S05e Role-specific persistence ports for WorkTrackingSystemConnection |
 | #6374 | S05f Move the two metrics services off `GetAllByPredicate` |
 | #6375 | S05g End state: `GetAllByPredicate` protected; ADR-163 generalised |
@@ -961,6 +961,12 @@ item changes the plan for the others.
   - EXAMINE could not run on the Windows laptop (nwdes refuses it there); recorded for all three features, see the evolution record.
   - Lesson: when test data moves, grep the end-to-end project and the CI workflows for its old path in the same slice; the build and the unit tests do not read them.
   - Later, not this Story: S05 repositories by role (Epic 6507), Epic 6474 and #6657 (the licence reads), S03g, S09a, S12, S04b and S12c (entities and DTOs), and the follow-ups in the evolution record's "Knowingly left open".
+
+### 2026-11-29 — S05d #6372 Role-specific persistence ports for Portfolio — Removed
+- Commits: none (catalogue only) · S05b #6370 DESIGN pushed and parked: `docs/feature/story-6370-s05b-verify-func-predicate-filtering/`
+- Ratchet: none touched.
+- KPIs re-measured: none touched.
+- Changes the plan: Epic 6474 makes Team and Portfolio units behind one `IUnitReader`/`IUnitStore` (its slice 03), so a Team pair and a Portfolio pair of ports would only be merged. S05d is absorbed into S05c #6371, retitled "Move the remaining Team and Portfolio repository callers onto the Unit ports"; it waits for 6474 feature A. S05e waits softly for 6474 feature D. S05b is parked after DESIGN (whole-table read confirmed) and resumes as fix and test together after 6474 feature A.
 
 ## Wave: DISCUSS / [REF] Split into improvement Epics (2026-11-03)
 

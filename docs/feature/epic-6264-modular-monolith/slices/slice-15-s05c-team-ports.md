@@ -1,4 +1,6 @@
-# Slice 15 — S05c Role-specific persistence ports for Team
+# Slice 15 — S05c Move the remaining Team and Portfolio repository callers onto the Unit ports
+
+> **Retitled 2026-11-29; absorbs S05d (slice 16).** The body below is the original Team-only brief. The update blocks at the end are the current scope and win where they disagree with it.
 
 Epic #6264 · `@infrastructure` · job_id: infrastructure-only · **Size M**
 
@@ -50,3 +52,12 @@ before it would only be merged into the Unit pair. So this Story **waits for 647
 `ITeamUpdater` facade that 6474 keeps behind a caller ratchet. Its baseline is re-counted against the code after
 slice 03. S05b's finding (in-memory filtering through `Func` predicates) decides whether the Unit ports are
 checked for it too.
+
+## Update 2026-11-29 — absorbs S05d
+
+With Epic 6474, Team and Portfolio are units, and a caller no longer picks between them; the Unit ports dispatch to
+the level's table. One Story now does both halves: the remaining `IRepository<Team>` **and** `IRepository<Portfolio>`
+consumers move onto `IUnitReader` / `IUnitStore`, and both `ITeamUpdater` and `IPortfolioUpdater` go. From S05d:
+Portfolio is concurrency-tokened, so keep its token handling intact; the Delivery repositories and
+`RecordableDeliveries` stay out (Deliveries are not units). The acceptance criteria above apply to both types. Size
+is re-estimated at pick-up, against the code as 6474 feature A leaves it.
