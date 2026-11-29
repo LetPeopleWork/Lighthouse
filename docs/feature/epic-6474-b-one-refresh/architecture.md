@@ -490,6 +490,8 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpgradeFixture\.cs
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ForecastsAskedFor\.cs
+
 None.
 
 None.
@@ -497,15 +499,15 @@ None.
 #### Public oracle
 
 ```text
-Run the seeders on the upgrade fixture; read and save Portfolio settings the way PortfolioController does (IUnitSettings.ReadPortfolioSettings, IDefaultSizeGuessStore.Stage then IUnitSettings.SavePortfolio); stage a record alone whose default size differs from the column; refresh Checkout Revamp twice with unchanged inputs through IForecastService
+Run the seeders on the upgrade fixture; read and save Portfolio settings the way PortfolioController does (IUnitSettings.ReadPortfolioSettings, IDefaultSizeGuessStore.Stage then IUnitSettings.SavePortfolio, payload through ToPortfolioSettingDto); stage a record alone whose default size differs from the column; create a Portfolio the way PortfoliosController does (StageForNewPortfolio before its save), then write its column alone and read For; refresh Checkout Revamp twice with unchanged inputs through IForecastService; invalidate its fingerprint, write the column alone back to the digest, refresh again
 ```
 
 ```text
-One DefaultSizeGuess and one ForecastFingerprint per Portfolio with today values; payload JSON byte-identical before and after; a following Portfolio keeps following the connection Dependency field; a save changes record and columns together; Features without children follow the record (25, then 30 when staged alone); the second unchanged refresh skips the forecast; slice 01 numbers unchanged
+One DefaultSizeGuess and one ForecastFingerprint per Portfolio with today values; payload JSON byte-identical before and after; a following Portfolio keeps following the connection Dependency field; a save changes record and columns together; Features without children follow the record (25, then 30 when staged alone); the created Portfolio record keeps its created values after its column changed alone; the second unchanged refresh skips the forecast; after invalidation with the column written back the forecast runs once more; slice 01 numbers unchanged
 ```
 
 ```text
-WorkItemService or ToPortfolioSettingDto read the Portfolio columns, so a record staged alone changes nothing; a Portfolio created after the seeder has no record and its settings read throws; the fingerprint set without compare-and-set
+WorkItemService or ToPortfolioSettingDto read the Portfolio columns, so a record staged alone changes nothing; the create stages no record, so For answers the changed column; the skip reads the column, so the forecast does not run after invalidation; the fingerprint set without compare-and-set
 ```
 
 ##### Promises
@@ -515,7 +517,7 @@ P1
 #### Prefactoring
 
 ```text
-Signature step before the oracle: DefaultSizeGuess, DefaultSizeGuessValues, IDefaultSizeGuessStore, ForecastFingerprint, IForecastInputFingerprintStore, the two stores and seeders as stubs, AddDefaultSizeGuess, AddForecastFingerprint, PortfolioSettingsView and IUnitSettings.ReadPortfolioSettings answering from the Portfolio. Per touched file: Portfolio.cs, WorkItemService.cs, ForecastService.cs, PortfolioRepository.cs, PortfolioController.cs, PortfoliosController.cs, PortfolioExtensions.cs, UnitSettingsService.cs each hold one type, nothing moves; IUnitSettings.cs one interface, nothing moves. Follow-up: the reads and writes switch to the records.
+Signature step, one commit before the oracle revision, with no behaviour: DefaultSizeGuessValues, IDefaultSizeGuessStore and IForecastInputFingerprintStore as declared; DefaultSizeGuessStore.For reads the Portfolio columns, Stage and StageForNewPortfolio write the columns only; ForecastInputFingerprintStore Read, TrySet, TryMarkRunning, Invalidate and InvalidateAll forward to the IPortfolioRepository methods of today (column only); the two seeders do nothing; PortfolioSettingsView and IUnitSettings.ReadPortfolioSettings answer the stored Portfolio; ToPortfolioSettingDto returns new PortfolioSettingDto(portfolio, readableTeamIds) ignoring sizeGuess; AddDefaultSizeGuess and AddForecastFingerprint register the stubs. Each oracle row then compiles and fails on its business value. Stub files are the S1 targets DefaultSizeGuessValues.cs, IDefaultSizeGuessStore.cs, DefaultSizeGuessStore.cs, DefaultSizeGuessSeeder.cs, IForecastInputFingerprintStore.cs, ForecastInputFingerprintStore.cs, ForecastFingerprintSeeder.cs, PortfolioSettingsView.cs, IUnitSettings.cs, UnitSettingsService.cs, PortfolioExtensions.cs, WorkItemsModule.cs, ForecastingModule.cs. Per touched file: Portfolio.cs, WorkItemService.cs, ForecastService.cs, PortfolioRepository.cs, PortfolioController.cs, PortfoliosController.cs, PortfolioExtensions.cs, UnitSettingsService.cs each hold one type, nothing moves; IUnitSettings.cs one interface, nothing moves. Follow-up: the reads and writes switch to the records.
 ```
 
 ```text
@@ -552,6 +554,18 @@ Composition: PortfolioController and PortfoliosController stage IDefaultSizeGues
 
 ```text
 Both seeders reconcile at every start: DefaultSizeGuessSeeder and ForecastFingerprintSeeder create a missing record from the Portfolio columns and overwrite an existing record whose values differ from the columns (DefaultSizeGuess.TakeTheColumnsOf, ForecastFingerprint.TakeTheColumnOf, as LeafCapacitySeeder.TakeTheColumnsOf does). After a rollback the previous release writes only the columns, so on the next upgrade the columns are the truth.
+```
+
+```text
+Declared contracts (C#, compiled; the oracle calls them directly, no reflection). Modules/WorkItems/Contracts/DefaultSizeGuessValues.cs: public sealed record DefaultSizeGuessValues(int DefaultAmountOfWorkItemsPerFeature, bool UsePercentileToCalculateDefaultAmountOfWorkItems, int? PercentileHistoryInDays, int DefaultWorkItemPercentile, IReadOnlyList<string> OverrideRealChildCountStates). Modules/WorkItems/Contracts/IDefaultSizeGuessStore.cs: Task<DefaultSizeGuessValues> For(UnitId portfolio, CancellationToken cancellationToken); Task Stage(UnitId portfolio, DefaultSizeGuessValues values, CancellationToken cancellationToken); Task StageForNewPortfolio(Portfolio portfolio, DefaultSizeGuessValues values, CancellationToken cancellationToken). Modules/Forecasting/Contracts/IForecastInputFingerprintStore.cs: Task<string?> Read(UnitId portfolio, CancellationToken cancellationToken); Task<bool> TrySet(UnitId portfolio, string? readAtGather, string fresh, CancellationToken cancellationToken); Task<string?> TryMarkRunning(UnitId portfolio, string? readAtGather, CancellationToken cancellationToken); Task Invalidate(IReadOnlyCollection<UnitId> portfolios, CancellationToken cancellationToken); Task InvalidateAll(CancellationToken cancellationToken). IUnitSettings: Task<PortfolioSettingsView> ReadPortfolioSettings(int portfolioId, CancellationToken cancellationToken), with Modules/OrganisationSetup/Application/Units/PortfolioSettingsView.cs: public abstract record PortfolioSettingsView { sealed record Found(Portfolio Portfolio); sealed record PortfolioNotFound(int PortfolioId) } as TeamSettingsView. API/Helpers/PortfolioExtensions.cs: public static PortfolioSettingDto ToPortfolioSettingDto(this Portfolio portfolio, DefaultSizeGuessValues sizeGuess, ISet<int>? readableTeamIds = null). WorkItemsModule: public static IServiceCollection AddDefaultSizeGuess(this IServiceCollection services). ForecastingModule: public static IServiceCollection AddForecastFingerprint(this IServiceCollection services). The fingerprint methods move from IPortfolioRepository (TryRecordForecastInputs, TryMarkForecastRunning, ForgetForecastInputs, ForgetAllForecastInputs) with today semantics, keyed by UnitId.
+```
+
+```text
+Create path: PortfoliosController builds the Portfolio, calls IDefaultSizeGuessStore.StageForNewPortfolio(portfolio, values) before the create SaveChanges, and EF fills the record key from the Portfolio when the save assigns its id (as ILeafCapacityStore.StageForNewTeam). No fingerprint record is staged at create: Read of a Portfolio without a record answers its column (null for a new one), and the first TrySet with readAtGather equal to that answer inserts the record and writes the column. The oracle tells a created record from the column fallback by writing the column alone afterwards (a previous-release write through LighthouseAppContext) and reading For: the record keeps the created values, the fallback would answer the new column.
+```
+
+```text
+Skip observation: after a forecast (record and column hold digest d), IForecastInputFingerprintStore.Invalidate sets both to a fresh token; the oracle then writes the column alone back to d through LighthouseAppContext (a previous-release write). A refresh with unchanged inputs must recompute the forecast (ForecastsAskedFor counts one run), because the skip reads the record; a skip that read the column would not run. The remaining record-versus-column interleavings stay covered by forecast_fingerprint_move.qnt.
 ```
 
 ##### Constraints
@@ -1115,7 +1129,7 @@ None.
 ###### L2
 
 ```text
-A forecast is skipped only when the recorded fingerprint equals the digest of the current inputs and the stored forecast was computed from them; the column equals the record after every run
+A forecast is skipped only when the recorded fingerprint (the record, not the column) equals the digest of the current inputs and the stored forecast was computed from them; the column equals the record after every run
 ```
 
 Invariant
@@ -1132,6 +1146,10 @@ Finite
 
 ```text
 Unchanged inputs: second refresh skips the forecast
+```
+
+```text
+Record invalidated, column written alone back to the digest: the next refresh recomputes
 ```
 
 ```text
