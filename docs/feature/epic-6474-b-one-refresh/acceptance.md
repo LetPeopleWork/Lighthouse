@@ -2,7 +2,539 @@
 
 ## Slices
 
-None.
+### S1
+
+##### Covers
+
+P1
+
+```text
+An installation of the previous release where Roadmap holds 12 Work Items per Feature with a percentile of 70 over 60 days and Checkout holds the defaults; this release starts
+```
+
+```text
+Checkout and Roadmap each hold a default-size guess with exactly the values they held, and each Portfolio's forecast fingerprint in Forecasting equals its column
+```
+
+```text
+After the upgrade no Feature changes size and no forecast is needlessly recomputed or kept stale
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/FeatureLevelSettingsInRecordsTest\.cs
+
+Every\_Portfolio\_of\_an\_upgraded\_installation\_holds\_its\_default\_size\_guess\_and\_its\_forecast\_fingerprint\_with\_the\_values\_it\_held\_before
+
+```text
+a seeder that copies the values but leaves a fingerprint record differing from a column it never sees again; the record-equals-column check after the upgrade catches it
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+The settings of every Portfolio are read as the previous release read them; this release starts; they are read again the way the Portfolio settings page asks for them
+```
+
+```text
+Each Portfolio's settings payload is byte for byte the one read before the upgrade, the Size Estimate, Feature Owner and Dependency fields and what they follow included
+```
+
+```text
+The Portfolio settings page and the clients show the same values after the upgrade
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/FeatureLevelSettingsInRecordsTest\.cs
+
+Every\_Portfolios\_settings\_read\_exactly\_as\_before\_the\_upgrade
+
+```text
+a payload read from the columns rather than the record; the record-alone scenario catches that
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+An upgraded installation where Roadmap holds 12 Work Items per Feature; Roadmap's settings are saved with 25
+```
+
+```text
+The save answers saved; Roadmap's default-size guess holds 25, its columns hold 25, its Features without children are sized 25, and apart from the default size its settings read as before
+```
+
+```text
+A saved default size is shown after reload and sizes the Features without children, and nothing else of the Portfolio changes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/FeatureLevelSettingsInRecordsTest\.cs
+
+Saving\_a\_Portfolios\_default\_size\_changes\_it\_the\_columns\_the\_previous\_release\_reads\_and\_the\_size\_of\_its\_Features\_without\_children\_and\_nothing\_else\_of\_its\_settings
+
+```text
+a save that writes the record and the columns but also resets the follow-the-default sources to the values sent; only fields the scenario sends are compared
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+An upgraded installation where Roadmap holds 25 Work Items per Feature and its Features without children are sized 25; Work Items' record alone is changed to 30
+```
+
+```text
+Roadmap's columns still hold 25, its Features without children are sized 30 and its settings read 30
+```
+
+```text
+The default size the user set is the one that sizes Features and shows in the settings
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/FeatureLevelSettingsInRecordsTest\.cs
+
+A\_default\_size\_guess\_changed\_on\_its\_own\_sizes\_the\_Features\_without\_children\_and\_reads\_in\_the\_settings\_while\_the\_column\_still\_holds\_the\_old\_value
+
+```text
+a size taken from the record for Features but the percentile history still read from the column; the percentile is off here, so only the Work Items per Feature are pinned
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Two people read Roadmap's settings at the same moment; the first saves 30 Work Items per Feature; the second then saves 40 from the same read
+```
+
+```text
+The second save is refused as a concurrency conflict (409); Roadmap's default-size guess and its columns both still hold 30
+```
+
+```text
+One of two overlapping saves wins and the other is told of the conflict and changes nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/FeatureLevelSettingsInRecordsTest\.cs
+
+Of\_two\_saves\_from\_the\_same\_settings\_read\_the\_later\_is\_refused\_and\_changes\_neither\_the\_default\_size\_guess\_nor\_the\_columns
+
+```text
+a refused save that leaves the staged record pending on a later save of the same unit of work; each save here runs in its own scope
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+An upgraded installation; a Portfolio Checkout Revamp is created on Jira with 40 Work Items per Feature, percentile off at 50 over 30 days, real child count overridden in Done
+```
+
+```text
+The create answers saved; Checkout Revamp's default-size guess and its settings carry the values it was created with
+```
+
+```text
+A Portfolio created after the upgrade shows and uses the default size it was created with, and its settings open
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/FeatureLevelSettingsInRecordsTest\.cs
+
+A\_Portfolio\_created\_after\_the\_upgrade\_reads\_back\_the\_default\_size\_it\_was\_created\_with
+
+```text
+a create that writes no record, answered by the store's fallback to the columns until the next start; the observation is the same until the seeder runs
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+An installation of the previous release where Roadmap holds 12 Work Items per Feature with a percentile of 70 over 60 days, before this release's seeders run; Work Items is asked for Roadmap's default-size guess
+```
+
+```text
+Work Items answers the values in Roadmap's own columns
+```
+
+```text
+A Portfolio from demo data, an import or a host not yet upgraded still shows and uses its own default size
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/FeatureLevelSettingsInRecordsTest\.cs
+
+A\_Portfolio\_the\_upgrade\_has\_not\_reached\_yet\_answers\_the\_default\_size\_its\_own\_columns\_hold
+
+```text
+a fallback that answers the columns but a settings read that throws for such a Portfolio; the settings read is pinned after the upgrade only
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+An upgraded installation where Roadmap was saved with 30; the rolled-back previous release saves 45 in the columns only; this release starts again
+```
+
+```text
+Roadmap's default-size guess holds 45 and its Features without children are sized 45
+```
+
+```text
+A default size changed while the previous release ran is kept after the next upgrade
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/FeatureLevelSettingsInRecordsTest\.cs
+
+After\_a\_rollback\_and\_a\_new\_upgrade\_the\_default\_size\_guess\_is\_the\_one\_the\_previous\_release\_saved
+
+```text
+a seeder that overwrites only the Work Items per Feature of an existing record; the other four fields stay equal in this scenario
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+An upgraded installation where Checkout holds its Features; Checkout is forecast and the inputs it computed from are recorded; Checkout is forecast again with nothing changed
+```
+
+```text
+The second forecast is skipped, and Checkout's fingerprint in Forecasting equals its column
+```
+
+```text
+A forecast is not recomputed without cause
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/FeatureLevelSettingsInRecordsTest\.cs
+
+A\_second\_forecast\_on\_unchanged\_inputs\_is\_skipped\_on\_the\_fingerprint\_Forecasting\_holds\_and\_the\_column\_holds\_the\_same
+
+```text
+a skip decision read from the column while both are written together; the column always equals the record by design, so the two cannot be told apart here
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+An upgraded installation where Checkout holds its Features; a Checkout forecast runs, its inputs are invalidated before it records them, and it then tries to record them; Checkout is forecast again
+```
+
+```text
+The recording is refused, the next forecast computes, and the fingerprint in Forecasting equals the column
+```
+
+```text
+A forecast is never kept stale because a change landed while it ran
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/FeatureLevelSettingsInRecordsTest\.cs
+
+A\_fingerprint\_changed\_between\_a\_forecast\_reading\_its\_inputs\_and\_recording\_them\_stands\_and\_the\_next\_forecast\_computes
+
+```text
+a compare-and-set on the record only while the column is written without it; the record-equals-column check catches a diverging column
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+An upgraded installation where Checkout was forecast and its inputs recorded; a refresh of Team Payments, which works on Checkout, is asked for; Checkout is forecast again
+```
+
+```text
+The next forecast computes and the fingerprint in Forecasting equals the column
+```
+
+```text
+After a Team refresh its Portfolios' forecasts are recomputed on the new data
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/FeatureLevelSettingsInRecordsTest\.cs
+
+A\_Team\_refresh\_makes\_the\_next\_forecast\_of\_its\_Portfolio\_compute
+
+```text
+an invalidation that writes a token equal to an earlier one; each invalidation here is followed by a single forecast
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+An upgraded installation where Checkout was forecast and its inputs recorded; the rolled-back previous release invalidates Checkout's column only; this release starts again; Checkout is forecast
+```
+
+```text
+The forecast computes and the fingerprint in Forecasting equals the column
+```
+
+```text
+After a rollback and a new upgrade no forecast is skipped on a stale fingerprint
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/FeatureLevelSettingsInRecordsTest\.cs
+
+After\_a\_rollback\_and\_a\_new\_upgrade\_the\_fingerprint\_is\_the\_one\_the\_previous\_release\_left\_and\_the\_next\_forecast\_computes
+
+```text
+a seeder that takes the column only for Portfolios whose record is empty; the recorded fingerprint here is not empty, so it catches it
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The demo data and the upgrade fixture are refreshed and every number each unit shows is read
+```
+
+```text
+Every number equals the recorded one
+```
+
+```text
+Nobody's forecasts or metrics change when the Feature-level settings move
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/NumbersStayTheSameTest\.cs
+
+Every\_units\_numbers\_stay\_as\_recorded\_and\_two\_recordings\_agree
+
+```text
+a change that alters only numbers the recorder does not read
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+The architecture check runs over every module of the built product
+```
+
+```text
+Other modules reach Work Items and Forecasting only through their Contracts, the two new stores included
+```
+
+```text
+The product keeps the boundaries that let each part change on its own; nothing a user sees
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsArchUnitTest\.cs
+
+ContextContractsArchUnitTest
+
+```text
+a rule broken by a type the check does not scan
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The architecture check runs over every module of the built product
+```
+
+```text
+The new Feature-level domain types live in their module's Domain folder, not in Models
+```
+
+```text
+The product keeps the boundaries that let each part change on its own; nothing a user sees
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextOwnedModelsTypesLiveInTheirModuleArchUnitTest\.cs
+
+ContextOwnedModelsTypesLiveInTheirModuleArchUnitTest
+
+```text
+a rule broken by a type the check does not scan
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The architecture check runs over every module of the built product
+```
+
+```text
+The migrations that add the two records only add tables and columns
+```
+
+```text
+The product keeps the boundaries that let each part change on its own; nothing a user sees
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ExpandOnlyMigrationGuardTest\.cs
+
+ExpandOnlyMigrationGuardTest
+
+```text
+a rule broken by a type the check does not scan
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The architecture check runs over every module of the built product
+```
+
+```text
+Every domain event lives with its publisher
+```
+
+```text
+The product keeps the boundaries that let each part change on its own; nothing a user sees
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DomainEventsLiveWithTheirPublisherArchUnitTest\.cs
+
+DomainEventsLiveWithTheirPublisherArchUnitTest
+
+```text
+a rule broken by a type the check does not scan
+```
+
+###### Obligations
+
 
 ## Expectations
 

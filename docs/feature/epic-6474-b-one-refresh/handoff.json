@@ -1,8 +1,306 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L2"
+],
+"still_passes_if": "F409",
+"test": "Every_Portfolio_of_an_upgraded_installation_holds_its_default_size_guess_and_its_forecast_fingerprint_with_the_values_it_held_before",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs"
+},
+"expected": "F407",
+"stimulus": "F406",
+"user_result": "F408"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F413",
+"test": "Every_Portfolios_settings_read_exactly_as_before_the_upgrade",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs"
+},
+"expected": "F411",
+"stimulus": "F410",
+"user_result": "F412"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F79"
+],
+"still_passes_if": "F417",
+"test": "Saving_a_Portfolios_default_size_changes_it_the_columns_the_previous_release_reads_and_the_size_of_its_Features_without_children_and_nothing_else_of_its_settings",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs"
+},
+"expected": "F415",
+"stimulus": "F414",
+"user_result": "F416"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F80"
+],
+"still_passes_if": "F421",
+"test": "A_default_size_guess_changed_on_its_own_sizes_the_Features_without_children_and_reads_in_the_settings_while_the_column_still_holds_the_old_value",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs"
+},
+"expected": "F419",
+"stimulus": "F418",
+"user_result": "F420"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F81"
+],
+"still_passes_if": "F425",
+"test": "Of_two_saves_from_the_same_settings_read_the_later_is_refused_and_changes_neither_the_default_size_guess_nor_the_columns",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs"
+},
+"expected": "F423",
+"stimulus": "F422",
+"user_result": "F424"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F429",
+"test": "A_Portfolio_created_after_the_upgrade_reads_back_the_default_size_it_was_created_with",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs"
+},
+"expected": "F427",
+"stimulus": "F426",
+"user_result": "F428"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F433",
+"test": "A_Portfolio_the_upgrade_has_not_reached_yet_answers_the_default_size_its_own_columns_hold",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs"
+},
+"expected": "F431",
+"stimulus": "F430",
+"user_result": "F432"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F437",
+"test": "After_a_rollback_and_a_new_upgrade_the_default_size_guess_is_the_one_the_previous_release_saved",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs"
+},
+"expected": "F435",
+"stimulus": "F434",
+"user_result": "F436"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F84",
+"L2"
+],
+"still_passes_if": "F441",
+"test": "A_second_forecast_on_unchanged_inputs_is_skipped_on_the_fingerprint_Forecasting_holds_and_the_column_holds_the_same",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs"
+},
+"expected": "F439",
+"stimulus": "F438",
+"user_result": "F440"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F85",
+"L2"
+],
+"still_passes_if": "F445",
+"test": "A_fingerprint_changed_between_a_forecast_reading_its_inputs_and_recording_them_stands_and_the_next_forecast_computes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs"
+},
+"expected": "F443",
+"stimulus": "F442",
+"user_result": "F444"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F86",
+"L2"
+],
+"still_passes_if": "F449",
+"test": "A_Team_refresh_makes_the_next_forecast_of_its_Portfolio_compute",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs"
+},
+"expected": "F447",
+"stimulus": "F446",
+"user_result": "F448"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F453",
+"test": "After_a_rollback_and_a_new_upgrade_the_fingerprint_is_the_one_the_previous_release_left_and_the_next_forecast_computes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs"
+},
+"expected": "F451",
+"stimulus": "F450",
+"user_result": "F452"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L2"
+],
+"still_passes_if": "F457",
+"test": "Every_units_numbers_stay_as_recorded_and_two_recordings_agree",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs"
+},
+"expected": "F455",
+"stimulus": "F454",
+"user_result": "F456"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F461",
+"test": "ContextContractsArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs"
+},
+"expected": "F459",
+"stimulus": "F458",
+"user_result": "F460"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F461",
+"test": "ContextOwnedModelsTypesLiveInTheirModuleArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextOwnedModelsTypesLiveInTheirModuleArchUnitTest.cs"
+},
+"expected": "F462",
+"stimulus": "F458",
+"user_result": "F460"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F461",
+"test": "ExpandOnlyMigrationGuardTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ExpandOnlyMigrationGuardTest.cs"
+},
+"expected": "F463",
+"stimulus": "F458",
+"user_result": "F460"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F461",
+"test": "DomainEventsLiveWithTheirPublisherArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventsLiveWithTheirPublisherArchUnitTest.cs"
+},
+"expected": "F464",
+"stimulus": "F458",
+"user_result": "F460"
+}
+]
+},
 "counters": {
 "D": 6,
 "E": 9,
-"F": 405,
+"F": 464,
 "K": 6,
 "L": 13,
 "N": 12,
@@ -2994,12 +3292,71 @@
 "F403": "An oracle on one unit level does not see a permission, limit, report owner or snapshot owner that changes for the other level, or a changed status or wire value.",
 "F404": "When a free-tier limit blocks adding a unit, the message names that level's configured unit word, in plural, or singular when the limit is 1.",
 "F405": "A check with default words does not see a renamed unit word or a limit of 1, and does not see the same message wrongly worded for the other level. This is a changed value, not a regression.",
+"F406": "An installation of the previous release where Roadmap holds 12 Work Items per Feature with a percentile of 70 over 60 days and Checkout holds the defaults; this release starts",
+"F407": "Checkout and Roadmap each hold a default-size guess with exactly the values they held, and each Portfolio's forecast fingerprint in Forecasting equals its column",
+"F408": "After the upgrade no Feature changes size and no forecast is needlessly recomputed or kept stale",
+"F409": "a seeder that copies the values but leaves a fingerprint record differing from a column it never sees again; the record-equals-column check after the upgrade catches it",
 "F41": "Pinned numbers per unit (slice 01 unit-numbers.expected.json) after a refresh or upgrade",
+"F410": "The settings of every Portfolio are read as the previous release read them; this release starts; they are read again the way the Portfolio settings page asks for them",
+"F411": "Each Portfolio's settings payload is byte for byte the one read before the upgrade, the Size Estimate, Feature Owner and Dependency fields and what they follow included",
+"F412": "The Portfolio settings page and the clients show the same values after the upgrade",
+"F413": "a payload read from the columns rather than the record; the record-alone scenario catches that",
+"F414": "An upgraded installation where Roadmap holds 12 Work Items per Feature; Roadmap's settings are saved with 25",
+"F415": "The save answers saved; Roadmap's default-size guess holds 25, its columns hold 25, its Features without children are sized 25, and apart from the default size its settings read as before",
+"F416": "A saved default size is shown after reload and sizes the Features without children, and nothing else of the Portfolio changes",
+"F417": "a save that writes the record and the columns but also resets the follow-the-default sources to the values sent; only fields the scenario sends are compared",
+"F418": "An upgraded installation where Roadmap holds 25 Work Items per Feature and its Features without children are sized 25; Work Items' record alone is changed to 30",
+"F419": "Roadmap's columns still hold 25, its Features without children are sized 30 and its settings read 30",
 "F42": "Which table a value was read from; dual-written copies",
+"F420": "The default size the user set is the one that sizes Features and shows in the settings",
+"F421": "a size taken from the record for Features but the percentile history still read from the column; the percentile is off here, so only the Work Items per Feature are pinned",
+"F422": "Two people read Roadmap's settings at the same moment; the first saves 30 Work Items per Feature; the second then saves 40 from the same read",
+"F423": "The second save is refused as a concurrency conflict (409); Roadmap's default-size guess and its columns both still hold 30",
+"F424": "One of two overlapping saves wins and the other is told of the conflict and changes nothing",
+"F425": "a refused save that leaves the staged record pending on a later save of the same unit of work; each save here runs in its own scope",
+"F426": "An upgraded installation; a Portfolio Checkout Revamp is created on Jira with 40 Work Items per Feature, percentile off at 50 over 30 days, real child count overridden in Done",
+"F427": "The create answers saved; Checkout Revamp's default-size guess and its settings carry the values it was created with",
+"F428": "A Portfolio created after the upgrade shows and uses the default size it was created with, and its settings open",
+"F429": "a create that writes no record, answered by the store's fallback to the columns until the next start; the observation is the same until the seeder runs",
 "F43": "Settings payload of a unit as serialized JSON",
+"F430": "An installation of the previous release where Roadmap holds 12 Work Items per Feature with a percentile of 70 over 60 days, before this release's seeders run; Work Items is asked for Roadmap's default-size guess",
+"F431": "Work Items answers the values in Roadmap's own columns",
+"F432": "A Portfolio from demo data, an import or a host not yet upgraded still shows and uses its own default size",
+"F433": "a fallback that answers the columns but a settings read that throws for such a Portfolio; the settings read is pinned after the upgrade only",
+"F434": "An upgraded installation where Roadmap was saved with 30; the rolled-back previous release saves 45 in the columns only; this release starts again",
+"F435": "Roadmap's default-size guess holds 45 and its Features without children are sized 45",
+"F436": "A default size changed while the previous release ran is kept after the next upgrade",
+"F437": "a seeder that overwrites only the Work Items per Feature of an existing record; the other four fields stay equal in this scenario",
+"F438": "An upgraded installation where Checkout holds its Features; Checkout is forecast and the inputs it computed from are recorded; Checkout is forecast again with nothing changed",
+"F439": "The second forecast is skipped, and Checkout's fingerprint in Forecasting equals its column",
 "F44": "Storage location of a field",
+"F440": "A forecast is not recomputed without cause",
+"F441": "a skip decision read from the column while both are written together; the column always equals the record by design, so the two cannot be told apart here",
+"F442": "An upgraded installation where Checkout holds its Features; a Checkout forecast runs, its inputs are invalidated before it records them, and it then tries to record them; Checkout is forecast again",
+"F443": "The recording is refused, the next forecast computes, and the fingerprint in Forecasting equals the column",
+"F444": "A forecast is never kept stale because a change landed while it ran",
+"F445": "a compare-and-set on the record only while the column is written without it; the record-equals-column check catches a diverging column",
+"F446": "An upgraded installation where Checkout was forecast and its inputs recorded; a refresh of Team Payments, which works on Checkout, is asked for; Checkout is forecast again",
+"F447": "The next forecast computes and the fingerprint in Forecasting equals the column",
+"F448": "After a Team refresh its Portfolios' forecasts are recomputed on the new data",
+"F449": "an invalidation that writes a token equal to an earlier one; each invalidation here is followed by a single forecast",
 "F45": "Ordered list of refresh domain events published per unit",
+"F450": "An upgraded installation where Checkout was forecast and its inputs recorded; the rolled-back previous release invalidates Checkout's column only; this release starts again; Checkout is forecast",
+"F451": "The forecast computes and the fingerprint in Forecasting equals the column",
+"F452": "After a rollback and a new upgrade no forecast is skipped on a stale fingerprint",
+"F453": "a seeder that takes the column only for Portfolios whose record is empty; the recorded fingerprint here is not empty, so it catches it",
+"F454": "The demo data and the upgrade fixture are refreshed and every number each unit shows is read",
+"F455": "Every number equals the recorded one",
+"F456": "Nobody's forecasts or metrics change when the Feature-level settings move",
+"F457": "a change that alters only numbers the recorder does not read",
+"F458": "The architecture check runs over every module of the built product",
+"F459": "Other modules reach Work Items and Forecasting only through their Contracts, the two new stores included",
 "F46": "Which class ran a step",
+"F460": "The product keeps the boundaries that let each part change on its own; nothing a user sees",
+"F461": "a rule broken by a type the check does not scan",
+"F462": "The new Feature-level domain types live in their module's Domain folder, not in Models",
+"F463": "The migrations that add the two records only add tables and columns",
+"F464": "Every domain event lives with its publisher",
 "F47": "Two builds are equal when every unit answers the same pinned numbers, the same settings JSON byte for byte and the same ordered event list",
 "F48": "Other modules reach Organisation set-up, Work Items and Forecasting only through their Contracts, including LevelRole, IUnitRefresh, IDefaultSizeGuessStore and IForecastInputFingerprintStore",
 "F49": "New domain types live in their module Domain folder, not in Models (DefaultSizeGuess, ForecastFingerprint, DataFreshness, FreeTierLimits)",

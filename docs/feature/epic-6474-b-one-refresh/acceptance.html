@@ -156,7 +156,471 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
-<p>None.</p>
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An installation of the previous release where Roadmap holds 12 Work Items per Feature with a percentile of 70 over 60 days and Checkout holds the defaults; this release starts
+</code></pre>
+
+<pre><code>Checkout and Roadmap each hold a default-size guess with exactly the values they held, and each Portfolio&#x27;s forecast fingerprint in Forecasting equals its column
+</code></pre>
+
+<pre><code>After the upgrade no Feature changes size and no forecast is needlessly recomputed or kept stale
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs</p>
+
+<p>Every_Portfolio_of_an_upgraded_installation_holds_its_default_size_guess_and_its_forecast_fingerprint_with_the_values_it_held_before</p>
+
+<pre><code>a seeder that copies the values but leaves a fingerprint record differing from a column it never sees again; the record-equals-column check after the upgrade catches it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The settings of every Portfolio are read as the previous release read them; this release starts; they are read again the way the Portfolio settings page asks for them
+</code></pre>
+
+<pre><code>Each Portfolio&#x27;s settings payload is byte for byte the one read before the upgrade, the Size Estimate, Feature Owner and Dependency fields and what they follow included
+</code></pre>
+
+<pre><code>The Portfolio settings page and the clients show the same values after the upgrade
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs</p>
+
+<p>Every_Portfolios_settings_read_exactly_as_before_the_upgrade</p>
+
+<pre><code>a payload read from the columns rather than the record; the record-alone scenario catches that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An upgraded installation where Roadmap holds 12 Work Items per Feature; Roadmap&#x27;s settings are saved with 25
+</code></pre>
+
+<pre><code>The save answers saved; Roadmap&#x27;s default-size guess holds 25, its columns hold 25, its Features without children are sized 25, and apart from the default size its settings read as before
+</code></pre>
+
+<pre><code>A saved default size is shown after reload and sizes the Features without children, and nothing else of the Portfolio changes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs</p>
+
+<p>Saving_a_Portfolios_default_size_changes_it_the_columns_the_previous_release_reads_and_the_size_of_its_Features_without_children_and_nothing_else_of_its_settings</p>
+
+<pre><code>a save that writes the record and the columns but also resets the follow-the-default sources to the values sent; only fields the scenario sends are compared
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An upgraded installation where Roadmap holds 25 Work Items per Feature and its Features without children are sized 25; Work Items&#x27; record alone is changed to 30
+</code></pre>
+
+<pre><code>Roadmap&#x27;s columns still hold 25, its Features without children are sized 30 and its settings read 30
+</code></pre>
+
+<pre><code>The default size the user set is the one that sizes Features and shows in the settings
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs</p>
+
+<p>A_default_size_guess_changed_on_its_own_sizes_the_Features_without_children_and_reads_in_the_settings_while_the_column_still_holds_the_old_value</p>
+
+<pre><code>a size taken from the record for Features but the percentile history still read from the column; the percentile is off here, so only the Work Items per Feature are pinned
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Two people read Roadmap&#x27;s settings at the same moment; the first saves 30 Work Items per Feature; the second then saves 40 from the same read
+</code></pre>
+
+<pre><code>The second save is refused as a concurrency conflict (409); Roadmap&#x27;s default-size guess and its columns both still hold 30
+</code></pre>
+
+<pre><code>One of two overlapping saves wins and the other is told of the conflict and changes nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs</p>
+
+<p>Of_two_saves_from_the_same_settings_read_the_later_is_refused_and_changes_neither_the_default_size_guess_nor_the_columns</p>
+
+<pre><code>a refused save that leaves the staged record pending on a later save of the same unit of work; each save here runs in its own scope
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An upgraded installation; a Portfolio Checkout Revamp is created on Jira with 40 Work Items per Feature, percentile off at 50 over 30 days, real child count overridden in Done
+</code></pre>
+
+<pre><code>The create answers saved; Checkout Revamp&#x27;s default-size guess and its settings carry the values it was created with
+</code></pre>
+
+<pre><code>A Portfolio created after the upgrade shows and uses the default size it was created with, and its settings open
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs</p>
+
+<p>A_Portfolio_created_after_the_upgrade_reads_back_the_default_size_it_was_created_with</p>
+
+<pre><code>a create that writes no record, answered by the store&#x27;s fallback to the columns until the next start; the observation is the same until the seeder runs
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An installation of the previous release where Roadmap holds 12 Work Items per Feature with a percentile of 70 over 60 days, before this release&#x27;s seeders run; Work Items is asked for Roadmap&#x27;s default-size guess
+</code></pre>
+
+<pre><code>Work Items answers the values in Roadmap&#x27;s own columns
+</code></pre>
+
+<pre><code>A Portfolio from demo data, an import or a host not yet upgraded still shows and uses its own default size
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs</p>
+
+<p>A_Portfolio_the_upgrade_has_not_reached_yet_answers_the_default_size_its_own_columns_hold</p>
+
+<pre><code>a fallback that answers the columns but a settings read that throws for such a Portfolio; the settings read is pinned after the upgrade only
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An upgraded installation where Roadmap was saved with 30; the rolled-back previous release saves 45 in the columns only; this release starts again
+</code></pre>
+
+<pre><code>Roadmap&#x27;s default-size guess holds 45 and its Features without children are sized 45
+</code></pre>
+
+<pre><code>A default size changed while the previous release ran is kept after the next upgrade
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs</p>
+
+<p>After_a_rollback_and_a_new_upgrade_the_default_size_guess_is_the_one_the_previous_release_saved</p>
+
+<pre><code>a seeder that overwrites only the Work Items per Feature of an existing record; the other four fields stay equal in this scenario
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An upgraded installation where Checkout holds its Features; Checkout is forecast and the inputs it computed from are recorded; Checkout is forecast again with nothing changed
+</code></pre>
+
+<pre><code>The second forecast is skipped, and Checkout&#x27;s fingerprint in Forecasting equals its column
+</code></pre>
+
+<pre><code>A forecast is not recomputed without cause
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs</p>
+
+<p>A_second_forecast_on_unchanged_inputs_is_skipped_on_the_fingerprint_Forecasting_holds_and_the_column_holds_the_same</p>
+
+<pre><code>a skip decision read from the column while both are written together; the column always equals the record by design, so the two cannot be told apart here
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An upgraded installation where Checkout holds its Features; a Checkout forecast runs, its inputs are invalidated before it records them, and it then tries to record them; Checkout is forecast again
+</code></pre>
+
+<pre><code>The recording is refused, the next forecast computes, and the fingerprint in Forecasting equals the column
+</code></pre>
+
+<pre><code>A forecast is never kept stale because a change landed while it ran
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs</p>
+
+<p>A_fingerprint_changed_between_a_forecast_reading_its_inputs_and_recording_them_stands_and_the_next_forecast_computes</p>
+
+<pre><code>a compare-and-set on the record only while the column is written without it; the record-equals-column check catches a diverging column
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An upgraded installation where Checkout was forecast and its inputs recorded; a refresh of Team Payments, which works on Checkout, is asked for; Checkout is forecast again
+</code></pre>
+
+<pre><code>The next forecast computes and the fingerprint in Forecasting equals the column
+</code></pre>
+
+<pre><code>After a Team refresh its Portfolios&#x27; forecasts are recomputed on the new data
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs</p>
+
+<p>A_Team_refresh_makes_the_next_forecast_of_its_Portfolio_compute</p>
+
+<pre><code>an invalidation that writes a token equal to an earlier one; each invalidation here is followed by a single forecast
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An upgraded installation where Checkout was forecast and its inputs recorded; the rolled-back previous release invalidates Checkout&#x27;s column only; this release starts again; Checkout is forecast
+</code></pre>
+
+<pre><code>The forecast computes and the fingerprint in Forecasting equals the column
+</code></pre>
+
+<pre><code>After a rollback and a new upgrade no forecast is skipped on a stale fingerprint
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs</p>
+
+<p>After_a_rollback_and_a_new_upgrade_the_fingerprint_is_the_one_the_previous_release_left_and_the_next_forecast_computes</p>
+
+<pre><code>a seeder that takes the column only for Portfolios whose record is empty; the recorded fingerprint here is not empty, so it catches it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The demo data and the upgrade fixture are refreshed and every number each unit shows is read
+</code></pre>
+
+<pre><code>Every number equals the recorded one
+</code></pre>
+
+<pre><code>Nobody&#x27;s forecasts or metrics change when the Feature-level settings move
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs</p>
+
+<p>Every_units_numbers_stay_as_recorded_and_two_recordings_agree</p>
+
+<pre><code>a change that alters only numbers the recorder does not read
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The architecture check runs over every module of the built product
+</code></pre>
+
+<pre><code>Other modules reach Work Items and Forecasting only through their Contracts, the two new stores included
+</code></pre>
+
+<pre><code>The product keeps the boundaries that let each part change on its own; nothing a user sees
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs</p>
+
+<p>ContextContractsArchUnitTest</p>
+
+<pre><code>a rule broken by a type the check does not scan
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The architecture check runs over every module of the built product
+</code></pre>
+
+<pre><code>The new Feature-level domain types live in their module&#x27;s Domain folder, not in Models
+</code></pre>
+
+<pre><code>The product keeps the boundaries that let each part change on its own; nothing a user sees
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextOwnedModelsTypesLiveInTheirModuleArchUnitTest.cs</p>
+
+<p>ContextOwnedModelsTypesLiveInTheirModuleArchUnitTest</p>
+
+<pre><code>a rule broken by a type the check does not scan
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The architecture check runs over every module of the built product
+</code></pre>
+
+<pre><code>The migrations that add the two records only add tables and columns
+</code></pre>
+
+<pre><code>The product keeps the boundaries that let each part change on its own; nothing a user sees
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ExpandOnlyMigrationGuardTest.cs</p>
+
+<p>ExpandOnlyMigrationGuardTest</p>
+
+<pre><code>a rule broken by a type the check does not scan
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The architecture check runs over every module of the built product
+</code></pre>
+
+<pre><code>Every domain event lives with its publisher
+</code></pre>
+
+<pre><code>The product keeps the boundaries that let each part change on its own; nothing a user sees
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventsLiveWithTheirPublisherArchUnitTest.cs</p>
+
+<p>DomainEventsLiveWithTheirPublisherArchUnitTest</p>
+
+<pre><code>a rule broken by a type the check does not scan
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 
