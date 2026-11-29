@@ -439,7 +439,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "BuildingAnUnlistedConnector", "AConnectorFactory", $"{MadeUpOutboundCases}.BuildingAnUnlistedConnector.Adapters.Connectors.AConnector", "ATrackerIntegrationApplicationTypeBuildingAConnectorOffTheList_IsNamed");
             yield return OutboundCaseData(
                 "RunningAnotherModulesAdapter", "AConnectionServiceRunningAForecastJob", "Lighthouse.Backend.Modules.Forecasting.Adapters.Background.ForecastUpdater", "ATrackerIntegrationApplicationTypeRunningAnotherModulesAdapter_IsNamed");
-            yield return OutboundCaseData("ReadingAnUnlistedRepository", "AConnectionServiceReadingCredentials", "Lighthouse.Backend.Services.Implementation.Repositories.OAuthCredentialRepository", "ATrackerIntegrationApplicationTypeReadingARepositoryOffTheList_IsNamed");
+            yield return OutboundCaseData("ReadingAnUnlistedRepository", "AConnectionServiceReadingTeams", "Lighthouse.Backend.Services.Implementation.Repositories.TeamRepository", "ATrackerIntegrationApplicationTypeReadingARepositoryOffTheList_IsNamed");
         }
 
         private static TestCaseData OutboundCaseData(string caseName, string dependent, string target, string name)
@@ -794,9 +794,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegrationFixtures.BoundariesOutbou
 
 namespace Lighthouse.Backend.Modules.TrackerIntegrationFixtures.BoundariesOutbound.ReadingAnUnlistedRepository.Application
 {
-    internal static class AConnectionServiceReadingCredentials
+    internal static class AConnectionServiceReadingTeams
     {
-        public static bool Reads(global::Lighthouse.Backend.Services.Implementation.Repositories.OAuthCredentialRepository credentials) => credentials is not null;
+        public static bool Reads(global::Lighthouse.Backend.Services.Implementation.Repositories.TeamRepository teams) => teams is not null;
     }
 }
 

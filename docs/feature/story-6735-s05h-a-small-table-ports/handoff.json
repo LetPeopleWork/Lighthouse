@@ -178,6 +178,93 @@
 "stimulus": "F335",
 "user_result": "F337"
 }
+],
+"S4": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F342",
+"test": "OAuthCredentialAndFeaturePortsArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/OAuthCredentialAndFeaturePortsArchUnitTest.cs"
+},
+"expected": "F340",
+"stimulus": "F339",
+"user_result": "F341"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"still_passes_if": "F346",
+"test": "OAuthCredentialAndFeaturePortsArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/OAuthCredentialAndFeaturePortsArchUnitTest.cs"
+},
+"expected": "F344",
+"stimulus": "F343",
+"user_result": "F345"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F350",
+"test": "OAuthCredentialReadsParityOnBothProvidersTests",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/OAuthCredentialReadsParityOnBothProvidersTests.cs"
+},
+"expected": "F348",
+"stimulus": "F347",
+"user_result": "F349"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"still_passes_if": "F354",
+"test": "OAuthCredentialReadsParityOnBothProvidersTests",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/OAuthCredentialReadsParityOnBothProvidersTests.cs"
+},
+"expected": "F352",
+"stimulus": "F351",
+"user_result": "F353"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F358",
+"test": "Saving_through_the_credential_store_also_saves_a_pending_change_of_another_table",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/OAuthCredentialReadsParityOnBothProvidersTests.cs"
+},
+"expected": "F356",
+"stimulus": "F355",
+"user_result": "F357"
+}
 ]
 },
 "counters": {
@@ -185,7 +272,7 @@
 "C": 2,
 "D": 10,
 "E": 6,
-"F": 338,
+"F": 358,
 "K": 5,
 "L": 4,
 "P": 3,
@@ -2271,8 +2358,28 @@
 "F336": "Reads return the rows the table holds; an absent id finds nothing and does not exist; id conditions reach the database; removing an absent id leaves the table unchanged and removing a present id removes only that row; an added row is read back with its generated id in a second scope",
 "F337": "Blackout periods and recurring rules show, change and delete exactly as before on both databases",
 "F338": "A remove of an absent id deletes a neighbour row, a lookup reads the whole table and filters in memory, or an added row comes back without its generated id",
+"F339": "Scan every production type for a dependence on the generic OAuth credential repository, and ask the rule over made-up callers by constructor parameter, field and method body, plus a caller of another table",
 "F34": "A new production type injects IRepository<X> for a slice table",
+"F340": "No production type outside the composition root and the persistence adapters depends on it; each made-up kind of caller is named; the bystander is not",
+"F341": "A new caller that reaches every OAuth credential through the whole-table repository is refused at build time, so callers use the narrow reader or store",
+"F342": "A rule that scans only constructors, or names any repository mention regardless of table, would still accept a method-body resolution or blame a bystander",
+"F343": "Scan every production type for taking, holding or resolving the generic Feature repository, and ask the same rule over made-up callers including one that only uses a derived interface",
+"F344": "None of the three former callers is named; the three kinds of made-up caller are named; a caller of the derived interface is not",
+"F345": "The write-back service, the rank-change forecast trigger and the over-time fill use the Feature repository interface, which is the same instance",
+"F346": "Re-adding the generic repository to the over-time fill through the service provider would pass if method-body resolution were not scanned",
+"F347": "On SQLite and Postgres, read stored credentials by connection through the named reader, look up one connection and one without a credential",
+"F348": "All credentials keyed by connection equal the table; the lookup gives the one credential or nothing; the statement carries a WHERE comparing the connection id",
+"F349": "Connection lists and write-back see the same sign-in state as before and a lookup asks the database for one row",
 "F35": "The slice ArchUnit class fails and names the full type name",
+"F350": "An AllByConnection that drops a credential or a lookup that filters in memory would pass without the key-set and WHERE checks",
+"F351": "On SQLite and Postgres, change a credential and add another through the store, then read in a second scope",
+"F352": "Stored token strings equal the seed byte for byte after an update; an added credential's tokens are protected once and read back unchanged",
+"F353": "Sign-ins keep working after a token refresh and no secret is protected twice",
+"F354": "A store that re-encodes a token string would pass if tokens were not compared against the seed",
+"F355": "On SQLite and Postgres, rename a connection in the scope and save through the credential store",
+"F356": "The pending change of the connection table is saved by the store save",
+"F357": "One request still persists every pending change",
+"F358": "A store that saves only its own table would pass if no other table change were pending",
 "F36": "A provider cannot translate a named read",
 "F37": "The parity class fails on that provider with the recorded statement",
 "F38": "Rows a named port read returns for a key or for all rows, on SQLite and on Postgres",

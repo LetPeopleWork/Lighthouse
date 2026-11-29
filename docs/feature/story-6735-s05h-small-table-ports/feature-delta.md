@@ -412,3 +412,8 @@ Platform lane   ──┘     GetById/GetByPredicate Platform lane   ──► I
   caught. Declaring them as supports after the craft would stale the slice's oracle approval, whose RED can no
   longer be observed. They are covered instead by the existing tests that hold them, which stay green, and by the
   whole-candidate review. Raised by the S3 embedded review (F2).
+- **Boundary lists swap an edge one for one (host, engineering choice, 2026-11-29).** Where an existing module or
+  lane boundary list names an edge to a repository a slice removes, the crafter replaces that edge with the edge to
+  its replacement port (for example `IRepository<Feature>` → `IFeatureRepository`, `IRepository<OAuthCredential>` →
+  `IOAuthCredentialReader`), and adds nothing else. This is the same consequential edit as above, and the
+  candidate review checks each one. Raised by the S4 acceptance designer.

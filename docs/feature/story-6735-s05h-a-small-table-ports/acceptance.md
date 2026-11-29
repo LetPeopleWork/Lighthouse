@@ -355,6 +355,163 @@ A remove of an absent id deletes a neighbour row, a lookup reads the whole table
 
 
 
+### S4
+
+##### Covers
+
+P1
+
+```text
+Scan every production type for a dependence on the generic OAuth credential repository, and ask the rule over made-up callers by constructor parameter, field and method body, plus a caller of another table
+```
+
+```text
+No production type outside the composition root and the persistence adapters depends on it; each made-up kind of caller is named; the bystander is not
+```
+
+```text
+A new caller that reaches every OAuth credential through the whole-table repository is refused at build time, so callers use the narrow reader or store
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/SmallTablePorts\/OAuthCredentialAndFeaturePortsArchUnitTest\.cs
+
+OAuthCredentialAndFeaturePortsArchUnitTest
+
+```text
+A rule that scans only constructors, or names any repository mention regardless of table, would still accept a method-body resolution or blame a bystander
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Scan every production type for taking, holding or resolving the generic Feature repository, and ask the same rule over made-up callers including one that only uses a derived interface
+```
+
+```text
+None of the three former callers is named; the three kinds of made-up caller are named; a caller of the derived interface is not
+```
+
+```text
+The write-back service, the rank-change forecast trigger and the over-time fill use the Feature repository interface, which is the same instance
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/SmallTablePorts\/OAuthCredentialAndFeaturePortsArchUnitTest\.cs
+
+OAuthCredentialAndFeaturePortsArchUnitTest
+
+```text
+Re-adding the generic repository to the over-time fill through the service provider would pass if method-body resolution were not scanned
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+On SQLite and Postgres, read stored credentials by connection through the named reader, look up one connection and one without a credential
+```
+
+```text
+All credentials keyed by connection equal the table; the lookup gives the one credential or nothing; the statement carries a WHERE comparing the connection id
+```
+
+```text
+Connection lists and write-back see the same sign-in state as before and a lookup asks the database for one row
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/OAuthCredentialReadsParityOnBothProvidersTests\.cs
+
+OAuthCredentialReadsParityOnBothProvidersTests
+
+```text
+An AllByConnection that drops a credential or a lookup that filters in memory would pass without the key-set and WHERE checks
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+On SQLite and Postgres, change a credential and add another through the store, then read in a second scope
+```
+
+```text
+Stored token strings equal the seed byte for byte after an update; an added credential's tokens are protected once and read back unchanged
+```
+
+```text
+Sign-ins keep working after a token refresh and no secret is protected twice
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/OAuthCredentialReadsParityOnBothProvidersTests\.cs
+
+OAuthCredentialReadsParityOnBothProvidersTests
+
+```text
+A store that re-encodes a token string would pass if tokens were not compared against the seed
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+On SQLite and Postgres, rename a connection in the scope and save through the credential store
+```
+
+```text
+The pending change of the connection table is saved by the store save
+```
+
+```text
+One request still persists every pending change
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/OAuthCredentialReadsParityOnBothProvidersTests\.cs
+
+Saving\_through\_the\_credential\_store\_also\_saves\_a\_pending\_change\_of\_another\_table
+
+```text
+A store that saves only its own table would pass if no other table change were pending
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
