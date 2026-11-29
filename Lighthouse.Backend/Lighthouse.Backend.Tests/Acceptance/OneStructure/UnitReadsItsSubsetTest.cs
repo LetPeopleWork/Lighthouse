@@ -10,6 +10,7 @@ using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
@@ -43,8 +44,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 {
     /// <summary>
     /// After the upgrade a unit reads its own share of the item types its connection lists for its level: the same
-    /// types it read before, ignoring case, now in the spelling of the connection's list. A save or a create that names
-    /// a type the connection does not list for the unit's level is refused and saves nothing. A Jira, Azure DevOps or
+    /// types it read before, ignoring case, now in the spelling of the connection's list. While a level of a connection
+    /// still holds only its create defaults, a save or a create adds the types it names to that level; a level the
+    /// upgrade filled from units, or one an admin wrote, refuses a type it does not list and nothing is saved. A Jira, Azure DevOps or
     /// CSV unit that reads no types is marked as needing item types, is not refreshed and keeps its data. The
     /// scenarios ask Organisation set-up directly on an installation shaped like real upgrades, with no web host; the
     /// trackers answer from the records the upgrade fixture holds.
@@ -57,6 +59,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private const string AddedJira = "letpeoplework-2.atlassian.net";
 
         private const string AddedLinear = "linear.app/letpeoplework-2";
+
+        private const string AddedCsv = "Monthly upload";
+
+        private const string WeeklyUpload = "Weekly upload";
 
         private const string TeamLevelWord = "Squad";
 
@@ -79,6 +85,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private const int Partners = 3;
 
         private const int TheNextTeam = 10;
+
+        private const int TheNextPortfolio = 4;
 
         private const string ForecastInputsReadBeforeTheRefresh = "confirmed against the data before the refresh";
 
@@ -153,12 +161,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
             var typesBefore = WhenEveryUnitsTypesAreRead();
             var storedBefore = TheStored(unit);
+            var mappingsBefore = await TheMappings();
 
             var outcome = await WhenTheUnitIsSavedRenamedAndReading(unit, $"{unit.Name} renamed", unit.Listed, "Spike");
 
             ThenTheWriteWasRefusedBecauseTheTypeIsNotListed(outcome, "Spike", unit.LevelWord, Jira);
             ThenTheStoredUnitsAreUnchanged(unit, storedBefore);
             ThenTheUnitsReadExactly(WhenEveryUnitsTypesAreRead(), [.. typesBefore]);
+            ThenTheListsAreUnchangedByTheRefusal(mappingsBefore, await TheMappings());
         }
 
         [Test]
@@ -262,16 +272,107 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         }
 
         [Test]
-        public async Task A_Team_reading_Story_on_a_Jira_connection_added_after_the_upgrade_is_refused()
+        public async Task A_Jira_connection_added_after_the_upgrade_takes_a_Team_reading_Story_and_adds_Story_to_its_Team_level()
         {
             await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
             GivenAConnectionIsAddedAfterTheUpgrade(WorkTrackingSystems.Jira, AddedJira);
 
             var outcome = await WhenATeamIsCreatedReading("Onboarding", AddedJira, "Story");
 
+            ThenTheUnitWasSaved(outcome, UnitId.ForTeam(TheNextTeam));
+            await ThenTheConnectionLists(AddedJira, team: ["User Story", "Bug", "Story"], portfolio: ["Epic"]);
+            await ThenBothLevelsOfTheConnectionAreStill(AddedJira, team: MappingOrigin.CreateDefaults, portfolio: MappingOrigin.CreateDefaults);
+            ThenTheUnitsReadExactly(TheTypesOfTeams(TheNextTeam), Reads.Team(TheNextTeam, ["Story"]));
+        }
+
+        [Test]
+        public async Task A_second_Team_reading_Story_and_Task_on_that_connection_adds_Task_and_the_first_Team_still_reads_Story()
+        {
+            await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
+            GivenAConnectionIsAddedAfterTheUpgrade(WorkTrackingSystems.Jira, AddedJira);
+            await GivenATeamWasCreatedReading("Onboarding", AddedJira, "Story");
+
+            var outcome = await WhenATeamIsCreatedReading("Activation", AddedJira, "Story", "Task");
+
+            ThenTheUnitWasSaved(outcome, UnitId.ForTeam(TheNextTeam + 1));
+            await ThenTheConnectionLists(AddedJira, team: ["User Story", "Bug", "Story", "Task"], portfolio: ["Epic"]);
+            await ThenBothLevelsOfTheConnectionAreStill(AddedJira, team: MappingOrigin.CreateDefaults, portfolio: MappingOrigin.CreateDefaults);
+            ThenTheUnitsReadExactly(TheTypesOfTeams(TheNextTeam, TheNextTeam + 1),
+                Reads.Team(TheNextTeam, ["Story"]),
+                Reads.Team(TheNextTeam + 1, ["Story", "Task"]));
+        }
+
+        [Test]
+        public async Task A_Portfolio_reading_Feature_on_a_Jira_connection_added_after_the_upgrade_adds_Feature_to_its_Portfolio_level()
+        {
+            await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
+            GivenAConnectionIsAddedAfterTheUpgrade(WorkTrackingSystems.Jira, AddedJira);
+
+            var outcome = await WhenAPortfolioIsCreatedReading("Launch", AddedJira, "Feature");
+
+            ThenTheUnitWasSaved(outcome, UnitId.ForPortfolio(TheNextPortfolio));
+            await ThenTheConnectionLists(AddedJira, team: ["User Story", "Bug"], portfolio: ["Epic", "Feature"]);
+            await ThenBothLevelsOfTheConnectionAreStill(AddedJira, team: MappingOrigin.CreateDefaults, portfolio: MappingOrigin.CreateDefaults);
+        }
+
+        [Test]
+        public async Task Checking_a_Team_reading_Task_on_a_CSV_connection_added_after_the_upgrade_accepts_it_and_writes_nothing()
+        {
+            await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
+            GivenAConnectionIsAddedAfterTheUpgrade(WorkTrackingSystems.Csv, AddedCsv);
+            var team = ATeamOn(AddedCsv, "Imports Two", "User Story", "Bug", "Task");
+
+            var outcome = await WhenTheTeamsTypesAreChecked(team);
+
+            ThenTheCheckAccepted(outcome);
+            ThenTheUnitsReadExactly([Reads.Of("The Team checked", team)], new UnitReads("The Team checked", ["User Story", "Bug", "Task"], ["User Story", "Bug", "Task"], ["User Story", "Bug", "Task"], false));
+            await ThenTheConnectionHasNoList(AddedCsv);
+            ThenTheTeamsAreNumbered(1, 2, 3, 4, 5, Search, Growth, Release, Imports);
+        }
+
+        [Test]
+        public async Task A_Portfolio_reading_Initiative_on_an_upgraded_connection_that_had_only_Teams_is_created_and_adds_Initiative_to_its_Portfolio_level()
+        {
+            await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
+
+            var outcome = await WhenAPortfolioIsCreatedReading("Data Roadmap", WeeklyUpload, "Initiative");
+
+            ThenTheUnitWasSaved(outcome, UnitId.ForPortfolio(TheNextPortfolio));
+            await ThenTheConnectionLists(WeeklyUpload, team: ["User Story", "Bug"], portfolio: ["Epic", "Initiative"]);
+            await ThenBothLevelsOfTheConnectionAreStill(WeeklyUpload, team: MappingOrigin.FilledFromUnits, portfolio: MappingOrigin.CreateDefaults);
+        }
+
+        [Test]
+        public async Task A_Team_reading_Story_on_a_connection_whose_Team_level_an_admin_wrote_is_refused_announces_nothing_and_adds_no_Team()
+        {
+            await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
+            GivenAConnectionIsAddedAfterTheUpgrade(WorkTrackingSystems.Jira, AddedJira);
+            await GivenAnAdminWroteTheTeamLevelOf(AddedJira, "User Story", "Bug");
+
+            var outcome = await WhenATeamIsCreatedReading("Onboarding", AddedJira, "Story");
+
             ThenTheWriteWasRefusedBecauseTheTypeIsNotListed(outcome, "Story", TeamLevelWord, AddedJira);
+            ThenNothingWasAnnounced();
             ThenTheTeamsAreNumbered(1, 2, 3, 4, 5, Search, Growth, Release, Imports);
             await ThenTheConnectionLists(AddedJira, team: ["User Story", "Bug"], portfolio: ["Epic"]);
+            await ThenBothLevelsOfTheConnectionAreStill(AddedJira, team: MappingOrigin.WrittenByAdmin, portfolio: MappingOrigin.CreateDefaults);
+        }
+
+        /// <summary>L7: a type an admin removed from a level and re-added there is ticked again for no unit at the next start.</summary>
+        [Test]
+        public async Task Bug_removed_from_the_Team_level_by_an_admin_and_added_back_is_ticked_again_for_no_Team_on_the_next_start()
+        {
+            await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
+            await GivenTeamSearchReadsOnly("Bug");
+            await GivenAnAdminRemovedFromTheJiraTeamLevelAndNarrowedItsTeams("Bug");
+            await GivenAnAdminAddedBackToTheJiraTeamLevel("Bug");
+
+            await WhenTheApplicationStartsAgain();
+
+            ThenTheUnitsReadExactly(TheTypesOfTeams(Payments, Search, Growth),
+                Reads.Team(Payments, ["User Story", "Epic"]),
+                Reads.MarkedTeamThatLastRead(Search, ["Bug"]),
+                Reads.MarkedTeam(Growth));
         }
 
         [Test]
@@ -313,12 +414,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         }
 
         /// <summary>
-        /// L3: a unit's effective types are what it asks for, kept in the order and spelling of its connection's list
-        /// for its level, ignoring case; a type that level does not list, even one listed on the other level, refuses
-        /// the whole request and names that type.
+        /// L3, L6: a unit's effective types are what it asks for, kept in the order and spelling of its connection's
+        /// list for its level, ignoring case. On a level still holding only its create defaults a type the level does
+        /// not list is added after the listed ones, in the spelling asked for, and the level stays on its defaults; on a
+        /// level the upgrade filled from units or an admin wrote, such a type, even one listed on the other level,
+        /// refuses the whole request and is named.
         /// </summary>
         [Test]
-        public void A_requested_list_resolves_to_its_share_of_the_level_list_or_names_the_first_type_the_level_does_not_list()
+        public void A_requested_list_resolves_to_its_share_of_the_level_list_widening_a_level_on_its_create_defaults_or_names_the_first_type_the_level_does_not_list()
         {
             var seed = TestContext.CurrentContext.Random.Next();
             var random = new Random(seed);
@@ -326,11 +429,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             foreach (var resolveCase in cases)
             {
-                var answered = resolveCase.Mapping().Resolve(resolveCase.Level, resolveCase.Requested);
+                var answered = Describe(resolveCase.Mapping().Resolve(resolveCase.Level, resolveCase.Requested), resolveCase.Level);
                 var expected = resolveCase.ExpectedByReference();
 
-                Assert.That(Describe(answered), Is.EqualTo(Describe(expected)),
-                    $"With seed {seed}, {resolveCase} resolved to {Describe(answered)}, expected {Describe(expected)}. A unit reads only types its connection lists for its own level, in the list's spelling and order, ignoring case; a type that level does not list, even one on the other level, refuses the request and is named. Run again with this seed to see the same case.");
+                Assert.That(answered, Is.EqualTo(expected),
+                    $"With seed {seed}, {resolveCase} resolved to {answered}, expected {expected}. A unit reads only types its connection lists for its own level, in the list's spelling and order, ignoring case; a level still on its create defaults takes a type it does not list after the listed ones and stays on its defaults; any other level refuses such a type, even one on the other level, and names it. Run again with this seed to see the same case.");
             }
         }
 
@@ -413,6 +516,19 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         // --- When ---
 
+        private async Task<UnitSaveOutcome> WhenAPortfolioIsCreatedReading(string name, string connection, params string[] types)
+        {
+            using var scope = harness.NewScope();
+            var portfolio = APortfolio(name, ConnectionIdOf(scope.ServiceProvider, connection), [.. types]);
+            return await scope.ServiceProvider.GetRequiredService<IUnitLifecycle>().CreatePortfolio(portfolio, CancellationToken.None);
+        }
+
+        private async Task<UnitSaveOutcome.ItemTypeNotMapped?> WhenTheTeamsTypesAreChecked(Team team)
+        {
+            using var scope = harness.NewScope();
+            return await scope.ServiceProvider.GetRequiredService<IUnitItemTypes>().Validate(team, CancellationToken.None);
+        }
+
         private async Task WhenTheApplicationStartsAgain()
         {
             using var scope = harness.NewScope();
@@ -420,6 +536,72 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             {
                 await seeder.Seed();
             }
+        }
+
+        private async Task GivenATeamWasCreatedReading(string name, string connection, params string[] types)
+            => await WhenATeamIsCreatedReading(name, connection, types);
+
+        private async Task GivenTeamSearchReadsOnly(params string[] types)
+        {
+            using var scope = harness.NewScope();
+            await scope.ServiceProvider.GetRequiredService<IUnitSettings>().SaveTeam(Search, team => team.WorkItemTypes = [.. types], CancellationToken.None);
+        }
+
+        // No screen edits a level before the admin edit of a later feature, so the admin's edit is written to the
+        // connection's list directly, and the Teams on the level are narrowed to it as that edit will narrow them.
+        private async Task GivenAnAdminWroteTheTeamLevelOf(string connection, params string[] types)
+        {
+            using var scope = harness.NewScope();
+            var connectionId = ConnectionIdOf(scope.ServiceProvider, connection);
+            await scope.ServiceProvider.GetRequiredService<IConnectionMappingStore>().Save(ConnectionMapping.From(connectionId,
+                new Dictionary<LevelId, IReadOnlyList<string>> { [LevelId.Team] = types, [LevelId.Portfolio] = ["Epic"] },
+                new Dictionary<LevelId, MappingOrigin> { [LevelId.Team] = MappingOrigin.WrittenByAdmin, [LevelId.Portfolio] = MappingOrigin.CreateDefaults }),
+                CancellationToken.None);
+        }
+
+        private async Task GivenAnAdminRemovedFromTheJiraTeamLevelAndNarrowedItsTeams(string type)
+        {
+            using var scope = harness.NewScope();
+            var teamLevel = await TheJiraListsAsAnAdminWritesThem(scope.ServiceProvider, listed => [.. listed.Where(each => !each.Equals(type, StringComparison.OrdinalIgnoreCase))]);
+
+            var teams = scope.ServiceProvider.GetRequiredService<IRepository<Team>>();
+            var jiraId = ConnectionIdOf(scope.ServiceProvider, Jira);
+            foreach (var team in teams.GetAll().Where(each => each.WorkTrackingSystemConnectionId == jiraId).ToList())
+            {
+                var kept = team.ItemTypeSubset.Where(each => teamLevel.Contains(each, StringComparer.OrdinalIgnoreCase)).ToList();
+                if (kept.Count == 0)
+                {
+                    team.ItemTypeSubset = [];
+                    team.NeedsItemTypes = true;
+                }
+                else
+                {
+                    team.ReadOnly(kept, false);
+                }
+
+                teams.Update(team);
+            }
+
+            await teams.Save();
+        }
+
+        private async Task GivenAnAdminAddedBackToTheJiraTeamLevel(string type)
+        {
+            using var scope = harness.NewScope();
+            await TheJiraListsAsAnAdminWritesThem(scope.ServiceProvider, listed => [.. listed, type]);
+        }
+
+        private static async Task<IReadOnlyList<string>> TheJiraListsAsAnAdminWritesThem(IServiceProvider services, Func<IReadOnlyList<string>, IReadOnlyList<string>> changeTheTeamLevel)
+        {
+            var store = services.GetRequiredService<IConnectionMappingStore>();
+            var jiraId = ConnectionIdOf(services, Jira);
+            var stored = (await store.All(CancellationToken.None)).Single(mapping => mapping.ConnectionId == jiraId);
+            var teamLevel = changeTheTeamLevel(stored.TypesOn(LevelId.Team));
+            await store.Save(ConnectionMapping.From(jiraId,
+                new Dictionary<LevelId, IReadOnlyList<string>> { [LevelId.Team] = teamLevel, [LevelId.Portfolio] = stored.TypesOn(LevelId.Portfolio) },
+                new Dictionary<LevelId, MappingOrigin> { [LevelId.Team] = MappingOrigin.WrittenByAdmin, [LevelId.Portfolio] = MappingOrigin.FilledFromUnits }),
+                CancellationToken.None);
+            return teamLevel;
         }
 
         private async Task<IReadOnlyDictionary<string, string>> WhenTheInstallationIsUpgradedAndEveryUnitsFetchIsReadAgain()
@@ -494,6 +676,30 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         }
 
         // --- Then ---
+
+        private static void ThenTheCheckAccepted(UnitSaveOutcome.ItemTypeNotMapped? outcome)
+            => Assert.That(outcome, Is.Null,
+                $"Checking the Team's types answered {outcome}, expected them accepted. A connection still on its create defaults takes the types a unit names, and the check before a save answers as the save will.");
+
+        private async Task ThenBothLevelsOfTheConnectionAreStill(string connection, MappingOrigin team, MappingOrigin portfolio)
+        {
+            using var scope = harness.NewScope();
+            var connectionId = ConnectionIdOf(scope.ServiceProvider, connection);
+            var mapping = (await scope.ServiceProvider.GetRequiredService<IConnectionMappingStore>().All(CancellationToken.None)).SingleOrDefault(each => each.ConnectionId == connectionId);
+            var written = mapping is null ? "no list" : $"Team level {mapping.OriginOf(LevelId.Team)}, Portfolio level {mapping.OriginOf(LevelId.Portfolio)}";
+            var expected = $"Team level {team}, Portfolio level {portfolio}";
+            Assert.That(written, Is.EqualTo(expected),
+                $"{connection}'s levels are written as {written}, expected {expected}. A level still on its create defaults stays so when a unit adds a type to it; a level the upgrade filled from units or an admin wrote keeps how it was written.");
+        }
+
+        private async Task ThenTheConnectionHasNoList(string connection)
+        {
+            using var scope = harness.NewScope();
+            var connectionId = ConnectionIdOf(scope.ServiceProvider, connection);
+            var mapping = (await scope.ServiceProvider.GetRequiredService<IOrganisationStructureQuery>().Mappings(CancellationToken.None)).SingleOrDefault(each => each.ConnectionId == connectionId);
+            Assert.That(mapping, Is.Null,
+                $"{connection} lists {(mapping is null ? "nothing" : DescribeMappings([mapping]))} after a check. Checking a unit's types writes nothing; the list is written with the first unit saved on the connection.");
+        }
 
         private static void ThenTheUnitsReadExactly(IReadOnlyList<UnitReads> read, params UnitReads[] expected)
             => Assert.That(read.Select(unit => unit.ToString()), Is.EqualTo(expected.Select(unit => unit.ToString())),
@@ -587,12 +793,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 : $"Team [{string.Join(", ", mapping.TypesByLevel.GetValueOrDefault(LevelId.Team.Key, []))}], Portfolio [{string.Join(", ", mapping.TypesByLevel.GetValueOrDefault(LevelId.Portfolio.Key, []))}]";
             var expected = $"Team [{string.Join(", ", team)}], Portfolio [{string.Join(", ", portfolio)}]";
             Assert.That(listed, Is.EqualTo(expected),
-                $"{connection}, added after the upgrade, lists {listed}, expected {expected}. A connection without a list gets today's defaults for a new unit the first time a unit needs one, never the types of the unit being saved.");
+                $"{connection}, added after the upgrade, lists {listed}, expected {expected}. A connection without a list gets today's defaults the first time a unit needs one; while a level holds only its defaults a new unit adds the types it names after the listed ones, and a level the upgrade filled or an admin wrote keeps its list.");
         }
 
         private static void ThenTheMappingsAreUnchanged(IReadOnlyList<ConnectionMappingView> before, IReadOnlyList<ConnectionMappingView> after)
             => Assert.That(DescribeMappings(after), Is.EqualTo(DescribeMappings(before)),
                 "A start that reads a unit's types again never adds a type to its connection's list: a type the previous release added that the list does not hold is dropped from the unit.");
+
+        private static void ThenTheListsAreUnchangedByTheRefusal(IReadOnlyList<ConnectionMappingView> before, IReadOnlyList<ConnectionMappingView> after)
+            => Assert.That(DescribeMappings(after), Is.EqualTo(DescribeMappings(before)),
+                "A refused write adds no type to any connection's list: a level the upgrade filled from units keeps exactly the types it listed.");
 
         private static void ThenEveryDemoUnitReadsTheTypesItWasLoadedWith(IReadOnlyList<UnitReads> asLoaded, IReadOnlyList<UnitReads> read)
         {
@@ -612,6 +822,18 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             var portfolios = scope.ServiceProvider.GetRequiredService<IPortfolioRepository>().GetAll().Select(portfolio => ($"Portfolio {portfolio.Id}", FetchFingerprint.For(portfolio)));
             return teams.Concat(portfolios).ToDictionary(unit => unit.Item1, unit => unit.Item2);
         }
+
+        private List<UnitReads> TheTypesOfTeams(params int[] teams)
+            => [.. WhenEveryUnitsTypesAreRead().Where(unit => teams.Any(team => unit.Unit == $"Team {team}"))];
+
+        private Team ATeamOn(string connection, string name, params string[] types)
+        {
+            using var scope = harness.NewScope();
+            return ATeam(name, ConnectionIdOf(scope.ServiceProvider, connection), TrackerRecords.PaymentsQuery, [.. types]);
+        }
+
+        private static int ConnectionIdOf(IServiceProvider services, string connection)
+            => services.GetRequiredService<LighthouseAppContext>().WorkTrackingSystemConnections.Single(each => each.Name == connection).Id;
 
         private string? ThePortfolioForecastInputs(int portfolioId)
         {
@@ -739,10 +961,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private static IEnumerable<ResolveCase> TheResolveCasesEveryRunIncludes() =>
         [
-            new ResolveCase(["User Story", "Bug"], ["Epic"], LevelId.Team, ["BUG"]),
-            new ResolveCase(["User Story", "Bug"], ["Epic"], LevelId.Team, ["User Story", "Epic"]),
-            new ResolveCase(["User Story", "Bug"], ["Epic"], LevelId.Portfolio, []),
-            new ResolveCase([], [], LevelId.Team, []),
+            new ResolveCase(["User Story", "Bug"], ["Epic"], LevelId.Team, ["BUG"], MappingOrigin.FilledFromUnits, MappingOrigin.FilledFromUnits),
+            new ResolveCase(["User Story", "Bug"], ["Epic"], LevelId.Team, ["User Story", "Epic"], MappingOrigin.FilledFromUnits, MappingOrigin.CreateDefaults),
+            new ResolveCase(["User Story", "Bug"], ["Epic"], LevelId.Team, ["Spike"], MappingOrigin.WrittenByAdmin, MappingOrigin.CreateDefaults),
+            new ResolveCase(["User Story", "Bug"], ["Epic"], LevelId.Portfolio, [], MappingOrigin.FilledFromUnits, MappingOrigin.FilledFromUnits),
+            new ResolveCase([], [], LevelId.Team, [], MappingOrigin.FilledFromUnits, MappingOrigin.FilledFromUnits),
+            new ResolveCase(["User Story", "Bug"], ["Epic"], LevelId.Team, ["story", "BUG"], MappingOrigin.CreateDefaults, MappingOrigin.CreateDefaults),
+            new ResolveCase(["User Story", "Bug"], ["Epic"], LevelId.Portfolio, ["Feature"], MappingOrigin.CreateDefaults, MappingOrigin.CreateDefaults),
         ];
 
         private static ResolveCase AnyResolveCase(Random random)
@@ -750,11 +975,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             var team = AnyList(random, 6);
             var portfolio = AnyList(random, 6);
             var level = random.Next(2) == 0 ? LevelId.Team : LevelId.Portfolio;
-            return new ResolveCase(team, portfolio, level, AnyList(random, 6));
+            return new ResolveCase(team, portfolio, level, AnyList(random, 6), AnyOrigin(random), AnyOrigin(random));
         }
 
         private static string[] AnyList(Random random, int most)
             => [.. Enumerable.Range(0, random.Next(most + 1)).Select(_ => AnyCase(random, TypePool[random.Next(TypePool.Length)])).Distinct(StringComparer.OrdinalIgnoreCase)];
+
+        private static MappingOrigin AnyOrigin(Random random) => Enum.GetValues<MappingOrigin>()[random.Next(Enum.GetValues<MappingOrigin>().Length)];
 
         private static string AnyCase(Random random, string type) => random.Next(3) switch
         {
@@ -763,34 +990,46 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             _ => type,
         };
 
-        private static string Describe(ResolveOutcome outcome) => outcome switch
+        private static string Describe(ResolveOutcome outcome, LevelId level) => outcome switch
         {
-            ResolveOutcome.MappedSubset subset => $"reads [{string.Join(", ", subset.Types)}]",
-            ResolveOutcome.TypeNotMapped refused => $"refused naming {refused.Type} on {refused.Level.Key} of connection {refused.ConnectionId}",
+            ResolveOutcome.MappedSubset subset => DescribeRead(subset.Types, level,
+                subset.Mapping.TypesOn(LevelId.Team), subset.Mapping.OriginOf(LevelId.Team), subset.Mapping.TypesOn(LevelId.Portfolio), subset.Mapping.OriginOf(LevelId.Portfolio)),
+            ResolveOutcome.TypeNotMapped refused => DescribeRefusal(refused.Type, refused.Level, refused.ConnectionId),
             _ => $"{outcome}",
         };
 
-        private sealed record ResolveCase(string[] Team, string[] Portfolio, LevelId Level, string[] Requested)
+        private static string DescribeRead(IEnumerable<string> types, LevelId level, IEnumerable<string> team, MappingOrigin teamOrigin, IEnumerable<string> portfolio, MappingOrigin portfolioOrigin)
+            => $"{level.Key} reads [{string.Join(", ", types)}]; Team level lists [{string.Join(", ", team)}] as {teamOrigin}; Portfolio level lists [{string.Join(", ", portfolio)}] as {portfolioOrigin}";
+
+        private static string DescribeRefusal(string type, LevelId level, int connectionId) => $"refused naming {type} on {level.Key} of connection {connectionId}";
+
+        private sealed record ResolveCase(string[] Team, string[] Portfolio, LevelId Level, string[] Requested, MappingOrigin TeamOrigin, MappingOrigin PortfolioOrigin)
         {
             private const int ConnectionId = 4;
 
-            public ConnectionMapping Mapping() => ConnectionMapping.From(ConnectionId, new Dictionary<LevelId, IReadOnlyList<string>>
-            {
-                [LevelId.Team] = Team,
-                [LevelId.Portfolio] = Portfolio,
-            });
+            public ConnectionMapping Mapping() => ConnectionMapping.From(ConnectionId,
+                new Dictionary<LevelId, IReadOnlyList<string>> { [LevelId.Team] = Team, [LevelId.Portfolio] = Portfolio },
+                new Dictionary<LevelId, MappingOrigin> { [LevelId.Team] = TeamOrigin, [LevelId.Portfolio] = PortfolioOrigin });
 
-            public ResolveOutcome ExpectedByReference()
+            public string ExpectedByReference()
             {
                 var listed = Level == LevelId.Team ? Team : Portfolio;
-                var notListed = Requested.FirstOrDefault(type => !listed.Contains(type, StringComparer.OrdinalIgnoreCase));
-                return notListed is not null
-                    ? new ResolveOutcome.TypeNotMapped(notListed, Level, ConnectionId)
-                    : new ResolveOutcome.MappedSubset([.. listed.Where(type => Requested.Contains(type, StringComparer.OrdinalIgnoreCase))]);
+                var origin = Level == LevelId.Team ? TeamOrigin : PortfolioOrigin;
+                var notListed = Requested.Where(type => !listed.Contains(type, StringComparer.OrdinalIgnoreCase)).ToArray();
+                if (notListed.Length > 0 && origin != MappingOrigin.CreateDefaults)
+                {
+                    return DescribeRefusal(notListed[0], Level, ConnectionId);
+                }
+
+                string[] widened = [.. listed, .. notListed];
+                var reads = widened.Where(type => Requested.Contains(type, StringComparer.OrdinalIgnoreCase));
+                return Level == LevelId.Team
+                    ? DescribeRead(reads, Level, widened, TeamOrigin, Portfolio, PortfolioOrigin)
+                    : DescribeRead(reads, Level, Team, TeamOrigin, widened, PortfolioOrigin);
             }
 
             public override string ToString()
-                => $"[{string.Join(", ", Requested)}] on the {Level.Key} level of a connection listing Team [{string.Join(", ", Team)}] and Portfolio [{string.Join(", ", Portfolio)}]";
+                => $"[{string.Join(", ", Requested)}] on the {Level.Key} level of a connection listing Team [{string.Join(", ", Team)}] as {TeamOrigin} and Portfolio [{string.Join(", ", Portfolio)}] as {PortfolioOrigin}";
         }
 
         /// <summary>What one unit reads: the types it reads now, the list the previous release reads, and whether it needs item types.</summary>
@@ -805,6 +1044,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             public static UnitReads Team(int number, string[] types) => new($"Team {number}", types, types, types, false);
 
             public static UnitReads MarkedTeam(int number) => new($"Team {number}", [], [], [], true);
+
+            public static UnitReads MarkedTeamThatLastRead(int number, string[] types) => new($"Team {number}", [], types, types, true);
 
             public static UnitReads Portfolio(int number, string[] types) => new($"Portfolio {number}", types, types, types, false);
 

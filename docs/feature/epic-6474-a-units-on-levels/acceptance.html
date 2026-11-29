@@ -1292,13 +1292,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P5</p>
 
-<pre><code>Save Team Payments, and separately Portfolio Checkout, renamed and reading Spike
+<pre><code>Save Team Payments, and separately Portfolio Checkout, on the upgraded Jira connection renamed and reading Spike
 </code></pre>
 
-<pre><code>Refused naming Spike, the Squad or Initiative level and the Jira connection; names and every unit&#x27;s types unchanged
+<pre><code>Refused naming Spike, the Squad or Initiative level and the Jira connection; names, every unit&#x27;s types and every connection&#x27;s lists unchanged
 </code></pre>
 
-<pre><code>An unmapped type is refused on a Team and on a Portfolio and nothing is saved
+<pre><code>On a level the upgrade filled from units an unmapped type is refused on a Team and on a Portfolio and nothing is saved
 </code></pre>
 
 <h5>Disposition</h5>
@@ -1309,12 +1309,12 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>UnitReadsItsSubsetTest.Saving_a_unit_with_a_type_its_connection_does_not_list_for_its_level_is_refused_and_saves_nothing</p>
 
-<pre><code>the refusal is decided after other settings were staged but before commit
+<pre><code>the refusal is decided after the refused type was added to the level list
 </code></pre>
 
 <h6>Obligations</h6>
 
-<p>None.</p>
+
 
 <h5>Covers</h5>
 
@@ -1486,33 +1486,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P5</p>
 
-<pre><code>Create a Team reading Story on that added Jira connection
-</code></pre>
-
-<pre><code>Refused naming Story, Squad and the added connection; no Team added; defaults listed
-</code></pre>
-
-<pre><code>Story is refused until a mapping can be edited
-</code></pre>
-
-<h5>Disposition</h5>
-
-<p>Tested</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
-
-<p>UnitReadsItsSubsetTest.A_Team_reading_Story_on_a_Jira_connection_added_after_the_upgrade_is_refused</p>
-
-<pre><code>the defaults row is created even though the create is refused
-</code></pre>
-
-<h6>Obligations</h6>
-
-
-<h5>Covers</h5>
-
-<p>P5</p>
-
 <pre><code>Add a Linear connection after the upgrade and create a Team with no types
 </code></pre>
 
@@ -1567,13 +1540,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P5</p>
 
-<pre><code>Resolve 300 generated requested lists against generated connection lists
+<pre><code>Resolve generated requested lists, in any case, against generated Team and Portfolio lists whose levels are on their create defaults, filled from units or written by an admin
 </code></pre>
 
-<pre><code>The share of the level list in its spelling and order, or a refusal naming the first type that level does not list
+<pre><code>The unit reads its share in the list&#x27;s order and spelling; on a create-defaults level an unlisted type is appended in the requested spelling and the level stays on its defaults; on any other level the first unlisted type is named and refused
 </code></pre>
 
-<pre><code>A unit reads only its level&#x27;s types
+<pre><code>A unit reads only its level&#x27;s types; a level still on its defaults grows with what units name, and no other level does
 </code></pre>
 
 <h5>Disposition</h5>
@@ -1582,12 +1555,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
 
-<p>UnitReadsItsSubsetTest.A_requested_list_resolves_to_its_share_of_the_level_list_or_names_the_first_type_the_level_does_not_list</p>
+<p>UnitReadsItsSubsetTest.A_requested_list_resolves_to_its_share_of_the_level_list_widening_a_level_on_its_create_defaults_or_names_the_first_type_the_level_does_not_list</p>
 
-<pre><code>a duplicate request in another case is accepted twice
+<pre><code>a widened level loses one of its create defaults or puts the new type first
 </code></pre>
 
 <h6>Obligations</h6>
+
 
 
 <h5>Covers</h5>
@@ -1916,6 +1890,196 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 <p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Add a Jira connection after the upgrade and create a Team reading Story
+</code></pre>
+
+<pre><code>Created; the Team level of that connection lists User Story, Bug, Story and both levels are still on their create defaults; the Team reads Story
+</code></pre>
+
+<pre><code>A Team with Story can be set up on a new Jira connection
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.A_Jira_connection_added_after_the_upgrade_takes_a_Team_reading_Story_and_adds_Story_to_its_Team_level</p>
+
+<pre><code>Story replaces the create defaults instead of being added after them
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>On that new Jira connection, with a Team reading Story already created, create a second Team reading Story and Task
+</code></pre>
+
+<pre><code>Created; the Team level lists User Story, Bug, Story, Task and stays on its create defaults; the first Team still reads Story
+</code></pre>
+
+<pre><code>Every Team set up on a new connection keeps the types it chose
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.A_second_Team_reading_Story_and_Task_on_that_connection_adds_Task_and_the_first_Team_still_reads_Story</p>
+
+<pre><code>the second widening drops the type the first one added
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Add a Jira connection after the upgrade and create a Portfolio reading Feature
+</code></pre>
+
+<pre><code>Created; its Portfolio level lists Epic, Feature, its Team level still User Story, Bug, both on their create defaults
+</code></pre>
+
+<pre><code>A Portfolio with Feature can be set up on a new connection
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.A_Portfolio_reading_Feature_on_a_Jira_connection_added_after_the_upgrade_adds_Feature_to_its_Portfolio_level</p>
+
+<pre><code>Feature is added to the Team level instead of the Portfolio level
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Add a CSV connection after the upgrade and check, before any save, a Team reading User Story, Bug and Task
+</code></pre>
+
+<pre><code>Accepted; the Team reads User Story, Bug, Task; the connection has no list and no Team was added
+</code></pre>
+
+<pre><code>The check before a CSV Team is saved accepts its types and changes nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.Checking_a_Team_reading_Task_on_a_CSV_connection_added_after_the_upgrade_accepts_it_and_writes_nothing</p>
+
+<pre><code>the check stages a list that a later save in the same request commits
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>On the upgraded CSV connection that had Teams and no Portfolio, create a Portfolio reading Initiative
+</code></pre>
+
+<pre><code>Created; its Portfolio level lists Epic, Initiative and stays on its create defaults; its Team level keeps User Story, Bug as filled by the upgrade
+</code></pre>
+
+<pre><code>The first Portfolio on an upgraded connection that had only Teams can be set up
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.A_Portfolio_reading_Initiative_on_an_upgraded_connection_that_had_only_Teams_is_created_and_adds_Initiative_to_its_Portfolio_level</p>
+
+<pre><code>one origin is kept for the whole connection, so the Teams&#x27; filled level decides
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>On a new Jira connection whose Team level an admin wrote as User Story, Bug, create a Team reading Story
+</code></pre>
+
+<pre><code>Refused naming Story, the Squad level and the connection; no Team added, nothing announced; the level still lists User Story, Bug and is still written by the admin
+</code></pre>
+
+<pre><code>A level an admin wrote is not changed by a Team set-up
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.A_Team_reading_Story_on_a_connection_whose_Team_level_an_admin_wrote_is_refused_announces_nothing_and_adds_no_Team</p>
+
+<pre><code>an admin-written level is told apart only by its list differing from the defaults
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Team Search reads only Bug; an admin removes Bug from the Jira Team level, narrowing its Teams, then adds Bug back; the application starts
+</code></pre>
+
+<pre><code>Search still reads nothing and needs item types, its last list kept for the previous release; Payments reads User Story, Epic; Growth stays marked
+</code></pre>
+
+<pre><code>A type removed and added back is not ticked again silently for any Team
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.Bug_removed_from_the_Team_level_by_an_admin_and_added_back_is_ticked_again_for_no_Team_on_the_next_start</p>
+
+<pre><code>the start compares a unit&#x27;s old column with its subset instead of with what this release last wrote
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

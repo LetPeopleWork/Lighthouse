@@ -651,13 +651,17 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F814",
+"obligations": [
+"L6/F1004",
+"L6"
+],
+"still_passes_if": "F1013",
 "test": "UnitReadsItsSubsetTest.Saving_a_unit_with_a_type_its_connection_does_not_list_for_its_level_is_refused_and_saves_nothing",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
 },
-"expected": "F896",
-"stimulus": "F895",
-"user_result": "F897"
+"expected": "F1011",
+"stimulus": "F1010",
+"user_result": "F1012"
 },
 {
 "covers": [
@@ -758,23 +762,6 @@
 "obligations": [
 "L5"
 ],
-"still_passes_if": "F842",
-"test": "UnitReadsItsSubsetTest.A_Team_reading_Story_on_a_Jira_connection_added_after_the_upgrade_is_refused",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
-},
-"expected": "F840",
-"stimulus": "F839",
-"user_result": "F841"
-},
-{
-"covers": [
-"P5"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"L5"
-],
 "still_passes_if": "F846",
 "test": "UnitReadsItsSubsetTest.A_Linear_connection_added_after_the_upgrade_takes_a_Team_with_no_types_that_is_not_marked",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
@@ -807,15 +794,16 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"L3"
+"L3",
+"L6"
 ],
-"still_passes_if": "F854",
-"test": "UnitReadsItsSubsetTest.A_requested_list_resolves_to_its_share_of_the_level_list_or_names_the_first_type_the_level_does_not_list",
+"still_passes_if": "F1017",
+"test": "UnitReadsItsSubsetTest.A_requested_list_resolves_to_its_share_of_the_level_list_widening_a_level_on_its_create_defaults_or_names_the_first_type_the_level_does_not_list",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
 },
-"expected": "F852",
-"stimulus": "F851",
-"user_result": "F853"
+"expected": "F1015",
+"stimulus": "F1014",
+"user_result": "F1016"
 },
 {
 "covers": [
@@ -1007,6 +995,126 @@
 "expected": "F917",
 "stimulus": "F916",
 "user_result": "F918"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F1000",
+"L5"
+],
+"still_passes_if": "F1021",
+"test": "UnitReadsItsSubsetTest.A_Jira_connection_added_after_the_upgrade_takes_a_Team_reading_Story_and_adds_Story_to_its_Team_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
+},
+"expected": "F1019",
+"stimulus": "F1018",
+"user_result": "F1020"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F1001"
+],
+"still_passes_if": "F1025",
+"test": "UnitReadsItsSubsetTest.A_second_Team_reading_Story_and_Task_on_that_connection_adds_Task_and_the_first_Team_still_reads_Story",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
+},
+"expected": "F1023",
+"stimulus": "F1022",
+"user_result": "F1024"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F1002"
+],
+"still_passes_if": "F1029",
+"test": "UnitReadsItsSubsetTest.A_Portfolio_reading_Feature_on_a_Jira_connection_added_after_the_upgrade_adds_Feature_to_its_Portfolio_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
+},
+"expected": "F1027",
+"stimulus": "F1026",
+"user_result": "F1028"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F1003"
+],
+"still_passes_if": "F1033",
+"test": "UnitReadsItsSubsetTest.Checking_a_Team_reading_Task_on_a_CSV_connection_added_after_the_upgrade_accepts_it_and_writes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
+},
+"expected": "F1031",
+"stimulus": "F1030",
+"user_result": "F1032"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F1005"
+],
+"still_passes_if": "F1037",
+"test": "UnitReadsItsSubsetTest.A_Portfolio_reading_Initiative_on_an_upgraded_connection_that_had_only_Teams_is_created_and_adds_Initiative_to_its_Portfolio_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
+},
+"expected": "F1035",
+"stimulus": "F1034",
+"user_result": "F1036"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F1006"
+],
+"still_passes_if": "F1041",
+"test": "UnitReadsItsSubsetTest.A_Team_reading_Story_on_a_connection_whose_Team_level_an_admin_wrote_is_refused_announces_nothing_and_adds_no_Team",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
+},
+"expected": "F1039",
+"stimulus": "F1038",
+"user_result": "F1040"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F95"
+],
+"still_passes_if": "F1045",
+"test": "UnitReadsItsSubsetTest.Bug_removed_from_the_Team_level_by_an_admin_and_added_back_is_ticked_again_for_no_Team_on_the_next_start",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
+},
+"expected": "F1043",
+"stimulus": "F1042",
+"user_result": "F1044"
 }
 ]
 },
@@ -1015,7 +1123,7 @@
 "C": 2,
 "D": 18,
 "E": 6,
-"F": 1009,
+"F": 1045,
 "K": 6,
 "L": 7,
 "N": 35,
@@ -5569,9 +5677,45 @@
 "F1008": "A type an admin removed from a level and re-added there is ticked again for no unit at the next start",
 "F1009": "No driving port edits a mapping before feature D: the oracle writes both admin edits through IConnectionMappingStore.Save with WrittenByAdmin and narrows the Team through the Team repository, then runs OrganisationStructureMigrator.Seed",
 "F101": "A tracker uses one type on two levels told apart by the query (2026-11-27)",
+"F1010": "Save Team Payments, and separately Portfolio Checkout, on the upgraded Jira connection renamed and reading Spike",
+"F1011": "Refused naming Spike, the Squad or Initiative level and the Jira connection; names, every unit's types and every connection's lists unchanged",
+"F1012": "On a level the upgrade filled from units an unmapped type is refused on a Team and on a Portfolio and nothing is saved",
+"F1013": "the refusal is decided after the refused type was added to the level list",
+"F1014": "Resolve generated requested lists, in any case, against generated Team and Portfolio lists whose levels are on their create defaults, filled from units or written by an admin",
+"F1015": "The unit reads its share in the list's order and spelling; on a create-defaults level an unlisted type is appended in the requested spelling and the level stays on its defaults; on any other level the first unlisted type is named and refused",
+"F1016": "A unit reads only its level's types; a level still on its defaults grows with what units name, and no other level does",
+"F1017": "a widened level loses one of its create defaults or puts the new type first",
+"F1018": "Add a Jira connection after the upgrade and create a Team reading Story",
+"F1019": "Created; the Team level of that connection lists User Story, Bug, Story and both levels are still on their create defaults; the Team reads Story",
 "F102": "Jira Team reads Epic and a Jira Portfolio reads Epic: one of them would lose Epic and its numbers",
+"F1020": "A Team with Story can be set up on a new Jira connection",
+"F1021": "Story replaces the create defaults instead of being added after them",
+"F1022": "On that new Jira connection, with a Team reading Story already created, create a second Team reading Story and Task",
+"F1023": "Created; the Team level lists User Story, Bug, Story, Task and stays on its create defaults; the first Team still reads Story",
+"F1024": "Every Team set up on a new connection keeps the types it chose",
+"F1025": "the second widening drops the type the first one added",
+"F1026": "Add a Jira connection after the upgrade and create a Portfolio reading Feature",
+"F1027": "Created; its Portfolio level lists Epic, Feature, its Team level still User Story, Bug, both on their create defaults",
+"F1028": "A Portfolio with Feature can be set up on a new connection",
+"F1029": "Feature is added to the Team level instead of the Portfolio level",
 "F103": "A unit's stored subset never holds a type its connection does not map to its level",
+"F1030": "Add a CSV connection after the upgrade and check, before any save, a Team reading User Story, Bug and Task",
+"F1031": "Accepted; the Team reads User Story, Bug, Task; the connection has no list and no Team was added",
+"F1032": "The check before a CSV Team is saved accepts its types and changes nothing",
+"F1033": "the check stages a list that a later save in the same request commits",
+"F1034": "On the upgraded CSV connection that had Teams and no Portfolio, create a Portfolio reading Initiative",
+"F1035": "Created; its Portfolio level lists Epic, Initiative and stays on its create defaults; its Team level keeps User Story, Bug as filled by the upgrade",
+"F1036": "The first Portfolio on an upgraded connection that had only Teams can be set up",
+"F1037": "one origin is kept for the whole connection, so the Teams' filled level decides",
+"F1038": "On a new Jira connection whose Team level an admin wrote as User Story, Bug, create a Team reading Story",
+"F1039": "Refused naming Story, the Squad level and the connection; no Team added, nothing announced; the level still lists User Story, Bug and is still written by the admin",
 "F104": "A tracker query for a type the admin removed or never mapped",
+"F1040": "A level an admin wrote is not changed by a Team set-up",
+"F1041": "an admin-written level is told apart only by its list differing from the defaults",
+"F1042": "Team Search reads only Bug; an admin removes Bug from the Jira Team level, narrowing its Teams, then adds Bug back; the application starts",
+"F1043": "Search still reads nothing and needs item types, its last list kept for the previous release; Payments reads User Story, Epic; Growth stays marked",
+"F1044": "A type removed and added back is not ticked again silently for any Team",
+"F1045": "the start compares a unit's old column with its subset instead of with what this release last wrote",
 "F105": "Type names from /teams or /portfolios writes and from the migrator",
 "F106": "400 team-item-type-not-on-level naming type, level and connection; workItemTypes on reads",
 "F107": "Direct DB writes and the previous release after a rollback: covered by the start re-derivation; reflection and EF raw SQL not used. C# checker strength: construction centralised in Resolve, predicate not proved",
@@ -6235,7 +6379,6 @@
 "F809": "A restricted API key is created all or nothing (maintainer decision 2026-11-29, in slice 03: \"lets fix it as part of the work we are doing, no new bug\"). Today ApiKeyService.CreateApiKeyAsync saves the ApiKey row and then its ApiKeyPermission rows in a second save, so between the saves, and for good if the second save fails, the key exists with no row, and GetEffectiveAccessAsync reads a key with no row as its owner's full access. This is the creation side of \"a deleted unit never widens an API key\". Observable promise: a key whose permission rows cannot be saved is not created; no key ever exists with zero rows because of its creation. Design: ApiKeyService takes LighthouseAppContext by constructor and reuses the Access idiom of RbacAdministrationService.RemoveUnitAssignmentsAsync: context.Database.CreateExecutionStrategy().ExecuteAsync over one attempt that opens context.Database.BeginTransactionAsync, adds and saves the key through IApiKeyRepository (the store assigns its id), adds and saves its rows through IRepository<ApiKeyPermission> (both repositories share the scoped context, so both saves join the transaction), and commits. The key and its rows are one aggregate, so one transaction changes one aggregate. Any exception inside the attempt disposes the transaction, which rolls it back, and the attempt detaches the key and the rows it added before rethrowing, so a retry by the Postgres strategy, or a later save in the same request scope, never writes them again. The exception then leaves CreateApiKeyAsync as today (ApiKeyController answers 500); no new outcome type. A key created with no scope (null or empty) keeps today's meaning: one save, no row, unrestricted, inside the same transaction. IApiKeyService and both CreateApiKeyAsync signatures stay; only the ApiKeyService constructor gains the context, which AccessModule's existing AddScoped<IApiKeyService, ApiKeyService> resolves, and ApiKeyServiceTest is its only direct constructor call. The oracle that pins it is ApiKeyServiceCreatesAllOrNothingTest: it builds the service on a relational SQLite in-memory context with the real ApiKeyRepository and ApiKeyPermissionRepository (the connection-plus-interceptor idiom RbacAdministrationServiceTest uses), with one row where a SaveChangesInterceptor throws when ApiKeyPermission rows are saved, asserting that the call throws and that no ApiKey and no ApiKeyPermission row is stored, and one row where a successful restricted create stores the key with exactly its rows. ApiKeyServiceTest is the crafter's target for the constructor change: its rows pass the new context parameter and keep their mocks. Architecture-test edges that change: AccessModuleBoundariesArchUnitTest's EdgesOfTheApplicationBelowItOrIntoThePlatform gains ApiKeyService -> LighthouseAppContext and the EF edges the transaction and the detach take (DbContext, DatabaseFacade, ExecutionStrategyExtensions, IExecutionStrategy, IDbContextTransaction, and EntityEntry`1 and EntityState for the detach), the exact set being what the compiled code reports, and its comment names API-key creation beside the unit-assignment removal as the reason the list grew. AccessTablesSingleReaderArchUnitTest is unchanged: it governs UserPermissions and RbacGroupMappings, which ApiKeyService does not touch. AccessApplicationLayoutArchUnitTest is unchanged: ApiKeyService stays in Access Application and its public members do not change. Claim to checker: all-or-nothing creation under failure and retry is modelled in Quint (docs/feature/epic-6474-a-units-on-levels/design/models/api_key_creation.qnt, quint verify per invariant, one mutant each); the shared api_key_unit_retirement model still models creation as two steps, createL then addLRow, which over-approximates the atomic creation, so its proven invariants still hold and it is left unchanged. Prefactoring per touched file: ApiKeyService.cs and ApiKeyServiceTest.cs each hold one top-level type, nothing moves; AccessModuleBoundariesArchUnitTest.cs keeps the decision already recorded for it. No shared decision or ADR changes.\n",
 "F81": "no Portfolio on a Jira connection -> level 2 Epic",
 "F810": "The existing unit class of ApiKeyService is the only direct caller of its constructor, so the constructor change lands there: its rows pass the new LighthouseAppContext parameter and keep their mocks. The all-or-nothing rule is pinned by ApiKeyServiceCreatesAllOrNothingTest, not by this class.",
-"F814": "the refusal is decided after other settings were staged but before commit",
 "F815": "Save Team Payments reading bug and User Story",
 "F816": "Saved, reads User Story, Bug in the mapping's order and spelling",
 "F817": "A type in another case is stored as the connection spells it",
@@ -6251,11 +6394,7 @@
 "F836": "Saved; the connection lists User Story, Bug on the Team level and Epic on the Portfolio level",
 "F837": "A new connection takes today's defaults",
 "F838": "the defaults row is saved in a second transaction after the Team",
-"F839": "Create a Team reading Story on that added Jira connection",
 "F84": "A unit's effective types are its subset intersected with its connection's list for its level, ignoring case; a subset never contains a type its level does not list",
-"F840": "Refused naming Story, Squad and the added connection; no Team added; defaults listed",
-"F841": "Story is refused until a mapping can be edited",
-"F842": "the defaults row is created even though the create is refused",
 "F843": "Add a Linear connection after the upgrade and create a Team with no types",
 "F844": "Saved, not marked; the connection lists nothing on either level",
 "F845": "Connectors without types keep today's meaning",
@@ -6265,10 +6404,6 @@
 "F849": "Demo units load with their types",
 "F85": "mapping of 0-6 types per level; requested lists 0-6 names with case variants and unmapped names",
 "F850": "a demo type is respelled to a different case by the mapping",
-"F851": "Resolve 300 generated requested lists against generated connection lists",
-"F852": "The share of the level list in its spelling and order, or a refusal naming the first type that level does not list",
-"F853": "A unit reads only its level's types",
-"F854": "a duplicate request in another case is accepted twice",
 "F857": "Forms see the refusal as a save error",
 "F859": "An admin removes Bug from level 1, a Team is marked, Bug is re-added, then a start",
 "F86": "a case variant of a mapped type",
@@ -6310,9 +6445,6 @@
 "F892": "They only add columns and tables",
 "F893": "A rollback to the previous release still reads its data",
 "F894": "a migration rewrites WorkItemTypes in place with an update statement",
-"F895": "Save Team Payments, and separately Portfolio Checkout, renamed and reading Spike",
-"F896": "Refused naming Spike, the Squad or Initiative level and the Jira connection; names and every unit's types unchanged",
-"F897": "An unmapped type is refused on a Team and on a Portfolio and nothing is saved",
 "F898": "Create a Jira Team reading User Story and Spike, and separately a Jira Portfolio reading Epic and Spike",
 "F899": "Refused naming Spike, the Squad or Initiative level and the connection; no unit added, nothing announced",
 "F9": "Any screen or visible copy (slices 05, 05b, 06, 08, 08b, 09, 11, 15 in features C and D), Feature-level settings (10), one refresh per unit (12, 16), owners keyed by unit (13), clients (14), and any push before the maintainer's release.",

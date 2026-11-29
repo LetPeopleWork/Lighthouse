@@ -36,6 +36,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             }
         }
 
+        // Declared signature only: answers as a save does today.
+        public Task<UnitSaveOutcome.ItemTypeNotMapped?> Validate(WorkTrackingSystemOptionsOwner unit, CancellationToken cancellationToken)
+            => NarrowToItsLevel(unit, cancellationToken);
+
         // The level is named as the organisation names its units, so the refusal reads in the person's own words.
         private async Task<string> UnitWordOf(LevelId level, CancellationToken cancellationToken)
         {

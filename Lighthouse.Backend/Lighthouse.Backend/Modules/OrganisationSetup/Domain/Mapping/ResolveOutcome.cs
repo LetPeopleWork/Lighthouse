@@ -8,7 +8,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping
         {
         }
 
-        public sealed record MappedSubset(IReadOnlyList<string> Types) : ResolveOutcome;
+        public sealed record MappedSubset(IReadOnlyList<string> Types, ConnectionMapping Mapping) : ResolveOutcome;
 
         public sealed record TypeNotMapped(string Type, LevelId Level, int ConnectionId) : ResolveOutcome;
     }

@@ -39,6 +39,20 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping
         public static ConnectionMapping From(int connectionId, IReadOnlyDictionary<LevelId, IReadOnlyList<string>> typesByLevel)
             => new(connectionId, typesByLevel);
 
+        // Declared signature only: the origins are not kept yet.
+        public static ConnectionMapping From(int connectionId, IReadOnlyDictionary<LevelId, IReadOnlyList<string>> typesByLevel, IReadOnlyDictionary<LevelId, MappingOrigin> originByLevel)
+        {
+            _ = originByLevel;
+            return new(connectionId, typesByLevel);
+        }
+
+        // Declared signature only: every level answers as if the upgrade had filled it.
+        public MappingOrigin OriginOf(LevelId level)
+        {
+            _ = typesByLevel.ContainsKey(level);
+            return MappingOrigin.FilledFromUnits;
+        }
+
         // Linear has no item types: a unit there reads every item its query returns.
         public static bool UsesItemTypes(WorkTrackingSystems tracker) => tracker != WorkTrackingSystems.Linear;
 
@@ -58,7 +72,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping
                 return new ResolveOutcome.TypeNotMapped(notListed, level, ConnectionId);
             }
 
-            return new ResolveOutcome.MappedSubset([.. listed.Where(type => wanted.Contains(type, StringComparer.OrdinalIgnoreCase))]);
+            return new ResolveOutcome.MappedSubset([.. listed.Where(type => wanted.Contains(type, StringComparer.OrdinalIgnoreCase))], this);
         }
 
         public IReadOnlyList<string> TypesOn(LevelId level)

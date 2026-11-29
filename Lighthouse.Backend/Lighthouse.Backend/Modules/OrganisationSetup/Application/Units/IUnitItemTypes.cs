@@ -13,5 +13,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
         /// first type the list does not hold, and the unit's types are left as they were asked for.
         /// </returns>
         Task<UnitSaveOutcome.ItemTypeNotMapped?> NarrowToItsLevel(WorkTrackingSystemOptionsOwner unit, CancellationToken cancellationToken);
+
+        /// <returns>The same answer as <see cref="NarrowToItsLevel"/>, staging and writing nothing.</returns>
+        Task<UnitSaveOutcome.ItemTypeNotMapped?> Validate(WorkTrackingSystemOptionsOwner unit, CancellationToken cancellationToken);
     }
 }
