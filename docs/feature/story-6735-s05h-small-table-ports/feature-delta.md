@@ -421,3 +421,64 @@ Platform lane   ──┘     GetById/GetByPredicate Platform lane   ──► I
   membership and published-contract maps (`TrackerIntegrationMembership.cs`, `ContextContractsMembership.cs`,
   `TrackerIntegrationPublishesItsContractsArchUnitTest.cs`) list every type a module owns, and their tests fail on
   an unlisted one. A slice that creates a port or an adapter adds exactly those types there. Raised by the S4 crafter.
+
+## Resume here (written 2026-11-29 for the next session: new worktree, maybe another machine, all on `main`)
+
+**State on `main`.** Story #6735 stays **Active**. Feature A (`docs/feature/story-6735-s05h-a-small-table-ports/`)
+has S1 to S4 crafted, committed and pushed:
+- **S1, optional features:** reviewed. Its CI was green after a re-run of a flaky Monte Carlo forecast test.
+- **S2, app settings:** reviewed. Its CI run failed only on runner problems: the GitHub API rate limit and the
+  release-update tests.
+- **S3, blackouts:** embedded review rejected. F1 is fixed in `ad4be5074`. F2 is answered by the host decisions
+  above. F3 is open (see below).
+- **S4, OAuth credentials and the Feature swap:** the oracle was revised and re-approved, and the craft was accepted.
+  **Its embedded review has not run yet.**
+
+**Next, in order:**
+1. S4 embedded review: `nwdes prompt --role nw-software-crafter-reviewer --slice S4`, with the diff from the S4
+   slice base (the commit before the S4 oracle) and `--commit HEAD`.
+2. S5, the licence store: acceptance designer, oracle review, craft, then the two commits (caller move, then
+   removal), then the embedded review.
+3. The feature A final gates:
+   - the final refactor (list below);
+   - `dotnet build` and the full filtered backend suite;
+   - the whole-candidate review (`--subject candidate`);
+   - EXAMINE;
+   - mutation testing on the touched backend files, at 80 % or more;
+   - then push and watch CI.
+4. Feature B (`story-6735-s05h-small-table-ports-b`):
+   - B1, the refresh log, and B3, the user profile and API-key permission: ready now.
+   - B2, terminology: only once Epic 6474 feature C is on `origin/main`.
+5. Then the rest of Epic 6507, in this order: S05b #6370 (unparked), S05c #6371, S05e #6373 (after 6474 feature D),
+   S05g #6375. After that, Epic 6511, before production Epic 6455.
+
+Rigor stays `standard`: builders on `sonnet`, reviewers and the examiner on `haiku`.
+
+**Final-refactor and open list for feature A:**
+- Shorten the 14 fully qualified optional-feature harness registrations (S1 review F1).
+- Rename `AppSettingServiceTest.SetupRepositoryForKeys` and the `SurveyNudgeSettingsTest` lambda parameter
+  `repository` to store names (S2 review note).
+- `docs/product/architecture/adr-045-per-instance-nudge-settings.md:16` still says `AppSettingService` is
+  `IRepository<AppSetting>`-backed. Update it at finalize.
+- `PortGivensGuardTest` hard-codes the store types it recognises (S3 review note). Make it recognise every store port
+  (the S4 OAuth store, the S5 licence store), or extend the list in each slice.
+- **Design item, before the candidate review (S3 oracle review F2/F3, owner design):** the parity observation
+  `Removing_an_id_nobody_holds_leaves_the_table_unchanged` cites L1 and L3. Neither states that removing an absent id
+  changes no row. Declare one law for it and cite only that id.
+- **Follow-up (S4 oracle review, owner oracle, T5, non-blocking):** the local Feature check in
+  `OAuthCredentialAndFeaturePortsArchUnitTest` does not read `typeof` / `castclass` / `isinst` operands or method
+  locals. Production has no such form today.
+- **Traceability note (S4 re-review, owner design):** the S4 obligation map omits the byte-for-byte and the
+  protected-once parity tests.
+
+**Lessons for the agents:**
+- Keep each agent's turn count low: batch edits with a script, and batch test runs into one filtered call. Agents
+  stop at 40 turns.
+- `systemd-run` is blocked by the shell allowlist. Run architecture tests with `DOTNET_GCHeapHardLimit=0x300000000`,
+  then `dotnet build-server shutdown`. Never run two heavy architecture runs at once.
+- Approval freezes the bytes of the oracle and its supports. Give the crafter the list of consequential test edits up
+  front, under the host decisions above.
+- Commit each slice in two parts: the caller move, then the removal of the old repository (S2 review).
+- When a craft is blocked by its oracle, park the craft on a local WIP branch with hooks on. Revise and re-approve the
+  oracle on a clean tree, then bring the craft back with `git cherry-pick --no-commit`.
+- In a worktree, exactly 2 Licensing tests fail because of the gitignored licence fixture.
