@@ -56,6 +56,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         // events by forwarding to its one instance.
         private static IEnumerable<Allowed> TheHandlersOfTheOrderedBlock =>
         [
+            Of("Access", HandlerCategory, "Application.UnitDeletedMembershipCleanupHandler"),
             Of("FlowMetrics", HandlerCategory, "Application.Policies.BlackoutConfigurationChangedMetricsInvalidationHandler"),
             Of("FlowMetrics", HandlerCategory, "Application.Policies.BlockedCountSnapshotRecordingHandler"),
             Of("FlowMetrics", HandlerCategory, "Application.Policies.DemoBlockedHistoryBackfillHandler"),
@@ -64,6 +65,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Of("FlowMetrics", HandlerCategory, "Application.Policies.PortfolioFeaturesRefreshedMetricsInvalidationHandler"),
             Of("FlowMetrics", HandlerCategory, "Application.Policies.ProcessBehaviorRecordingHandler"),
             Of("FlowMetrics", HandlerCategory, "Application.Policies.TeamDataRefreshedTeamMetricsUpdateHandler"),
+            Of("FlowMetrics", HandlerCategory, "Application.Policies.UnitDeletedSnapshotCleanupHandler"),
             Of("FlowMetrics", HandlerCategory, "Application.Policies.WithinSleRecordingHandler"),
             Of("FlowMetrics", HandlerCategory, "Application.ReconstructionMemo"),
             Of("Forecasting", HandlerCategory, "Application.Policies.FeatureOrderingPolicyChangedForecastTriggerHandler"),

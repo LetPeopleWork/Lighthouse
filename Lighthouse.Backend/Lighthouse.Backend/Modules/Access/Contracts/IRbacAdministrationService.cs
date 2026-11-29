@@ -77,6 +77,13 @@ namespace Lighthouse.Backend.Modules.Access.Contracts
 
         Task<RbacOperationResult> RemovePortfolioMemberAsync(int userProfileId, int portfolioId, CancellationToken cancellationToken = default);
 
+        /// <summary>
+        /// Removes every assignment on one Team or Portfolio: each user permission, group mapping and API-key row on it,
+        /// and each API key left with no row, since a key with no row reads as its owner's full access. Clean-up after the
+        /// unit is deleted, so it checks neither enforcement nor licence. The System scope is refused.
+        /// </summary>
+        Task<RbacOperationResult> RemoveUnitAssignmentsAsync(PermissionScopeType scopeType, int scopeId, CancellationToken cancellationToken = default);
+
         Task<IReadOnlyList<RbacGroupMappingSummary>> GetGroupMappingsAsync(CancellationToken cancellationToken = default);
 
         Task<IReadOnlyList<RbacGroupMappingSummary>> GetTeamGroupMappingsAsync(int teamId, CancellationToken cancellationToken = default);

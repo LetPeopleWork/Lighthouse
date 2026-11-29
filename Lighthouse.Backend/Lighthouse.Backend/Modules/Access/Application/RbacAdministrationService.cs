@@ -24,6 +24,8 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
         private const string UserProfileString = "User profile";
 
+        private const int AttemptsToRemoveUnitAssignments = 5;
+
         public async Task<RbacStatus> GetStatusAsync(CancellationToken cancellationToken = default)
         {
             var hasSystemAdmin = await HasSystemAdminAsync(cancellationToken);
@@ -846,6 +848,83 @@ namespace Lighthouse.Backend.Modules.Access.Application
             context.UserPermissions.RemoveRange(memberships);
             await context.SaveChangesAsync(cancellationToken);
             return RbacOperationResult.Success();
+        }
+
+        public async Task<RbacOperationResult> RemoveUnitAssignmentsAsync(PermissionScopeType scopeType, int scopeId, CancellationToken cancellationToken = default)
+        {
+            if (scopeType == PermissionScopeType.System)
+            {
+                return RbacOperationResult.Failure(
+                    RbacOperationErrorCodes.NotAUnitScope,
+                    $"Nothing was removed for the System scope with id {scopeId}: it is not a Team or a Portfolio, and removing its assignments would take every System Admin away. " +
+                    "Ask for the scope of the deleted unit instead, Team or Portfolio, with its id.");
+            }
+
+            // Postgres runs with a retrying execution strategy, which refuses a user-initiated transaction unless the whole
+            // unit of work is handed to it. SQLite's default strategy just invokes it.
+            var strategy = context.Database.CreateExecutionStrategy();
+
+            for (var attempt = 1; attempt <= AttemptsToRemoveUnitAssignments; attempt++)
+            {
+                if (await strategy.ExecuteAsync(() => TryRemoveUnitAssignmentsAsync(scopeType, scopeId, cancellationToken)))
+                {
+                    return RbacOperationResult.Success();
+                }
+            }
+
+            return RbacOperationResult.Failure(
+                RbacOperationErrorCodes.UnitAssignmentsKeptChanging,
+                $"Nothing was removed for {scopeType} {scopeId}: an API key holding a row on it was changed by another deletion in each of {AttemptsToRemoveUnitAssignments} attempts. " +
+                "Every key kept every row, so none was widened. Delete the unit's assignments again once the other deletions have finished.");
+        }
+
+        // One attempt in one transaction. Each API key holding a row on the scope is claimed by compare-and-set on its
+        // concurrency token, so two deletions that share a key cannot both see the other's row and both leave the key with
+        // none: the second claim finds the token changed and the attempt starts again, reading what the first committed.
+        // Only the claimed keys lose their rows; a key that got its row after the read keeps it, and stays limited to a
+        // unit that no longer exists, which grants nothing because unit ids are never reused.
+        private async Task<bool> TryRemoveUnitAssignmentsAsync(PermissionScopeType scopeType, int scopeId, CancellationToken cancellationToken)
+        {
+            await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+
+            var keysOnTheScope = await context.ApiKeys
+                .AsNoTracking()
+                .Where(key => context.ApiKeyPermissions.Any(row => row.ApiKeyId == key.Id && row.ScopeType == scopeType && row.ScopeId == scopeId))
+                .OrderBy(key => key.Id)
+                .Select(key => new { key.Id, key.ConcurrencyToken })
+                .ToListAsync(cancellationToken);
+
+            foreach (var key in keysOnTheScope)
+            {
+                var claimToken = Guid.NewGuid();
+                var claimed = await context.ApiKeys
+                    .Where(stored => stored.Id == key.Id && stored.ConcurrencyToken == key.ConcurrencyToken)
+                    .ExecuteUpdateAsync(setters => setters.SetProperty(stored => stored.ConcurrencyToken, claimToken), cancellationToken);
+
+                if (claimed == 0)
+                {
+                    await transaction.RollbackAsync(cancellationToken);
+                    return false;
+                }
+            }
+
+            var claimedKeyIds = keysOnTheScope.Select(key => key.Id).ToList();
+
+            await context.UserPermissions
+                .Where(row => row.ScopeType == scopeType && row.ScopeId == scopeId)
+                .ExecuteDeleteAsync(cancellationToken);
+            await context.RbacGroupMappings
+                .Where(row => row.ScopeType == scopeType && row.ScopeId == scopeId)
+                .ExecuteDeleteAsync(cancellationToken);
+            await context.ApiKeyPermissions
+                .Where(row => row.ScopeType == scopeType && row.ScopeId == scopeId && claimedKeyIds.Contains(row.ApiKeyId))
+                .ExecuteDeleteAsync(cancellationToken);
+            await context.ApiKeys
+                .Where(key => claimedKeyIds.Contains(key.Id) && !context.ApiKeyPermissions.Any(row => row.ApiKeyId == key.Id))
+                .ExecuteDeleteAsync(cancellationToken);
+
+            await transaction.CommitAsync(cancellationToken);
+            return true;
         }
 
         public async Task<IReadOnlyList<RbacGroupMappingSummary>> GetGroupMappingsAsync(CancellationToken cancellationToken = default)

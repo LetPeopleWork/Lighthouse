@@ -160,6 +160,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "BlackoutConfigurationChangedMetricsInvalidationHandler",
             "DemoBlockedHistoryBackfillHandler",
             "DemoPercentilesBackfillHandler",
+            "UnitDeletedSnapshotCleanupHandler",
         ];
 
         // Each adapter file declares exactly one type, named like the file.

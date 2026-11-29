@@ -166,6 +166,9 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         public Task<RbacOperationResult> RemovePortfolioMemberAsync(int userProfileId, int portfolioId, CancellationToken cancellationToken = default)
             => Task.FromResult(RbacOperationResult.Success());
 
+        public Task<RbacOperationResult> RemoveUnitAssignmentsAsync(PermissionScopeType scopeType, int scopeId, CancellationToken cancellationToken = default)
+            => Task.FromResult(RbacOperationResult.Success());
+
         public Task<IReadOnlyList<RbacGroupMappingSummary>> GetGroupMappingsAsync(CancellationToken cancellationToken = default)
             => Task.FromResult<IReadOnlyList<RbacGroupMappingSummary>>([]);
 

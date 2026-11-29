@@ -118,7 +118,8 @@ namespace Lighthouse.Backend.Tests.Architecture
         // The edges from Access's Application into EF Core, the data layer, the API, any module's adapters or the
         // platform. Access keeps its API keys and embed sessions through platform repositories, asks the platform which
         // host it runs on, and keeps profiles, group snapshots and role assignments in the database context directly.
-        // The list only shrinks.
+        // Removing a deleted unit's assignments needs one transaction that claims each API key it touches, which adds the
+        // transaction and execution-strategy edges of the RBAC service. Otherwise the list only shrinks.
         private static readonly string[] EdgesOfTheApplicationBelowItOrIntoThePlatform =
         [
             "Lighthouse.Backend.Modules.Access.Application.ApiKeyService -> Lighthouse.Backend.Services.Interfaces.Repositories.IApiKeyRepository",
@@ -142,6 +143,12 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.Access.Application.RbacAdministrationService -> Microsoft.EntityFrameworkCore.DbContext",
             "Lighthouse.Backend.Modules.Access.Application.RbacAdministrationService -> Microsoft.EntityFrameworkCore.DbSet`1",
             "Lighthouse.Backend.Modules.Access.Application.RbacAdministrationService -> Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions",
+            "Lighthouse.Backend.Modules.Access.Application.RbacAdministrationService -> Microsoft.EntityFrameworkCore.ExecutionStrategyExtensions",
+            "Lighthouse.Backend.Modules.Access.Application.RbacAdministrationService -> Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade",
+            "Lighthouse.Backend.Modules.Access.Application.RbacAdministrationService -> Microsoft.EntityFrameworkCore.Query.UpdateSettersBuilder`1",
+            "Lighthouse.Backend.Modules.Access.Application.RbacAdministrationService -> Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction",
+            "Lighthouse.Backend.Modules.Access.Application.RbacAdministrationService -> Microsoft.EntityFrameworkCore.Storage.IExecutionStrategy",
+            "Lighthouse.Backend.Modules.Access.Application.UnitDeletedMembershipCleanupHandler -> Lighthouse.Backend.Platform.DomainEvents.IDomainEventHandler`1",
         ];
 
         // The edges from anywhere in Access into another context. Asking Licensing is allowed and is not counted here.

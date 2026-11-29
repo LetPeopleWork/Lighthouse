@@ -36,6 +36,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "IOidcGroupSnapshotWriter",
             "OidcGroupSnapshotWriter",
             "RbacAdministrationService",
+            "UnitDeletedMembershipCleanupHandler",
         ];
 
         public static IReadOnlyList<string> AccessContracts { get; } =

@@ -60,6 +60,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             "TeamDeletedRefreshLogCleanupHandler",
             "TeamDeletedForecastRetriggerHandler",
             "PortfolioDeletedOrphanedFeatureCleanupHandler",
+            "UnitDeletedMembershipCleanupHandler",
+            "UnitDeletedSnapshotCleanupHandler",
         ];
 
         private static readonly string[] PortfolioForecastsUpdatedOrder =
@@ -136,12 +138,12 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
-        public void HandlersOfAUnitDeletion_ForgetTheRefreshLogThenRetriggerTheForecastsThenCleanUpOrphanedFeatures()
+        public void HandlersOfAUnitDeletion_ForgetTheRefreshLogRetriggerTheForecastsCleanUpOrphanedFeaturesThenRemoveAccessRowsAndSnapshots()
         {
             var handedOut = HandlersInTheOrderTheContainerHandsThemOut<UnitDeleted>();
 
             Assert.That(handedOut, Is.EqualTo(UnitDeletedOrder),
-                "The handlers of a unit deletion no longer come in the order the start-up code registers them today: the refresh-log clean-up, the forecast retrigger, then the orphaned-Feature clean-up. " +
+                "The handlers of a unit deletion no longer come in the order the start-up code registers them today: the refresh-log clean-up, the forecast retrigger, the orphaned-Feature clean-up, the removal of the unit's access rows, then the removal of its snapshots. " +
                 "The dispatcher runs them in this order, so a new order changes what the forecast retrigger finds after a Team is deleted, and without the last one deleting a Portfolio leaves its Features on the Team's Features tab until the next refresh or start. " +
                 "Put the registrations back in their old order, or, if the new order is intended, change the list in this test in the same commit and say why.");
         }

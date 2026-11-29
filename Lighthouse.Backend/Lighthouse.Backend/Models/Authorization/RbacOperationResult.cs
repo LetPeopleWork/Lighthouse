@@ -39,5 +39,9 @@ namespace Lighthouse.Backend.Models.Authorization
         public const string NotSystemAdmin = "NotSystemAdmin";
 
         public const string MissingConcurrencyToken = "MissingConcurrencyToken";
+
+        public const string NotAUnitScope = "NotAUnitScope";
+
+        public const string UnitAssignmentsKeptChanging = "UnitAssignmentsKeptChanging";
     }
 }

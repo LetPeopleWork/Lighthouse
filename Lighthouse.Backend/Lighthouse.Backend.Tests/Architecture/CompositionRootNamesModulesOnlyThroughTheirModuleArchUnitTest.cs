@@ -60,7 +60,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         // they stay in the composition root's one ordered block rather than moving into each context's module.
         private static Dictionary<string, IReadOnlyList<string>> RegisteredByTheHandlerBlock => new(StringComparer.Ordinal)
         {
-            ["Access"] = [],
+            ["Access"] = [$"{TheModulesRoot}.Access.Application.UnitDeletedMembershipCleanupHandler"],
             ["FlowMetrics"] =
             [
                 $"{TheModulesRoot}.FlowMetrics.Application.Policies.BlackoutConfigurationChangedMetricsInvalidationHandler",
@@ -71,6 +71,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 $"{TheModulesRoot}.FlowMetrics.Application.Policies.PortfolioFeaturesRefreshedMetricsInvalidationHandler",
                 $"{TheModulesRoot}.FlowMetrics.Application.Policies.ProcessBehaviorRecordingHandler",
                 $"{TheModulesRoot}.FlowMetrics.Application.Policies.TeamDataRefreshedTeamMetricsUpdateHandler",
+                $"{TheModulesRoot}.FlowMetrics.Application.Policies.UnitDeletedSnapshotCleanupHandler",
                 $"{TheModulesRoot}.FlowMetrics.Application.Policies.WithinSleRecordingHandler",
                 $"{TheModulesRoot}.FlowMetrics.Application.ReconstructionMemo",
             ],

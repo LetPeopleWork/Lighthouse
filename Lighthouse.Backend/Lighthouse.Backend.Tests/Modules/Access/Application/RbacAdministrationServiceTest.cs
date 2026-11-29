@@ -9,6 +9,7 @@ using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Tests.TestHelpers;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -3653,6 +3654,139 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
 
             return principal;
         }
+
+        [TestCase(PermissionScopeType.Team, PermissionScopeType.Portfolio)]
+        [TestCase(PermissionScopeType.Portfolio, PermissionScopeType.Team)]
+        public async Task RemoveUnitAssignmentsAsync_RemovesEveryRoleAndGroupMappingOnTheScope_AndKeepsTheSameNumberOnTheOtherKind(PermissionScopeType deleted, PermissionScopeType kept)
+        {
+            using var connection = AnOpenRelationalConnection();
+            using var context = ARelationalContext(connection);
+            AssignmentsOn(context, deleted, 3);
+            AssignmentsOn(context, kept, 3);
+            AssignmentsOn(context, deleted, 4);
+            await context.SaveChangesAsync();
+
+            var result = await CreateSubject(context, emergencySubjects: [], enabled: false).RemoveUnitAssignmentsAsync(deleted, 3);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Succeeded, Is.True, result.Message);
+                Assert.That(AssignmentsKept(context), Is.EquivalentTo(new[]
+                {
+                    $"user TeamAdmin on {kept} 3", $"user Viewer on {kept} 3", $"group on {kept} 3",
+                    $"user TeamAdmin on {deleted} 4", $"user Viewer on {deleted} 4", $"group on {deleted} 4",
+                }));
+            }
+        }
+
+        [Test]
+        public async Task RemoveUnitAssignmentsAsync_DeletesAKeyLeftWithNoRow_AndNarrowsAKeyThatStillNamesAnotherUnit()
+        {
+            using var connection = AnOpenRelationalConnection();
+            using var context = ARelationalContext(connection);
+            AKeyOn(context, (PermissionScopeType.Team, 3));
+            var team3AndPortfolio3 = AKeyOn(context, (PermissionScopeType.Team, 3), (PermissionScopeType.Portfolio, 3));
+            var unrestricted = AKeyOn(context);
+            await context.SaveChangesAsync();
+
+            var result = await CreateSubject(context, emergencySubjects: []).RemoveUnitAssignmentsAsync(PermissionScopeType.Team, 3);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Succeeded, Is.True, result.Message);
+                Assert.That(context.ApiKeys.AsNoTracking().Select(key => key.Id).ToList(), Is.EquivalentTo(new[] { team3AndPortfolio3.Id, unrestricted.Id }),
+                    "A key whose only row was on the deleted unit is deleted rather than left with no row, which would read as its owner's full access; a key that never had a row is not touched.");
+                Assert.That(context.ApiKeyPermissions.AsNoTracking().Select(row => $"{row.ApiKeyId} on {row.ScopeType} {row.ScopeId}").ToList(),
+                    Is.EqualTo(new[] { $"{team3AndPortfolio3.Id} on Portfolio 3" }));
+            }
+        }
+
+        [Test]
+        public async Task RemoveUnitAssignmentsAsync_ForTheSystemScope_IsRefusedWithItsReason_AndRemovesNothing()
+        {
+            using var connection = AnOpenRelationalConnection();
+            using var context = ARelationalContext(connection);
+            AssignmentsOn(context, PermissionScopeType.Team, 3);
+            await context.SaveChangesAsync();
+
+            var result = await CreateSubject(context, emergencySubjects: []).RemoveUnitAssignmentsAsync(PermissionScopeType.System, 3);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Succeeded, Is.False);
+                Assert.That(result.ErrorCode, Is.EqualTo(RbacOperationErrorCodes.NotAUnitScope));
+                Assert.That(result.Message, Does.Contain("System scope").And.Contain("Team or Portfolio"));
+                Assert.That(AssignmentsKept(context), Has.Count.EqualTo(3));
+            }
+        }
+
+        [Test]
+        public async Task RemoveUnitAssignmentsAsync_Repeated_SucceedsWithNothingLeftToRemove()
+        {
+            using var connection = AnOpenRelationalConnection();
+            using var context = ARelationalContext(connection);
+            AssignmentsOn(context, PermissionScopeType.Portfolio, 5);
+            AKeyOn(context, (PermissionScopeType.Portfolio, 5));
+            await context.SaveChangesAsync();
+            var subject = CreateSubject(context, emergencySubjects: []);
+            await subject.RemoveUnitAssignmentsAsync(PermissionScopeType.Portfolio, 5);
+
+            var repeated = await subject.RemoveUnitAssignmentsAsync(PermissionScopeType.Portfolio, 5);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(repeated.Succeeded, Is.True, repeated.Message);
+                Assert.That(AssignmentsKept(context), Is.Empty);
+                Assert.That(context.ApiKeys.AsNoTracking().Count(), Is.Zero);
+            }
+        }
+
+        // The removal claims API keys with a single UPDATE whose affected-row count is the verdict, which the in-memory
+        // provider cannot run, so these rows use SQLite.
+        private static SqliteConnection AnOpenRelationalConnection()
+        {
+            var connection = new SqliteConnection("DataSource=:memory:");
+            connection.Open();
+            return connection;
+        }
+
+        private LighthouseAppContext ARelationalContext(SqliteConnection connection)
+        {
+            var context = new LighthouseAppContext(
+                new DbContextOptionsBuilder<LighthouseAppContext>().UseSqlite(connection).Options, cryptoService.Object, appContextLogger.Object);
+            context.Database.EnsureCreated();
+            return context;
+        }
+
+        private static void AssignmentsOn(LighthouseAppContext context, PermissionScopeType scope, int id)
+        {
+            var person = new UserProfile { Subject = $"person-{scope}-{id}-{Guid.NewGuid():N}", SubjectClaimType = "sub" };
+            context.UserProfiles.Add(person);
+            context.SaveChanges();
+            context.UserPermissions.Add(new UserPermission { UserProfileId = person.Id, Role = UserRole.TeamAdmin, ScopeType = scope, ScopeId = id });
+            context.UserPermissions.Add(new UserPermission { UserProfileId = person.Id, Role = UserRole.Viewer, ScopeType = scope, ScopeId = id });
+            context.RbacGroupMappings.Add(new RbacGroupMapping { GroupValue = $"group of {scope} {id}", Role = UserRole.Viewer, ScopeType = scope, ScopeId = id });
+        }
+
+        private static ApiKey AKeyOn(LighthouseAppContext context, params (PermissionScopeType Scope, int Id)[] units)
+        {
+            var key = new ApiKey { Name = $"key {Guid.NewGuid():N}", KeyHash = "hash", Salt = "salt", CreatedByUser = "Ada" };
+            context.ApiKeys.Add(key);
+            context.SaveChanges();
+            foreach (var (scope, id) in units)
+            {
+                context.ApiKeyPermissions.Add(new ApiKeyPermission { ApiKeyId = key.Id, Role = UserRole.Viewer, ScopeType = scope, ScopeId = id });
+            }
+
+            return key;
+        }
+
+        private static List<string> AssignmentsKept(LighthouseAppContext context)
+            =>
+            [
+                .. context.UserPermissions.AsNoTracking().ToList().Select(row => $"user {row.Role} on {row.ScopeType} {row.ScopeId}"),
+                .. context.RbacGroupMappings.AsNoTracking().ToList().Select(row => $"group on {row.ScopeType} {row.ScopeId}"),
+            ];
 
         private RbacAdministrationService CreateSubject(
             LighthouseAppContext context,
