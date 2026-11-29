@@ -299,6 +299,48 @@
 "expected": "F260",
 "stimulus": "F259",
 "user_result": "F261"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F289",
+"test": "CreateTeamWizard > Step 4: Name & Create > calls saveTeamSettings with assembled DTO on Create click",
+"test_path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.test.tsx"
+},
+"expected": "F287",
+"stimulus": "F286",
+"user_result": "F288"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F293",
+"test": "CreateTeamWizard > keeps the Team defaults the backend uses",
+"test_path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.test.tsx"
+},
+"expected": "F291",
+"stimulus": "F290",
+"user_result": "F292"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F297",
+"test": "TeamMetricsView component > shows a Team's Feature WIP of %i whatever its stored settings still say about adjusting it",
+"test_path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.test.tsx"
+},
+"expected": "F295",
+"stimulus": "F294",
+"user_result": "F296"
 }
 ]
 },
@@ -306,7 +348,7 @@
 "B": 1,
 "C": 1,
 "E": 8,
-"F": 285,
+"F": 297,
 "K": 1,
 "L": 6,
 "N": 4,
@@ -1843,7 +1885,19 @@
 "F283": "Existing Postgres model snapshot; Create-Migration.ps1 rewrites it with the new data migration, which has no model change.",
 "F284": "Regenerated alongside the new SQLite migration files.",
 "F285": "Regenerated alongside the new Postgres migration files.",
+"F286": "A Team is created through the wizard without touching Feature WIP",
+"F287": "The saved Team carries Feature WIP 1 and no auto-adjust field",
+"F288": "A new Team starts with a Feature WIP of 1",
+"F289": "a wizard default of 1 while the backend default stays 0; the defaults row names the shared value",
 "F29": "No forecast changes: every Team's effective Feature WIP before and after the upgrade is max(1, stored), which SimulatedRun already used.",
+"F290": "The Team defaults the wizard uses are read",
+"F291": "The default Feature WIP is 1",
+"F292": "The wizard starts a new Team at a Feature WIP of 1",
+"F293": "a wizard that ignores the default; the create row reads the saved value",
+"F294": "A Team's metrics view is shown for a Team with Feature WIP 5, and for one with 1, while its stored settings still say it adjusts itself",
+"F295": "The view shows Feature WIP 5, and 1",
+"F296": "The metrics page always shows the Team's Feature WIP number",
+"F297": "a view that still hides a Feature WIP of 0; the design stores none below 1",
 "F3": "Feature WIP is one whole number above 0: every Team has a Feature WIP that is a whole number greater than 0, default 1. There is no setting to switch Feature WIP off; saving or creating a Team with a Feature WIP of 0 or less is refused (400) and saves nothing.",
 "F30": "Prose targets docs/teams/edit.md (remove 'Automatically Adjust Feature WIP' and the Use checkbox wording), docs/portfolios/detail.md line 118 and docs/concepts/howlighthouseforecasts.md line 157 are verified by review and EXAMINE, never by a test pinning their wording.",
 "F31": "Terms: Feature and WIP render through the terminology service in UI copy; docs use the seeded defaults Feature and WIP.",

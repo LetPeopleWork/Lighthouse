@@ -257,7 +257,7 @@ describe("CreateTeamWizard", () => {
 	// other makes a Team's defaults depend on whether it was created in the UI or through the API.
 	it("keeps the Team defaults the backend uses", () => {
 		expect(DEFAULT_THROUGHPUT_HISTORY_DAYS).toBe(90);
-		expect(DEFAULT_FEATURE_WIP).toBe(0);
+		expect(DEFAULT_FEATURE_WIP).toBe(1);
 	});
 
 	describe("Step 1: Choose Connection", () => {
@@ -709,8 +709,8 @@ describe("CreateTeamWizard", () => {
 				DEFAULT_THROUGHPUT_HISTORY_DAYS,
 			);
 			expect(savedSettings.useFixedDatesForThroughput).toBe(false);
-			expect(savedSettings.featureWIP).toBe(DEFAULT_FEATURE_WIP);
-			expect(savedSettings.automaticallyAdjustFeatureWIP).toBe(false);
+			expect(savedSettings.featureWIP).toBe(1);
+			expect(savedSettings).not.toHaveProperty("automaticallyAdjustFeatureWIP");
 			expect(savedSettings.stalenessThresholdDays).toBe(0);
 			expect(savedSettings.blockedStalenessThresholdDays).toBe(0);
 		});

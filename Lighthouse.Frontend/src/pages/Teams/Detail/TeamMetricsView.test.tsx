@@ -138,97 +138,36 @@ describe("TeamMetricsView component", () => {
 		});
 	});
 
-	it("should set featureWip to real number if team.featureWip > 0 and auto-adjust is false", async () => {
-		const team = new Team();
-		team.id = 2;
-		team.name = "Team Wip Real";
-		team.featureWip = 5;
+	it.each([5, 1])(
+		"shows a Team's Feature WIP of %i whatever its stored settings still say about adjusting it",
+		async (featureWip) => {
+			const team = new Team();
+			team.id = 2;
+			team.name = "Payments";
+			team.featureWip = featureWip;
 
-		const mockTeamService = createMockTeamService();
-		mockTeamService.getTeamSettings = vi.fn().mockResolvedValue({
-			automaticallyAdjustFeatureWIP: false,
-			doingStates: ["In Progress"],
-		});
+			const mockTeamService = createMockTeamService();
+			mockTeamService.getTeamSettings = vi.fn().mockResolvedValue({
+				automaticallyAdjustFeatureWIP: true,
+				doingStates: ["In Progress"],
+			});
 
-		const mockContext = createMockApiServiceContext({
-			teamMetricsService: mockTeamMetricsService,
-			teamService: mockTeamService,
-		});
+			render(
+				<ApiServiceContext.Provider
+					value={createMockApiServiceContext({
+						teamMetricsService: mockTeamMetricsService,
+						teamService: mockTeamService,
+					})}
+				>
+					<TeamMetricsView team={team} />
+				</ApiServiceContext.Provider>,
+			);
 
-		render(
-			<ApiServiceContext.Provider value={mockContext}>
-				<TeamMetricsView team={team} />
-			</ApiServiceContext.Provider>,
-		);
-
-		await waitFor(() => {
-			const featureWipEl = screen.getByTestId("feature-wip");
-			expect(featureWipEl).toHaveTextContent("5");
-		});
-	});
-
-	it("should set featureWip to undefined if team.featureWip = 0 and auto-adjust is false", async () => {
-		const team = new Team();
-		team.id = 3;
-		team.name = "Team Wip Zero";
-		team.featureWip = 0;
-
-		const mockTeamService = createMockTeamService();
-		mockTeamService.getTeamSettings = vi.fn().mockResolvedValue({
-			automaticallyAdjustFeatureWIP: false,
-			doingStates: ["In Progress"],
-		});
-
-		const mockContext = createMockApiServiceContext({
-			teamMetricsService: mockTeamMetricsService,
-			teamService: mockTeamService,
-		});
-
-		render(
-			<ApiServiceContext.Provider value={mockContext}>
-				<TeamMetricsView team={team} />
-			</ApiServiceContext.Provider>,
-		);
-
-		await waitFor(() => {
-			// featureWip should not be rendered if undefined
-			const featuresInProgress = screen.getByTestId("features-in-progress");
-			expect(
-				featuresInProgress.querySelector("[data-testid='feature-wip']"),
-			).toBeNull();
-		});
-	});
-
-	it("should set featureWip to undefined if team.featureWip > 0 but auto-adjust is true", async () => {
-		const team = new Team();
-		team.id = 4;
-		team.name = "Team Wip Auto";
-		team.featureWip = 7;
-
-		const mockTeamService = createMockTeamService();
-		mockTeamService.getTeamSettings = vi.fn().mockResolvedValue({
-			automaticallyAdjustFeatureWIP: true,
-			doingStates: ["In Progress"],
-		});
-
-		const mockContext = createMockApiServiceContext({
-			teamMetricsService: mockTeamMetricsService,
-			teamService: mockTeamService,
-		});
-
-		render(
-			<ApiServiceContext.Provider value={mockContext}>
-				<TeamMetricsView team={team} />
-			</ApiServiceContext.Provider>,
-		);
-
-		await waitFor(() => {
-			const featuresInProgress = screen.getByTestId("features-in-progress");
-			expect(
-				featuresInProgress.querySelector("[data-testid='feature-wip']"),
-			).toBeNull();
-		});
-	});
+			expect(await screen.findByTestId("feature-wip")).toHaveTextContent(
+				String(featureWip),
+			);
+		},
+	);
 
 	it("should render features in progress with fetched features", async () => {
 		// Arrange
@@ -336,7 +275,6 @@ describe("TeamMetricsView component", () => {
 
 			const mockTeamService = createMockTeamService();
 			mockTeamService.getTeamSettings = vi.fn().mockResolvedValue({
-				automaticallyAdjustFeatureWIP: true,
 				doingStates: ["In Progress"],
 				forecastFilterRuleSetJson,
 			});

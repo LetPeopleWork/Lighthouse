@@ -553,6 +553,102 @@ a second owner of the least value inside Forecasting itself; left to review
 ###### Obligations
 
 
+##### Covers
+
+P1
+
+```text
+A Team is created through the wizard without touching Feature WIP
+```
+
+```text
+The saved Team carries Feature WIP 1 and no auto-adjust field
+```
+
+```text
+A new Team starts with a Feature WIP of 1
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/CreateTeamWizard\.test\.tsx
+
+CreateTeamWizard \> Step 4\: Name \& Create \> calls saveTeamSettings with assembled DTO on Create click
+
+```text
+a wizard default of 1 while the backend default stays 0; the defaults row names the shared value
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The Team defaults the wizard uses are read
+```
+
+```text
+The default Feature WIP is 1
+```
+
+```text
+The wizard starts a new Team at a Feature WIP of 1
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/CreateTeamWizard\.test\.tsx
+
+CreateTeamWizard \> keeps the Team defaults the backend uses
+
+```text
+a wizard that ignores the default; the create row reads the saved value
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A Team's metrics view is shown for a Team with Feature WIP 5, and for one with 1, while its stored settings still say it adjusts itself
+```
+
+```text
+The view shows Feature WIP 5, and 1
+```
+
+```text
+The metrics page always shows the Team's Feature WIP number
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamMetricsView\.test\.tsx
+
+TeamMetricsView component \> shows a Team\'s Feature WIP of \%i whatever its stored settings still say about adjusting it
+
+```text
+a view that still hides a Feature WIP of 0; the design stores none below 1
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

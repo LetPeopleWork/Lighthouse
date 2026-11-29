@@ -639,6 +639,90 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A Team is created through the wizard without touching Feature WIP
+</code></pre>
+
+<pre><code>The saved Team carries Feature WIP 1 and no auto-adjust field
+</code></pre>
+
+<pre><code>A new Team starts with a Feature WIP of 1
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.test.tsx</p>
+
+<p>CreateTeamWizard &gt; Step 4: Name &amp; Create &gt; calls saveTeamSettings with assembled DTO on Create click</p>
+
+<pre><code>a wizard default of 1 while the backend default stays 0; the defaults row names the shared value
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The Team defaults the wizard uses are read
+</code></pre>
+
+<pre><code>The default Feature WIP is 1
+</code></pre>
+
+<pre><code>The wizard starts a new Team at a Feature WIP of 1
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.test.tsx</p>
+
+<p>CreateTeamWizard &gt; keeps the Team defaults the backend uses</p>
+
+<pre><code>a wizard that ignores the default; the create row reads the saved value
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A Team&#x27;s metrics view is shown for a Team with Feature WIP 5, and for one with 1, while its stored settings still say it adjusts itself
+</code></pre>
+
+<pre><code>The view shows Feature WIP 5, and 1
+</code></pre>
+
+<pre><code>The metrics page always shows the Team&#x27;s Feature WIP number
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.test.tsx</p>
+
+<p>TeamMetricsView component &gt; shows a Team&#x27;s Feature WIP of %i whatever its stored settings still say about adjusting it</p>
+
+<pre><code>a view that still hides a Feature WIP of 0; the design stores none below 1
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
