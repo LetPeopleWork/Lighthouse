@@ -2,6 +2,7 @@ using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+using Lighthouse.Backend.Modules.WorkItems;
 using Lighthouse.Backend.Platform.UpdateQueue;
 using System.Net;
 using System.Text.Json;
@@ -103,6 +104,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
         {
             services.RemoveAll<IForecastService>();
             services.AddLeafCapacity();
+            services.AddDefaultSizeGuess();
+            services.AddForecastFingerprint();
             services.AddScoped<IForecastService, ForecastService>();
 
             services.RemoveAll<IDrawStreamFactory>();

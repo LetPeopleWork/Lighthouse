@@ -13,6 +13,7 @@ using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.WorkItems;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Implementation;
 using Lighthouse.Backend.Platform.DomainEvents;
@@ -282,6 +283,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
         {
             services.AddSingleton<ILighthouseClock>(clock);
             services.AddLeafCapacity();
+            services.AddDefaultSizeGuess();
+            services.AddForecastFingerprint();
             services.AddScoped(_ => PortDoubles.PremiumLicence());
             services.AddScoped(_ => PortDoubles.SettingsAsSeeded());
             services.AddScoped(_ => PortDoubles.SignInOff());

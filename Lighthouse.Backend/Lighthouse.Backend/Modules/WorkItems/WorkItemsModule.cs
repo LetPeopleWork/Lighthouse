@@ -1,8 +1,11 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
+using Lighthouse.Backend.Modules.WorkItems.Adapters.Startup;
 using Lighthouse.Backend.Modules.WorkItems.Application.Dependencies;
 using Lighthouse.Backend.Modules.WorkItems.Application;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies;
+using Lighthouse.Backend.Platform.Seeding;
 
 namespace Lighthouse.Backend.Modules.WorkItems
 {
@@ -24,6 +27,14 @@ namespace Lighthouse.Backend.Modules.WorkItems
             serviceCollection.AddScoped<IBlockedItemService, BlockedItemService>();
 
             return serviceCollection;
+        }
+
+        public static IServiceCollection AddDefaultSizeGuess(this IServiceCollection services)
+        {
+            services.AddScoped<IDefaultSizeGuessStore, DefaultSizeGuessStore>();
+            services.AddScoped<ISeeder, DefaultSizeGuessSeeder>();
+
+            return services;
         }
     }
 }

@@ -9,6 +9,7 @@ using Lighthouse.Backend.Modules.Forecasting.Adapters.Startup;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
+using Lighthouse.Backend.Modules.WorkItems;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
@@ -300,6 +301,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
         private static void RegisterWhatTheScenariosDrive(IServiceCollection services)
         {
             services.AddLeafCapacity();
+            services.AddDefaultSizeGuess();
+            services.AddForecastFingerprint();
 
             var refreshSettings = new Mock<IAppSettingService>();
             refreshSettings.Setup(service => service.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 60, RefreshAfter = 180, StartDelay = 10 });

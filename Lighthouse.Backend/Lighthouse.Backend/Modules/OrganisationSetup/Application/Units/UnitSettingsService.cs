@@ -43,6 +43,15 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             return Task.FromResult(view);
         }
 
+        public Task<PortfolioSettingsView> ReadPortfolioSettings(int portfolioId, CancellationToken cancellationToken)
+        {
+            PortfolioSettingsView view = portfolioRepository.GetById(portfolioId) is { } portfolio
+                ? new PortfolioSettingsView.Found(portfolio)
+                : new PortfolioSettingsView.PortfolioNotFound(portfolioId);
+
+            return Task.FromResult(view);
+        }
+
         private async Task<UnitSaveOutcome> Saved<TUnit>(IRepository<TUnit> units, UnitId unit, Action<TUnit> applyRequestedSettings, CancellationToken cancellationToken)
             where TUnit : WorkTrackingSystemOptionsOwner
         {

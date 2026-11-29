@@ -1333,6 +1333,8 @@ namespace Lighthouse.Backend
             builder.Services.AddScoped<ISeeder, ApiKeyOwnerReconciliationSeeder>();
             builder.Services.AddForecasting();
             builder.Services.AddLeafCapacity();
+            builder.Services.AddDefaultSizeGuess();
+            builder.Services.AddForecastFingerprint();
             builder.Services.AddScoped<ISeeder, CategoryListNormalisationSeeder>();
             builder.Services.AddScoped<ISeeder, EveryoneSignedInSeeder>();
 

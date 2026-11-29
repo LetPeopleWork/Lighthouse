@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.Modules.Forecasting;
+using Lighthouse.Backend.Modules.WorkItems;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
@@ -63,6 +64,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates
         {
             services.RemoveAll<IForecastService>();
             services.AddLeafCapacity();
+            services.AddDefaultSizeGuess();
+            services.AddForecastFingerprint();
             services.AddScoped<IForecastService, ForecastService>();
 
             services.RemoveAll<IDrawStreamFactory>();

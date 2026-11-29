@@ -1,11 +1,15 @@
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.API.Helpers
 {
     public static class PortfolioExtensions
     {
+        public static PortfolioSettingDto ToPortfolioSettingDto(this Portfolio portfolio, DefaultSizeGuessValues sizeGuess, ISet<int>? readableTeamIds = null)
+            => new(portfolio, readableTeamIds);
+
         public static void SyncWithPortfolioSettings(this Portfolio project, PortfolioSettingDto portfolioSetting, IRepository<Team> teamRepo)
         {
             project.Name = portfolioSetting.Name;

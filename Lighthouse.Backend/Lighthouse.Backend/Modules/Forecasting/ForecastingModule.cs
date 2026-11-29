@@ -45,5 +45,13 @@ namespace Lighthouse.Backend.Modules.Forecasting
 
             return services;
         }
+
+        public static IServiceCollection AddForecastFingerprint(this IServiceCollection services)
+        {
+            services.AddScoped<IForecastInputFingerprintStore, ForecastInputFingerprintStore>();
+            services.AddScoped<ISeeder, ForecastFingerprintSeeder>();
+
+            return services;
+        }
     }
 }

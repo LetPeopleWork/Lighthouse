@@ -2,6 +2,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Startup;
 using Lighthouse.Backend.Modules.Forecasting;
+using Lighthouse.Backend.Modules.WorkItems;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Lighthouse.Backend.Cache;
@@ -319,6 +320,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             });
             services.AddSingleton<ForecastSimulation>();
             services.AddLeafCapacity();
+            services.AddDefaultSizeGuess();
+            services.AddForecastFingerprint();
             services.AddScoped<IForecastService, ForecastService>();
         }
 

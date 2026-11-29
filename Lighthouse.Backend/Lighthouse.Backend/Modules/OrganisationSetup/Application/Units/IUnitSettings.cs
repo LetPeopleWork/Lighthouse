@@ -16,5 +16,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
         Task<RefreshRequest> RequestRefresh(UnitId unit, CancellationToken cancellationToken);
 
         Task<TeamSettingsView> ReadTeamSettings(int teamId, CancellationToken cancellationToken);
+
+        Task<PortfolioSettingsView> ReadPortfolioSettings(int portfolioId, CancellationToken cancellationToken);
     }
 }
