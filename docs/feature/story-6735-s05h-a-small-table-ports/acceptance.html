@@ -156,7 +156,61 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
-<p>None.</p>
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The optional-feature architecture rule runs over the compiled production code, and three made-up callers that ask for a table repository by constructor parameter, by field and inside a method body are checked by the same rule
+</code></pre>
+
+<pre><code>The rule names no production type outside the composition root and the persistence adapters that asks for the repository of optional features, names each of the three made-up callers, and leaves a made-up caller of another table alone
+</code></pre>
+
+<pre><code>A new caller that reads or writes optional features through the whole-table repository is refused at build time, so every caller uses the narrow named reader or store
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/OptionalFeaturePortsArchUnitTest.cs</p>
+
+<p>OptionalFeaturePortsArchUnitTest</p>
+
+<pre><code>A rule that scans only constructors, or that names any repository mention regardless of its table, would still accept a caller resolving the repository in a method body or wrongly name a caller of another table; the three made-up callers and the bystander close both gaps
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Optional-feature rows that all carry the same Id are stored on SQLite and Postgres, then looked up by key and listed through the named reader, and one row is changed and saved through the named store and read again in a new scope
+</code></pre>
+
+<pre><code>A lookup by key gives the single row that filtering all rows by that key gives, nothing for a key nobody holds, each of the same-Id rows by its own key, the statement sent to the database carries a WHERE on Key, and the saved change is read back with the other rows unchanged
+</code></pre>
+
+<pre><code>Optional features show the same answers and keep the same stored rows as before, on both databases, and a lookup asks the database for one row instead of reading the whole table
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/OptionalFeatureReadsParityOnBothProvidersTests.cs</p>
+
+<p>OptionalFeatureReadsParityOnBothProvidersTests</p>
+
+<pre><code>A lookup that reads every row and filters in memory would still return the right row; the recorded WHERE-on-Key check rejects it. A save that rewrites every row would still read back the changed row; the unchanged-rows comparison rejects it
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

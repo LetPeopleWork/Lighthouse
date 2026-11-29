@@ -1,10 +1,48 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F298",
+"test": "OptionalFeaturePortsArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/OptionalFeaturePortsArchUnitTest.cs"
+},
+"expected": "F296",
+"stimulus": "F295",
+"user_result": "F297"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F302",
+"test": "OptionalFeatureReadsParityOnBothProvidersTests",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/OptionalFeatureReadsParityOnBothProvidersTests.cs"
+},
+"expected": "F300",
+"stimulus": "F299",
+"user_result": "F301"
+}
+]
+},
 "counters": {
 "B": 2,
 "C": 2,
 "D": 10,
 "E": 6,
-"F": 294,
+"F": 302,
 "K": 5,
 "L": 4,
 "P": 3,
@@ -2041,8 +2079,16 @@
 "F292": "A user cannot see stored row shape or extra writes, only the state the product shows after the write.",
 "F293": "On SQLite and Postgres, a filtered lookup of these tables returns only the matching rows, and the filter is applied inside the database.",
 "F294": "A user sees only the filtered result; the SQL sent to the database is not visible from the product, so only a database query capture can show where the filter ran.",
+"F295": "The optional-feature architecture rule runs over the compiled production code, and three made-up callers that ask for a table repository by constructor parameter, by field and inside a method body are checked by the same rule",
+"F296": "The rule names no production type outside the composition root and the persistence adapters that asks for the repository of optional features, names each of the three made-up callers, and leaves a made-up caller of another table alone",
+"F297": "A new caller that reads or writes optional features through the whole-table repository is refused at build time, so every caller uses the narrow named reader or store",
+"F298": "A rule that scans only constructors, or that names any repository mention regardless of its table, would still accept a caller resolving the repository in a method body or wrongly name a caller of another table; the three made-up callers and the bystander close both gaps",
+"F299": "Optional-feature rows that all carry the same Id are stored on SQLite and Postgres, then looked up by key and listed through the named reader, and one row is changed and saved through the named store and read again in a new scope",
 "F3": "Each caller of optional features, app settings, blackout periods, recurring blackout rules, OAuth credentials and the licence depends on a named, role-specific port with only the members it uses, and a rule refuses any new production dependency on IRepository<X> for these tables outside the composition root and the persistence adapters",
 "F30": "Producers and consumers of the new ports sit in one deployable and change in the same commit as their callers; no wire format, schema, persisted data or release schedule changes, so the primary oracle covers them",
+"F300": "A lookup by key gives the single row that filtering all rows by that key gives, nothing for a key nobody holds, each of the same-Id rows by its own key, the statement sent to the database carries a WHERE on Key, and the saved change is read back with the other rows unchanged",
+"F301": "Optional features show the same answers and keep the same stored rows as before, on both databases, and a lookup asks the database for one row instead of reading the whole table",
+"F302": "A lookup that reads every row and filters in memory would still return the right row; the recorded WHERE-on-Key check rejects it. A save that rewrites every row would still read back the changed row; the unchanged-rows comparison rejects it",
 "F31": "Existing public ports: controllers and application services of the slice callers; per-slice ports for the provider tests",
 "F32": "Named reader and store ports with plain adapters over LighthouseAppContext; IFeatureRepository (existing)",
 "F33": "Callers depend inward on Contracts and Application ports; adapters in Adapters/Persistence depend on the context; no production type outside the composition root and the persistence adapters depends on IRepository<X> for the slice tables",
