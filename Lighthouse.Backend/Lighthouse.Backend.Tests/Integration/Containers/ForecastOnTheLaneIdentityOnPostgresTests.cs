@@ -215,7 +215,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 .Setup(metrics => metrics.GetForecastThroughputStatus(It.IsAny<Team>(), It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(throughput, false, null));
 
-            return new ForecastService(global::Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam, 
+            return new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 new NotSoRandomNumberService(),
                 NullLogger<ForecastService>.Instance,
                 teamMetrics.Object,

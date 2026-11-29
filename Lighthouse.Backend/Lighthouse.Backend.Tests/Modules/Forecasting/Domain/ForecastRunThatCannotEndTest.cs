@@ -164,7 +164,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
 
         private ForecastService AForecastService()
             => new(
-                global::Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam,
+                LeafCapacityFromTheTeam.OfNoTeam,
                 new RandomNumberService(),
                 logger.Object,
                 teamMetricsServiceMock.Object,

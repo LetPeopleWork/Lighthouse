@@ -108,7 +108,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var portfolio = new Portfolio { Id = 1, Name = "Portfolio" };
             portfolio.UpdateFeatures(features);
 
-            var forecastService = new ForecastService(global::Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam, 
+            var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 new RandomNumberService(),
                 Mock.Of<ILogger<ForecastService>>(),
                 teamMetricsServiceMock.Object,

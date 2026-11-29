@@ -85,7 +85,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private ForecastService CreateSubject(ThreadsAForecastRoundRanOn round, ForecastSimulationLimits limits)
         {
-            return new ForecastService(global::Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam, 
+            return new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 new NotSoRandomNumberService(),
                 Mock.Of<ILogger<ForecastService>>(),
                 teamMetricsServiceMock.Object,

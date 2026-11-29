@@ -142,7 +142,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             var features = new FeatureRepository(context, FeatureOrderingTestHelper.FollowingTheTracker(), NullLogger<FeatureRepository>.Instance);
 
-            return new ForecastService(global::Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam, 
+            return new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 new NotSoRandomNumberService(),
                 NullLogger<ForecastService>.Instance,
                 teamMetrics.Object,

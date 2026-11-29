@@ -282,7 +282,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
 
         private static ForecastService BuildForecastService()
         {
-            return new ForecastService(global::Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam, 
+            return new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 new RandomNumberService(),
                 Mock.Of<ILogger<ForecastService>>(),
                 Mock.Of<ITeamMetricsService>(),
