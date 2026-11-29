@@ -1,0 +1,1516 @@
+{
+"counters": {
+"B": 1,
+"C": 1,
+"F": 198,
+"L": 6,
+"N": 4,
+"P": 4,
+"S": 1,
+"T": 3,
+"Y": 5
+},
+"design": {
+"paradigm": "object_oriented",
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/FeatureWipIsANumberTest.cs",
+"public_oracle": {
+"expected": "F13",
+"falsifier": "F14",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4"
+],
+"stimulus": "F12"
+},
+"records": {
+"agreement": [
+{
+"contract": "Team settings wire shape (TeamSettingDto, PUT/POST/GET)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamSettingDto.cs:49",
+"party": "Producer",
+"reason": "F98"
+},
+{
+"contract": "Team settings wire shape (TeamSettingDto, PUT/POST/GET)",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/models/Team/TeamSettings.ts:13",
+"party": "Consumer",
+"reason": "F99"
+},
+{
+"contract": "Team settings wire shape (TeamSettingDto, PUT/POST/GET)",
+"decision": "Migrated",
+"locator": "Lighthouse.EndToEndTests/tests/helpers/api/teams.ts:26",
+"party": "Consumer",
+"reason": "F99"
+},
+{
+"contract": "Team settings wire shape (TeamSettingDto, PUT/POST/GET)",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse-Clients:automaticallyAdjustFeatureWIP",
+"party": "Consumer",
+"reason": "F100"
+},
+{
+"contract": "ILeafCapacityStore staging outcome",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs:37",
+"party": "Producer",
+"reason": "F101"
+},
+{
+"contract": "ILeafCapacityStore staging outcome",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:127",
+"party": "Consumer",
+"reason": "F102"
+},
+{
+"contract": "ILeafCapacityStore staging outcome",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:168",
+"party": "Consumer",
+"reason": "F102"
+},
+{
+"contract": "Teams and LeafCapacities Feature WIP columns",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/20261129130630_AddLeafCapacities.cs:19",
+"party": "Producer",
+"reason": "F103"
+},
+{
+"contract": "Teams and LeafCapacities Feature WIP columns",
+"decision": "UnchangedCompatible",
+"locator": "previous release (rollback)",
+"party": "Consumer",
+"reason": "F104"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ExpandOnlyMigrationGuardTest",
+"id": "T1",
+"obligation": "F195",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ExpandOnlyMigrationGuardTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ForecastingModuleBoundariesArchUnitTest|FullyQualifiedName~ForecastingDomainLayoutArchUnitTest|FullyQualifiedName~FlowMetricsDoesNotReachForecastingArchUnitTest|FullyQualifiedName~ContextContractsArchUnitTest",
+"id": "T2",
+"obligation": "F196",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F108",
+"driven_ports": [
+"F107"
+],
+"driving_port": "F106",
+"failures": [
+{
+"condition": "F109",
+"id": "B1",
+"observation": "F110",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F145",
+"bypass": "F147",
+"constructor": "FeatureWip.Requested",
+"consumer": "LeafCapacityStore.Stage",
+"harm": "F144",
+"id": "C1",
+"owner": "FeatureWip",
+"proposition": "F143",
+"public_observation": "F146"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F163",
+"design": "Pass",
+"evidence": [
+"docs/feature/story-6737-feature-wip-is-a-number/models/feature_wip.qnt"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F162"
+},
+{
+"axis": "Inhabitation",
+"basis": "F165",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F164"
+},
+{
+"axis": "PublicReachability",
+"basis": "F167",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F166"
+},
+{
+"axis": "Liveness",
+"basis": "F169",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F168"
+}
+],
+"constraints": [
+"F26",
+"F27",
+"F28",
+"F29",
+"F30",
+"F31"
+],
+"constructors": [
+{
+"name": "FeatureWip.Requested",
+"signature": "int -> FeatureWipRequest (Accepted(FeatureWip) | Refused(reason))"
+},
+{
+"name": "FeatureWip.CarriedOverFrom",
+"signature": "int stored -> FeatureWip (value max(1, stored))"
+}
+],
+"contract_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~FeatureWipWireContractTest",
+"consumer": "Lighthouse-Clients CLI and MCP (separate release)",
+"contract": "Team settings wire shape (TeamSettingDto)",
+"id": "T3",
+"obligation": "F197",
+"observation": "F198",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Forecasting/FeatureWipWireContractTest.cs",
+"producer": "TeamController / TeamsController"
+}
+],
+"decisions": [
+"F15",
+"F16",
+"F17",
+"F18",
+"F19",
+"F20",
+"F21",
+"F22",
+"F23",
+"F24",
+"F25"
+],
+"equality": [
+{
+"definition": "F115",
+"under": "Feature WIP observations"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "production-domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/LeafCapacity.cs:53",
+"reason": "F64"
+},
+{
+"decision": "Changed",
+"kind": "production-domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/SimulatedRun.cs:108",
+"reason": "F65"
+},
+{
+"decision": "Changed",
+"kind": "public-interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ILeafCapacityStore.cs:16",
+"reason": "F66"
+},
+{
+"decision": "Changed",
+"kind": "public-interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/LeafCapacityValues.cs:9",
+"reason": "F67"
+},
+{
+"decision": "Changed",
+"kind": "production-adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs:37",
+"reason": "F68"
+},
+{
+"decision": "Changed",
+"kind": "production-adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:127",
+"reason": "F69"
+},
+{
+"decision": "Changed",
+"kind": "production-adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:168",
+"reason": "F70"
+},
+{
+"decision": "Changed",
+"kind": "production-adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:74",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "wire-dto",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamSettingDto.cs:49",
+"reason": "F72"
+},
+{
+"decision": "Changed",
+"kind": "production-application",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs:864",
+"reason": "F73"
+},
+{
+"decision": "Migrated",
+"kind": "persistence-migration",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/20261129130630_AddLeafCapacities.cs:1",
+"reason": "F74"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "model",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs:13",
+"reason": "F75"
+},
+{
+"decision": "Changed",
+"kind": "demo-data",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Factories/DemoDataFactory.cs:54",
+"reason": "F76"
+},
+{
+"decision": "Changed",
+"kind": "tests",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs:902",
+"reason": "F77"
+},
+{
+"decision": "Changed",
+"kind": "tests",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs:388",
+"reason": "F78"
+},
+{
+"decision": "Changed",
+"kind": "tests",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/LeafCapacityFromTheTeam.cs:22",
+"reason": "F79"
+},
+{
+"decision": "Changed",
+"kind": "tests",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamControllerTest.cs:291",
+"reason": "F80"
+},
+{
+"decision": "Changed",
+"kind": "frontend-component",
+"locator": "Lighthouse.Frontend/src/components/Common/BaseSettings/FlowMetricsConfigurationComponent.tsx:116",
+"reason": "F81"
+},
+{
+"decision": "Changed",
+"kind": "frontend-model",
+"locator": "Lighthouse.Frontend/src/models/Team/TeamSettings.ts:13",
+"reason": "F82"
+},
+{
+"decision": "Changed",
+"kind": "frontend-component",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.tsx:45",
+"reason": "F83"
+},
+{
+"decision": "Changed",
+"kind": "frontend-component",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.tsx:84",
+"reason": "F54"
+},
+{
+"decision": "Changed",
+"kind": "frontend-component",
+"locator": "Lighthouse.Frontend/src/components/Common/QuickSettings/PortfolioFeatureWipQuickSetting.tsx:344",
+"reason": "F84"
+},
+{
+"decision": "Changed",
+"kind": "e2e-page-object",
+"locator": "Lighthouse.EndToEndTests/tests/models/teams/TeamEditPage.ts:52",
+"reason": "F85"
+},
+{
+"decision": "Changed",
+"kind": "docs",
+"locator": "docs/teams/edit.md:235",
+"reason": "F86"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/FeatureWip.cs:1",
+"reason": "F87"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CapacityStaging.cs:1",
+"reason": "F88"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/LeafCapacity.cs:1",
+"reason": "F89"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/SimulatedRun.cs:1",
+"reason": "F90"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ILeafCapacityStore.cs:1",
+"reason": "F91"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/LeafCapacityValues.cs:1",
+"reason": "F37"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/LeafCapacityView.cs:1",
+"reason": "F38"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs:1",
+"reason": "F39"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:1",
+"reason": "F40"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:1",
+"reason": "F41"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:1",
+"reason": "F42"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamSettingDto.cs:1",
+"reason": "F44"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs:1",
+"reason": "F92"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Factories/DemoDataFactory.cs:1",
+"reason": "F46"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations:1",
+"reason": "F93"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations:1",
+"reason": "F94"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs:1",
+"reason": "F48"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/LeafCapacityFromTheTeam.cs:1",
+"reason": "F49"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamControllerTest.cs:1",
+"reason": "F50"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Frontend/src/components/Common/BaseSettings/FlowMetricsConfigurationComponent.tsx:1",
+"reason": "F51"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Frontend/src/models/Team/TeamSettings.ts:1",
+"reason": "F52"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.tsx:1",
+"reason": "F53"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.tsx:1",
+"reason": "F54"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Frontend/src/components/Common/QuickSettings/PortfolioFeatureWipQuickSetting.tsx:1",
+"reason": "F55"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Frontend/src/components/Common/QuickSettings/FeatureWipQuickSetting.tsx:1",
+"reason": "F56"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Frontend/src/components/Common/QuickSettings/WipSettingDialog.tsx:1",
+"reason": "F57"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Frontend/src/tests/TestDataProvider.ts:1",
+"reason": "F58"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.EndToEndTests/tests/models/teams/TeamEditPage.ts:1",
+"reason": "F59"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.EndToEndTests/tests/helpers/api/teams.ts:1",
+"reason": "F60"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "docs/teams/edit.md:1",
+"reason": "F95"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "docs/portfolios/detail.md:1",
+"reason": "F96"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "docs/concepts/howlighthouseforecasts.md:1",
+"reason": "F97"
+}
+],
+"laws": [
+{
+"evidence": [
+"docs/feature/story-6737-feature-wip-is-a-number/models/feature_wip.qnt"
+],
+"id": "L1",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "FeatureWip",
+"statement": "F116",
+"treatment": {
+"cases": [
+"F117",
+"F118",
+"F119",
+"F120",
+"F121"
+],
+"kind": "Finite",
+"reason": "F122"
+}
+},
+{
+"evidence": [
+"docs/feature/story-6737-feature-wip-is-a-number/models/feature_wip.qnt"
+],
+"id": "L2",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "FeatureWip",
+"statement": "F123",
+"treatment": {
+"cases": [
+"F124",
+"F125",
+"F126",
+"F127"
+],
+"kind": "Finite",
+"reason": "F122"
+}
+},
+{
+"evidence": [
+"docs/feature/story-6737-feature-wip-is-a-number/models/feature_wip.qnt"
+],
+"id": "L3",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "LeafCapacityStore",
+"statement": "F128",
+"treatment": {
+"cases": [
+"F129",
+"F130",
+"F131",
+"F132"
+],
+"kind": "Finite",
+"reason": "F122"
+}
+},
+{
+"evidence": [
+"docs/feature/story-6737-feature-wip-is-a-number/models/feature_wip.qnt"
+],
+"id": "L4",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "TeamMetricsService",
+"statement": "F133",
+"treatment": {
+"cases": [
+"F134",
+"F135",
+"F136"
+],
+"kind": "Finite",
+"reason": "F122"
+}
+},
+{
+"evidence": [
+"docs/feature/story-6737-feature-wip-is-a-number/models/feature_wip.qnt"
+],
+"id": "L5",
+"kind": "Refinement",
+"layer": "Infrastructure",
+"owner": "FeatureWipIsANumberMigration",
+"statement": "F137",
+"treatment": {
+"cases": [
+"F125",
+"F138",
+"F126",
+"F139"
+],
+"kind": "Finite",
+"reason": "F122"
+}
+},
+{
+"id": "L6",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "TeamSettingDto",
+"statement": "F140",
+"treatment": {
+"cases": [
+"F141",
+"F142"
+],
+"kind": "Finite",
+"reason": "F122"
+}
+}
+],
+"models": [
+{
+"assumptions": [
+"F156",
+"F157"
+],
+"atoms": [
+{
+"kind": "State",
+"name": "teamWip",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs:11",
+"symbol": "Team.FeatureWIP"
+},
+{
+"kind": "State",
+"name": "capacityWip",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/LeafCapacity.cs:16",
+"symbol": "LeafCapacity.FeatureWip"
+},
+{
+"kind": "State",
+"name": "migrated",
+"site": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations",
+"symbol": "the 6737 data migration (model-only flag for its once-only run)"
+},
+{
+"kind": "State",
+"name": "stale",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/LeafCapacitySeeder.cs:22",
+"symbol": "model-only: a rolled-back release wrote the column after the last seed"
+},
+{
+"kind": "Action",
+"name": "Save",
+"site": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:127",
+"symbol": "ILeafCapacityStore.Stage"
+},
+{
+"kind": "Action",
+"name": "Refresh",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs:860",
+"symbol": "TeamMetricsService.UpdateTeamMetrics"
+},
+{
+"kind": "Action",
+"name": "Seed",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/LeafCapacitySeeder.cs:22",
+"symbol": "LeafCapacitySeeder.Seed"
+},
+{
+"kind": "Action",
+"name": "Migrate",
+"site": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations",
+"symbol": "the 6737 data migration Up()"
+},
+{
+"kind": "Action",
+"name": "OldReleaseWrites",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs:11",
+"symbol": "model-only: previous release writing Team.FeatureWIP"
+},
+{
+"kind": "Constant",
+"name": "Least",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/FeatureWip.cs",
+"symbol": "FeatureWip.Least"
+}
+],
+"language": "Quint",
+"mutants": [
+{
+"description": "F158",
+"id": "N1",
+"kills": [
+"capacityAtLeastOne"
+]
+},
+{
+"description": "F159",
+"id": "N2",
+"kills": [
+"refreshKeepsWip"
+]
+},
+{
+"description": "F160",
+"id": "N3",
+"kills": [
+"refusalWritesNothing"
+]
+},
+{
+"description": "F161",
+"id": "N4",
+"kills": [
+"forecastUnchanged"
+]
+}
+],
+"path": "docs/feature/story-6737-feature-wip-is-a-number/models/feature_wip.qnt",
+"properties": [
+{
+"kind": "Invariant",
+"name": "capacityAtLeastOne",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/LeafCapacity.cs:16",
+"statement": "F152",
+"symbol": "LeafCapacity.FeatureWip"
+},
+{
+"kind": "Invariant",
+"name": "refreshKeepsWip",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs:860",
+"statement": "F153",
+"symbol": "TeamMetricsService.UpdateTeamMetrics"
+},
+{
+"kind": "Invariant",
+"name": "refusalWritesNothing",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ILeafCapacityStore.cs:16",
+"statement": "F154",
+"symbol": "ILeafCapacityStore.Stage"
+},
+{
+"kind": "Invariant",
+"name": "forecastUnchanged",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/SimulatedRun.cs:108",
+"statement": "F155",
+"symbol": "SimulatedRun.HowManyFeaturesAtOnce"
+}
+]
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F105"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F112",
+"description": "F111",
+"result_type": "int"
+},
+{
+"cannot_distinguish": "F114",
+"description": "F113",
+"result_type": "HTTP status + problem code"
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/FeatureWip.cs:1",
+"reason": "F32",
+"symbol": "FeatureWip"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CapacityStaging.cs:1",
+"reason": "F33",
+"symbol": "CapacityStaging"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/LeafCapacity.cs:68",
+"reason": "F34",
+"symbol": "TakeTheColumnsOf"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/SimulatedRun.cs:108",
+"reason": "F35",
+"symbol": "HowManyFeaturesAtOnce"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ILeafCapacityStore.cs:16",
+"reason": "F36",
+"symbol": "Stage"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/LeafCapacityValues.cs:9",
+"reason": "F37",
+"symbol": "AutomaticallyAdjustFeatureWip"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/LeafCapacityView.cs:10",
+"reason": "F38",
+"symbol": "AutomaticallyAdjustFeatureWip"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs:37",
+"reason": "F39",
+"symbol": "Stage"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:127",
+"reason": "F40",
+"symbol": "Stage"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:168",
+"reason": "F41",
+"symbol": "StageForNewTeam"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs:74",
+"reason": "F42",
+"symbol": "AutomaticallyAdjustFeatureWIP"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/ThroughputHistoryValidator.cs:5",
+"reason": "F43",
+"symbol": "ThroughputHistoryValidator"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamSettingDto.cs:49",
+"reason": "F44",
+"symbol": "AutomaticallyAdjustFeatureWIP"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs:869",
+"reason": "F45",
+"symbol": "UpdateFeatureWipForTeam"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Factories/DemoDataFactory.cs:54",
+"reason": "F46",
+"symbol": "AutomaticallyAdjustFeatureWIP"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/20261129130630_AddLeafCapacities.cs:19",
+"reason": "F47",
+"symbol": "FeatureWip"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs:902",
+"reason": "F48",
+"symbol": "AutomaticallyAdjustFeatureWIP"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/LeafCapacityFromTheTeam.cs:22",
+"reason": "F49",
+"symbol": "LeafCapacityView"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamControllerTest.cs:291",
+"reason": "F50",
+"symbol": "AutomaticallyAdjustFeatureWIP"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/BaseSettings/FlowMetricsConfigurationComponent.tsx:116",
+"reason": "F51",
+"symbol": "handleFeatureWipEnableChange"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/Team/TeamSettings.ts:13",
+"reason": "F52",
+"symbol": "automaticallyAdjustFeatureWIP"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.tsx:45",
+"reason": "F53",
+"symbol": "automaticallyAdjustFeatureWIP"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.tsx:84",
+"reason": "F54",
+"symbol": "automaticallyAdjustFeatureWIP"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/QuickSettings/PortfolioFeatureWipQuickSetting.tsx:1",
+"reason": "F55",
+"symbol": "PortfolioFeatureWipQuickSetting"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/QuickSettings/FeatureWipQuickSetting.tsx:1",
+"reason": "F56",
+"symbol": "FeatureWipQuickSetting"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/QuickSettings/WipSettingDialog.tsx:106",
+"reason": "F57",
+"symbol": "min"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/tests/TestDataProvider.ts:39",
+"reason": "F58",
+"symbol": "automaticallyAdjustFeatureWIP"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.EndToEndTests/tests/models/teams/TeamEditPage.ts:52",
+"reason": "F59",
+"symbol": "automaticallyAdjustFeatureWIPCheckBox"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.EndToEndTests/tests/helpers/api/teams.ts:26",
+"reason": "F60",
+"symbol": "automaticallyAdjustFeatureWIP"
+},
+{
+"decision": "Extend",
+"locator": "docs/teams/edit.md:235",
+"reason": "F61",
+"symbol": "Automatically Adjust Feature WIP"
+},
+{
+"decision": "Extend",
+"locator": "docs/portfolios/detail.md:118",
+"reason": "F61",
+"symbol": "Automatically Adjust Feature WIP"
+},
+{
+"decision": "Extend",
+"locator": "docs/concepts/howlighthouseforecasts.md:114",
+"reason": "F61",
+"symbol": "Feature WIP"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations",
+"reason": "F62",
+"symbol": "Migrations"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations",
+"reason": "F62",
+"symbol": "Migrations"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/20261129130640_AddLeafCapacities.cs:19",
+"reason": "F63",
+"symbol": "FeatureWip"
+}
+],
+"risks": [
+{
+"allowed": "F172",
+"forbidden": "F173",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "LeafCapacitySeeder",
+"preserved": "F171",
+"residue": "F174",
+"source": "F170"
+},
+{
+"allowed": "F177",
+"forbidden": "F178",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "TeamController",
+"preserved": "F176",
+"residue": "F179",
+"source": "F175"
+},
+{
+"allowed": "F182",
+"forbidden": "F183",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "LeafCapacitySeeder",
+"preserved": "F181",
+"residue": "F184",
+"source": "F180"
+},
+{
+"allowed": "F187",
+"forbidden": "F188",
+"id": "Y4",
+"kind": "Bypass",
+"owner": "FeatureWip",
+"preserved": "F186",
+"residue": "F189",
+"source": "F185"
+},
+{
+"allowed": "F192",
+"forbidden": "F193",
+"id": "Y5",
+"kind": "SinglePointOfFailure",
+"owner": "FlowMetricsConfigurationComponent",
+"preserved": "F191",
+"residue": "F194",
+"source": "F190"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "FeatureWip",
+"state": "F148"
+},
+{
+"kind": "Excluded",
+"owner": "LeafCapacityStore",
+"state": "F149"
+},
+{
+"kind": "Excluded",
+"owner": "TeamMetricsService",
+"state": "F150"
+},
+{
+"kind": "Unknown",
+"owner": "LeafCapacitySeeder",
+"state": "F151"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Forecasting/FeatureWipWireContractTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureWipUpgradeMigrationTests.cs",
+"Lighthouse.Frontend/src/components/Common/BaseSettings/FlowMetricsConfigurationComponent.test.tsx"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/FeatureWip.cs",
+"reason": "F11"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/CapacityStaging.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/LeafCapacity.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/SimulatedRun.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ILeafCapacityStore.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/LeafCapacityValues.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/LeafCapacityView.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/TeamExtensions.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/TeamSettingDto.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Factories/DemoDataFactory.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/LeafCapacityFromTheTeam.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamControllerTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/BaseSettings/FlowMetricsConfigurationComponent.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Team/TeamSettings.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamMetricsView.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/QuickSettings/PortfolioFeatureWipQuickSetting.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/QuickSettings/FeatureWipQuickSetting.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/QuickSettings/WipSettingDialog.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/tests/TestDataProvider.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.EndToEndTests/tests/models/teams/TeamEditPage.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.EndToEndTests/tests/helpers/api/teams.ts"
+},
+{
+"change": "Extend",
+"path": "docs/teams/edit.md"
+},
+{
+"change": "Extend",
+"path": "docs/portfolios/detail.md"
+},
+{
+"change": "Extend",
+"path": "docs/concepts/howlighthouseforecasts.md"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Tests.Acceptance.Forecasting.FeatureWipIsANumberTest|FullyQualifiedName~FeatureWipWireContractTest|FullyQualifiedName~FeatureWipUpgradeMigrationTests --logger trx",
+"pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/BaseSettings/FlowMetricsConfigurationComponent.test.tsx"
+]
+}
+}
+},
+"facts": {
+"F1": "I think we can remove the auto-adjust, it's not really used. Yes fold into story, and remove the \"use\" checkbox. default = 1, must be an int > 0. sketch is good apart from that.",
+"F10": "Feature WIP as one plain number, no auto-adjust",
+"F100": "Separate repository and release; it still sends the flag, which is accepted; a Feature WIP of 0 it might send is refused, checked at finalize per feature-delta.md.",
+"F101": "Returns CapacityStaging.",
+"F102": "Branches on FeatureWipRefused.",
+"F103": "New data migration maps values below 1 to 1 and the flag to false.",
+"F104": "Columns kept; it reads values of at least 1 and a false flag, so it neither auto-adjusts nor changes forecasts.",
+"F105": "Per touched file: FeatureWip.cs, CapacityStaging.cs new (one type each); LeafCapacity.cs, LeafCapacityValues.cs, LeafCapacityView.cs, ILeafCapacityStore.cs, LeafCapacityStore.cs, LeafCapacitySeeder.cs, SimulatedRun.cs, TeamController.cs, TeamsController.cs, TeamExtensions.cs, TeamSettingDto.cs, Team.cs, DemoDataFactory.cs hold one top-level type each: not-applicable. TeamMetricsService.cs holds TeamMetricsService and its private nested StoredTwiceWarnings, one top-level type: not-applicable. Frontend .tsx/.ts files hold components and hooks, not several types; TeamSettings.ts holds the one ITeamSettings interface: not-applicable. The migration files are produced by the generator Create-Migration.ps1 (dotnet ef): generated.",
+"F106": "ILeafCapacityStore.Stage / StageForNewTeam (Forecasting application port the settings save and create call) and ITeamMetricsService.UpdateTeamMetrics (FlowMetrics refresh); HTTP PUT /api/latest/teams/{id} and POST /api/latest/teams are the wire adapters over them",
+"F107": "LighthouseAppContext (Teams and LeafCapacities tables)",
+"F108": "API controllers -> Forecasting Contracts (ILeafCapacityStore, CapacityStaging) -> Forecasting adapter LeafCapacityStore -> Forecasting Domain (FeatureWip, LeafCapacity); FlowMetrics does not reach Forecasting",
+"F109": "Save or create requests Feature WIP below 1",
+"F11": "Domain value owning the least Feature WIP",
+"F110": "400 team-feature-wip-refused, title names the instance's Feature WIP term, detail 'Feature WIP must be a whole number of at least 1. Nothing was saved.'",
+"F111": "Feature WIP a Team holds, read through GET team settings and the LeafCapacity record",
+"F112": "whether a 1 was set by a user, the default or the carry-over of 0",
+"F113": "Save/create answer: 200 with settings, or 400 team-feature-wip-refused with nothing written",
+"F114": "which other refusal would also have applied after this one",
+"F115": "Two Teams are equal under this slice when their GET settings featureWIP, their LeafCapacity FeatureWip and their forecast's features-at-once agree; the stored flag is not observed.",
+"F116": "A requested Feature WIP is accepted exactly when it is at least 1, and the accepted value is the request",
+"F117": "-1 refused",
+"F118": "0 refused",
+"F119": "1 accepted as 1",
+"F12": "P1: at the capacity port (ServicePortHarness), stage a save of Feature WIP 0 and -1 for a Team holding 2, and a create with 0; wire contract: PUT and POST with featureWIP 0. P2: UpdateTeamMetrics for a Team with flag true, Feature WIP 1 and 3 Features in progress; wire: PUT with automaticallyAdjustFeatureWIP true and with it omitted. P3: run the real upgrade on SQLite and Postgres over Teams holding 0, 1 and an auto-adjusted 4, and LeafCapacities holding the same. P4: render FlowMetricsConfigurationComponent for a Team with featureWIP 2 and custom terms.",
+"F120": "2 accepted as 2",
+"F121": "int.MaxValue accepted",
+"F122": "Closed boundary cases around the least value 1; the test-writing skill prefers examples over generated inputs here",
+"F123": "A stored Feature WIP carries over as max(1, stored)",
+"F124": "-1 -> 1",
+"F125": "0 -> 1",
+"F126": "1 -> 1",
+"F127": "3 -> 3",
+"F128": "A save or create with Feature WIP below 1 is refused with 400 and changes neither the Team nor its LeafCapacity",
+"F129": "save 0 on a Team holding 2: refused, still 2 in both",
+"F13": "P1: FeatureWipRefused, the Team and its LeafCapacity still hold 2, no Team created; wire 400 code team-feature-wip-refused ending 'Nothing was saved.'; save of 3 stores 3. P2: Feature WIP stays 1; PUT answers 200 and GET answers automaticallyAdjustFeatureWIP false. P3: raw SQL reads 1, 1, 4 in both tables and the flag false; no column dropped. P4: one number input labelled with the custom Feature and WIP terms, value 2, min 1, and no checkbox whose label names Feature WIP or adjusting.",
+"F130": "save -1: refused",
+"F131": "create with 0: refused, no Team created",
+"F132": "save 3: saved, 3 in both",
+"F133": "A refresh never changes a Team's Feature WIP, whatever its stored flag and its Features in progress",
+"F134": "flag true, 3 Features in progress, Feature WIP 1: stays 1",
+"F135": "flag true, 0 in progress, Feature WIP 2: stays 2",
+"F136": "flag false: unchanged",
+"F137": "The upgrade maps every Team's stored Feature WIP v to max(1, v) in Teams and LeafCapacities and sets the flag false, so each Team's forecast input is unchanged",
+"F138": "auto-adjusted 4 -> 4, flag false",
+"F139": "rolled-back column 0 after upgrade: seeder reads 1",
+"F14": "Keeping UpdateFeatureWipForTeam turns P2 red (WIP becomes 3); removing the refusal turns P1 red (0 stored); a migration that updates only Teams turns P3 red (LeafCapacity 0); leaving either checkbox turns P4 red; a JsonRequired flag turns the omitted-field row red.",
+"F140": "GET team settings answers automaticallyAdjustFeatureWIP false; a save sending true or omitting it saves the other values",
+"F141": "send true -> 200, GET false",
+"F142": "omit -> 200",
+"F143": "No Team holds a Feature WIP below 1 through a new-release write",
+"F144": "A Feature WIP of 0 suggests an off mode Lighthouse does not have and shows 0 in settings",
+"F145": "int from the settings request or a stored column",
+"F146": "GET team settings featureWIP >= 1; 400 on a request below 1",
+"F147": "Team.FeatureWIP stays a public int property mapped by EF (outside writers: a previous release on rollback, raw SQL, DemoDataFactory); the seeder carry-over and the forecast's carry-over keep the read at least 1. C# types do not prove it: construction centralised, checked by tests.",
+"F148": "Feature WIP n >= 1 in Teams and LeafCapacities, flag false",
+"F149": "A new-release save or create storing Feature WIP below 1",
+"F15": "Forecasting's FeatureWip value owns the rule: Feature WIP is a Forecasting input of a leaf unit, so one domain value (Modules/Forecasting/Domain/FeatureWip.cs, Least = 1) decides refusal of a request below 1 (Requested -> Accepted or Refused with reason), the carry-over of a stored value below 1 as 1 (CarriedOverFrom), and the forecast's own read; SimulatedRun.HowManyFeaturesAtOnce stops repeating 'featureWip > 0 ? featureWip : 1' and calls it.",
+"F150": "A refresh changing Feature WIP",
+"F151": "Team column 0 written by a rolled-back previous release until the next start's seed; forecast still reads 1",
+"F152": "After the upgrade the capacity Feature WIP is at least 1",
+"F153": "No refresh changes the Feature WIP",
+"F154": "A request below 1 leaves the stored Feature WIP unchanged",
+"F155": "Outside a rollback window the capacity equals max(1, Team column), the value the forecast drew",
+"F156": "Values bounded to -1..4 and in-progress counts 0..5; the boundary 0/1 is what the laws turn on",
+"F157": "The new release serves saves and refreshes only after its start seed, so never inside a rollback window",
+"F158": "Seeder copies the column raw (no carry-over)",
+"F159": "Refresh sets Feature WIP to the Features in progress (auto-adjust kept)",
+"F16": "The capacity port refuses before any write: ILeafCapacityStore.Stage and StageForNewTeam return a named outcome (Contracts/CapacityStaging: Staged or FeatureWipRefused with reason) decided by FeatureWip; TeamController.UpdateTeam and TeamsController.CreateTeam already stage before the save, so on FeatureWipRefused they answer 400 (RefusedWithCode team-feature-wip-refused, title and detail ending 'Nothing was saved.') and never call SaveTeam or CreateTeam. Rejected: a static validator beside ThroughputHistoryValidator, because it would be a second owner of the least value and a boolean with no witness.",
+"F160": "Save stores any request (no refusal)",
+"F161": "Migration updates Teams but not LeafCapacities",
+"F162": "Feature WIP at least 1 on save and create",
+"F163": "Quint invariants capacityAtLeastOne and refusalWritesNothing hold (quint run, quint verify) and each fails on its mutant",
+"F164": "A Team with Feature WIP 1..n is constructible",
+"F165": "FeatureWip.Requested(1) accepts; default 1 from the wizard; migration carries 0 to 1",
+"F166": "Settings request -> FeatureWip.Requested -> LeafCapacityStore.Stage -> TeamController/TeamsController -> HTTP 400/200 and GET settings",
+"F167": "Every link names an existing symbol or the FeatureWip.cs / CapacityStaging.cs sites; no cycle",
+"F168": "Feature WIP refusal and refresh",
+"F169": "No liveness claim: every transition is a synchronous request, refresh or start step and nothing must eventually happen",
+"F17": "Remove the auto-adjust writer: TeamMetricsService.UpdateTeamMetrics no longer calls UpdateFeatureWipForTeam, and the method goes; this also removes the S5 defect where a refresh wrote only Team.FeatureWIP and left LeafCapacity stale. FlowMetrics then never writes a forecasting input.",
+"F170": "Negates 'only the new release writes the Team column': a rollback writes 0 or an auto-adjusted value",
+"F171": "Forecast reads max(1, column)",
+"F172": "Settings show the old release's value until the next start",
+"F173": "A capacity below 1 after the next start",
+"F174": "Window between rollback write and next start; owner LeafCapacitySeeder",
+"F175": "Negates 'clients send a valid Feature WIP': Lighthouse-Clients sends 0",
+"F176": "Nothing saved",
+"F177": "400 to the client",
+"F178": "0 stored",
+"F179": "Client may need a change, checked at finalize",
+"F18": "Keep the field on the wire, ignored: TeamSettingDto.AutomaticallyAdjustFeatureWIP stays but loses [JsonRequired], so existing clients (Lighthouse-Clients CLI/MCP) that send it and new ones that omit it both save; SyncTeamWithTeamSettings stops copying it; GET settings always answers false to keep the shape. LeafCapacityValues and LeafCapacityView drop AutomaticallyAdjustFeatureWip, since no reader is left; LeafCapacity keeps its mapped property, always written false.",
+"F180": "Negates 'the migration runs once on a consistent table': LeafCapacities empty or partial (S5 seeder not yet run)",
+"F181": "Teams column updated; seeder later carries over",
+"F182": "LeafCapacities UPDATE touches no rows",
+"F183": "A capacity below 1 after start",
+"F184": "None: the seeder runs after migrations at every start",
+"F185": "Raw writers of Team.FeatureWIP (EF property, DemoDataFactory, raw SQL)",
+"F186": "Forecast and seeder carry over",
+"F187": "A column value below 1",
+"F188": "A forecast drawing 0 Features at once",
+"F189": "C# cannot forbid the setter; FetchShapingPropertyGuardTest and the carry-over keep it harmless",
+"F19": "One data migration made with Create-Migration.ps1: expand-only Up() with SQL on both providers sets FeatureWIP to 1 where it is below 1 and AutomaticallyAdjustFeatureWIP to false in Teams, and the same for FeatureWip and AutomaticallyAdjustFeatureWip in LeafCapacities; no column is dropped or altered. A Team that auto-adjusted keeps its last value. Setting the flag false stops a rolled-back previous release from resuming the auto-adjust. Down() is empty: the old values are not recoverable and the previous release reads the new ones correctly.",
+"F190": "Second stressor set (walkthrough, not executed): autosave sends each keystroke, an emptied field sends nothing, a typed 0 gets 400",
+"F191": "Stored value unchanged",
+"F192": "The existing save-error look on the settings page",
+"F193": "A silent 0 saved",
+"F194": "UX: the user sees could-not-save until a number of at least 1 is typed",
+"F195": "Migrations stay expand-only: no FeatureWIP or AutomaticallyAdjustFeatureWIP column dropped or altered",
+"F196": "FeatureWip and CapacityStaging stay inside Forecasting's layers: Domain takes no Contracts, API reaches Forecasting only through Contracts, FlowMetrics does not reach Forecasting",
+"F197": "The Team settings wire shape stays compatible for clients released apart: PUT with automaticallyAdjustFeatureWIP true or omitted saves, GET answers it false, featureWIP 0 answers 400 team-feature-wip-refused",
+"F198": "status code, problem-details code, JSON property automaticallyAdjustFeatureWIP=false on GET",
+"F2": "Feature WIP is one plain number per Team that forecasts use as they always did, with no setting that suggests a mode Lighthouse does not have",
+"F20": "The seeder carries a stored 0 over as 1: LeafCapacity.CopiedFrom and TakeTheColumnsOf take Team.FeatureWIP through FeatureWip.CarriedOverFrom, so a Team column a rolled-back release wrote as 0 still reads 1 after the next start, which is what the forecast already drew from it.",
+"F21": "Frontend shows one number: FlowMetricsConfigurationComponent drops isFeatureWipEnabled and both checkboxes and keeps one TextField (label '{Feature} {WIP}' from the terminology, type number, min 1, step 1, value settings.featureWIP); ITeamSettings drops automaticallyAdjustFeatureWIP; CreateTeamWizard sends DEFAULT_FEATURE_WIP (1) and no flag; TeamMetricsView shows team.featureWip and no longer fetches the settings to read the flag; the quick settings (FeatureWipQuickSetting, PortfolioFeatureWipQuickSetting, which edits each Team's Feature WIP from the portfolio page) use min 1 and lose the 'Not set' branch. A typed 0 reaches the server and the settings page's existing save error shows the 400.",
+"F22": "Formal check with Quint, no liveness claim: the four invariants span several writers of one value (save, create, refresh, migration, seeder, a rolled-back release), so a Quint state model checks them (quint run per invariant, quint verify for all, one killed mutant each). No liveness claim: every transition is a synchronous request, refresh or start step; nothing must eventually happen. TLA+ and Agda are not needed: no fairness and no type proof is claimed.",
+"F23": "Layers: domain FeatureWip states {Accepted n>=1, Refused n<1}; application outcomes Staged or FeatureWipRefused at the capacity port, and UpdateTeamMetrics leaves Feature WIP as stored; adapter: 400 problem details on save/create, GET flag false; infrastructure: the migration maps every stored value v to max(1, v) once, the seeder maps the column the same way at each start.",
+"F24": "Context map unchanged: contexts Forecasting (owner of Feature WIP) and FlowMetrics (loses the auto-adjust), UI surface Team Settings tab and create wizard; no new term; no domain event published or consumed; ADR-270 and ARCHITECTURE.md change only if they list the auto-adjust, removing that line.",
+"F25": "No ADR change: the rule extends Forecasting's existing leaf capacity (ADR-270 contexts unchanged) and the migration follows the existing expand-only rule; no shared decision changes.",
+"F26": "Feature WIP bound: whole number, least 1, default 1, no upper bound (authority states none; int range is the only ceiling). Applies to save (PUT team settings) and create (POST teams). Deviation: the /teams/validate endpoint is not given the refusal, because no promise names it and create refuses anyway.",
+"F27": "Expand-only: no FeatureWIP or AutomaticallyAdjustFeatureWIP column of Teams or LeafCapacities is dropped or altered (dropping is out of scope, a later release); ExpandOnlyMigrationGuardTest keeps holding.",
+"F28": "The migration is generated with Lighthouse.Backend/Create-Migration.ps1 only (both providers), never dotnet ef migrations add.",
+"F29": "No forecast changes: every Team's effective Feature WIP before and after the upgrade is max(1, stored), which SimulatedRun already used.",
+"F3": "Feature WIP is one whole number above 0: every Team has a Feature WIP that is a whole number greater than 0, default 1. There is no setting to switch Feature WIP off; saving or creating a Team with a Feature WIP of 0 or less is refused (400) and saves nothing.",
+"F30": "Prose targets docs/teams/edit.md (remove 'Automatically Adjust Feature WIP' and the Use checkbox wording), docs/portfolios/detail.md line 118 and docs/concepts/howlighthouseforecasts.md line 157 are verified by review and EXAMINE, never by a test pinning their wording.",
+"F31": "Terms: Feature and WIP render through the terminology service in UI copy; docs use the seeded defaults Feature and WIP.",
+"F32": "No type owns the least Feature WIP: LeafCapacity holds a raw int and SimulatedRun repeats the 0-as-1 rule inline; a Forecasting domain value gives it one owner.",
+"F33": "No outcome type expresses a refused staging; the capacity port returned Task only.",
+"F34": "Owner of a Team's capacity; the column copy is the one path a rolled-back 0 re-enters, so it carries over through FeatureWip; Take drops the flag.",
+"F35": "Semantic duplicate of the carry-over rule; calls FeatureWip.CarriedOverFrom.",
+"F36": "Save and create already stage before writing; a named outcome there refuses before any write without a new port.",
+"F37": "Request carrier drops the unread flag.",
+"F38": "Read carrier drops the unread flag.",
+"F39": "Implements the staging outcome through FeatureWip.",
+"F4": "No auto-adjust: Lighthouse no longer changes a Team's Feature WIP on a refresh. The automaticallyAdjustFeatureWIP field is still accepted on the API so existing clients keep working, and it has no effect.",
+"F40": "Maps FeatureWipRefused to the coded 400 before the save.",
+"F41": "Maps FeatureWipRefused to the coded 400 before the create.",
+"F42": "Stops copying the flag; GET mapping answers false.",
+"F43": "Consulted sibling refusal pattern, left unchanged; not extended because a boolean API helper would be a second owner of a Forecasting rule.",
+"F44": "Flag stays accepted, no longer required, answered false.",
+"F45": "Removed with the auto-adjust; nothing replaces it.",
+"F46": "Drops the flag initialiser.",
+"F47": "Previous migration consulted; a new SQLite data migration from Create-Migration.ps1 follows it.",
+"F48": "Auto-adjust tests removed with the behaviour.",
+"F49": "Test double follows the port and view change.",
+"F5": "Teams keep what forecasts use today: on upgrade every Team keeps the Feature WIP its forecasts use today. A Team that auto-adjusted keeps the value it was last given, and a Team stored with 0 (Use Feature WIP off) reads 1. No forecast changes.",
+"F50": "Flag round-trip assertion becomes GET-answers-false.",
+"F51": "Approved sketch: one number field, no checkboxes.",
+"F52": "Model drops the flag.",
+"F53": "Sends default 1 and no flag.",
+"F54": "Shows team.featureWip without reading the flag.",
+"F55": "Edits Teams' Feature WIP from the portfolio page; min 1, no 'Not set'.",
+"F56": "Team quick setting: min 1.",
+"F57": "Shared dialog takes the min per setting; System WIP limit keeps its own.",
+"F58": "Fixture drops the flag.",
+"F59": "Auto-adjust locator and methods removed.",
+"F6": "The settings show only the number: Team settings and the create wizard show Feature WIP as one number field (in the instance's own words for Feature and WIP), with neither the Use checkbox nor the auto-adjust checkbox; the Team metrics view and docs/teams/edit.md say nothing about auto-adjusting.",
+"F60": "API helper drops the flag.",
+"F61": "Prose page that explains Feature WIP; the auto-adjust wording is removed, verified by review and EXAMINE.",
+"F62": "New data migration generated by Create-Migration.ps1; no existing migration carries this data update.",
+"F63": "Previous Postgres migration consulted; a new data migration from Create-Migration.ps1 follows it.",
+"F64": "Take drops the automaticallyAdjustFeatureWip parameter (property written false); CopiedFrom and TakeTheColumnsOf carry FeatureWIP over through FeatureWip.",
+"F65": "Reads Feature WIP through FeatureWip.CarriedOverFrom; same numbers.",
+"F66": "Stage and StageForNewTeam return CapacityStaging.",
+"F67": "Drops AutomaticallyAdjustFeatureWip; also LeafCapacityView.cs:10.",
+"F68": "Decides through FeatureWip and stages nothing on refusal.",
+"F69": "Maps FeatureWipRefused to the coded 400 before SaveTeam.",
+"F7": "Dropping the FeatureWIP or AutomaticallyAdjustFeatureWIP columns (expand-only migrations: a later release).",
+"F70": "Maps FeatureWipRefused to the coded 400 before CreateTeam.",
+"F71": "Stops copying AutomaticallyAdjustFeatureWIP; RequestedCapacity and ToTeamSettingDto drop the flag (GET answers false).",
+"F72": "AutomaticallyAdjustFeatureWIP loses JsonRequired, constructor sets false.",
+"F73": "UpdateFeatureWipForTeam call and method removed.",
+"F74": "A new migration after this one (SQLite and Postgres 20261129130640) carries the data update; snapshots unchanged since no model change.",
+"F75": "Column properties stay (expand-only); FeatureWIP default stays 0 in C# because every writer now sets it through a request of at least 1 or the migration; FetchShapingPropertyGuardTest's row for it stays.",
+"F76": "Drops the AutomaticallyAdjustFeatureWIP initialiser; demo Teams keep a Feature WIP of at least 1.",
+"F77": "The three auto-adjust tests assert the removed behaviour; they go, and line 183's setup loses the flag.",
+"F78": "S5 oracle constructs LeafCapacityValues with the flag; it follows the dropped field and the CapacityStaging return.",
+"F79": "Builds LeafCapacityView without the flag; test double of ILeafCapacityStore returns Staged.",
+"F8": "Maintainer 2026-11-29: remove the auto-adjust (hardly used) and the Use Feature WIP checkbox; Feature WIP defaults to 1 and must be an int > 0; auto-adjusting Teams keep their last adjusted value; the UI sketch (Flow Metrics configuration without both checkboxes) is approved.",
+"F80": "Asserts the flag round-trips; now asserts GET answers false. Other host-test DTO initialisers that set the flag stay valid (field accepted).",
+"F81": "Both checkboxes and isFeatureWipEnabled removed; one number field.",
+"F82": "automaticallyAdjustFeatureWIP removed; every fixture that sets it (TestDataProvider.ts:39, TeamDetail, EditTeam, TeamMetricsView, PortfolioFeatureWipQuickSetting tests) follows.",
+"F83": "No flag sent; featureWIP default 1.",
+"F84": "Edits Teams' Feature WIP: min 1, 'Not set' branch removed; FeatureWipQuickSetting.tsx and the min prop of WipSettingDialog.tsx:106 likewise for Feature WIP only (System WIP limit keeps its own min).",
+"F85": "Auto-adjust locator and methods removed; helpers/api/teams.ts:26 drops the field.",
+"F86": "Section removed; prose only.",
+"F87": "New Forecasting domain value owning the least Feature WIP; no existing type owns it (see the FeatureWip reuse row).",
+"F88": "New named outcome of the capacity port (Staged or FeatureWipRefused); no existing outcome type covers a refused staging.",
+"F89": "Owner of a Team's capacity; Take drops the flag, the column copy carries over through FeatureWip.",
+"F9": "A Team's Feature WIP is one whole number above 0 that no refresh changes; the settings show only that number",
+"F90": "Reads Feature WIP through FeatureWip.CarriedOverFrom instead of its inline rule.",
+"F91": "Existing capacity port gains the staging outcome.",
+"F92": "Auto-adjust writer removed.",
+"F93": "New data migration made with Create-Migration.ps1 (SQLite).",
+"F94": "New data migration made with Create-Migration.ps1 (Postgres).",
+"F95": "Prose: auto-adjust section and Use checkbox wording removed.",
+"F96": "Prose: auto-adjust sentence removed.",
+"F97": "Prose: automatic adjustment sentence removed.",
+"F98": "Flag optional and ignored on input, false on output; featureWIP below 1 refused.",
+"F99": "Same commit drops the field."
+},
+"product": {
+"decisions": [
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F8"
+}
+],
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+}
+],
+"scope_out": [
+"F7"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F9",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4"
+],
+"work": {
+"size": "S",
+"value": "F10"
+}
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6737-feature-wip-is-a-number",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "S",
+"value": "F2"
+}
+}
