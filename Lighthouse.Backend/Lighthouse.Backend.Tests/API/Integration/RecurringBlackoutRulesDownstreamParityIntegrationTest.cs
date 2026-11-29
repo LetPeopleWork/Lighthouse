@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
@@ -67,13 +68,12 @@ namespace Lighthouse.Backend.Tests.API.Integration
         private void RemoveAllOneOffPeriods()
         {
             using var scope = Factory.Services.CreateScope();
-            var repository = scope.ServiceProvider
-                .GetRequiredService<Lighthouse.Backend.Services.Interfaces.Repositories.IRepository<Lighthouse.Backend.Models.BlackoutPeriod>>();
-            foreach (var period in repository.GetAll().ToList())
+            var store = scope.ServiceProvider.GetRequiredService<IBlackoutPeriodStore>();
+            foreach (var period in store.GetAll().ToList())
             {
-                repository.Remove(period);
+                store.Remove(period.Id);
             }
-            repository.Save().GetAwaiter().GetResult();
+            store.Save().GetAwaiter().GetResult();
         }
 
         private async Task<DateTime> PercentileDate(int probability, int remainingItems)
