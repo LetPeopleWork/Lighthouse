@@ -43,8 +43,7 @@ namespace Lighthouse.Backend.API.Helpers
 
             public TeamSettingDto ToTeamSettingDto(LeafCapacityView capacity, DateOnly today)
             {
-                var window = ThroughputSettings.For(today, capacity.ThroughputHistoryDays, capacity.UseFixedDatesForThroughput,
-                    capacity.ThroughputHistoryStartDate, capacity.ThroughputHistoryEndDate);
+                var window = capacity.ThroughputWindowOn(today);
 
                 return new TeamSettingDto(team, today)
                 {

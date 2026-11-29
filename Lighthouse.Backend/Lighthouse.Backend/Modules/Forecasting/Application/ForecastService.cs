@@ -1,4 +1,3 @@
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using Lighthouse.Backend.Models;
@@ -7,6 +6,7 @@ using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
@@ -178,13 +178,6 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             UpdateFeatureForecasts(gathered.Features, simulationResults, gathered.ChipStatusByTeam, startForecasts, CreationInstant());
         }
 
-        private async Task<LeafCapacity> CapacityOf(Team team, CancellationToken cancellationToken)
-        {
-            var held = await leafCapacityStore.ForTeam(UnitId.ForTeam(team.Id), cancellationToken);
-            return LeafCapacity.Create(team.Id, held.FeatureWip, held.AutomaticallyAdjustFeatureWip, held.UseFixedDatesForThroughput, held.ThroughputHistoryDays,
-                held.ThroughputHistoryStartDate, held.ThroughputHistoryEndDate, held.ForecastFilterRuleSetJson);
-        }
-
         private sealed record GatheredInputs(
             List<Feature> Features,
             Dictionary<int, RunChartData> ThroughputByTeam,
@@ -200,8 +193,8 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
 
             foreach (var team in teams)
             {
-                var capacity = await CapacityOf(team, cancellationToken);
-                var status = teamMetricsService.GetForecastThroughputStatus(team, capacity.ThroughputSettings, mode);
+                var capacity = await leafCapacityStore.ForTeam(UnitId.ForTeam(team.Id), cancellationToken);
+                var status = teamMetricsService.GetForecastThroughputStatus(team, capacity.ThroughputWindowOn, mode);
                 chipStatusByTeam[team.Id] = status;
 
                 if (status.Throughput.Total > 0)

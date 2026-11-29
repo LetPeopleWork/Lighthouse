@@ -50,10 +50,6 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
             => Create(team.Id, team.FeatureWIP, team.AutomaticallyAdjustFeatureWIP, team.UseFixedDatesForThroughput, team.ThroughputHistory,
                 team.ThroughputHistoryStartDate, team.ThroughputHistoryEndDate, team.ForecastFilterRuleSetJson);
 
-        /// <param name="today">The instance's calendar day; the record gets no clock because EF builds it.</param>
-        public ThroughputSettings ThroughputSettings(DateOnly today)
-            => Models.ThroughputSettings.For(today, ThroughputHistoryDays, UseFixedDatesForThroughput, ThroughputHistoryStartDate, ThroughputHistoryEndDate);
-
         public void Take(int featureWip, bool automaticallyAdjustFeatureWip, bool useFixedDatesForThroughput, int throughputHistoryDays, DateTime? throughputHistoryStartDate, DateTime? throughputHistoryEndDate, string? forecastFilterRuleSetJson)
         {
             FeatureWip = featureWip;

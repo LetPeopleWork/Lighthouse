@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Modules.Forecasting.Contracts
@@ -11,5 +12,9 @@ namespace Lighthouse.Backend.Modules.Forecasting.Contracts
         int ThroughputHistoryDays,
         DateTime? ThroughputHistoryStartDate,
         DateTime? ThroughputHistoryEndDate,
-        string? ForecastFilterRuleSetJson);
+        string? ForecastFilterRuleSetJson)
+    {
+        public ThroughputSettings ThroughputWindowOn(DateOnly today)
+            => ThroughputSettings.For(today, ThroughputHistoryDays, UseFixedDatesForThroughput, ThroughputHistoryStartDate, ThroughputHistoryEndDate);
+    }
 }
