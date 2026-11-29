@@ -159,6 +159,13 @@ You can remove types by hitting the remove icon, and add new ones by typing them
 {: .note}
 You have to type the exact type name as it's used in your Work Tracking System. Make sure to use the exact spelling and casing. Spaces (for example in 'User Story') are supported.
 
+### The types a connection lists for its Teams
+Each Work Tracking System connection keeps one list of the item types its Teams read. A Team picks its types from that list. When you upgrade, the list holds every type the Teams of that connection read before, so no Team reads anything different.
+
+If you add a type that is not on the list, Lighthouse does not save the change and tells you which type is not on the Team level of which connection, for example *Spike is not on the Team level of letpeoplework.atlassian.net*. This applies to everyone, System Administrators included, and to changes made through the API. On a connection that had no Teams when you upgraded, or one you added later, a type you add is accepted and joins the list.
+
+A Jira, Azure DevOps or CSV Team that reads no item types is not updated, neither on schedule nor when you start an update, and keeps the Work Items it has. Add at least one type and update it again.
+
 # States
 In order for Lighthouse to judge whether an item is *done*, *in progress*, or not even started, you must specify which *states* map to which *category*.
 
