@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
@@ -11,6 +12,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
     {
         private Mock<IRepository<Team>> teamRepositoryMock;
         private Mock<IPortfolioRepository> portfolioRepositoryMock;
+        private Mock<IForecastInputFingerprintStore> fingerprintStoreMock = null!;
+
         private Mock<ITeamUpdater> teamUpdaterMock;
         private Mock<IPortfolioUpdater> portfolioUpdaterMock;
         private List<string> calls;
@@ -23,12 +26,13 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
             teamRepositoryMock.Setup(x => x.Update(It.IsAny<Team>())).Callback<Team>(team => calls.Add($"update Team {team.Id} named {team.Name}"));
             teamRepositoryMock.Setup(x => x.Save()).Callback(() => calls.Add("save")).Returns(Task.CompletedTask);
             portfolioRepositoryMock = new Mock<IPortfolioRepository>();
+            fingerprintStoreMock = new Mock<IForecastInputFingerprintStore>();
             portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(It.IsAny<int>())).Returns([]);
             portfolioRepositoryMock.Setup(x => x.Update(It.IsAny<Portfolio>())).Callback<Portfolio>(portfolio => calls.Add($"update Portfolio {portfolio.Id} named {portfolio.Name}"));
             portfolioRepositoryMock.Setup(x => x.Save()).Callback(() => calls.Add("save")).Returns(Task.CompletedTask);
-            portfolioRepositoryMock
-                .Setup(x => x.ForgetForecastInputs(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()))
-                .Callback<IReadOnlyCollection<int>, CancellationToken>((ids, _) => calls.Add($"forget {string.Join(",", ids.Order())}"))
+            fingerprintStoreMock
+                .Setup(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()))
+                .Callback<IReadOnlyCollection<UnitId>, CancellationToken>((units, _) => calls.Add($"forget {string.Join(",", units.Select(unit => unit.Number).Order())}"))
                 .Returns(Task.CompletedTask);
             teamUpdaterMock = new Mock<ITeamUpdater>();
             teamUpdaterMock.Setup(x => x.TriggerUpdate(It.IsAny<int>())).Callback<int>(id => calls.Add($"trigger {id}"));
@@ -172,6 +176,6 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         }
 
         private UnitSettingsService CreateSubject()
-            => new(teamRepositoryMock.Object, portfolioRepositoryMock.Object, teamUpdaterMock.Object, portfolioUpdaterMock.Object, Mock.Of<IUnitItemTypes>());
+            => new(teamRepositoryMock.Object, portfolioRepositoryMock.Object, teamUpdaterMock.Object, portfolioUpdaterMock.Object, Mock.Of<IUnitItemTypes>(), fingerprintStoreMock.Object);
     }
 }

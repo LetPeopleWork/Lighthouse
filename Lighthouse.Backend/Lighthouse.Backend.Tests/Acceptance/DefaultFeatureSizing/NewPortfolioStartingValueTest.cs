@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
+using Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Lighthouse.Backend.API;
@@ -227,7 +229,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                     new UnitLifecycleService(teams, portfolios, Mock.Of<IUpdateQueueService>(), Mock.Of<IDomainEventDispatcher>(), Mock.Of<IUnitItemTypes>()),
                     Mock.Of<IUnitItemTypes>(),
                     new FakeLighthouseClock(TestToday.FrozenNow),
-                    new OwnerSettingRefusals(connections, Mock.Of<ITerminologyService>()));
+                    new OwnerSettingRefusals(connections, Mock.Of<ITerminologyService>()),
+                    new ForecastInputFingerprintStore(context),
+                    new DefaultSizeGuessStore(context));
 
                 var response = await controller.CreatePortfolio(Read(payload));
 

@@ -8,48 +8,6 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
     public class PortfolioRepository(LighthouseAppContext context, ILogger<PortfolioRepository> logger)
         : RepositoryBase<Portfolio>(context, (context) => context.Portfolios, logger), IPortfolioRepository
     {
-        private const string ForgottenTokenPrefix = "forgotten:";
-
-        private const string RunningMarkPrefix = "computing:";
-
-        // The stored value has to still be the one this run read, or a forget landed in between and must win.
-        // EF compares a null read as IS NULL, so a first record only succeeds while nothing is recorded yet.
-        public async Task<bool> TryRecordForecastInputs(int portfolioId, string? readAtGather, string fresh, CancellationToken cancellationToken)
-        {
-            var recorded = await Context.Portfolios
-                .Where(portfolio => portfolio.Id == portfolioId && portfolio.ForecastInputFingerprint == readAtGather)
-                .ExecuteUpdateAsync(setters => setters.SetProperty(portfolio => portfolio.ForecastInputFingerprint, fresh), cancellationToken);
-
-            return recorded == 1;
-        }
-
-        public async Task<string?> TryMarkForecastRunning(int portfolioId, string? readAtGather, CancellationToken cancellationToken)
-        {
-            var mark = RunningMarkPrefix + Guid.NewGuid().ToString("N");
-
-            return await TryRecordForecastInputs(portfolioId, readAtGather, mark, cancellationToken) ? mark : null;
-        }
-
-        public Task ForgetForecastInputs(IReadOnlyCollection<int> portfolioIds, CancellationToken cancellationToken)
-        {
-            return Forget(Context.Portfolios.Where(portfolio => portfolioIds.Contains(portfolio.Id)), cancellationToken);
-        }
-
-        public Task ForgetAllForecastInputs(CancellationToken cancellationToken)
-        {
-            return Forget(Context.Portfolios, cancellationToken);
-        }
-
-        // A fresh token rather than null: a forecast that read an earlier forget, or read nothing at all, would
-        // otherwise still find the value it read and record over this forget as though nobody had asked.
-        private static Task<int> Forget(IQueryable<Portfolio> portfolios, CancellationToken cancellationToken)
-        {
-            var token = ForgottenTokenPrefix + Guid.NewGuid().ToString("N");
-
-            return portfolios
-                .ExecuteUpdateAsync(setters => setters.SetProperty(portfolio => portfolio.ForecastInputFingerprint, token), cancellationToken);
-        }
-
         public IReadOnlyCollection<int> GetPortfolioIdsForTeam(int teamId)
         {
             return GetPortfolioIdsForTeams([teamId]);

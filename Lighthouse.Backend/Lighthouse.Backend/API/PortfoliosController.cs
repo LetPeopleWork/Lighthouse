@@ -1,4 +1,6 @@
-﻿using Lighthouse.Backend.API.DTO;
+﻿using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
+using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
@@ -35,7 +37,9 @@ namespace Lighthouse.Backend.API
         IUnitLifecycle unitLifecycle,
         IUnitItemTypes unitItemTypes,
         ILighthouseClock clock,
-        OwnerSettingRefusals ownerSettingRefusals)
+        OwnerSettingRefusals ownerSettingRefusals,
+        IForecastInputFingerprintStore fingerprintStore,
+        IDefaultSizeGuessStore defaultSizeGuessStore)
         : ControllerBase
 #pragma warning restore S107
     {
@@ -73,7 +77,7 @@ namespace Lighthouse.Backend.API
         public async Task<ActionResult> UpdateAllPortfolios(CancellationToken cancellationToken)
         {
             var portfolios = portfolioRepository.GetAll().ToList();
-            await portfolioRepository.ForgetForecastInputs(portfolios.Select(portfolio => portfolio.Id).ToList(), cancellationToken);
+            await fingerprintStore.Invalidate([.. portfolios.Select(portfolio => UnitId.ForPortfolio(portfolio.Id))], cancellationToken);
 
             foreach (var portfolio in portfolios)
             {
@@ -118,6 +122,8 @@ namespace Lighthouse.Backend.API
             }
 
             newPortfolio.SyncWithPortfolioSettings(portfolioSetting, teamRepository);
+            var sizeGuess = portfolioSetting.ToDefaultSizeGuess();
+            await defaultSizeGuessStore.StageForNewPortfolio(newPortfolio, sizeGuess, cancellationToken);
 
             if (await unitLifecycle.CreatePortfolio(newPortfolio, cancellationToken) is UnitSaveOutcome.ItemTypeNotMapped refused)
             {
@@ -126,8 +132,7 @@ namespace Lighthouse.Backend.API
 
             await rbacAdministrationService.EnsureCreatorPortfolioAdminAsync(User, newPortfolio.Id, cancellationToken);
 
-            var portfolioSettingDto = new PortfolioSettingDto(newPortfolio);
-            return Ok(portfolioSettingDto);
+            return Ok(newPortfolio.ToPortfolioSettingDto(sizeGuess));
         }
 
         [HttpPost("validate")]

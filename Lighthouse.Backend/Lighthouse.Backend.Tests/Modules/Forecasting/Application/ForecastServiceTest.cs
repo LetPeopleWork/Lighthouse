@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using System.Collections;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
@@ -43,6 +44,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         private Mock<ITeamMetricsService> teamMetricsServiceMock;
         private Mock<ILogger<ForecastService>> loggerMock;
         private Mock<IPortfolioRepository> portfolioRepositoryMock;
+        private Mock<IForecastInputFingerprintStore> fingerprintStoreMock = null!;
+
         private readonly Dictionary<int, Team> teamsCreated = [];
 
         private int idCounter;
@@ -54,6 +57,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
             loggerMock = new Mock<ILogger<ForecastService>>();
             portfolioRepositoryMock = new Mock<IPortfolioRepository>();
+            fingerprintStoreMock = new Mock<IForecastInputFingerprintStore>();
         }
 
         [Test]
@@ -318,11 +322,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             var firstRun = await subject.UpdateForecastsForPortfolio(portfolio, TheInstanceDay);
             var recorded = ((ForecastRunOutcome.Computed)firstRun).FreshFingerprint;
-            portfolio.ForecastInputFingerprint = recorded;
+            TheRecordedFingerprintIs(portfolio, recorded);
             var forecastsBefore = feature.Forecasts.ToList();
             var startForecastsBefore = feature.StartForecasts.ToList();
             featureRepositoryMock.Invocations.Clear();
             portfolioRepositoryMock.Invocations.Clear();
+            fingerprintStoreMock.Invocations.Clear();
 
             var outcome = await subject.UpdateForecastsForPortfolio(portfolio, TheInstanceDay);
 
@@ -335,6 +340,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 Assert.That(portfolio.ForecastInputFingerprint, Is.EqualTo(recorded));
                 featureRepositoryMock.Verify(x => x.Save(), Times.Never);
                 portfolioRepositoryMock.VerifyNoOtherCalls();
+            fingerprintStoreMock.Verify(x => x.Read(It.IsAny<UnitId>(), It.IsAny<CancellationToken>()), Times.AtMost(int.MaxValue));
+            fingerprintStoreMock.VerifyNoOtherCalls();
             }
         }
 
@@ -346,7 +353,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var feature = SetupFeature(CreateTeam(1, [1]), 35);
             SetupFeatures(feature);
             var portfolio = CreatePortfolio(feature);
-            portfolio.ForecastInputFingerprint = recorded;
+            TheRecordedFingerprintIs(portfolio, recorded);
 
             var outcome = await subject.UpdateForecastsForPortfolio(portfolio, TheInstanceDay);
 
@@ -363,7 +370,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             var yesterday = await subject.UpdateForecastsForPortfolio(portfolio, TheInstanceDay.AddDays(-1));
             var recorded = ((ForecastRunOutcome.Computed)yesterday).FreshFingerprint;
-            portfolio.ForecastInputFingerprint = recorded;
+            TheRecordedFingerprintIs(portfolio, recorded);
             featureRepositoryMock.Invocations.Clear();
 
             var outcome = await subject.UpdateForecastsForPortfolio(portfolio, TheInstanceDay);
@@ -380,7 +387,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             typeof(Feature).GetProperty(nameof(Feature.ReferenceId))?.SetValue(feature, null);
             SetupFeatures(feature);
             var portfolio = CreatePortfolio(feature);
-            portfolio.ForecastInputFingerprint = "0123456789abcdef0123456789abcdef";
+            TheRecordedFingerprintIs(portfolio, "0123456789abcdef0123456789abcdef");
             TheRunIsMarked(portfolio, "0123456789abcdef0123456789abcdef");
 
             var outcome = await subject.UpdateForecastsForPortfolio(portfolio, TheInstanceDay);
@@ -403,11 +410,11 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var feature = SetupFeature(CreateTeam(1, [1]), 35);
             SetupFeatures(feature);
             var portfolio = CreatePortfolio(feature);
-            portfolio.ForecastInputFingerprint = "0123456789abcdef0123456789abcdef";
+            TheRecordedFingerprintIs(portfolio, "0123456789abcdef0123456789abcdef");
 
             var sequence = new List<string>();
-            portfolioRepositoryMock
-                .Setup(x => x.TryMarkForecastRunning(portfolio.Id, "0123456789abcdef0123456789abcdef", It.IsAny<CancellationToken>()))
+            fingerprintStoreMock
+                .Setup(x => x.TryMarkRunning(UnitId.ForPortfolio(portfolio.Id), "0123456789abcdef0123456789abcdef", It.IsAny<CancellationToken>()))
                 .Callback(() => sequence.Add("mark"))
                 .ReturnsAsync(TheRunMark);
             featureRepositoryMock
@@ -433,8 +440,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var feature = SetupFeature(CreateTeam(1, [1]), 35);
             SetupFeatures(feature);
             var portfolio = CreatePortfolio(feature);
-            portfolioRepositoryMock
-                .Setup(x => x.TryMarkForecastRunning(It.IsAny<int>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            fingerprintStoreMock
+                .Setup(x => x.TryMarkRunning(It.IsAny<UnitId>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((string?)null);
 
             var outcome = await subject.UpdateForecastsForPortfolio(portfolio, TheInstanceDay);
@@ -460,14 +467,22 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             await Assert.ThatAsync(() => subject.UpdateForecastsForPortfolio(portfolio, TheInstanceDay), Throws.InvalidOperationException);
 
-            portfolioRepositoryMock.Verify(x => x.TryMarkForecastRunning(portfolio.Id, null, It.IsAny<CancellationToken>()), Times.Once);
+            fingerprintStoreMock.Verify(x => x.TryMarkRunning(UnitId.ForPortfolio(portfolio.Id), null, It.IsAny<CancellationToken>()), Times.Once);
             portfolioRepositoryMock.VerifyNoOtherCalls();
+            fingerprintStoreMock.Verify(x => x.Read(It.IsAny<UnitId>(), It.IsAny<CancellationToken>()), Times.AtMost(int.MaxValue));
+            fingerprintStoreMock.VerifyNoOtherCalls();
+        }
+
+        private void TheRecordedFingerprintIs(Portfolio portfolio, string? recorded)
+        {
+            portfolio.ForecastInputFingerprint = recorded;
+            fingerprintStoreMock.Setup(x => x.Read(UnitId.ForPortfolio(portfolio.Id), It.IsAny<CancellationToken>())).ReturnsAsync(recorded);
         }
 
         private void TheRunIsMarked(Portfolio portfolio, string? readAtGather)
         {
-            portfolioRepositoryMock
-                .Setup(x => x.TryMarkForecastRunning(portfolio.Id, readAtGather, It.IsAny<CancellationToken>()))
+            fingerprintStoreMock
+                .Setup(x => x.TryMarkRunning(UnitId.ForPortfolio(portfolio.Id), readAtGather, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(TheRunMark);
         }
 
@@ -821,7 +836,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             SetupFeatures(feature);
             var portfolio = CreatePortfolio(feature);
             var firstRun = await subject.UpdateForecastsForPortfolio(portfolio, TheInstanceDay);
-            portfolio.ForecastInputFingerprint = ((ForecastRunOutcome.Computed)firstRun).FreshFingerprint;
+            TheRecordedFingerprintIs(portfolio, ((ForecastRunOutcome.Computed)firstRun).FreshFingerprint);
             var status = teamMetricsServiceMock.Object.GetForecastThroughputStatus(team, team.GetThroughputSettings, team.ForecastFilterRuleSetJson, ThroughputFilterMode.RespectTeamSetting);
             teamMetricsServiceMock
                 .Setup(x => x.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), ThroughputFilterMode.RespectTeamSetting))
@@ -870,7 +885,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                portfolioRepositoryMock.Verify(x => x.TryMarkForecastRunning(portfolio.Id, recorded, It.IsAny<CancellationToken>()), Times.Once);
+                fingerprintStoreMock.Verify(x => x.TryMarkRunning(UnitId.ForPortfolio(portfolio.Id), recorded, It.IsAny<CancellationToken>()), Times.Once);
                 Assert.That(computed.FreshFingerprint, Is.Not.Null.And.Not.EqualTo(recorded));
                 Assert.That(feature.Forecast.GetProbability(50), Is.EqualTo(35));
                 Assert.That(portfolio.ForecastInputFingerprint, Is.EqualTo(recorded));
@@ -932,12 +947,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private ForecastService CreateSubjectWithPersistentThroughput(TimeProvider timeProvider)
         {
-            return new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(teamsCreated), new NotSoRandomNumberService(), loggerMock.Object, teamMetricsServiceMock.Object, featureRepositoryMock.Object, portfolioRepositoryMock.Object, new NothingWaitsForAnything(), new ForecastSimulation(new DrawsTheSameNumberEveryTime(), ForecastSimulationLimits.Default), timeProvider);
+            return new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(teamsCreated), new NotSoRandomNumberService(), loggerMock.Object, teamMetricsServiceMock.Object, featureRepositoryMock.Object, fingerprintStoreMock.Object, new NothingWaitsForAnything(), new ForecastSimulation(new DrawsTheSameNumberEveryTime(), ForecastSimulationLimits.Default), timeProvider);
         }
 
         private ForecastService CreateSubjectWithRealThroughput()
         {
-            return new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(teamsCreated), new RandomNumberService(), Mock.Of<ILogger<ForecastService>>(), teamMetricsServiceMock.Object, featureRepositoryMock.Object, portfolioRepositoryMock.Object, new NothingWaitsForAnything(), new ForecastSimulation(new DrawsAfreshEveryTime(), ForecastSimulationLimits.Default), TimeProvider.System);
+            return new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(teamsCreated), new RandomNumberService(), Mock.Of<ILogger<ForecastService>>(), teamMetricsServiceMock.Object, featureRepositoryMock.Object, fingerprintStoreMock.Object, new NothingWaitsForAnything(), new ForecastSimulation(new DrawsAfreshEveryTime(), ForecastSimulationLimits.Default), TimeProvider.System);
         }
 
         /// <summary>
@@ -953,7 +968,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 Mock.Of<ILogger<ForecastService>>(),
                 teamMetricsServiceMock.Object,
                 featureRepositoryMock.Object,
-                portfolioRepositoryMock.Object,
+                fingerprintStoreMock.Object,
                 new NothingWaitsForAnything(),
                 new ForecastSimulation(new DrawsFromAPinnedStartingNumber(TheSeedTheRealDataForecastsShare), ForecastSimulationLimits.Default),
                 TimeProvider.System);

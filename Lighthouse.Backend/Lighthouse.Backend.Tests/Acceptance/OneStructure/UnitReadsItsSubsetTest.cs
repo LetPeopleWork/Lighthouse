@@ -1,4 +1,6 @@
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
+using Lighthouse.Backend.Modules.Forecasting;
+using Lighthouse.Backend.Modules.WorkItems;
 using Lighthouse.Backend.Cache;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Factories;
@@ -1062,6 +1064,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private void RegisterUnitSettingsAndTheRefreshAsTheProductBuildsThem(IServiceCollection services)
         {
             UnitServicesAsTheProductBuildsThem.Register(services, [], queue, seen, forecastsAskedFor);
+            services.AddDefaultSizeGuess();
+            services.AddForecastFingerprint();
 
             var refreshSettings = new Mock<IAppSettingService>();
             refreshSettings.Setup(service => service.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 60, RefreshAfter = 180, StartDelay = 10 });

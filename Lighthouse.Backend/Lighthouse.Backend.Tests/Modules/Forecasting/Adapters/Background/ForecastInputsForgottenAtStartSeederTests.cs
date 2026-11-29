@@ -1,30 +1,30 @@
 using Lighthouse.Backend.Services.Implementation.Seeding;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Background;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
 {
     public class ForecastInputsForgottenAtStartSeederTests
     {
-        private Mock<IPortfolioRepository> portfolioRepositoryMock;
+        private Mock<IForecastInputFingerprintStore> fingerprintStoreMock;
 
         [SetUp]
         public void Setup()
         {
-            portfolioRepositoryMock = new Mock<IPortfolioRepository>();
-            portfolioRepositoryMock.Setup(r => r.ForgetAllForecastInputs(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+            fingerprintStoreMock = new Mock<IForecastInputFingerprintStore>();
+            fingerprintStoreMock.Setup(r => r.InvalidateAll(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
         }
 
         [Test]
         public async Task Seed_ForgetsWhatEveryPortfolioRecordedOnce_AndTouchesNothingElse()
         {
-            var subject = new ForecastInputsForgottenAtStartSeeder(portfolioRepositoryMock.Object);
+            var subject = new ForecastInputsForgottenAtStartSeeder(fingerprintStoreMock.Object);
 
             await subject.Seed();
 
-            portfolioRepositoryMock.Verify(r => r.ForgetAllForecastInputs(It.IsAny<CancellationToken>()), Times.Once);
-            portfolioRepositoryMock.VerifyNoOtherCalls();
+            fingerprintStoreMock.Verify(r => r.InvalidateAll(It.IsAny<CancellationToken>()), Times.Once);
+            fingerprintStoreMock.VerifyNoOtherCalls();
         }
     }
 }

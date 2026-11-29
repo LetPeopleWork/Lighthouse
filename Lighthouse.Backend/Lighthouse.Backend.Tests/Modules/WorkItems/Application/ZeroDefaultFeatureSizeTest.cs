@@ -183,6 +183,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     .WithPortfolioMetricsService(history.Object)
                     .WithTeamRepository(teamRepository.Object)
                     .WithFeatureStateTransitionRepository(featureStateTransitions.Object)
+                    .WithDefaultSizeGuessStore(new SizeGuessFromTheColumns(_ => portfolio))
                     .Build();
 
                 await service.UpdateFeaturesForPortfolio(portfolio);

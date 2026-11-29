@@ -963,7 +963,8 @@ namespace Lighthouse.Backend.Tests.API
                 blockedItemServiceMock.Object,
                 unitLifecycleMock.Object,
                 TestToday.Clock,
-                new OwnerSettingRefusals(connectionRepositoryMock.Object, terminologyServiceMock.Object)
+                new OwnerSettingRefusals(connectionRepositoryMock.Object, terminologyServiceMock.Object),
+                new Lighthouse.Backend.Tests.TestDoubles.SizeGuessFromTheColumns(id => portfolioRepoMock.Object.GetById(id) ?? portfolioRepoMock.Object.OneWithoutForecasts(id))
             );
         }
 

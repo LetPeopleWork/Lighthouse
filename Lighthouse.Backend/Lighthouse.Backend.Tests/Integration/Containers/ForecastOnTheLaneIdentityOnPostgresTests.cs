@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -148,7 +150,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 throw new InvalidOperationException($"The round was meant to compute a forecast and fingerprint it, and answered {outcome}.");
             }
 
-            await portfolios.TryRecordForecastInputs(portfolioId, runMark, fresh, CancellationToken.None);
+            await new ForecastInputFingerprintStore(context).TrySet(UnitId.ForPortfolio(portfolioId), runMark, fresh, CancellationToken.None);
         }
 
         private static async Task<StoredForecast> ReadBackOnAFreshContext(ServiceProvider provider, int portfolioId)
@@ -220,7 +222,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 NullLogger<ForecastService>.Instance,
                 teamMetrics.Object,
                 new FeatureRepository(context, FeatureOrderingTestHelper.FollowingTheTracker(), NullLogger<FeatureRepository>.Instance),
-                new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance),
+                new ForecastInputFingerprintStore(context),
                 new NothingWaitsForAnything(),
                 new ForecastSimulation(new CountedDrawStream(RunsInTenThatFinish), FourHundredRunsOnFourCores),
                 TimeProvider.System);

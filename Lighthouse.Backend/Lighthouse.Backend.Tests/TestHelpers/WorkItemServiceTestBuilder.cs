@@ -41,6 +41,15 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         private ILogger<WorkItemService> logger = Mock.Of<ILogger<WorkItemService>>();
         private ILighthouseClock clock = new FakeLighthouseClock(DateTimeOffset.UtcNow);
 
+        private Lighthouse.Backend.Modules.WorkItems.Contracts.IDefaultSizeGuessStore? defaultSizeGuessStore;
+
+        /// <summary>The default-size guess the service sizes Features without children from.</summary>
+        public WorkItemServiceTestBuilder WithDefaultSizeGuessStore(Lighthouse.Backend.Modules.WorkItems.Contracts.IDefaultSizeGuessStore store)
+        {
+            defaultSizeGuessStore = store;
+            return this;
+        }
+
         /// <summary>
         /// The connector the service is to talk to. Wrapping it in a factory is what every call site did by
         /// hand, and no fixture has ever cared which factory answered - only which connector it handed back.
@@ -144,7 +153,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                     new DependencyDecision(new DependencyHonourPolicy(), ALicensedInstance()),
                     Mock.Of<ILogger<DependencyRefreshReporter>>()),
                 new UpdateCancellationContext(),
-                clock);
+                clock,
+                defaultSizeGuessStore ?? new SizeGuessFromTheColumns(id => portfolioRepository.GetById(id)));
 
         /// <summary>
         /// Licensed, because these fixtures are about what a refresh stores and none of them is about what

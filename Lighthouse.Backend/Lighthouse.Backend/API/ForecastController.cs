@@ -28,7 +28,8 @@ namespace Lighthouse.Backend.API
         IPortfolioRepository portfolioRepository,
         ITeamMetricsService teamMetricsService,
         IBlackoutPeriodService blackoutPeriodService,
-        ILighthouseClock clock)
+        ILighthouseClock clock,
+        IForecastInputFingerprintStore fingerprintStore)
         : ControllerBase
     {
         /// <summary>
@@ -46,7 +47,7 @@ namespace Lighthouse.Backend.API
                 return NotFound();
             }
 
-            await portfolioRepository.ForgetForecastInputs([id], cancellationToken);
+            await fingerprintStore.Invalidate([UnitId.ForPortfolio(id)], cancellationToken);
             forecastUpdater.TriggerImmediateUpdate(id);
 
             return Accepted();
@@ -67,7 +68,7 @@ namespace Lighthouse.Backend.API
             }
 
             var portfolioIds = portfolioRepository.GetPortfolioIdsForTeam(teamId);
-            await portfolioRepository.ForgetForecastInputs(portfolioIds, cancellationToken);
+            await fingerprintStore.Invalidate([.. portfolioIds.Select(UnitId.ForPortfolio)], cancellationToken);
 
             foreach (var portfolioId in portfolioIds)
             {

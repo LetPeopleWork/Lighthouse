@@ -1,4 +1,6 @@
-﻿using Lighthouse.Backend.API;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
+﻿using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using Lighthouse.Backend.API;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
@@ -34,10 +36,13 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<ITerminologyService> terminologyServiceMock;
         private Mock<IRbacAdministrationService> rbacAdministrationServiceMock;
         private Mock<IUnitLifecycle> unitLifecycleMock;
+        private Mock<IForecastInputFingerprintStore> fingerprintStoreMock = null!;
+
 
         [SetUp]
         public void Setup()
         {
+            fingerprintStoreMock = new Mock<IForecastInputFingerprintStore>();
             portfolioRepoMock = new Mock<IPortfolioRepository>();
             teamRepoMock = new Mock<IRepository<Team>>();
             portfolioUpdaterMock = new Mock<IPortfolioUpdater>();
@@ -79,9 +84,9 @@ namespace Lighthouse.Backend.Tests.API
             }
 
             var calls = new List<string>();
-            portfolioRepoMock
-                .Setup(x => x.ForgetForecastInputs(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()))
-                .Callback<IReadOnlyCollection<int>, CancellationToken>((ids, _) => calls.Add($"forget {string.Join(",", ids.Order())}"))
+            fingerprintStoreMock
+                .Setup(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()))
+                .Callback<IReadOnlyCollection<UnitId>, CancellationToken>((units, _) => calls.Add($"forget {string.Join(",", units.Select(unit => unit.Number).Order())}"))
                 .Returns(Task.CompletedTask);
             portfolioUpdaterMock.Setup(x => x.TriggerUpdate(It.IsAny<int>())).Callback<int>(id => calls.Add($"trigger {id}"));
 
@@ -462,7 +467,9 @@ namespace Lighthouse.Backend.Tests.API
                 unitLifecycleMock.Object,
                 Mock.Of<IUnitItemTypes>(),
                 TestToday.Clock,
-                new OwnerSettingRefusals(workTrackingSystemConnectionRepoMock.Object, terminologyServiceMock.Object)
+                new OwnerSettingRefusals(workTrackingSystemConnectionRepoMock.Object, terminologyServiceMock.Object),
+                fingerprintStoreMock.Object,
+                Mock.Of<IDefaultSizeGuessStore>()
             );
         }
 

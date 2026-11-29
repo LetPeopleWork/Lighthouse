@@ -15,7 +15,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129142526_FeatureWipIsANumber";
+    public override string LastMigrationId => "20261129202323_FeatureLevelSettingsInTheirOwnRecords";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1980,6 +1980,19 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.ToTable("WriteBackMappingDefinition");
             });
 
+        modelBuilder.Entity("Lighthouse.Backend.Modules.Forecasting.Domain.ForecastFingerprint", b =>
+            {
+                b.Property<int>("PortfolioId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Fingerprint")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("PortfolioId");
+
+                b.ToTable("ForecastFingerprints");
+            });
+
         modelBuilder.Entity("Lighthouse.Backend.Modules.Forecasting.Domain.LeafCapacity", b =>
             {
                 b.Property<int>("TeamId")
@@ -2119,6 +2132,32 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("UnitTypeLossNotices");
+            });
+
+        modelBuilder.Entity("Lighthouse.Backend.Modules.WorkItems.Domain.DefaultSizeGuess", b =>
+            {
+                b.Property<int>("PortfolioId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("DefaultAmountOfWorkItemsPerFeature")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("DefaultWorkItemPercentile")
+                    .HasColumnType("INTEGER");
+
+                b.PrimitiveCollection<string>("OverrideRealChildCountStates")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<int?>("PercentileHistoryInDays")
+                    .HasColumnType("INTEGER");
+
+                b.Property<bool>("UsePercentileToCalculateDefaultAmountOfWorkItems")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("PortfolioId");
+
+                b.ToTable("DefaultSizeGuesses");
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.Forecast.StartForecast", b =>
@@ -2496,6 +2535,17 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Navigation("WorkTrackingSystemConnection");
             });
 
+        modelBuilder.Entity("Lighthouse.Backend.Modules.Forecasting.Domain.ForecastFingerprint", b =>
+            {
+                b.HasOne("Lighthouse.Backend.Models.Portfolio", "Portfolio")
+                    .WithOne()
+                    .HasForeignKey("Lighthouse.Backend.Modules.Forecasting.Domain.ForecastFingerprint", "PortfolioId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Portfolio");
+            });
+
         modelBuilder.Entity("Lighthouse.Backend.Modules.Forecasting.Domain.LeafCapacity", b =>
             {
                 b.HasOne("Lighthouse.Backend.Models.Team", "Team")
@@ -2532,6 +2582,17 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("OrganisationStructureId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("Lighthouse.Backend.Modules.WorkItems.Domain.DefaultSizeGuess", b =>
+            {
+                b.HasOne("Lighthouse.Backend.Models.Portfolio", "Portfolio")
+                    .WithOne()
+                    .HasForeignKey("Lighthouse.Backend.Modules.WorkItems.Domain.DefaultSizeGuess", "PortfolioId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Portfolio");
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.Forecast.StartForecast", b =>

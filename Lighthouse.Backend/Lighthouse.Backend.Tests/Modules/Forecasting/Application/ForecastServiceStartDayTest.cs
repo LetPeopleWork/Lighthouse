@@ -313,7 +313,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 Mock.Of<ILogger<ForecastService>>(),
                 teamMetrics.Object,
                 featureRepository.Object,
-                Mock.Of<IPortfolioRepository>(),
+                Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                 new NothingWaitsForAnything(),
                 new ForecastSimulation(new DrawsTheSameNumberEveryTime(), new ForecastSimulationLimits(Trials, ForecastSimulationLimits.Default.MostDaysOneSimulatedRunMayCover)),
                 TimeProvider.System);

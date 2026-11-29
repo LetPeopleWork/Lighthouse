@@ -39,6 +39,8 @@ namespace Lighthouse.Backend.Data
 
         public DbSet<LeafCapacity> LeafCapacities { get; set; } = null!;
 
+        public DbSet<ForecastFingerprint> ForecastFingerprints { get; set; } = null!;
+
         public DbSet<Feature> Features { get; set; } = null!;
 
         public DbSet<Portfolio> Portfolios { get; set; } = null!;
@@ -337,6 +339,15 @@ namespace Lighthouse.Backend.Data
                 capacity.HasKey(c => c.TeamId);
                 capacity.Property(c => c.TeamId).ValueGeneratedNever();
                 capacity.HasOne(c => c.Team).WithOne().HasForeignKey<LeafCapacity>(c => c.TeamId).OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(LighthouseAppContext).Assembly);
+
+            modelBuilder.Entity<ForecastFingerprint>(fingerprint =>
+            {
+                fingerprint.HasKey(f => f.PortfolioId);
+                fingerprint.Property(f => f.PortfolioId).ValueGeneratedNever();
+                fingerprint.HasOne(f => f.Portfolio).WithOne().HasForeignKey<ForecastFingerprint>(f => f.PortfolioId).OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Entity<Team>()

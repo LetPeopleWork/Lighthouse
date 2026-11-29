@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -147,7 +148,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 NullLogger<ForecastService>.Instance,
                 teamMetrics.Object,
                 features,
-                new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance),
+                new ForecastInputFingerprintStore(context),
                 new NothingWaitsForAnything(),
                 new ForecastSimulation(new DrawsTheSameNumberEveryTime(), ForecastSimulationLimits.Default),
                 TimeProvider.System);

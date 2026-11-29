@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
+using Lighthouse.Backend.Modules.WorkItems;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
@@ -418,6 +419,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
 
         private void RegisterTheRefreshAsTheProductBuildsIt(IServiceCollection services)
         {
+            services.AddDefaultSizeGuess();
             services.AddSingleton<ILighthouseClock>(clock);
             services.AddSingleton<TimeProvider>(timeProvider);
             services.AddSingleton<ILogger<DomainEventDispatcher>>(reactionFailures);

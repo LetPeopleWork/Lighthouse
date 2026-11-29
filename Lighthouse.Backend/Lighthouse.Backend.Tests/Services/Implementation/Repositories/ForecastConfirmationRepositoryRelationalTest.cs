@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -179,7 +180,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             using (var context = AContext())
             {
-                await new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance).ForgetAllForecastInputs(CancellationToken.None);
+                await new ForecastInputFingerprintStore(context).InvalidateAll(CancellationToken.None);
             }
 
             using (Assert.EnterMultipleScope())
@@ -390,24 +391,24 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         {
             using var context = AContext();
 
-            return await new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance)
-                .TryRecordForecastInputs(portfolioId, readAtGather, fresh, CancellationToken.None);
+            return await new ForecastInputFingerprintStore(context)
+                .TrySet(UnitId.ForPortfolio(portfolioId), readAtGather, fresh, CancellationToken.None);
         }
 
         private async Task<string?> Mark(int portfolioId, string? readAtGather)
         {
             using var context = AContext();
 
-            return await new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance)
-                .TryMarkForecastRunning(portfolioId, readAtGather, CancellationToken.None);
+            return await new ForecastInputFingerprintStore(context)
+                .TryMarkRunning(UnitId.ForPortfolio(portfolioId), readAtGather, CancellationToken.None);
         }
 
         private async Task Forget(int portfolioId)
         {
             using var context = AContext();
 
-            await new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance)
-                .ForgetForecastInputs([portfolioId], CancellationToken.None);
+            await new ForecastInputFingerprintStore(context)
+                .Invalidate([UnitId.ForPortfolio(portfolioId)], CancellationToken.None);
         }
 
         /// <summary>What the next forecast of the Portfolio would read.</summary>

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.Modules.WorkItems;
@@ -193,8 +194,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates
             await RunUpdate(sp => sp.GetRequiredService<IForecastUpdater>().TriggerUpdate(portfolio.Id));
 
             using var scope = Factory.Services.CreateScope();
-            await scope.ServiceProvider.GetRequiredService<IPortfolioRepository>()
-                .ForgetForecastInputs([portfolio.Id], CancellationToken.None);
+            await scope.ServiceProvider.GetRequiredService<IForecastInputFingerprintStore>()
+                .Invalidate([UnitId.ForPortfolio(portfolio.Id)], CancellationToken.None);
         }
 
         // --- When ---

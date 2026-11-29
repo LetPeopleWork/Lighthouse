@@ -68,7 +68,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 Mock.Of<IPortfolioRepository>(),
                 teamMetricsServiceMock.Object,
                 blackoutPeriodServiceMock.Object,
-                TestToday.Clock);
+                TestToday.Clock,
+                Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>());
         }
 
         [Test]

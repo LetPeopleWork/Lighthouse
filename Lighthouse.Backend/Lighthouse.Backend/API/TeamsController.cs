@@ -38,7 +38,8 @@ namespace Lighthouse.Backend.API
         IUnitItemTypes unitItemTypes,
         ILighthouseClock clock,
         OwnerSettingRefusals ownerSettingRefusals,
-        ILeafCapacityStore leafCapacityStore)
+        ILeafCapacityStore leafCapacityStore,
+        IForecastInputFingerprintStore fingerprintStore)
         : ControllerBase
     {
         [CheckedInHandler("Returns only the Teams, and the Portfolios they work for, that the caller may read.")]
@@ -84,7 +85,7 @@ namespace Lighthouse.Backend.API
         {
             var teams = teamRepository.GetAll().ToList();
             var portfolioIds = portfolioRepository.GetPortfolioIdsForTeams(teams.Select(team => team.Id).ToList());
-            await portfolioRepository.ForgetForecastInputs(portfolioIds, cancellationToken);
+            await fingerprintStore.Invalidate([.. portfolioIds.Select(UnitId.ForPortfolio)], cancellationToken);
 
             foreach (var team in teams)
             {

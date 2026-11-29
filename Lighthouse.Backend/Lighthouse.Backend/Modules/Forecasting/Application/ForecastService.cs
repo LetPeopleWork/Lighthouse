@@ -14,14 +14,14 @@ using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.Modules.Forecasting.Application
 {
-#pragma warning disable S107 // The run marks the Portfolio's recorded inputs right beside saving its forecasts, so the Portfolio repository joins. Every other collaborator is used on its own, and grouping any of them would invent a concept.
+#pragma warning disable S107 // The run marks the Portfolio's recorded inputs right beside saving its forecasts, so the fingerprint store joins. Every other collaborator is used on its own, and grouping any of them would invent a concept.
     public class ForecastService(
         ILeafCapacityStore leafCapacityStore,
         IRandomNumberService randomNumberService,
         ILogger<ForecastService> logger,
         ITeamMetricsService teamMetricsService,
         IFeatureRepository featureRepository,
-        IPortfolioRepository portfolioRepository,
+        IForecastInputFingerprintStore fingerprintStore,
         IWhatTheForecastWaitsFor whatTheForecastWaitsFor,
         ForecastSimulation simulation,
         TimeProvider timeProvider)
@@ -92,7 +92,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         /// </summary>
         public async Task<ForecastRunOutcome> UpdateForecastsForPortfolio(Portfolio portfolio, DateOnly instanceDay, CancellationToken cancellationToken = default)
         {
-            var recorded = portfolio.ForecastInputFingerprint;
+            var recorded = await fingerprintStore.Read(UnitId.ForPortfolio(portfolio.Id), cancellationToken);
             var teams = portfolio.Teams;
 
             logger.LogInformation("Running Monte Carlo Forecast for all Features with involved of teams {Teams}", string.Join(',', teams.Select(t => t.Name)));
@@ -117,7 +117,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             var simulateMs = MillisecondsSince(simulateStart);
 
             var saveStart = Stopwatch.GetTimestamp();
-            var runMark = await portfolioRepository.TryMarkForecastRunning(portfolio.Id, recorded, cancellationToken);
+            var runMark = await fingerprintStore.TryMarkRunning(UnitId.ForPortfolio(portfolio.Id), recorded, cancellationToken);
             await featureRepository.Save();
 
             return new ForecastRunOutcome.Computed(runMark, fresh) { GatherMs = gatherMs, SimulateMs = simulateMs, SaveMs = MillisecondsSince(saveStart) };

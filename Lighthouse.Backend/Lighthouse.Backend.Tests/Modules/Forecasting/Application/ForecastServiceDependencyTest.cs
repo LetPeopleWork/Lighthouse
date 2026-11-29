@@ -219,7 +219,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 logger.Object,
                 teamMetricsServiceMock.Object,
                 featureRepositoryMock.Object,
-                Mock.Of<IPortfolioRepository>(),
+                Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                 new WaitsHandedStraightToTheForecast(waits),
                 new ForecastSimulation(new DrawsFromAPinnedStartingNumber(TheSeedEveryComparisonShares), ForecastSimulationLimits.Default),
                 TimeProvider.System);

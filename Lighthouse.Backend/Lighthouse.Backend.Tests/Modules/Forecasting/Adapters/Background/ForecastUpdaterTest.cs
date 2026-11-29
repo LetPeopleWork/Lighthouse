@@ -41,6 +41,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
         private UpdateCancellationContext cancellationContext;
         private Mock<ILogger<ForecastUpdater>> loggerMock;
         private Mock<IPortfolioRepository> forecastInputsMock;
+        private Mock<IForecastInputFingerprintStore> fingerprintStoreMock = null!;
+
         private Mock<IFeatureRepository> featureRepositoryMock;
         private ForecastLane forecastLane;
         private Mock<IHostApplicationLifetime> lighthouseLifetime;
@@ -95,11 +97,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
 
             SetupServiceProviderMock(appSettingServiceMock.Object);
             forecastInputsMock = new Mock<IPortfolioRepository>();
-            forecastInputsMock
-                .Setup(x => x.TryRecordForecastInputs(It.IsAny<int>(), It.IsAny<string?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            fingerprintStoreMock = new Mock<IForecastInputFingerprintStore>();
+            fingerprintStoreMock
+                .Setup(x => x.TrySet(It.IsAny<UnitId>(), It.IsAny<string?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(true);
-            forecastInputsMock
-                .Setup(x => x.ForgetForecastInputs(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()))
+            fingerprintStoreMock
+                .Setup(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()))
                 .Returns(Task.CompletedTask);
 
             forecastInputsMock
@@ -117,6 +120,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             SetupServiceProviderMock(connectionRepositoryMock.Object);
             SetupServiceProviderMock(licenseServiceMock.Object);
             SetupServiceProviderMock(forecastInputsMock.Object);
+            SetupServiceProviderMock(fingerprintStoreMock.Object);
             SetupServiceProviderMock(featureRepositoryMock.Object);
             SetupServiceProviderMock(forecastServiceMock.Object);
             SetupServiceProviderMock(writeBackTriggerServiceMock.Object);
@@ -148,7 +152,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
 
             // Assert
             forecastInputsMock.Verify(x => x.OneWithoutForecasts(It.IsAny<int>()), Times.AtLeastOnce);
-            forecastInputsMock.Verify(x => x.ForgetForecastInputs(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()), Times.Never);
+            fingerprintStoreMock.Verify(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()), Times.Never);
             forecastServiceMock.Verify(x => x.UpdateForecastsForPortfolio(It.IsAny<Portfolio>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()), Times.Never);
         }
 
@@ -860,8 +864,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
                 .Setup(x => x.PublishAsync(It.IsAny<PortfolioForecastsUpdated>(), It.IsAny<CancellationToken>()))
                 .Callback(() => sequence.Add("forecastsUpdatedEvent"))
                 .Returns(Task.CompletedTask);
-            forecastInputsMock
-                .Setup(x => x.TryRecordForecastInputs(portfolio.Id, TheRunMark, "fresh", It.IsAny<CancellationToken>()))
+            fingerprintStoreMock
+                .Setup(x => x.TrySet(UnitId.ForPortfolio(portfolio.Id), TheRunMark, "fresh", It.IsAny<CancellationToken>()))
                 .Callback(() => sequence.Add("recordInputs"))
                 .ReturnsAsync(true);
 
@@ -904,7 +908,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             var subject = CreateSubject();
             subject.TriggerUpdate(portfolio.Id);
 
-            forecastInputsMock.Verify(x => x.ForgetForecastInputs(It.Is<IReadOnlyCollection<int>>(ids => ids.Count == 1 && ids.Contains(portfolio.Id)), CancellationToken.None), Times.Once);
+            fingerprintStoreMock.Verify(x => x.Invalidate(It.Is<IReadOnlyCollection<UnitId>>(ids => ids.Count == 1 && ids.Contains(UnitId.ForPortfolio(portfolio.Id))), CancellationToken.None), Times.Once);
             VerifyNoOtherInputRecordingCalls();
         }
 
@@ -918,7 +922,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             var subject = CreateSubject();
             subject.TriggerUpdate(portfolio.Id);
 
-            forecastInputsMock.Verify(x => x.ForgetForecastInputs(It.Is<IReadOnlyCollection<int>>(ids => ids.Contains(portfolio.Id)), CancellationToken.None), Times.Once);
+            fingerprintStoreMock.Verify(x => x.Invalidate(It.Is<IReadOnlyCollection<UnitId>>(ids => ids.Contains(UnitId.ForPortfolio(portfolio.Id))), CancellationToken.None), Times.Once);
             VerifyNoOtherInputRecordingCalls();
         }
 
@@ -931,8 +935,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             forecastServiceMock
                 .Setup(x => x.UpdateForecastsForPortfolio(It.IsAny<Portfolio>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()))
                 .ThrowsAsync(forecastFailure);
-            forecastInputsMock
-                .Setup(x => x.ForgetForecastInputs(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()))
+            fingerprintStoreMock
+                .Setup(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new InvalidOperationException("The database is gone"));
 
             var recorded = CaptureTheFinishedRound();
@@ -967,8 +971,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             var portfolio = CreatePortfolio();
             forecastInputsMock.Setup(x => x.OneWithoutForecasts(portfolio.Id)).Returns(portfolio);
             TheForecastAnswers(new ForecastRunOutcome.Computed(TheRunMark, "fresh"));
-            forecastInputsMock
-                .Setup(x => x.TryRecordForecastInputs(It.IsAny<int>(), It.IsAny<string?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            fingerprintStoreMock
+                .Setup(x => x.TrySet(It.IsAny<UnitId>(), It.IsAny<string?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(false);
 
             var subject = CreateSubject();
@@ -1046,7 +1050,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             var subject = CreateSubject();
             subject.TriggerUpdate(portfolio.Id);
 
-            forecastInputsMock.Verify(x => x.ForgetForecastInputs(It.Is<IReadOnlyCollection<int>>(ids => ids.Count == 1 && ids.Contains(portfolio.Id)), CancellationToken.None), Times.Once);
+            fingerprintStoreMock.Verify(x => x.Invalidate(It.Is<IReadOnlyCollection<UnitId>>(ids => ids.Count == 1 && ids.Contains(UnitId.ForPortfolio(portfolio.Id))), CancellationToken.None), Times.Once);
             VerifyNoOtherInputRecordingCalls();
         }
 
@@ -1179,6 +1183,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             forecastInputsMock.Verify(x => x.OneWithoutForecasts(It.IsAny<int>()), Times.AtMost(int.MaxValue));
             forecastInputsMock.Verify(x => x.TeamIdsOf(It.IsAny<int>()), Times.AtMost(int.MaxValue));
             forecastInputsMock.VerifyNoOtherCalls();
+            fingerprintStoreMock.VerifyNoOtherCalls();
         }
 
         /// <summary>Staging a forecast write-back reads the Portfolio's Features; confirming a forecast is the only other thing a round does to them.</summary>
@@ -1195,8 +1200,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
                 Assert.That(WhatTheRefreshThrew, Is.Null);
                 Assert.That(recorded.Round.Outcome, Is.EqualTo(ForecastRoundFinished.RoundOutcome.Succeeded));
                 domainEventDispatcherMock.Verify(x => x.PublishAsync(It.Is<PortfolioForecastsUpdated>(e => e.PortfolioId == portfolio.Id), It.IsAny<CancellationToken>()), Times.Once);
-                forecastInputsMock.Verify(x => x.TryRecordForecastInputs(portfolio.Id, TheRunMark, "fresh", It.IsAny<CancellationToken>()), Times.Once);
-                forecastInputsMock.Verify(x => x.ForgetForecastInputs(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()), Times.Never);
+                fingerprintStoreMock.Verify(x => x.TrySet(UnitId.ForPortfolio(portfolio.Id), TheRunMark, "fresh", It.IsAny<CancellationToken>()), Times.Once);
+                fingerprintStoreMock.Verify(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()), Times.Never);
                 WriteBackCollectorMock.Verify(x => x.Stage(It.IsAny<WorkTrackingSystemConnection>(), It.Is<IReadOnlyList<WriteBackFieldUpdate>>(updates => updates.Count == 0)), Times.Once);
             }
         }

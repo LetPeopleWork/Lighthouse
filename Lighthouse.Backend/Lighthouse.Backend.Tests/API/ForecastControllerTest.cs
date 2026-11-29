@@ -23,6 +23,8 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<IForecastService> forecastServiceMock;
         private Mock<IRepository<Team>> teamRepositoryMock;
         private Mock<IPortfolioRepository> portfolioRepositoryMock;
+        private Mock<IForecastInputFingerprintStore> fingerprintStoreMock = null!;
+
         private Mock<ITeamMetricsService> teamMetricsServiceMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
 
@@ -34,6 +36,7 @@ namespace Lighthouse.Backend.Tests.API
 
             teamRepositoryMock = new Mock<IRepository<Team>>();
             portfolioRepositoryMock = new Mock<IPortfolioRepository>();
+            fingerprintStoreMock = new Mock<IForecastInputFingerprintStore>();
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
             blackoutPeriodServiceMock.Setup(s => s.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
@@ -96,9 +99,9 @@ namespace Lighthouse.Backend.Tests.API
         {
             portfolioRepositoryMock.Setup(x => x.Exists(12)).Returns(true);
             var calls = new List<string>();
-            portfolioRepositoryMock
-                .Setup(x => x.ForgetForecastInputs(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()))
-                .Callback<IReadOnlyCollection<int>, CancellationToken>((ids, _) => calls.Add($"forget {string.Join(",", ids.Order())}"))
+            fingerprintStoreMock
+                .Setup(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()))
+                .Callback<IReadOnlyCollection<UnitId>, CancellationToken>((units, _) => calls.Add($"forget {string.Join(",", units.Select(unit => unit.Number).Order())}"))
                 .Returns(Task.CompletedTask);
             forecastUpdaterMock.Setup(x => x.TriggerImmediateUpdate(It.IsAny<int>())).Callback<int>(id => calls.Add($"trigger {id}"));
 
@@ -131,7 +134,7 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Assert.That(response, Is.InstanceOf<NotFoundResult>());
 
-                portfolioRepositoryMock.Verify(x => x.ForgetForecastInputs(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()), Times.Never);
+                fingerprintStoreMock.Verify(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()), Times.Never);
                 forecastUpdaterMock.Verify(x => x.TriggerImmediateUpdate(It.IsAny<int>()), Times.Never);
                 forecastUpdaterMock.Verify(x => x.TriggerUpdate(It.IsAny<int>()), Times.Never);
             }
@@ -143,9 +146,9 @@ namespace Lighthouse.Backend.Tests.API
             teamRepositoryMock.Setup(x => x.Exists(12)).Returns(true);
             portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(12)).Returns([1, 2, 3]);
             var calls = new List<string>();
-            portfolioRepositoryMock
-                .Setup(x => x.ForgetForecastInputs(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()))
-                .Callback<IReadOnlyCollection<int>, CancellationToken>((ids, _) => calls.Add($"forget {string.Join(",", ids.Order())}"))
+            fingerprintStoreMock
+                .Setup(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()))
+                .Callback<IReadOnlyCollection<UnitId>, CancellationToken>((units, _) => calls.Add($"forget {string.Join(",", units.Select(unit => unit.Number).Order())}"))
                 .Returns(Task.CompletedTask);
             forecastUpdaterMock.Setup(x => x.TriggerImmediateUpdate(It.IsAny<int>())).Callback<int>(id => calls.Add($"trigger {id}"));
 
@@ -204,7 +207,7 @@ namespace Lighthouse.Backend.Tests.API
                 var notFoundResult = response.Result as NotFoundResult;
                 Assert.That(notFoundResult.StatusCode, Is.EqualTo(404));
 
-                portfolioRepositoryMock.Verify(x => x.ForgetForecastInputs(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()), Times.Never);
+                fingerprintStoreMock.Verify(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()), Times.Never);
                 forecastUpdaterMock.Verify(x => x.TriggerImmediateUpdate(It.IsAny<int>()), Times.Never);
                 forecastUpdaterMock.Verify(x => x.TriggerUpdate(It.IsAny<int>()), Times.Never);
             }
@@ -721,7 +724,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private ForecastController CreateSubject()
         {
-            return new ForecastController(forecastUpdaterMock.Object, forecastServiceMock.Object, teamRepositoryMock.Object, portfolioRepositoryMock.Object, teamMetricsServiceMock.Object, blackoutPeriodServiceMock.Object, TestToday.Clock);
+            return new ForecastController(forecastUpdaterMock.Object, forecastServiceMock.Object, teamRepositoryMock.Object, portfolioRepositoryMock.Object, teamMetricsServiceMock.Object, blackoutPeriodServiceMock.Object, TestToday.Clock, fingerprintStoreMock.Object);
         }
     }
 }

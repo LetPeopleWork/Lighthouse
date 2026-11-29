@@ -169,7 +169,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
                 logger.Object,
                 teamMetricsServiceMock.Object,
                 featureRepositoryMock.Object,
-                Mock.Of<IPortfolioRepository>(),
+                Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                 new NothingWaitsForAnything(),
                 new ForecastSimulation(
                     new DrawsFromAPinnedStartingNumber(4242),

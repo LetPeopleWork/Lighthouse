@@ -91,7 +91,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
                 Mock.Of<ILogger<ForecastService>>(),
                 teamMetrics.Object,
                 featureRepository.Object,
-                Mock.Of<IPortfolioRepository>(),
+                Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                 new NothingWaitsForAnything(),
                 new ForecastSimulation(new DrawsAfreshEveryTime(), ForecastSimulationLimits.Default),
                 TimeProvider.System);

@@ -20,7 +20,17 @@ using Lighthouse.Backend.Platform.Host;
 namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 {
     public class WorkItemServiceTest
-    {
+    {        // The service reads each Portfolio's default-size guess by id; these fixtures hold no database, so the guess is
+        // answered from the columns of the Portfolio the test hands to the refresh.
+        private readonly Dictionary<int, Portfolio> portfoliosRefreshed = [];
+
+        private Portfolio Known(Portfolio portfolio)
+        {
+            portfoliosRefreshed[portfolio.Id] = portfolio;
+            return portfolio;
+        }
+
+
         private static readonly ParentCandidate[] TwoIssuesNobodyHoldsAsAFeature =
             [new ParentCandidate("INC-5602", null), new ParentCandidate("INC-5610", null)];
 
@@ -124,7 +134,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var portfolio = CreatePortfolio();
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
-            await CreateSubject(new FakeLighthouseClock(theRefreshInstant)).UpdateFeaturesForPortfolio(portfolio);
+            await CreateSubject(new FakeLighthouseClock(theRefreshInstant)).UpdateFeaturesForPortfolio(Known(portfolio));
 
             Assert.That(portfolio.UpdateTime, Is.EqualTo(theRefreshInstant.UtcDateTime));
         }
@@ -142,7 +152,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             using (Assert.EnterMultipleScope())
             {
@@ -167,7 +177,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature>()));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             Assert.That(project.Features, Is.Empty);
         }
@@ -192,7 +202,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             using (Assert.EnterMultipleScope())
             {
@@ -228,7 +238,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             using (Assert.EnterMultipleScope())
             {
@@ -261,7 +271,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             featureRepositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Func<Feature, bool>>())).Returns((Func<Feature, bool> predicate) => features.SingleOrDefault(predicate));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             using (Assert.EnterMultipleScope())
             {
@@ -287,7 +297,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             using (Assert.EnterMultipleScope())
             {
@@ -314,7 +324,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(portfolio);
+            await subject.UpdateFeaturesForPortfolio(Known(portfolio));
 
             using (Assert.EnterMultipleScope())
             {
@@ -374,7 +384,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .Returns(features);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             using (Assert.EnterMultipleScope())
             {
@@ -405,7 +415,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .Returns(new List<Feature>());
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             Assert.That(sampledWindows, Has.Count.EqualTo(1));
             Assert.That(sampledWindows[0], Is.EqualTo(TimeSpan.FromDays(Portfolio.DefaultPercentileHistoryInDays)).Within(TimeSpan.FromSeconds(5)));
@@ -432,7 +442,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .Callback<Portfolio, DateTime, DateTime>((_, startDate, endDate) => sampledWindows.Add((startDate, endDate)))
                 .Returns(new List<Feature>());
 
-            await CreateSubject(new FakeLighthouseClock(theRefreshInstant)).UpdateFeaturesForPortfolio(project);
+            await CreateSubject(new FakeLighthouseClock(theRefreshInstant)).UpdateFeaturesForPortfolio(Known(project));
 
             Assert.That(sampledWindows, Is.EqualTo(new[]
             {
@@ -460,7 +470,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .Returns(new List<Feature>());
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             using (Assert.EnterMultipleScope())
             {
@@ -485,7 +495,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             Assert.That(project.Features, Has.Count.EqualTo(2));
             Assert.That(project.Features[0].FeatureWork.Sum(x => x.RemainingWorkItems), Is.EqualTo(12));
@@ -506,7 +516,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             Assert.That(project.Features, Has.Count.EqualTo(2));
             Assert.That(project.Features[0].FeatureWork.Sum(x => x.RemainingWorkItems), Is.EqualTo(7));
@@ -528,7 +538,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             SetupWorkForFeature(feature1, 7, 0, team);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             Assert.That(project.Features, Has.Count.EqualTo(2));
             Assert.That(project.Features[0].FeatureWork.Sum(x => x.RemainingWorkItems), Is.Zero);
@@ -552,7 +562,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             SetupWorkForFeature(feature2, 12, 12);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             using (Assert.EnterMultipleScope())
             {
@@ -579,7 +589,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             SetupWorkForFeature(feature, 12, remainingWorkItems, team);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             var actualFeature = project.Features.Single();
             Assert.That(actualFeature.GetRemainingWorkForTeam(team), Is.EqualTo(remainingWorkItems));
@@ -597,7 +607,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>())).Returns(Task.FromResult(new List<Feature>()));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             workTrackingConnectorMock.As<IFeatureSource>().Verify(x => x.GetFeaturesForPortfolio(project, CancellationToken.None), Times.Exactly(1));
         }
@@ -621,7 +631,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             SetupWorkForFeature(feature2, 12, remainingWorkItemsFeature2, team2);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             var actualFeature1 = project.Features[0];
             Assert.That(actualFeature1.GetRemainingWorkForTeam(team1), Is.EqualTo(remainingWorkItemsFeature1));
@@ -647,7 +657,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             SetupWorkForFeature(feature, 12, remainingWorkItemsTeam2, team2);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             var actualFeature = project.Features.Single();
             using (Assert.EnterMultipleScope())
@@ -673,7 +683,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             SetupWorkForFeature(feature, 0, 0);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             using (Assert.EnterMultipleScope())
             {
@@ -703,7 +713,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             SetupWorkForFeature(feature, 0, 0);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             using (Assert.EnterMultipleScope())
             {
@@ -745,7 +755,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             SetupWorkForFeature(feature, 0, 0);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(portfolio);
+            await subject.UpdateFeaturesForPortfolio(Known(portfolio));
 
             using (Assert.EnterMultipleScope())
             {
@@ -785,7 +795,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             SetupWorkForFeature(feature, 0, 0);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(portfolio);
+            await subject.UpdateFeaturesForPortfolio(Known(portfolio));
 
             using (Assert.EnterMultipleScope())
             {
@@ -827,7 +837,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(portfolio);
+            await subject.UpdateFeaturesForPortfolio(Known(portfolio));
 
             using (Assert.EnterMultipleScope())
             {
@@ -872,7 +882,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(portfolio);
+            await subject.UpdateFeaturesForPortfolio(Known(portfolio));
 
             using (Assert.EnterMultipleScope())
             {
@@ -917,7 +927,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(portfolio);
+            await subject.UpdateFeaturesForPortfolio(Known(portfolio));
 
             using (Assert.EnterMultipleScope())
             {
@@ -959,7 +969,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(portfolio);
+            await subject.UpdateFeaturesForPortfolio(Known(portfolio));
 
             using (Assert.EnterMultipleScope())
             {
@@ -991,7 +1001,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 [parentFeature]);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             featureRepositoryMock.Verify(x => x.Add(parentFeature));
             Assert.That(parentFeature.IsParentFeature, Is.True);
@@ -1014,7 +1024,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 [parentFeature]);
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             featureRepositoryMock.Verify(x => x.Update(It.IsAny<Feature>()), Times.Never());
             Assert.That(parentFeature.IsParentFeature, Is.True);
@@ -1689,7 +1699,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject();
 
-            var outcome = await subject.UpdateFeaturesForPortfolio(portfolio);
+            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio));
 
             using (Assert.EnterMultipleScope())
             {
@@ -1737,7 +1747,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject();
 
-            var outcome = await subject.UpdateFeaturesForPortfolio(portfolio);
+            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio));
 
             using (Assert.EnterMultipleScope())
             {
@@ -1778,7 +1788,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            var outcome = await CreateSubject().UpdateFeaturesForPortfolio(portfolio);
+            var outcome = await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
 
             Assert.That(outcome.Mode, Is.EqualTo(SyncMode.Full));
             incrementalSource.Verify(connector => connector.SweepFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -1806,7 +1816,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject();
 
-            var outcome = await subject.UpdateFeaturesForPortfolio(portfolio);
+            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio));
 
             using (Assert.EnterMultipleScope())
             {
@@ -1840,7 +1850,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject();
 
-            var outcome = await subject.UpdateFeaturesForPortfolio(portfolio);
+            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio));
 
             using (Assert.EnterMultipleScope())
             {
@@ -1879,7 +1889,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject();
 
-            var outcome = await subject.UpdateFeaturesForPortfolio(portfolio);
+            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio));
             var theFinding = outcome.Findings.Count > 0 ? outcome.Findings[0] : null;
             var linesNamingIt = whatTheServiceWrote.Warnings.Where(line => line.Contains($"'{named}'", StringComparison.Ordinal)).ToList();
 
@@ -1911,7 +1921,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            await CreateSubject().UpdateFeaturesForPortfolio(portfolio);
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
 
             Assert.That(whatTheServiceWrote.Warnings, Has.One.EqualTo(
                 $"Portfolio {portfolio.Name}: its Dependency Field names 'Dependency', which points both ways. "
@@ -1938,7 +1948,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            var outcome = await CreateSubject().UpdateFeaturesForPortfolio(portfolio);
+            var outcome = await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
 
             using (Assert.EnterMultipleScope())
             {
@@ -1963,7 +1973,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            await CreateSubject().UpdateFeaturesForPortfolio(portfolio);
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
 
             Assert.That(whatTheServiceWrote.Warnings, Has.One.EqualTo(
                 $"Portfolio {portfolio.Name}: its Dependency Field names 'depends on', and no Feature carries that link. "
@@ -1986,7 +1996,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            await CreateSubject().UpdateFeaturesForPortfolio(portfolio);
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
 
             Assert.That(whatTheServiceWrote.Warnings, Has.One.EqualTo(
                 $"Portfolio {portfolio.Name}: its Dependency Field names 'System.LinkTypes.Related', which has no direction. "
@@ -2009,7 +2019,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            await CreateSubject().UpdateFeaturesForPortfolio(portfolio);
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
 
             Assert.That(whatTheServiceWrote.Warnings, Has.One.EqualTo(
                 $"Portfolio {portfolio.Name}: its Dependency Field names 'Contoso.DependsOn' without its end. "
@@ -2036,7 +2046,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            await CreateSubject().UpdateFeaturesForPortfolio(portfolio);
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
 
             Assert.That(whatTheServiceWrote.Warnings.Where(line => line.Contains("'depends on'", StringComparison.Ordinal)), Has.Exactly(1).Items);
         }
@@ -2061,7 +2071,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            await CreateSubject().UpdateFeaturesForPortfolio(portfolio);
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
 
             Assert.That(whatTheServiceWrote.Warnings, Has.One.EqualTo(
                 $"Portfolio {portfolio.Name}: its Parent sources list names 'Contoso.DependsOn', which the refresh could not read as configured. "
@@ -2084,7 +2094,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            await CreateSubject().UpdateFeaturesForPortfolio(portfolio);
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
 
             Assert.That(whatTheServiceWrote.Warnings, Has.One.EqualTo(
                 $"Portfolio {portfolio.Name}: its Parent sources list names 'Contoso.DependsOn-Forward', an Azure DevOps relation type, "
@@ -2108,7 +2118,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            await CreateSubject().UpdateFeaturesForPortfolio(portfolio);
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
 
             Assert.That(
                 whatTheServiceWrote.Warnings.Where(written => written.StartsWith($"Portfolio {portfolio.Name}:", StringComparison.Ordinal)),
@@ -2133,7 +2143,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            await CreateSubject().UpdateFeaturesForPortfolio(portfolio);
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
 
             Assert.That(whatTheServiceWrote.Warnings.Where(line => line.Contains("'Contoso.DependsOn'", StringComparison.Ordinal)), Has.Exactly(1).Items,
                 "A finding with a sentence of its own is not followed by the catch-all line as well.");
@@ -2185,7 +2195,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            var outcome = await CreateSubject().UpdateFeaturesForPortfolio(portfolio);
+            var outcome = await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
 
             using (Assert.EnterMultipleScope())
             {
@@ -2216,7 +2226,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             NothingAboveTheFeaturesIsDownloaded();
 
-            var outcome = await CreateSubject().UpdateFeaturesForPortfolio(portfolio);
+            var outcome = await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
 
             Assert.That(outcome.Findings.Select(finding => finding.Setting),
                 Is.EquivalentTo(new List<RefreshFindingSetting> { RefreshFindingSetting.DependencyField, RefreshFindingSetting.ParentOverrideField }));
@@ -2249,7 +2259,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject();
 
-            var outcome = await subject.UpdateFeaturesForPortfolio(portfolio);
+            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio));
 
             using (Assert.EnterMultipleScope())
             {
@@ -2355,7 +2365,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject();
 
-            var outcome = await subject.UpdateFeaturesForPortfolio(portfolio);
+            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio));
 
             var storedIssuesAbove = stored.FindAll(feature => feature.ReferenceId == TheIssueAbove);
             using (Assert.EnterMultipleScope())
@@ -2408,7 +2418,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject();
 
-            var outcome = await subject.UpdateFeaturesForPortfolio(portfolio);
+            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio));
 
             using (Assert.EnterMultipleScope())
             {
@@ -2456,7 +2466,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .ReturnsAsync([TheIssueAboveAsDownloaded()]);
             TheStoredFeaturesAre(TheStoredFeature);
 
-            await CreateSubject().UpdateFeaturesForPortfolio(portfolio);
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
 
             Assert.That(theStoredIssueAbove.LastChangedRemote, Is.EqualTo(TheFirstReadingDay),
                 "The issue above was downloaded in full, so the stored one carries the downloaded stamp.");
@@ -2493,7 +2503,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var subject = CreateSubject();
 
-            var outcome = await subject.UpdateFeaturesForPortfolio(portfolio);
+            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio));
 
             var theIssueAbove = stored.Single(feature => feature.ReferenceId == TheIssueAbove);
             using (Assert.EnterMultipleScope())
@@ -2541,7 +2551,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(async () => await subject.UpdateFeaturesForPortfolio(portfolio), Throws.Exception);
+                Assert.That(async () => await subject.UpdateFeaturesForPortfolio(Known(portfolio)), Throws.Exception);
 
                 Assert.That(portfolio.Features, Has.Count.EqualTo(1),
                     "Membership is rebuilt from what the query still returns, so a fetch that threw would strip "
@@ -2656,7 +2666,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .Returns(Task.FromResult(new List<Feature> { feature }));
 
             var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(project);
+            await subject.UpdateFeaturesForPortfolio(Known(project));
 
             using (Assert.EnterMultipleScope())
             {
@@ -2998,7 +3008,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             };
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>())).ReturnsAsync([incoming]);
 
-            await CreateSubject().UpdateFeaturesForPortfolio(portfolio);
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
 
             using (Assert.EnterMultipleScope())
             {
@@ -3084,7 +3094,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             };
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>())).ReturnsAsync([incoming]);
 
-            await CreateSubject().UpdateFeaturesForPortfolio(portfolio);
+            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio));
 
             return storedFeatureTransitions;
         }
@@ -3386,6 +3396,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         private WorkItemService CreateSubject(ILighthouseClock clock)
         {
             return new WorkItemServiceTestBuilder()
+                .WithDefaultSizeGuessStore(new SizeGuessFromTheColumns(id => portfoliosRefreshed.GetValueOrDefault(id)))
                 .WithClock(clock)
                 .WithConnector(workTrackingConnectorMock.Object)
                 .WithFeatureRepository(featureRepositoryMock.Object)

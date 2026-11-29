@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -11,7 +12,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
         IPortfolioRepository portfolioRepository,
         ITeamUpdater teamUpdater,
         IPortfolioUpdater portfolioUpdater,
-        IUnitItemTypes unitItemTypes) : IUnitSettings
+        IUnitItemTypes unitItemTypes,
+        IForecastInputFingerprintStore fingerprintStore) : IUnitSettings
     {
         public Task<UnitSaveOutcome> SaveTeam(int teamId, Action<Team> applyRequestedSettings, CancellationToken cancellationToken)
             => Saved(teamRepository, UnitId.ForTeam(teamId), applyRequestedSettings, cancellationToken);
@@ -90,7 +92,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
                 return new RefreshRequest.UnitNeedsItemTypes(unit);
             }
 
-            await portfolioRepository.ForgetForecastInputs(portfolioRepository.GetPortfolioIdsForTeam(team.Id), cancellationToken);
+            await fingerprintStore.Invalidate([.. portfolioRepository.GetPortfolioIdsForTeam(team.Id).Select(UnitId.ForPortfolio)], cancellationToken);
             teamUpdater.TriggerUpdate(team.Id);
 
             return new RefreshRequest.RefreshQueued(unit);
@@ -103,7 +105,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
                 return new RefreshRequest.UnitNeedsItemTypes(unit);
             }
 
-            await portfolioRepository.ForgetForecastInputs([unit.Number], cancellationToken);
+            await fingerprintStore.Invalidate([unit], cancellationToken);
             portfolioUpdater.TriggerUpdate(unit.Number);
 
             return new RefreshRequest.RefreshQueued(unit);

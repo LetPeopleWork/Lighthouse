@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using System.Linq.Expressions;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -175,6 +176,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     .WithPortfolioMetricsService(history.Object)
                     .WithTeamRepository(teamRepository.Object)
                     .WithFeatureStateTransitionRepository(featureStateTransitions.Object)
+                    .WithDefaultSizeGuessStore(new SizeGuessFromTheColumns(_ => portfolio))
                     .Build();
 
                 await service.UpdateFeaturesForPortfolio(portfolio);

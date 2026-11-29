@@ -29,6 +29,8 @@ namespace Lighthouse.Backend.Tests.API
     {
         private Mock<IRepository<Team>> teamRepositoryMock;
         private Mock<IPortfolioRepository> portfolioRepositoryMock;
+        private Mock<IForecastInputFingerprintStore> fingerprintStoreMock = null!;
+
         private Mock<IRepository<WorkTrackingSystemConnection>> workTrackingSystemConnectionRepositoryMock;
         private Mock<ITerminologyService> terminologyServiceMock;
 
@@ -46,6 +48,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             teamRepositoryMock = new Mock<IRepository<Team>>();
             portfolioRepositoryMock = new Mock<IPortfolioRepository>();
+            fingerprintStoreMock = new Mock<IForecastInputFingerprintStore>();
             workTrackingSystemConnectionRepositoryMock = new Mock<IRepository<WorkTrackingSystemConnection>>();
             terminologyServiceMock = new Mock<ITerminologyService>();
             licenseServiceMock = new Mock<ILicenseService>();
@@ -421,9 +424,9 @@ namespace Lighthouse.Backend.Tests.API
                 .Setup(x => x.GetPortfolioIdsForTeams(It.Is<IReadOnlyCollection<int>>(ids => ids.Order().SequenceEqual(TheTeamsToUpdate))))
                 .Returns([6, 4, 5]);
             var calls = new List<string>();
-            portfolioRepositoryMock
-                .Setup(x => x.ForgetForecastInputs(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()))
-                .Callback<IReadOnlyCollection<int>, CancellationToken>((ids, _) => calls.Add($"forget {string.Join(",", ids.Order())}"))
+            fingerprintStoreMock
+                .Setup(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()))
+                .Callback<IReadOnlyCollection<UnitId>, CancellationToken>((units, _) => calls.Add($"forget {string.Join(",", units.Select(unit => unit.Number).Order())}"))
                 .Returns(Task.CompletedTask);
             teamUpdateServiceMock.Setup(x => x.TriggerUpdate(It.IsAny<int>())).Callback<int>(id => calls.Add($"trigger {id}"));
 
@@ -693,7 +696,8 @@ namespace Lighthouse.Backend.Tests.API
                 Mock.Of<IUnitItemTypes>(),
                 new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow),
                 new OwnerSettingRefusals(workTrackingSystemConnectionRepositoryMock.Object, terminologyServiceMock.Object),
-                Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam);
+                Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam,
+                fingerprintStoreMock.Object);
         }
     }
 }

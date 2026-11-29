@@ -8,7 +8,18 @@ namespace Lighthouse.Backend.API.Helpers
     public static class PortfolioExtensions
     {
         public static PortfolioSettingDto ToPortfolioSettingDto(this Portfolio portfolio, DefaultSizeGuessValues sizeGuess, ISet<int>? readableTeamIds = null)
-            => new(portfolio, readableTeamIds);
+            => new(portfolio, readableTeamIds)
+            {
+                DefaultAmountOfWorkItemsPerFeature = sizeGuess.DefaultAmountOfWorkItemsPerFeature,
+                UsePercentileToCalculateDefaultAmountOfWorkItems = sizeGuess.UsePercentileToCalculateDefaultAmountOfWorkItems,
+                PercentileHistoryInDays = sizeGuess.PercentileHistoryInDays,
+                DefaultWorkItemPercentile = sizeGuess.DefaultWorkItemPercentile,
+                OverrideRealChildCountStates = [.. sizeGuess.OverrideRealChildCountStates],
+            };
+
+        public static DefaultSizeGuessValues ToDefaultSizeGuess(this PortfolioSettingDto portfolioSetting)
+            => new(portfolioSetting.DefaultAmountOfWorkItemsPerFeature, portfolioSetting.UsePercentileToCalculateDefaultAmountOfWorkItems,
+                portfolioSetting.PercentileHistoryInDays, portfolioSetting.DefaultWorkItemPercentile, [.. portfolioSetting.OverrideRealChildCountStates]);
 
         public static void SyncWithPortfolioSettings(this Portfolio project, PortfolioSettingDto portfolioSetting, IRepository<Team> teamRepo)
         {

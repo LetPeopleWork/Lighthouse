@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 ﻿using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Models.WriteBack;
@@ -341,8 +342,8 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
             }
 
             var recorded = computed.RunMark is { } runMark
-                && await serviceProvider.GetRequiredService<IPortfolioRepository>()
-                    .TryRecordForecastInputs(portfolioId, runMark, fresh, cancellationContext.Current);
+                && await serviceProvider.GetRequiredService<IForecastInputFingerprintStore>()
+                    .TrySet(UnitId.ForPortfolio(portfolioId), runMark, fresh, cancellationContext.Current);
 
             if (!recorded)
             {
@@ -362,8 +363,8 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
             try
             {
                 using var scope = scopeFactory.CreateScope();
-                await scope.ServiceProvider.GetRequiredService<IPortfolioRepository>()
-                    .ForgetForecastInputs([portfolioId], CancellationToken.None);
+                await scope.ServiceProvider.GetRequiredService<IForecastInputFingerprintStore>()
+                    .Invalidate([UnitId.ForPortfolio(portfolioId)], CancellationToken.None);
             }
             // The forecast already failed; failing to forget its inputs must not replace that failure.
 #pragma warning disable CA1031

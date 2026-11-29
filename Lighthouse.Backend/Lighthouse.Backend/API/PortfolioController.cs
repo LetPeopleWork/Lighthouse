@@ -39,7 +39,8 @@ namespace Lighthouse.Backend.API
         IBlockedItemService blockedItemService,
         IUnitLifecycle unitLifecycle,
         ILighthouseClock clock,
-        OwnerSettingRefusals ownerSettingRefusals)
+        OwnerSettingRefusals ownerSettingRefusals,
+        IDefaultSizeGuessStore defaultSizeGuessStore)
         : ControllerBase
 #pragma warning restore S107
     {
@@ -143,6 +144,12 @@ namespace Lighthouse.Backend.API
                 await KeepOwningTeamTheCallerCannotRead(portfolioForValidation, portfolioSetting);
             }
 
+            var sizeGuess = portfolioSetting.ToDefaultSizeGuess();
+            if (portfolioForValidation != null)
+            {
+                await defaultSizeGuessStore.Stage(UnitId.ForPortfolio(portfolioId), sizeGuess, HttpContext?.RequestAborted ?? default);
+            }
+
             Portfolio? savedPortfolio = null;
             var outcome = await unitSettings.SavePortfolio(portfolioId, portfolio =>
             {
@@ -150,7 +157,7 @@ namespace Lighthouse.Backend.API
                 savedPortfolio = portfolio;
             }, HttpContext?.RequestAborted ?? default);
 
-            return AnswerTo(outcome, savedPortfolio);
+            return AnswerTo(outcome, savedPortfolio, sizeGuess);
         }
 
         private void ApplyRequestedSettings(Portfolio portfolio, PortfolioSettingDto portfolioSetting)
@@ -172,10 +179,10 @@ namespace Lighthouse.Backend.API
             }
         }
 
-        private ActionResult<PortfolioSettingDto> AnswerTo(UnitSaveOutcome outcome, Portfolio? savedPortfolio) => outcome switch
+        private ActionResult<PortfolioSettingDto> AnswerTo(UnitSaveOutcome outcome, Portfolio? savedPortfolio, DefaultSizeGuessValues sizeGuess) => outcome switch
         {
             UnitSaveOutcome.ItemTypeNotMapped refused => this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused),
-            UnitSaveOutcome.UnitSaved when savedPortfolio is not null => Ok(new PortfolioSettingDto(savedPortfolio)),
+            UnitSaveOutcome.UnitSaved when savedPortfolio is not null => Ok(savedPortfolio.ToPortfolioSettingDto(sizeGuess)),
             _ => NotFound(),
         };
 
@@ -221,10 +228,9 @@ namespace Lighthouse.Backend.API
                 var readableTeamIdSet = (readableTeamIds ?? relatedTeamIdArray)
                     .ToHashSet();
 
-                var portfolioSettingDto = new PortfolioSettingDto(portfolio, readableTeamIdSet)
-                {
-                    BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(portfolio),
-                };
+                var sizeGuess = await defaultSizeGuessStore.For(UnitId.ForPortfolio(portfolio.Id), HttpContext?.RequestAborted ?? default);
+                var portfolioSettingDto = portfolio.ToPortfolioSettingDto(sizeGuess, readableTeamIdSet);
+                portfolioSettingDto.BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(portfolio);
                 return portfolioSettingDto;
             });
         }

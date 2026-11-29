@@ -246,7 +246,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     Mock.Of<ILogger<ForecastService>>(),
                     teamMetrics.Object,
                     featureRepository.Object,
-                    Mock.Of<IPortfolioRepository>(),
+                    Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                     new NothingWaitsForAnything(),
                     new ForecastSimulation(new DrawsTheSameNumberEveryTime(), new ForecastSimulationLimits(50, ForecastSimulationLimits.Default.MostDaysOneSimulatedRunMayCover)),
                     TimeProvider.System);
@@ -394,6 +394,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     .WithPortfolioMetricsService(history.Object)
                     .WithTeamRepository(teamRepository.Object)
                     .WithFeatureStateTransitionRepository(featureStateTransitions.Object)
+                    .WithDefaultSizeGuessStore(new SizeGuessFromTheColumns(_ => portfolio))
                     .Build();
 
                 await service.UpdateFeaturesForPortfolio(portfolio);

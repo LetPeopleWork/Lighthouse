@@ -37,11 +37,14 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         IDependencyReconciler dependencyReconciler,
         IDependencyRefreshReporter dependencyRefreshReporter,
         UpdateCancellationContext cancellationContext,
-        ILighthouseClock clock)
+        ILighthouseClock clock,
+        IDefaultSizeGuessStore defaultSizeGuessStore)
         : IWorkItemService
 #pragma warning restore S107
     {
         private readonly Dictionary<int, int> defaultWorkItemsBasedOnPercentile = new();
+
+        private readonly Dictionary<int, DefaultSizeGuessValues> defaultSizeGuesses = new();
 
         /// <summary>
         /// Whether the refresh this call belongs to has been told to stop. Read from the ambient context the
@@ -729,6 +732,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             // Stryker disable once all: entry trace of the remaining-work pass; the pass itself is the statements below, which Stryker mutates on their own.
             logger.LogDebug("Updating Remaining Work for Portfolio {PortfolioName}", portfolio.Name);
             defaultWorkItemsBasedOnPercentile.Remove(portfolio.Id);
+            defaultSizeGuesses[portfolio.Id] = await defaultSizeGuessStore.For(UnitId.ForPortfolio(portfolio.Id), cancellationContext.Current);
 
             RefreshRemainingWork(portfolio);
 
@@ -772,7 +776,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
         private void ExtrapolateNotBrokenDownFeatures(Portfolio portfolio)
         {
-            foreach (var feature in portfolio.GetFeaturesToOverrideWithDefaultSize())
+            foreach (var feature in portfolio.GetFeaturesToOverrideWithDefaultSize(defaultSizeGuesses[portfolio.Id].OverrideRealChildCountStates))
             {
                 var actualTotal = feature.FeatureWork.Sum(x => x.TotalWorkItems);
                 var defaultSize = GetDefaultRemainingWork(portfolio);
@@ -875,9 +879,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 return defaultItems;
             }
 
-            defaultItems = project.DefaultAmountOfWorkItemsPerFeature;
+            var guess = defaultSizeGuesses[project.Id];
+            defaultItems = guess.DefaultAmountOfWorkItemsPerFeature;
 
-            if (project.UsePercentileToCalculateDefaultAmountOfWorkItems)
+            if (guess.UsePercentileToCalculateDefaultAmountOfWorkItems)
             {
                 // Stryker disable once all: trace of the percentile branch; the UsePercentileToCalculateDefaultAmountOfWorkItems guard above is mutated on its own and killed.
                 logger.LogDebug("Using Percentile to Calculate Default Amount of Work Items for Project {Project}", project.Name);
@@ -886,7 +891,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 // not a calendar day; an off-by-one only widens the percentile's sample.
                 var endDate = clock.Now.UtcDateTime;
 
-                var historyInDays = project.PercentileHistoryInDays is int configuredDays and > 0 ? configuredDays : Portfolio.DefaultPercentileHistoryInDays;
+                var historyInDays = guess.PercentileHistoryInDays is int configuredDays and > 0 ? configuredDays : Portfolio.DefaultPercentileHistoryInDays;
                 var startDate = endDate.AddDays(-historyInDays);
                 var closedFeatures = portfolioMetricsService.GetCycleTimeDataForPortfolio(project, startDate, endDate);
 
@@ -897,10 +902,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
                 if (historicalFeatureSize.Any())
                 {
-                    defaultItems = PercentileCalculator.CalculatePercentile(historicalFeatureSize.ToList(), project.DefaultWorkItemPercentile);
+                    defaultItems = PercentileCalculator.CalculatePercentile(historicalFeatureSize.ToList(), guess.DefaultWorkItemPercentile);
 
                     // Stryker disable once all: reports the value CalculatePercentile just returned; the value is what the caller uses, the sentence is not.
-                    logger.LogDebug("{Percentile} Percentile Based on Last {Days} days is {DefaultItems}", project.DefaultWorkItemPercentile, historyInDays, defaultItems);
+                    logger.LogDebug("{Percentile} Percentile Based on Last {Days} days is {DefaultItems}", guess.DefaultWorkItemPercentile, historyInDays, defaultItems);
                 }
             }
 

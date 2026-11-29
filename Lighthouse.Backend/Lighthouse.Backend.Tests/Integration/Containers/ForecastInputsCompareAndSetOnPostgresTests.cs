@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Platform.Encryption;
@@ -114,17 +116,17 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         {
             using var scope = provider.CreateScope();
 
-            return await ARepository(scope).TryRecordForecastInputs(portfolioId, readAtGather, fresh, CancellationToken.None);
+            return await ARepository(scope).TrySet(UnitId.ForPortfolio(portfolioId), readAtGather, fresh, CancellationToken.None);
         }
 
         private static async Task<string?> Mark(ServiceProvider provider, int portfolioId, string? readAtGather)
         {
             using var scope = provider.CreateScope();
 
-            return await ARepository(scope).TryMarkForecastRunning(portfolioId, readAtGather, CancellationToken.None);
+            return await ARepository(scope).TryMarkRunning(UnitId.ForPortfolio(portfolioId), readAtGather, CancellationToken.None);
         }
 
-        private static PortfolioRepository ARepository(IServiceScope scope)
-            => new(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>(), NullLogger<PortfolioRepository>.Instance);
+        private static ForecastInputFingerprintStore ARepository(IServiceScope scope)
+            => new(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>());
     }
 }
