@@ -61,7 +61,7 @@ A handful of named reads and writes per table cover every caller. Most callers r
 ## Notes for DESIGN
 
 - `OptionalFeature` rows all carry `Id = 0` and are keyed by `Key`, so a port never looks one up by id.
-- `AppSetting` writes use compare-and-set (`ExecuteUpdateAsync` and the affected-row count); keep it.
+- `AppSetting` writes are read, then `Add` or `Update`, then `Save` through the change tracker (no compare-and-set; checked at DESIGN 2026-11-29). Keep that; compare-and-set would be new behaviour.
 - OAuth credentials hold encrypted secrets; the store goes through the same save path.
 - Re-count at pick-up; the table above drifts.
 

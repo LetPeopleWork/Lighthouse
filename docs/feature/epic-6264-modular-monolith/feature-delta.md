@@ -289,10 +289,10 @@ Conventions for every Story: `@infrastructure` · `job_id: infrastructure-only` 
 
 `@infrastructure` · job_id: infrastructure-only · **Size M–L** · Depends on: S05a (hard, done); S05b (soft) · Brief: `slices/slice-53-s05h-small-table-ports.md` · Added 2026-11-29 (maintainer)
 
-- infrastructure_rationale: about 20 caller files inject the generic `IRepository<X>` for 12 small tables (optional features, OAuth credentials, blackouts, settings, licence, user profiles, API-key permissions, refresh log, terminology, generic Feature uses). No other Story covered them, so the Epic DoD could not be met.
+- infrastructure_rationale: about 20 caller files inject the generic `IRepository<X>` for 11 small tables (optional features, OAuth credentials, blackouts, settings, licence, user profiles, API-key permissions, refresh log, terminology, generic Feature uses). No other Story covered them, so the Epic DoD could not be met.
 - Elevator Pitch. **Before**: `UsageDataMasterSwitch` injects `IRepository<OptionalFeature>` and calls `GetByPredicate(f => f.Key == …)`, which reads the whole table. **After**: it calls a named reader of one optional feature by key, the file leaves the new inline ratchet list, and `grep "IRepository<OptionalFeature>"` finds only the composition root and the adapter. **Decision enabled**: S05g can end the inheritance from `IRepository<T>`.
 - AC:
-  - [ ] No production caller outside the composition root and the persistence adapters injects `IRepository<X>` for the 12 tables.
+  - [ ] No production caller outside the composition root and the persistence adapters injects `IRepository<X>` for the 11 tables.
   - [ ] No `IQueryable`, `Expression` or `Func` in the new port signatures. A ratchet list of the remaining files shrinks to empty.
   - [ ] Behaviour-free; new filtering reads proven on SQLite and Postgres; mutation score held.
   - [ ] The groups Epic 6474 touches (API keys and user profiles, refresh log, terminology) go last.
