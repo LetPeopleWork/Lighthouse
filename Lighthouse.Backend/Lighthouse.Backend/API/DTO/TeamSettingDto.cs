@@ -19,7 +19,6 @@ namespace Lighthouse.Backend.API.DTO
             ThroughputHistoryEndDate = throughputSettings.EndDate;
 
             FeatureWIP = team.FeatureWIP;
-            AutomaticallyAdjustFeatureWIP = team.AutomaticallyAdjustFeatureWIP;
             DoneItemsCutoffDays = team.DoneItemsCutoffDays;
             ForecastFilterRuleSetJson = team.ForecastFilterRuleSetJson;
             ConcurrencyToken = team.ConcurrencyToken;
@@ -45,8 +44,11 @@ namespace Lighthouse.Backend.API.DTO
         [JsonRequired]
         public int FeatureWIP { get; set; }
 
-        [JsonRequired]
-        public bool AutomaticallyAdjustFeatureWIP { get; set; }
+        /// <summary>
+        /// The auto-adjust is gone. Clients released apart still send this field, so it is accepted, may be left out,
+        /// is ignored on a save and always reads false.
+        /// </summary>
+        public bool? AutomaticallyAdjustFeatureWIP { get; set; } = false;
 
         public int DoneItemsCutoffDays { get; set; } = 365;
 

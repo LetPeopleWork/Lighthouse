@@ -26,15 +26,6 @@ describe("FeatureWipQuickSetting", () => {
 		).toBeInTheDocument();
 	});
 
-	it("should show greyed icon when Feature WIP is unset (0)", () => {
-		render(<FeatureWipQuickSetting {...getMockProps({ featureWip: 0 })} />);
-
-		const button = screen.getByRole("button", {
-			name: /Feature WIP: Not set/i,
-		});
-		expect(button).toBeInTheDocument();
-	});
-
 	it("should open editor dialog when icon is clicked", async () => {
 		const user = userEvent.setup();
 		render(<FeatureWipQuickSetting {...getMockProps()} />);
@@ -60,15 +51,14 @@ describe("FeatureWipQuickSetting", () => {
 		expect(wipInput).toHaveValue(3);
 	});
 
-	it("should allow 0 for unset state", async () => {
+	it("asks for a Feature WIP of at least 1", async () => {
 		const user = userEvent.setup();
 		render(<FeatureWipQuickSetting {...getMockProps()} />);
 
 		await user.click(screen.getByRole("button", { name: /Feature WIP/i }));
 
 		const wipInput = screen.getByRole("spinbutton", { name: /Feature WIP/i });
-		// HTML5 number input with min=0 prevents negative values
-		expect(wipInput).toHaveAttribute("min", "0");
+		expect(wipInput).toHaveAttribute("min", "1");
 	});
 
 	it("should call onSave with updated value when Enter is pressed", async () => {

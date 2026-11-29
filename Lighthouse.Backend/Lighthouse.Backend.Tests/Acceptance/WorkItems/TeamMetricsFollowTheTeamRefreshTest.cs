@@ -44,10 +44,10 @@ using Lighthouse.Backend.Modules.Forecasting.Application.WriteBack;
 namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
 {
     /// <summary>
-    /// After a Team refresh, the Team's metrics follow the refreshed Work Items: the metrics answers, the Team's update
-    /// time and its Feature WIP are what they were before Flow metrics took the update over from Work Items, and the
+    /// After a Team refresh, the Team's metrics follow the refreshed Work Items: the metrics answers and the Team's update
+    /// time are what they were before Flow metrics took the update over from Work Items, its Feature WIP stays as stored, and the
     /// update runs before every other reaction to the refresh. When saving the update fails, the refresh still counts
-    /// as succeeded, the Team keeps its update time and Feature WIP of before (so it is due again and the next refresh
+    /// as succeeded, the Team keeps its update time of before (so it is due again and the next refresh
     /// retries), every other reaction still runs in its order, and nobody is answered from the metrics of before.
     ///
     /// The refresh is asked of the Team updater as the product builds it, over a database of the scenario's own, with
@@ -184,7 +184,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             ThenTheRefreshSucceeded(refresh, teamId);
             ThenTheReactionsRanInThisOrder(MetricsSaveFailed, TheOtherReactions);
             ThenOneReactionFailureWasLoggedNaming(TheTeamMetricsReaction);
-            ThenTheTeamIsStoredWith(teamId, updatedAt: "2026-10-18 09:30", featureWip: 2);
+            ThenTheTeamIsStoredWith(teamId, updatedAt: "2026-10-18 09:30", featureWip: 1);
             ThenTheMetricsAnswer(teamId, throughput: 2, featuresInProgress: ["FEAT-3"]);
         }
 
@@ -216,7 +216,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
                 ToDoStates = ["To Do"],
                 DoingStates = ["In Progress"],
                 DoneStates = ["Done"],
-                AutomaticallyAdjustFeatureWIP = true,
             };
             dbContext.Teams.Add(team);
             dbContext.SaveChanges();
@@ -375,8 +374,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
 
             Assert.That(stored, Is.EqualTo(expected),
                 $"The Team is stored {stored}, not {expected}. Why it matters: the update time decides when the Team is refreshed next, and the " +
-                "Feature WIP feeds its forecasts; a saved update shows the refresh time and the Features in progress now, a failed save keeps " +
-                "the values of before so the next refresh retries. How to fix: update and save them in the Flow metrics reaction to the refresh.");
+                "Feature WIP feeds its forecasts; a saved update shows the refresh time, no refresh changes the Feature WIP, and a failed save keeps " +
+                "the update time of before so the next refresh retries. How to fix: update and save the update time in the Flow metrics reaction to the refresh, and leave the Feature WIP as stored.");
         }
 
         private void ThenTheMetricsAnswer(int teamId, int throughput, string[] featuresInProgress)

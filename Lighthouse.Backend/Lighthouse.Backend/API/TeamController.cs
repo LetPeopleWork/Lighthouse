@@ -124,7 +124,10 @@ namespace Lighthouse.Backend.API
             var cancellationToken = HttpContext?.RequestAborted ?? default;
 
             // Staged first so the Team's save commits the capacity together with the columns the previous release reads.
-            await leafCapacityStore.Stage(UnitId.ForTeam(teamId), teamSetting.RequestedCapacity(), cancellationToken);
+            if (await leafCapacityStore.Stage(UnitId.ForTeam(teamId), teamSetting.RequestedCapacity(), cancellationToken) is CapacityStaging.FeatureWipRefused refused)
+            {
+                return ownerSettingRefusals.FeatureWipRefused(this, refused);
+            }
 
             Team? savedTeam = null;
             var outcome = await unitSettings.SaveTeam(teamId, team =>

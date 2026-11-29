@@ -861,20 +861,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             InvalidateTeamMetrics(team);
 
             team.RefreshUpdateTime(Clock.Now.UtcDateTime);
-            UpdateFeatureWipForTeam(team);
 
             await workItemRepository.Save();
-        }
-
-        private void UpdateFeatureWipForTeam(Team team)
-        {
-            if (!team.AutomaticallyAdjustFeatureWIP)
-            {
-                return;
-            }
-
-            var featureWip = GetInProgressFeatureReferences(team, Clock.TodayAsUtcMidnight).Count;
-            team.FeatureWIP = featureWip;
         }
 
         private IEnumerable<WorkItem> GetWorkItemsClosedInDateRange(Team team, DateTime startDate, DateTime endDate)

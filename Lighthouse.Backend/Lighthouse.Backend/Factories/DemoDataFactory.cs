@@ -51,7 +51,6 @@ namespace Lighthouse.Backend.Factories
             var demoTeam = new Team
             {
                 Name = name,
-                AutomaticallyAdjustFeatureWIP = false,
                 BlockedRuleSetJson = BlockedTagRuleSetJson("workitem.tags"),
                 BlockedStalenessThresholdDays = 5,
                 ToDoStates = new List<string> { Backlog },

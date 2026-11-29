@@ -6,17 +6,9 @@ namespace Lighthouse.Backend.Modules.Forecasting.Contracts
     /// </summary>
     public sealed record LeafCapacityValues(
         int FeatureWip,
-        bool AutomaticallyAdjustFeatureWip,
         bool UseFixedDatesForThroughput,
         int ThroughputHistoryDays,
         DateTime? ThroughputHistoryStartDate,
         DateTime? ThroughputHistoryEndDate,
-        string? ForecastFilterRuleSetJson)
-    {
-        public LeafCapacityValues(int featureWip, bool useFixedDatesForThroughput, int throughputHistoryDays, DateTime? throughputHistoryStartDate,
-            DateTime? throughputHistoryEndDate, string? forecastFilterRuleSetJson)
-            : this(featureWip, false, useFixedDatesForThroughput, throughputHistoryDays, throughputHistoryStartDate, throughputHistoryEndDate, forecastFilterRuleSetJson)
-        {
-        }
-    }
+        string? ForecastFilterRuleSetJson);
 }

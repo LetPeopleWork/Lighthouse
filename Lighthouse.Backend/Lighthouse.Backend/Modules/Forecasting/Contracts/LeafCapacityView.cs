@@ -7,7 +7,6 @@ namespace Lighthouse.Backend.Modules.Forecasting.Contracts
     public sealed record LeafCapacityView(
         UnitId Team,
         int FeatureWip,
-        bool AutomaticallyAdjustFeatureWip,
         bool UseFixedDatesForThroughput,
         int ThroughputHistoryDays,
         DateTime? ThroughputHistoryStartDate,

@@ -86,6 +86,7 @@ interface SingleWipTextFieldProps {
 	value: number;
 	onChange: (value: number) => void;
 	helperText?: string;
+	min?: number;
 }
 
 export const SingleWipTextField: React.FC<SingleWipTextFieldProps> = ({
@@ -93,6 +94,7 @@ export const SingleWipTextField: React.FC<SingleWipTextFieldProps> = ({
 	value,
 	onChange,
 	helperText = "Set to 0 to disable limit",
+	min = 0,
 }) => {
 	return (
 		<Box sx={{ mt: 2 }}>
@@ -103,7 +105,7 @@ export const SingleWipTextField: React.FC<SingleWipTextFieldProps> = ({
 				value={value}
 				onChange={(e) => onChange(Number.parseInt(e.target.value, 10) || 0)}
 				helperText={helperText}
-				slotProps={{ htmlInput: { min: 0, step: 1 } }}
+				slotProps={{ htmlInput: { min, step: 1 } }}
 			/>
 		</Box>
 	);

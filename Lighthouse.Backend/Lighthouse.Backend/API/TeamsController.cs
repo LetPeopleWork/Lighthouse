@@ -165,7 +165,10 @@ namespace Lighthouse.Backend.API
             }
 
             // Keyed through the new Team, so the create's own save gives the capacity the Team's id.
-            await leafCapacityStore.StageForNewTeam(newTeam, teamSetting.RequestedCapacity(), cancellationToken);
+            if (await leafCapacityStore.StageForNewTeam(newTeam, teamSetting.RequestedCapacity(), cancellationToken) is CapacityStaging.FeatureWipRefused featureWipRefused)
+            {
+                return ownerSettingRefusals.FeatureWipRefused(this, featureWipRefused);
+            }
 
             if (await unitLifecycle.CreateTeam(newTeam, cancellationToken) is UnitSaveOutcome.ItemTypeNotMapped refused)
             {

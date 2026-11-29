@@ -106,10 +106,6 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
         }
 
         private int HowManyFeaturesAtOnce(int teamIndex)
-        {
-            var featureWip = plan.TeamAt(teamIndex).FeatureWIP;
-
-            return featureWip > 0 ? featureWip : 1;
-        }
+            => FeatureWip.CarriedOverFrom(plan.TeamAt(teamIndex).FeatureWIP).Value;
     }
 }

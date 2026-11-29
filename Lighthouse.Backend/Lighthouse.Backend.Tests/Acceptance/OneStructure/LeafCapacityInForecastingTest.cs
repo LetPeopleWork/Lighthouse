@@ -65,9 +65,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private static readonly DateOnly Today = new(2026, 11, 28);
 
-        private static readonly LeafCapacityValues WhatEveryFixtureTeamHoldsToday = new(0, false, false, 30, null, null, null);
+        private static readonly LeafCapacityValues WhatEveryFixtureTeamHoldsToday = new(1, false, 30, null, null, null);
 
-        private static readonly LeafCapacityValues WhatPlanningHoldsToday = new(3, true, true, 61,
+        private static readonly LeafCapacityValues WhatPlanningHoldsToday = new(3, true, 61,
             new DateTime(2026, 9, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 10, 31, 0, 0, 0, DateTimeKind.Utc), OnlyBugs);
 
         private ServicePortHarness harness = null!;
@@ -115,7 +115,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         public async Task Saving_a_Teams_forecasting_inputs_changes_them_and_the_columns_the_previous_release_reads()
         {
             await GivenAnUpgradedInstallation();
-            var saved = new LeafCapacityValues(4, true, false, 45, null, null, OnlyBugs);
+            var saved = new LeafCapacityValues(4, false, 45, null, null, OnlyBugs);
 
             var outcome = await WhenTeamPaymentsIsSavedWith(saved, typesItReads: ["User Story", "Bug", "Epic"]);
 
@@ -130,7 +130,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             await GivenAnUpgradedInstallation();
             var teamBefore = TheSettingsOfTeamAsThePreviousReleaseReadsThem(Payments);
 
-            var outcome = await WhenTeamPaymentsIsSavedWith(new LeafCapacityValues(9, true, true, 14, null, null, OnlyBugs), typesItReads: ["Spike"]);
+            var outcome = await WhenTeamPaymentsIsSavedWith(new LeafCapacityValues(9, true, 14, null, null, OnlyBugs), typesItReads: ["Spike"]);
 
             ThenTheSaveAnswered(outcome, new UnitSaveOutcome.ItemTypeNotMapped("Spike", "Squad", "letpeoplework.atlassian.net").ToString());
             await ThenTheForecastingInputsOfTeamAre(Payments, WhatEveryFixtureTeamHoldsToday);
@@ -141,7 +141,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         public async Task A_Team_created_after_the_upgrade_reads_back_the_forecasting_inputs_it_was_created_with_and_is_announced_once()
         {
             await GivenAnUpgradedInstallation();
-            var created = new LeafCapacityValues(2, true, false, 60, null, null, OnlyBugs);
+            var created = new LeafCapacityValues(2, false, 60, null, null, OnlyBugs);
 
             var (outcome, team) = await WhenATeamIsCreatedOnJiraWith("Onboarding", created);
 
@@ -328,7 +328,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private async Task ThenTheSettingsOfTeamCarry(int team, LeafCapacityValues expected)
         {
             var payload = await TheSettingsPayloadOfTeam(team);
-            var expectedValues = $"Feature WIP {expected.FeatureWip}, adjusts itself {expected.AutomaticallyAdjustFeatureWip}, fixed dates {expected.UseFixedDatesForThroughput}, looks back {expected.ThroughputHistoryDays} days, filter {expected.ForecastFilterRuleSetJson}";
+            var expectedValues = $"Feature WIP {expected.FeatureWip}, fixed dates {expected.UseFixedDatesForThroughput}, looks back {expected.ThroughputHistoryDays} days, filter {expected.ForecastFilterRuleSetJson}";
             var read = TheForecastingValuesIn(payload);
             Assert.That(read, Is.EqualTo(expectedValues),
                 $"The settings of the new Team {team} read {read}{Environment.NewLine}({payload}){Environment.NewLine}expected {expectedValues}. A Team created after the upgrade gets its forecasting inputs in the same save that creates it, so its settings can be read at once.");
@@ -385,7 +385,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             using var scope = harness.NewScope();
             var stored = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(team)!;
-            return Holds(team, new LeafCapacityValues(stored.FeatureWIP, stored.AutomaticallyAdjustFeatureWIP, stored.UseFixedDatesForThroughput, stored.ThroughputHistory,
+            return Holds(team, new LeafCapacityValues(stored.FeatureWIP, stored.UseFixedDatesForThroughput, stored.ThroughputHistory,
                 stored.ThroughputHistoryStartDate, stored.ThroughputHistoryEndDate, stored.ForecastFilterRuleSetJson));
         }
 
@@ -405,7 +405,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             try
             {
                 var settings = JsonSerializer.Deserialize<TeamSettingDto>(payload, JsonSerializerOptions.Web)!;
-                return $"Feature WIP {settings.FeatureWIP}, adjusts itself {settings.AutomaticallyAdjustFeatureWIP}, fixed dates {settings.UseFixedDatesForThroughput}, looks back {settings.ThroughputHistory} days, filter {settings.ForecastFilterRuleSetJson}";
+                return $"Feature WIP {settings.FeatureWIP}, fixed dates {settings.UseFixedDatesForThroughput}, looks back {settings.ThroughputHistory} days, filter {settings.ForecastFilterRuleSetJson}";
             }
             catch (JsonException)
             {
@@ -427,10 +427,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         }
 
         private static string Holds(int team, LeafCapacityValues capacity)
-            => $"Team {team}: Feature WIP {capacity.FeatureWip}, adjusts itself {capacity.AutomaticallyAdjustFeatureWip}, fixed dates {capacity.UseFixedDatesForThroughput}, looks back {capacity.ThroughputHistoryDays} days, from {Day(capacity.ThroughputHistoryStartDate)} to {Day(capacity.ThroughputHistoryEndDate)}, filter {capacity.ForecastFilterRuleSetJson ?? "none"}";
+            => $"Team {team}: Feature WIP {capacity.FeatureWip}, fixed dates {capacity.UseFixedDatesForThroughput}, looks back {capacity.ThroughputHistoryDays} days, from {Day(capacity.ThroughputHistoryStartDate)} to {Day(capacity.ThroughputHistoryEndDate)}, filter {capacity.ForecastFilterRuleSetJson ?? "none"}";
 
         private static string Describe(LeafCapacityView capacity)
-            => Holds(capacity.Team.Number, new LeafCapacityValues(capacity.FeatureWip, capacity.AutomaticallyAdjustFeatureWip, capacity.UseFixedDatesForThroughput,
+            => Holds(capacity.Team.Number, new LeafCapacityValues(capacity.FeatureWip, capacity.UseFixedDatesForThroughput,
                 capacity.ThroughputHistoryDays, capacity.ThroughputHistoryStartDate, capacity.ThroughputHistoryEndDate, capacity.ForecastFilterRuleSetJson));
 
         private static string Day(DateTime? day) => day is { } value ? DateOnly.FromDateTime(value).ToString("yyyy-MM-dd") : "none";
@@ -440,7 +440,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private static void TakeTheColumnsOf(Team team, LeafCapacityValues capacity)
         {
             team.FeatureWIP = capacity.FeatureWip;
-            team.AutomaticallyAdjustFeatureWIP = capacity.AutomaticallyAdjustFeatureWip;
             team.UseFixedDatesForThroughput = capacity.UseFixedDatesForThroughput;
             team.ThroughputHistory = capacity.ThroughputHistoryDays;
             team.ThroughputHistoryStartDate = capacity.ThroughputHistoryStartDate;

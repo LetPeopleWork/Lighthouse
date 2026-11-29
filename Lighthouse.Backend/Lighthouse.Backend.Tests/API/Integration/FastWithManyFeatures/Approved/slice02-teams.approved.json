@@ -1,6 +1,6 @@
 [
   {
-    "featureWip": 0,
+    "featureWip": 1,
     "features": [
       {
         "id": 1,
@@ -43,7 +43,7 @@
     "needsItemTypes": false
   },
   {
-    "featureWip": 0,
+    "featureWip": 1,
     "features": [
       {
         "id": 5,
@@ -82,7 +82,7 @@
     "needsItemTypes": false
   },
   {
-    "featureWip": 0,
+    "featureWip": 1,
     "features": [
       {
         "id": 4,

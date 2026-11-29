@@ -36,7 +36,6 @@ export function createMockTeamSettings(): ITeamSettings {
 		toDoStates: ["New"],
 		doingStates: ["Active"],
 		doneStates: ["Done"],
-		automaticallyAdjustFeatureWIP: true,
 		estimationAdditionalFieldDefinitionId: null,
 		estimationUnit: null,
 		useNonNumericEstimation: false,

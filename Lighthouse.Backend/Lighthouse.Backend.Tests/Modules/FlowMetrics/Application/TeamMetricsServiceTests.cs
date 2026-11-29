@@ -180,7 +180,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         [Test]
         public async Task CountingFeaturesInProgress_NeverReadsFeatures()
         {
-            testTeam.AutomaticallyAdjustFeatureWIP = true;
             AddWorkItem(StateCategories.Doing, 1, "Feature1");
             AddWorkItem(StateCategories.Doing, 1, "Feature2");
             var start = TestToday.AmbientAsUtcMidnight.AddDays(-7);
@@ -191,7 +190,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(testTeam.FeatureWIP, Is.EqualTo(2));
                 Assert.That(workedOn.Count, Is.EqualTo(2));
                 featureRepositoryMock.Verify(r => r.FeaturesWithReferenceIds(It.IsAny<IReadOnlyCollection<string>>()), Times.Never);
                 featureRepositoryMock.Verify(r => r.GetAll(), Times.Never);
@@ -896,47 +894,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             await subject.UpdateTeamMetrics(testTeam);
 
             Assert.That(testTeam.UpdateTime, Is.EqualTo(TestToday.FrozenNow.UtcDateTime));
-        }
-
-        [Test]
-        public async Task UpdateTeamMetrics_TeamHasAutomaticallyAdjustFeatureWIPSetting_SetsFeatureWIPToRealWIP()
-        {
-            testTeam.FeatureWIP = 2;
-            testTeam.AutomaticallyAdjustFeatureWIP = true;
-
-            AddWorkItem(StateCategories.Doing, 1, "Feature1");
-            AddWorkItem(StateCategories.Doing, 1, "Feature2");
-            AddWorkItem(StateCategories.Doing, 1, "Feature3");
-
-            await subject.UpdateTeamMetrics(testTeam);
-
-            Assert.That(testTeam.FeatureWIP, Is.EqualTo(3));
-        }
-
-        [Test]
-        public async Task UpdateTeamMetrics_TeamHasNoAutomaticallyAdjustFeatureWIPSetting_DoesNotChangeWIP()
-        {
-            testTeam.FeatureWIP = 2;
-            testTeam.AutomaticallyAdjustFeatureWIP = false;
-
-            AddWorkItem(StateCategories.Doing, 1, "Feature1");
-            AddWorkItem(StateCategories.Doing, 1, "Feature2");
-            AddWorkItem(StateCategories.Doing, 1, "Feature3");
-
-            await subject.UpdateTeamMetrics(testTeam);
-
-            Assert.That(testTeam.FeatureWIP, Is.EqualTo(2));
-        }
-
-        [Test]
-        public async Task UpdateTeamMetrics_TeamHasAutomaticallyAdjustFeatureWIPSetting_NewFeatureWIPIsZero_ChangesFeatureWIP()
-        {
-            testTeam.FeatureWIP = 2;
-            testTeam.AutomaticallyAdjustFeatureWIP = true;
-
-            await subject.UpdateTeamMetrics(testTeam);
-
-            Assert.That(testTeam.FeatureWIP, Is.Zero);
         }
 
         [Test]

@@ -8,7 +8,7 @@ namespace Lighthouse.Backend.Models
 
         public override List<string> WorkItemTypes { get; set; } = ["User Story", "Bug"];
 
-        public int FeatureWIP { get; set; }
+        public int FeatureWIP { get; set; } = Modules.Forecasting.Domain.FeatureWip.Least;
 
         public bool AutomaticallyAdjustFeatureWIP { get; set; }
 

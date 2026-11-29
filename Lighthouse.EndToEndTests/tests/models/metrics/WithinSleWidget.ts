@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { MetricsWidget } from "./MetricsPage";
-import { WorkItemsDialog } from "./WorkItemsDialog";
+import type { WorkItemsDialog } from "./WorkItemsDialog";
 
 const WIDGET_KEY = "withinSle";
 

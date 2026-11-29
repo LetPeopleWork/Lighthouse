@@ -27,6 +27,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             [nameof(SettingsOwnerDtoBase.DataRetrievalSchema)] = "derived from the work tracking system of the connection",
             [nameof(TeamSettingDto.Refinement)] = "kept only for states that are in the To Do or Doing lists, so an arbitrary value cannot round-trip",
             [nameof(PortfolioSettingDto.InvolvedTeams)] = "derived from the Features of the Portfolio, never stored from the payload",
+            [nameof(TeamSettingDto.AutomaticallyAdjustFeatureWIP)] = "the auto-adjust is gone: still accepted from clients released apart, ignored on save and always read back false",
             [nameof(SettingsOwnerDtoBase.ParentOverrideAdditionalFieldDefinitionId)] = "read back as the first field of ParentSources, and a save that sends the list ignores it",
         };
 

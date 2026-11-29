@@ -33,7 +33,6 @@ const TeamMetricsView: React.FC<TeamMetricsViewProps> = ({ team }) => {
 	const [inProgressFeatures, setInProgressFeatures] = useState<IWorkItem[]>([]);
 	const { teamMetricsService, teamService } = useContext(ApiServiceContext);
 	const [dateRange, setDateRange] = useState<number | undefined>(undefined);
-	const [featureWip, setFeatureWip] = useState<number | undefined>(undefined);
 	const getTeamSettings = useCallback(
 		(teamId: number) => teamService.getTeamSettings(teamId),
 		[teamService],
@@ -77,23 +76,6 @@ const TeamMetricsView: React.FC<TeamMetricsViewProps> = ({ team }) => {
 	}, [team.id, teamMetricsService, featuresTerm]);
 
 	useEffect(() => {
-		const fetchFeatureWip = async () => {
-			const teamSetting = await teamService.getTeamSettings(team.id);
-
-			let idealFeatureWip: number | undefined;
-			if (!teamSetting.automaticallyAdjustFeatureWIP) {
-				idealFeatureWip = team.featureWip > 0 ? team.featureWip : undefined;
-			}
-
-			setFeatureWip(idealFeatureWip);
-		};
-
-		fetchFeatureWip().catch((error) => {
-			console.error("Error fetching feature WIP:", error);
-		});
-	}, [teamService, team]);
-
-	useEffect(() => {
 		if (team.useFixedDatesForThroughput) {
 			setDateRange(30);
 		} else {
@@ -113,7 +95,7 @@ const TeamMetricsView: React.FC<TeamMetricsViewProps> = ({ team }) => {
 			title={workItemsTerm}
 			defaultDateRange={dateRange}
 			featuresInProgress={inProgressFeatures}
-			featureWip={featureWip}
+			featureWip={team.featureWip}
 			hasBlockedConfig={hasBlockedConfig}
 			doingStates={doingStates}
 			doingStatesStatus={doingStatesStatus}

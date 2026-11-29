@@ -35,28 +35,48 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
         }
 
         public async Task<CapacityStaging> Stage(UnitId team, LeafCapacityValues capacity, CancellationToken cancellationToken)
+            => FeatureWip.Requested(capacity.FeatureWip) switch
+            {
+                FeatureWipRequest.Accepted accepted => await StageFor(team, accepted.FeatureWip, capacity, cancellationToken),
+                FeatureWipRequest.Refused refused => new CapacityStaging.FeatureWipRefused(refused.Reason),
+                _ => throw UnknownAnswerTo(capacity),
+            };
+
+        public Task<CapacityStaging> StageForNewTeam(Team team, LeafCapacityValues capacity, CancellationToken cancellationToken)
+            => Task.FromResult<CapacityStaging>(FeatureWip.Requested(capacity.FeatureWip) switch
+            {
+                FeatureWipRequest.Accepted accepted => StageForNewTeam(team, accepted.FeatureWip, capacity),
+                FeatureWipRequest.Refused refused => new CapacityStaging.FeatureWipRefused(refused.Reason),
+                _ => throw UnknownAnswerTo(capacity),
+            });
+
+        private async Task<CapacityStaging> StageFor(UnitId team, FeatureWip featureWip, LeafCapacityValues capacity, CancellationToken cancellationToken)
         {
             if (await context.LeafCapacities.FindAsync([team.Number], cancellationToken) is { } held)
             {
-                held.Take(capacity.FeatureWip, capacity.AutomaticallyAdjustFeatureWip, capacity.UseFixedDatesForThroughput, capacity.ThroughputHistoryDays,
+                held.Take(featureWip, capacity.UseFixedDatesForThroughput, capacity.ThroughputHistoryDays,
                     capacity.ThroughputHistoryStartDate, capacity.ThroughputHistoryEndDate, capacity.ForecastFilterRuleSetJson);
                 return new CapacityStaging.Staged();
             }
 
-            context.LeafCapacities.Add(LeafCapacity.Create(team.Number, capacity.FeatureWip, capacity.AutomaticallyAdjustFeatureWip, capacity.UseFixedDatesForThroughput,
+            context.LeafCapacities.Add(LeafCapacity.Create(team.Number, featureWip, capacity.UseFixedDatesForThroughput,
                 capacity.ThroughputHistoryDays, capacity.ThroughputHistoryStartDate, capacity.ThroughputHistoryEndDate, capacity.ForecastFilterRuleSetJson));
             return new CapacityStaging.Staged();
         }
 
-        public Task<CapacityStaging> StageForNewTeam(Team team, LeafCapacityValues capacity, CancellationToken cancellationToken)
+        private CapacityStaging.Staged StageForNewTeam(Team team, FeatureWip featureWip, LeafCapacityValues capacity)
         {
-            context.LeafCapacities.Add(LeafCapacity.CreateForNewTeam(team, capacity.FeatureWip, capacity.AutomaticallyAdjustFeatureWip, capacity.UseFixedDatesForThroughput,
+            context.LeafCapacities.Add(LeafCapacity.CreateForNewTeam(team, featureWip, capacity.UseFixedDatesForThroughput,
                 capacity.ThroughputHistoryDays, capacity.ThroughputHistoryStartDate, capacity.ThroughputHistoryEndDate, capacity.ForecastFilterRuleSetJson));
-            return Task.FromResult<CapacityStaging>(new CapacityStaging.Staged());
+            return new CapacityStaging.Staged();
         }
 
+        // FeatureWipRequest has only the two answers above; a third would be a programming error in Forecasting's domain.
+        private static InvalidOperationException UnknownAnswerTo(LeafCapacityValues capacity)
+            => new($"Asking for a Feature WIP of {capacity.FeatureWip} gave an answer that is neither accepted nor refused. Handle the new answer of FeatureWip.Requested here.");
+
         private static LeafCapacityView ViewOf(LeafCapacity capacity)
-            => new(UnitId.ForTeam(capacity.TeamId), capacity.FeatureWip, capacity.AutomaticallyAdjustFeatureWip, capacity.UseFixedDatesForThroughput,
+            => new(UnitId.ForTeam(capacity.TeamId), capacity.FeatureWip, capacity.UseFixedDatesForThroughput,
                 capacity.ThroughputHistoryDays, capacity.ThroughputHistoryStartDate, capacity.ThroughputHistoryEndDate, capacity.ForecastFilterRuleSetJson);
     }
 }

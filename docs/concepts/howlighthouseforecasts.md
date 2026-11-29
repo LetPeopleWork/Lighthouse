@@ -154,7 +154,7 @@ flowchart LR
 In simple terms this means, the higher the *Feature WIP*, the more focus goes away from the highest priority item (*Feature 1*) and the earlier we start on less important things (*Feature 2* and following). So instead of getting the most important thing early, we get everything later. This is contradicting with our ambition to continuously deliver value in small batches.
 
 {: .recommendation}
-We **highly** recommend to keeping your Feature WIP as low as possible. Lighthouse can help you make the effects of a high Feature WIP transparent. It also is able to automatically adjust the Feature WIP based on your work in progress. See the [Team Settings](../teams/edit.html#feature-wip) for more details.
+We **highly** recommend to keeping your Feature WIP as low as possible. Lighthouse can help you make the effects of a high Feature WIP transparent. See the [Team Settings](../teams/edit.html#feature-wip) for more details.
 
 ## Example Scenarios
 So let's go through some scenarios to look at what happens when Lighthouse forecasts.

@@ -46,9 +46,6 @@ const FeatureWipQuickSetting: React.FC<FeatureWipQuickSettingProps> = ({
 	};
 
 	const getTooltipText = (): string => {
-		if (initialFeatureWip <= 0) {
-			return `${featureTerm} ${wipTerm}: Not set`;
-		}
 		return `${featureTerm} ${wipTerm}: ${initialFeatureWip} ${getItemTypeTerm(initialFeatureWip)}`;
 	};
 
@@ -56,7 +53,7 @@ const FeatureWipQuickSetting: React.FC<FeatureWipQuickSettingProps> = ({
 		<>
 			<WipSettingIconButton
 				tooltipText={getTooltipText()}
-				isUnset={initialFeatureWip <= 0}
+				isUnset={false}
 				disabled={disabled}
 				onClick={() => handleOpen(disabled)}
 			/>
@@ -70,6 +67,8 @@ const FeatureWipQuickSetting: React.FC<FeatureWipQuickSettingProps> = ({
 					label={`${featureTerm} ${wipTerm}`}
 					value={featureWip}
 					onChange={setFeatureWip}
+					min={1}
+					helperText="Must be at least 1"
 				/>
 			</WipSettingDialog>
 		</>

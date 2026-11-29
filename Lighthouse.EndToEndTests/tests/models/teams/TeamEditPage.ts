@@ -49,18 +49,6 @@ export class TeamEditPage extends BaseEditPage<TeamDetailPage> {
 		return Number(featureWIP);
 	}
 
-	get automaticallyAdjustFeatureWIPCheckBox(): Locator {
-		return this.page.getByLabel("Automatically Adjust Feature");
-	}
-
-	async enableAutomaticallyAdjustFeatureWIP(): Promise<void> {
-		await this.automaticallyAdjustFeatureWIPCheckBox.check();
-	}
-
-	async disableAutomaticallyAdjustFeatureWIP(): Promise<void> {
-		await this.automaticallyAdjustFeatureWIPCheckBox.uncheck();
-	}
-
 	get stalenessThresholdField(): Locator {
 		// exact: the blocked-staleness field ("Blocked … Staleness Threshold (days)") is a
 		// substring superset of this label and renders whenever a blocked staleness threshold

@@ -57,7 +57,6 @@ const FlowMetricsConfigurationComponent = <T extends IBaseSettings>({
 }: FlowMetricsConfigurationComponentProps<T>) => {
 	const [isSleEnabled, setIsSleEnabled] = useState(false);
 	const [isWipLimitEnabled, setIsWipLimitEnabled] = useState(false);
-	const [isFeatureWipEnabled, setIsFeatureWipEnabled] = useState(false);
 	// Lazy-initialized once from the settings this component mounted with (the
 	// owning page only renders it after the settings fetch resolves, and remounts
 	// on owner switch — see the resync-effect comment below for why this must NOT
@@ -121,11 +120,6 @@ const FlowMetricsConfigurationComponent = <T extends IBaseSettings>({
 				settings.serviceLevelExpectationRange >= 0,
 		);
 		setIsWipLimitEnabled(settings.systemWIPLimit > 0);
-		setIsFeatureWipEnabled(
-			showFeatureWip &&
-				"featureWIP" in settings &&
-				Number(settings.featureWIP) > 0,
-		);
 		// isBlockedItemsEnabled is deliberately NOT resynced here — see its
 		// lazy useState initializer above. Clearing rule rows down to zero
 		// (persistBlockedRuleSet) mutates settings.blockedRuleSetJson the same
@@ -145,7 +139,7 @@ const FlowMetricsConfigurationComponent = <T extends IBaseSettings>({
 		setProbabilityInputValue(
 			settings.serviceLevelExpectationProbability.toString(),
 		);
-	}, [settings, showFeatureWip]);
+	}, [settings]);
 
 	// Fetch the rule schema for the blocked rule builder, mirroring how
 	// ForecastFilterEditor consumes the shared DeliveryRuleBuilder. Only config
@@ -206,19 +200,6 @@ const FlowMetricsConfigurationComponent = <T extends IBaseSettings>({
 		const newLimit = Number.parseInt(value, 10);
 		if (!Number.isNaN(newLimit)) {
 			onSettingsChange("systemWIPLimit", newLimit);
-		}
-	};
-
-	const handleFeatureWipEnableChange = (checked: boolean) => {
-		setIsFeatureWipEnabled(checked);
-
-		if ("featureWIP" in settings) {
-			if (checked) {
-				onSettingsChange("featureWIP" as keyof T, 1);
-			} else {
-				onSettingsChange("featureWIP" as keyof T, 0);
-				onSettingsChange("automaticallyAdjustFeatureWIP" as keyof T, false);
-			}
 		}
 	};
 
@@ -438,62 +419,23 @@ const FlowMetricsConfigurationComponent = <T extends IBaseSettings>({
 
 			{/* Feature WIP Configuration */}
 			{showFeatureWip && (
-				<>
-					<Grid size={{ xs: 12 }}>
-						<FormControlLabel
-							control={
-								<Checkbox
-									checked={isFeatureWipEnabled}
-									onChange={(e) =>
-										handleFeatureWipEnableChange(e.target.checked)
-									}
-								/>
-							}
-							label={`Set ${featureTerm} ${wipTerm}`}
-						/>
-					</Grid>
-					{isFeatureWipEnabled && (
-						<>
-							<Grid size={{ xs: 12 }}>
-								<TextField
-									label={`${featureTerm} ${wipTerm}`}
-									type="number"
-									fullWidth
-									margin="normal"
-									value={"featureWIP" in settings ? settings.featureWIP : 0}
-									slotProps={{
-										htmlInput: {
-											min: 1,
-											step: 1,
-										},
-									}}
-									helperText="Must be at least 1"
-									onChange={(e) => handleFeatureWipChange(e.target.value)}
-								/>
-							</Grid>
-							<Grid size={{ xs: 12 }}>
-								<FormControlLabel
-									control={
-										<Checkbox
-											checked={
-												"automaticallyAdjustFeatureWIP" in settings
-													? Boolean(settings.automaticallyAdjustFeatureWIP)
-													: false
-											}
-											onChange={(e) => {
-												onSettingsChange(
-													"automaticallyAdjustFeatureWIP" as keyof T,
-													e.target.checked,
-												);
-											}}
-										/>
-									}
-									label={`Automatically Adjust ${featureTerm} ${wipTerm} based on actual ${wipTerm}`}
-								/>
-							</Grid>
-						</>
-					)}
-				</>
+				<Grid size={{ xs: 12 }}>
+					<TextField
+						label={`${featureTerm} ${wipTerm}`}
+						type="number"
+						fullWidth
+						margin="normal"
+						value={"featureWIP" in settings ? settings.featureWIP : ""}
+						slotProps={{
+							htmlInput: {
+								min: 1,
+								step: 1,
+							},
+						}}
+						helperText="Must be at least 1"
+						onChange={(e) => handleFeatureWipChange(e.target.value)}
+					/>
+				</Grid>
 			)}
 
 			{/* Service Level Expectation Configuration */}

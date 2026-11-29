@@ -80,11 +80,11 @@ namespace Lighthouse.Backend.Tests.Models
         }
 
         [Test]
-        public void NewTeam_FeatureWIP_IsNotSet()
+        public void NewTeam_WorksOnOneFeatureAtOnce()
         {
             var team = new Team();
 
-            Assert.That(team.FeatureWIP, Is.Zero);
+            Assert.That(team.FeatureWIP, Is.EqualTo(1), "A Feature WIP is a whole number of at least 1, and a new Team starts with 1, as the create wizard does.");
         }
     }
 }

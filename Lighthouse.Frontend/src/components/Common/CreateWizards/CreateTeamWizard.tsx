@@ -42,7 +42,6 @@ const CreateTeamWizard: React.FC<CreateTeamWizardProps> = ({
 			throughputHistoryStartDate: new Date(),
 			throughputHistoryEndDate: new Date(),
 			featureWIP: DEFAULT_FEATURE_WIP,
-			automaticallyAdjustFeatureWIP: false,
 			serviceLevelExpectationProbability: 0,
 			serviceLevelExpectationRange: 0,
 			systemWIPLimit: 0,

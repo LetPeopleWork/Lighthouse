@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Services.Interfaces;
@@ -24,6 +25,8 @@ namespace Lighthouse.Backend.API.Helpers
     /// </summary>
     public class OwnerSettingRefusals(IRepository<WorkTrackingSystemConnection> connectionRepository, ITerminologyService terminologyService)
     {
+        public const string TeamFeatureWipRefused = "team-feature-wip-refused";
+
         private const string NothingWasSaved = "Nothing was saved.";
 
         public ObjectResult? RefusalOf(ControllerBase controller, SettingsOwnerKind kind, WorkTrackingSystemOptionsOwner? owner, SettingsOwnerDtoBase setting)
@@ -128,6 +131,16 @@ namespace Lighthouse.Backend.API.Helpers
             return repeated?.AdditionalFieldDefinitionId is { } field
                 ? AdditionalFieldDefinition.NameShownIn(TheConnectionTheSaveLeavesItOn(owner, setting), field)
                 : "Parent";
+        }
+
+        public ObjectResult FeatureWipRefused(ControllerBase controller, CapacityStaging.FeatureWipRefused refused)
+        {
+            var featureWip = TheTermsThisInstanceUses().FeatureWip;
+            return controller.RefusedWithCode(
+                StatusCodes.Status400BadRequest,
+                TeamFeatureWipRefused,
+                title: $"The {featureWip} cannot be saved.",
+                detail: $"{featureWip} {refused.Reason}. Enter a whole number of 1 or more and save again. {NothingWasSaved}");
         }
 
         private string NounFor(SettingsOwnerKind kind) => kind.NounIn(TheTermsThisInstanceUses());

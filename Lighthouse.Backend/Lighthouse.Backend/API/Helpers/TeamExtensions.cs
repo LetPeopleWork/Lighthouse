@@ -11,7 +11,7 @@ namespace Lighthouse.Backend.API.Helpers
         {
             /// <summary>The capacity a settings request asks for, with the same values the Team's own columns take from it.</summary>
             public LeafCapacityValues RequestedCapacity()
-                => new(teamSetting.FeatureWIP, teamSetting.AutomaticallyAdjustFeatureWIP, teamSetting.UseFixedDatesForThroughput, teamSetting.ThroughputHistory,
+                => new(teamSetting.FeatureWIP, teamSetting.UseFixedDatesForThroughput, teamSetting.ThroughputHistory,
                     AsUtc(teamSetting.ThroughputHistoryStartDate), AsUtc(teamSetting.ThroughputHistoryEndDate), teamSetting.ForecastFilterRuleSetJson);
         }
 
@@ -52,7 +52,6 @@ namespace Lighthouse.Backend.API.Helpers
                     ThroughputHistoryStartDate = window.StartDate,
                     ThroughputHistoryEndDate = window.EndDate,
                     FeatureWIP = capacity.FeatureWip,
-                    AutomaticallyAdjustFeatureWIP = capacity.AutomaticallyAdjustFeatureWip,
                     ForecastFilterRuleSetJson = capacity.ForecastFilterRuleSetJson,
                 };
             }
@@ -71,7 +70,6 @@ namespace Lighthouse.Backend.API.Helpers
                 team.ThroughputHistoryEndDate = AsUtc(teamSetting.ThroughputHistoryEndDate);
                 team.WorkItemTypes = teamSetting.WorkItemTypes;
                 team.WorkTrackingSystemConnectionId = teamSetting.WorkTrackingSystemConnectionId;
-                team.AutomaticallyAdjustFeatureWIP = teamSetting.AutomaticallyAdjustFeatureWIP;
                 team.DoneItemsCutoffDays = teamSetting.DoneItemsCutoffDays;
                 team.SystemWIPLimit = teamSetting.SystemWIPLimit;
                 team.ProcessBehaviourChartBaselineStartDate = teamSetting.ProcessBehaviourChartBaselineStartDate.HasValue ? DateTime.SpecifyKind(teamSetting.ProcessBehaviourChartBaselineStartDate.Value, DateTimeKind.Utc) : null;

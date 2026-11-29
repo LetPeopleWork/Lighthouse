@@ -19,9 +19,9 @@ namespace Lighthouse.Backend.Tests.TestDoubles
 
         public async Task<LeafCapacityView> ForTeam(UnitId team, CancellationToken cancellationToken)
             => await teamOf(team.Number) is { } stored
-                ? new LeafCapacityView(team, stored.FeatureWIP, stored.AutomaticallyAdjustFeatureWIP, stored.UseFixedDatesForThroughput, stored.ThroughputHistory,
+                ? new LeafCapacityView(team, stored.FeatureWIP, stored.UseFixedDatesForThroughput, stored.ThroughputHistory,
                     stored.ThroughputHistoryStartDate, stored.ThroughputHistoryEndDate, stored.ForecastFilterRuleSetJson)
-                : new LeafCapacityView(team, 0, false, false, Team.DefaultThroughputHistoryDays, null, null, null);
+                : new LeafCapacityView(team, 0, false, Team.DefaultThroughputHistoryDays, null, null, null);
 
         public Task<CapacityStaging> Stage(UnitId team, LeafCapacityValues capacity, CancellationToken cancellationToken)
         {

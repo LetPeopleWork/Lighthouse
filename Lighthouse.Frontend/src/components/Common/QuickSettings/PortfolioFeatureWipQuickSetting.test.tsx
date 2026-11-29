@@ -9,7 +9,6 @@ const getMockTeam = (overrides?: Partial<ITeamSettings>): ITeamSettings => ({
 	id: 1,
 	name: "Team 1",
 	featureWIP: 1,
-	automaticallyAdjustFeatureWIP: false,
 	throughputHistory: 30,
 	useFixedDatesForThroughput: false,
 	throughputHistoryStartDate: new Date("2025-01-01"),
@@ -61,24 +60,6 @@ describe("PortfolioFeatureWipQuickSetting", () => {
 		expect(
 			screen.getByRole("button", { name: /Feature WIP: 2 teams/i }),
 		).toBeInTheDocument();
-	});
-
-	it("should show greyed icon when all teams have Feature WIP unset (0)", () => {
-		const teams = [
-			getMockTeam({ featureWIP: 0 }),
-			getMockTeam({ id: 2, name: "Team 2", featureWIP: 0 }),
-		];
-
-		render(
-			<MemoryRouter>
-				<PortfolioFeatureWipQuickSetting {...getMockProps({ teams })} />
-			</MemoryRouter>,
-		);
-
-		const button = screen.getByRole("button", {
-			name: /Feature WIP: Not set/i,
-		});
-		expect(button).toBeInTheDocument();
 	});
 
 	it("should open dialog showing all teams when clicked", async () => {

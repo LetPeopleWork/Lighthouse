@@ -74,14 +74,8 @@ const PortfolioFeatureWipQuickSetting: React.FC<
 	const teamTerm = getTerm(TERMINOLOGY_KEYS.TEAM);
 
 	const getTooltipText = (): string => {
-		const allUnset = initialTeams.every((t) => t.featureWIP <= 0);
-		if (allUnset) {
-			return `${featureTerm} ${wipTerm}: Not set`;
-		}
 		return `${featureTerm} ${wipTerm}: ${initialTeams.length} ${teamsTerm}`;
 	};
-
-	const isUnset = initialTeams.every((t) => t.featureWIP <= 0);
 
 	const handleTeamWipChange = (teamId: number, newWip: number) => {
 		setTeamWips((prev) => {
@@ -95,7 +89,7 @@ const PortfolioFeatureWipQuickSetting: React.FC<
 		<>
 			<WipSettingIconButton
 				tooltipText={getTooltipText()}
-				isUnset={isUnset}
+				isUnset={false}
 				disabled={disabled}
 				onClick={() => handleOpen(disabled)}
 			/>
@@ -129,7 +123,7 @@ const PortfolioFeatureWipQuickSetting: React.FC<
 									Number.parseInt(e.target.value, 10) || 0,
 								)
 							}
-							slotProps={{ htmlInput: { min: 0, step: 1 } }}
+							slotProps={{ htmlInput: { min: 1, step: 1 } }}
 						/>
 					))}
 				</Box>

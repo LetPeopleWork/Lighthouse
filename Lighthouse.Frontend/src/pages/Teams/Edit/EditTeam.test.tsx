@@ -175,7 +175,6 @@ describe("EditTeam", () => {
 			throughputHistory: 5,
 			featureWIP: 1,
 			parentOverrideAdditionalFieldDefinitionId: null,
-			automaticallyAdjustFeatureWIP: false,
 			useFixedDatesForThroughput: false,
 			throughputHistoryStartDate: new Date(),
 			throughputHistoryEndDate: new Date(),

@@ -23,7 +23,6 @@ export async function createTeam(
 			doingStates: states.doing,
 			doneStates: states.done,
 			parentOverrideField: "",
-			automaticallyAdjustFeatureWIP: false,
 			useFixedDatesForThroughput: false,
 			workTrackingSystemConnectionId: workTrackingSystemConnectionId,
 			serviceLevelExpectationProbability: 70,
