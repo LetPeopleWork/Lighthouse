@@ -594,7 +594,7 @@
 "C": 2,
 "D": 18,
 "E": 6,
-"F": 747,
+"F": 756,
 "K": 6,
 "L": 5,
 "N": 20,
@@ -2386,7 +2386,7 @@
 "F549",
 "F692",
 "F706",
-"F620",
+"F749",
 "F621",
 "F694"
 ],
@@ -2744,6 +2744,54 @@
 "kind": "doc",
 "locator": "docs/feature/epic-6474-a-units-on-levels/brief.md:1",
 "reason": "F650"
+},
+{
+"decision": "Changed",
+"kind": "application-port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:6",
+"reason": "F755"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs:9",
+"reason": "F756"
+},
+{
+"decision": "Changed",
+"kind": "application-port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs:6",
+"reason": "F755"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepository.cs:9",
+"reason": "F756"
+},
+{
+"decision": "Changed",
+"kind": "application-port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs:6",
+"reason": "F755"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepository.cs:9",
+"reason": "F756"
+},
+{
+"decision": "Changed",
+"kind": "application-port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleSnapshotRepository.cs:6",
+"reason": "F755"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepository.cs:9",
+"reason": "F756"
 }
 ],
 "not_applicable": [
@@ -2922,27 +2970,27 @@
 "symbol": "RemoveTeamMemberAsync"
 },
 {
-"decision": "Reuse",
+"decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:6",
-"reason": "F628",
+"reason": "F750",
 "symbol": "IBlockedCountSnapshotRepository"
 },
 {
-"decision": "Reuse",
+"decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs:6",
-"reason": "F628",
+"reason": "F750",
 "symbol": "IPercentilesOverTimeSnapshotRepository"
 },
 {
-"decision": "Reuse",
+"decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs:6",
-"reason": "F628",
+"reason": "F750",
 "symbol": "IProcessBehaviorSnapshotRepository"
 },
 {
-"decision": "Reuse",
+"decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleSnapshotRepository.cs:6",
-"reason": "F628",
+"reason": "F750",
 "symbol": "IWithinSleSnapshotRepository"
 },
 {
@@ -3100,6 +3148,30 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Auth/ApiKey.cs:1",
 "reason": "F695",
 "symbol": "ConcurrencyToken"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs:9",
+"reason": "F751",
+"symbol": "BlockedCountSnapshotRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepository.cs:9",
+"reason": "F752",
+"symbol": "PercentilesOverTimeSnapshotRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepository.cs:9",
+"reason": "F753",
+"symbol": "ProcessBehaviorSnapshotRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepository.cs:9",
+"reason": "F754",
+"symbol": "WithinSleSnapshotRepository"
 }
 ],
 "risks": [
@@ -3390,6 +3462,46 @@
 "change": "Extend",
 "path": "docs/feature/epic-6474-a-units-on-levels/brief.md",
 "reason": "F613"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs",
+"reason": "F748"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs",
+"reason": "F748"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs",
+"reason": "F748"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepository.cs",
+"reason": "F748"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs",
+"reason": "F748"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepository.cs",
+"reason": "F748"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleSnapshotRepository.cs",
+"reason": "F748"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepository.cs",
+"reason": "F748"
 }
 ],
 "verification": [
@@ -4958,13 +5070,11 @@
 "F613": "Line 64: deletion now also removes access rows and snapshots, not only today's clean-up",
 "F617": "Unit lifecycle: TeamController and PortfolioController create and delete through Organisation set-up services that publish UnitCreated(UnitId) and UnitDeleted(UnitId, UnitsThatReferencedIt) after commit; TeamDeleted and PortfolioDeleted are deleted, and their three handlers subscribe to UnitDeleted in the old order. Five reactions now follow a deletion: the refresh log, the forecast retrigger, the orphaned Features, the unit's access rows and its snapshots. A unit directory query (IUnitDirectory in Organisation set-up Contracts) lists units per level with UnitId; ids and routes unchanged.",
 "F62": "Order of first appearance beyond the list order",
-"F620": "Snapshots leave with their unit. Flow metrics owns BlockedCountSnapshot, PercentilesOverTimeSnapshot, ProcessBehaviorSnapshot and WithinSleSnapshot, keyed by OwnerId and OwnerType with no foreign key. UnitDeletedSnapshotCleanupHandler (Modules/FlowMetrics/Application/Policies) maps the unit's level to OwnerType as the membership handler does and, through the four existing repository ports, takes GetAllByPredicate(OwnerId equals the number and OwnerType equals the type), removes each row and saves. No new repository member, because the existing ports already express the removal. The four repositories share the dispatcher scope's context, so one save may commit the others' removals; every removal is idempotent, so a partial run converges when repeated. Reports need no handler: Report.TeamId and Report.PortfolioId cascade on delete and ReportNote cascades from Report. DeliveryMetricSnapshot follows its Delivery by foreign key and is not a unit snapshot.",
 "F621": "Order and failure of the UnitDeleted reactions. The two clean-ups are registered in Program.cs's ordered handler block after the existing three: refresh log, forecast retrigger, orphaned Features, then access rows (Access), then snapshots (Flow metrics). No reaction reads what another writes, so the order is not correctness; appending keeps the three pinned entries unchanged, and access rows go first because they matter more. A reaction that throws after the delete committed is logged by the dispatcher and the others still run; the unit stays deleted and Delete still answers Deleted. Leftover rows are inert: ids are never reused (autoincrement on SQLite, identity on Postgres) and the recording handlers skip an owner that no longer exists. No start-up sweep in this slice (maintainer decision 2026-11-28, answer A to question 2). There is no permission audit trail in the code, so removing access rows writes none. Auth-off installs run the same reactions; their access tables are usually empty, so the reaction does nothing.",
 "F623": "Auth-off installs and RBAC audit: the access clean-up runs in every auth mode, with no enforcement or licence check; access tables hold rows on auth-off installs only if RBAC was on earlier (row counts not measured). There is no permission audit trail in the code (searched), so the clean-up writes none; an audit would be a new requirement.",
 "F624": "No existing type owned a deletion keyed by UnitId; UnitDeleted replaces TeamDeleted and PortfolioDeleted, which the slice 03 behaviour commit deleted: the same facts, one deletion event per unit instead of one per kind",
 "F625": "Sole owner of user permissions and group mappings; gains RemoveUnitAssignmentsAsync",
 "F626": "Removes one user's membership only; removing a unit needs every row on the scope, so a new member beside it, not a loop over users",
-"F628": "GetAllByPredicate, Remove and Save express the removal",
 "F629": "No Access type reacts to a domain event today; Access owns the rows",
 "F63": "Per unit: its effective item types, as /teams and /portfolios workItemTypes and as the fetch receives them",
 "F630": "The recording handlers write per refresh; none removes per deletion",
@@ -5086,7 +5196,16 @@
 "F745": "a racy clean-up whose bad interleaving this run did not happen to hit, since the overlap of the two transactions is not forced, so a single green run is not proof",
 "F746": "The earlier key is deleted; the new key's save is refused, or the key ends deleted, or it stays limited to the deleted Team; it is never present with no unit",
 "F747": "a clean-up that removes a late key's row by scope without claiming the key, when the save happened to land outside the deletion's transaction in this run; the overlap is not forced, so a single green run is not proof",
+"F748": "Gains RemoveAllOf(ownerId, ownerType), the owner-keyed removal the unit-deleted snapshot clean-up asks for",
+"F749": "Snapshots leave with their unit. Flow metrics owns BlockedCountSnapshot, PercentilesOverTimeSnapshot, ProcessBehaviorSnapshot and WithinSleSnapshot, keyed by OwnerId and OwnerType with no foreign key. UnitDeletedSnapshotCleanupHandler (Modules/FlowMetrics/Application/Policies) maps the unit's level to OwnerType as the membership handler does and asks each of the four snapshot repository ports to RemoveAllOf(ownerId, ownerType). Each port IBlockedCountSnapshotRepository, IPercentilesOverTimeSnapshotRepository, IProcessBehaviorSnapshotRepository and IWithinSleSnapshotRepository gains Task RemoveAllOf(int ownerId, OwnerType ownerType), and its adapter in Modules/FlowMetrics/Adapters/Persistence takes GetAllByPredicate(OwnerId equals the number and OwnerType equals the type), removes each row and saves, doing nothing when the owner has none. The member is new because the repository leak law (RepositoryLeakRatchetArchUnitTest: GetAllByPredicate is called only from the files it lists, and the list never grows) forbids a handler from querying a repository itself, so the query stays inside the repository that owns the table. Each repository keeps its own removal over its own table; the four snapshot entities share no owner-keyed abstraction today, so a shared base is not part of this design. The four repositories share the dispatcher scope's context, so one save may commit the others' removals; every removal is idempotent, so a partial run converges when repeated. Reports need no handler: Report.TeamId and Report.PortfolioId cascade on delete and ReportNote cascades from Report. DeliveryMetricSnapshot follows its Delivery by foreign key and is not a unit snapshot.\n",
 "F75": "drop units, then types, keeping the failing seed; no native shrinker, so the test reduces the input list by halving",
+"F750": "Gains RemoveAllOf(ownerId, ownerType) so the unit-deleted snapshot clean-up removes one owner's rows without querying the repository outside it, which the repository leak law forbids",
+"F751": "Owns the BlockedCountSnapshot table, so it implements RemoveAllOf with its own GetAllByPredicate, Remove and Save; the repository leak law keeps that query inside the repository",
+"F752": "Owns the PercentilesOverTimeSnapshot table, so it implements RemoveAllOf with its own GetAllByPredicate, Remove and Save; the repository leak law keeps that query inside the repository",
+"F753": "Owns the ProcessBehaviorSnapshot table, so it implements RemoveAllOf with its own GetAllByPredicate, Remove and Save; the repository leak law keeps that query inside the repository",
+"F754": "Owns the WithinSleSnapshot table, so it implements RemoveAllOf with its own GetAllByPredicate, Remove and Save; the repository leak law keeps that query inside the repository",
+"F755": "Adds RemoveAllOf; existing members unchanged, and its only other implementation is its adapter, changed in the same commit",
+"F756": "Implements RemoveAllOf over its own table; existing reads unchanged",
 "F76": "A reference fold written in the test: group by OrdinalIgnoreCase over each level's units",
 "F77": "Feature level wins: a Team reading Epic loses it when a Portfolio on the same connection reads Epic",
 "F78": "Case-collapsed spelling is the one most units on that level and connection use, ties to the lowest unit number; order is first appearance by unit number; a connection with no units on a level gets today's create defaults (User Story, Bug; Epic) or nothing on a connector without types",

@@ -3178,6 +3178,62 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>Line 64: deletion now also removes access rows and snapshots, not only today&#x27;s clean-up
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains RemoveAllOf(ownerId, ownerType), the owner-keyed removal the unit-deleted snapshot clean-up asks for
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains RemoveAllOf(ownerId, ownerType), the owner-keyed removal the unit-deleted snapshot clean-up asks for
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains RemoveAllOf(ownerId, ownerType), the owner-keyed removal the unit-deleted snapshot clean-up asks for
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains RemoveAllOf(ownerId, ownerType), the owner-keyed removal the unit-deleted snapshot clean-up asks for
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains RemoveAllOf(ownerId, ownerType), the owner-keyed removal the unit-deleted snapshot clean-up asks for
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains RemoveAllOf(ownerId, ownerType), the owner-keyed removal the unit-deleted snapshot clean-up asks for
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains RemoveAllOf(ownerId, ownerType), the owner-keyed removal the unit-deleted snapshot clean-up asks for
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains RemoveAllOf(ownerId, ownerType), the owner-keyed removal the unit-deleted snapshot clean-up asks for
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsTest.cs</p>
 
 <h4>Verification</h4>
@@ -3262,7 +3318,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>A deleted unit never widens an API key (CONFIRMED, maintainer 2026-11-28: A). GetEffectiveAccessAsync reads a key with zero ApiKeyPermission rows as a legacy key with its owner&#x27;s full access, so removing the last row of a restricted key must delete the key in the same decision. Counterexamples this closes: (a) key K has rows on Team 1 and Portfolio 2; both are deleted concurrently in separate scopes; each sees the other&#x27;s row, removes only its own, both commit, K is left with zero rows; (b) review R13: while Team 1 is being deleted, a new key L for Team 1 is saved (ApiKeyService saves the key, then its row in a second save); a delete by scope removes L&#x27;s row although L was never read, claimed or re-counted, and L is left with zero rows. Design: RemoveUnitAssignmentsAsync runs one transaction per call: (1) read the ids and concurrency tokens of the API keys that hold a row on the scope, in ascending id order; (2) claim each key by compare-and-set on its ApiKey.ConcurrencyToken (ExecuteUpdate setting a new token where Id and the read token match); an affected count of 0 means another deletion changed the key, so the transaction rolls back and the call starts again; (3) delete the scope&#x27;s UserPermission and RbacGroupMapping rows, and only those ApiKeyPermission rows on the scope whose ApiKeyId is one of the keys claimed in step (2); rows on the scope of a key that was not read in step (1) stay, inert, because a unit id is never reused, so the key stays restricted; (4) re-count each claimed key&#x27;s remaining rows and delete the keys with none (their permission rows cascade); (5) commit. Why this works on both providers: on Postgres the claim&#x27;s UPDATE takes the key row&#x27;s lock until commit, a second claim waits and then re-checks the token against the committed value, finds it changed and retries, and its retry sees the first deletion&#x27;s committed rows; claiming in ascending id order avoids deadlocks. On SQLite there is one writer at a time; a transaction that read before another committed fails its claim (or gets SQLITE_BUSY) and retries. Rejected: SELECT ... FOR UPDATE (raw SQL, Postgres only, no SQLite equivalent through EF); a serializable transaction with retry (the same retry loop, plus provider-specific serialization errors, and no gain over the token the key already carries); a database constraint or trigger (EF cannot express a row-count constraint across tables portably on both providers); re-reading the key ids after the delete and claiming the new ones (a second round with the same race one step later). The retry is bounded at five attempts; a transaction that still fails rolls back as a whole and is logged by the handler; nothing is removed then, so every key keeps every row and stays restricted. This reuses the project&#x27;s compare-and-set idiom (ExecuteUpdateAsync plus the affected-row count) and the concurrency token ApiKey already has. Checked in the Quint model api_key_unit_retirement.qnt, which includes the late-created key.
 </code></pre>
 
-<pre><code>Snapshots leave with their unit. Flow metrics owns BlockedCountSnapshot, PercentilesOverTimeSnapshot, ProcessBehaviorSnapshot and WithinSleSnapshot, keyed by OwnerId and OwnerType with no foreign key. UnitDeletedSnapshotCleanupHandler (Modules/FlowMetrics/Application/Policies) maps the unit&#x27;s level to OwnerType as the membership handler does and, through the four existing repository ports, takes GetAllByPredicate(OwnerId equals the number and OwnerType equals the type), removes each row and saves. No new repository member, because the existing ports already express the removal. The four repositories share the dispatcher scope&#x27;s context, so one save may commit the others&#x27; removals; every removal is idempotent, so a partial run converges when repeated. Reports need no handler: Report.TeamId and Report.PortfolioId cascade on delete and ReportNote cascades from Report. DeliveryMetricSnapshot follows its Delivery by foreign key and is not a unit snapshot.
+<pre><code>Snapshots leave with their unit. Flow metrics owns BlockedCountSnapshot, PercentilesOverTimeSnapshot, ProcessBehaviorSnapshot and WithinSleSnapshot, keyed by OwnerId and OwnerType with no foreign key. UnitDeletedSnapshotCleanupHandler (Modules/FlowMetrics/Application/Policies) maps the unit&#x27;s level to OwnerType as the membership handler does and asks each of the four snapshot repository ports to RemoveAllOf(ownerId, ownerType). Each port IBlockedCountSnapshotRepository, IPercentilesOverTimeSnapshotRepository, IProcessBehaviorSnapshotRepository and IWithinSleSnapshotRepository gains Task RemoveAllOf(int ownerId, OwnerType ownerType), and its adapter in Modules/FlowMetrics/Adapters/Persistence takes GetAllByPredicate(OwnerId equals the number and OwnerType equals the type), removes each row and saves, doing nothing when the owner has none. The member is new because the repository leak law (RepositoryLeakRatchetArchUnitTest: GetAllByPredicate is called only from the files it lists, and the list never grows) forbids a handler from querying a repository itself, so the query stays inside the repository that owns the table. Each repository keeps its own removal over its own table; the four snapshot entities share no owner-keyed abstraction today, so a shared base is not part of this design. The four repositories share the dispatcher scope&#x27;s context, so one save may commit the others&#x27; removals; every removal is idempotent, so a partial run converges when repeated. Reports need no handler: Report.TeamId and Report.PortfolioId cascade on delete and ReportNote cascades from Report. DeliveryMetricSnapshot follows its Delivery by foreign key and is not a unit snapshot.
 </code></pre>
 
 <pre><code>Order and failure of the UnitDeleted reactions. The two clean-ups are registered in Program.cs&#x27;s ordered handler block after the existing three: refresh log, forecast retrigger, orphaned Features, then access rows (Access), then snapshots (Flow metrics). No reaction reads what another writes, so the order is not correctness; appending keeps the three pinned entries unchanged, and access rows go first because they matter more. A reaction that throws after the delete committed is logged by the dispatcher and the others still run; the unit stays deleted and Delete still answers Deleted. Leftover rows are inert: ids are never reused (autoincrement on SQLite, identity on Postgres) and the recording handlers skip an owner that no longer exists. No start-up sweep in this slice (maintainer decision 2026-11-28, answer A to question 2). There is no permission audit trail in the code, so removing access rows writes none. Auth-off installs run the same reactions; their access tables are usually empty, so the reaction does nothing.
@@ -3534,36 +3590,36 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:6</p>
 
-<p>Reuse</p>
+<p>Extend</p>
 
-<pre><code>GetAllByPredicate, Remove and Save express the removal
+<pre><code>Gains RemoveAllOf(ownerId, ownerType) so the unit-deleted snapshot clean-up removes one owner&#x27;s rows without querying the repository outside it, which the repository leak law forbids
 </code></pre>
 
 <p>IPercentilesOverTimeSnapshotRepository</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs:6</p>
 
-<p>Reuse</p>
+<p>Extend</p>
 
-<pre><code>GetAllByPredicate, Remove and Save express the removal
+<pre><code>Gains RemoveAllOf(ownerId, ownerType) so the unit-deleted snapshot clean-up removes one owner&#x27;s rows without querying the repository outside it, which the repository leak law forbids
 </code></pre>
 
 <p>IProcessBehaviorSnapshotRepository</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs:6</p>
 
-<p>Reuse</p>
+<p>Extend</p>
 
-<pre><code>GetAllByPredicate, Remove and Save express the removal
+<pre><code>Gains RemoveAllOf(ownerId, ownerType) so the unit-deleted snapshot clean-up removes one owner&#x27;s rows without querying the repository outside it, which the repository leak law forbids
 </code></pre>
 
 <p>IWithinSleSnapshotRepository</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleSnapshotRepository.cs:6</p>
 
-<p>Reuse</p>
+<p>Extend</p>
 
-<pre><code>GetAllByPredicate, Remove and Save express the removal
+<pre><code>Gains RemoveAllOf(ownerId, ownerType) so the unit-deleted snapshot clean-up removes one owner&#x27;s rows without querying the repository outside it, which the repository leak law forbids
 </code></pre>
 
 <p>UnitDeletedMembershipCleanupHandler</p>
@@ -3798,6 +3854,42 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <p>Reuse</p>
 
 <pre><code>The key&#x27;s existing concurrency token is the claim of the compare-and-set; no new column
+</code></pre>
+
+<p>BlockedCountSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the BlockedCountSnapshot table, so it implements RemoveAllOf with its own GetAllByPredicate, Remove and Save; the repository leak law keeps that query inside the repository
+</code></pre>
+
+<p>PercentilesOverTimeSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepository.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the PercentilesOverTimeSnapshot table, so it implements RemoveAllOf with its own GetAllByPredicate, Remove and Save; the repository leak law keeps that query inside the repository
+</code></pre>
+
+<p>ProcessBehaviorSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepository.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the ProcessBehaviorSnapshot table, so it implements RemoveAllOf with its own GetAllByPredicate, Remove and Save; the repository leak law keeps that query inside the repository
+</code></pre>
+
+<p>WithinSleSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepository.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the WithinSleSnapshot table, so it implements RemoveAllOf with its own GetAllByPredicate, Remove and Save; the repository leak law keeps that query inside the repository
 </code></pre>
 
 <h5>Impact</h5>
@@ -4331,6 +4423,78 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <p>Changed</p>
 
 <pre><code>Line 64 states the clean-up a deletion performs
+</code></pre>
+
+<p>application-port</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:6</p>
+
+<p>Changed</p>
+
+<pre><code>Adds RemoveAllOf; existing members unchanged, and its only other implementation is its adapter, changed in the same commit
+</code></pre>
+
+<p>adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs:9</p>
+
+<p>Changed</p>
+
+<pre><code>Implements RemoveAllOf over its own table; existing reads unchanged
+</code></pre>
+
+<p>application-port</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs:6</p>
+
+<p>Changed</p>
+
+<pre><code>Adds RemoveAllOf; existing members unchanged, and its only other implementation is its adapter, changed in the same commit
+</code></pre>
+
+<p>adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepository.cs:9</p>
+
+<p>Changed</p>
+
+<pre><code>Implements RemoveAllOf over its own table; existing reads unchanged
+</code></pre>
+
+<p>application-port</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs:6</p>
+
+<p>Changed</p>
+
+<pre><code>Adds RemoveAllOf; existing members unchanged, and its only other implementation is its adapter, changed in the same commit
+</code></pre>
+
+<p>adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepository.cs:9</p>
+
+<p>Changed</p>
+
+<pre><code>Implements RemoveAllOf over its own table; existing reads unchanged
+</code></pre>
+
+<p>application-port</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleSnapshotRepository.cs:6</p>
+
+<p>Changed</p>
+
+<pre><code>Adds RemoveAllOf; existing members unchanged, and its only other implementation is its adapter, changed in the same commit
+</code></pre>
+
+<p>adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepository.cs:9</p>
+
+<p>Changed</p>
+
+<pre><code>Implements RemoveAllOf over its own table; existing reads unchanged
 </code></pre>
 
 <h5>Agreement</h5>
