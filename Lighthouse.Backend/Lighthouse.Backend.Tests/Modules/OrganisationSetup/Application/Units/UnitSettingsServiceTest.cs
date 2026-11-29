@@ -147,6 +147,30 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
             }
         }
 
+        [Test]
+        public async Task ReadTeamSettings_StoredTeam_IsFoundWithTheStoredTeamAndNothingIsSaved()
+        {
+            var stored = new Team { Id = 12, Name = "El Teamo" };
+            teamRepositoryMock.Setup(x => x.GetById(12)).Returns(stored);
+
+            var view = await CreateSubject().ReadTeamSettings(12, CancellationToken.None);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(view, Is.InstanceOf<TeamSettingsView.Found>());
+                Assert.That(((TeamSettingsView.Found)view).Team, Is.SameAs(stored));
+                Assert.That(calls, Is.Empty);
+            }
+        }
+
+        [Test]
+        public async Task ReadTeamSettings_TeamNotStored_IsNotFound()
+        {
+            var view = await CreateSubject().ReadTeamSettings(1, CancellationToken.None);
+
+            Assert.That(view, Is.EqualTo(new TeamSettingsView.TeamNotFound(1)));
+        }
+
         private UnitSettingsService CreateSubject()
             => new(teamRepositoryMock.Object, portfolioRepositoryMock.Object, teamUpdaterMock.Object, portfolioUpdaterMock.Object, Mock.Of<IUnitItemTypes>());
     }

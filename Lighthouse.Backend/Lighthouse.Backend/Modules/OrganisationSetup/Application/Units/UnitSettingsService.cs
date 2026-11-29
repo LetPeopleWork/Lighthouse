@@ -5,7 +5,7 @@ using Lighthouse.Backend.Services.Interfaces.Update;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 {
-    /// <summary>Saves the settings of an existing unit and asks for its data to be fetched again.</summary>
+    /// <summary>Reads and saves the settings of an existing unit and asks for its data to be fetched again.</summary>
     public sealed class UnitSettingsService(
         IRepository<Team> teamRepository,
         IPortfolioRepository portfolioRepository,
@@ -32,6 +32,15 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             }
 
             return Task.FromResult<RefreshRequest>(new RefreshRequest.UnitToRefreshNotFound(unit));
+        }
+
+        public Task<TeamSettingsView> ReadTeamSettings(int teamId, CancellationToken cancellationToken)
+        {
+            TeamSettingsView view = teamRepository.GetById(teamId) is { } team
+                ? new TeamSettingsView.Found(team)
+                : new TeamSettingsView.TeamNotFound(teamId);
+
+            return Task.FromResult(view);
         }
 
         private async Task<UnitSaveOutcome> Saved<TUnit>(IRepository<TUnit> units, UnitId unit, Action<TUnit> applyRequestedSettings, CancellationToken cancellationToken)

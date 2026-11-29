@@ -162,26 +162,34 @@ namespace Lighthouse.Backend.API
 
         [HttpGet("settings")]
         [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "teamId")]
-        public ActionResult<TeamSettingDto> GetTeamSettings(int teamId)
+        public async Task<ActionResult<TeamSettingDto>> GetTeamSettings(int teamId)
         {
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, team =>
+            var view = await unitSettings.ReadTeamSettings(teamId, HttpContext?.RequestAborted ?? default);
+
+            return view switch
             {
-                var teamSettingDto = new TeamSettingDto(team, clock.Today)
-                {
-                    BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(team),
-                    ForecastFilterRuleSetJson = forecastFilterRuleService.GetStoredRuleSetJsonForEditing(team),
-                };
+                TeamSettingsView.Found found => Ok(SettingsOf(found.Team)),
+                _ => NotFound(),
+            };
+        }
 
-                // A stage rule naming a field that went away would come back on the next save and fail its
-                // validation, rejecting every later settings save; reading it without that field clears it.
-                if (teamSettingDto.Refinement is { } refinement
-                    && StageRuleHealing.HealedStageRulesOf(team, forecastFilterRuleService) is { } stageRules)
-                {
-                    refinement.StageRules = new StageRulesDto(stageRules);
-                }
+        private TeamSettingDto SettingsOf(Team team)
+        {
+            var teamSettingDto = new TeamSettingDto(team, clock.Today)
+            {
+                BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(team),
+                ForecastFilterRuleSetJson = forecastFilterRuleService.GetStoredRuleSetJsonForEditing(team),
+            };
 
-                return teamSettingDto;
-            });
+            // A stage rule naming a field that went away would come back on the next save and fail its
+            // validation, rejecting every later settings save; reading it without that field clears it.
+            if (teamSettingDto.Refinement is { } refinement
+                && StageRuleHealing.HealedStageRulesOf(team, forecastFilterRuleService) is { } stageRules)
+            {
+                refinement.StageRules = new StageRulesDto(stageRules);
+            }
+
+            return teamSettingDto;
         }
 
         [HttpGet("forecast-filter/schema")]

@@ -4,7 +4,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 {
     /// <summary>
-    /// Changes the settings of a unit that already exists and asks for its data to be fetched again. The caller
+    /// Reads and changes the settings of a unit that already exists and asks for its data to be fetched again. The caller
     /// hands in how its request changes the stored unit; creating a unit goes through <see cref="IUnitLifecycle"/>.
     /// </summary>
     public interface IUnitSettings
@@ -14,5 +14,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
         Task<UnitSaveOutcome> SavePortfolio(int portfolioId, Action<Portfolio> applyRequestedSettings, CancellationToken cancellationToken);
 
         Task<RefreshRequest> RequestRefresh(UnitId unit, CancellationToken cancellationToken);
+
+        Task<TeamSettingsView> ReadTeamSettings(int teamId, CancellationToken cancellationToken);
     }
 }

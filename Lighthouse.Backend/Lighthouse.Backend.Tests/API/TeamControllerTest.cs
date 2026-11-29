@@ -182,7 +182,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetTeamSettings_TeamExists_ReturnsSettings()
+        public async Task GetTeamSettings_TeamExists_ReturnsSettings()
         {
             var team = CreateTeam(12, "El Teamo");
             team.ThroughputHistory = 42;
@@ -194,11 +194,11 @@ namespace Lighthouse.Backend.Tests.API
             team.ServiceLevelExpectationRange = 10;
             team.SystemWIPLimit = 5;
 
-            teamRepositoryMock.Setup(x => x.GetById(12)).Returns(team);
+            unitSettingsMock.Setup(x => x.ReadTeamSettings(12, It.IsAny<CancellationToken>())).ReturnsAsync(new TeamSettingsView.Found(team));
 
             var subject = CreateSubject();
 
-            var result = subject.GetTeamSettings(12);
+            var result = await subject.GetTeamSettings(12);
 
             using (Assert.EnterMultipleScope())
             {
@@ -225,11 +225,13 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetTeamSettings_TeamNotFound_ReturnsNotFoundResult()
+        public async Task GetTeamSettings_TeamNotFound_ReturnsNotFoundResult()
         {
+            unitSettingsMock.Setup(x => x.ReadTeamSettings(1, It.IsAny<CancellationToken>())).ReturnsAsync(new TeamSettingsView.TeamNotFound(1));
+
             var subject = CreateSubject();
 
-            var result = subject.GetTeamSettings(1);
+            var result = await subject.GetTeamSettings(1);
 
             using (Assert.EnterMultipleScope())
             {
