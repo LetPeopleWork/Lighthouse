@@ -9,6 +9,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     public class RecurringBlackoutEventsSeamArchUnitTest
     {
         private const string RecurringBlackoutRuleFullName = "Lighthouse.Backend.Models.RecurringBlackoutRule";
+        private const string RecurringBlackoutRuleStoreFullName = "Lighthouse.Backend.Modules.OrganisationSetup.Application.IRecurringBlackoutRuleStore";
         private const string ServiceImplementationNamespace = @"^Lighthouse\.Backend\.Modules\.OrganisationSetup(\.|$)|^Lighthouse\.Backend\.Platform\.(DemoData|Encryption|Host|Logging|Persistence|Releases|UpdateQueue)(\.|$)";
         private const string ForecastChartControllersPattern = "Lighthouse.Backend.API";
         private static string BlackoutPeriodServiceInterfaceFullName => "Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IBlackoutPeriodService";
@@ -19,7 +20,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         public void RecurringBlackoutRule_DoesNotDependOnRepositories()
         {
             Classes().That().HaveFullName(RecurringBlackoutRuleFullName)
-                .Should().NotDependOnAny(Types().That().HaveFullNameMatching(RepositoryRecognition.RepositoryContracts))
+                .Should().NotDependOnAny(Types().That().HaveFullNameMatching(RepositoryRecognition.RepositoryContracts).Or().HaveFullName(RecurringBlackoutRuleStoreFullName))
                 .Because(
                     "ADR-060: the recurring-rule entity must not acquire IRecurringBlackoutRuleStore or any " +
                     "repository. The union service fetches the rules and expands them into blackout days; the entity " +
