@@ -399,3 +399,16 @@ Platform lane   ──┘     GetById/GetByPredicate Platform lane   ──► I
 - **No review window** between slices: behaviour-free Story (project memory), so the next slice starts after the
   wrap-up and the push.
 - UI sketches: **N/A, because nothing a user sees changes.**
+- **Push changed (maintainer, 2026-11-29 19:47):** S1 and S2 were pushed per slice; from S3 on, feature A is pushed
+  once, after the final gates. Today's goal is feature A; feature B starts on 2026-11-30.
+
+## Wave: DELIVER / [REF] Host decisions during DELIVER
+
+- **Consequential test edits are not slice supports (host, engineering choice, 2026-11-29).** Deleting a repository
+  file forces two kinds of test edits outside a slice's declared oracle and supports: (1) its line leaves the
+  existing file lists that name it (`OrganisationSetupMembership.cs` `FilesThatStay`,
+  `PlatformLaneUnitTestPlacementTest.cs`), which only tightens them; (2) test infrastructure that recognises a
+  persistence write (`PortGivensGuardTest`) learns the new stores, so a planted given through a store is still
+  caught. Declaring them as supports after the craft would stale the slice's oracle approval, whose RED can no
+  longer be observed. They are covered instead by the existing tests that hold them, which stay green, and by the
+  whole-candidate review. Raised by the S3 embedded review (F2).
