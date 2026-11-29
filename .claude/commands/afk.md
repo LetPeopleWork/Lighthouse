@@ -44,6 +44,11 @@ already holds them, do not ask again.
    - *Refactor + review + mutation* (`slice_wrapup: "refactor-review-mutation"`): each slice also gets
      its own mutation run (see the slice wrap-up below), and the final gate re-runs mutation only on
      files that changed after their slice's run.
+   - **Recommend *Refactor + review + mutation*** when the feature has 3 or more slices, or its backend
+     changes span several modules. One mutation run over a whole multi-slice feature grows past what
+     `perTestInIsolation` handles in reasonable time (Epic 6474 feature A: 44 files, about 1,400 tests,
+     coverage capture heading for an hour), and survivors found at the end are far from the code that
+     made them. A slice-sized run stays at the few-minute size the project has run for months.
 2. **Is each slice pushed on its own?**
    - *No, hold everything locally* (`push: "never"`): nothing is pushed; the hold lists the commits
      ahead of origin.

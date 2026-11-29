@@ -70,6 +70,13 @@ dotnet stryker --config-file ../../docs/feature/<feature>/mutation/stryker.<id>.
   ranges. Consequence: if you changed 27 lines of a 1100-line file, mutating it buries your change's
   score under untouched code. Either accept that and report per-file, or exclude the file and say in
   `results.md` that you did, and why the change is covered another way.
+- **Keep each run Story-sized: split a scope beyond about 15 files or one module into one run per
+  module**, each with its own narrow test filter. `perTestInIsolation` starts a fresh test host per
+  test while capturing coverage, so its cost grows with the number of tests the filter selects: a
+  feature-wide run over 44 files and about 1,400 tests was heading for an hour in coverage capture
+  alone. Prefer mutating per slice (AFK `refactor-review-mutation`) so the scope never gets that big.
+  Switching to `perTest` is the fallback when a run is already that big and time matters; say so in
+  `results.md`, because a test leaking static state can blur its coverage map.
 - **`test-case-filter` must cover every changed file's tests**, not just the headline ones. A file
   whose tests are filtered out reports as survivors across the board.
 - **Leave integration and acceptance tests out of the filter by default.** Anything under
