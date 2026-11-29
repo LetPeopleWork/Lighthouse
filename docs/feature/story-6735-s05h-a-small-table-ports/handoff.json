@@ -1,0 +1,104 @@
+{
+"counters": {
+"F": 14,
+"P": 3,
+"S": 5
+},
+"facts": {
+"F1": "S05h #6735 feature A: callers of optional features, app settings, blackout periods and recurring blackout rules, OAuth credentials, the licence and the generic Feature repository stop injecting IRepository<X> and depend on named, role-specific ports; behaviour unchanged",
+"F10": "Optional features are read and written through named ports, and a rule refuses new IRepository<OptionalFeature> callers",
+"F11": "App settings are read and written through a named store, and a rule refuses new IRepository<AppSetting> callers",
+"F12": "Blackout periods and recurring blackout rules are read and written through named stores, and a rule refuses new callers of their generic repositories",
+"F13": "OAuth credentials are read and written through named ports, and the three generic Feature callers use IFeatureRepository",
+"F14": "The licence is read and written through a named store, and a rule refuses new IRepository<LicenseInformation> callers",
+"F2": "The small tables that Epic 6474 does not touch are read and written through named ports that filter in the database, so no caller can read a whole table by accident and a ratchet stops new generic-repository callers",
+"F3": "Each caller of optional features, app settings, blackout periods, recurring blackout rules, OAuth credentials and the licence depends on a named, role-specific port with only the members it uses, and a rule refuses any new production dependency on IRepository<X> for these tables outside the composition root and the persistence adapters",
+"F4": "The three callers that inject the generic IRepository<Feature> use IFeatureRepository instead",
+"F5": "Behaviour is unchanged: the same answers, the same rows written and the same API responses, and every lookup that filters sends its condition to the database on SQLite and Postgres",
+"F6": "OptionalFeature, AppSetting, BlackoutPeriod, RecurringBlackoutRule, OAuthCredential, LicenseInformation and the generic Feature uses; their callers, ports, EF adapters, registrations and tests that name the old repositories",
+"F7": "UserProfile, ApiKeyPermission, RefreshLog and TerminologyEntry (feature B, after Epic 6474 pushes those files)",
+"F8": "Team, Portfolio and connection repositories (S05c, S05e); role interfaces that inherit IRepository<T> (S05g); changing GetByPredicate or Exists themselves (S05b)",
+"F9": "Any behaviour change, including compare-and-set for app settings"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+}
+],
+"scope_in": [
+"F6"
+],
+"scope_out": [
+"F7",
+"F8",
+"F9"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F10",
+"promises": [
+"P1",
+"P3"
+]
+},
+{
+"id": "S2",
+"observation": "F11",
+"promises": [
+"P1",
+"P3"
+]
+},
+{
+"id": "S3",
+"observation": "F12",
+"promises": [
+"P1",
+"P3"
+]
+},
+{
+"id": "S4",
+"observation": "F13",
+"promises": [
+"P1",
+"P2",
+"P3"
+]
+},
+{
+"id": "S5",
+"observation": "F14",
+"promises": [
+"P1",
+"P3"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6735-s05h-a-small-table-ports",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}
