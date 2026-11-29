@@ -19,6 +19,10 @@ import {
 import { useRbac } from "../../../hooks/useRbac";
 import { useRuleRowDraft } from "../../../hooks/useRuleRowDraft";
 import type { IBaseSettings } from "../../../models/Common/BaseSettings";
+import {
+	FEATURE_WIP_LEAST_HINT,
+	LEAST_FEATURE_WIP,
+} from "../../../models/Team/TeamSettings";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import {
 	type IWorkItemRuleCondition,
@@ -428,11 +432,11 @@ const FlowMetricsConfigurationComponent = <T extends IBaseSettings>({
 						value={"featureWIP" in settings ? settings.featureWIP : ""}
 						slotProps={{
 							htmlInput: {
-								min: 1,
+								min: LEAST_FEATURE_WIP,
 								step: 1,
 							},
 						}}
-						helperText="Must be at least 1"
+						helperText={FEATURE_WIP_LEAST_HINT}
 						onChange={(e) => handleFeatureWipChange(e.target.value)}
 					/>
 				</Grid>

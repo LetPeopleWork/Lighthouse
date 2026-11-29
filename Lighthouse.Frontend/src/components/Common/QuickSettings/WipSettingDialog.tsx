@@ -15,14 +15,14 @@ import { fireAndForget } from "../../../utils/fireAndForget";
 
 interface WipSettingIconButtonProps {
 	tooltipText: string;
-	isUnset: boolean;
+	isUnset?: boolean;
 	disabled?: boolean;
 	onClick: () => void;
 }
 
 export const WipSettingIconButton: React.FC<WipSettingIconButtonProps> = ({
 	tooltipText,
-	isUnset,
+	isUnset = false,
 	disabled = false,
 	onClick,
 }) => {

@@ -1,7 +1,10 @@
 import { Box, TextField } from "@mui/material";
 import type React from "react";
 import { useCallback } from "react";
-import type { ITeamSettings } from "../../../models/Team/TeamSettings";
+import {
+	type ITeamSettings,
+	LEAST_FEATURE_WIP,
+} from "../../../models/Team/TeamSettings";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { useTerminology } from "../../../services/TerminologyContext";
 import StyledLink from "../StyledLink/StyledLink";
@@ -89,7 +92,6 @@ const PortfolioFeatureWipQuickSetting: React.FC<
 		<>
 			<WipSettingIconButton
 				tooltipText={getTooltipText()}
-				isUnset={false}
 				disabled={disabled}
 				onClick={() => handleOpen(disabled)}
 			/>
@@ -123,7 +125,7 @@ const PortfolioFeatureWipQuickSetting: React.FC<
 									Number.parseInt(e.target.value, 10) || 0,
 								)
 							}
-							slotProps={{ htmlInput: { min: 1, step: 1 } }}
+							slotProps={{ htmlInput: { min: LEAST_FEATURE_WIP, step: 1 } }}
 						/>
 					))}
 				</Box>

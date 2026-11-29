@@ -1,4 +1,8 @@
 import type React from "react";
+import {
+	FEATURE_WIP_LEAST_HINT,
+	LEAST_FEATURE_WIP,
+} from "../../../models/Team/TeamSettings";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { useTerminology } from "../../../services/TerminologyContext";
 import {
@@ -53,7 +57,6 @@ const FeatureWipQuickSetting: React.FC<FeatureWipQuickSettingProps> = ({
 		<>
 			<WipSettingIconButton
 				tooltipText={getTooltipText()}
-				isUnset={false}
 				disabled={disabled}
 				onClick={() => handleOpen(disabled)}
 			/>
@@ -67,8 +70,8 @@ const FeatureWipQuickSetting: React.FC<FeatureWipQuickSettingProps> = ({
 					label={`${featureTerm} ${wipTerm}`}
 					value={featureWip}
 					onChange={setFeatureWip}
-					min={1}
-					helperText="Must be at least 1"
+					min={LEAST_FEATURE_WIP}
+					helperText={FEATURE_WIP_LEAST_HINT}
 				/>
 			</WipSettingDialog>
 		</>
