@@ -15,10 +15,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             var listed = mapping.TypesOn(level);
             var kept = unit.WorkItemTypes.Where(type => listed.Contains(type, StringComparer.OrdinalIgnoreCase));
             IReadOnlyList<string> types = mapping.Resolve(level, kept) is ResolveOutcome.MappedSubset subset ? subset.Types : [];
-            var id = level == LevelId.Team ? UnitId.ForTeam(unit.Id) : UnitId.ForPortfolio(unit.Id);
-
-            return new PlannedSubset(id, types, ConnectionMapping.NeedsItemTypes(tracker, types));
+            return new PlannedSubset(UnitOf(unit), types, ConnectionMapping.NeedsItemTypes(tracker, types));
         }
+
+        internal static UnitId UnitOf(WorkTrackingSystemOptionsOwner unit) => new(LevelId.Of(unit).Key, unit.Id);
 
         internal IReadOnlyList<string> TypesDroppedFrom(WorkTrackingSystemOptionsOwner unit)
             => [.. unit.WorkItemTypes.Where(type => !Types.Contains(type, StringComparer.OrdinalIgnoreCase))];

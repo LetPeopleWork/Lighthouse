@@ -130,7 +130,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
                 {
                     context.UnitTypeLossNotices.Add(new UnitTypeLossNotice
                     {
-                        StoredKind = unit is Team ? nameof(Team) : nameof(Portfolio),
+                        StoredKind = LevelId.Of(unit).Key,
                         UnitNumber = unit.Id,
                         LostType = lost,
                         RecordedAt = clock.Now.UtcDateTime,

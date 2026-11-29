@@ -1,5 +1,4 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
@@ -29,7 +28,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             => new([.. Levels.Select(level => new Level(level.Id, level.Ordinal, level.UnitName, level.ItemName))]);
 
         internal PlannedSubset? SubsetOf(WorkTrackingSystemOptionsOwner unit)
-            => Subsets.FirstOrDefault(subset => subset.Unit == (unit is Team ? UnitId.ForTeam(unit.Id) : UnitId.ForPortfolio(unit.Id)));
+            => Subsets.FirstOrDefault(subset => subset.Unit == PlannedSubset.UnitOf(unit));
 
         internal IEnumerable<ConnectionMapping> TheConnectionMappings()
             => Mappings
