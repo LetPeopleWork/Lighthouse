@@ -7449,6 +7449,32 @@ Extend
 Model snapshot (Postgres) gains the LeafCapacities entity; no existing entity changes
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Contracts\/IThroughputFilter\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastInputFingerprintTest\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/WindowedForecastThroughput\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/FeatureWipOfTheTeams\.cs
+
+Create
+
+```text
+Builds the per-Team Feature WIP a plan built straight from fixture rows needs, from the Teams of those rows
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LeafCapacityInForecastingTest\.cs
 
 #### Verification
@@ -7515,7 +7541,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 ##### Decisions
 
 ```text
-LeafCapacity (Forecasting Domain, table LeafCapacities keyed by Team id, cascading FK) is the one source of a Team's Feature WIP (FeatureWip, at least FeatureWip.Least), throughput window and forecast filter rules for every Forecasting reader. The Team columns are a dual-written copy for the previous release and rollback only: the settings save and create stage the record and write the columns in the same unit of work, and no Forecasting type reads them. Departure 1 decided as an S5 obligation, not deferred: ForecastRunPlan hands SimulatedRun the record's Feature WIP instead of Team.FeatureWIP; ForecastInputFingerprint renders the record's Feature WIP; ForecastFilterRuleService takes the rules from the record; each through ILeafCapacityStore.ForTeam. Reason: P6 promises the inputs are owned by Forecasting; while Forecasting readers read the columns, the copy stays a second authority and the release that drops the columns breaks them silently. The auto-adjust writer is out of S5: Story 6737 removed it (the flag is always written false).
+LeafCapacity (Forecasting Domain, table LeafCapacities keyed by Team id, cascading FK) is the one source of a Team's Feature WIP (FeatureWip, at least FeatureWip.Least), throughput window and forecast filter rules for the forecast run. The Team columns are a dual-written copy for the previous release and rollback only: the settings save and create stage the record and write the columns in the same unit of work. Departure 1, reconciled with the rework craft: ForecastService reads ILeafCapacityStore.ForTeam once per Team of the run and hands its values on. The Feature WIP goes, as FeatureWip.CarriedOverFrom(capacity.FeatureWip), into ForecastRunPlan.For (SimulatedRun reads plan.FeatureWipOf) and into ForecastInputs.FeatureWipByTeam, which ForecastInputFingerprint renders. The window and the stored rule-set JSON go into ITeamMetricsService.GetForecastThroughputStatus(team, window, rulesJson, mode), which turns the JSON into rules through IThroughputFilter.GetEffectiveRuleSet(string?). ForecastFilterRuleService stays the one owner of the licence and parse decision; its Team overload delegates to the string overload. Rejected: ForecastFilterRuleService reading the store itself, because IThroughputFilter is synchronous and is called from FlowMetrics, so the store read would make that contract async for every caller and read the record a second time per Team; and FlowMetrics reading ILeafCapacityStore, because FlowMetrics Application must not reach Forecasting (T17). Reason for the obligation: P6 promises the inputs are owned by Forecasting; while the forecast run reads the columns, the copy stays a second authority and the release that drops the columns breaks it silently. The auto-adjust writer is out of S5: Story 6737 removed it (the flag is always written false).
 ```
 
 ```text
@@ -7523,7 +7549,7 @@ Read side and composition for slice 07: the oracle registers AddOrganisationSetu
 ```
 
 ```text
-Kept as built: Team.GetThroughputSettings stays for its non-Forecasting callers (TeamDto, SLE, Refinement, ProcessBehaviorSnapshotWriter) and, with LeafCapacity.ThroughputSettings, delegates to the one window rule Models/ThroughputSettings.For. ITeamMetricsService gains GetForecastThroughputStatus(team, Func<DateOnly, ThroughputSettings>, mode) so Forecasting passes the record's window; its cache key includes the window dates so a changed window never answers from a stale entry. LeafCapacityStore.ForTeam answers from the Team's columns when no record exists yet (demo data, import, a host before the seeder) through LeafCapacity.CopiedFrom. The PUT settings and create responses keep new TeamSettingDto(savedTeam): the saved Team's columns are the dual-written copy of what was staged, so the bytes equal; only GET maps through ToTeamSettingDto. Non-Forecasting readers of the copy move in the release that stops writing the columns.
+Kept as built: Team.GetThroughputSettings stays for its callers outside the forecast run and, with LeafCapacity.ThroughputSettings, delegates to the one window rule Models/ThroughputSettings.For. ITeamMetricsService gains GetForecastThroughputStatus(team, Func<DateOnly, ThroughputSettings> window, string? forecastFilterRuleSetJson, mode) so Forecasting passes the record's window and rules; its cache key holds the window's start and end dates and the serialized effective rules ("unfiltered" when none), so a changed window or rule set never answers from a stale entry. ForecastRunPlan.For refuses a Team of the run with no Feature WIP read for it with an InvalidOperationException naming the Team and the fix (read ILeafCapacityStore.ForTeam for every Team the forecast covers); it is a programming error, since ForecastService reads every Team. ForecastInputFingerprint.FormatVersion stays: every valid Feature WIP renders as before, so equal inputs keep equal digests and no skipped forecast reruns after the upgrade; the pinned digest test in ForecastInputFingerprintTest holds it. LeafCapacityStore.ForTeam answers from the Team's columns when no record exists yet (demo data, import, a host before the seeder) through LeafCapacity.CopiedFrom. The PUT settings and create responses keep new TeamSettingDto(savedTeam): the saved Team's columns are the dual-written copy of what was staged, so the bytes equal; only GET maps through ToTeamSettingDto. Known readers of the copy outside the forecast run, which answer equal values while the columns are dual-written (L8) and move in the release that stops writing the columns: the window-free GetForecastThroughputStatus(team, mode) used by ForecastController (manual How Many and backtest), ForecastRealityCheckController and RefinementNeedCalculator; HasForecastFilter through IForecastFilterRuleService.GetEffectiveRuleSet(Team) in TeamController and TeamsController; and GET settings ForecastFilterRuleSetJson through GetStoredRuleSetJsonForEditing(Team) in TeamController.
 ```
 
 ```text
@@ -7548,12 +7574,12 @@ Kept for TeamDto, SLE, Refinement and the process-behaviour writer; now delegate
 
 ForecastFilterRuleService
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/ForecastFilterRuleService\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/ForecastFilterRuleService\.cs\:42
 
 Extend
 
 ```text
-Owner of forecast filter rules; reads them from LeafCapacity
+Stays the one owner of the licence and parse decision for forecast filter rules; gains GetEffectiveRuleSet(string?) for rules read from LeafCapacity, and its Team overload delegates to it
 ```
 
 LeafCapacity
@@ -7738,12 +7764,12 @@ The existing window value type gains the one rule that both the Team copy and Le
 
 TeamMetricsService
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/TeamMetricsService\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/TeamMetricsService\.cs\:122
 
 Extend
 
 ```text
-Owner of forecast throughput status; takes the window from its caller and keys its cache by it
+Owner of forecast throughput status; takes the window and the stored rule-set JSON from its caller and keys its cache by both
 ```
 
 ForecastRunPlan
@@ -7768,12 +7794,12 @@ Owner of the forecast input digest; renders the record's Feature WIP so a change
 
 LeafCapacityFromTheTeam
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/LeafCapacityFromTheTeam\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/LeafCapacityFromTheTeam\.cs\:16
 
 CreateNew
 
 ```text
-One test double of ILeafCapacityStore answering from a Team, shared by the ForecastService construction sites instead of each building a store
+One test double of ILeafCapacityStore answering from a Team, shared by the ForecastService construction sites instead of each building a store; OfTheTeams serves a run over several Teams
 ```
 
 BenchmarkPortfolio
@@ -8116,6 +8142,46 @@ Extend
 The provider's one model snapshot, regenerated in place by CreateMigration
 ```
 
+IThroughputFilter
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Contracts\/IThroughputFilter\.cs\:14
+
+Extend
+
+```text
+The existing FlowMetrics port to the forecast filter rules; gains a string overload so FlowMetrics applies rules Forecasting read from LeafCapacity without reaching Forecasting
+```
+
+ForecastInputFingerprintTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastInputFingerprintTest\.cs\:1
+
+Extend
+
+```text
+Existing test of the digest, including the pinned digest; builds ForecastInputs with FeatureWipByTeam in place, no parallel test
+```
+
+WindowedForecastThroughput
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/WindowedForecastThroughput\.cs\:1
+
+Extend
+
+```text
+Existing shared setup of the windowed metrics call; follows the added rule-set parameter in place
+```
+
+FeatureWipOfTheTeams
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/FeatureWipOfTheTeams\.cs\:1
+
+CreateNew
+
+```text
+No helper built the per-Team Feature WIP map ForecastRunPlan.For now takes; LeafCapacityFromTheTeam answers the async store, not a plan map, so one helper serves every test that builds a plan from rows
+```
+
 ##### Impact
 
 wire
@@ -8190,12 +8256,12 @@ New adapter for slice S5; consumers listed in the slice's agreements change in t
 
 application
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/ForecastFilterRuleService\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/ForecastFilterRuleService\.cs\:42
 
 Changed
 
 ```text
-Extended application for slice S5; consumers listed in the slice's agreements change in the same commit
+Adds GetEffectiveRuleSet(string?); the Team overload delegates, so its callers (TeamController, TeamsController, TeamMetricsService window-free overload) are unchanged
 ```
 
 wire
@@ -8340,22 +8406,22 @@ GetThroughputSettings delegates to ThroughputSettings.For; columns kept as the d
 
 contract
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Contracts\/ITeamMetricsService\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Contracts\/ITeamMetricsService\.cs\:21
 
 Changed
 
 ```text
-New GetForecastThroughputStatus overload taking the window; existing members unchanged
+Windowed GetForecastThroughputStatus gains string? forecastFilterRuleSetJson; its only production caller is ForecastService and its test setups follow; the window-free overload is unchanged
 ```
 
 application
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/TeamMetricsService\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/TeamMetricsService\.cs\:122
 
 Changed
 
 ```text
-Window-keyed cache
+Cache key holds the window dates and the serialized effective rules; the window-free overload keeps the Team columns and a key apart from the windowed one
 ```
 
 domain
@@ -8718,6 +8784,46 @@ Changed
 Model snapshot (Postgres) gains the LeafCapacities entity; no existing entity changes
 ```
 
+contract
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Contracts\/IThroughputFilter\.cs\:14
+
+Changed
+
+```text
+Adds GetEffectiveRuleSet(string?); its one implementer ForecastFilterRuleService changes in the same commit; GetEffectiveRuleSet(Team) unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastInputFingerprintTest\.cs\:1
+
+Changed
+
+```text
+Builds ForecastInputs with FeatureWipByTeam; the pinned digest stays equal
+```
+
+test\-support
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/WindowedForecastThroughput\.cs\:1
+
+Changed
+
+```text
+Follows the rule-set parameter of the windowed metrics call
+```
+
+test\-support
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/FeatureWipOfTheTeams\.cs\:1
+
+Changed
+
+```text
+New shared helper for tests that build ForecastRunPlan from rows
+```
+
 ##### Agreement
 
 Teams capacity columns
@@ -8753,7 +8859,31 @@ Consumer
 UnchangedCompatible
 
 ```text
-Non-Forecasting window readers read the dual-written copy until the column-removal release
+Window readers outside the forecast run (TeamDto, SLE, RefinementNeedCalculator, ProcessBehaviorSnapshotWriter, the window-free GetForecastThroughputStatus in ForecastController and ForecastRealityCheckController) read the dual-written copy until the column-removal release
+```
+
+Teams capacity columns
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/TeamMetricsService\.cs\:112
+
+Consumer
+
+UnchangedCompatible
+
+```text
+The window-free GetForecastThroughputStatus(team, mode) keeps reading the Team window and rules for ForecastController (manual How Many, backtest), ForecastRealityCheckController and RefinementNeedCalculator; equal to the record while the columns are dual-written
+```
+
+Teams capacity columns
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/ForecastFilterRuleService\.cs\:59
+
+Consumer
+
+UnchangedCompatible
+
+```text
+GetEffectiveRuleSet(Team) for HasForecastFilter in TeamController and TeamsController, and GetStoredRuleSetJsonForEditing(Team) for GET settings in TeamController, read the dual-written rule column until the column-removal release
 ```
 
 ##### Not applicable
@@ -8812,14 +8942,26 @@ public static ThroughputSettings For\(DateOnly today\, int historyDays\, bool us
 
 ITeamMetricsService\.GetForecastThroughputStatus
 
-ForecastThroughputStatus GetForecastThroughputStatus\(Team team\, Func\<DateOnly\, ThroughputSettings\> window\, ThroughputFilterMode mode\)  \(FlowMetrics\/Contracts\; cache key includes the window\'s start and end dates\)
+ForecastThroughputStatus GetForecastThroughputStatus\(Team team\, Func\<DateOnly\, ThroughputSettings\> windowOn\, string\? forecastFilterRuleSetJson\, ThroughputFilterMode mode\)  \(FlowMetrics\/Contracts\; cache key holds the window start and end dates and the serialized effective rules\, unfiltered when none\)
+
+IThroughputFilter\.GetEffectiveRuleSet
+
+WorkItemRuleSet\? GetEffectiveRuleSet\(string\? storedRuleSetJson\)  \(FlowMetrics\/Contracts\; implemented by ForecastFilterRuleService\, which keeps the licence and parse decision\; GetEffectiveRuleSet\(Team\) delegates to it\)
+
+ForecastRunPlan\.For
+
+static ForecastRunPlan For\(simulationResults\, IReadOnlyDictionary\<int\, RunChartData\> throughputByTeam\, IReadOnlyDictionary\<int\, FeatureWip\> featureWipByTeam\, waits\)\; int FeatureWipOf\(int teamIndex\)  \(Forecasting\/Domain\; a Team of the run with no Feature WIP throws InvalidOperationException naming the Team and ILeafCapacityStore\.ForTeam as the fix\)
+
+ForecastInputs
+
+ForecastInputs\(instanceDay\, limits\, features\, chipStatusByTeam\, IReadOnlyDictionary\<int\, FeatureWip\> FeatureWipByTeam\, waits\)  \(Forecasting\/Application\; ForecastInputFingerprint renders FeatureWipByTeam\[teamId\]\.Value\; FormatVersion unchanged because valid values render as before\)
 
 ##### Laws
 
 ###### L8
 
 ```text
-After every committed writer, a Team's LeafCapacity record and its capacity columns hold equal values, and every Forecasting reader answers from the record
+After every committed writer, a Team's LeafCapacity record and its capacity columns hold equal values, and every reader of the forecast run (Feature WIP, window, filter rules, fingerprint) answers from the record
 ```
 
 Invariant
@@ -8855,7 +8997,7 @@ Team with no record (demo data): the store answers its columns
 ```
 
 ```text
-The writers (settings save, create, seeder) and the Forecasting readers (window, Feature WIP, fingerprint, filter rules) are a closed finite set, so one example per writer and reader covers the law
+The writers (settings save, create, seeder) and the forecast-run readers (window, Feature WIP, fingerprint, filter rules) are a closed finite set, so one example per writer and reader covers the law
 ```
 
 ###### Evidence
@@ -9001,22 +9143,22 @@ Quint model: verify to 6 steps finds no violation; both mutants violate recordEq
 docs\/feature\/epic\-6474\-one\-structure\/design\/models\/leaf\_capacity\_dual\_write\.qnt
 
 ```text
-Forecasting readers answer from the record
+The forecast run reads the record
 ```
 
 PublicReachability
 
 Pass
 
-DesignedNotBuilt
+Observed
 
 ```text
-ILeafCapacityStore.Stage -> unit save -> ILeafCapacityStore.ForTeam -> ForecastRunPlan/SimulatedRun, ForecastInputFingerprint, ForecastFilterRuleService -> IForecastService manual forecast
+ILeafCapacityStore.Stage -> unit save -> ForecastService reads ILeafCapacityStore.ForTeam per Team -> Feature WIP into ForecastRunPlan.For/SimulatedRun.FeatureWipOf and ForecastInputs.FeatureWipByTeam/ForecastInputFingerprint; window and rule-set JSON into ITeamMetricsService.GetForecastThroughputStatus -> IThroughputFilter.GetEffectiveRuleSet(string?) -> IForecastService manual When forecast; the host run of the slice oracle on 3e6f1e6c6 passed 11 of 11
 ```
 
 ###### Evidence
 
-None.
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LeafCapacityInForecastingTest\.cs
 
 ```text
 Settings save
@@ -9073,7 +9215,7 @@ Negates: the Team capacity columns stay (the column-removal release drops them)
 ```
 
 ```text
-Non-Forecasting window readers keep answering
+Readers outside the forecast run keep answering the dual-written copy, equal to the record (L8)
 ```
 
 ```text
@@ -9081,7 +9223,7 @@ They move to the record or a Forecasting contract in that release
 ```
 
 ```text
-Dropping the columns while TeamDto, SLE, Refinement, ProcessBehaviorSnapshotWriter or the PUT/create response still read them
+Dropping the columns while TeamDto, SLE, Refinement (RefinementNeedCalculator), ProcessBehaviorSnapshotWriter, the window-free GetForecastThroughputStatus(team, mode) in ForecastController and ForecastRealityCheckController, HasForecastFilter in TeamController and TeamsController, GetStoredRuleSetJsonForEditing in TeamController, or the PUT/create response still read them
 ```
 
 ```text
