@@ -146,26 +146,30 @@ namespace Lighthouse.Backend.API
             Portfolio? savedPortfolio = null;
             var outcome = await unitSettings.SavePortfolio(portfolioId, portfolio =>
             {
-                if (portfolio.WorkItemRelatedSettingsChanged(portfolioSetting))
-                {
-                    // Drop this portfolio's claim on its Features rather than deleting them: another
-                    // portfolio may still hold the same Feature. The orphan cleanup deletes the ones
-                    // nobody claims any more.
-                    portfolio.UpdateFeatures([]);
-                }
-
-                portfolio.SyncWithPortfolioSettings(portfolioSetting, teamRepository);
-                portfolio.BlockedRuleSetJson = portfolioSetting.BlockedRuleSetJson;
-
-                if (portfolioSetting.ConcurrencyToken.HasValue)
-                {
-                    portfolioRepository.ApplyConcurrencyTokenForEdit(portfolio, portfolioSetting.ConcurrencyToken.Value);
-                }
-
+                ApplyRequestedSettings(portfolio, portfolioSetting);
                 savedPortfolio = portfolio;
             }, HttpContext?.RequestAborted ?? default);
 
             return AnswerTo(outcome, savedPortfolio);
+        }
+
+        private void ApplyRequestedSettings(Portfolio portfolio, PortfolioSettingDto portfolioSetting)
+        {
+            if (portfolio.WorkItemRelatedSettingsChanged(portfolioSetting))
+            {
+                // Drop this portfolio's claim on its Features rather than deleting them: another
+                // portfolio may still hold the same Feature. The orphan cleanup deletes the ones
+                // nobody claims any more.
+                portfolio.UpdateFeatures([]);
+            }
+
+            portfolio.SyncWithPortfolioSettings(portfolioSetting, teamRepository);
+            portfolio.BlockedRuleSetJson = portfolioSetting.BlockedRuleSetJson;
+
+            if (portfolioSetting.ConcurrencyToken.HasValue)
+            {
+                portfolioRepository.ApplyConcurrencyTokenForEdit(portfolio, portfolioSetting.ConcurrencyToken.Value);
+            }
         }
 
         private ActionResult<PortfolioSettingDto> AnswerTo(UnitSaveOutcome outcome, Portfolio? savedPortfolio) => outcome switch

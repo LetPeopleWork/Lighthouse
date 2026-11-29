@@ -123,41 +123,42 @@ namespace Lighthouse.Backend.API
             Team? savedTeam = null;
             var outcome = await unitSettings.SaveTeam(teamId, team =>
             {
-                if (!canUsePremiumFeatures)
-                {
-                    teamSetting.CycleTimeDefinitions = team.CycleTimeDefinitions
-                        .Select(definition => new CycleTimeDefinitionDto(definition, true))
-                        .ToList();
-                }
-
-                if (team.WorkItemRelatedSettingsChanged(teamSetting))
-                {
-                    workItemRepository.RemoveWorkItemsForTeam(team.Id);
-                }
-
-                team.SyncTeamWithTeamSettings(teamSetting);
-                team.BlockedRuleSetJson = teamSetting.BlockedRuleSetJson;
-
-                if (teamSetting.ConcurrencyToken.HasValue)
-                {
-                    teamRepository.ApplyConcurrencyTokenForEdit(team, teamSetting.ConcurrencyToken.Value);
-                }
-
+                ApplyRequestedSettings(team, teamSetting, canUsePremiumFeatures);
                 savedTeam = team;
             }, HttpContext?.RequestAborted ?? default);
 
-            if (outcome is UnitSaveOutcome.ItemTypeNotMapped refused)
-            {
-                return this.ItemTypeNotOnLevel(UnitRefusals.TeamItemTypeNotOnLevel, refused);
-            }
-
-            if (outcome is not UnitSaveOutcome.UnitSaved || savedTeam is null)
-            {
-                return NotFound();
-            }
-
-            return Ok(new TeamSettingDto(savedTeam, clock.Today));
+            return AnswerTo(outcome, savedTeam);
         }
+
+        private void ApplyRequestedSettings(Team team, TeamSettingDto teamSetting, bool canUsePremiumFeatures)
+        {
+            if (!canUsePremiumFeatures)
+            {
+                teamSetting.CycleTimeDefinitions = team.CycleTimeDefinitions
+                    .Select(definition => new CycleTimeDefinitionDto(definition, true))
+                    .ToList();
+            }
+
+            if (team.WorkItemRelatedSettingsChanged(teamSetting))
+            {
+                workItemRepository.RemoveWorkItemsForTeam(team.Id);
+            }
+
+            team.SyncTeamWithTeamSettings(teamSetting);
+            team.BlockedRuleSetJson = teamSetting.BlockedRuleSetJson;
+
+            if (teamSetting.ConcurrencyToken.HasValue)
+            {
+                teamRepository.ApplyConcurrencyTokenForEdit(team, teamSetting.ConcurrencyToken.Value);
+            }
+        }
+
+        private ActionResult<TeamSettingDto> AnswerTo(UnitSaveOutcome outcome, Team? savedTeam) => outcome switch
+        {
+            UnitSaveOutcome.ItemTypeNotMapped refused => this.ItemTypeNotOnLevel(UnitRefusals.TeamItemTypeNotOnLevel, refused),
+            UnitSaveOutcome.UnitSaved when savedTeam is not null => Ok(new TeamSettingDto(savedTeam, clock.Today)),
+            _ => NotFound(),
+        };
 
         [HttpGet("settings")]
         [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "teamId")]
