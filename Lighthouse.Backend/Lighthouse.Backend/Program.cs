@@ -1361,7 +1361,6 @@ namespace Lighthouse.Backend
             builder.Services.AddTrackerIntegration(builder.Configuration);
             builder.Services.AddHttpContextAccessor();
 
-            builder.Services.AddScoped<IRepository<OAuthCredential>, OAuthCredentialRepository>();
             builder.Services.AddSingleton<IGitHubService, GitHubService>();
             builder.Services.AddSingleton<IRandomNumberService, RandomNumberService>();
 
