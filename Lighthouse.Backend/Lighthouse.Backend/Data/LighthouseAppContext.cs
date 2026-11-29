@@ -16,6 +16,7 @@ using Lighthouse.Backend.Models.UsageData;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using UnitTypeLossNotice = Lighthouse.Backend.Modules.OrganisationSetup.Domain.UnitTypeLossNotice;
 using MappingOrigin = Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping.MappingOrigin;
+using System.Data.Common;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -987,6 +988,45 @@ namespace Lighthouse.Backend.Data
                         await entry.ReloadAsync(cancellationToken);
                     }
                 }
+                catch (DbUpdateException ex) when (ex is not DbUpdateConcurrencyException && StagesAFirstConnectionMapping())
+                {
+                    if (await AnotherSaveStoredTheFirstConnectionMapping(cancellationToken))
+                    {
+                        throw new DbUpdateConcurrencyException(LostFirstConnectionMappingMessage, ex);
+                    }
+
+                    throw;
+                }
+            }
+        }
+
+        private const string LostFirstConnectionMappingMessage =
+            "Another save wrote this connection's first item-type list while this one was running, so this save was not stored. "
+            + "Reload the connection's settings and save again; the list now holds the other save's types.";
+
+        // Two saves on a connection that has no item-type list yet both add its first row. The database refuses the
+        // later one on the connection's key, which is the same lost race a changed list reports through its
+        // concurrency token, so it is answered the same way: nothing of the later save is kept and the caller is told
+        // that someone else changed the list first.
+        private bool StagesAFirstConnectionMapping()
+            => ChangeTracker.Entries<ConnectionMappingRecord>().Any(entry => entry.State == EntityState.Added);
+
+        private async Task<bool> AnotherSaveStoredTheFirstConnectionMapping(CancellationToken cancellationToken)
+        {
+            var connectionIds = ChangeTracker.Entries<ConnectionMappingRecord>()
+                .Where(entry => entry.State == EntityState.Added)
+                .Select(entry => entry.Entity.ConnectionId)
+                .ToList();
+
+            try
+            {
+                return await ConnectionMappings.AsNoTracking().AnyAsync(mapping => connectionIds.Contains(mapping.ConnectionId), cancellationToken);
+            }
+            catch (DbException)
+            {
+                // The store cannot be asked, so the race cannot be told apart from another refusal; the original
+                // refusal is the honest answer then.
+                return false;
             }
         }
 
