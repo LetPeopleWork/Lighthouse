@@ -328,3 +328,16 @@ AFTER a fix (not built):  ...--Expression--> RepositoryBase --Queryable--> SELEC
 - **Ratchet (F3 and part of F1/F2)**: stops growth with an inline list; kept out of slice 1 because no offender is removed.
 - **Spy on the EF logger versus a `DbCommandInterceptor` (interceptor chosen)**: the interceptor is the shape the repository already uses and gives exact statement text per command.
 - **Unit-of-work and identity-map view**: the finding is also an identity-map effect (the whole table enters the change tracker); a fix shrinks that, which is why the parity test of a fix looks at tracked rows too.
+
+## Wave: DESIGN / [REF] Maintainer decision: parked (2026-11-29)
+
+- **Parked after DESIGN, option A.** Slice 1 (a test that pins today's whole-table read) is **not built**: the IL
+  read and the SQLite probe already answer the question, and the test would be flipped by the fix's first commit.
+- **Resume as one delivery: the fix and its test together, after Epic 6474 feature A is pushed** (slices 01, 02,
+  03, 04, 07). The fix most likely is F1 (`Expression<Func<T,bool>>` on `GetByPredicate` and `Exists`, the
+  `FeatureRepository` override without `AsEnumerable()`), with a provider test on SQLite and Postgres written in the
+  translated form, per-site parity (duplicate row and unsaved-edit cases, C5 and C6), the ratchet, `ARCHITECTURE.md`
+  §8 and a before/after measurement on the restored dev database. Re-count E6, E7 and E10 at resume.
+- Why: 6474 slice 3 adds Moq set-ups and changes the four snapshot repositories (E11b), so a signature change now
+  would collide with its 44 test files; the measurement alone has little value.
+- ADO #6370 goes back to Next. Next in parallel with 6474: #6723.
