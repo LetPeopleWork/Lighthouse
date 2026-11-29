@@ -903,7 +903,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             var teamMetricsService = new Mock<ITeamMetricsService>();
             teamMetricsService
-                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), ThroughputFilterMode.RespectTeamSetting))
+                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), ThroughputFilterMode.RespectTeamSetting))
                 .Returns(new ForecastThroughputStatus(throughput, false, null));
 
             var features = TheFixturePortfolio(team, storeDependencies);

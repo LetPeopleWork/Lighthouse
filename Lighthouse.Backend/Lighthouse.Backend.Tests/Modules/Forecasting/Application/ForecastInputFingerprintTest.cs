@@ -12,6 +12,7 @@ using Lighthouse.Backend.Tests.API;
 using Moq;
 using Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies;
 using Lighthouse.Backend.Modules.WorkItems.Application.Dependencies;
+using Lighthouse.Backend.Modules.Forecasting.Domain;
 
 namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 {
@@ -364,6 +365,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                     new ForecastSimulationLimits(Trials, MostDays) { CoresSeen = Cores },
                     features,
                     throughput.ToDictionary(pair => pair.Key, pair => pair.Value),
+                    new Dictionary<int, FeatureWip> { [fss.Id] = FeatureWip.CarriedOverFrom(fss.FeatureWIP), [atlas.Id] = FeatureWip.CarriedOverFrom(atlas.FeatureWIP), [orion.Id] = FeatureWip.CarriedOverFrom(orion.FeatureWIP) },
                     WhatTheyWaitFor(features, PremiumLicence));
             }
 

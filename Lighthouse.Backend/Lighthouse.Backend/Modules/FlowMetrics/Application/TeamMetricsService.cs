@@ -1,6 +1,7 @@
 ﻿using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
+using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Modules.FlowMetrics.Domain;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
@@ -109,19 +110,31 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         }
 
         public ForecastThroughputStatus GetForecastThroughputStatus(Team team, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting)
-            => GetForecastThroughputStatus(team, team.GetThroughputSettings, mode);
+        {
+            var window = team.GetThroughputSettings(Clock.Today);
+            return ForecastThroughputStatusOver(team, window, $"{mode}", mode, unfiltered => ApplyForecastFilter(team, unfiltered, mode));
+        }
 
-        public ForecastThroughputStatus GetForecastThroughputStatus(Team team, Func<DateOnly, ThroughputSettings> windowOn, ThroughputFilterMode mode)
+        /// <remarks>
+        /// The window and the rules are both part of the key: a caller whose window or rules changed must not be served
+        /// the status of the old ones, and the rules are told apart from the Team's own, which the overload above reads.
+        /// </remarks>
+        public ForecastThroughputStatus GetForecastThroughputStatus(Team team, Func<DateOnly, ThroughputSettings> windowOn, string? forecastFilterRuleSetJson, ThroughputFilterMode mode)
+        {
+            var window = windowOn(Clock.Today);
+            var ruleSet = mode == ThroughputFilterMode.SkipFilter ? null : throughputFilter.GetEffectiveRuleSet(forecastFilterRuleSetJson);
+            var rules = ruleSet is null ? "unfiltered" : WorkItemRuleSetJson.Serialize(ruleSet);
+            return ForecastThroughputStatusOver(team, window, $"{mode}_rules_{rules}", mode, unfiltered => ApplyRuleSet(unfiltered, ruleSet));
+        }
+
+        private ForecastThroughputStatus ForecastThroughputStatusOver(Team team, ThroughputSettings window, string howItIsFiltered, ThroughputFilterMode mode, Func<RunChartData, ForecastThroughputStatus> filter)
         {
             logger.LogDebug("Getting Forecast Throughput Status for Team {TeamName} (mode: {Mode})", team.Name, mode);
 
-            var window = windowOn(Clock.Today);
-
-            // The window is part of the key: a Team whose window changed must not be served the status of its old one.
-            return GetFromCacheIfExists(team, $"{ForecastStatusMetricIdentifier}_{mode}_{window.StartDate:yyyy-MM-dd}_{window.EndDate:yyyy-MM-dd}", () =>
+            return GetFromCacheIfExists(team, $"{ForecastStatusMetricIdentifier}_{window.StartDate:yyyy-MM-dd}_{window.EndDate:yyyy-MM-dd}_{howItIsFiltered}", () =>
             {
                 var unfiltered = GetBlackoutAwareThroughputForTeam(team, window.StartDate, window.EndDate, ThroughputFilterMode.SkipFilter);
-                var status = ApplyForecastFilter(team, unfiltered, mode);
+                var status = filter(unfiltered);
                 return status with { HasSufficientData = forecastDataSufficiency.HasEnoughData(status.Throughput) };
             }, logger);
         }
@@ -873,14 +886,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         }
 
         private ForecastThroughputStatus ApplyForecastFilter(Team team, RunChartData unfiltered, ThroughputFilterMode mode)
-        {
-            if (mode == ThroughputFilterMode.SkipFilter)
-            {
-                return new ForecastThroughputStatus(unfiltered, false, null);
-            }
+            => mode == ThroughputFilterMode.SkipFilter
+                ? new ForecastThroughputStatus(unfiltered, false, null)
+                : ApplyRuleSet(unfiltered, throughputFilter.GetEffectiveRuleSet(team));
 
-            var effectiveRuleSet = throughputFilter.GetEffectiveRuleSet(team);
-            if (mode == ThroughputFilterMode.RespectTeamSetting && effectiveRuleSet == null || effectiveRuleSet == null)
+        private ForecastThroughputStatus ApplyRuleSet(RunChartData unfiltered, WorkItemRuleSet? effectiveRuleSet)
+        {
+            if (effectiveRuleSet == null)
             {
                 return new ForecastThroughputStatus(unfiltered, false, null);
             }

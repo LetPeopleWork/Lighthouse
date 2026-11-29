@@ -36,7 +36,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var history = new RunChartData(RunChartDataGenerator.GenerateRunChartData(eachDay));
 
             teamMetrics
-                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<ThroughputFilterMode>()))
+                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(history, false, null));
 
             return team;
@@ -47,7 +47,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var team = new Team { Id = id, Name = $"Team {id}", FeatureWIP = 1 };
 
             teamMetrics
-                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<ThroughputFilterMode>()))
+                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(new RunChartData(), false, null, HasSufficientData: false));
 
             return team;

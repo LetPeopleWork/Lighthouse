@@ -37,19 +37,21 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             };
         }
 
-        public WorkItemRuleSet? GetEffectiveRuleSet(Team team)
+        public WorkItemRuleSet? GetEffectiveRuleSet(Team team) => GetEffectiveRuleSet(team.ForecastFilterRuleSetJson);
+
+        public WorkItemRuleSet? GetEffectiveRuleSet(string? storedRuleSetJson)
         {
             if (!licenseService.CanUsePremiumFeatures())
             {
                 return null;
             }
 
-            if (string.IsNullOrWhiteSpace(team.ForecastFilterRuleSetJson))
+            if (string.IsNullOrWhiteSpace(storedRuleSetJson))
             {
                 return null;
             }
-            
-            var ruleSet = WorkItemRuleSetJson.Deserialize(team.ForecastFilterRuleSetJson);
+
+            var ruleSet = WorkItemRuleSetJson.Deserialize(storedRuleSetJson);
 
             return ruleSet == null || ruleSet.Conditions.Count == 0 ? null : ruleSet;
         }

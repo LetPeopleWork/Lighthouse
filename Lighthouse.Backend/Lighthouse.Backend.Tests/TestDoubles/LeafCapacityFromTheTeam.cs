@@ -12,6 +12,9 @@ namespace Lighthouse.Backend.Tests.TestDoubles
     {
         public static LeafCapacityFromTheTeam OfNoTeam => new(_ => Task.FromResult<Team?>(null));
 
+        /// <summary>Reads the Teams when asked, so a fixture may add a Team after it has built the forecast.</summary>
+        public static LeafCapacityFromTheTeam OfTheTeams(IReadOnlyDictionary<int, Team> teams) => new(id => Task.FromResult(teams.GetValueOrDefault(id)));
+
         public List<(UnitId Team, LeafCapacityValues Capacity)> Staged { get; } = [];
 
         public Task<IReadOnlyList<LeafCapacityView>> All(CancellationToken cancellationToken)

@@ -15,8 +15,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         public static Mock<ITeamMetricsService> AnswersTheWindowedThroughputLikeTheWindowFreeOne(this Mock<ITeamMetricsService> teamMetrics)
         {
             teamMetrics
-                .Setup(service => service.GetForecastThroughputStatus(It.IsAny<Team>(), It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<ThroughputFilterMode>()))
-                .Returns((Team team, Func<DateOnly, ThroughputSettings> _, ThroughputFilterMode mode) => teamMetrics.Object.GetForecastThroughputStatus(team, mode));
+                .Setup(service => service.GetForecastThroughputStatus(It.IsAny<Team>(), It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))
+                .Returns((Team team, Func<DateOnly, ThroughputSettings> _, string? _, ThroughputFilterMode mode) => teamMetrics.Object.GetForecastThroughputStatus(team, mode));
             return teamMetrics;
         }
     }

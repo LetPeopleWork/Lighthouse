@@ -252,6 +252,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var plan = ForecastRunPlan.For(
                 [rowBelongingToNoFeature],
                 new Dictionary<int, RunChartData> { [team.Id] = TheThroughputOf(team) },
+                FeatureWipOfTheTeams.In([rowBelongingToNoFeature]),
                 ForecastWaits.Nothing);
 
             using (Assert.EnterMultipleScope())
@@ -286,7 +287,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var team = new Team { Id = id, Name = $"Team {id}", FeatureWIP = featureWip };
 
             teamMetrics
-                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<ThroughputFilterMode>()))
+                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(new RunChartData(RunChartDataGenerator.GenerateRunChartData(history)), false, null));
 
             return team;
@@ -331,10 +332,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 .Distinct()
                 .ToDictionary(team => team.Id, TheThroughputOf);
 
-            return ForecastRunPlan.For(rows, throughput, ForecastWaits.Nothing);
+            return ForecastRunPlan.For(rows, throughput, FeatureWipOfTheTeams.In(rows), ForecastWaits.Nothing);
         }
 
-        private RunChartData TheThroughputOf(Team team) => teamMetrics.Object.GetForecastThroughputStatus(team, team.GetThroughputSettings, ThroughputFilterMode.RespectTeamSetting).Throughput;
+        private RunChartData TheThroughputOf(Team team) => teamMetrics.Object.GetForecastThroughputStatus(team, team.GetThroughputSettings, team.ForecastFilterRuleSetJson, ThroughputFilterMode.RespectTeamSetting).Throughput;
 
         private static StartForecast TheStartOf(Feature feature, Team? team = null)
             => feature.StartForecasts.Single(forecast => forecast.TeamId == team?.Id);

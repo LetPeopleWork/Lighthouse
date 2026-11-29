@@ -129,7 +129,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             var runChart = new RunChartData(RunChartDataGenerator.GenerateRunChartData(throughput));
             teamMetricsServiceMock
-                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), ThroughputFilterMode.RespectTeamSetting))
+                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), ThroughputFilterMode.RespectTeamSetting))
                 .Returns(new ForecastThroughputStatus(runChart, false, null));
 
             return team;

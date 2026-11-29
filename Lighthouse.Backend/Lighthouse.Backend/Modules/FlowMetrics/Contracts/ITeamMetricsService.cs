@@ -14,8 +14,11 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Contracts
 
         ForecastThroughputStatus GetForecastThroughputStatus(Team team, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting);
 
-        /// <summary>The forecast throughput over the window the caller owns, placed on the instance's calendar day.</summary>
-        ForecastThroughputStatus GetForecastThroughputStatus(Team team, Func<DateOnly, ThroughputSettings> windowOn, ThroughputFilterMode mode);
+        /// <summary>
+        /// The forecast throughput over the window and under the stored filter rules the caller owns, the window placed on
+        /// the instance's calendar day.
+        /// </summary>
+        ForecastThroughputStatus GetForecastThroughputStatus(Team team, Func<DateOnly, ThroughputSettings> windowOn, string? forecastFilterRuleSetJson, ThroughputFilterMode mode);
 
         ProcessBehaviourChart GetThroughputProcessBehaviourChart(Team team, DateTime startDate, DateTime endDate, DateOnly? asOf = null);
 

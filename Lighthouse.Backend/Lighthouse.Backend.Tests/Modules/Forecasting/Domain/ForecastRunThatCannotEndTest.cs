@@ -206,6 +206,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
                     [first.Id] = ThroughputOf(first),
                     [second.Id] = ThroughputOf(second),
                 },
+                FeatureWipOfTheTeams.In(rows),
                 ForecastWaits.Nothing);
 
             state = new TrialState(plan);
@@ -214,7 +215,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
         }
 
         private RunChartData ThroughputOf(Team team)
-            => teamMetricsServiceMock.Object.GetForecastThroughputStatus(team, team.GetThroughputSettings, ThroughputFilterMode.RespectTeamSetting).Throughput;
+            => teamMetricsServiceMock.Object.GetForecastThroughputStatus(team, team.GetThroughputSettings, team.ForecastFilterRuleSetJson, ThroughputFilterMode.RespectTeamSetting).Throughput;
 
         private async Task<(Feature TheSlowOne, Feature TheOrdinaryOne)> TheForecastOfAPortfolioOneTeamCannotGetThrough()
         {
@@ -250,7 +251,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
 
             var runChart = new RunChartData(RunChartDataGenerator.GenerateRunChartData(throughput));
             teamMetricsServiceMock
-                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), ThroughputFilterMode.RespectTeamSetting))
+                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<string?>(), ThroughputFilterMode.RespectTeamSetting))
                 .Returns(new ForecastThroughputStatus(runChart, false, null));
 
             return team;

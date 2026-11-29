@@ -10,6 +10,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Contracts
     {
         WorkItemRuleSet? GetEffectiveRuleSet(Team team);
 
+        /// <summary>The rules a stored rule set applies to the forecast, for a caller that owns where the rules are stored.</summary>
+        WorkItemRuleSet? GetEffectiveRuleSet(string? storedRuleSetJson);
+
         IEnumerable<WorkItem> Filter(IEnumerable<WorkItem> items, WorkItemRuleSet ruleSet);
     }
 }

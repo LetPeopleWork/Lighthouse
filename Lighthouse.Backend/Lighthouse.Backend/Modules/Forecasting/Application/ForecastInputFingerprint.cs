@@ -6,6 +6,7 @@ using Lighthouse.Backend.Models.Dependencies;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
+using Lighthouse.Backend.Modules.Forecasting.Domain;
 
 namespace Lighthouse.Backend.Modules.Forecasting.Application
 {
@@ -17,12 +18,14 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
     /// <param name="Limits">How many runs, how far each may go, and how many at once.</param>
     /// <param name="FeaturesInForecastOrder">The Features simulated, in the order their Teams work on them.</param>
     /// <param name="ThroughputByTeam">Per Team the forecast reads, the throughput and chip status it is handed.</param>
+    /// <param name="FeatureWipByTeam">Per Team the forecast reads, how many Features it works on at once, from its leaf capacity.</param>
     /// <param name="Waits">What each Feature has to wait for before its work can begin.</param>
     public sealed record ForecastInputs(
         DateOnly Today,
         ForecastSimulationLimits Limits,
         IReadOnlyList<Feature> FeaturesInForecastOrder,
         IReadOnlyDictionary<int, ForecastThroughputStatus> ThroughputByTeam,
+        IReadOnlyDictionary<int, FeatureWip> FeatureWipByTeam,
         ForecastWaits Waits);
 
     /// <summary>
@@ -81,7 +84,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
                 PerTeam(throughputByTeam, status => Render(status.HasSufficientData)),
                 Unordered(features
                     .SelectMany(feature => feature.FeatureWork)
-                    .Select(row => string.Join(WithinAnItem, Render(row.TeamId), Render(row.Team.FeatureWIP)))
+                    .Select(row => string.Join(WithinAnItem, Render(row.TeamId), Render(inputs.FeatureWipByTeam[row.TeamId].Value)))
                     .Distinct(StringComparer.Ordinal)),
                 Unordered(features.Select(feature => string.Join(
                     WithinAnItem,
