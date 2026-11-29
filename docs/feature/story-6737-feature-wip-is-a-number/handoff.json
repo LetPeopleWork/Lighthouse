@@ -305,7 +305,8 @@
 "counters": {
 "B": 1,
 "C": 1,
-"F": 262,
+"E": 8,
+"F": 278,
 "L": 6,
 "N": 4,
 "P": 4,
@@ -1554,6 +1555,74 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F264",
+"promises": [
+"P1"
+],
+"text": "F263"
+},
+{
+"id": "E2",
+"lacuna": "F266",
+"promises": [
+"P1"
+],
+"text": "F265"
+},
+{
+"id": "E3",
+"lacuna": "F268",
+"promises": [
+"P2"
+],
+"text": "F267"
+},
+{
+"id": "E4",
+"lacuna": "F270",
+"promises": [
+"P2"
+],
+"text": "F269"
+},
+{
+"id": "E5",
+"lacuna": "F272",
+"promises": [
+"P3"
+],
+"text": "F271"
+},
+{
+"id": "E6",
+"lacuna": "F274",
+"promises": [
+"P3"
+],
+"text": "F273"
+},
+{
+"id": "E7",
+"lacuna": "F276",
+"promises": [
+"P4"
+],
+"text": "F275"
+},
+{
+"id": "E8",
+"lacuna": "F278",
+"promises": [
+"P4"
+],
+"text": "F277"
+}
+]
+},
 "facts": {
 "F1": "I think we can remove the auto-adjust, it's not really used. Yes fold into story, and remove the \"use\" checkbox. default = 1, must be an int > 0. sketch is good apart from that.",
 "F10": "Feature WIP as one plain number, no auto-adjust",
@@ -1737,7 +1806,23 @@
 "F260": "Forecasting's Domain takes no Contracts, the API reaches Forecasting only through its Contracts, FlowMetrics does not reach Forecasting",
 "F261": "The rule has one owner, so save, create and forecast cannot disagree",
 "F262": "a second owner of the least value inside Forecasting itself; left to review",
+"F263": "Every Team shows a Feature WIP that is a whole number of at least 1, 1 by default, and no control exists to switch Feature WIP off.",
+"F264": "Oracle does not see a Team created without stating a Feature WIP, or the value a user reads back on a fresh Team.",
+"F265": "Creating or saving a Team with a Feature WIP of 0 or a negative number is refused with a 400 and the Team keeps its previous stored values (nothing is saved).",
+"F266": "Oracle may check the refusal alone and not that the stored Team is unchanged afterwards, nor the create path versus the save path.",
+"F267": "After a refresh, a Team's Feature WIP is exactly what the user set; Lighthouse never changes it, even when the Team has automaticallyAdjustFeatureWIP true on the API.",
+"F268": "Oracle does not see a refresh against real work-item load where the old auto-adjust would have changed the number.",
+"F269": "An existing client that sends or reads automaticallyAdjustFeatureWIP still gets accepted requests, and the value has no effect on the Team's Feature WIP.",
 "F27": "Expand-only: no FeatureWIP or AutomaticallyAdjustFeatureWIP column of Teams or LeafCapacities is dropped or altered (dropping is out of scope, a later release); ExpandOnlyMigrationGuardTest keeps holding.",
+"F270": "Oracle does not see older clients sending the field with both true and false values, nor whether the field still appears in responses.",
+"F271": "After upgrade, a Team that auto-adjusted keeps the Feature WIP it was last given, and a Team stored with Feature WIP 0 (Use Feature WIP off) reads 1.",
+"F272": "Oracle does not see real pre-upgrade stored data of both kinds, only freshly created Teams.",
+"F273": "After upgrade, forecasts for every existing Team give the same results as before.",
+"F274": "Oracle does not see a before/after forecast comparison on pre-upgrade data, especially for a Team that had Use Feature WIP off.",
+"F275": "Team settings and the create wizard show Feature WIP as one number field labelled in the instance's own words for Feature and WIP, with no Use checkbox and no auto-adjust checkbox.",
+"F276": "Oracle does not see a renamed terminology setting or both screens together.",
+"F277": "The Team metrics view and docs/teams/edit.md say nothing about auto-adjusting Feature WIP.",
+"F278": "Oracle does not see every visible mention across view states and docs, only a sampled phrase.",
 "F28": "The migration is generated with Lighthouse.Backend/Create-Migration.ps1 only (both providers), never dotnet ef migrations add.",
 "F29": "No forecast changes: every Team's effective Feature WIP before and after the upgrade is max(1, stored), which SimulatedRun already used.",
 "F3": "Feature WIP is one whole number above 0: every Team has a Feature WIP that is a whole number greater than 0, default 1. There is no setting to switch Feature WIP off; saving or creating a Team with a Feature WIP of 0 or less is refused (400) and saves nothing.",

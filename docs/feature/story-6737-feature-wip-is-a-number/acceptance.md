@@ -555,6 +555,170 @@ a second owner of the least value inside Forecasting itself; left to review
 
 ## Expectations
 
+### Rows
+
+#### E1
+
+##### Promises
+
+P1
+
+```text
+Every Team shows a Feature WIP that is a whole number of at least 1, 1 by default, and no control exists to switch Feature WIP off.
+```
+
+```text
+Oracle does not see a Team created without stating a Feature WIP, or the value a user reads back on a fresh Team.
+```
+
+None.
+
+None.
+
+None.
+
+#### E2
+
+##### Promises
+
+P1
+
+```text
+Creating or saving a Team with a Feature WIP of 0 or a negative number is refused with a 400 and the Team keeps its previous stored values (nothing is saved).
+```
+
+```text
+Oracle may check the refusal alone and not that the stored Team is unchanged afterwards, nor the create path versus the save path.
+```
+
+None.
+
+None.
+
+None.
+
+#### E3
+
+##### Promises
+
+P2
+
+```text
+After a refresh, a Team's Feature WIP is exactly what the user set; Lighthouse never changes it, even when the Team has automaticallyAdjustFeatureWIP true on the API.
+```
+
+```text
+Oracle does not see a refresh against real work-item load where the old auto-adjust would have changed the number.
+```
+
+None.
+
+None.
+
+None.
+
+#### E4
+
+##### Promises
+
+P2
+
+```text
+An existing client that sends or reads automaticallyAdjustFeatureWIP still gets accepted requests, and the value has no effect on the Team's Feature WIP.
+```
+
+```text
+Oracle does not see older clients sending the field with both true and false values, nor whether the field still appears in responses.
+```
+
+None.
+
+None.
+
+None.
+
+#### E5
+
+##### Promises
+
+P3
+
+```text
+After upgrade, a Team that auto-adjusted keeps the Feature WIP it was last given, and a Team stored with Feature WIP 0 (Use Feature WIP off) reads 1.
+```
+
+```text
+Oracle does not see real pre-upgrade stored data of both kinds, only freshly created Teams.
+```
+
+None.
+
+None.
+
+None.
+
+#### E6
+
+##### Promises
+
+P3
+
+```text
+After upgrade, forecasts for every existing Team give the same results as before.
+```
+
+```text
+Oracle does not see a before/after forecast comparison on pre-upgrade data, especially for a Team that had Use Feature WIP off.
+```
+
+None.
+
+None.
+
+None.
+
+#### E7
+
+##### Promises
+
+P4
+
+```text
+Team settings and the create wizard show Feature WIP as one number field labelled in the instance's own words for Feature and WIP, with no Use checkbox and no auto-adjust checkbox.
+```
+
+```text
+Oracle does not see a renamed terminology setting or both screens together.
+```
+
+None.
+
+None.
+
+None.
+
+#### E8
+
+##### Promises
+
+P4
+
+```text
+The Team metrics view and docs/teams/edit.md say nothing about auto-adjusting Feature WIP.
+```
+
+```text
+Oracle does not see every visible mention across view states and docs, only a sampled phrase.
+```
+
+None.
+
+None.
+
+None.
+
+### Waivers
+
 None.
 
 ## Charter
