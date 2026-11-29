@@ -1,24 +1,2046 @@
 {
 "counters": {
-"F": 14,
+"B": 2,
+"C": 2,
+"D": 10,
+"F": 282,
+"K": 5,
+"L": 4,
 "P": 3,
-"S": 5
+"S": 5,
+"T": 6,
+"Y": 4
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"architectural_tests": [
+{
+"command": "systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Architecture.SmallTablePorts\"",
+"id": "T1",
+"obligation": "F112",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F33",
+"driven_ports": [
+"F32"
+],
+"driving_port": "F31",
+"failures": [
+{
+"condition": "F34",
+"id": "B1",
+"observation": "F35",
+"outcome": "Refusal"
+},
+{
+"condition": "F36",
+"id": "B2",
+"observation": "F37",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F73",
+"bypass": "F75",
+"constructor": "Port members with key-only parameters",
+"consumer": "Callers listed in the slice targets",
+"harm": "F72",
+"id": "C1",
+"owner": "Architecture/SmallTablePorts rule classes",
+"proposition": "F71",
+"public_observation": "F74"
+},
+{
+"admitted_input": "F78",
+"bypass": "F80",
+"constructor": "Adapter classes over LighthouseAppContext",
+"consumer": "Existing services and controllers",
+"harm": "F77",
+"id": "C2",
+"owner": "Modules/<Context>/Adapters/Persistence adapters",
+"proposition": "F76",
+"public_observation": "F79"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F85",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F84"
+},
+{
+"axis": "Inhabitation",
+"basis": "F87",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F86"
+},
+{
+"axis": "PublicReachability",
+"basis": "F89",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F88"
+},
+{
+"axis": "Liveness",
+"basis": "F91",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F90"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"text": "F25"
+},
+{
+"id": "K2",
+"text": "F26"
+},
+{
+"id": "K3",
+"text": "F27"
+},
+{
+"id": "K4",
+"text": "F28"
+},
+{
+"id": "K5",
+"text": "F29"
+}
+],
+"constructors": [
+{
+"name": "PortAdapterOverContext",
+"signature": "Adapter(LighthouseAppContext context) : Port"
+},
+{
+"name": "RuleEngineForTables",
+"signature": "TypesDependingOnRepository(ModuleDefinition production, params Type[] tableTypes) : IReadOnlyList<string>"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F15"
+},
+{
+"id": "D2",
+"text": "F16"
+},
+{
+"id": "D3",
+"text": "F17"
+},
+{
+"id": "D4",
+"text": "F18"
+},
+{
+"id": "D5",
+"text": "F19"
+},
+{
+"id": "D6",
+"text": "F20"
+},
+{
+"id": "D7",
+"text": "F21"
+},
+{
+"id": "D8",
+"text": "F22"
+},
+{
+"id": "D9",
+"text": "F23"
+},
+{
+"id": "D10",
+"text": "F24"
+}
+],
+"equality": [
+{
+"definition": "F44",
+"under": "named-port-read"
+},
+{
+"definition": "F45",
+"under": "ratchet-rule"
+}
+],
+"laws": [
+{
+"evidence": [
+"Integration/Containers parity classes"
+],
+"id": "L1",
+"kind": "Refinement",
+"layer": "Adapter",
+"owner": "Modules/<Context>/Adapters/Persistence adapters",
+"statement": "F46",
+"treatment": {
+"cases": [
+"F47",
+"F48",
+"F49"
+],
+"kind": "Finite",
+"reason": "F50"
+}
+},
+{
+"evidence": [
+"Integration/Containers parity classes"
+],
+"id": "L2",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "Modules/<Context>/Adapters/Persistence adapters",
+"statement": "F51",
+"treatment": {
+"cases": [
+"F52"
+],
+"kind": "Finite",
+"reason": "F53"
+}
+},
+{
+"evidence": [
+"Integration/Containers parity classes"
+],
+"id": "L3",
+"kind": "RoundTrip",
+"layer": "Adapter",
+"owner": "Modules/<Context>/Adapters/Persistence adapters",
+"statement": "F54",
+"treatment": {
+"cases": [
+"F55",
+"F56"
+],
+"kind": "Finite",
+"reason": "F57"
+}
+},
+{
+"evidence": [
+"Architecture/SmallTablePorts"
+],
+"id": "L4",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "Architecture/SmallTablePorts rule classes",
+"statement": "F58",
+"treatment": {
+"cases": [
+"F59",
+"F60"
+],
+"kind": "Finite",
+"reason": "F61"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F30"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F39",
+"description": "F38",
+"result_type": "entity-or-null-or-list"
+},
+{
+"cannot_distinguish": "F41",
+"description": "F40",
+"result_type": "list-of-full-type-names"
+},
+{
+"cannot_distinguish": "F43",
+"description": "F42",
+"result_type": "entity-or-null"
+}
+],
+"refuted": [
+{
+"cause": "F63",
+"counterexample": "F64",
+"statement": "F62"
+},
+{
+"cause": "F66",
+"counterexample": "F67",
+"statement": "F65"
+},
+{
+"cause": "F69",
+"counterexample": "F70",
+"statement": "F68"
+}
+],
+"risks": [
+{
+"allowed": "F94",
+"forbidden": "F95",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "Crafter of each slice",
+"preserved": "F93",
+"residue": "F96",
+"source": "F92"
+},
+{
+"allowed": "F99",
+"forbidden": "F100",
+"id": "Y2",
+"kind": "Bypass",
+"owner": "Architecture suite",
+"preserved": "F98",
+"residue": "F101",
+"source": "F97"
+},
+{
+"allowed": "F104",
+"forbidden": "F105",
+"id": "Y3",
+"kind": "SinglePointOfFailure",
+"owner": "Persistence adapters",
+"preserved": "F103",
+"residue": "F106",
+"source": "F102"
+},
+{
+"allowed": "F109",
+"forbidden": "F110",
+"id": "Y4",
+"kind": "Stressor",
+"owner": "Host",
+"preserved": "F108",
+"residue": "F111",
+"source": "F107"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "Persistence adapters",
+"state": "F81"
+},
+{
+"kind": "Excluded",
+"owner": "Port interfaces",
+"state": "F82"
+},
+{
+"kind": "Unknown",
+"owner": "Crafter, confirmed in S4 before the first run",
+"state": "F83"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/OptionalFeaturePortsArchUnitTest.cs",
+"public_oracle": {
+"expected": "F123",
+"falsifier": "F124",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F122"
+},
+"records": {
+"agreement": [
+{
+"contract": "IRepository<OptionalFeature> consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/DefaultOptionalFeatureApplier.cs:11",
+"party": "Consumer",
+"reason": "F147"
+},
+{
+"contract": "IRepository<OptionalFeature> consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/FeatureOrderingApplier.cs:16",
+"party": "Consumer",
+"reason": "F147"
+},
+{
+"contract": "IRepository<OptionalFeature> consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/FeatureOrderingPolicyProvider.cs:14",
+"party": "Consumer",
+"reason": "F147"
+},
+{
+"contract": "IRepository<OptionalFeature> consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs:14",
+"party": "Consumer",
+"reason": "F147"
+},
+{
+"contract": "IRepository<OptionalFeature> consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/OptionalFeaturesController.cs:15",
+"party": "Consumer",
+"reason": "F147"
+},
+{
+"contract": "IRepository<OptionalFeature> consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataMasterSwitch.cs:7",
+"party": "Consumer",
+"reason": "F147"
+},
+{
+"contract": "IRepository<OptionalFeature> consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataGate.cs:23",
+"party": "Consumer",
+"reason": "F148"
+},
+{
+"contract": "IOptionalFeatureReader and IOptionalFeatureStore",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OptionalFeatureReader.cs:1",
+"party": "Producer",
+"reason": "F149"
+},
+{
+"contract": "OptionalFeature JSON returned by OptionalFeaturesController",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/OptionalFeaturesController.cs:15",
+"party": "Producer",
+"reason": "F150"
+}
+],
+"architectural_tests": [
+{
+"command": "systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~OptionalFeaturePortsArchUnitTest\"",
+"id": "T2",
+"obligation": "F163",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/OptionalFeaturePortsArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F162",
+"driven_ports": [
+"F161"
+],
+"driving_port": "F160"
+},
+"decisions": [
+"F125"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IOptionalFeatureReader.cs:1",
+"reason": "F133"
+},
+{
+"decision": "Changed",
+"kind": "port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/IOptionalFeatureStore.cs:1",
+"reason": "F134"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OptionalFeatureReader.cs:1",
+"reason": "F135"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OptionalFeatureStore.cs:1",
+"reason": "F135"
+},
+{
+"decision": "Migrated",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/DefaultOptionalFeatureApplier.cs:11",
+"reason": "F136"
+},
+{
+"decision": "Migrated",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/FeatureOrderingApplier.cs:16",
+"reason": "F136"
+},
+{
+"decision": "Migrated",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/FeatureOrderingPolicyProvider.cs:14",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs:14",
+"reason": "F138"
+},
+{
+"decision": "Migrated",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/OptionalFeaturesController.cs:15",
+"reason": "F139"
+},
+{
+"decision": "Migrated",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataMasterSwitch.cs:7",
+"reason": "F140"
+},
+{
+"decision": "Migrated",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataGate.cs:23",
+"reason": "F141"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:13",
+"reason": "F142"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1288",
+"reason": "F143"
+},
+{
+"decision": "Changed",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:69",
+"reason": "F144"
+},
+{
+"decision": "Changed",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneBoundariesArchUnitTest.cs:45",
+"reason": "F145"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj:1",
+"reason": "F146"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F151"
+},
+{
+"analysis": "prefactoring",
+"reason": "F152"
+},
+{
+"analysis": "prefactoring",
+"reason": "F153"
+},
+{
+"analysis": "prefactoring",
+"reason": "F154"
+},
+{
+"analysis": "prefactoring",
+"reason": "F155"
+},
+{
+"analysis": "prefactoring",
+"reason": "F156"
+},
+{
+"analysis": "prefactoring",
+"reason": "F157"
+},
+{
+"analysis": "prefactoring",
+"reason": "F158"
+},
+{
+"analysis": "prefactoring",
+"reason": "F159"
+}
+],
+"reuse": [
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/OptionalFeatureRepository.cs:6",
+"reason": "F126",
+"symbol": "OptionalFeatureRepository"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/OptionalFeaturesController.cs:15",
+"reason": "F127",
+"symbol": "IOptionalFeatureReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/DefaultOptionalFeatureApplier.cs:11",
+"reason": "F128",
+"symbol": "IOptionalFeatureStore"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs:8",
+"reason": "F129",
+"symbol": "OrganisationStructureStore"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs:14",
+"reason": "F130",
+"symbol": "OptionalFeature"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OptionalFeatureReader.cs:1",
+"reason": "F131",
+"symbol": "OptionalFeatureReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OptionalFeatureStore.cs:1",
+"reason": "F131",
+"symbol": "OptionalFeatureStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/FeatureOrderingPolicyProvider.cs:1",
+"reason": "F132",
+"symbol": "FeatureOrderingPolicyProvider"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/FeatureOrderingApplier.cs:1",
+"reason": "F132",
+"symbol": "FeatureOrderingApplier"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/IOptionalFeatureStore.cs:1",
+"reason": "F131",
+"symbol": "IOptionalFeatureStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IOptionalFeatureReader.cs:1",
+"reason": "F131",
+"symbol": "IOptionalFeatureReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:1",
+"reason": "F132",
+"symbol": "OrganisationSetupModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataGate.cs:1",
+"reason": "F132",
+"symbol": "UsageDataGate"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataMasterSwitch.cs:1",
+"reason": "F132",
+"symbol": "UsageDataMasterSwitch"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1",
+"reason": "F132",
+"symbol": "Program"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsFixtures.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/OptionalFeatureReadsParityOnBothProvidersTests.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneBoundariesArchUnitTest.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IOptionalFeatureReader.cs",
+"reason": "F113"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/IOptionalFeatureStore.cs",
+"reason": "F114"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OptionalFeatureReader.cs",
+"reason": "F115"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OptionalFeatureStore.cs",
+"reason": "F116"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/DefaultOptionalFeatureApplier.cs",
+"reason": "F117"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/FeatureOrderingApplier.cs",
+"reason": "F117"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/FeatureOrderingPolicyProvider.cs",
+"reason": "F117"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs",
+"reason": "F117"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs",
+"reason": "F117"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/OptionalFeaturesController.cs",
+"reason": "F118"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataMasterSwitch.cs",
+"reason": "F119"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataGate.cs",
+"reason": "F120"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"reason": "F121"
+}
+],
+"verification": [
+"systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~OptionalFeaturePortsArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~OptionalFeatureReadsParityOnBothProvidersTests\""
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/AppSettingPortsArchUnitTest.cs",
+"public_oracle": {
+"expected": "F170",
+"falsifier": "F171",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F169"
+},
+"records": {
+"agreement": [
+{
+"contract": "IRepository<AppSetting> consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs:14",
+"party": "Consumer",
+"reason": "F180"
+},
+{
+"contract": "IAppSettingStore",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/AppSettingStore.cs:1",
+"party": "Producer",
+"reason": "F149"
+}
+],
+"architectural_tests": [
+{
+"command": "systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~AppSettingPortsArchUnitTest\"",
+"id": "T3",
+"obligation": "F184",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/AppSettingPortsArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F183",
+"driven_ports": [
+"F182"
+],
+"driving_port": "F181"
+},
+"decisions": [
+"F172"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IAppSettingStore.cs:1",
+"reason": "F134"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/AppSettingStore.cs:1",
+"reason": "F135"
+},
+{
+"decision": "Migrated",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs:14",
+"reason": "F176"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:13",
+"reason": "F177"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1287",
+"reason": "F178"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj:1",
+"reason": "F179"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F154"
+},
+{
+"analysis": "prefactoring",
+"reason": "F155"
+},
+{
+"analysis": "prefactoring",
+"reason": "F159"
+}
+],
+"reuse": [
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/AppSettingRepository.cs:6",
+"reason": "F173",
+"symbol": "AppSettingRepository"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IAppSettingService.cs:6",
+"reason": "F174",
+"symbol": "IAppSettingService"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs:14",
+"reason": "F175",
+"symbol": "IAppSettingStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/AppSettingStore.cs:1",
+"reason": "F131",
+"symbol": "AppSettingStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IAppSettingStore.cs:1",
+"reason": "F131",
+"symbol": "IAppSettingStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:1",
+"reason": "F132",
+"symbol": "OrganisationSetupModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1",
+"reason": "F132",
+"symbol": "Program"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsFixtures.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AppSettingStoreParityOnBothProvidersTests.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IAppSettingStore.cs",
+"reason": "F164"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/AppSettingStore.cs",
+"reason": "F165"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs",
+"reason": "F166"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs",
+"reason": "F167"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"reason": "F168"
+}
+],
+"verification": [
+"systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~AppSettingPortsArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~AppSettingStoreParityOnBothProvidersTests\""
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/BlackoutPortsArchUnitTest.cs",
+"public_oracle": {
+"expected": "F194",
+"falsifier": "F195",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F193"
+},
+"records": {
+"agreement": [
+{
+"contract": "IRepository<BlackoutPeriod> and IRepository<RecurringBlackoutRule> consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/BlackoutPeriodService.cs:10",
+"party": "Consumer",
+"reason": "F207"
+},
+{
+"contract": "IRepository<BlackoutPeriod> and IRepository<RecurringBlackoutRule> consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/RecurringBlackoutRuleService.cs:9",
+"party": "Consumer",
+"reason": "F207"
+},
+{
+"contract": "IBlackoutPeriodStore and IRecurringBlackoutRuleStore",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/BlackoutPeriodStore.cs:1",
+"party": "Producer",
+"reason": "F208"
+}
+],
+"architectural_tests": [
+{
+"command": "systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~BlackoutPortsArchUnitTest\"",
+"id": "T4",
+"obligation": "F214",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/BlackoutPortsArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F213",
+"driven_ports": [
+"F212"
+],
+"driving_port": "F211"
+},
+"decisions": [
+"F196"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IBlackoutPeriodStore.cs:1",
+"reason": "F134"
+},
+{
+"decision": "Changed",
+"kind": "port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IRecurringBlackoutRuleStore.cs:1",
+"reason": "F134"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/BlackoutPeriodStore.cs:1",
+"reason": "F135"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/RecurringBlackoutRuleStore.cs:1",
+"reason": "F135"
+},
+{
+"decision": "Migrated",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/BlackoutPeriodService.cs:10",
+"reason": "F201"
+},
+{
+"decision": "Migrated",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/RecurringBlackoutRuleService.cs:9",
+"reason": "F202"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:13",
+"reason": "F203"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1291",
+"reason": "F204"
+},
+{
+"decision": "Changed",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/BlackoutForecastShiftSeamArchUnitTest.cs:1",
+"reason": "F205"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj:1",
+"reason": "F206"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F209"
+},
+{
+"analysis": "prefactoring",
+"reason": "F210"
+},
+{
+"analysis": "prefactoring",
+"reason": "F155"
+},
+{
+"analysis": "prefactoring",
+"reason": "F159"
+}
+],
+"reuse": [
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/BlackoutPeriodRepository.cs:6",
+"reason": "F197",
+"symbol": "BlackoutPeriodRepository"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RecurringBlackoutRuleRepository.cs:6",
+"reason": "F198",
+"symbol": "RecurringBlackoutRuleRepository"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/BlackoutPeriodService.cs:10",
+"reason": "F199",
+"symbol": "IBlackoutPeriodStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/RecurringBlackoutRuleService.cs:9",
+"reason": "F200",
+"symbol": "IRecurringBlackoutRuleStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/BlackoutPeriodStore.cs:1",
+"reason": "F131",
+"symbol": "BlackoutPeriodStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/RecurringBlackoutRuleStore.cs:1",
+"reason": "F131",
+"symbol": "RecurringBlackoutRuleStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IBlackoutPeriodStore.cs:1",
+"reason": "F131",
+"symbol": "IBlackoutPeriodStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IRecurringBlackoutRuleStore.cs:1",
+"reason": "F131",
+"symbol": "IRecurringBlackoutRuleStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:1",
+"reason": "F132",
+"symbol": "OrganisationSetupModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1",
+"reason": "F132",
+"symbol": "Program"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsFixtures.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BlackoutStoresParityOnBothProvidersTests.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/BlackoutForecastShiftSeamArchUnitTest.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IBlackoutPeriodStore.cs",
+"reason": "F185"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IRecurringBlackoutRuleStore.cs",
+"reason": "F186"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/BlackoutPeriodStore.cs",
+"reason": "F187"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/RecurringBlackoutRuleStore.cs",
+"reason": "F188"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/BlackoutPeriodService.cs",
+"reason": "F189"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/RecurringBlackoutRuleService.cs",
+"reason": "F190"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs",
+"reason": "F191"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"reason": "F192"
+}
+],
+"verification": [
+"systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~BlackoutPortsArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~BlackoutStoresParityOnBothProvidersTests\""
+]
+},
+"S4": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/OAuthCredentialAndFeaturePortsArchUnitTest.cs",
+"public_oracle": {
+"expected": "F228",
+"falsifier": "F229",
+"promises": [
+"P1",
+"P2",
+"P3"
+],
+"stimulus": "F227"
+},
+"records": {
+"agreement": [
+{
+"contract": "IRepository<OAuthCredential> consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs:14",
+"party": "Consumer",
+"reason": "F246"
+},
+{
+"contract": "IRepository<OAuthCredential> consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthService.cs:13",
+"party": "Consumer",
+"reason": "F247"
+},
+{
+"contract": "IRepository<OAuthCredential> consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:25",
+"party": "Consumer",
+"reason": "F246"
+},
+{
+"contract": "IRepository<OAuthCredential> consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackService.cs:11",
+"party": "Consumer",
+"reason": "F246"
+},
+{
+"contract": "IRepository<Feature> generic consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackService.cs:11",
+"party": "Consumer",
+"reason": "F248"
+},
+{
+"contract": "IRepository<Feature> generic consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandler.cs:16",
+"party": "Consumer",
+"reason": "F248"
+},
+{
+"contract": "IRepository<Feature> generic consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:21",
+"party": "Consumer",
+"reason": "F249"
+},
+{
+"contract": "IOAuthCredentialReader and IOAuthCredentialStore",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/OAuthCredentialReader.cs:1",
+"party": "Producer",
+"reason": "F208"
+}
+],
+"architectural_tests": [
+{
+"command": "systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~OAuthCredentialAndFeaturePortsArchUnitTest\"",
+"id": "T5",
+"obligation": "F260",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/OAuthCredentialAndFeaturePortsArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F259",
+"driven_ports": [
+"F258"
+],
+"driving_port": "F257"
+},
+"decisions": [
+"F230"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IOAuthCredentialReader.cs:1",
+"reason": "F133"
+},
+{
+"decision": "Changed",
+"kind": "port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/IOAuthCredentialStore.cs:1",
+"reason": "F134"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/OAuthCredentialReader.cs:1",
+"reason": "F135"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/OAuthCredentialStore.cs:1",
+"reason": "F135"
+},
+{
+"decision": "Migrated",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs:14",
+"reason": "F235"
+},
+{
+"decision": "Migrated",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthService.cs:13",
+"reason": "F236"
+},
+{
+"decision": "Migrated",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:25",
+"reason": "F237"
+},
+{
+"decision": "Migrated",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackService.cs:11",
+"reason": "F238"
+},
+{
+"decision": "Migrated",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandler.cs:16",
+"reason": "F239"
+},
+{
+"decision": "Migrated",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:21",
+"reason": "F240"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs:1",
+"reason": "F241"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1367",
+"reason": "F242"
+},
+{
+"decision": "Changed",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs:135",
+"reason": "F243"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:69",
+"reason": "F244"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj:1",
+"reason": "F245"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F250"
+},
+{
+"analysis": "prefactoring",
+"reason": "F251"
+},
+{
+"analysis": "prefactoring",
+"reason": "F252"
+},
+{
+"analysis": "prefactoring",
+"reason": "F253"
+},
+{
+"analysis": "prefactoring",
+"reason": "F254"
+},
+{
+"analysis": "prefactoring",
+"reason": "F255"
+},
+{
+"analysis": "prefactoring",
+"reason": "F256"
+},
+{
+"analysis": "prefactoring",
+"reason": "F159"
+}
+],
+"reuse": [
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/OAuthCredentialRepository.cs:6",
+"reason": "F231",
+"symbol": "OAuthCredentialRepository"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:5",
+"reason": "F232",
+"symbol": "IFeatureRepository"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthService.cs:13",
+"reason": "F233",
+"symbol": "IOAuthCredentialReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthService.cs:13",
+"reason": "F234",
+"symbol": "IOAuthCredentialStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:1",
+"reason": "F132",
+"symbol": "WorkTrackingSystemConnectionsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:1",
+"reason": "F132",
+"symbol": "OverTimeFillTarget"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandler.cs:1",
+"reason": "F132",
+"symbol": "FeatureRankChangedForecastTriggerHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackService.cs:1",
+"reason": "F132",
+"symbol": "WriteBackService"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/OAuthCredentialReader.cs:1",
+"reason": "F131",
+"symbol": "OAuthCredentialReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/OAuthCredentialStore.cs:1",
+"reason": "F131",
+"symbol": "OAuthCredentialStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs:1",
+"reason": "F132",
+"symbol": "ConnectionHealthService"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/IOAuthCredentialStore.cs:1",
+"reason": "F131",
+"symbol": "IOAuthCredentialStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IOAuthCredentialReader.cs:1",
+"reason": "F131",
+"symbol": "IOAuthCredentialReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs:1",
+"reason": "F132",
+"symbol": "TrackerIntegrationModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1",
+"reason": "F132",
+"symbol": "Program"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsFixtures.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/OAuthCredentialReadsParityOnBothProvidersTests.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IOAuthCredentialReader.cs",
+"reason": "F215"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/IOAuthCredentialStore.cs",
+"reason": "F216"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/OAuthCredentialReader.cs",
+"reason": "F217"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/OAuthCredentialStore.cs",
+"reason": "F218"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs",
+"reason": "F219"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthService.cs",
+"reason": "F220"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs",
+"reason": "F221"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackService.cs",
+"reason": "F222"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandler.cs",
+"reason": "F223"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs",
+"reason": "F224"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs",
+"reason": "F225"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"reason": "F226"
+}
+],
+"verification": [
+"systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~OAuthCredentialAndFeaturePortsArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~OAuthCredentialReadsParityOnBothProvidersTests\""
+]
+},
+"S5": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/LicensePortsArchUnitTest.cs",
+"public_oracle": {
+"expected": "F266",
+"falsifier": "F267",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F265"
+},
+"records": {
+"agreement": [
+{
+"contract": "IRepository<LicenseInformation> consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/LicenseService.cs:10",
+"party": "Consumer",
+"reason": "F180"
+},
+{
+"contract": "ILicenseStore",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Persistence/LicenseStore.cs:1",
+"party": "Producer",
+"reason": "F149"
+}
+],
+"architectural_tests": [
+{
+"command": "systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~LicensePortsArchUnitTest\"",
+"id": "T6",
+"obligation": "F282",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/LicensePortsArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F281",
+"driven_ports": [
+"F280"
+],
+"driving_port": "F279"
+},
+"decisions": [
+"F268"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/ILicenseStore.cs:1",
+"reason": "F134"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Persistence/LicenseStore.cs:1",
+"reason": "F135"
+},
+{
+"decision": "Migrated",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/LicenseService.cs:10",
+"reason": "F272"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/LicensingModule.cs:1",
+"reason": "F273"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1290",
+"reason": "F274"
+},
+{
+"decision": "Changed",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/LicensingModuleBoundariesArchUnitTest.cs:128",
+"reason": "F275"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj:1",
+"reason": "F276"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F277"
+},
+{
+"analysis": "prefactoring",
+"reason": "F278"
+},
+{
+"analysis": "prefactoring",
+"reason": "F159"
+}
+],
+"reuse": [
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/LicenseInformationRepository.cs:6",
+"reason": "F269",
+"symbol": "LicenseInformationRepository"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/LicenseService.cs:10",
+"reason": "F270",
+"symbol": "ILicenseService"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/LicenseService.cs:10",
+"reason": "F271",
+"symbol": "ILicenseStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Persistence/LicenseStore.cs:1",
+"reason": "F131",
+"symbol": "LicenseStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/ILicenseStore.cs:1",
+"reason": "F131",
+"symbol": "ILicenseStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/LicensingModule.cs:1",
+"reason": "F132",
+"symbol": "LicensingModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1",
+"reason": "F132",
+"symbol": "Program"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsFixtures.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/LicenseStoreParityOnBothProvidersTests.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/LicensingModuleBoundariesArchUnitTest.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/ILicenseStore.cs",
+"reason": "F261"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Persistence/LicenseStore.cs",
+"reason": "F262"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/LicenseService.cs",
+"reason": "F263"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/LicensingModule.cs",
+"reason": "F167"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"reason": "F264"
+}
+],
+"verification": [
+"systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~LicensePortsArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~LicenseStoreParityOnBothProvidersTests\""
+]
+}
+}
 },
 "facts": {
 "F1": "S05h #6735 feature A: callers of optional features, app settings, blackout periods and recurring blackout rules, OAuth credentials, the licence and the generic Feature repository stop injecting IRepository<X> and depend on named, role-specific ports; behaviour unchanged",
 "F10": "Optional features are read and written through named ports, and a rule refuses new IRepository<OptionalFeature> callers",
+"F100": "A whole-table read in a caller",
+"F101": "Adapters are internal and named in the rule; raw context use is the existing DbContext-from-a-scope guard",
+"F102": "Assumption: one scoped LighthouseAppContext per request makes Save one unit of work",
+"F103": "One SaveChangesAsync persists all pending tables",
+"F104": "None",
+"F105": "A per-table save splitting the unit of work",
+"F106": "Pinned by the provider parity Save test; a future change of context lifetime would amend this design",
+"F107": "Second set: Epic 6474 pushes first and edits Program.cs registration lines",
+"F108": "Behaviour and the ratchets",
+"F109": "Small registration merge conflicts",
 "F11": "App settings are read and written through a named store, and a rule refuses new IRepository<AppSetting> callers",
+"F110": "Taking a feature B table in feature A",
+"F111": "A rebase onto origin/main is authorised for this Story; no file of feature B tables is touched",
+"F112": "Each slice rule class holds with an empty allow-list for its tables; the shared engine is unchanged after S1",
+"F113": "Read port: GetAll and FindByKey(key)",
+"F114": "Write port: Save(changed)",
+"F115": "Tracked Where(key==value).SingleOrDefault over the context",
+"F116": "Marks the entity modified then SaveChangesAsync on the scoped context",
+"F117": "Inject the named port instead of IRepository<OptionalFeature>; registration of the new adapters in the module",
+"F118": "Inject IOptionalFeatureReader; routes, attributes and responses unchanged",
+"F119": "Take IOptionalFeatureReader",
 "F12": "Blackout periods and recurring blackout rules are read and written through named stores, and a rule refuses new callers of their generic repositories",
+"F120": "Resolve IOptionalFeatureReader from the scope",
+"F121": "Remove the IRepository<OptionalFeature> registration",
+"F122": "Run the optional-feature ArchUnit class over the production assembly IL; run OptionalFeatureReadsParityOnBothProvidersTests, which seeds optional-feature rows (several with Id 0) on SQLite and SharedPostgresContainer and calls IOptionalFeatureReader.FindByKey and GetAll, and IOptionalFeatureStore.Save then reads again in a second scope",
+"F123": "The rule names no production type depending on IRepository<OptionalFeature> (it names each positive-control fixture); FindByKey returns the same single row as a filter over GetAll, null for a missing key, rows with Id 0 told apart by key, the recorded statement carries a WHERE on Key, and a changed field is read back after Save",
+"F124": "Re-adding IRepository<OptionalFeature> to any caller (constructor, field or GetRequiredService) turns the rule red naming that type; a FindByKey that reads the whole table drops the WHERE and fails the statement check",
+"F125": "S1 delta: IOptionalFeatureReader and IOptionalFeatureStore with plain adapters over LighthouseAppContext; six callers (two appliers, policy provider, OptionalFeaturesController, UsageDataMasterSwitch, UsageDataGate) and the optional-feature read of AppSettingService move off IRepository<OptionalFeature>; the shared rule engine and positive-control fixtures are created here; OptionalFeaturesController leaves ApiTypesThatDependOnARepository (23 to 22), UsageDataGate and UsageDataMasterSwitch leave the platform-lane boundary list; the old OptionalFeatureRepository, its registration and its test are deleted in a move commit after the callers have moved.",
+"F126": "Generic repository whose only used members are GetAll, GetByPredicate by Key, Update and Save; replaced by the two named ports and deleted once no caller remains",
+"F127": "No existing owner offers a key lookup on OptionalFeature; Contracts folder because the API, the platform lane and two Application services all read it",
+"F128": "Two appliers write one changed row; no existing owner has a one-member write port",
+"F129": "Pattern reused: plain adapter class over LighthouseAppContext, not RepositoryBase",
 "F13": "OAuth credentials are read and written through named ports, and the three generic Feature callers use IFeatureRepository",
+"F130": "The entity stays the data owner; it keeps its behaviour and the controller still returns it, so the JSON is unchanged",
+"F131": "New file for the named port or its adapter; no existing type safely owns it (the generic repository is replaced, not extended)",
+"F132": "Existing owner of this responsibility; changed in place to take the named port, no second owner is created",
+"F133": "New contract",
+"F134": "New port",
+"F135": "New adapter",
+"F136": "Ctor takes IOptionalFeatureStore",
+"F137": "Ctor takes IOptionalFeatureReader",
+"F138": "Takes IOptionalFeatureReader for its one optional-feature read; the AppSetting repository stays until S2",
+"F139": "Takes IOptionalFeatureReader; leaves ApiTypesThatDependOnARepository",
 "F14": "The licence is read and written through a named store, and a rule refuses new IRepository<LicenseInformation> callers",
+"F140": "Takes IOptionalFeatureReader; edge leaves the platform-lane boundary list",
+"F141": "Resolves IOptionalFeatureReader; edge leaves the platform-lane boundary list",
+"F142": "Registers the two ports with their adapters",
+"F143": "IRepository<OptionalFeature> registration removed in the move commit",
+"F144": "OptionalFeaturesController entry removed from ApiTypesThatDependOnARepository",
+"F145": "UsageDataGate and UsageDataMasterSwitch repository edges removed",
+"F146": "Test sources are globbed; no project metadata change. Existing test classes that only name IRepository<OptionalFeature> in a mock or a harness registration are edited in set-up lines only, assertions unchanged",
+"F147": "Same commit as the port, one deployable",
+"F148": "Resolved through GetRequiredService in a method body; the rule counts it",
+"F149": "New producer registered in the module Add method",
+"F15": "Paradigm object_oriented, unchanged: ports-and-adapters with classes. Each table gets one persistence role named after what its callers do: a Reader when callers only read, a Store when a caller also writes. A port holds exactly the members its callers use today and nothing else: no IQueryable, Expression, Func, no GetAllByPredicate, and no GetById for tables keyed on Key.",
+"F150": "The controller still returns the entity; fields and names unchanged",
+"F151": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/DefaultOptionalFeatureApplier.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only",
+"F152": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/FeatureOrderingApplier.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only",
+"F153": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/FeatureOrderingPolicyProvider.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only",
+"F154": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only",
+"F155": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only",
+"F156": "Lighthouse.Backend/Lighthouse.Backend/API/OptionalFeaturesController.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only",
+"F157": "Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataMasterSwitch.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only",
+"F158": "Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataGate.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only",
+"F159": "Lighthouse.Backend/Lighthouse.Backend/Program.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only",
+"F16": "Ports: IOptionalFeatureReader (OrganisationSetup Contracts: GetAll, FindByKey) and IOptionalFeatureStore (OrganisationSetup Application/OptionalFeatures: Save(changed)); IAppSettingStore, IBlackoutPeriodStore, IRecurringBlackoutRuleStore (OrganisationSetup Application); IOAuthCredentialReader (TrackerIntegration Contracts: FindForConnection, AllByConnection) and IOAuthCredentialStore (TrackerIntegration Application/OAuth: FindForConnection, Add, Update, Save); ILicenseStore (Licensing Application: Current, Add, Remove, Save). The generic Feature callers (FeatureRankChangedForecastTriggerHandler, OverTimeFillTarget, WriteBackService) inject the existing IFeatureRepository, which is the same instance as IRepository<Feature>; narrowing its inheritance stays with a later Story.",
+"F160": "OptionalFeaturesController routes and the IOptionalFeatureApplier registry (existing public ports); IOptionalFeatureReader.GetAll and FindByKey for the provider test",
+"F161": "IOptionalFeatureReader, IOptionalFeatureStore (OptionalFeatureReader and OptionalFeatureStore over LighthouseAppContext)",
+"F162": "API, Platform lane and Application services depend on Contracts/Application ports; adapters in Adapters/Persistence depend on the context; nothing outside the adapters depends on IRepository<OptionalFeature>",
+"F163": "No production type outside the composition root and Services.Implementation.Repositories depends on IRepository<OptionalFeature> (constructor, field, method-body generic argument); empty allow-list; fixtures prove each of the three forms is named",
+"F164": "Persistence role: FindByKey, Add, Update, Save",
+"F165": "Tracked Where(Key==key).SingleOrDefault; Save is SaveChangesAsync on the scoped context",
+"F166": "Inject IAppSettingStore; GetByPredicate sites become FindByKey",
+"F167": "Register the store",
+"F168": "Remove the IRepository<AppSetting> registration",
+"F169": "Run the app-setting ArchUnit class; run AppSettingStoreParityOnBothProvidersTests on SQLite and SharedPostgresContainer: FindByKey, then Add, then Update, then Save, read back in a second scope, with a pending change of another table saved by the same Save",
+"F17": "Adapters are plain classes over LighthouseAppContext in Modules/<Context>/Adapters/Persistence (new folders for TrackerIntegration and Licensing). They do not inherit RepositoryBase, so GetByPredicate(Func) does not return on the adapter. Reads use Where(key == value).SingleOrDefault(), so a duplicate still throws as today. Registrations move into each module Add method; Program.cs loses the old IRepository<X> registrations of a slice when that slice empties its rule.",
+"F170": "No production type depends on IRepository<AppSetting>; FindByKey returns the same row as a filter over GetAll and null for an absent key; the recorded statement carries a WHERE on Key; the written value is read back; the other table pending change is saved too",
+"F171": "Re-adding IRepository<AppSetting> to AppSettingService turns the rule red; a Save that saves only its own table leaves the other change unsaved and fails; a FindByKey over the whole table drops the WHERE and fails",
+"F172": "S2 delta: IAppSettingStore (FindByKey, Add, Update, Save) and its adapter; AppSettingService, the only caller, drops IRepository<AppSetting>; its 7 key lookups become FindByKey; read, then Add or Update, then Save is kept (no compare-and-set); the old AppSettingRepository and registration are deleted in a move commit. Engine and fixtures from S1 are reused unchanged.",
+"F173": "Generic repository whose callers use GetByPredicate by Key, Add, Update and Save only; replaced by the store and deleted",
+"F174": "Stays the single owner of what a setting means; a second service would duplicate it, so the new port is a persistence role with no rules",
+"F175": "No existing owner offers a keyed read and write of AppSetting without the generic repository",
+"F176": "Ctor takes IAppSettingStore; AppSettingService leaves the repository dependency entirely",
+"F177": "Registers IAppSettingStore",
+"F178": "IRepository<AppSetting> registration removed in the move commit",
+"F179": "Two test files name IRepository<AppSetting>; set-up lines only, assertions unchanged; no project metadata change",
+"F18": "Reads stay tracked (no AsNoTracking): callers update the row they read and rely on the change tracker. Every store Save is SaveChangesAsync on the request scoped LighthouseAppContext, never a per-table save, so one Save still persists every pending change of every table.",
+"F180": "Only caller; same commit as the store",
+"F181": "IAppSettingService (existing owner of what a setting means) and IAppSettingStore for the provider test",
+"F182": "IAppSettingStore (AppSettingStore over LighthouseAppContext)",
+"F183": "AppSettingService depends on IAppSettingStore in Application; the adapter depends on the context; no rule lives in the store",
+"F184": "No production type outside the composition root and Services.Implementation.Repositories depends on IRepository<AppSetting>; empty allow-list; the shared fixture for AppSetting is named",
+"F185": "Persistence role for blackout periods",
+"F186": "Persistence role for recurring rules; shared by two services",
+"F187": "Adapter over the context; Exists(id) and Remove(id) of an absent id change nothing",
+"F188": "Adapter over the context",
+"F189": "Inject both stores",
+"F19": "IAppSettingService and ILicenseService stay the only owners of what a setting and a licence mean; IAppSettingStore and ILicenseStore are persistence roles behind them with no rules. AppSetting keeps read, then Add or Update, then Save: no compare-and-set. LicenseInformation Current() adds no ordering.",
+"F190": "Inject IRecurringBlackoutRuleStore",
+"F191": "Register the stores",
+"F192": "Remove the two IRepository registrations",
+"F193": "Run the blackout ArchUnit class; run BlackoutStoresParityOnBothProvidersTests on SQLite and SharedPostgresContainer: GetAll, FindById, Exists(id), Remove(id) of a present and of an absent id, Add then Save, for both stores",
+"F194": "No production type depends on the two generic repositories; each read returns the same rows as the old generic read; Remove of an absent id leaves the table unchanged and Exists answers false; an added row is read back with its generated id in a second scope",
+"F195": "Re-adding either generic repository to a service turns the rule red; a Remove that deletes a neighbour row on an absent id fails the unchanged-table check",
+"F196": "S3 delta: IBlackoutPeriodStore and IRecurringBlackoutRuleStore (GetAll, FindById, Add, Exists(id), Remove(id), Save) with adapters; BlackoutPeriodService (periods, and GetAll of rules) and RecurringBlackoutRuleService move over; ids are generated and real, so id lookup stays; old repositories and registrations deleted in a move commit; the seam test BlackoutForecastShiftSeamArchUnitTest is a support because its text names IRepository<BlackoutPeriod>: the crafter checks the rule still reads true and corrects the wording.",
+"F197": "Used members are GetAll, GetById, Add, Exists(id), Remove(id), Save; replaced by the store and deleted",
+"F198": "Same member set; one store serves both callers; deleted",
+"F199": "No existing owner of blackout persistence beyond the generic repository",
 "F2": "The small tables that Epic 6474 does not touch are read and written through named ports that filter in the database, so no caller can read a whole table by accident and a ratchet stops new generic-repository callers",
+"F20": "UsageDataMasterSwitch and UsageDataGate read one optional feature through IOptionalFeatureReader from OrganisationSetup Contracts; the platform lane already reads that Contracts folder, so no new kind of edge. UsageDataGate resolves the reader from its scope instead of a repository.",
+"F200": "BlackoutPeriodService reads GetAll of rules too, so one store for both callers",
+"F201": "Ctor takes the two stores",
+"F202": "Ctor takes the rule store",
+"F203": "Registers the two stores",
+"F204": "IRepository<BlackoutPeriod> and IRepository<RecurringBlackoutRule> registrations removed in the move commit",
+"F205": "Wording that names IRepository<BlackoutPeriod> is corrected if the rule no longer reads true",
+"F206": "About 48 test files name the old repositories in set-up lines; assertions unchanged; no project metadata change",
+"F207": "Same commit as the stores",
+"F208": "New producers registered in the module Add method",
+"F209": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/BlackoutPeriodService.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only",
+"F21": "Ratchet: one oracle file per slice under Architecture/SmallTablePorts, each with an EMPTY allow-list from its own slice on. Rule: no production type outside the composition root (Program) and Services.Implementation.Repositories depends on IRepository<X> for the slice tables, through a constructor parameter, a field, or a generic argument of a call in a method body (GetRequiredService<IRepository<X>>); implementing or inheriting the interface is not a dependency. Shared rule engine and positive-control fixture types are supports created in S1 and left unchanged by S2 to S5; no slice edits another slice oracle or support. The only existing lists that shrink: RepositoryLeakRatchetArchUnitTest ApiTypesThatDependOnARepository (S1 only), PlatformLaneBoundariesArchUnitTest (S1 only), TrackerIntegrationModuleBoundariesArchUnitTest (S4 only), LicensingModuleBoundariesArchUnitTest (S5 only); each is a support of exactly one slice, so no existing list is edited by two slices.",
+"F210": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/RecurringBlackoutRuleService.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only",
+"F211": "IBlackoutPeriodService and IRecurringBlackoutRuleService (existing); the two stores for the provider test",
+"F212": "IBlackoutPeriodStore, IRecurringBlackoutRuleStore (adapters over LighthouseAppContext)",
+"F213": "Services depend on Application stores; adapters depend on the context",
+"F214": "No production type outside the composition root and Services.Implementation.Repositories depends on IRepository<BlackoutPeriod> or IRepository<RecurringBlackoutRule>; empty allow-list",
+"F215": "Read port: FindForConnection and AllByConnection",
+"F216": "Write port: FindForConnection, Add, Update, Save",
+"F217": "Tracked Where on connection id, SingleOrDefault; dictionary built in the adapter",
+"F218": "Tracked-entity write path; Save is SaveChangesAsync on the scoped context; no decrypt or log member",
+"F219": "Inject IOAuthCredentialReader",
+"F22": "Layer algebra. Domain: entities OptionalFeature (key Key, Id always 0), AppSetting (key Key), BlackoutPeriod and RecurringBlackoutRule (generated Id), OAuthCredential (one per connection id), LicenseInformation: unchanged, no new state or transition. Application: a port call returns the entity or null (Find*), a list (GetAll), or completes (Save); no new refusal or retry outcome. Adapter: a named read sends WHERE on the key to SQLite and Postgres and returns the same row as a filter over GetAll; an absent key answers null; Remove of an absent id leaves the table unchanged. Infrastructure: no new timeout, partial-failure or recovery path; one Save is one SaveChangesAsync unit of work as today.",
+"F220": "Inject IOAuthCredentialStore",
+"F221": "Inject IOAuthCredentialReader; drops its own ToDictionary; routes and responses unchanged",
+"F222": "Inject IOAuthCredentialReader and IFeatureRepository",
+"F223": "Inject IFeatureRepository",
+"F224": "Resolve IFeatureRepository instead of IRepository<Feature> from the service provider",
+"F225": "Register reader and store",
+"F226": "Remove the IRepository<OAuthCredential> registration; the IRepository<Feature> alias stays for IFeatureRepository inheritance",
+"F227": "Run the OAuth-and-Feature ArchUnit class; run OAuthCredentialReadsParityOnBothProvidersTests on SQLite and SharedPostgresContainer: FindForConnection and AllByConnection over stored credentials, a write through the store read back by the reader in a second scope",
+"F228": "No production type depends on IRepository<OAuthCredential> or IRepository<Feature>, and the three Feature callers are not in the rule output; FindForConnection and AllByConnection equal the old filter over GetAll; the encrypted token strings round-trip byte for byte; the recorded statement carries a WHERE on the connection id",
+"F229": "Re-adding IRepository<Feature> to OverTimeFillTarget through GetRequiredService turns the rule red naming it; a store that re-encodes a token string fails the byte comparison; an AllByConnection that drops a credential fails the parity check",
+"F23": "Claim-to-checker: no formal model. Quint, TLA+ and Agda are not used because the moved code has no shared state between actors, no multi-step protocol, no concurrency and no crash window: it is the same tracked read then save inside one request scope. Each claim is checked by an executable test instead: filter parity and Save unit-of-work by the provider parity class per slice (SQLite and SharedPostgresContainer), the dependency law by the per-slice ArchUnit class. Liveness is not applicable: every call is a synchronous bounded request with no waiting or retry. Nothing is claimed as model-checked; runtime is DESIGNED_NOT_BUILT.",
+"F230": "S4 delta: IOAuthCredentialReader (TrackerIntegration Contracts: FindForConnection, AllByConnection built in the adapter) and IOAuthCredentialStore (Application/OAuth: FindForConnection, Add, Update, Save); ConnectionHealthService, OAuthService, WorkTrackingSystemConnectionsController and WriteBackService move over, and the three generic Feature callers (FeatureRankChangedForecastTriggerHandler, OverTimeFillTarget, WriteBackService) inject the existing IFeatureRepository, a type swap only: it still inherits IRepository<Feature>, and narrowing it is a later Story. SecretCustodyService is untouched. The unique index on WorkTrackingSystemConnectionId is confirmed in the model and noted in the parity class; SingleOrDefault is kept. ConnectionHealthService and OAuthService edges leave the TrackerIntegration boundary list; the Forecasting boundary list may need the new Contracts edge to the reader, found by running the architecture classes.",
+"F231": "Used members are GetAll, GetByPredicate by connection id, Add, Update, Save; replaced by reader and store and deleted",
+"F232": "Already registered as the same instance as IRepository<Feature> (Program.cs 1277); the three generic Feature callers use it, which is a type swap that clears the rule and not a narrowing",
+"F233": "No existing owner: IWriteBackTarget serves write-back targets, not credential reads; Contracts because Forecasting and the API read it",
+"F234": "OAuthService is the only writer; SecretCustodyService re-keys on the context directly and stays untouched",
+"F235": "Takes the reader; edge leaves the TrackerIntegration boundary list",
+"F236": "Takes the store; edge leaves the TrackerIntegration boundary list",
+"F237": "Takes the reader; stays on ApiTypesThatDependOnARepository because it still injects the connection repository",
+"F238": "Takes the reader and IFeatureRepository",
+"F239": "Takes IFeatureRepository",
+"F24": "Types: strength is the C# compiler plus ArchUnit IL rules, no proof assistant. Construction safety: a caller can only be built with the port, whose member set cannot express a whole-table predicate; the dependency law is checked on the IL of the whole production assembly, newcomers included. Representable but not excluded by type: a caller that injects the concrete adapter class (the adapters are internal to Adapters/Persistence and the rule counts any type outside them); a raw LighthouseAppContext in a caller (covered by the existing DbContext-from-a-scope guard, not by this rule). Property-based testing: not applicable; every read is on a finite key domain and uses written-out example rows.",
+"F240": "Resolves IFeatureRepository; stays on FilesThatCallGetAllByPredicate because it still calls GetAllByPredicate",
+"F241": "Registers reader and store",
+"F242": "IRepository<OAuthCredential> registration removed in the move commit",
+"F243": "ConnectionHealthService and OAuthService repository edges removed",
+"F244": "Not edited in S4: WorkTrackingSystemConnectionsController and OverTimeFillTarget stay on their lists, so S1 is the only slice that edits this file",
+"F245": "Test files naming IRepository<OAuthCredential> or IRepository<Feature> change set-up lines only; assertions unchanged; no project metadata change",
+"F246": "Same commit as the reader",
+"F247": "Same commit as the store",
+"F248": "Swaps to IFeatureRepository, the same instance",
+"F249": "Swaps to IFeatureRepository resolved from the provider",
+"F25": "Behaviour-free: same answers, same rows written, same API responses; routes, DTOs, UI, schema and migrations unchanged. Existing tests stay unmodified except lines that only name the old repository type (a mock or a registration); assertions never change. A test that cannot keep its assertion signals a behaviour change: stop and report.",
+"F250": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only",
+"F251": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthService.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only",
+"F252": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only",
+"F253": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackService.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only",
+"F254": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandler.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only",
+"F255": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only",
+"F256": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only",
+"F257": "OAuthService, ConnectionHealthService, WorkTrackingSystemConnectionsController and WriteBackService (existing); the reader and store for the provider test",
+"F258": "IOAuthCredentialReader, IOAuthCredentialStore (adapters over LighthouseAppContext); IFeatureRepository (existing)",
+"F259": "API and Forecasting read TrackerIntegration Contracts; OAuthService uses the Application store; adapters depend on the context",
+"F26": "Scope out: UserProfile, ApiKeyPermission, RefreshLog, TerminologyEntry (feature B); Team, Portfolio and connection repositories; narrowing IFeatureRepository or any role interface inheriting IRepository<T>; changing GetByPredicate or Exists; compare-and-set for app settings.",
+"F260": "No production type outside the composition root and Services.Implementation.Repositories depends on IRepository<OAuthCredential> or IRepository<Feature> (constructor, field, GetRequiredService argument); interface inheritance by IFeatureRepository is not a dependency; empty allow-list",
+"F261": "Persistence role: Current, Add, Remove(id), Save",
+"F262": "Current is the first row with no ordering; Save is SaveChangesAsync on the scoped context",
+"F263": "Inject ILicenseStore",
+"F264": "Remove the IRepository<LicenseInformation> registration",
+"F265": "Run the licence ArchUnit class; run LicenseStoreParityOnBothProvidersTests on SQLite and SharedPostgresContainer: Current over one stored row and over none, Add then Save, Remove(id) then Save, read back in a second scope",
+"F266": "No production type depends on IRepository<LicenseInformation>; Current returns the same row as GetAll().FirstOrDefault() (no order promised, one row in the test) and null for an empty table; a removed row is gone after Save",
+"F267": "Re-adding IRepository<LicenseInformation> to LicenseService turns the rule red; a Current that returns a different row than the first or throws on an empty table fails",
+"F268": "S5 delta: ILicenseStore (Current, Add, Remove(id), Save) and its adapter; LicenseService, the only caller, drops IRepository<LicenseInformation>; Current() is the first row exactly as GetAll().FirstOrDefault() does, with no ordering added; the LicenseService edge leaves the Licensing boundary list; old LicenseInformationRepository, its registration and its test are deleted or moved in a move commit.",
+"F269": "Used members are Add, Save, GetAll().FirstOrDefault() and Remove(id); replaced by the store and deleted",
+"F27": "Input bounds: the lookup keys are stored values with no declared upper bound beyond the column type (Key string, connection id int, blackout id int); no bound is added or narrowed. AppSetting and OptionalFeature are keyed on Key (primary key, so at most one row per key); OAuthCredential lookups are by WorkTrackingSystemConnectionId and the crafter confirms its uniqueness in the model, keeping SingleOrDefault either way. LicenseInformation has no key promise and no order promise.",
+"F270": "Stays the single owner of what the licence means; the store is a persistence role with no rules",
+"F271": "No existing owner of licence persistence beyond the generic repository",
+"F272": "Ctor takes ILicenseStore; edge leaves the Licensing boundary list",
+"F273": "Registers ILicenseStore",
+"F274": "IRepository<LicenseInformation> registration removed in the move commit",
+"F275": "LicenseService repository edge removed",
+"F276": "LicenseInformationRepositoryTest moves with the repository; one test file names IRepository<LicenseInformation> in a set-up line; assertions unchanged; no project metadata change",
+"F277": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/LicenseService.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only",
+"F278": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/LicensingModule.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only",
+"F279": "ILicenseService (existing owner of what the licence means); ILicenseStore for the provider test",
+"F28": "Test time: default budgets apply, no derogation. Each slice adds one ArchUnit class (IL read, run with a 14 GB memory cap) and one provider parity class (SQLite plus SharedPostgresContainer, Docker needed). Fast loop inside a slice: Test-Fast.ps1 plus the slice oracle by name. No scenario tags in test names, titles, categories or comments. A scenario at an application-service port uses ServicePortHarness; a host starts only as a named skeleton or wire contract.",
+"F280": "ILicenseStore (LicenseStore over LighthouseAppContext)",
+"F281": "LicenseService depends on ILicenseStore in Application; the adapter depends on the context",
+"F282": "No production type outside the composition root and Services.Implementation.Repositories depends on IRepository<LicenseInformation>; empty allow-list",
+"F29": "Commit shape: moves (registrations, harness lines, deleting the old repository class and its test) separate from edits (port, adapter, caller). Comments are rare and say the reason in plain words.",
 "F3": "Each caller of optional features, app settings, blackout periods, recurring blackout rules, OAuth credentials and the licence depends on a named, role-specific port with only the members it uses, and a rule refuses any new production dependency on IRepository<X> for these tables outside the composition root and the persistence adapters",
+"F30": "Producers and consumers of the new ports sit in one deployable and change in the same commit as their callers; no wire format, schema, persisted data or release schedule changes, so the primary oracle covers them",
+"F31": "Existing public ports: controllers and application services of the slice callers; per-slice ports for the provider tests",
+"F32": "Named reader and store ports with plain adapters over LighthouseAppContext; IFeatureRepository (existing)",
+"F33": "Callers depend inward on Contracts and Application ports; adapters in Adapters/Persistence depend on the context; no production type outside the composition root and the persistence adapters depends on IRepository<X> for the slice tables",
+"F34": "A new production type injects IRepository<X> for a slice table",
+"F35": "The slice ArchUnit class fails and names the full type name",
+"F36": "A provider cannot translate a named read",
+"F37": "The parity class fails on that provider with the recorded statement",
+"F38": "Rows a named port read returns for a key or for all rows, on SQLite and on Postgres",
+"F39": "Which SQL text produced it unless the recorded statement is read; the order of an unordered read",
 "F4": "The three callers that inject the generic IRepository<Feature> use IFeatureRepository instead",
+"F40": "Which production types depend on IRepository<X> for the slice tables, read from IL of the production assembly",
+"F41": "A repository obtained through a variable of another type or by reflection",
+"F42": "Rows present after Save in a second scope, including pending changes of other tables",
+"F43": "Whether one or several SQL statements were issued",
+"F44": "A named read equals the old generic read when it returns the same entity (same key and field values) or null for the same stored rows; list reads compare as sets unless the old read promised an order",
+"F45": "Two production type sets are equal when they contain the same full type names; nested types count under their declaring type",
+"F46": "For every stored key set, FindByKey(k) equals the single element of GetAll() with that key, or null when none, on SQLite and Postgres",
+"F47": "key present among several rows (OptionalFeature rows all with Id 0)",
+"F48": "key absent returns null",
+"F49": "connection id present and absent (OAuthCredential)",
 "F5": "Behaviour is unchanged: the same answers, the same rows written and the same API responses, and every lookup that filters sends its condition to the database on SQLite and Postgres",
+"F50": "finite key domain, written-out example rows",
+"F51": "A store Save persists every pending change of the scoped context, including changes to other tables",
+"F52": "one pending change of another table is saved by the store Save",
+"F53": "finite, one example per store",
+"F54": "Read then change then Save through a store, read again in a second scope, shows the change (tracked read)",
+"F55": "optional feature field changed",
+"F56": "OAuth credential token strings round-trip byte for byte",
+"F57": "finite, written-out rows",
+"F58": "No production type outside the composition root and the persistence adapters depends on IRepository<X> for the slice tables, with an empty allow-list",
+"F59": "constructor parameter, field and GetRequiredService generic argument each name a fixture type",
 "F6": "OptionalFeature, AppSetting, BlackoutPeriod, RecurringBlackoutRule, OAuthCredential, LicenseInformation and the generic Feature uses; their callers, ports, EF adapters, registrations and tests that name the old repositories",
+"F60": "production assembly names no type",
+"F61": "finite IL scan of one assembly",
+"F62": "A named read may use AsNoTracking",
+"F63": "Callers Update the row they read; a detached copy makes Update attach and mark every column modified, so a stale column could overwrite a concurrent change",
+"F64": "OptionalFeaturesController reads a row then DefaultOptionalFeatureApplier calls Update and Save",
+"F65": "A rule that reads only constructors finds every dependent",
+"F66": "UsageDataGate and OverTimeFillTarget take the repository through GetRequiredService<IRepository<X>>(), a generic argument in a method body",
+"F67": "Positive-control fixture type resolving IRepository<OptionalFeature> through GetRequiredService must be named by the rule",
+"F68": "FirstOrDefault may replace the old lookup",
+"F69": "GetByPredicate with SingleOrDefault throws on two matching rows; FirstOrDefault would hide that",
 "F7": "UserProfile, ApiKeyPermission, RefreshLog and TerminologyEntry (feature B, after Epic 6474 pushes those files)",
+"F70": "Two credentials for one connection id: old code throws, FirstOrDefault returns one",
+"F71": "Callers of the six tables and the three Feature callers cannot read a whole table by accident",
+"F72": "A whole-table Func read hides in a new caller and scales with the table",
+"F73": "Any production type in the assembly",
+"F74": "Empty list of dependent types per slice rule",
+"F75": "Reflection or a variable of another type; a raw LighthouseAppContext in a caller",
+"F76": "Behaviour is unchanged per table",
+"F77": "A different row, a split unit of work or a different SQL shape reaches users",
+"F78": "Stored rows of the six tables",
+"F79": "Parity classes plus unmodified existing tests",
 "F8": "Team, Portfolio and connection repositories (S05c, S05e); role interfaces that inherit IRepository<T> (S05g); changing GetByPredicate or Exists themselves (S05b)",
-"F9": "Any behaviour change, including compare-and-set for app settings"
+"F80": "A harness that still registers only the old repository fails at resolve time, loudly",
+"F81": "Port call with an existing key, an absent key (null), a duplicate where the old code threw (still throws)",
+"F82": "A port member taking a predicate or exposing IQueryable",
+"F83": "Whether WorkTrackingSystemConnectionId is unique in the model; callers constructing the concrete adapter by hand in tests",
+"F84": "Dependency law per slice",
+"F85": "ArchUnit IL rule per slice with an empty allow-list and a positive-control fixture; runs in the architecture suite",
+"F86": "Named reads and writes per slice",
+"F87": "Each port member is built from admitted rows by its adapter and used by a listed caller; provider parity class builds each from stored rows",
+"F88": "Callers reach ports in production",
+"F89": "Module Add methods register adapter and port; the service or controller that is the public driving port resolves the port from the same scope; existing API and service tests drive it",
+"F9": "Any behaviour change, including compare-and-set for app settings",
+"F90": "Moved code progress",
+"F91": "Not applicable: synchronous bounded request code with no waiting, retry or background progress; no temporal claim is made",
+"F92": "Assumption: harnesses register the new adapter for every consumer they resolve",
+"F93": "Existing tests keep their assertions",
+"F94": "A harness line changes",
+"F95": "A silent missing registration passing",
+"F96": "Resolve-time error in a harness the slice did not touch; caught by the full backend suite before the push",
+"F97": "A caller injecting the concrete adapter class or LighthouseAppContext",
+"F98": "Same rows and answers",
+"F99": "None outside Adapters/Persistence"
 },
 "product": {
 "promises": [

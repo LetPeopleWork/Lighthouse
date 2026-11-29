@@ -156,13 +156,2953 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Paradigm</h2>
 
-<p>None.</p>
+<p>object_oriented</p>
 
 <h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Paradigm object_oriented, unchanged: ports-and-adapters with classes. Each table gets one persistence role named after what its callers do: a Reader when callers only read, a Store when a caller also writes. A port holds exactly the members its callers use today and nothing else: no IQueryable, Expression, Func, no GetAllByPredicate, and no GetById for tables keyed on Key.
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>Ports: IOptionalFeatureReader (OrganisationSetup Contracts: GetAll, FindByKey) and IOptionalFeatureStore (OrganisationSetup Application/OptionalFeatures: Save(changed)); IAppSettingStore, IBlackoutPeriodStore, IRecurringBlackoutRuleStore (OrganisationSetup Application); IOAuthCredentialReader (TrackerIntegration Contracts: FindForConnection, AllByConnection) and IOAuthCredentialStore (TrackerIntegration Application/OAuth: FindForConnection, Add, Update, Save); ILicenseStore (Licensing Application: Current, Add, Remove, Save). The generic Feature callers (FeatureRankChangedForecastTriggerHandler, OverTimeFillTarget, WriteBackService) inject the existing IFeatureRepository, which is the same instance as IRepository&lt;Feature&gt;; narrowing its inheritance stays with a later Story.
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>Adapters are plain classes over LighthouseAppContext in Modules/&lt;Context&gt;/Adapters/Persistence (new folders for TrackerIntegration and Licensing). They do not inherit RepositoryBase, so GetByPredicate(Func) does not return on the adapter. Reads use Where(key == value).SingleOrDefault(), so a duplicate still throws as today. Registrations move into each module Add method; Program.cs loses the old IRepository&lt;X&gt; registrations of a slice when that slice empties its rule.
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>Reads stay tracked (no AsNoTracking): callers update the row they read and rely on the change tracker. Every store Save is SaveChangesAsync on the request scoped LighthouseAppContext, never a per-table save, so one Save still persists every pending change of every table.
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>IAppSettingService and ILicenseService stay the only owners of what a setting and a licence mean; IAppSettingStore and ILicenseStore are persistence roles behind them with no rules. AppSetting keeps read, then Add or Update, then Save: no compare-and-set. LicenseInformation Current() adds no ordering.
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>UsageDataMasterSwitch and UsageDataGate read one optional feature through IOptionalFeatureReader from OrganisationSetup Contracts; the platform lane already reads that Contracts folder, so no new kind of edge. UsageDataGate resolves the reader from its scope instead of a repository.
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>Ratchet: one oracle file per slice under Architecture/SmallTablePorts, each with an EMPTY allow-list from its own slice on. Rule: no production type outside the composition root (Program) and Services.Implementation.Repositories depends on IRepository&lt;X&gt; for the slice tables, through a constructor parameter, a field, or a generic argument of a call in a method body (GetRequiredService&lt;IRepository&lt;X&gt;&gt;); implementing or inheriting the interface is not a dependency. Shared rule engine and positive-control fixture types are supports created in S1 and left unchanged by S2 to S5; no slice edits another slice oracle or support. The only existing lists that shrink: RepositoryLeakRatchetArchUnitTest ApiTypesThatDependOnARepository (S1 only), PlatformLaneBoundariesArchUnitTest (S1 only), TrackerIntegrationModuleBoundariesArchUnitTest (S4 only), LicensingModuleBoundariesArchUnitTest (S5 only); each is a support of exactly one slice, so no existing list is edited by two slices.
+</code></pre>
+
+<h4>D8</h4>
+
+<pre><code>Layer algebra. Domain: entities OptionalFeature (key Key, Id always 0), AppSetting (key Key), BlackoutPeriod and RecurringBlackoutRule (generated Id), OAuthCredential (one per connection id), LicenseInformation: unchanged, no new state or transition. Application: a port call returns the entity or null (Find*), a list (GetAll), or completes (Save); no new refusal or retry outcome. Adapter: a named read sends WHERE on the key to SQLite and Postgres and returns the same row as a filter over GetAll; an absent key answers null; Remove of an absent id leaves the table unchanged. Infrastructure: no new timeout, partial-failure or recovery path; one Save is one SaveChangesAsync unit of work as today.
+</code></pre>
+
+<h4>D9</h4>
+
+<pre><code>Claim-to-checker: no formal model. Quint, TLA+ and Agda are not used because the moved code has no shared state between actors, no multi-step protocol, no concurrency and no crash window: it is the same tracked read then save inside one request scope. Each claim is checked by an executable test instead: filter parity and Save unit-of-work by the provider parity class per slice (SQLite and SharedPostgresContainer), the dependency law by the per-slice ArchUnit class. Liveness is not applicable: every call is a synchronous bounded request with no waiting or retry. Nothing is claimed as model-checked; runtime is DESIGNED_NOT_BUILT.
+</code></pre>
+
+<h4>D10</h4>
+
+<pre><code>Types: strength is the C# compiler plus ArchUnit IL rules, no proof assistant. Construction safety: a caller can only be built with the port, whose member set cannot express a whole-table predicate; the dependency law is checked on the IL of the whole production assembly, newcomers included. Representable but not excluded by type: a caller that injects the concrete adapter class (the adapters are internal to Adapters/Persistence and the rule counts any type outside them); a raw LighthouseAppContext in a caller (covered by the existing DbContext-from-a-scope guard, not by this rule). Property-based testing: not applicable; every read is on a finite key domain and uses written-out example rows.
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>Behaviour-free: same answers, same rows written, same API responses; routes, DTOs, UI, schema and migrations unchanged. Existing tests stay unmodified except lines that only name the old repository type (a mock or a registration); assertions never change. A test that cannot keep its assertion signals a behaviour change: stop and report.
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>Scope out: UserProfile, ApiKeyPermission, RefreshLog, TerminologyEntry (feature B); Team, Portfolio and connection repositories; narrowing IFeatureRepository or any role interface inheriting IRepository&lt;T&gt;; changing GetByPredicate or Exists; compare-and-set for app settings.
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>Input bounds: the lookup keys are stored values with no declared upper bound beyond the column type (Key string, connection id int, blackout id int); no bound is added or narrowed. AppSetting and OptionalFeature are keyed on Key (primary key, so at most one row per key); OAuthCredential lookups are by WorkTrackingSystemConnectionId and the crafter confirms its uniqueness in the model, keeping SingleOrDefault either way. LicenseInformation has no key promise and no order promise.
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>Test time: default budgets apply, no derogation. Each slice adds one ArchUnit class (IL read, run with a 14 GB memory cap) and one provider parity class (SQLite plus SharedPostgresContainer, Docker needed). Fast loop inside a slice: Test-Fast.ps1 plus the slice oracle by name. No scenario tags in test names, titles, categories or comments. A scenario at an application-service port uses ServicePortHarness; a host starts only as a named skeleton or wire contract.
+</code></pre>
+
+<h4>K5</h4>
+
+<pre><code>Commit shape: moves (registrations, harness lines, deleting the old repository class and its test) separate from edits (port, adapter, caller). Comments are rare and say the reason in plain words.
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>None.</p>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>contract_tests</p>
+
+<pre><code>Producers and consumers of the new ports sit in one deployable and change in the same commit as their callers; no wire format, schema, persisted data or release schedule changes, so the primary oracle covers them
+</code></pre>
+
+<h3>Boundaries</h3>
+
+<pre><code>Existing public ports: controllers and application services of the slice callers; per-slice ports for the provider tests
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>Named reader and store ports with plain adapters over LighthouseAppContext; IFeatureRepository (existing)
+</code></pre>
+
+<pre><code>Callers depend inward on Contracts and Application ports; adapters in Adapters/Persistence depend on the context; no production type outside the composition root and the persistence adapters depends on IRepository&lt;X&gt; for the slice tables
+</code></pre>
+
+<h4>Failures</h4>
+
+<h5>B1</h5>
+
+<pre><code>A new production type injects IRepository&lt;X&gt; for a slice table
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>The slice ArchUnit class fails and names the full type name
+</code></pre>
+
+<h5>B2</h5>
+
+<pre><code>A provider cannot translate a named read
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>The parity class fails on that provider with the recorded statement
+</code></pre>
+
+<h3>Observations</h3>
+
+<pre><code>Rows a named port read returns for a key or for all rows, on SQLite and on Postgres
+</code></pre>
+
+<p>entity-or-null-or-list</p>
+
+<pre><code>Which SQL text produced it unless the recorded statement is read; the order of an unordered read
+</code></pre>
+
+<pre><code>Which production types depend on IRepository&lt;X&gt; for the slice tables, read from IL of the production assembly
+</code></pre>
+
+<p>list-of-full-type-names</p>
+
+<pre><code>A repository obtained through a variable of another type or by reflection
+</code></pre>
+
+<pre><code>Rows present after Save in a second scope, including pending changes of other tables
+</code></pre>
+
+<p>entity-or-null</p>
+
+<pre><code>Whether one or several SQL statements were issued
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>named-port-read</p>
+
+<pre><code>A named read equals the old generic read when it returns the same entity (same key and field values) or null for the same stored rows; list reads compare as sets unless the old read promised an order
+</code></pre>
+
+<p>ratchet-rule</p>
+
+<pre><code>Two production type sets are equal when they contain the same full type names; nested types count under their declaring type
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>PortAdapterOverContext</p>
+
+<p>Adapter(LighthouseAppContext context) : Port</p>
+
+<p>RuleEngineForTables</p>
+
+<p>TypesDependingOnRepository(ModuleDefinition production, params Type[] tableTypes) : IReadOnlyList&lt;string&gt;</p>
+
+<h3>Laws</h3>
+
+<h4>L1</h4>
+
+<pre><code>For every stored key set, FindByKey(k) equals the single element of GetAll() with that key, or null when none, on SQLite and Postgres
+</code></pre>
+
+<p>Refinement</p>
+
+<p>Adapter</p>
+
+<p>Modules/&lt;Context&gt;/Adapters/Persistence adapters</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>key present among several rows (OptionalFeature rows all with Id 0)
+</code></pre>
+
+<pre><code>key absent returns null
+</code></pre>
+
+<pre><code>connection id present and absent (OAuthCredential)
+</code></pre>
+
+<pre><code>finite key domain, written-out example rows
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>Integration/Containers parity classes</p>
+
+<h4>L2</h4>
+
+<pre><code>A store Save persists every pending change of the scoped context, including changes to other tables
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>Modules/&lt;Context&gt;/Adapters/Persistence adapters</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>one pending change of another table is saved by the store Save
+</code></pre>
+
+<pre><code>finite, one example per store
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>Integration/Containers parity classes</p>
+
+<h4>L3</h4>
+
+<pre><code>Read then change then Save through a store, read again in a second scope, shows the change (tracked read)
+</code></pre>
+
+<p>RoundTrip</p>
+
+<p>Adapter</p>
+
+<p>Modules/&lt;Context&gt;/Adapters/Persistence adapters</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>optional feature field changed
+</code></pre>
+
+<pre><code>OAuth credential token strings round-trip byte for byte
+</code></pre>
+
+<pre><code>finite, written-out rows
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>Integration/Containers parity classes</p>
+
+<h4>L4</h4>
+
+<pre><code>No production type outside the composition root and the persistence adapters depends on IRepository&lt;X&gt; for the slice tables, with an empty allow-list
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>Architecture/SmallTablePorts rule classes</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>constructor parameter, field and GetRequiredService generic argument each name a fixture type
+</code></pre>
+
+<pre><code>production assembly names no type
+</code></pre>
+
+<pre><code>finite IL scan of one assembly
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>Architecture/SmallTablePorts</p>
+
+<h3>Refuted</h3>
+
+<pre><code>A named read may use AsNoTracking
+</code></pre>
+
+<pre><code>Callers Update the row they read; a detached copy makes Update attach and mark every column modified, so a stale column could overwrite a concurrent change
+</code></pre>
+
+<pre><code>OptionalFeaturesController reads a row then DefaultOptionalFeatureApplier calls Update and Save
+</code></pre>
+
+<pre><code>A rule that reads only constructors finds every dependent
+</code></pre>
+
+<pre><code>UsageDataGate and OverTimeFillTarget take the repository through GetRequiredService&lt;IRepository&lt;X&gt;&gt;(), a generic argument in a method body
+</code></pre>
+
+<pre><code>Positive-control fixture type resolving IRepository&lt;OptionalFeature&gt; through GetRequiredService must be named by the rule
+</code></pre>
+
+<pre><code>FirstOrDefault may replace the old lookup
+</code></pre>
+
+<pre><code>GetByPredicate with SingleOrDefault throws on two matching rows; FirstOrDefault would hide that
+</code></pre>
+
+<pre><code>Two credentials for one connection id: old code throws, FirstOrDefault returns one
+</code></pre>
+
+<h3>Claims</h3>
+
+<h4>C1</h4>
+
+<pre><code>Callers of the six tables and the three Feature callers cannot read a whole table by accident
+</code></pre>
+
+<pre><code>A whole-table Func read hides in a new caller and scales with the table
+</code></pre>
+
+<p>Architecture/SmallTablePorts rule classes</p>
+
+<pre><code>Any production type in the assembly
+</code></pre>
+
+<p>Port members with key-only parameters</p>
+
+<p>Callers listed in the slice targets</p>
+
+<pre><code>Empty list of dependent types per slice rule
+</code></pre>
+
+<pre><code>Reflection or a variable of another type; a raw LighthouseAppContext in a caller
+</code></pre>
+
+<h4>C2</h4>
+
+<pre><code>Behaviour is unchanged per table
+</code></pre>
+
+<pre><code>A different row, a split unit of work or a different SQL shape reaches users
+</code></pre>
+
+<p>Modules/&lt;Context&gt;/Adapters/Persistence adapters</p>
+
+<pre><code>Stored rows of the six tables
+</code></pre>
+
+<p>Adapter classes over LighthouseAppContext</p>
+
+<p>Existing services and controllers</p>
+
+<pre><code>Parity classes plus unmodified existing tests
+</code></pre>
+
+<pre><code>A harness that still registers only the old repository fails at resolve time, loudly
+</code></pre>
+
+<h3>States</h3>
+
+<p>Admitted</p>
+
+<pre><code>Port call with an existing key, an absent key (null), a duplicate where the old code threw (still throws)
+</code></pre>
+
+<p>Persistence adapters</p>
+
+<p>Excluded</p>
+
+<pre><code>A port member taking a predicate or exposing IQueryable
+</code></pre>
+
+<p>Port interfaces</p>
+
+<p>Unknown</p>
+
+<pre><code>Whether WorkTrackingSystemConnectionId is unique in the model; callers constructing the concrete adapter by hand in tests
+</code></pre>
+
+<p>Crafter, confirmed in S4 before the first run</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<pre><code>Dependency law per slice
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>ArchUnit IL rule per slice with an empty allow-list and a positive-control fixture; runs in the architecture suite
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>Named reads and writes per slice
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Each port member is built from admitted rows by its adapter and used by a listed caller; provider parity class builds each from stored rows
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>Callers reach ports in production
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Module Add methods register adapter and port; the service or controller that is the public driving port resolves the port from the same scope; existing API and service tests drive it
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>Moved code progress
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: synchronous bounded request code with no waiting, retry or background progress; no temporal claim is made
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: harnesses register the new adapter for every consumer they resolve
+</code></pre>
+
+<pre><code>Existing tests keep their assertions
+</code></pre>
+
+<pre><code>A harness line changes
+</code></pre>
+
+<pre><code>A silent missing registration passing
+</code></pre>
+
+<pre><code>Resolve-time error in a harness the slice did not touch; caught by the full backend suite before the push
+</code></pre>
+
+<p>Crafter of each slice</p>
+
+<h4>Y2</h4>
+
+<p>Bypass</p>
+
+<pre><code>A caller injecting the concrete adapter class or LighthouseAppContext
+</code></pre>
+
+<pre><code>Same rows and answers
+</code></pre>
+
+<pre><code>None outside Adapters/Persistence
+</code></pre>
+
+<pre><code>A whole-table read in a caller
+</code></pre>
+
+<pre><code>Adapters are internal and named in the rule; raw context use is the existing DbContext-from-a-scope guard
+</code></pre>
+
+<p>Architecture suite</p>
+
+<h4>Y3</h4>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>Assumption: one scoped LighthouseAppContext per request makes Save one unit of work
+</code></pre>
+
+<pre><code>One SaveChangesAsync persists all pending tables
+</code></pre>
+
+<pre><code>None
+</code></pre>
+
+<pre><code>A per-table save splitting the unit of work
+</code></pre>
+
+<pre><code>Pinned by the provider parity Save test; a future change of context lifetime would amend this design
+</code></pre>
+
+<p>Persistence adapters</p>
+
+<h4>Y4</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second set: Epic 6474 pushes first and edits Program.cs registration lines
+</code></pre>
+
+<pre><code>Behaviour and the ratchets
+</code></pre>
+
+<pre><code>Small registration merge conflicts
+</code></pre>
+
+<pre><code>Taking a feature B table in feature A
+</code></pre>
+
+<pre><code>A rebase onto origin/main is authorised for this Story; no file of feature B tables is touched
+</code></pre>
+
+<p>Host</p>
+
+<h3>Architectural tests</h3>
+
+<h4>T1</h4>
+
+<pre><code>Each slice rule class holds with an empty allow-list for its tables; the shared engine is unchanged after S1
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs</p>
+
+<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Architecture.SmallTablePorts&quot;
+</code></pre>
+
+<h3>Contract tests</h3>
 
 <p>None.</p>
 
 <h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IOptionalFeatureReader.cs</p>
+
+<p>Create</p>
+
+<pre><code>Read port: GetAll and FindByKey(key)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/IOptionalFeatureStore.cs</p>
+
+<p>Create</p>
+
+<pre><code>Write port: Save(changed)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OptionalFeatureReader.cs</p>
+
+<p>Create</p>
+
+<pre><code>Tracked Where(key==value).SingleOrDefault over the context
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OptionalFeatureStore.cs</p>
+
+<p>Create</p>
+
+<pre><code>Marks the entity modified then SaveChangesAsync on the scoped context
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/DefaultOptionalFeatureApplier.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Inject the named port instead of IRepository&lt;OptionalFeature&gt;; registration of the new adapters in the module
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/FeatureOrderingApplier.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Inject the named port instead of IRepository&lt;OptionalFeature&gt;; registration of the new adapters in the module
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/FeatureOrderingPolicyProvider.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Inject the named port instead of IRepository&lt;OptionalFeature&gt;; registration of the new adapters in the module
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Inject the named port instead of IRepository&lt;OptionalFeature&gt;; registration of the new adapters in the module
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Inject the named port instead of IRepository&lt;OptionalFeature&gt;; registration of the new adapters in the module
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/OptionalFeaturesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Inject IOptionalFeatureReader; routes, attributes and responses unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataMasterSwitch.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Take IOptionalFeatureReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataGate.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Resolve IOptionalFeatureReader from the scope
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Remove the IRepository&lt;OptionalFeature&gt; registration
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/OptionalFeaturePortsArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~OptionalFeaturePortsArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~OptionalFeatureReadsParityOnBothProvidersTests&quot;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsFixtures.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/OptionalFeatureReadsParityOnBothProvidersTests.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneBoundariesArchUnitTest.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Run the optional-feature ArchUnit class over the production assembly IL; run OptionalFeatureReadsParityOnBothProvidersTests, which seeds optional-feature rows (several with Id 0) on SQLite and SharedPostgresContainer and calls IOptionalFeatureReader.FindByKey and GetAll, and IOptionalFeatureStore.Save then reads again in a second scope
+</code></pre>
+
+<pre><code>The rule names no production type depending on IRepository&lt;OptionalFeature&gt; (it names each positive-control fixture); FindByKey returns the same single row as a filter over GetAll, null for a missing key, rows with Id 0 told apart by key, the recorded statement carries a WHERE on Key, and a changed field is read back after Save
+</code></pre>
+
+<pre><code>Re-adding IRepository&lt;OptionalFeature&gt; to any caller (constructor, field or GetRequiredService) turns the rule red naming that type; a FindByKey that reads the whole table drops the WHERE and fails the statement check
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>S1 delta: IOptionalFeatureReader and IOptionalFeatureStore with plain adapters over LighthouseAppContext; six callers (two appliers, policy provider, OptionalFeaturesController, UsageDataMasterSwitch, UsageDataGate) and the optional-feature read of AppSettingService move off IRepository&lt;OptionalFeature&gt;; the shared rule engine and positive-control fixtures are created here; OptionalFeaturesController leaves ApiTypesThatDependOnARepository (23 to 22), UsageDataGate and UsageDataMasterSwitch leave the platform-lane boundary list; the old OptionalFeatureRepository, its registration and its test are deleted in a move commit after the callers have moved.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>OptionalFeatureRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/OptionalFeatureRepository.cs:6</p>
+
+<p>Replace</p>
+
+<pre><code>Generic repository whose only used members are GetAll, GetByPredicate by Key, Update and Save; replaced by the two named ports and deleted once no caller remains
+</code></pre>
+
+<p>IOptionalFeatureReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/OptionalFeaturesController.cs:15</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing owner offers a key lookup on OptionalFeature; Contracts folder because the API, the platform lane and two Application services all read it
+</code></pre>
+
+<p>IOptionalFeatureStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/DefaultOptionalFeatureApplier.cs:11</p>
+
+<p>CreateNew</p>
+
+<pre><code>Two appliers write one changed row; no existing owner has a one-member write port
+</code></pre>
+
+<p>OrganisationStructureStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs:8</p>
+
+<p>Reuse</p>
+
+<pre><code>Pattern reused: plain adapter class over LighthouseAppContext, not RepositoryBase
+</code></pre>
+
+<p>OptionalFeature</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs:14</p>
+
+<p>Reuse</p>
+
+<pre><code>The entity stays the data owner; it keeps its behaviour and the controller still returns it, so the JSON is unchanged
+</code></pre>
+
+<p>OptionalFeatureReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OptionalFeatureReader.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New file for the named port or its adapter; no existing type safely owns it (the generic repository is replaced, not extended)
+</code></pre>
+
+<p>OptionalFeatureStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OptionalFeatureStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New file for the named port or its adapter; no existing type safely owns it (the generic repository is replaced, not extended)
+</code></pre>
+
+<p>FeatureOrderingPolicyProvider</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/FeatureOrderingPolicyProvider.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; changed in place to take the named port, no second owner is created
+</code></pre>
+
+<p>FeatureOrderingApplier</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/FeatureOrderingApplier.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; changed in place to take the named port, no second owner is created
+</code></pre>
+
+<p>IOptionalFeatureStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/IOptionalFeatureStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New file for the named port or its adapter; no existing type safely owns it (the generic repository is replaced, not extended)
+</code></pre>
+
+<p>IOptionalFeatureReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IOptionalFeatureReader.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New file for the named port or its adapter; no existing type safely owns it (the generic repository is replaced, not extended)
+</code></pre>
+
+<p>OrganisationSetupModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; changed in place to take the named port, no second owner is created
+</code></pre>
+
+<p>UsageDataGate</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataGate.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; changed in place to take the named port, no second owner is created
+</code></pre>
+
+<p>UsageDataMasterSwitch</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataMasterSwitch.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; changed in place to take the named port, no second owner is created
+</code></pre>
+
+<p>Program</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; changed in place to take the named port, no second owner is created
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>port</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IOptionalFeatureReader.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New contract
+</code></pre>
+
+<p>port</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/IOptionalFeatureStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New port
+</code></pre>
+
+<p>adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OptionalFeatureReader.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New adapter
+</code></pre>
+
+<p>adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OptionalFeatureStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New adapter
+</code></pre>
+
+<p>caller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/DefaultOptionalFeatureApplier.cs:11</p>
+
+<p>Migrated</p>
+
+<pre><code>Ctor takes IOptionalFeatureStore
+</code></pre>
+
+<p>caller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/FeatureOrderingApplier.cs:16</p>
+
+<p>Migrated</p>
+
+<pre><code>Ctor takes IOptionalFeatureStore
+</code></pre>
+
+<p>caller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/FeatureOrderingPolicyProvider.cs:14</p>
+
+<p>Migrated</p>
+
+<pre><code>Ctor takes IOptionalFeatureReader
+</code></pre>
+
+<p>caller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs:14</p>
+
+<p>Migrated</p>
+
+<pre><code>Takes IOptionalFeatureReader for its one optional-feature read; the AppSetting repository stays until S2
+</code></pre>
+
+<p>caller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/OptionalFeaturesController.cs:15</p>
+
+<p>Migrated</p>
+
+<pre><code>Takes IOptionalFeatureReader; leaves ApiTypesThatDependOnARepository
+</code></pre>
+
+<p>caller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataMasterSwitch.cs:7</p>
+
+<p>Migrated</p>
+
+<pre><code>Takes IOptionalFeatureReader; edge leaves the platform-lane boundary list
+</code></pre>
+
+<p>caller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataGate.cs:23</p>
+
+<p>Migrated</p>
+
+<pre><code>Resolves IOptionalFeatureReader; edge leaves the platform-lane boundary list
+</code></pre>
+
+<p>registration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:13</p>
+
+<p>Changed</p>
+
+<pre><code>Registers the two ports with their adapters
+</code></pre>
+
+<p>registration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1288</p>
+
+<p>Changed</p>
+
+<pre><code>IRepository&lt;OptionalFeature&gt; registration removed in the move commit
+</code></pre>
+
+<p>test-harness</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:69</p>
+
+<p>Changed</p>
+
+<pre><code>OptionalFeaturesController entry removed from ApiTypesThatDependOnARepository
+</code></pre>
+
+<p>test-harness</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneBoundariesArchUnitTest.cs:45</p>
+
+<p>Changed</p>
+
+<pre><code>UsageDataGate and UsageDataMasterSwitch repository edges removed
+</code></pre>
+
+<p>test-harness</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Test sources are globbed; no project metadata change. Existing test classes that only name IRepository&lt;OptionalFeature&gt; in a mock or a harness registration are edited in set-up lines only, assertions unchanged
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>IRepository&lt;OptionalFeature&gt; consumers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/DefaultOptionalFeatureApplier.cs:11</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Same commit as the port, one deployable
+</code></pre>
+
+<p>IRepository&lt;OptionalFeature&gt; consumers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/FeatureOrderingApplier.cs:16</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Same commit as the port, one deployable
+</code></pre>
+
+<p>IRepository&lt;OptionalFeature&gt; consumers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/FeatureOrderingPolicyProvider.cs:14</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Same commit as the port, one deployable
+</code></pre>
+
+<p>IRepository&lt;OptionalFeature&gt; consumers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs:14</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Same commit as the port, one deployable
+</code></pre>
+
+<p>IRepository&lt;OptionalFeature&gt; consumers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/OptionalFeaturesController.cs:15</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Same commit as the port, one deployable
+</code></pre>
+
+<p>IRepository&lt;OptionalFeature&gt; consumers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataMasterSwitch.cs:7</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Same commit as the port, one deployable
+</code></pre>
+
+<p>IRepository&lt;OptionalFeature&gt; consumers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataGate.cs:23</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Resolved through GetRequiredService in a method body; the rule counts it
+</code></pre>
+
+<p>IOptionalFeatureReader and IOptionalFeatureStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OptionalFeatureReader.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>New producer registered in the module Add method
+</code></pre>
+
+<p>OptionalFeature JSON returned by OptionalFeaturesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/OptionalFeaturesController.cs:15</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>The controller still returns the entity; fields and names unchanged
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/DefaultOptionalFeatureApplier.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/OptionalFeatures/FeatureOrderingApplier.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/FeatureOrderingPolicyProvider.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/OptionalFeaturesController.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataMasterSwitch.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Platform/UsageData/UsageDataGate.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Program.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>OptionalFeaturesController routes and the IOptionalFeatureApplier registry (existing public ports); IOptionalFeatureReader.GetAll and FindByKey for the provider test
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IOptionalFeatureReader, IOptionalFeatureStore (OptionalFeatureReader and OptionalFeatureStore over LighthouseAppContext)
+</code></pre>
+
+<pre><code>API, Platform lane and Application services depend on Contracts/Application ports; adapters in Adapters/Persistence depend on the context; nothing outside the adapters depends on IRepository&lt;OptionalFeature&gt;
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T2</h6>
+
+<pre><code>No production type outside the composition root and Services.Implementation.Repositories depends on IRepository&lt;OptionalFeature&gt; (constructor, field, method-body generic argument); empty allow-list; fixtures prove each of the three forms is named
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/OptionalFeaturePortsArchUnitTest.cs</p>
+
+<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~OptionalFeaturePortsArchUnitTest&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IAppSettingStore.cs</p>
+
+<p>Create</p>
+
+<pre><code>Persistence role: FindByKey, Add, Update, Save
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/AppSettingStore.cs</p>
+
+<p>Create</p>
+
+<pre><code>Tracked Where(Key==key).SingleOrDefault; Save is SaveChangesAsync on the scoped context
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Inject IAppSettingStore; GetByPredicate sites become FindByKey
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Register the store
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Remove the IRepository&lt;AppSetting&gt; registration
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/AppSettingPortsArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~AppSettingPortsArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~AppSettingStoreParityOnBothProvidersTests&quot;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsFixtures.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AppSettingStoreParityOnBothProvidersTests.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Run the app-setting ArchUnit class; run AppSettingStoreParityOnBothProvidersTests on SQLite and SharedPostgresContainer: FindByKey, then Add, then Update, then Save, read back in a second scope, with a pending change of another table saved by the same Save
+</code></pre>
+
+<pre><code>No production type depends on IRepository&lt;AppSetting&gt;; FindByKey returns the same row as a filter over GetAll and null for an absent key; the recorded statement carries a WHERE on Key; the written value is read back; the other table pending change is saved too
+</code></pre>
+
+<pre><code>Re-adding IRepository&lt;AppSetting&gt; to AppSettingService turns the rule red; a Save that saves only its own table leaves the other change unsaved and fails; a FindByKey over the whole table drops the WHERE and fails
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>S2 delta: IAppSettingStore (FindByKey, Add, Update, Save) and its adapter; AppSettingService, the only caller, drops IRepository&lt;AppSetting&gt;; its 7 key lookups become FindByKey; read, then Add or Update, then Save is kept (no compare-and-set); the old AppSettingRepository and registration are deleted in a move commit. Engine and fixtures from S1 are reused unchanged.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>AppSettingRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/AppSettingRepository.cs:6</p>
+
+<p>Replace</p>
+
+<pre><code>Generic repository whose callers use GetByPredicate by Key, Add, Update and Save only; replaced by the store and deleted
+</code></pre>
+
+<p>IAppSettingService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IAppSettingService.cs:6</p>
+
+<p>Reuse</p>
+
+<pre><code>Stays the single owner of what a setting means; a second service would duplicate it, so the new port is a persistence role with no rules
+</code></pre>
+
+<p>IAppSettingStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs:14</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing owner offers a keyed read and write of AppSetting without the generic repository
+</code></pre>
+
+<p>AppSettingStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/AppSettingStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New file for the named port or its adapter; no existing type safely owns it (the generic repository is replaced, not extended)
+</code></pre>
+
+<p>IAppSettingStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IAppSettingStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New file for the named port or its adapter; no existing type safely owns it (the generic repository is replaced, not extended)
+</code></pre>
+
+<p>OrganisationSetupModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; changed in place to take the named port, no second owner is created
+</code></pre>
+
+<p>Program</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; changed in place to take the named port, no second owner is created
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>port</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IAppSettingStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New port
+</code></pre>
+
+<p>adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/AppSettingStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New adapter
+</code></pre>
+
+<p>caller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs:14</p>
+
+<p>Migrated</p>
+
+<pre><code>Ctor takes IAppSettingStore; AppSettingService leaves the repository dependency entirely
+</code></pre>
+
+<p>registration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:13</p>
+
+<p>Changed</p>
+
+<pre><code>Registers IAppSettingStore
+</code></pre>
+
+<p>registration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1287</p>
+
+<p>Changed</p>
+
+<pre><code>IRepository&lt;AppSetting&gt; registration removed in the move commit
+</code></pre>
+
+<p>test-harness</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Two test files name IRepository&lt;AppSetting&gt;; set-up lines only, assertions unchanged; no project metadata change
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>IRepository&lt;AppSetting&gt; consumers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs:14</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Only caller; same commit as the store
+</code></pre>
+
+<p>IAppSettingStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/AppSettingStore.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>New producer registered in the module Add method
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Program.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>IAppSettingService (existing owner of what a setting means) and IAppSettingStore for the provider test
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IAppSettingStore (AppSettingStore over LighthouseAppContext)
+</code></pre>
+
+<pre><code>AppSettingService depends on IAppSettingStore in Application; the adapter depends on the context; no rule lives in the store
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T3</h6>
+
+<pre><code>No production type outside the composition root and Services.Implementation.Repositories depends on IRepository&lt;AppSetting&gt;; empty allow-list; the shared fixture for AppSetting is named
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/AppSettingPortsArchUnitTest.cs</p>
+
+<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~AppSettingPortsArchUnitTest&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IBlackoutPeriodStore.cs</p>
+
+<p>Create</p>
+
+<pre><code>Persistence role for blackout periods
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IRecurringBlackoutRuleStore.cs</p>
+
+<p>Create</p>
+
+<pre><code>Persistence role for recurring rules; shared by two services
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/BlackoutPeriodStore.cs</p>
+
+<p>Create</p>
+
+<pre><code>Adapter over the context; Exists(id) and Remove(id) of an absent id change nothing
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/RecurringBlackoutRuleStore.cs</p>
+
+<p>Create</p>
+
+<pre><code>Adapter over the context
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/BlackoutPeriodService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Inject both stores
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/RecurringBlackoutRuleService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Inject IRecurringBlackoutRuleStore
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Register the stores
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Remove the two IRepository registrations
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/BlackoutPortsArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~BlackoutPortsArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~BlackoutStoresParityOnBothProvidersTests&quot;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsFixtures.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BlackoutStoresParityOnBothProvidersTests.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/BlackoutForecastShiftSeamArchUnitTest.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Run the blackout ArchUnit class; run BlackoutStoresParityOnBothProvidersTests on SQLite and SharedPostgresContainer: GetAll, FindById, Exists(id), Remove(id) of a present and of an absent id, Add then Save, for both stores
+</code></pre>
+
+<pre><code>No production type depends on the two generic repositories; each read returns the same rows as the old generic read; Remove of an absent id leaves the table unchanged and Exists answers false; an added row is read back with its generated id in a second scope
+</code></pre>
+
+<pre><code>Re-adding either generic repository to a service turns the rule red; a Remove that deletes a neighbour row on an absent id fails the unchanged-table check
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>S3 delta: IBlackoutPeriodStore and IRecurringBlackoutRuleStore (GetAll, FindById, Add, Exists(id), Remove(id), Save) with adapters; BlackoutPeriodService (periods, and GetAll of rules) and RecurringBlackoutRuleService move over; ids are generated and real, so id lookup stays; old repositories and registrations deleted in a move commit; the seam test BlackoutForecastShiftSeamArchUnitTest is a support because its text names IRepository&lt;BlackoutPeriod&gt;: the crafter checks the rule still reads true and corrects the wording.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>BlackoutPeriodRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/BlackoutPeriodRepository.cs:6</p>
+
+<p>Replace</p>
+
+<pre><code>Used members are GetAll, GetById, Add, Exists(id), Remove(id), Save; replaced by the store and deleted
+</code></pre>
+
+<p>RecurringBlackoutRuleRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RecurringBlackoutRuleRepository.cs:6</p>
+
+<p>Replace</p>
+
+<pre><code>Same member set; one store serves both callers; deleted
+</code></pre>
+
+<p>IBlackoutPeriodStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/BlackoutPeriodService.cs:10</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing owner of blackout persistence beyond the generic repository
+</code></pre>
+
+<p>IRecurringBlackoutRuleStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/RecurringBlackoutRuleService.cs:9</p>
+
+<p>CreateNew</p>
+
+<pre><code>BlackoutPeriodService reads GetAll of rules too, so one store for both callers
+</code></pre>
+
+<p>BlackoutPeriodStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/BlackoutPeriodStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New file for the named port or its adapter; no existing type safely owns it (the generic repository is replaced, not extended)
+</code></pre>
+
+<p>RecurringBlackoutRuleStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/RecurringBlackoutRuleStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New file for the named port or its adapter; no existing type safely owns it (the generic repository is replaced, not extended)
+</code></pre>
+
+<p>IBlackoutPeriodStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IBlackoutPeriodStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New file for the named port or its adapter; no existing type safely owns it (the generic repository is replaced, not extended)
+</code></pre>
+
+<p>IRecurringBlackoutRuleStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IRecurringBlackoutRuleStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New file for the named port or its adapter; no existing type safely owns it (the generic repository is replaced, not extended)
+</code></pre>
+
+<p>OrganisationSetupModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; changed in place to take the named port, no second owner is created
+</code></pre>
+
+<p>Program</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; changed in place to take the named port, no second owner is created
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>port</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IBlackoutPeriodStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New port
+</code></pre>
+
+<p>port</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IRecurringBlackoutRuleStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New port
+</code></pre>
+
+<p>adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/BlackoutPeriodStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New adapter
+</code></pre>
+
+<p>adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/RecurringBlackoutRuleStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New adapter
+</code></pre>
+
+<p>caller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/BlackoutPeriodService.cs:10</p>
+
+<p>Migrated</p>
+
+<pre><code>Ctor takes the two stores
+</code></pre>
+
+<p>caller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/RecurringBlackoutRuleService.cs:9</p>
+
+<p>Migrated</p>
+
+<pre><code>Ctor takes the rule store
+</code></pre>
+
+<p>registration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:13</p>
+
+<p>Changed</p>
+
+<pre><code>Registers the two stores
+</code></pre>
+
+<p>registration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1291</p>
+
+<p>Changed</p>
+
+<pre><code>IRepository&lt;BlackoutPeriod&gt; and IRepository&lt;RecurringBlackoutRule&gt; registrations removed in the move commit
+</code></pre>
+
+<p>test-harness</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/BlackoutForecastShiftSeamArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Wording that names IRepository&lt;BlackoutPeriod&gt; is corrected if the rule no longer reads true
+</code></pre>
+
+<p>test-harness</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>About 48 test files name the old repositories in set-up lines; assertions unchanged; no project metadata change
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>IRepository&lt;BlackoutPeriod&gt; and IRepository&lt;RecurringBlackoutRule&gt; consumers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/BlackoutPeriodService.cs:10</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Same commit as the stores
+</code></pre>
+
+<p>IRepository&lt;BlackoutPeriod&gt; and IRepository&lt;RecurringBlackoutRule&gt; consumers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/RecurringBlackoutRuleService.cs:9</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Same commit as the stores
+</code></pre>
+
+<p>IBlackoutPeriodStore and IRecurringBlackoutRuleStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/BlackoutPeriodStore.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>New producers registered in the module Add method
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/BlackoutPeriodService.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/RecurringBlackoutRuleService.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Program.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>IBlackoutPeriodService and IRecurringBlackoutRuleService (existing); the two stores for the provider test
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IBlackoutPeriodStore, IRecurringBlackoutRuleStore (adapters over LighthouseAppContext)
+</code></pre>
+
+<pre><code>Services depend on Application stores; adapters depend on the context
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T4</h6>
+
+<pre><code>No production type outside the composition root and Services.Implementation.Repositories depends on IRepository&lt;BlackoutPeriod&gt; or IRepository&lt;RecurringBlackoutRule&gt;; empty allow-list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/BlackoutPortsArchUnitTest.cs</p>
+
+<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~BlackoutPortsArchUnitTest&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S4</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IOAuthCredentialReader.cs</p>
+
+<p>Create</p>
+
+<pre><code>Read port: FindForConnection and AllByConnection
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/IOAuthCredentialStore.cs</p>
+
+<p>Create</p>
+
+<pre><code>Write port: FindForConnection, Add, Update, Save
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/OAuthCredentialReader.cs</p>
+
+<p>Create</p>
+
+<pre><code>Tracked Where on connection id, SingleOrDefault; dictionary built in the adapter
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/OAuthCredentialStore.cs</p>
+
+<p>Create</p>
+
+<pre><code>Tracked-entity write path; Save is SaveChangesAsync on the scoped context; no decrypt or log member
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Inject IOAuthCredentialReader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Inject IOAuthCredentialStore
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Inject IOAuthCredentialReader; drops its own ToDictionary; routes and responses unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Inject IOAuthCredentialReader and IFeatureRepository
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandler.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Inject IFeatureRepository
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Resolve IFeatureRepository instead of IRepository&lt;Feature&gt; from the service provider
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Register reader and store
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Remove the IRepository&lt;OAuthCredential&gt; registration; the IRepository&lt;Feature&gt; alias stays for IFeatureRepository inheritance
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/OAuthCredentialAndFeaturePortsArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~OAuthCredentialAndFeaturePortsArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~OAuthCredentialReadsParityOnBothProvidersTests&quot;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsFixtures.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/OAuthCredentialReadsParityOnBothProvidersTests.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Run the OAuth-and-Feature ArchUnit class; run OAuthCredentialReadsParityOnBothProvidersTests on SQLite and SharedPostgresContainer: FindForConnection and AllByConnection over stored credentials, a write through the store read back by the reader in a second scope
+</code></pre>
+
+<pre><code>No production type depends on IRepository&lt;OAuthCredential&gt; or IRepository&lt;Feature&gt;, and the three Feature callers are not in the rule output; FindForConnection and AllByConnection equal the old filter over GetAll; the encrypted token strings round-trip byte for byte; the recorded statement carries a WHERE on the connection id
+</code></pre>
+
+<pre><code>Re-adding IRepository&lt;Feature&gt; to OverTimeFillTarget through GetRequiredService turns the rule red naming it; a store that re-encodes a token string fails the byte comparison; an AllByConnection that drops a credential fails the parity check
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>S4 delta: IOAuthCredentialReader (TrackerIntegration Contracts: FindForConnection, AllByConnection built in the adapter) and IOAuthCredentialStore (Application/OAuth: FindForConnection, Add, Update, Save); ConnectionHealthService, OAuthService, WorkTrackingSystemConnectionsController and WriteBackService move over, and the three generic Feature callers (FeatureRankChangedForecastTriggerHandler, OverTimeFillTarget, WriteBackService) inject the existing IFeatureRepository, a type swap only: it still inherits IRepository&lt;Feature&gt;, and narrowing it is a later Story. SecretCustodyService is untouched. The unique index on WorkTrackingSystemConnectionId is confirmed in the model and noted in the parity class; SingleOrDefault is kept. ConnectionHealthService and OAuthService edges leave the TrackerIntegration boundary list; the Forecasting boundary list may need the new Contracts edge to the reader, found by running the architecture classes.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>OAuthCredentialRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/OAuthCredentialRepository.cs:6</p>
+
+<p>Replace</p>
+
+<pre><code>Used members are GetAll, GetByPredicate by connection id, Add, Update, Save; replaced by reader and store and deleted
+</code></pre>
+
+<p>IFeatureRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:5</p>
+
+<p>Reuse</p>
+
+<pre><code>Already registered as the same instance as IRepository&lt;Feature&gt; (Program.cs 1277); the three generic Feature callers use it, which is a type swap that clears the rule and not a narrowing
+</code></pre>
+
+<p>IOAuthCredentialReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthService.cs:13</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing owner: IWriteBackTarget serves write-back targets, not credential reads; Contracts because Forecasting and the API read it
+</code></pre>
+
+<p>IOAuthCredentialStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthService.cs:13</p>
+
+<p>CreateNew</p>
+
+<pre><code>OAuthService is the only writer; SecretCustodyService re-keys on the context directly and stays untouched
+</code></pre>
+
+<p>WorkTrackingSystemConnectionsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; changed in place to take the named port, no second owner is created
+</code></pre>
+
+<p>OverTimeFillTarget</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; changed in place to take the named port, no second owner is created
+</code></pre>
+
+<p>FeatureRankChangedForecastTriggerHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandler.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; changed in place to take the named port, no second owner is created
+</code></pre>
+
+<p>WriteBackService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; changed in place to take the named port, no second owner is created
+</code></pre>
+
+<p>OAuthCredentialReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/OAuthCredentialReader.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New file for the named port or its adapter; no existing type safely owns it (the generic repository is replaced, not extended)
+</code></pre>
+
+<p>OAuthCredentialStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/OAuthCredentialStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New file for the named port or its adapter; no existing type safely owns it (the generic repository is replaced, not extended)
+</code></pre>
+
+<p>ConnectionHealthService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; changed in place to take the named port, no second owner is created
+</code></pre>
+
+<p>IOAuthCredentialStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/IOAuthCredentialStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New file for the named port or its adapter; no existing type safely owns it (the generic repository is replaced, not extended)
+</code></pre>
+
+<p>IOAuthCredentialReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IOAuthCredentialReader.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New file for the named port or its adapter; no existing type safely owns it (the generic repository is replaced, not extended)
+</code></pre>
+
+<p>TrackerIntegrationModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; changed in place to take the named port, no second owner is created
+</code></pre>
+
+<p>Program</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; changed in place to take the named port, no second owner is created
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>port</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IOAuthCredentialReader.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New contract
+</code></pre>
+
+<p>port</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/IOAuthCredentialStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New port
+</code></pre>
+
+<p>adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/OAuthCredentialReader.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New adapter
+</code></pre>
+
+<p>adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/OAuthCredentialStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New adapter
+</code></pre>
+
+<p>caller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs:14</p>
+
+<p>Migrated</p>
+
+<pre><code>Takes the reader; edge leaves the TrackerIntegration boundary list
+</code></pre>
+
+<p>caller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthService.cs:13</p>
+
+<p>Migrated</p>
+
+<pre><code>Takes the store; edge leaves the TrackerIntegration boundary list
+</code></pre>
+
+<p>caller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:25</p>
+
+<p>Migrated</p>
+
+<pre><code>Takes the reader; stays on ApiTypesThatDependOnARepository because it still injects the connection repository
+</code></pre>
+
+<p>caller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackService.cs:11</p>
+
+<p>Migrated</p>
+
+<pre><code>Takes the reader and IFeatureRepository
+</code></pre>
+
+<p>caller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandler.cs:16</p>
+
+<p>Migrated</p>
+
+<pre><code>Takes IFeatureRepository
+</code></pre>
+
+<p>caller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:21</p>
+
+<p>Migrated</p>
+
+<pre><code>Resolves IFeatureRepository; stays on FilesThatCallGetAllByPredicate because it still calls GetAllByPredicate
+</code></pre>
+
+<p>registration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Registers reader and store
+</code></pre>
+
+<p>registration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1367</p>
+
+<p>Changed</p>
+
+<pre><code>IRepository&lt;OAuthCredential&gt; registration removed in the move commit
+</code></pre>
+
+<p>test-harness</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs:135</p>
+
+<p>Changed</p>
+
+<pre><code>ConnectionHealthService and OAuthService repository edges removed
+</code></pre>
+
+<p>test-harness</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:69</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Not edited in S4: WorkTrackingSystemConnectionsController and OverTimeFillTarget stay on their lists, so S1 is the only slice that edits this file
+</code></pre>
+
+<p>test-harness</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Test files naming IRepository&lt;OAuthCredential&gt; or IRepository&lt;Feature&gt; change set-up lines only; assertions unchanged; no project metadata change
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>IRepository&lt;OAuthCredential&gt; consumers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs:14</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Same commit as the reader
+</code></pre>
+
+<p>IRepository&lt;OAuthCredential&gt; consumers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthService.cs:13</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Same commit as the store
+</code></pre>
+
+<p>IRepository&lt;OAuthCredential&gt; consumers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:25</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Same commit as the reader
+</code></pre>
+
+<p>IRepository&lt;OAuthCredential&gt; consumers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackService.cs:11</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Same commit as the reader
+</code></pre>
+
+<p>IRepository&lt;Feature&gt; generic consumers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackService.cs:11</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Swaps to IFeatureRepository, the same instance
+</code></pre>
+
+<p>IRepository&lt;Feature&gt; generic consumers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandler.cs:16</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Swaps to IFeatureRepository, the same instance
+</code></pre>
+
+<p>IRepository&lt;Feature&gt; generic consumers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:21</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Swaps to IFeatureRepository resolved from the provider
+</code></pre>
+
+<p>IOAuthCredentialReader and IOAuthCredentialStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/OAuthCredentialReader.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>New producers registered in the module Add method
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthService.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackService.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/FeatureRankChangedForecastTriggerHandler.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Program.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>OAuthService, ConnectionHealthService, WorkTrackingSystemConnectionsController and WriteBackService (existing); the reader and store for the provider test
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IOAuthCredentialReader, IOAuthCredentialStore (adapters over LighthouseAppContext); IFeatureRepository (existing)
+</code></pre>
+
+<pre><code>API and Forecasting read TrackerIntegration Contracts; OAuthService uses the Application store; adapters depend on the context
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T5</h6>
+
+<pre><code>No production type outside the composition root and Services.Implementation.Repositories depends on IRepository&lt;OAuthCredential&gt; or IRepository&lt;Feature&gt; (constructor, field, GetRequiredService argument); interface inheritance by IFeatureRepository is not a dependency; empty allow-list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/OAuthCredentialAndFeaturePortsArchUnitTest.cs</p>
+
+<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~OAuthCredentialAndFeaturePortsArchUnitTest&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S5</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/ILicenseStore.cs</p>
+
+<p>Create</p>
+
+<pre><code>Persistence role: Current, Add, Remove(id), Save
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Persistence/LicenseStore.cs</p>
+
+<p>Create</p>
+
+<pre><code>Current is the first row with no ordering; Save is SaveChangesAsync on the scoped context
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/LicenseService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Inject ILicenseStore
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/LicensingModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Register the store
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Remove the IRepository&lt;LicenseInformation&gt; registration
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/LicensePortsArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~LicensePortsArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~LicenseStoreParityOnBothProvidersTests&quot;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsFixtures.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/LicenseStoreParityOnBothProvidersTests.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/LicensingModuleBoundariesArchUnitTest.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Run the licence ArchUnit class; run LicenseStoreParityOnBothProvidersTests on SQLite and SharedPostgresContainer: Current over one stored row and over none, Add then Save, Remove(id) then Save, read back in a second scope
+</code></pre>
+
+<pre><code>No production type depends on IRepository&lt;LicenseInformation&gt;; Current returns the same row as GetAll().FirstOrDefault() (no order promised, one row in the test) and null for an empty table; a removed row is gone after Save
+</code></pre>
+
+<pre><code>Re-adding IRepository&lt;LicenseInformation&gt; to LicenseService turns the rule red; a Current that returns a different row than the first or throws on an empty table fails
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>S5 delta: ILicenseStore (Current, Add, Remove(id), Save) and its adapter; LicenseService, the only caller, drops IRepository&lt;LicenseInformation&gt;; Current() is the first row exactly as GetAll().FirstOrDefault() does, with no ordering added; the LicenseService edge leaves the Licensing boundary list; old LicenseInformationRepository, its registration and its test are deleted or moved in a move commit.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>LicenseInformationRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/LicenseInformationRepository.cs:6</p>
+
+<p>Replace</p>
+
+<pre><code>Used members are Add, Save, GetAll().FirstOrDefault() and Remove(id); replaced by the store and deleted
+</code></pre>
+
+<p>ILicenseService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/LicenseService.cs:10</p>
+
+<p>Reuse</p>
+
+<pre><code>Stays the single owner of what the licence means; the store is a persistence role with no rules
+</code></pre>
+
+<p>ILicenseStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/LicenseService.cs:10</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing owner of licence persistence beyond the generic repository
+</code></pre>
+
+<p>LicenseStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Persistence/LicenseStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New file for the named port or its adapter; no existing type safely owns it (the generic repository is replaced, not extended)
+</code></pre>
+
+<p>ILicenseStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/ILicenseStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New file for the named port or its adapter; no existing type safely owns it (the generic repository is replaced, not extended)
+</code></pre>
+
+<p>LicensingModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/LicensingModule.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; changed in place to take the named port, no second owner is created
+</code></pre>
+
+<p>Program</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this responsibility; changed in place to take the named port, no second owner is created
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>port</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/ILicenseStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New port
+</code></pre>
+
+<p>adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Persistence/LicenseStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New adapter
+</code></pre>
+
+<p>caller</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/LicenseService.cs:10</p>
+
+<p>Migrated</p>
+
+<pre><code>Ctor takes ILicenseStore; edge leaves the Licensing boundary list
+</code></pre>
+
+<p>registration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/LicensingModule.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Registers ILicenseStore
+</code></pre>
+
+<p>registration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1290</p>
+
+<p>Changed</p>
+
+<pre><code>IRepository&lt;LicenseInformation&gt; registration removed in the move commit
+</code></pre>
+
+<p>test-harness</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/LicensingModuleBoundariesArchUnitTest.cs:128</p>
+
+<p>Changed</p>
+
+<pre><code>LicenseService repository edge removed
+</code></pre>
+
+<p>test-harness</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>LicenseInformationRepositoryTest moves with the repository; one test file names IRepository&lt;LicenseInformation&gt; in a set-up line; assertions unchanged; no project metadata change
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>IRepository&lt;LicenseInformation&gt; consumers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/LicenseService.cs:10</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Only caller; same commit as the store
+</code></pre>
+
+<p>ILicenseStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Persistence/LicenseStore.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>New producer registered in the module Add method
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/LicenseService.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/LicensingModule.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Lighthouse.Backend/Lighthouse.Backend/Program.cs holds one top-level type (or is new), so nothing splits and no move precedes the behaviour change; the file is changed in the edit commit only
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>ILicenseService (existing owner of what the licence means); ILicenseStore for the provider test
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>ILicenseStore (LicenseStore over LighthouseAppContext)
+</code></pre>
+
+<pre><code>LicenseService depends on ILicenseStore in Application; the adapter depends on the context
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T6</h6>
+
+<pre><code>No production type outside the composition root and Services.Implementation.Repositories depends on IRepository&lt;LicenseInformation&gt;; empty allow-list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/LicensePortsArchUnitTest.cs</p>
+
+<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~LicensePortsArchUnitTest&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
 
 <p>None.</p>
 
