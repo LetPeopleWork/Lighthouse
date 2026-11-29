@@ -6729,20 +6729,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>Follows the S5 constructor or owner change
 </code></pre>
 
-<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations</p>
-
-<p>Extend</p>
-
-<pre><code>AddLeafCapacities and model snapshot
-</code></pre>
-
-<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations</p>
-
-<p>Extend</p>
-
-<pre><code>AddLeafCapacities and model snapshot
-</code></pre>
-
 <p>Lighthouse.Backend/Lighthouse.Backend/Models/ThroughputSettings.cs</p>
 
 <p>Extend</p>
@@ -6797,6 +6783,48 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <p>Create</p>
 
 <pre><code>Shared ILeafCapacityStore test double
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/20261129130630_AddLeafCapacities.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Expand-only AddLeafCapacities migration (Sqlite), made with CreateMigration: one new table, no existing column touched
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/20261129130630_AddLeafCapacities.Designer.cs</p>
+
+<p>Extend</p>
+
+<pre><code>EF metadata of the AddLeafCapacities migration (Sqlite), made with CreateMigration
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Model snapshot (Sqlite) gains the LeafCapacities entity; no existing entity changes
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/20261129130640_AddLeafCapacities.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Expand-only AddLeafCapacities migration (Postgres), made with CreateMigration: one new table, no existing column touched
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/20261129130640_AddLeafCapacities.Designer.cs</p>
+
+<p>Extend</p>
+
+<pre><code>EF metadata of the AddLeafCapacities migration (Postgres), made with CreateMigration
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Model snapshot (Postgres) gains the LeafCapacities entity; no existing entity changes
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs</p>
@@ -6963,15 +6991,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <p>Extend</p>
 
 <pre><code>LighthouseAppContext already owns this responsibility in slice S5; extended in place, no parallel owner
-</code></pre>
-
-<p>AddLeafCapacities</p>
-
-<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations:1</p>
-
-<p>CreateNew</p>
-
-<pre><code>Expand-only migration per provider made with CreateMigration; one new table, no existing column touched
 </code></pre>
 
 <p>HistoricalSchemaPatch</p>
@@ -7334,15 +7353,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>Existing test or support; follows the S5 constructor or owner change in place, no parallel test
 </code></pre>
 
-<p>AddLeafCapacities</p>
-
-<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations:1</p>
-
-<p>CreateNew</p>
-
-<pre><code>Expand-only migration per provider made with CreateMigration; one new table
-</code></pre>
-
 <p>ITeamMetricsService</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs:7</p>
@@ -7359,6 +7369,60 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <p>Extend</p>
 
 <pre><code>Existing owner of this responsibility; extended in place for S5, no parallel owner
+</code></pre>
+
+<p>_20261129130630_AddLeafCapacities</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/20261129130630_AddLeafCapacities.cs:9</p>
+
+<p>CreateNew</p>
+
+<pre><code>A new migration per provider; no existing migration owns the LeafCapacities table
+</code></pre>
+
+<p>_20261129130630_AddLeafCapacities</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/20261129130630_AddLeafCapacities.Designer.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Generated metadata of the new migration
+</code></pre>
+
+<p>LighthouseAppContextModelSnapshot</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>The provider&#x27;s one model snapshot, regenerated in place by CreateMigration
+</code></pre>
+
+<p>_20261129130640_AddLeafCapacities</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/20261129130640_AddLeafCapacities.cs:9</p>
+
+<p>CreateNew</p>
+
+<pre><code>A new migration per provider; no existing migration owns the LeafCapacities table
+</code></pre>
+
+<p>_20261129130640_AddLeafCapacities</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/20261129130640_AddLeafCapacities.Designer.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Generated metadata of the new migration
+</code></pre>
+
+<p>LighthouseAppContextModelSnapshot</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>The provider&#x27;s one model snapshot, regenerated in place by CreateMigration
 </code></pre>
 
 <h5>Impact</h5>
@@ -7462,15 +7526,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>Extended composition-root for slice S5; consumers listed in the slice&#x27;s agreements change in the same commit
 </code></pre>
 
-<p>migration</p>
-
-<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations:1</p>
-
-<p>Changed</p>
-
-<pre><code>AddLeafCapacities and the model snapshot, SQLite and Postgres
-</code></pre>
-
 <p>test</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/HistoricalSchemaPatch.cs:1</p>
@@ -7550,15 +7605,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <p>Changed</p>
 
 <pre><code>Registers AddLeafCapacity and seeds LeafCapacities so forecasts read the copied values; recorded numbers stay equal
-</code></pre>
-
-<p>migration</p>
-
-<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations:1</p>
-
-<p>Changed</p>
-
-<pre><code>AddLeafCapacities and the model snapshot
 </code></pre>
 
 <p>domain</p>
@@ -7865,6 +7911,60 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <p>Changed</p>
 
 <pre><code>New shared test double of ILeafCapacityStore
+</code></pre>
+
+<p>migration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/20261129130630_AddLeafCapacities.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Expand-only AddLeafCapacities migration (Sqlite), made with CreateMigration: one new table, no existing column touched
+</code></pre>
+
+<p>migration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/20261129130630_AddLeafCapacities.Designer.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>EF metadata of the AddLeafCapacities migration (Sqlite), made with CreateMigration
+</code></pre>
+
+<p>migration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Model snapshot (Sqlite) gains the LeafCapacities entity; no existing entity changes
+</code></pre>
+
+<p>migration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/20261129130640_AddLeafCapacities.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Expand-only AddLeafCapacities migration (Postgres), made with CreateMigration: one new table, no existing column touched
+</code></pre>
+
+<p>migration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/20261129130640_AddLeafCapacities.Designer.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>EF metadata of the AddLeafCapacities migration (Postgres), made with CreateMigration
+</code></pre>
+
+<p>migration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Model snapshot (Postgres) gains the LeafCapacities entity; no existing entity changes
 </code></pre>
 
 <h5>Agreement</h5>

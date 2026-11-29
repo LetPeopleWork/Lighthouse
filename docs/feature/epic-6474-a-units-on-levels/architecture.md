@@ -7337,22 +7337,6 @@ Extend
 Follows the S5 constructor or owner change
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations
-
-Extend
-
-```text
-AddLeafCapacities and model snapshot
-```
-
-Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations
-
-Extend
-
-```text
-AddLeafCapacities and model snapshot
-```
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/ThroughputSettings\.cs
 
 Extend
@@ -7415,6 +7399,54 @@ Create
 
 ```text
 Shared ILeafCapacityStore test double
+```
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\/20261129130630\_AddLeafCapacities\.cs
+
+Extend
+
+```text
+Expand-only AddLeafCapacities migration (Sqlite), made with CreateMigration: one new table, no existing column touched
+```
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\/20261129130630\_AddLeafCapacities\.Designer\.cs
+
+Extend
+
+```text
+EF metadata of the AddLeafCapacities migration (Sqlite), made with CreateMigration
+```
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\/LighthouseAppContextModelSnapshot\.cs
+
+Extend
+
+```text
+Model snapshot (Sqlite) gains the LeafCapacities entity; no existing entity changes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\/20261129130640\_AddLeafCapacities\.cs
+
+Extend
+
+```text
+Expand-only AddLeafCapacities migration (Postgres), made with CreateMigration: one new table, no existing column touched
+```
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\/20261129130640\_AddLeafCapacities\.Designer\.cs
+
+Extend
+
+```text
+EF metadata of the AddLeafCapacities migration (Postgres), made with CreateMigration
+```
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\/LighthouseAppContextModelSnapshot\.cs
+
+Extend
+
+```text
+Model snapshot (Postgres) gains the LeafCapacities entity; no existing entity changes
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LeafCapacityInForecastingTest\.cs
@@ -7602,16 +7634,6 @@ Extend
 
 ```text
 LighthouseAppContext already owns this responsibility in slice S5; extended in place, no parallel owner
-```
-
-AddLeafCapacities
-
-Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\:1
-
-CreateNew
-
-```text
-Expand-only migration per provider made with CreateMigration; one new table, no existing column touched
 ```
 
 HistoricalSchemaPatch
@@ -8014,16 +8036,6 @@ Extend
 Existing test or support; follows the S5 constructor or owner change in place, no parallel test
 ```
 
-AddLeafCapacities
-
-Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\:1
-
-CreateNew
-
-```text
-Expand-only migration per provider made with CreateMigration; one new table
-```
-
 ITeamMetricsService
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Contracts\/ITeamMetricsService\.cs\:7
@@ -8042,6 +8054,66 @@ Extend
 
 ```text
 Existing owner of this responsibility; extended in place for S5, no parallel owner
+```
+
+\_20261129130630\_AddLeafCapacities
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\/20261129130630\_AddLeafCapacities\.cs\:9
+
+CreateNew
+
+```text
+A new migration per provider; no existing migration owns the LeafCapacities table
+```
+
+\_20261129130630\_AddLeafCapacities
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\/20261129130630\_AddLeafCapacities\.Designer\.cs\:1
+
+CreateNew
+
+```text
+Generated metadata of the new migration
+```
+
+LighthouseAppContextModelSnapshot
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\/LighthouseAppContextModelSnapshot\.cs\:1
+
+Extend
+
+```text
+The provider's one model snapshot, regenerated in place by CreateMigration
+```
+
+\_20261129130640\_AddLeafCapacities
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\/20261129130640\_AddLeafCapacities\.cs\:9
+
+CreateNew
+
+```text
+A new migration per provider; no existing migration owns the LeafCapacities table
+```
+
+\_20261129130640\_AddLeafCapacities
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\/20261129130640\_AddLeafCapacities\.Designer\.cs\:1
+
+CreateNew
+
+```text
+Generated metadata of the new migration
+```
+
+LighthouseAppContextModelSnapshot
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\/LighthouseAppContextModelSnapshot\.cs\:1
+
+Extend
+
+```text
+The provider's one model snapshot, regenerated in place by CreateMigration
 ```
 
 ##### Impact
@@ -8156,16 +8228,6 @@ Changed
 Extended composition-root for slice S5; consumers listed in the slice's agreements change in the same commit
 ```
 
-migration
-
-Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\:1
-
-Changed
-
-```text
-AddLeafCapacities and the model snapshot, SQLite and Postgres
-```
-
 test
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/HistoricalSchemaPatch\.cs\:1
@@ -8254,16 +8316,6 @@ Changed
 
 ```text
 Registers AddLeafCapacity and seeds LeafCapacities so forecasts read the copied values; recorded numbers stay equal
-```
-
-migration
-
-Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\:1
-
-Changed
-
-```text
-AddLeafCapacities and the model snapshot
 ```
 
 domain
@@ -8604,6 +8656,66 @@ Changed
 
 ```text
 New shared test double of ILeafCapacityStore
+```
+
+migration
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\/20261129130630\_AddLeafCapacities\.cs\:1
+
+Changed
+
+```text
+Expand-only AddLeafCapacities migration (Sqlite), made with CreateMigration: one new table, no existing column touched
+```
+
+migration
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\/20261129130630\_AddLeafCapacities\.Designer\.cs\:1
+
+Changed
+
+```text
+EF metadata of the AddLeafCapacities migration (Sqlite), made with CreateMigration
+```
+
+migration
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\/LighthouseAppContextModelSnapshot\.cs\:1
+
+Changed
+
+```text
+Model snapshot (Sqlite) gains the LeafCapacities entity; no existing entity changes
+```
+
+migration
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\/20261129130640\_AddLeafCapacities\.cs\:1
+
+Changed
+
+```text
+Expand-only AddLeafCapacities migration (Postgres), made with CreateMigration: one new table, no existing column touched
+```
+
+migration
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\/20261129130640\_AddLeafCapacities\.Designer\.cs\:1
+
+Changed
+
+```text
+EF metadata of the AddLeafCapacities migration (Postgres), made with CreateMigration
+```
+
+migration
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\/LighthouseAppContextModelSnapshot\.cs\:1
+
+Changed
+
+```text
+Model snapshot (Postgres) gains the LeafCapacities entity; no existing entity changes
 ```
 
 ##### Agreement

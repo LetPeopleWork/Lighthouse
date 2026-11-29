@@ -1702,7 +1702,7 @@
 "C": 2,
 "D": 18,
 "E": 6,
-"F": 1262,
+"F": 1271,
 "K": 6,
 "L": 8,
 "N": 39,
@@ -5952,12 +5952,6 @@
 "reason": "F249"
 },
 {
-"decision": "Changed",
-"kind": "migration",
-"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations:1",
-"reason": "F1163"
-},
-{
 "decision": "UnchangedCompatible",
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/HistoricalSchemaPatch.cs:1",
@@ -6010,12 +6004,6 @@
 "kind": "test-support",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:307",
 "reason": "F969"
-},
-{
-"decision": "Changed",
-"kind": "migration",
-"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations:1",
-"reason": "F1165"
 },
 {
 "decision": "Changed",
@@ -6220,6 +6208,42 @@
 "kind": "test-support",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/LeafCapacityFromTheTeam.cs:1",
 "reason": "F1175"
+},
+{
+"decision": "Changed",
+"kind": "migration",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/20261129130630_AddLeafCapacities.cs:1",
+"reason": "F1263"
+},
+{
+"decision": "Changed",
+"kind": "migration",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/20261129130630_AddLeafCapacities.Designer.cs:1",
+"reason": "F1264"
+},
+{
+"decision": "Changed",
+"kind": "migration",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F1265"
+},
+{
+"decision": "Changed",
+"kind": "migration",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/20261129130640_AddLeafCapacities.cs:1",
+"reason": "F1266"
+},
+{
+"decision": "Changed",
+"kind": "migration",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/20261129130640_AddLeafCapacities.Designer.cs:1",
+"reason": "F1267"
+},
+{
+"decision": "Changed",
+"kind": "migration",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F1268"
 }
 ],
 "laws": [
@@ -6370,12 +6394,6 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
 "reason": "F238",
 "symbol": "LighthouseAppContext"
-},
-{
-"decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations:1",
-"reason": "F1152",
-"symbol": "AddLeafCapacities"
 },
 {
 "decision": "Reuse",
@@ -6618,12 +6636,6 @@
 "symbol": "TeamMetricsServiceTests"
 },
 {
-"decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations:1",
-"reason": "F1161",
-"symbol": "AddLeafCapacities"
-},
-{
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs:7",
 "reason": "F1162",
@@ -6634,6 +6646,42 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/SimulatedRun.cs:13",
 "reason": "F1162",
 "symbol": "SimulatedRun"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/20261129130630_AddLeafCapacities.cs:9",
+"reason": "F1269",
+"symbol": "_20261129130630_AddLeafCapacities"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/20261129130630_AddLeafCapacities.Designer.cs:1",
+"reason": "F1270",
+"symbol": "_20261129130630_AddLeafCapacities"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F1271",
+"symbol": "LighthouseAppContextModelSnapshot"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/20261129130640_AddLeafCapacities.cs:9",
+"reason": "F1269",
+"symbol": "_20261129130640_AddLeafCapacities"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/20261129130640_AddLeafCapacities.Designer.cs:1",
+"reason": "F1270",
+"symbol": "_20261129130640_AddLeafCapacities"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F1271",
+"symbol": "LighthouseAppContextModelSnapshot"
 }
 ],
 "risks": [
@@ -6882,16 +6930,6 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations",
-"reason": "F1135"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations",
-"reason": "F1135"
-},
-{
-"change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Models/ThroughputSettings.cs",
 "reason": "F1136"
 },
@@ -6929,6 +6967,36 @@
 "change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/LeafCapacityFromTheTeam.cs",
 "reason": "F1144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/20261129130630_AddLeafCapacities.cs",
+"reason": "F1263"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/20261129130630_AddLeafCapacities.Designer.cs",
+"reason": "F1264"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs",
+"reason": "F1265"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/20261129130640_AddLeafCapacities.cs",
+"reason": "F1266"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/20261129130640_AddLeafCapacities.Designer.cs",
+"reason": "F1267"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs",
+"reason": "F1268"
 }
 ],
 "verification": [
@@ -7150,7 +7218,6 @@
 "F1132": "No migration drops or narrows anything, so the new forecasting table is additive",
 "F1133": "a data copy that loses values, covered by the upgrade copy scenario",
 "F1134": "Follows the S5 constructor or owner change",
-"F1135": "AddLeafCapacities and model snapshot",
 "F1136": "One window rule",
 "F1137": "Delegates to ThroughputSettings.For",
 "F1138": "Window-taking overload",
@@ -7163,7 +7230,6 @@
 "F115": "A Jira, Azure DevOps or CSV unit with no types, marked NeedsItemTypes, data kept, not refreshed",
 "F1150": "Forecasting's Domain is reached from outside by exactly one type, Lighthouse.Backend.Data.LighthouseAppContext, because the single EF context maps every table (ADR-275 decision 7) and LeafCapacity is an EF entity with its DbSet there. Rejected: an IEntityTypeConfiguration in Forecasting Adapters only relocates the edge (the context must then name the configuration), and ApplyConfigurationsFromAssembly hides it from the IL rule. The list in ForecastingModuleBoundariesArchUnitTest keeps this one entry with its reason and still only shrinks otherwise.",
 "F1151": "Kept for TeamDto, SLE, Refinement and the process-behaviour writer; now delegates to ThroughputSettings.For, so the window rule has one owner",
-"F1152": "Expand-only migration per provider made with CreateMigration; one new table, no existing column touched",
 "F1153": "It patches new columns on Deliveries only; a new table needs no patch",
 "F1154": "The existing window value type gains the one rule that both the Team copy and LeafCapacity call",
 "F1157": "Holds each Team of a run; carries its LeafCapacity Feature WIP so SimulatedRun stops reading Team.FeatureWIP",
@@ -7171,11 +7237,8 @@
 "F1159": "One test double of ILeafCapacityStore answering from a Team, shared by the ForecastService construction sites instead of each building a store",
 "F116": "A unit subset holding a type its connection does not map to its level",
 "F1160": "Existing test or support; follows the S5 constructor or owner change in place, no parallel test",
-"F1161": "Expand-only migration per provider made with CreateMigration; one new table",
 "F1162": "Existing owner of this responsibility; extended in place for S5, no parallel owner",
-"F1163": "AddLeafCapacities and the model snapshot, SQLite and Postgres",
 "F1164": "A new table, no new Deliveries column",
-"F1165": "AddLeafCapacities and the model snapshot",
 "F1166": "Gains For, the one window rule",
 "F1167": "GetThroughputSettings delegates to ThroughputSettings.For; columns kept as the dual-written copy",
 "F1168": "New GetForecastThroughputStatus overload taking the window; existing members unchanged",
@@ -7260,7 +7323,16 @@
 "F1260": "Only the database context reaches Forecasting's Domain from outside, with its reason listed; FlowMetrics' Application reaches Forecasting only through its listed edges, and every listed edge is still made.",
 "F1261": "Forecasting alone owns a Team's forecasting inputs; no other part of the product reaches into how it keeps them.",
 "F1262": "A new FlowMetrics Application edge into Forecasting that is also added to the list: passes the Domain rule; the FlowMetrics outbound rule names listed edges, so a reviewer sees it in the list diff.",
+"F1263": "Expand-only AddLeafCapacities migration (Sqlite), made with CreateMigration: one new table, no existing column touched",
+"F1264": "EF metadata of the AddLeafCapacities migration (Sqlite), made with CreateMigration",
+"F1265": "Model snapshot (Sqlite) gains the LeafCapacities entity; no existing entity changes",
+"F1266": "Expand-only AddLeafCapacities migration (Postgres), made with CreateMigration: one new table, no existing column touched",
+"F1267": "EF metadata of the AddLeafCapacities migration (Postgres), made with CreateMigration",
+"F1268": "Model snapshot (Postgres) gains the LeafCapacities entity; no existing entity changes",
+"F1269": "A new migration per provider; no existing migration owns the LeafCapacities table",
 "F127": "Connector kind not modelled: every empty unit is marked; Linear and ServiceNow exemption tested by examples",
+"F1270": "Generated metadata of the new migration",
+"F1271": "The provider's one model snapshot, regenerated in place by CreateMigration",
 "F128": "Commit inserts the structure row without the fixed-key check",
 "F13": "Names and item types get one source before any screen shows a level.",
 "F130": "Re-derivation copies the old list without intersecting the mapping",
