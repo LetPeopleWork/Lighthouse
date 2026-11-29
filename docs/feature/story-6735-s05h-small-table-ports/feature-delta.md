@@ -417,3 +417,7 @@ Platform lane   ──┘     GetById/GetByPredicate Platform lane   ──► I
   its replacement port (for example `IRepository<Feature>` → `IFeatureRepository`, `IRepository<OAuthCredential>` →
   `IOAuthCredentialReader`), and adds nothing else. This is the same consequential edit as above, and the
   candidate review checks each one. Raised by the S4 acceptance designer.
+- **New port and adapter types join the membership maps (host, engineering choice, 2026-11-29).** The module
+  membership and published-contract maps (`TrackerIntegrationMembership.cs`, `ContextContractsMembership.cs`,
+  `TrackerIntegrationPublishesItsContractsArchUnitTest.cs`) list every type a module owns, and their tests fail on
+  an unlisted one. A slice that creates a port or an adapter adds exactly those types there. Raised by the S4 crafter.

@@ -122,7 +122,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(instance.NewCredentialAsHeldNow(), Does.Contain($":{SealedPrefix}new-access:{SealedPrefix}new-refresh:"), $"On {database}, the added credential was not stored with its tokens protected exactly once. Add then Save must write the tokens as the database context protects them.");
+                Assert.That(instance.NewCredentialAsHeldNow(), Does.Contain($"=>{SealedPrefix}new-access:{SealedPrefix}new-refresh:"), $"On {database}, the added credential was not stored with its tokens protected exactly once. Add then Save must write the tokens as the database context protects them.");
                 Assert.That(instance.NewCredentialAsReadInTheNextScope(), Is.EqualTo(instance.NewCredentialAsHeldNow()), $"On {database}, a second reader did not find the added credential with the token strings the table holds. Add then Save must write the row, and the reader must give it back unchanged.");
             }
         }

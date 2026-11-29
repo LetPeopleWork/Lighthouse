@@ -30,6 +30,10 @@ namespace Lighthouse.Backend.Tests.Architecture
     {
         private const string TrackerIntegrationModule = @"^Lighthouse\.Backend\.Modules\.TrackerIntegration(\.|$)";
 
+        // The module's own persistence adapters are the stored records, and its start-up type, which lives in the module's root
+        // namespace, only registers them; neither is a type that reads records, so neither is a source of the repository rule.
+        private const string TheModuleBesidesItsPersistenceAdaptersAndItsStartUp = @"^Lighthouse\.Backend\.Modules\.TrackerIntegration\.(?!Adapters\.Persistence(\.|$))";
+
         private const string TrackerIntegrationDomain = @"^Lighthouse\.Backend\.Modules\.TrackerIntegration\.Domain(\.|$)";
 
         private const string TrackerIntegrationApplication = @"^Lighthouse\.Backend\.Modules\.TrackerIntegration\.(Application|Contracts)(\.|$)";
@@ -538,7 +542,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static OutboundVerdict RepositoriesRule(ModuleDefinition module, string trackerIntegration, IReadOnlyCollection<string> listed)
             => ModuleRules.OutboundEdges(
                 module,
-                trackerIntegration,
+                trackerIntegration == TrackerIntegrationModule ? TheModuleBesidesItsPersistenceAdaptersAndItsStartUp : trackerIntegration,
                 RepositoryRecognition.StoredRecordsPattern,
                 listed,
                 $"Types in Tracker integration, namespaces matching \"{trackerIntegration}\", should reach the stored records, namespaces matching " +
