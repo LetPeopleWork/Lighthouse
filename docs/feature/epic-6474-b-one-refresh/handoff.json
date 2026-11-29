@@ -1,7 +1,8 @@
 {
 "counters": {
 "D": 6,
-"F": 387,
+"E": 9,
+"F": 405,
 "K": 6,
 "L": 13,
 "N": 12,
@@ -2626,6 +2627,82 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F389",
+"promises": [
+"P1"
+],
+"text": "F388"
+},
+{
+"id": "E2",
+"lacuna": "F391",
+"promises": [
+"P1"
+],
+"text": "F390"
+},
+{
+"id": "E3",
+"lacuna": "F393",
+"promises": [
+"P2"
+],
+"text": "F392"
+},
+{
+"id": "E4",
+"lacuna": "F395",
+"promises": [
+"P2"
+],
+"text": "F394"
+},
+{
+"id": "E5",
+"lacuna": "F397",
+"promises": [
+"P3"
+],
+"text": "F396"
+},
+{
+"id": "E6",
+"lacuna": "F399",
+"promises": [
+"P3"
+],
+"text": "F398"
+},
+{
+"id": "E7",
+"lacuna": "F401",
+"promises": [
+"P3"
+],
+"text": "F400"
+},
+{
+"id": "E8",
+"lacuna": "F403",
+"promises": [
+"P4"
+],
+"text": "F402"
+},
+{
+"id": "E9",
+"lacuna": "F405",
+"promises": [
+"P4"
+],
+"text": "F404"
+}
+]
+},
 "facts": {
 "F1": "Epic 6474 feature B: slices 10, 12, 16 and 13 of docs/feature/epic-6474-one-structure. Feature-level settings move to an extension keyed by unit id; one refresh per unit with steps chosen by level; one organisation setting says how fresh the data must be; permissions, free-tier limits, reports and history resolve through the unit and its level.",
 "F10": "Refreshing a Team or a Portfolio runs one refresh with level-chosen steps and gives the same numbers and events in the same order (slice 12, ADO Story 6494).",
@@ -2896,9 +2973,27 @@
 "F385": "Benjamin Huser-Berta (maintainer), 2026-11-29, in chat (P3 wording approved)",
 "F386": "Precision only: minutes are whole numbers, so the request comes no later than the value, not strictly before it (model counterexample at a value of 1).",
 "F387": "Level 3 and beyond (Epic 6455); a freshness value per unit; the Organisation shell and the visible level slices (features C and D).",
+"F388": "After the upgrade, every Portfolio's settings page and API answer shows the same values as before (default-size guess, size estimate, feature owner, dependency fields and their follow-the-default sources, ignore-dependencies, owning team), and a saved change is still shown after reload.",
+"F389": "An oracle that checks the payload shape does not see a default-size guess or forecast fingerprint lost or reset for an existing Portfolio during the move, or a changed value that reads back stale.",
 "F39": "IConfiguration for Start Delay",
+"F390": "A Portfolio's forecast answers (how-many and when) are the same after the upgrade as before it, and a forecast is not needlessly recomputed or wrongly kept stale because the stored input fingerprint moved.",
+"F391": "A payload or schema oracle does not see whether the moved fingerprint still tells the system correctly when forecast inputs changed; the user sees only a forecast that is stale or recomputed without cause.",
+"F392": "Refreshing a Team and refreshing a Portfolio each run the steps that belong to their level, and the numbers a user sees for every unit (pinned numbers) are the same as before, with no step run twice or skipped.",
+"F393": "An oracle that checks one refresh path does not see a step skipped or duplicated for one level, or a pinned number that changes only for some units.",
+"F394": "A refresh publishes the same events in the same order as before, and units still queue for update under the same keys, so a user triggering a refresh sees the same progress and results and no duplicate or lost update.",
+"F395": "Event order and queue keys are seen only across a whole refresh; an oracle on single steps does not see a reordering, a missing event, or two refreshes of one unit running at once.",
+"F396": "Settings, Organization, Refresh shows one value per level (not two refresh types with three numbers each), in minutes, named in the configured words, with 300 on a new install, and Start Delay is no longer shown as an organisation setting.",
+"F397": "A test of the stored values does not see the screen: labels in the configured words, one row per level, and the absence of the old fields and of Start Delay.",
+"F398": "After the upgrade, each level's value equals its old Interval plus Refresh After, so no Team or Portfolio refreshes less often than before.",
+"F399": "A fresh-install oracle does not see an upgraded installation with non-default old numbers, including different values per level and edge values.",
 "F4": "Every Team and Portfolio refreshes through one refresh per unit whose steps are chosen by its level; the pinned numbers of every unit, the published refresh events and their order, and the update queue keys stay as today.",
 "F40": "API -> Application -> Domain; Work Items, Forecasting, Access, Licensing, Reports and Flow metrics reach Organisation set-up only through its Contracts; Organisation set-up never reaches them.",
+"F400": "A unit's refresh is requested no later than the moment its data reaches its level's value (checked first after Start Delay, and at a value of 1 minute not later than that minute); a slow or failed tracker fetch may still leave data older, and the user is not told otherwise.",
+"F401": "Timing needs a clock-driven observation across units of different ages and levels; a single-moment check does not see a unit that waits too long, or one refreshed too early after startup.",
+"F402": "Permissions, free-tier limits, report owners and snapshot owners behave as before for every Team and Portfolio; stored values, wire values, statuses and API answers are unchanged and System Admin is unchanged.",
+"F403": "An oracle on one unit level does not see a permission, limit, report owner or snapshot owner that changes for the other level, or a changed status or wire value.",
+"F404": "When a free-tier limit blocks adding a unit, the message names that level's configured unit word, in plural, or singular when the limit is 1.",
+"F405": "A check with default words does not see a renamed unit word or a limit of 1, and does not see the same message wrongly worded for the other level. This is a changed value, not a regression.",
 "F41": "Pinned numbers per unit (slice 01 unit-numbers.expected.json) after a refresh or upgrade",
 "F42": "Which table a value was read from; dual-written copies",
 "F43": "Settings payload of a unit as serialized JSON",
