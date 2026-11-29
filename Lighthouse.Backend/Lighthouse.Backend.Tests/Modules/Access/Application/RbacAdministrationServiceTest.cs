@@ -11,10 +11,12 @@ using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
+using System.Data.Common;
 using System.Security.Claims;
 
 namespace Lighthouse.Backend.Tests.Modules.Access.Application
@@ -3741,6 +3743,114 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             }
         }
 
+        [Test]
+        public async Task RemoveUnitAssignmentsAsync_WhenAnotherDeletionChangesTheKeyBeforeTheFirstClaim_TriesAgain_AndRemovesTheRowsAndTheKey()
+        {
+            using var connection = AnOpenRelationalConnection();
+            var anotherDeletion = new AnotherWriterBeforeTheClaim(times: 1, () => ChangeEveryKeysToken);
+            using var context = ARelationalContext(connection, anotherDeletion);
+            AssignmentsOn(context, PermissionScopeType.Team, 3);
+            AKeyOn(context, (PermissionScopeType.Team, 3));
+            await context.SaveChangesAsync();
+
+            var result = await CreateSubject(context, emergencySubjects: []).RemoveUnitAssignmentsAsync(PermissionScopeType.Team, 3);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Succeeded, Is.True, result.Message);
+                Assert.That(anotherDeletion.ClaimsTried, Is.EqualTo(2), "The first claim found the key changed, so the removal read again and claimed it a second time.");
+                Assert.That(AssignmentsKept(context), Is.Empty);
+                Assert.That(context.ApiKeys.AsNoTracking().Count(), Is.Zero);
+                Assert.That(context.ApiKeyPermissions.AsNoTracking().Count(), Is.Zero);
+            }
+        }
+
+        [Test]
+        public async Task RemoveUnitAssignmentsAsync_WhenTheKeyChangesBeforeEachOfFiveClaims_FailsWithItsReason_AndEveryKeyKeepsEveryRow()
+        {
+            using var connection = AnOpenRelationalConnection();
+            var otherDeletions = new AnotherWriterBeforeTheClaim(times: 5, () => ChangeEveryKeysToken);
+            using var context = ARelationalContext(connection, otherDeletions);
+            AssignmentsOn(context, PermissionScopeType.Team, 3);
+            var key = AKeyOn(context, (PermissionScopeType.Team, 3));
+            await context.SaveChangesAsync();
+
+            var result = await CreateSubject(context, emergencySubjects: []).RemoveUnitAssignmentsAsync(PermissionScopeType.Team, 3);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Succeeded, Is.False);
+                Assert.That(result.ErrorCode, Is.EqualTo(RbacOperationErrorCodes.UnitAssignmentsKeptChanging));
+                Assert.That(result.Message, Does.Contain("Team 3").And.Contain("each of 5 attempts").And.Contain("again"));
+                Assert.That(otherDeletions.ClaimsTried, Is.EqualTo(5));
+                Assert.That(AssignmentsKept(context), Is.EquivalentTo(EveryAssignmentOnTeam3));
+                Assert.That(context.ApiKeyPermissions.AsNoTracking().Select(row => $"{row.ApiKeyId} on {row.ScopeType} {row.ScopeId}").ToList(),
+                    Is.EqualTo(new[] { $"{key.Id} on Team 3" }));
+            }
+        }
+
+        [Test]
+        public async Task RemoveUnitAssignmentsAsync_AKeyWhoseRowOnTheUnitAppearsAfterTheRead_KeepsThatRow()
+        {
+            using var connection = AnOpenRelationalConnection();
+            ApiKey? keySavedMeanwhile = null;
+            var keyEditBeforeTheClaim = new AnotherWriterBeforeTheClaim(times: 1, () => ARowOnTeam3For(keySavedMeanwhile!));
+            using var context = ARelationalContext(connection, keyEditBeforeTheClaim);
+            AKeyOn(context, (PermissionScopeType.Team, 3));
+            keySavedMeanwhile = AKeyOn(context, (PermissionScopeType.Portfolio, 9));
+            await context.SaveChangesAsync();
+
+            var result = await CreateSubject(context, emergencySubjects: []).RemoveUnitAssignmentsAsync(PermissionScopeType.Team, 3);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Succeeded, Is.True, result.Message);
+                Assert.That(context.ApiKeys.AsNoTracking().Select(key => key.Id).ToList(), Is.EqualTo(new[] { keySavedMeanwhile.Id }),
+                    "The key the removal read loses its only row and is deleted; the key that got its row after the read is not touched.");
+                Assert.That(context.ApiKeyPermissions.AsNoTracking().Select(row => $"{row.ApiKeyId} on {row.ScopeType} {row.ScopeId}").ToList(),
+                    Is.EquivalentTo(new[] { $"{keySavedMeanwhile.Id} on Portfolio 9", $"{keySavedMeanwhile.Id} on Team 3" }));
+            }
+        }
+
+        private static readonly string[] EveryAssignmentOnTeam3 = ["user TeamAdmin on Team 3", "user Viewer on Team 3", "group on Team 3"];
+
+        private const string ChangeEveryKeysToken = "UPDATE \"ApiKeys\" SET \"ConcurrencyToken\" = lower(hex(randomblob(16)))";
+
+        private static string ARowOnTeam3For(ApiKey key)
+            => "INSERT INTO \"ApiKeyPermissions\" (\"ApiKeyId\", \"Role\", \"ScopeType\", \"ScopeId\", \"GrantedAt\") " +
+                $"VALUES ({key.Id}, {(int)UserRole.Viewer}, {(int)PermissionScopeType.Team}, 3, '2026-03-14 09:30:00')";
+
+        // Stands in for a second deletion or a key edit that commits between the removal's read of the keys and its claim
+        // of the first one: it runs its statement on the removal's own connection and transaction just before that claim.
+        // On SQLite the rollback of a lost attempt also undoes the statement, which is what a retry should see anyway,
+        // because the next attempt reads the keys again.
+        private sealed class AnotherWriterBeforeTheClaim(int times, Func<string> statement) : DbCommandInterceptor
+        {
+            public int ClaimsTried { get; private set; }
+
+            public override async ValueTask<InterceptionResult<int>> NonQueryExecutingAsync(
+                DbCommand command, CommandEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
+            {
+                if (IsAClaimOfAnApiKey(command))
+                {
+                    ClaimsTried++;
+                    if (ClaimsTried <= times)
+                    {
+                        await using var interference = command.Connection!.CreateCommand();
+                        interference.Transaction = command.Transaction;
+                        interference.CommandText = statement();
+                        await interference.ExecuteNonQueryAsync(cancellationToken);
+                    }
+                }
+
+                return result;
+            }
+
+            private static bool IsAClaimOfAnApiKey(DbCommand command)
+                => command.CommandText.TrimStart().StartsWith("UPDATE \"ApiKeys\"", StringComparison.Ordinal)
+                    && command.CommandText.Contains("\"ConcurrencyToken\"", StringComparison.Ordinal);
+        }
+
         // The removal claims API keys with a single UPDATE whose affected-row count is the verdict, which the in-memory
         // provider cannot run, so these rows use SQLite.
         private static SqliteConnection AnOpenRelationalConnection()
@@ -3750,10 +3860,10 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             return connection;
         }
 
-        private LighthouseAppContext ARelationalContext(SqliteConnection connection)
+        private LighthouseAppContext ARelationalContext(SqliteConnection connection, params IInterceptor[] interceptors)
         {
             var context = new LighthouseAppContext(
-                new DbContextOptionsBuilder<LighthouseAppContext>().UseSqlite(connection).Options, cryptoService.Object, appContextLogger.Object);
+                new DbContextOptionsBuilder<LighthouseAppContext>().UseSqlite(connection).AddInterceptors(interceptors).Options, cryptoService.Object, appContextLogger.Object);
             context.Database.EnsureCreated();
             return context;
         }
