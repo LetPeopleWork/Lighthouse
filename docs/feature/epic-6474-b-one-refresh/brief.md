@@ -91,7 +91,7 @@ Amend P4 to maintainer decision MA5: free-tier messages use the level's configur
 None.
 
 ```text
-Level 3 and beyond (Epic 6455); a freshness value per level; the Organisation shell and the visible level slices (features C and D).
+Level 3 and beyond (Epic 6455); a freshness value per unit; the Organisation shell and the visible level slices (features C and D).
 ```
 
 ## Decisions

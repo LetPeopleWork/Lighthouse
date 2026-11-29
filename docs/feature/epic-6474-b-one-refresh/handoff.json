@@ -1,7 +1,7 @@
 {
 "counters": {
 "D": 6,
-"F": 386,
+"F": 387,
 "K": 6,
 "L": 13,
 "N": 12,
@@ -2895,6 +2895,7 @@
 "F384": "Settings, Organization, Refresh and ordering holds one value per level, the oldest the data of any unit on that level may be in minutes (default 300 on a new install), named in the configured words, instead of two refresh types with three numbers each; after the upgrade each level takes its own Interval plus Refresh After, so no Team or Portfolio refreshes less often than before; a refresh is requested no later than when a unit's data reaches its level's value (a failed or slow tracker fetch can still leave it older), and the first check runs after Start Delay, which is no longer an organisation setting.",
 "F385": "Benjamin Huser-Berta (maintainer), 2026-11-29, in chat (P3 wording approved)",
 "F386": "Precision only: minutes are whole numbers, so the request comes no later than the value, not strictly before it (model counterexample at a value of 1).",
+"F387": "Level 3 and beyond (Epic 6455); a freshness value per unit; the Organisation shell and the visible level slices (features C and D).",
 "F39": "IConfiguration for Start Delay",
 "F4": "Every Team and Portfolio refreshes through one refresh per unit whose steps are chosen by its level; the pinned numbers of every unit, the published refresh events and their order, and the update queue keys stay as today.",
 "F40": "API -> Application -> Domain; Work Items, Forecasting, Access, Licensing, Reports and Flow metrics reach Organisation set-up only through its Contracts; Organisation set-up never reaches them.",
@@ -2927,7 +2928,6 @@
 "F67": "No existing type owns this part; see the slice decisions for why it is new",
 "F68": "Existing owner of this part, extended in place for the slice",
 "F69": "Reads or writes the Feature-level records",
-"F7": "Level 3 and beyond (Epic 6455); a freshness value per level; the Organisation shell and the visible level slices (features C and D).",
 "F70": "Same fields, now filled from the record",
 "F71": "Reads the dual-written columns, equal to the record",
 "F72": "Two new tables; Create-Migration.ps1 generates the migration files",
@@ -3000,7 +3000,7 @@
 }
 ],
 "scope_out": [
-"F7"
+"F387"
 ],
 "slices": [
 {
