@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
@@ -503,8 +504,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             services.AddScoped<IFeatureBlockedTransitionRepository, FeatureBlockedTransitionRepository>();
             services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOptionalFeatureReader, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OptionalFeatureReader>();
             services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures.IOptionalFeatureStore, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OptionalFeatureStore>();
-            services.AddScoped<IRepository<BlackoutPeriod>, BlackoutPeriodRepository>();
-            services.AddScoped<IRepository<RecurringBlackoutRule>, RecurringBlackoutRuleRepository>();
+            services.AddScoped<IBlackoutPeriodStore, BlackoutPeriodStore>();
+            services.AddScoped<IRecurringBlackoutRuleStore, RecurringBlackoutRuleStore>();
 
             services.AddScoped<IWorkTrackingConnectorFactory, WorkTrackingConnectorFactory>();
             services.AddScoped<CsvWorkTrackingConnector>();

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Cache;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Factories;
@@ -1084,8 +1085,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped<IFeatureBlockedTransitionRepository, FeatureBlockedTransitionRepository>();
             services.AddScoped<IOptionalFeatureReader, OptionalFeatureReader>();
             services.AddScoped<IOptionalFeatureStore, OptionalFeatureStore>();
-            services.AddScoped<IRepository<BlackoutPeriod>, BlackoutPeriodRepository>();
-            services.AddScoped<IRepository<RecurringBlackoutRule>, RecurringBlackoutRuleRepository>();
+            services.AddScoped<IBlackoutPeriodStore, BlackoutPeriodStore>();
+            services.AddScoped<IRecurringBlackoutRuleStore, RecurringBlackoutRuleStore>();
             services.AddScoped<IDeliveryRepository, DeliveryRepository>();
             services.AddScoped<IDeliveryMetricSnapshotRepository, DeliveryMetricSnapshotRepository>();
             services.AddScoped<ISizingLogRepository, SizingLogRepository>();

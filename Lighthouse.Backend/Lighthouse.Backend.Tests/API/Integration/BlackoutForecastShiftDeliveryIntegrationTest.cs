@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -63,7 +64,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
         private void ConfigureBlackoutPeriod(DateTime start, DateTime end)
         {
-            var repository = ServiceProvider.GetRequiredService<IRepository<BlackoutPeriod>>();
+            var repository = ServiceProvider.GetRequiredService<IBlackoutPeriodStore>();
             repository.Add(new BlackoutPeriod
             {
                 Start = DateOnly.FromDateTime(start),

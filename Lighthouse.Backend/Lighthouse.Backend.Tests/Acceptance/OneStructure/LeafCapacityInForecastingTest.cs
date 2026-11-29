@@ -680,8 +680,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped<IFeatureBlockedTransitionRepository, FeatureBlockedTransitionRepository>();
             services.AddScoped<IOptionalFeatureReader, OptionalFeatureReader>();
             services.AddScoped<IOptionalFeatureStore, OptionalFeatureStore>();
-            services.AddScoped<IRepository<BlackoutPeriod>, BlackoutPeriodRepository>();
-            services.AddScoped<IRepository<RecurringBlackoutRule>, RecurringBlackoutRuleRepository>();
+            services.AddScoped<IBlackoutPeriodStore, BlackoutPeriodStore>();
+            services.AddScoped<IRecurringBlackoutRuleStore, RecurringBlackoutRuleStore>();
             services.AddScoped<IBlackoutPeriodService, BlackoutPeriodService>();
             services.AddScoped<IDeliveryRepository, DeliveryRepository>();
             services.AddScoped<IDeliveryMetricSnapshotRepository, DeliveryMetricSnapshotRepository>();

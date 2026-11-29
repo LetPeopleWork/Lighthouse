@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Startup;
 using Lighthouse.Backend.Modules.Forecasting;
@@ -262,8 +263,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped<IFeatureBlockedTransitionRepository, FeatureBlockedTransitionRepository>();
             services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOptionalFeatureReader, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OptionalFeatureReader>();
             services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures.IOptionalFeatureStore, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OptionalFeatureStore>();
-            services.AddScoped<IRepository<BlackoutPeriod>, BlackoutPeriodRepository>();
-            services.AddScoped<IRepository<RecurringBlackoutRule>, RecurringBlackoutRuleRepository>();
+            services.AddScoped<IBlackoutPeriodStore, BlackoutPeriodStore>();
+            services.AddScoped<IRecurringBlackoutRuleStore, RecurringBlackoutRuleStore>();
             services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
             services.AddScoped<IRepository<TerminologyEntry>, TerminologyRepository>();
             services.AddScoped<IDeliveryRepository, DeliveryRepository>();

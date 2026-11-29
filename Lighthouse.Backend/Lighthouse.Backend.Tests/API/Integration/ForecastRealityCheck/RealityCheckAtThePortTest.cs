@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.Cache;
 using Lighthouse.Backend.Models;
@@ -144,8 +145,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
             services.AddScoped<IFeatureOrderingPolicyProvider, FeatureOrderingPolicyProvider>();
             services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOptionalFeatureReader, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OptionalFeatureReader>();
             services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures.IOptionalFeatureStore, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OptionalFeatureStore>();
-            services.AddScoped<IRepository<BlackoutPeriod>, BlackoutPeriodRepository>();
-            services.AddScoped<IRepository<RecurringBlackoutRule>, RecurringBlackoutRuleRepository>();
+            services.AddScoped<IBlackoutPeriodStore, BlackoutPeriodStore>();
+            services.AddScoped<IRecurringBlackoutRuleStore, RecurringBlackoutRuleStore>();
             services.AddScoped<IBlackoutPeriodService, BlackoutPeriodService>();
             services.AddScoped<IRuleEvaluator<WorkItem>, RuleEvaluator<WorkItem>>();
             services.AddScoped<IRuleFieldProvider<WorkItem>, WorkItemFieldProvider>();

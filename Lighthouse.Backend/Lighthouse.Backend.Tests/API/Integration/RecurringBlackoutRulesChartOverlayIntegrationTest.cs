@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Application;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -179,7 +181,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         {
             var secondDay = DateOnly.FromDateTime(WindowStart.AddDays(1));
             using var scope = factory.Services.CreateScope();
-            var repository = scope.ServiceProvider.GetRequiredService<IRepository<BlackoutPeriod>>();
+            var repository = scope.ServiceProvider.GetRequiredService<IBlackoutPeriodStore>();
             repository.Add(new BlackoutPeriod { Start = secondDay, End = secondDay, Description = "Company shutdown" });
             repository.Save().GetAwaiter().GetResult();
         }
@@ -187,10 +189,10 @@ namespace Lighthouse.Backend.Tests.API.Integration
         private void RemoveAllOneOffPeriods()
         {
             using var scope = factory.Services.CreateScope();
-            var repository = scope.ServiceProvider.GetRequiredService<IRepository<BlackoutPeriod>>();
+            var repository = scope.ServiceProvider.GetRequiredService<IBlackoutPeriodStore>();
             foreach (var period in repository.GetAll().ToList())
             {
-                repository.Remove(period);
+                repository.Remove(period.Id);
             }
             repository.Save().GetAwaiter().GetResult();
         }

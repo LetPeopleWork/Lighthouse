@@ -11,13 +11,13 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
     [TestFixture]
     public class RecurringBlackoutRuleServiceTest
     {
-        private Mock<IRepository<RecurringBlackoutRule>> repositoryMock;
+        private Mock<IRecurringBlackoutRuleStore> repositoryMock;
         private Mock<IDomainEventDispatcher> dispatcherMock;
 
         [SetUp]
         public void SetUp()
         {
-            repositoryMock = new Mock<IRepository<RecurringBlackoutRule>>();
+            repositoryMock = new Mock<IRecurringBlackoutRuleStore>();
             dispatcherMock = new Mock<IDomainEventDispatcher>();
         }
 
@@ -125,7 +125,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         public async Task Update_ExistingRule_AppliesChangesAndSaves()
         {
             var existing = CreateRule(id: 7, start: new DateOnly(2026, 6, 1));
-            repositoryMock.Setup(r => r.GetById(7)).Returns(existing);
+            repositoryMock.Setup(r => r.FindById(7)).Returns(existing);
 
             var dto = ValidDto();
             dto.Weekdays = [DayOfWeek.Tuesday, DayOfWeek.Thursday];
@@ -160,7 +160,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(exception!.Message, Is.EqualTo("Select at least one weekday for the rule to repeat on."));
-                repositoryMock.Verify(r => r.GetById(It.IsAny<int>()), Times.Never);
+                repositoryMock.Verify(r => r.FindById(It.IsAny<int>()), Times.Never);
                 repositoryMock.Verify(r => r.Save(), Times.Never);
                 VerifyBlackoutConfigurationChangedPublished(Times.Never());
             }
@@ -169,7 +169,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [Test]
         public void Update_UnknownId_ThrowsKeyNotFoundWithId()
         {
-            repositoryMock.Setup(r => r.GetById(42)).Returns((RecurringBlackoutRule?)null);
+            repositoryMock.Setup(r => r.FindById(42)).Returns((RecurringBlackoutRule?)null);
 
             var exception = Assert.Throws<KeyNotFoundException>(() => CreateSubject().Update(42, ValidDto()).GetAwaiter().GetResult());
 

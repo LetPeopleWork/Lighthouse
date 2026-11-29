@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.API.DTO.Reports;
 using Lighthouse.Backend.Cache;
 using Lighthouse.Backend.Data;
@@ -359,8 +360,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures.IOptionalFeatureStore, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OptionalFeatureStore>();
             services.AddScoped<IWorkItemRepository, WorkItemRepository>();
             services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();
-            services.AddScoped<IRepository<BlackoutPeriod>, BlackoutPeriodRepository>();
-            services.AddScoped<IRepository<RecurringBlackoutRule>, RecurringBlackoutRuleRepository>();
+            services.AddScoped<IBlackoutPeriodStore, BlackoutPeriodStore>();
+            services.AddScoped<IRecurringBlackoutRuleStore, RecurringBlackoutRuleStore>();
             services.AddScoped<IBlackoutPeriodService, BlackoutPeriodService>();
             services.AddScoped<IRecurringBlackoutRuleService, RecurringBlackoutRuleService>();
             services.AddScoped<IRuleEvaluator<WorkItem>, RuleEvaluator<WorkItem>>();

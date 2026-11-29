@@ -2,13 +2,12 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Platform.DomainEvents;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 {
-    public class RecurringBlackoutRuleService(IRepository<RecurringBlackoutRule> repository, IDomainEventDispatcher domainEventDispatcher) : IRecurringBlackoutRuleService
+    public class RecurringBlackoutRuleService(IRecurringBlackoutRuleStore repository, IDomainEventDispatcher domainEventDispatcher) : IRecurringBlackoutRuleService
     {
-        private readonly IRepository<RecurringBlackoutRule> repository = repository ?? throw new ArgumentNullException(nameof(repository));
+        private readonly IRecurringBlackoutRuleStore repository = repository ?? throw new ArgumentNullException(nameof(repository));
 
         private readonly IDomainEventDispatcher domainEventDispatcher = domainEventDispatcher ?? throw new ArgumentNullException(nameof(domainEventDispatcher));
 
@@ -38,7 +37,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
         {
             Validate(dto);
 
-            var existing = repository.GetById(id)
+            var existing = repository.FindById(id)
                 ?? throw new KeyNotFoundException($"Recurring blackout rule with id {id} not found.");
 
             existing.Weekdays = [.. dto.Weekdays];

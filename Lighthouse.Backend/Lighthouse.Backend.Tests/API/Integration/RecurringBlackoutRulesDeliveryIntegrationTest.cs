@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -221,10 +222,10 @@ namespace Lighthouse.Backend.Tests.API.Integration
         private void RemoveAllOneOffPeriods()
         {
             using var scope = Factory.Services.CreateScope();
-            var repository = scope.ServiceProvider.GetRequiredService<IRepository<BlackoutPeriod>>();
+            var repository = scope.ServiceProvider.GetRequiredService<IBlackoutPeriodStore>();
             foreach (var period in repository.GetAll().ToList())
             {
-                repository.Remove(period);
+                repository.Remove(period.Id);
             }
             repository.Save().GetAwaiter().GetResult();
         }

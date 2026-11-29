@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using System.Reflection;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
@@ -36,6 +37,12 @@ namespace Lighthouse.Backend.Tests.Architecture
             typeof(Team).FullName!,
             typeof(BlackoutPeriod).FullName!,
             typeof(RecurringBlackoutRule).FullName!,
+        };
+
+        private static readonly HashSet<string> StoresOfThoseTables = new(StringComparer.Ordinal)
+        {
+            typeof(IBlackoutPeriodStore).FullName!,
+            typeof(IRecurringBlackoutRuleStore).FullName!,
         };
 
         private static readonly HashSet<string> RepositoryWrites = new(StringComparer.Ordinal) { "Add", "AddRange", "Update", "Remove" };
@@ -159,6 +166,11 @@ namespace Lighthouse.Backend.Tests.Architecture
                             || generic.GenericArguments.Any(argument => TablesWrittenOnlyThroughTheirDoors.Contains(argument.FullName))));
             }
 
+            if (StoresOfThoseTables.Contains(declaringType.FullName))
+            {
+                return RepositoryWrites.Contains(called.Name);
+            }
+
             return RepositoryWrites.Contains(called.Name)
                 && declaringType is GenericInstanceType repository
                 && repository.ElementType.FullName == typeof(IRepository<>).FullName
@@ -239,7 +251,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         public sealed class AddsABlackoutThroughTheRepository : RefinementAtThePortTest
         {
-            public void Plant(BlackoutPeriod blackout) => NewScope().ServiceProvider.GetRequiredService<IRepository<BlackoutPeriod>>().Add(blackout);
+            public void Plant(BlackoutPeriod blackout) => NewScope().ServiceProvider.GetRequiredService<IBlackoutPeriodStore>().Add(blackout);
         }
 
         public sealed class ReachesTheTeamsTableThroughTheContext : RefinementAtThePortTest

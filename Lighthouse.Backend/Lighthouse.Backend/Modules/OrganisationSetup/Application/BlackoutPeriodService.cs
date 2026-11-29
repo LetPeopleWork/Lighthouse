@@ -3,15 +3,14 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Platform.DomainEvents;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 {
-    public class BlackoutPeriodService(IRepository<BlackoutPeriod> repository, IRepository<RecurringBlackoutRule> recurringRuleRepository, IDomainEventDispatcher domainEventDispatcher) : IBlackoutPeriodService
+    public class BlackoutPeriodService(IBlackoutPeriodStore repository, IRecurringBlackoutRuleStore recurringRuleRepository, IDomainEventDispatcher domainEventDispatcher) : IBlackoutPeriodService
     {
-        private readonly IRepository<BlackoutPeriod> repository = repository ?? throw new ArgumentNullException(nameof(repository));
+        private readonly IBlackoutPeriodStore repository = repository ?? throw new ArgumentNullException(nameof(repository));
 
-        private readonly IRepository<RecurringBlackoutRule> recurringRuleRepository = recurringRuleRepository ?? throw new ArgumentNullException(nameof(recurringRuleRepository));
+        private readonly IRecurringBlackoutRuleStore recurringRuleRepository = recurringRuleRepository ?? throw new ArgumentNullException(nameof(recurringRuleRepository));
 
         private readonly IDomainEventDispatcher domainEventDispatcher = domainEventDispatcher ?? throw new ArgumentNullException(nameof(domainEventDispatcher));
 
@@ -37,7 +36,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 
         public BlackoutPeriod? GetById(int id)
         {
-            return repository.GetById(id);
+            return repository.FindById(id);
         }
 
         public async Task<BlackoutPeriod> Create(BlackoutPeriodDto dto)
@@ -63,7 +62,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
         {
             ValidateDateRange(dto.Start, dto.End);
 
-            var existing = repository.GetById(id)
+            var existing = repository.FindById(id)
                 ?? throw new KeyNotFoundException($"Blackout period with id {id} not found.");
 
             existing.Start = dto.Start;

@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Classes().That().HaveFullName(RecurringBlackoutRuleFullName)
                 .Should().NotDependOnAny(Types().That().HaveFullNameMatching(RepositoryRecognition.RepositoryContracts))
                 .Because(
-                    "ADR-060: the recurring-rule entity must not acquire IRepository<RecurringBlackoutRule> or any " +
+                    "ADR-060: the recurring-rule entity must not acquire IRecurringBlackoutRuleStore or any " +
                     "repository. The union service fetches the rules and expands them into blackout days; the entity " +
                     "stays a pure data shape.")
                 .Check(Architecture);
@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 .Because(
                     "ADR-059 architectural enforcement: every forecast/chart eval path resolves blackout days through " +
                     "IBlackoutPeriodService.GetEffectiveBlackoutDays — the single union of one-off periods and expanded " +
-                    "recurring rules — never the raw IRepository<BlackoutPeriod>. Pinning the dependency on the union " +
+                    "recurring rules — never the raw IBlackoutPeriodStore. Pinning the dependency on the union " +
                     "service stops a new eval site from reverting to GetAll().")
                 .Check(Architecture);
         }

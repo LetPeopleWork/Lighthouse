@@ -14,8 +14,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         private static readonly int[] OneOffPeriodIds = [1, 2];
 
         private BlackoutPeriodService subject;
-        private Mock<IRepository<BlackoutPeriod>> repositoryMock;
-        private Mock<IRepository<RecurringBlackoutRule>> recurringRuleRepositoryMock;
+        private Mock<IBlackoutPeriodStore> repositoryMock;
+        private Mock<IRecurringBlackoutRuleStore> recurringRuleRepositoryMock;
         private Mock<IDomainEventDispatcher> dispatcherMock;
         private readonly List<BlackoutPeriod> blackoutPeriods = [];
         private readonly List<RecurringBlackoutRule> recurringRules = [];
@@ -26,13 +26,13 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
             blackoutPeriods.Clear();
             recurringRules.Clear();
 
-            repositoryMock = new Mock<IRepository<BlackoutPeriod>>();
+            repositoryMock = new Mock<IBlackoutPeriodStore>();
             repositoryMock.Setup(r => r.GetAll())
                 .Returns(blackoutPeriods.AsQueryable());
-            repositoryMock.Setup(r => r.GetById(It.IsAny<int>()))
+            repositoryMock.Setup(r => r.FindById(It.IsAny<int>()))
                 .Returns((int id) => blackoutPeriods.SingleOrDefault(bp => bp.Id == id));
 
-            recurringRuleRepositoryMock = new Mock<IRepository<RecurringBlackoutRule>>();
+            recurringRuleRepositoryMock = new Mock<IRecurringBlackoutRuleStore>();
             recurringRuleRepositoryMock.Setup(r => r.GetAll())
                 .Returns(recurringRules.AsQueryable());
 

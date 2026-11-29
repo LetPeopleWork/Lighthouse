@@ -133,9 +133,9 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
                     Description = "Weekends",
                 },
             };
-            var oneOffRepository = new Mock<IRepository<BlackoutPeriod>>();
+            var oneOffRepository = new Mock<IBlackoutPeriodStore>();
             oneOffRepository.Setup(r => r.GetAll()).Returns(new List<BlackoutPeriod>().AsQueryable());
-            var ruleRepository = new Mock<IRepository<RecurringBlackoutRule>>();
+            var ruleRepository = new Mock<IRecurringBlackoutRuleStore>();
             ruleRepository.Setup(r => r.GetAll()).Returns(rules.AsQueryable());
             var realBlackouts = new BlackoutPeriodService(
                 oneOffRepository.Object, ruleRepository.Object, Mock.Of<IDomainEventDispatcher>());

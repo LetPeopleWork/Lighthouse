@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Application;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -132,7 +134,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         protected void ConfigureOneOffBlackoutPeriod(DateOnly start, DateOnly end)
         {
             using var scope = Factory.Services.CreateScope();
-            var repository = scope.ServiceProvider.GetRequiredService<IRepository<BlackoutPeriod>>();
+            var repository = scope.ServiceProvider.GetRequiredService<IBlackoutPeriodStore>();
             repository.Add(new BlackoutPeriod { Start = start, End = end, Description = "Company shutdown" });
             repository.Save().GetAwaiter().GetResult();
         }
