@@ -369,3 +369,33 @@ Platform lane   ──┘     GetById/GetByPredicate Platform lane   ──► I
 | `AsNoTracking` named reads | Rejected: callers update what they read (F1). |
 | Specification objects | Rejected: no caller needs a composable filter. |
 | Ratchet (inline list) over a one-off rule | Chosen: ADR-268, the same convention as S05a, shrinks to empty. |
+
+## Wave: DESIGN / [REF] Maintainer decisions on the DESIGN (2026-11-29)
+
+1. Two nwdes features: **A** (A1–A5, no overlap with Epic 6474) now; **B** (B1–B3) after Epic 6474 has pushed
+   `ApiKeyService`, the refresh-log files and the terminology files.
+2. AppSetting keeps read, then `Add`/`Update`, then `Save` (no compare-and-set). Brief corrected.
+3. The three generic `Feature` callers switch to `IFeatureRepository`; narrowing it is S05g's.
+4. 11 tables (the "12" was a miscount).
+5. `UsageDataMasterSwitch` and `UsageDataGate` read `IOptionalFeatureReader` from Organisation set-up `Contracts`.
+
+## Wave: DEVOPS / [REF] Platform lens (2026-11-29)
+
+- **Platform risk: none material.** No new workflow, job, container, config key, migration, installer or Docker
+  change. The new provider tests reuse `SharedPostgresContainer`, which CI already starts for the container classes.
+- **Usage-data event: N/A, because the Story is behaviour-free.** No feature becomes usable or used differently;
+  nothing is added to `UsageDataEventName` or `docs/settings/usagedata.md`.
+- **Rollback**: revert the slice's commits; no data or schema to restore.
+- **CI cost**: one architecture ratchet class (cheap, IL read) and one provider parity class per slice that adds a
+  filtering read. `Program.cs` changes in several slices, so the full backend Integration suite runs on those pushes
+  (expected, not new).
+
+## Wave: DELIVER / [REF] Maintainer decisions at DELIVER start (2026-11-29, AFK entry)
+
+- **AFK mode**: slice wrap-up = refactor + review (mutation once at the end, on frozen code); **push per slice**,
+  CI watched with `/clean-ci`; a rebase onto `origin/main` is authorised for this Story if the trunk moved.
+- **Rigor profile: `standard`** for feature A (A1–A5): acceptance designer and crafter on `sonnet`, reviewers and
+  the examiner on `haiku`.
+- **No review window** between slices: behaviour-free Story (project memory), so the next slice starts after the
+  wrap-up and the push.
+- UI sketches: **N/A, because nothing a user sees changes.**
