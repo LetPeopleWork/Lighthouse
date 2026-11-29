@@ -348,7 +348,7 @@
 "B": 1,
 "C": 1,
 "E": 8,
-"F": 297,
+"F": 321,
 "K": 1,
 "L": 6,
 "N": 4,
@@ -1609,6 +1609,44 @@
 }
 }
 },
+"examination": {
+"E1": {
+"reason": "F300",
+"verdict": "not_examined"
+},
+"E2": {
+"observations": [
+"F298"
+],
+"verdict": "met"
+},
+"E3": {
+"reason": "F301",
+"verdict": "not_examined"
+},
+"E4": {
+"observations": [
+"F299"
+],
+"verdict": "met"
+},
+"E5": {
+"reason": "F302",
+"verdict": "not_examined"
+},
+"E6": {
+"reason": "F303",
+"verdict": "not_examined"
+},
+"E7": {
+"reason": "F304",
+"verdict": "not_examined"
+},
+"E8": {
+"reason": "F305",
+"verdict": "not_examined"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -1675,7 +1713,45 @@
 ],
 "text": "F277"
 }
-]
+],
+"waivers": {
+"E1": {
+"by": "F306",
+"coverage": "F309",
+"reason": "F308",
+"waived_at": "F307"
+},
+"E3": {
+"by": "F306",
+"coverage": "F311",
+"reason": "F310",
+"waived_at": "F307"
+},
+"E5": {
+"by": "F306",
+"coverage": "F314",
+"reason": "F313",
+"waived_at": "F312"
+},
+"E6": {
+"by": "F306",
+"coverage": "F316",
+"reason": "F315",
+"waived_at": "F312"
+},
+"E7": {
+"by": "F306",
+"coverage": "F318",
+"reason": "F317",
+"waived_at": "F312"
+},
+"E8": {
+"by": "F306",
+"coverage": "F321",
+"reason": "F320",
+"waived_at": "F319"
+}
+}
 },
 "facts": {
 "F1": "I think we can remove the auto-adjust, it's not really used. Yes fold into story, and remove the \"use\" checkbox. default = 1, must be an int > 0. sketch is good apart from that.",
@@ -1898,10 +1974,34 @@
 "F295": "The view shows Feature WIP 5, and 1",
 "F296": "The metrics page always shows the Team's Feature WIP number",
 "F297": "a view that still hides a Feature WIP of 0; the design stores none below 1",
+"F298": "Own live backend on ddb1c11d6 (SQLite, Csv connection). POST and PUT with featureWIP 0 and -1: HTTP 400 'The Feature WIP cannot be saved.', detail 'Feature WIP must be a whole number of at least 1 ... Nothing was ...'; team list stayed empty after refused creates; Team kept featureWIP 1 after refused PUTs. featureWIP is a required wire field (create without it is a 400 deserialisation error).",
+"F299": "Own live backend: PUT featureWIP 3 with automaticallyAdjustFeatureWIP true -> 200, reads (3,false); with false -> 200 (3,false); flag omitted, wip 1 -> 200 (1,false); flag true wip 1 -> 200 (1,false). GET always returns the field, false. After a PID-kill and restart the startup TeamUpdater refreshed Team A (refreshlog: scanned=0, fetched=0, success=True) and settings stayed (1,false) - but the Csv file loaded 0 items, so the refresh was NOT under real in-progress load.",
 "F3": "Feature WIP is one whole number above 0: every Team has a Feature WIP that is a whole number greater than 0, default 1. There is no setting to switch Feature WIP off; saving or creating a Team with a Feature WIP of 0 or less is refused (400) and saves nothing.",
 "F30": "Prose targets docs/teams/edit.md (remove 'Automatically Adjust Feature WIP' and the Use checkbox wording), docs/portfolios/detail.md line 118 and docs/concepts/howlighthouseforecasts.md line 157 are verified by review and EXAMINE, never by a test pinning their wording.",
+"F300": "No fresh-Team default or UI default observed: wire requires featureWIP; no off-switch seen on API only (O1, O3).",
+"F301": "Live refresh ran but the Csv fixture loaded 0 items (O2), so no work-in-progress load; test names (O3) show no values.",
+"F302": "No pre-upgrade stored data reachable by examiner; upgrade test names only (O3).",
+"F303": "No before/after forecast comparison reachable; forecast-answers-compare needs a base revision I could not supply (O3).",
+"F304": "Settings component tests named but wizard and a renamed-terms screen not rendered by me (O3).",
+"F305": "Docs have no auto-adjust wording but the Team metrics view text across states was not observed (O3).",
+"F306": "Benjamin Huser-Berta (maintainer; recorded by Claude on his authorization of 2026-11-29)",
+"F307": "2026-11-29T15:34:32Z",
+"F308": "A fresh Team's default and the absence of an off-switch show only in the UI and on create, which the declared probes cannot reach.",
+"F309": "CreateTeamWizard.test.tsx pins the saved featureWIP to the literal 1 and no auto-adjust field; FlowMetricsConfigurationComponent.test.tsx shows one number field with min 1 and no checkbox; TeamTest pins a new Team's Feature WIP of 1.",
 "F31": "Terms: Feature and WIP render through the terminology service in UI copy; docs use the seeded defaults Feature and WIP.",
+"F310": "A refresh with real work in progress needs tracker data the examiner's fixture could not load.",
+"F311": "FeatureWipIsANumberTest refresh rows: auto-adjust true with 3 and with 0 Features in progress keep Feature WIP 1 and 2; auto-adjust false keeps 2.",
+"F312": "2026-11-29T15:34:33Z",
+"F313": "Pre-upgrade stored data is not reachable from the public surface.",
+"F314": "FeatureWipUpgradeMigrationTests runs the real upgrade on SQLite and Postgres over stored 0, 1 and an auto-adjusted 4 and reads 1, 1, 4 with the flag false in Teams and LeafCapacities.",
+"F315": "A before/after forecast comparison on pre-upgrade data is not reachable from the public surface.",
+"F316": "The forecast already read a stored 0 as 1 before this change, so lifting 0 to 1 changes no input; NumbersStayTheSame and the leaf-capacity forecast oracle stay green, and the full backend gate passed 16035/0.",
+"F317": "The rendered settings and wizard screens are not reachable through the declared probes.",
+"F318": "FlowMetricsConfigurationComponent.test.tsx renders the settings in custom terms (one number field, value, min 1, no checkbox); CreateTeamWizard.test.tsx covers the wizard's saved values; the examiner saw 52 and 594 of these tests pass.",
+"F319": "2026-11-29T15:34:34Z",
 "F32": "No type owns the least Feature WIP: LeafCapacity holds a raw int and SimulatedRun repeats the 0-as-1 rule inline; a Forecasting domain value gives it one owner.",
+"F320": "The Team metrics view text across states is not reachable through the declared probes.",
+"F321": "TeamMetricsView.test.tsx shows a Team's Feature WIP whatever the stored flag says; the whole-candidate review checked docs/teams/edit.md, portfolios/detail.md and concepts/howlighthouseforecasts.md carry no auto-adjust text, and the examiner saw no such wording in docs/teams/edit.md.",
 "F33": "No outcome type expresses a refused staging; the capacity port returned Task only.",
 "F34": "Owner of a Team's capacity; the column copy is the one path a rolled-back 0 re-enters, so it carries over through FeatureWip; Take drops the flag.",
 "F35": "Semantic duplicate of the carry-over rule; calls FeatureWip.CarriedOverFrom.",

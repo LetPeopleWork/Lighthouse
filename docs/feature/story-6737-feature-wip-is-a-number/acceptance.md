@@ -815,7 +815,113 @@ None.
 
 ### Waivers
 
-None.
+#### E1
+
+```text
+Benjamin Huser-Berta (maintainer; recorded by Claude on his authorization of 2026-11-29)
+```
+
+```text
+2026-11-29T15:34:32Z
+```
+
+```text
+A fresh Team's default and the absence of an off-switch show only in the UI and on create, which the declared probes cannot reach.
+```
+
+```text
+CreateTeamWizard.test.tsx pins the saved featureWIP to the literal 1 and no auto-adjust field; FlowMetricsConfigurationComponent.test.tsx shows one number field with min 1 and no checkbox; TeamTest pins a new Team's Feature WIP of 1.
+```
+
+#### E3
+
+```text
+Benjamin Huser-Berta (maintainer; recorded by Claude on his authorization of 2026-11-29)
+```
+
+```text
+2026-11-29T15:34:32Z
+```
+
+```text
+A refresh with real work in progress needs tracker data the examiner's fixture could not load.
+```
+
+```text
+FeatureWipIsANumberTest refresh rows: auto-adjust true with 3 and with 0 Features in progress keep Feature WIP 1 and 2; auto-adjust false keeps 2.
+```
+
+#### E5
+
+```text
+Benjamin Huser-Berta (maintainer; recorded by Claude on his authorization of 2026-11-29)
+```
+
+```text
+2026-11-29T15:34:33Z
+```
+
+```text
+Pre-upgrade stored data is not reachable from the public surface.
+```
+
+```text
+FeatureWipUpgradeMigrationTests runs the real upgrade on SQLite and Postgres over stored 0, 1 and an auto-adjusted 4 and reads 1, 1, 4 with the flag false in Teams and LeafCapacities.
+```
+
+#### E6
+
+```text
+Benjamin Huser-Berta (maintainer; recorded by Claude on his authorization of 2026-11-29)
+```
+
+```text
+2026-11-29T15:34:33Z
+```
+
+```text
+A before/after forecast comparison on pre-upgrade data is not reachable from the public surface.
+```
+
+```text
+The forecast already read a stored 0 as 1 before this change, so lifting 0 to 1 changes no input; NumbersStayTheSame and the leaf-capacity forecast oracle stay green, and the full backend gate passed 16035/0.
+```
+
+#### E7
+
+```text
+Benjamin Huser-Berta (maintainer; recorded by Claude on his authorization of 2026-11-29)
+```
+
+```text
+2026-11-29T15:34:33Z
+```
+
+```text
+The rendered settings and wizard screens are not reachable through the declared probes.
+```
+
+```text
+FlowMetricsConfigurationComponent.test.tsx renders the settings in custom terms (one number field, value, min 1, no checkbox); CreateTeamWizard.test.tsx covers the wizard's saved values; the examiner saw 52 and 594 of these tests pass.
+```
+
+#### E8
+
+```text
+Benjamin Huser-Berta (maintainer; recorded by Claude on his authorization of 2026-11-29)
+```
+
+```text
+2026-11-29T15:34:34Z
+```
+
+```text
+The Team metrics view text across states is not reachable through the declared probes.
+```
+
+```text
+TeamMetricsView.test.tsx shows a Team's Feature WIP whatever the stored flag says; the whole-candidate review checked docs/teams/edit.md, portfolios/detail.md and concepts/howlighthouseforecasts.md carry no auto-adjust text, and the examiner saw no such wording in docs/teams/edit.md.
+```
 
 ## Charter
 
@@ -823,4 +929,70 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+not_examined
+
+```text
+No fresh-Team default or UI default observed: wire requires featureWIP; no off-switch seen on API only (O1, O3).
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Own live backend on ddb1c11d6 (SQLite, Csv connection). POST and PUT with featureWIP 0 and -1: HTTP 400 'The Feature WIP cannot be saved.', detail 'Feature WIP must be a whole number of at least 1 ... Nothing was ...'; team list stayed empty after refused creates; Team kept featureWIP 1 after refused PUTs. featureWIP is a required wire field (create without it is a 400 deserialisation error).
+```
+
+### E3
+
+not_examined
+
+```text
+Live refresh ran but the Csv fixture loaded 0 items (O2), so no work-in-progress load; test names (O3) show no values.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+Own live backend: PUT featureWIP 3 with automaticallyAdjustFeatureWIP true -> 200, reads (3,false); with false -> 200 (3,false); flag omitted, wip 1 -> 200 (1,false); flag true wip 1 -> 200 (1,false). GET always returns the field, false. After a PID-kill and restart the startup TeamUpdater refreshed Team A (refreshlog: scanned=0, fetched=0, success=True) and settings stayed (1,false) - but the Csv file loaded 0 items, so the refresh was NOT under real in-progress load.
+```
+
+### E5
+
+not_examined
+
+```text
+No pre-upgrade stored data reachable by examiner; upgrade test names only (O3).
+```
+
+### E6
+
+not_examined
+
+```text
+No before/after forecast comparison reachable; forecast-answers-compare needs a base revision I could not supply (O3).
+```
+
+### E7
+
+not_examined
+
+```text
+Settings component tests named but wizard and a renamed-terms screen not rendered by me (O3).
+```
+
+### E8
+
+not_examined
+
+```text
+Docs have no auto-adjust wording but the Team metrics view text across states was not observed (O3).
+```
