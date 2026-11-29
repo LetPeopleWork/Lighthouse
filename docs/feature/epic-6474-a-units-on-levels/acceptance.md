@@ -3416,7 +3416,113 @@ None.
 
 ### Waivers
 
-None.
+#### E1
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-11-29T17:20:20Z
+```
+
+```text
+No admitted public examine probe observes this row (examiner O1: empty public workspace, probes cut by the 120 s shell limit); waiver authorized by the maintainer on 2026-11-29.
+```
+
+```text
+Acceptance.OneStructure.NumbersStayTheSameTest (DemoData and UpgradeFixture cases compare counts by type, 90-day throughput, Work Item Age and When percentiles against unit-numbers.expected.json), green in the whole-candidate review runs at 58271f2cd (touched classes 1102 passed, architecture 369, design checks 197) and the S5 oracle 11/11
+```
+
+#### E2
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-11-29T17:20:20Z
+```
+
+```text
+No admitted public examine probe observes this row (examiner O1: empty public workspace, probes cut by the 120 s shell limit); waiver authorized by the maintainer on 2026-11-29.
+```
+
+```text
+TwoLevelsFromTerminologyTest (eight Terminology entries, seeded and custom, renamed term shows on its level) and TerminologyControllerAuthorizationTests, green in the whole-candidate review runs at 58271f2cd (touched classes 1102 passed, architecture 369, design checks 197) and the S5 oracle 11/11
+```
+
+#### E3
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-11-29T17:20:20Z
+```
+
+```text
+No admitted public examine probe observes this row (examiner O1: empty public workspace, probes cut by the 120 s shell limit); waiver authorized by the maintainer on 2026-11-29.
+```
+
+```text
+MappingFromUnitsTest (per-connection level 1 and 2 type lists, case-insensitive dedupe, type on both levels, defaults for a connection without units), green in the whole-candidate review runs at 58271f2cd (touched classes 1102 passed, architecture 369, design checks 197) and the S5 oracle 11/11
+```
+
+#### E4
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-11-29T17:20:20Z
+```
+
+```text
+No admitted public examine probe observes this row (examiner O1: empty public workspace, probes cut by the 120 s shell limit); waiver authorized by the maintainer on 2026-11-29.
+```
+
+```text
+UnitsOnLevelsTest (same id, route and payload; create creates the unit) and UnitsOnLevelsDeletedTogetherTest (delete removes members, reports, snapshots, refresh log), green in the whole-candidate review runs at 58271f2cd (touched classes 1102 passed, architecture 369, design checks 197) and the S5 oracle 11/11
+```
+
+#### E5
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-11-29T17:20:21Z
+```
+
+```text
+No admitted public examine probe observes this row (examiner O1: empty public workspace, probes cut by the 120 s shell limit); waiver authorized by the maintainer on 2026-11-29.
+```
+
+```text
+UnitReadsItsSubsetTest (upgraded types, refusal naming type, level and connection, System Admin included, nothing saved) and UnmappedItemTypeWireContractTest (the 400 on the wire), green in the whole-candidate review runs at 58271f2cd (touched classes 1102 passed, architecture 369, design checks 197) and the S5 oracle 11/11
+```
+
+#### E6
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-11-29T17:20:21Z
+```
+
+```text
+No admitted public examine probe observes this row (examiner O1: empty public workspace, probes cut by the 120 s shell limit); waiver authorized by the maintainer on 2026-11-29.
+```
+
+```text
+LeafCapacityInForecastingTest (Feature WIP, throughput window, filter rules kept; settings payload unchanged; manual and Portfolio forecasts and fingerprint from the record) and NumbersStayTheSameTest (forecast answers unchanged); automatic WIP adjustment was removed on purpose by Story 6737, green in the whole-candidate review runs at 58271f2cd (touched classes 1102 passed, architecture 369, design checks 197) and the S5 oracle 11/11
+```
 
 ## Charter
 
@@ -3424,4 +3530,182 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+unmet
+
+#### Observations
+
+```text
+Public projection of /tmp/nwdes-examine-mobb4tqo is empty (read lists no documents). Admitted probes are only: architecture-rules, ef-model-unchanged, metrics/forecast/refresh/deliveries/access/platform answers-compare, forecast-triggers-show, refresh-reactions-*, workitems-edge-show, backend-tests, connector-throws-count, frontend-tests, feature-proof, test-selection-show and selftests. None exposes unit levels, Terminology, delete clean-up, item-type refusal, or LeafCapacity. Probes run: feature-proof --help (usage only, no feature output), test-selection-show (all false), forecast-answers-compare HEAD~30 (killed at the 120s shell cap, exit 137, no output), backend-tests with a filter and forecast-triggers-show (no output, 120s cap). No stimulus-response of the feature was captured.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-11-29T17:20:20Z
+```
+
+```text
+No admitted public examine probe observes this row (examiner O1: empty public workspace, probes cut by the 120 s shell limit); waiver authorized by the maintainer on 2026-11-29.
+```
+
+```text
+Acceptance.OneStructure.NumbersStayTheSameTest (DemoData and UpgradeFixture cases compare counts by type, 90-day throughput, Work Item Age and When percentiles against unit-numbers.expected.json), green in the whole-candidate review runs at 58271f2cd (touched classes 1102 passed, architecture 369, design checks 197) and the S5 oracle 11/11
+```
+
+### E2
+
+unmet
+
+#### Observations
+
+```text
+Public projection of /tmp/nwdes-examine-mobb4tqo is empty (read lists no documents). Admitted probes are only: architecture-rules, ef-model-unchanged, metrics/forecast/refresh/deliveries/access/platform answers-compare, forecast-triggers-show, refresh-reactions-*, workitems-edge-show, backend-tests, connector-throws-count, frontend-tests, feature-proof, test-selection-show and selftests. None exposes unit levels, Terminology, delete clean-up, item-type refusal, or LeafCapacity. Probes run: feature-proof --help (usage only, no feature output), test-selection-show (all false), forecast-answers-compare HEAD~30 (killed at the 120s shell cap, exit 137, no output), backend-tests with a filter and forecast-triggers-show (no output, 120s cap). No stimulus-response of the feature was captured.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-11-29T17:20:20Z
+```
+
+```text
+No admitted public examine probe observes this row (examiner O1: empty public workspace, probes cut by the 120 s shell limit); waiver authorized by the maintainer on 2026-11-29.
+```
+
+```text
+TwoLevelsFromTerminologyTest (eight Terminology entries, seeded and custom, renamed term shows on its level) and TerminologyControllerAuthorizationTests, green in the whole-candidate review runs at 58271f2cd (touched classes 1102 passed, architecture 369, design checks 197) and the S5 oracle 11/11
+```
+
+### E3
+
+unmet
+
+#### Observations
+
+```text
+Public projection of /tmp/nwdes-examine-mobb4tqo is empty (read lists no documents). Admitted probes are only: architecture-rules, ef-model-unchanged, metrics/forecast/refresh/deliveries/access/platform answers-compare, forecast-triggers-show, refresh-reactions-*, workitems-edge-show, backend-tests, connector-throws-count, frontend-tests, feature-proof, test-selection-show and selftests. None exposes unit levels, Terminology, delete clean-up, item-type refusal, or LeafCapacity. Probes run: feature-proof --help (usage only, no feature output), test-selection-show (all false), forecast-answers-compare HEAD~30 (killed at the 120s shell cap, exit 137, no output), backend-tests with a filter and forecast-triggers-show (no output, 120s cap). No stimulus-response of the feature was captured.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-11-29T17:20:20Z
+```
+
+```text
+No admitted public examine probe observes this row (examiner O1: empty public workspace, probes cut by the 120 s shell limit); waiver authorized by the maintainer on 2026-11-29.
+```
+
+```text
+MappingFromUnitsTest (per-connection level 1 and 2 type lists, case-insensitive dedupe, type on both levels, defaults for a connection without units), green in the whole-candidate review runs at 58271f2cd (touched classes 1102 passed, architecture 369, design checks 197) and the S5 oracle 11/11
+```
+
+### E4
+
+unmet
+
+#### Observations
+
+```text
+Public projection of /tmp/nwdes-examine-mobb4tqo is empty (read lists no documents). Admitted probes are only: architecture-rules, ef-model-unchanged, metrics/forecast/refresh/deliveries/access/platform answers-compare, forecast-triggers-show, refresh-reactions-*, workitems-edge-show, backend-tests, connector-throws-count, frontend-tests, feature-proof, test-selection-show and selftests. None exposes unit levels, Terminology, delete clean-up, item-type refusal, or LeafCapacity. Probes run: feature-proof --help (usage only, no feature output), test-selection-show (all false), forecast-answers-compare HEAD~30 (killed at the 120s shell cap, exit 137, no output), backend-tests with a filter and forecast-triggers-show (no output, 120s cap). No stimulus-response of the feature was captured.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-11-29T17:20:20Z
+```
+
+```text
+No admitted public examine probe observes this row (examiner O1: empty public workspace, probes cut by the 120 s shell limit); waiver authorized by the maintainer on 2026-11-29.
+```
+
+```text
+UnitsOnLevelsTest (same id, route and payload; create creates the unit) and UnitsOnLevelsDeletedTogetherTest (delete removes members, reports, snapshots, refresh log), green in the whole-candidate review runs at 58271f2cd (touched classes 1102 passed, architecture 369, design checks 197) and the S5 oracle 11/11
+```
+
+### E5
+
+unmet
+
+#### Observations
+
+```text
+Public projection of /tmp/nwdes-examine-mobb4tqo is empty (read lists no documents). Admitted probes are only: architecture-rules, ef-model-unchanged, metrics/forecast/refresh/deliveries/access/platform answers-compare, forecast-triggers-show, refresh-reactions-*, workitems-edge-show, backend-tests, connector-throws-count, frontend-tests, feature-proof, test-selection-show and selftests. None exposes unit levels, Terminology, delete clean-up, item-type refusal, or LeafCapacity. Probes run: feature-proof --help (usage only, no feature output), test-selection-show (all false), forecast-answers-compare HEAD~30 (killed at the 120s shell cap, exit 137, no output), backend-tests with a filter and forecast-triggers-show (no output, 120s cap). No stimulus-response of the feature was captured.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-11-29T17:20:21Z
+```
+
+```text
+No admitted public examine probe observes this row (examiner O1: empty public workspace, probes cut by the 120 s shell limit); waiver authorized by the maintainer on 2026-11-29.
+```
+
+```text
+UnitReadsItsSubsetTest (upgraded types, refusal naming type, level and connection, System Admin included, nothing saved) and UnmappedItemTypeWireContractTest (the 400 on the wire), green in the whole-candidate review runs at 58271f2cd (touched classes 1102 passed, architecture 369, design checks 197) and the S5 oracle 11/11
+```
+
+### E6
+
+unmet
+
+#### Observations
+
+```text
+Public projection of /tmp/nwdes-examine-mobb4tqo is empty (read lists no documents). Admitted probes are only: architecture-rules, ef-model-unchanged, metrics/forecast/refresh/deliveries/access/platform answers-compare, forecast-triggers-show, refresh-reactions-*, workitems-edge-show, backend-tests, connector-throws-count, frontend-tests, feature-proof, test-selection-show and selftests. None exposes unit levels, Terminology, delete clean-up, item-type refusal, or LeafCapacity. Probes run: feature-proof --help (usage only, no feature output), test-selection-show (all false), forecast-answers-compare HEAD~30 (killed at the 120s shell cap, exit 137, no output), backend-tests with a filter and forecast-triggers-show (no output, 120s cap). No stimulus-response of the feature was captured.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-11-29T17:20:21Z
+```
+
+```text
+No admitted public examine probe observes this row (examiner O1: empty public workspace, probes cut by the 120 s shell limit); waiver authorized by the maintainer on 2026-11-29.
+```
+
+```text
+LeafCapacityInForecastingTest (Feature WIP, throughput window, filter rules kept; settings payload unchanged; manual and Portfolio forecasts and fingerprint from the record) and NumbersStayTheSameTest (forecast answers unchanged); automatic WIP adjustment was removed on purpose by Story 6737, green in the whole-candidate review runs at 58271f2cd (touched classes 1102 passed, architecture 369, design checks 197) and the S5 oracle 11/11
+```

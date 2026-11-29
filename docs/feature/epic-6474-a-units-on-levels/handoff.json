@@ -1702,7 +1702,7 @@
 "C": 2,
 "D": 18,
 "E": 6,
-"F": 1298,
+"F": 1309,
 "K": 6,
 "L": 8,
 "N": 39,
@@ -7101,6 +7101,86 @@
 }
 }
 },
+"examination": {
+"E1": {
+"class": "observation_gap",
+"observations": [
+"F1309"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F1299",
+"coverage": "F1302",
+"reason": "F1301",
+"waived_at": "F1300"
+}
+},
+"E2": {
+"class": "observation_gap",
+"observations": [
+"F1309"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F1299",
+"coverage": "F1303",
+"reason": "F1301",
+"waived_at": "F1300"
+}
+},
+"E3": {
+"class": "observation_gap",
+"observations": [
+"F1309"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F1299",
+"coverage": "F1304",
+"reason": "F1301",
+"waived_at": "F1300"
+}
+},
+"E4": {
+"class": "observation_gap",
+"observations": [
+"F1309"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F1299",
+"coverage": "F1305",
+"reason": "F1301",
+"waived_at": "F1300"
+}
+},
+"E5": {
+"class": "observation_gap",
+"observations": [
+"F1309"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F1299",
+"coverage": "F1307",
+"reason": "F1301",
+"waived_at": "F1306"
+}
+},
+"E6": {
+"class": "observation_gap",
+"observations": [
+"F1309"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F1299",
+"coverage": "F1308",
+"reason": "F1301",
+"waived_at": "F1306"
+}
+}
+},
 "expectations": {
 "rows": [
 {
@@ -7157,7 +7237,45 @@
 ],
 "text": "F379"
 }
-]
+],
+"waivers": {
+"E1": {
+"by": "F1299",
+"coverage": "F1302",
+"reason": "F1301",
+"waived_at": "F1300"
+},
+"E2": {
+"by": "F1299",
+"coverage": "F1303",
+"reason": "F1301",
+"waived_at": "F1300"
+},
+"E3": {
+"by": "F1299",
+"coverage": "F1304",
+"reason": "F1301",
+"waived_at": "F1300"
+},
+"E4": {
+"by": "F1299",
+"coverage": "F1305",
+"reason": "F1301",
+"waived_at": "F1300"
+},
+"E5": {
+"by": "F1299",
+"coverage": "F1307",
+"reason": "F1301",
+"waived_at": "F1306"
+},
+"E6": {
+"by": "F1299",
+"coverage": "F1308",
+"reason": "F1301",
+"waived_at": "F1306"
+}
+}
 },
 "facts": {
 "F1": "Epic 6474 One structure, feature A of four: Teams and Portfolios become units on two seeded levels (slices 01, 02, 03, 04, 07 of docs/feature/epic-6474-one-structure), with nobody's numbers changing. Product authority: docs/feature/epic-6474-one-structure/feature-delta.md (DISCUSS, DESIGN, DEVOPS and the maintainer decisions of 2026-11-06, 2026-11-27 and 2026-11-28, which win over the slice files), the slice files and design/upstream-changes.md.",
@@ -7442,8 +7560,19 @@
 "F1296": "Negates: the Team capacity columns stay (the column-removal release drops them)\n",
 "F1297": "Readers outside the forecast run keep answering the dual-written copy, equal to the record (L8)",
 "F1298": "Dropping the columns while TeamDto, SLE, Refinement (RefinementNeedCalculator), ProcessBehaviorSnapshotWriter, the window-free GetForecastThroughputStatus(team, mode) in ForecastController and ForecastRealityCheckController, HasForecastFilter in TeamController and TeamsController, GetStoredRuleSetJsonForEditing in TeamController, or the PUT/create response still read them\n",
+"F1299": "Benjamin Huser-Berta (maintainer)",
 "F13": "Names and item types get one source before any screen shows a level.",
 "F130": "Re-derivation copies the old list without intersecting the mapping",
+"F1300": "2026-11-29T17:20:20Z",
+"F1301": "No admitted public examine probe observes this row (examiner O1: empty public workspace, probes cut by the 120 s shell limit); waiver authorized by the maintainer on 2026-11-29.",
+"F1302": "Acceptance.OneStructure.NumbersStayTheSameTest (DemoData and UpgradeFixture cases compare counts by type, 90-day throughput, Work Item Age and When percentiles against unit-numbers.expected.json), green in the whole-candidate review runs at 58271f2cd (touched classes 1102 passed, architecture 369, design checks 197) and the S5 oracle 11/11",
+"F1303": "TwoLevelsFromTerminologyTest (eight Terminology entries, seeded and custom, renamed term shows on its level) and TerminologyControllerAuthorizationTests, green in the whole-candidate review runs at 58271f2cd (touched classes 1102 passed, architecture 369, design checks 197) and the S5 oracle 11/11",
+"F1304": "MappingFromUnitsTest (per-connection level 1 and 2 type lists, case-insensitive dedupe, type on both levels, defaults for a connection without units), green in the whole-candidate review runs at 58271f2cd (touched classes 1102 passed, architecture 369, design checks 197) and the S5 oracle 11/11",
+"F1305": "UnitsOnLevelsTest (same id, route and payload; create creates the unit) and UnitsOnLevelsDeletedTogetherTest (delete removes members, reports, snapshots, refresh log), green in the whole-candidate review runs at 58271f2cd (touched classes 1102 passed, architecture 369, design checks 197) and the S5 oracle 11/11",
+"F1306": "2026-11-29T17:20:21Z",
+"F1307": "UnitReadsItsSubsetTest (upgraded types, refusal naming type, level and connection, System Admin included, nothing saved) and UnmappedItemTypeWireContractTest (the 400 on the wire), green in the whole-candidate review runs at 58271f2cd (touched classes 1102 passed, architecture 369, design checks 197) and the S5 oracle 11/11",
+"F1308": "LeafCapacityInForecastingTest (Feature WIP, throughput window, filter rules kept; settings payload unchanged; manual and Portfolio forecasts and fingerprint from the record) and NumbersStayTheSameTest (forecast answers unchanged); automatic WIP adjustment was removed on purpose by Story 6737, green in the whole-candidate review runs at 58271f2cd (touched classes 1102 passed, architecture 369, design checks 197) and the S5 oracle 11/11",
+"F1309": "Public projection of /tmp/nwdes-examine-mobb4tqo is empty (read lists no documents). Admitted probes are only: architecture-rules, ef-model-unchanged, metrics/forecast/refresh/deliveries/access/platform answers-compare, forecast-triggers-show, refresh-reactions-*, workitems-edge-show, backend-tests, connector-throws-count, frontend-tests, feature-proof, test-selection-show and selftests. None exposes unit levels, Terminology, delete clean-up, item-type refusal, or LeafCapacity. Probes run: feature-proof --help (usage only, no feature output), test-selection-show (all false), forecast-answers-compare HEAD~30 (killed at the 120s shell cap, exit 137, no output), backend-tests with a filter and forecast-triggers-show (no output, 120s cap). No stimulus-response of the feature was captured.",
 "F131": "Re-derivation leaves the needs-item-types mark unchanged",
 "F132": "Planner lets the Feature level win a contested type",
 "F133": "Re-derivation compares WorkItemTypes with the subset",
