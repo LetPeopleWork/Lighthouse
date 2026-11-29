@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -801,6 +802,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             }
 
             connectionId = connection.Id;
+            ConnectionLevelTypes.Map(factory.Services, connectionId, kind == OwnerKind.Team ? LevelId.Team : LevelId.Portfolio, "User Story");
         }
 
         private static void ApplyLists(WorkTrackingSystemOptionsOwner owner, string[]? toDo, string[]? doing, CycleTimeDefinition? cycleTime)

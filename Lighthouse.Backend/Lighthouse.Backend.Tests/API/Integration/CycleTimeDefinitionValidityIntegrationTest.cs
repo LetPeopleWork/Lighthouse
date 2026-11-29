@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -317,6 +318,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var teamRepository = sp.GetRequiredService<IRepository<Team>>();
             teamRepository.Add(team);
             teamRepository.Save().GetAwaiter().GetResult();
+            ConnectionLevelTypes.Map(factory.Services, connection.Id, LevelId.Team, "Story");
 
             var workItemRepository = sp.GetRequiredService<IWorkItemRepository>();
             var transitionRepository = sp.GetRequiredService<IWorkItemStateTransitionRepository>();

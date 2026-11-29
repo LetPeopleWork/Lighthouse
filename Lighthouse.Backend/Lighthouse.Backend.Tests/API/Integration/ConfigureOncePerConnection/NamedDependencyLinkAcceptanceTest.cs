@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
@@ -804,6 +805,11 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
             }
 
             portfolios.Save().GetAwaiter().GetResult();
+
+            foreach (var connectionId in adoPortfolios.Values.Select(portfolio => portfolio.WorkTrackingSystemConnection.Id).Distinct())
+            {
+                ConnectionLevelTypes.Map(setupScope.ServiceProvider, connectionId, LevelId.Portfolio, AdoFeatureType);
+            }
 
             theDatabaseIsFilled = true;
 

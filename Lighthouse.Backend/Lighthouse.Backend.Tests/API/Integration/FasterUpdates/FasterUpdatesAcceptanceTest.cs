@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
@@ -261,6 +262,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             var connection = new WorkTrackingSystemConnection { Name = $"Connection {Guid.NewGuid():N}", WorkTrackingSystem = system };
             repository.Add(connection);
             repository.Save().GetAwaiter().GetResult();
+            ConnectionLevelTypes.Map(Factory.Services, connection.Id, LevelId.Team, "Story");
+            ConnectionLevelTypes.Map(Factory.Services, connection.Id, LevelId.Portfolio, "Initiative");
 
             return connection.Id;
         }

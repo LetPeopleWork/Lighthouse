@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -53,6 +54,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             var repository = sp.GetRequiredService<IRepository<WorkTrackingSystemConnection>>();
             repository.Add(connection);
             repository.Save().GetAwaiter().GetResult();
+            ConnectionLevelTypes.Map(Factory.Services, connection.Id, LevelId.Team, "Story");
 
             return connection.Id;
         }

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -908,6 +909,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
             repository.Add(connection);
             await repository.Save();
             connectionIds[name] = connection.Id;
+            ConnectionLevelTypes.Map(Factory.Services, connection.Id, LevelId.Team, "Story");
         }
 
         private async Task SeedTeam(string name, string? ownParentOverride)
