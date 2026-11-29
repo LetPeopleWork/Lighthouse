@@ -207,6 +207,10 @@ Two standing principles worth keeping visible here because they're easy to skip 
   `Lighthouse.Backend/Test-Fast.ps1`, which builds first, plus the slice's oracle test, whatever its tier. The full
   gates under "Quality Gates" run once at the end of a slice and before every push. A clean fast loop never
   replaces them.
+  **Run the pre-push gates beside EXAMINE.** Once the whole-candidate review has accepted the candidate, start
+  the full gates (`dotnet build`, the filtered `dotnet test`, `pnpm test`) as a background job while the examiner
+  works; do not wait for EXAMINE first. Do this when no other heavy run is going and no `pnpm build` is due during
+  the backend run (it rewrites the backend `wwwroot`). If EXAMINE then changes code, re-run the gates it touches.
 - **Each Epic ships on its own.** When DISCUSS splits a feature into several Epics, each one must be
   deliverable and releasable alone: finished, it adds something valuable to at least some users, even if
   no other Epic of the split ever ships. Order the slices Epic by Epic, so one Epic is completed before

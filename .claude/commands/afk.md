@@ -130,7 +130,8 @@ are reviewed is complete.
       verbatim quote for every cited line and spot-check any citation before acting on it. One revision
       pass for its findings; blockers must be fixed and proven (a test that fails before the fix and
       passes after). Then the source-blind **EXAMINE** (`nw-user-examiner`, reviewer model); a rejected
-      examine finding comes back as a new oracle test, RED before the fix.
+      examine finding comes back as a new oracle test, RED before the fix. Start the pre-push gates in the
+      background as soon as the review has accepted, so they run beside EXAMINE (see CLAUDE.md, fast loop).
    3. **Mutation testing** (`/mutation-testing`) — ≥ 80 % kill rate on each stack the feature touched.
       Kill real survivors with tests; justify equivalent ones in writing. It runs **only here, once**, on
       frozen code: any later edit shifts the mutated line ranges and makes earlier scores stale.
