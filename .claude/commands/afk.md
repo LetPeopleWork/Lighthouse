@@ -140,7 +140,7 @@ are reviewed is complete.
       mutation, mutate only the files changed since their slice's run (the final refactor and review
       fixes); if none changed, record that and skip the run.
 7. **HOLD.** Write the summary (what shipped, locally or pushed, gate numbers, decisions taken, open
-   questions, commits ahead of origin), set `status: "holding"`, send one push notification, and do
+   questions, commits ahead of origin), set `status: "holding"`, and do
    nothing more. Do not finalize, do not start the next feature. With `push: "per-slice"`, the final
    gates' commits are pushed the same way as a slice's; otherwise nothing is pushed.
 
@@ -164,7 +164,7 @@ on these. Raise them first:
    that does not depend on the answer.
 3. If a reply arrives, follow it. If the timer fires with no reply, go with the recommendation and log it.
 
-This is not a stop: the marker stays `running`, and no push notification is needed beyond the status
+This is not a stop: the marker stays `running`, and nothing is needed beyond the status
 update.
 
 ## Timers — every wait must be able to wake you
@@ -219,8 +219,7 @@ Stop only when continuing would mean guessing something that is the maintainer's
 - Scope is ambiguous: no feature named and more than one in flight.
 
 To stop: write the question as a short, self-contained message (the options, your recommendation, and
-what happens under each), set `status: "blocked"` and `blocked_on` in the marker, send one push
-notification, and **end the turn**. No further writes, dispatches or "while I wait" work. When the
+what happens under each), set `status: "blocked"` and `blocked_on` in the marker, and **end the turn**. No further writes, dispatches or "while I wait" work. When the
 answer arrives, record it and resume from `position` — still in AFK mode.
 
 ## Hard rules for the whole run
