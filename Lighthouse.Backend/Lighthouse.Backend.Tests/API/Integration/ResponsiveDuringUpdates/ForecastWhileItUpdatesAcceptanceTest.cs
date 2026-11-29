@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
@@ -86,7 +87,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates
         {
             Draws.Reset();
             Clock.SetInstant(Now);
-            teamMetrics = new Mock<ITeamMetricsService> { DefaultValue = DefaultValue.Mock };
+            teamMetrics = new Mock<ITeamMetricsService> { DefaultValue = DefaultValue.Mock }.AnswersTheWindowedThroughputLikeTheWindowFreeOne();
         }
 
         /// <summary>

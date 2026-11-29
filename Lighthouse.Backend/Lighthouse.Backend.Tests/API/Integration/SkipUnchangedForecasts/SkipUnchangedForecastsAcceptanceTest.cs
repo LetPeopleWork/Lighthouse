@@ -131,7 +131,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
             Draws.Reset();
             RaisedSignals.Clear();
             Clock.SetInstant(TenOClock);
-            teamMetrics = new Mock<ITeamMetricsService> { DefaultValue = DefaultValue.Mock };
+            teamMetrics = new Mock<ITeamMetricsService> { DefaultValue = DefaultValue.Mock }.AnswersTheWindowedThroughputLikeTheWindowFreeOne();
 
             var tracker = new WhatTheTrackerHolds();
             Tracker = tracker;

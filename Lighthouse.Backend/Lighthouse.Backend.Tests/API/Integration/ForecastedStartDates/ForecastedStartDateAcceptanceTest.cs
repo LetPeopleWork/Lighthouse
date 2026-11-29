@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
     /// </summary>
     internal sealed class ForecastedStartDateHost(IDrawStreamFactory draws, int trials) : TestWebApplicationFactory<Program>
     {
-        public Mock<ITeamMetricsService> TeamMetrics { get; } = new();
+        public Mock<ITeamMetricsService> TeamMetrics { get; } = new Mock<ITeamMetricsService>().AnswersTheWindowedThroughputLikeTheWindowFreeOne();
 
         public Mock<ILicenseService> License { get; } = new();
 
