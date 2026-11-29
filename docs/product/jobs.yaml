@@ -1,5 +1,5 @@
 schema_version: 1
-updated: 2026-11-27
+updated: 2026-11-29
 feature_context:
   - rbac-enhancements
   - work-tracking-oauth-authentication
@@ -78,6 +78,7 @@ feature_context:
   - story-6564-report-notes
   - api-shape-evaluation
   - story-6563-sle-attainment
+  - story-6709-skills-over-mcp
 
 jobs:
   - id: job-rbac-bootstrap
@@ -9193,3 +9194,70 @@ jobs:
       habit: Counting dots under the SLE line on the scatterplot, or hovering the status indicator (inference).
     opportunity_score: {importance: 3, current_satisfaction: 2, gap: 2, rationale: "Desk estimate; one informant, one workshop; the number exists but is hard to find and has no trend."}
     related: [job-flow-coach-act-before-sle-breach, job-flow-coach-see-predictability-trend, job-flow-coach-show-whether-flow-changed]
+  - id: job-assistant-user-get-current-lighthouse-skills-from-the-server
+    title: Keep my assistant's Lighthouse know-how current with the Lighthouse I run, with no setup per piece
+    persona: "flow-coach (also delivery-lead-rte, product-owner)"
+    feature_context: story-6709-skills-over-mcp
+    ado: "Story #6709 Serve the Lighthouse skills over MCP (Skills extension) (no parent Epic)"
+    created: 2026-11-29
+    note: >
+      NEW in story-6709-skills-over-mcp. DISCOVER 2026-11-29, desk evidence only, no interviews.
+      Observations: (O1) lighthouse-clients ships four skills (lighthouse, lighthouse-refinement,
+      lighthouse-daily-flow-review, lighthouse-reports) as one zip each on the GitHub release; each new skill
+      has been one more zip, and the maintainer expects more. (O2) Release v2026.11.01.335 assets, read
+      2026-11-29: lighthouse-daily-flow-review-skill.zip 30, lighthouse-skill.zip 29, lighthouse-reports 14,
+      lighthouse-refinement 11, lighthouse-mcp-stdio.mcpb 19 downloads. Earlier releases show single digits
+      per asset. (O3) npm, last month: mcp-http 674, mcp-stdio 523, mcp-core 504, cli 368, client 485
+      (includes CI and mirrors, so an upper bound on people). (O4) Skills over MCP is an official MCP extension:
+      SEP-2640 Final, merged 2026-09-13, extension id io.modelcontextprotocol/skills, extension text still the
+      "beta" revision; hosts Claude (connectors, public beta), Claude Code (public beta), VS Code with GitHub
+      Copilot (on by default since 1.147); ChatGPT and Codex planned; Claude Desktop and Cursor not listed.
+      (O5) The TypeScript SDK carries it in v2 only (@modelcontextprotocol/server 2.4.0, ./ext/skills); our
+      packages use @modelcontextprotocol/sdk 1.x (latest 1.32.2, no support). (O6) skills.drift.test.ts ties
+      the lighthouse skill to the tool names and lh commands of the same commit, so a skill only matches the
+      server it was released with.
+      Inferences: (I1) skill zips are downloaded as often as or more than the MCPB bundle, so people who use
+      the server also want the skills; (I2) a zip installed once does not update when the server does, so a
+      user can run a new server with an old skill that names tools that moved (from O6); (I3) every added skill
+      is one more manual install, so the cost to the user grows with the number of skills.
+      Counter-evidence considered: (C1) download counts are small and cannot tell people from bots or repeat
+      downloads; (C2) no user has reported a stale or missing skill; (C3) hosts without the extension
+      (Claude Desktop, Cursor) still need the zips, so the zips cannot be removed; (C4) the extension text is
+      beta and can still change; (C5) the SDK move to v2 is a major upgrade across mcp-core, mcp-stdio and
+      mcp-http.
+      Decision: VALIDATED at low-to-medium confidence, on the maintainer's call that an official standard is
+      the bar (met by O4) and that the major SDK upgrade is in scope. Riskiest open assumption: that users of
+      Claude Code, Claude and VS Code turn the served skills on, for DEVOPS to answer with a usage-data event.
+      Open for DIVERGE: how the server finds the skills (bundled at build time or read from a folder at run
+      time), how the stdio, MCPB and mcp-http builds each carry them, and how a new skill folder is served
+      with no code change. Scores are desk estimates.
+      2026-11-29 - DIVERGE of story-6709-skills-over-mcp (two review rounds; the last blocking item fixed by
+      the host): job rewritten at strategic level (no mechanism named). Six mechanisms, one removed before scoring
+      (skills as tools: not the standard). Ranking: a skill list built into the server at build time, served through
+      the MCP Skills extension (4.42; 4.33 with feasibility scored like the runner-up); a skills folder shipped with
+      each package (4.08, dissent: wins if people must add their own skills or a build cannot inline the text); a
+      folder the user supplies (3.40); fetch from the release at start-up (2.75); the Lighthouse backend holds the
+      skills (2.63). The host read @modelcontextprotocol/server 2.4.0: memorySkillFiles and skillEntry (in memory),
+      loadSkills and nodeSkillFiles (folder), so both top options are feasible. Always on with an off switch is for
+      DISCUSS to confirm. See lighthouse-clients docs/feature/story-6709-skills-over-mcp/diverge/.
+      2026-11-29 - DISCUSS of story-6709-skills-over-mcp (two review rounds, approved): promises P1-P11 in five slices
+      S6-S10 (lighthouse-clients handoff.json). Maintainer chose: skills built in at build time; on by default, off with
+      LIGHTHOUSE_SKILLS_ENABLED=false; zips kept; docs tell a user to remove an installed zip in a host with skills over
+      MCP; one website line in Agent Skills. Job wording unchanged.
+    job_story: >
+      When I use Lighthouse from my assistant,
+      I want my assistant's Lighthouse know-how to match the Lighthouse version I run, with no setup step per
+      piece of know-how,
+      so new and changed know-how reaches me with the next update and my assistant never follows a workflow
+      that Lighthouse no longer supports.
+    dimensions:
+      functional: All the know-how a release ships reaches the assistant, at that release's version, however Lighthouse is run; new know-how arrives with the next update; nothing is set up per piece.
+      emotional: From "did I install the right skills, and are they still current?" to not having to think about it.
+      social: A Lighthouse setup that colleagues can copy with one server entry instead of a list of zips.
+    forces:
+      push: One zip per skill, installed by hand, never updated with the server (O1, I2, I3).
+      pull: Claude Code, Claude and VS Code already load skills from an MCP server through an official extension (O4).
+      anxiety: "Will the SDK v2 upgrade break the tools I use today? Will my assistant load skills I did not ask for?"
+      habit: Downloading a zip from the release page and unpacking it into the assistant's skills folder.
+    opportunity_score: {importance: 3, current_satisfaction: 2, gap: 2, rationale: "Desk estimate; small download counts, no user report; the standard and three major hosts exist."}
+    related: [job-assistant-user-get-sound-flow-answers, job-maintainer-keep-shipped-clients-patched-without-toil]

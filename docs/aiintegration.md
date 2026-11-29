@@ -295,12 +295,24 @@ If you build a custom connector in Power Apps instead of using the wizard, the s
 
 ## Lighthouse Agent Skill
 
-The Lighthouse skill is its own deliverable, separate from the CLI and separate from the MCP server packages. It gives an LLM a ready-made kickstart for using Lighthouse effectively: when to use MCP tools, when to fall back to the CLI, how to connect to Lighthouse, and how to interpret Lighthouse flow metrics and forecasts.
+The Lighthouse skill is its own deliverable, separate from the CLI. It comes as a zip and, for assistants that support it, with the MCP server itself (see [Skills From the MCP Server](#skills-from-the-mcp-server)). It gives an LLM a ready-made kickstart for using Lighthouse effectively: when to use MCP tools, when to fall back to the CLI, how to connect to Lighthouse, and how to interpret Lighthouse flow metrics and forecasts.
 
 You can install or inspect it here:
 
 - [Agent Skills directory](https://agentskills.io/home)
 - [Latest Lighthouse skill download](https://github.com/LetPeopleWork/lighthouse-clients/releases/latest/download/lighthouse-skill.zip)
+
+### Skills From the MCP Server
+
+Use Claude Code or VS Code with GitHub Copilot, or another assistant that supports the MCP Skills extension? Connect the Lighthouse MCP server and all skills come with it, always matching your server version. For other assistants, download the zips.
+
+- **All skills, nothing to install.** The Lighthouse skill, the [Skills for Team Routines](#skills-for-team-routines) and the [Skill for Reports](#skill-for-reports) are built into the MCP server. Every MCP server package serves them: stdio, the MCPB bundle and MCP HTTP, as npm package or container.
+- **Always your version.** The server serves the skills of its own release, so after an update the skills match the tools.
+- **Remove an installed zip.** If you imported a skill zip into such an assistant before, remove it, or the assistant has the same skill twice.
+- **Approve again after an update.** Your assistant may ask you to approve the Lighthouse skills again after a server update, because their files changed.
+- **Turn it off.** Set `LIGHTHOUSE_SKILLS_ENABLED=false` on the MCP server, or switch off **Serve the Lighthouse skills** in the settings of the MCPB bundle. The server then offers no skills, and every tool keeps working. Unset or empty also means on. Empty, `true` or `false` in any case (spaces ignored) need no warning; any other value keeps the skills on and the server warns at start.
+
+Assistants that do not support the MCP Skills extension see no difference: use the zips as before.
 
 ### What the Skill Does
 
