@@ -46,11 +46,11 @@
 "L1/F79"
 ],
 "still_passes_if": "F417",
-"test": "Saving_a_Portfolios_default_size_changes_it_the_columns_the_previous_release_reads_and_the_size_of_its_Features_without_children_and_nothing_else_of_its_settings",
+"test": "Saving_a_Portfolios_default_size_changes_it_the_columns_the_previous_release_reads_and_the_size_of_its_Features_without_children",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs"
 },
-"expected": "F415",
-"stimulus": "F414",
+"expected": "F475",
+"stimulus": "F474",
 "user_result": "F416"
 },
 {
@@ -96,12 +96,12 @@
 "obligations": [
 "L1"
 ],
-"still_passes_if": "F429",
-"test": "A_Portfolio_created_after_the_upgrade_reads_back_the_default_size_it_was_created_with",
+"still_passes_if": "F478",
+"test": "A_Portfolio_created_after_the_upgrade_keeps_the_default_size_it_was_created_with_in_its_own_record",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs"
 },
-"expected": "F427",
-"stimulus": "F426",
+"expected": "F477",
+"stimulus": "F476",
 "user_result": "F428"
 },
 {
@@ -145,16 +145,17 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
+"L2/F473",
 "L2/F84",
 "L2"
 ],
-"still_passes_if": "F441",
-"test": "A_second_forecast_on_unchanged_inputs_is_skipped_on_the_fingerprint_Forecasting_holds_and_the_column_holds_the_same",
+"still_passes_if": "F482",
+"test": "A_forecast_is_skipped_only_on_the_fingerprint_Forecasting_holds_and_not_on_the_column_kept_for_the_previous_release",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs"
 },
-"expected": "F439",
-"stimulus": "F438",
-"user_result": "F440"
+"expected": "F480",
+"stimulus": "F479",
+"user_result": "F481"
 },
 {
 "covers": [
@@ -202,7 +203,7 @@
 "L2"
 ],
 "still_passes_if": "F453",
-"test": "After_a_rollback_and_a_new_upgrade_the_fingerprint_is_the_one_the_previous_release_left_and_the_next_forecast_computes",
+"test": "After_a_rollback_and_a_new_upgrade_the_fingerprint_is_the_one_the_previous_release_left",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs"
 },
 "expected": "F451",
@@ -300,7 +301,7 @@
 "counters": {
 "D": 6,
 "E": 9,
-"F": 473,
+"F": 482,
 "K": 6,
 "L": 13,
 "N": 12,
@@ -3306,8 +3307,6 @@
 "F411": "Each Portfolio's settings payload is byte for byte the one read before the upgrade, the Size Estimate, Feature Owner and Dependency fields and what they follow included",
 "F412": "The Portfolio settings page and the clients show the same values after the upgrade",
 "F413": "a payload read from the columns rather than the record; the record-alone scenario catches that",
-"F414": "An upgraded installation where Roadmap holds 12 Work Items per Feature; Roadmap's settings are saved with 25",
-"F415": "The save answers saved; Roadmap's default-size guess holds 25, its columns hold 25, its Features without children are sized 25, and apart from the default size its settings read as before",
 "F416": "A saved default size is shown after reload and sizes the Features without children, and nothing else of the Portfolio changes",
 "F417": "a save that writes the record and the columns but also resets the follow-the-default sources to the values sent; only fields the scenario sends are compared",
 "F418": "An upgraded installation where Roadmap holds 25 Work Items per Feature and its Features without children are sized 25; Work Items' record alone is changed to 30",
@@ -3319,10 +3318,7 @@
 "F423": "The second save is refused as a concurrency conflict (409); Roadmap's default-size guess and its columns both still hold 30",
 "F424": "One of two overlapping saves wins and the other is told of the conflict and changes nothing",
 "F425": "a refused save that leaves the staged record pending on a later save of the same unit of work; each save here runs in its own scope",
-"F426": "An upgraded installation; a Portfolio Checkout Revamp is created on Jira with 40 Work Items per Feature, percentile off at 50 over 30 days, real child count overridden in Done",
-"F427": "The create answers saved; Checkout Revamp's default-size guess and its settings carry the values it was created with",
 "F428": "A Portfolio created after the upgrade shows and uses the default size it was created with, and its settings open",
-"F429": "a create that writes no record, answered by the store's fallback to the columns until the next start; the observation is the same until the seeder runs",
 "F43": "Settings payload of a unit as serialized JSON",
 "F430": "An installation of the previous release where Roadmap holds 12 Work Items per Feature with a percentile of 70 over 60 days, before this release's seeders run; Work Items is asked for Roadmap's default-size guess",
 "F431": "Work Items answers the values in Roadmap's own columns",
@@ -3332,11 +3328,7 @@
 "F435": "Roadmap's default-size guess holds 45 and its Features without children are sized 45",
 "F436": "A default size changed while the previous release ran is kept after the next upgrade",
 "F437": "a seeder that overwrites only the Work Items per Feature of an existing record; the other four fields stay equal in this scenario",
-"F438": "An upgraded installation where Checkout holds its Features; Checkout is forecast and the inputs it computed from are recorded; Checkout is forecast again with nothing changed",
-"F439": "The second forecast is skipped, and Checkout's fingerprint in Forecasting equals its column",
 "F44": "Storage location of a field",
-"F440": "A forecast is not recomputed without cause",
-"F441": "a skip decision read from the column while both are written together; the column always equals the record by design, so the two cannot be told apart here",
 "F442": "An upgraded installation where Checkout holds its Features; a Checkout forecast runs, its inputs are invalidated before it records them, and it then tries to record them; Checkout is forecast again",
 "F443": "The recording is refused, the next forecast computes, and the fingerprint in Forecasting equals the column",
 "F444": "A forecast is never kept stale because a change landed while it ran",
@@ -3372,7 +3364,16 @@
 "F471": "Skip observation: after a forecast (record and column hold digest d), IForecastInputFingerprintStore.Invalidate sets both to a fresh token; the oracle then writes the column alone back to d through LighthouseAppContext (a previous-release write). A refresh with unchanged inputs must recompute the forecast (ForecastsAskedFor counts one run), because the skip reads the record; a skip that read the column would not run. The remaining record-versus-column interleavings stay covered by forecast_fingerprint_move.qnt.",
 "F472": "A forecast is skipped only when the recorded fingerprint (the record, not the column) equals the digest of the current inputs and the stored forecast was computed from them; the column equals the record after every run",
 "F473": "Record invalidated, column written alone back to the digest: the next refresh recomputes",
+"F474": "An upgraded installation where Roadmap holds 12 Work Items per Feature; Roadmap's settings are saved with 25; afterwards the previous release writes its columns alone",
+"F475": "The save answers saved; Roadmap's columns hold 25, its Features without children are sized 25, and its default-size guess still holds 25 once the previous release wrote 99 into the columns alone",
+"F476": "An upgraded installation; a Portfolio Checkout Revamp is created on Jira, its default-size guess staged on it, with 40 Work Items per Feature, percentile off at 50 over 30 days, real child count overridden in Done",
+"F477": "The create answers saved; its settings carry the values it was created with, and its default-size guess keeps them once the previous release wrote 99 into the columns alone",
+"F478": "a record that keeps only the Work Items per Feature apart from the columns; the other four fields are written equal to the record",
+"F479": "An upgraded installation where Checkout was forecast and its inputs recorded; Forecasting's fingerprint is invalidated; the previous release writes the column alone back to the inputs of that forecast; Checkout is forecast again with nothing changed",
 "F48": "Other modules reach Organisation set-up, Work Items and Forecasting only through their Contracts, including LevelRole, IUnitRefresh, IDefaultSizeGuessStore and IForecastInputFingerprintStore",
+"F480": "The forecast computes: the skip reads Forecasting's record, not the column",
+"F481": "A forecast is never kept stale, and is not recomputed without cause",
+"F482": "a skip that reads the record but a recording that writes only the column; the CAS and Team refresh rows check the record against the column",
 "F49": "New domain types live in their module Domain folder, not in Models (DefaultSizeGuess, ForecastFingerprint, DataFreshness, FreeTierLimits)",
 "F50": "Migrations stay expand-only",
 "F51": "Each domain event lives with its publisher: the three refresh events stay in Work Items and Forecasting Contracts",

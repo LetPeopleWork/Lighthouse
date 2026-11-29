@@ -3,21 +3,49 @@ using System.Reflection;
 using System.Runtime.ExceptionServices;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
+using Lighthouse.Backend.Cache;
 using Lighthouse.Backend.Data;
-using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Factories;
+using Lighthouse.Backend.Models.AppSettings;
+using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Validation;
+using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
+using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
+using Lighthouse.Backend.Modules.Forecasting.Adapters.Startup;
+using Lighthouse.Backend.Modules.Forecasting.Application;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using Lighthouse.Backend.Modules.Forecasting.Domain;
 using Lighthouse.Backend.Modules.Forecasting;
-using Lighthouse.Backend.Modules.OrganisationSetup.Application;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
-using Lighthouse.Backend.Modules.WorkItems;
-using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+using Lighthouse.Backend.Modules.WorkItems.Application.Dependencies;
+using Lighthouse.Backend.Modules.WorkItems.Application.Policies;
+using Lighthouse.Backend.Modules.WorkItems.Application;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
+using Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies;
+using Lighthouse.Backend.Modules.WorkItems;
+using Lighthouse.Backend.Platform.DemoData;
+using Lighthouse.Backend.Platform.Host;
+using Lighthouse.Backend.Platform.Seeding;
+using Lighthouse.Backend.Platform.UpdateQueue;
+using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Services.Implementation.Seeding;
+using Lighthouse.Backend.Services.Implementation;
+using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Services.Interfaces.Update;
+using Lighthouse.Backend.Services.Interfaces;
+using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 
 namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 {
@@ -42,6 +70,65 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         /// <summary>The records each tracker query answers with, before the unit's types narrow them.</summary>
         public static TrackerRecords Trackers(DateOnly today) => new(today);
+
+        /// <summary>Everything a forecast and a Feature fetch draw on, on the upgrade fixture's trackers, a pinned clock and pinned draws, as the product composes it.</summary>
+        public static void RegisterTheForecastingInstallation(IServiceCollection services, DateOnly today)
+        {
+            var refreshSettings = new Mock<IAppSettingService>();
+            refreshSettings.Setup(service => service.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 60, RefreshAfter = 180, StartDelay = 10 });
+            refreshSettings.Setup(service => service.GetFeatureRefreshSettings()).Returns(new RefreshSettings { Interval = 60, RefreshAfter = 180, StartDelay = 15 });
+            services.AddScoped(_ => refreshSettings.Object);
+            services.AddSingleton(new Mock<ITeamUpdater>().Object);
+            services.AddSingleton<ILighthouseClock>(new FakeLighthouseClock(new DateTimeOffset(today.ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero)));
+            services.AddScoped(_ => PortDoubles.PremiumLicence());
+            services.AddSingleton<Cache<string, object>>();
+            services.AddSingleton<UpdateCancellationContext>();
+            services.AddScoped<IFeatureRepository, FeatureRepository>();
+            services.AddScoped<IWorkItemRepository, WorkItemRepository>();
+            services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();
+            services.AddScoped<IFeatureStateTransitionRepository, FeatureStateTransitionRepository>();
+            services.AddScoped<IWorkItemBlockedTransitionRepository, WorkItemBlockedTransitionRepository>();
+            services.AddScoped<IFeatureBlockedTransitionRepository, FeatureBlockedTransitionRepository>();
+            services.AddScoped<IOptionalFeatureReader, OptionalFeatureReader>();
+            services.AddScoped<IOptionalFeatureStore, OptionalFeatureStore>();
+            services.AddScoped<IRepository<BlackoutPeriod>, BlackoutPeriodRepository>();
+            services.AddScoped<IRepository<RecurringBlackoutRule>, RecurringBlackoutRuleRepository>();
+            services.AddScoped<IBlackoutPeriodService, BlackoutPeriodService>();
+            services.AddScoped<IDeliveryRepository, DeliveryRepository>();
+            services.AddScoped<IDeliveryMetricSnapshotRepository, DeliveryMetricSnapshotRepository>();
+            services.AddScoped<ISizingLogRepository, SizingLogRepository>();
+            services.AddScoped<IWorkTrackingSystemFactory, WorkTrackingSystemFactory>();
+            services.AddScoped<IDemoDataFactory, DemoDataFactory>();
+            services.AddScoped<IDemoDataService, DemoDataService>();
+            services.AddSingleton(_ => Trackers(today));
+            services.AddScoped<CsvWorkTrackingConnector>();
+            services.AddScoped<IWorkTrackingConnectorFactory, TrackersAsTheFixtureHoldsThem>();
+            services.AddScoped<IFeatureOrderingPolicyProvider, FeatureOrderingPolicyProvider>();
+            services.AddScoped<IFeatureOrdering, FeatureOrdering>();
+            services.AddScoped<IRuleEvaluator<WorkItem>, RuleEvaluator<WorkItem>>();
+            services.AddScoped<IRuleFieldProvider<WorkItem>, WorkItemFieldProvider>();
+            services.AddScoped<IBlockedItemService, BlockedItemService>();
+            services.AddScoped<IDependencyReconciler, DependencyReconciler>();
+            services.AddScoped<IDependencyHonourPolicy, DependencyHonourPolicy>();
+            services.AddScoped<IDependencyDecision, DependencyDecision>();
+            services.AddScoped<IDependencyRefreshReporter, DependencyRefreshReporter>();
+            services.AddScoped<IWhatTheForecastWaitsFor, WhatTheForecastWaitsFor>();
+            services.AddScoped<ForecastFilterRuleService>();
+            services.AddScoped<IForecastFilterRuleService>(provider => provider.GetRequiredService<ForecastFilterRuleService>());
+            services.AddScoped<IThroughputFilter>(provider => provider.GetRequiredService<ForecastFilterRuleService>());
+            services.AddScoped<ForecastingAnswersToFlowMetrics>();
+            services.AddScoped<IForecastDataSufficiency>(provider => provider.GetRequiredService<ForecastingAnswersToFlowMetrics>());
+            services.AddScoped<IHowManyForecaster>(provider => provider.GetRequiredService<ForecastingAnswersToFlowMetrics>());
+            services.AddScoped<ITeamMetricsService, TeamMetricsService>();
+            services.AddScoped<IPortfolioMetricsService, PortfolioMetricsService>();
+            services.AddScoped<IWorkItemService, WorkItemService>();
+            services.AddScoped<ITeamDataService, TeamDataService>();
+            services.AddSingleton<IRandomNumberService>(new SeededRandomNumberService(20_240_917));
+            services.AddSingleton<IDrawStreamFactory>(new DrawsFromAPinnedStartingNumber(7_310_492_118));
+            services.AddSingleton(new ForecastSimulationLimits(200, ForecastSimulationLimits.Default.MostDaysOneSimulatedRunMayCover) { CoresSeen = 4 });
+            services.AddSingleton<ForecastSimulation>();
+            services.AddScoped<IForecastService, ForecastService>();
+        }
 
         public static void WriteTheInstallation(IServiceProvider services, DateOnly today)
         {
@@ -116,223 +203,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             DoingStates = [.. Doing],
             DoneStates = [.. Done],
         };
-    }
-
-    /// <summary>How a Portfolio guesses the size of a Feature that has no Work Items yet.</summary>
-    public sealed record DefaultSize(int WorkItemsPerFeature, bool UsePercentile, int? PercentileHistoryInDays, int Percentile, IReadOnlyList<string> RealChildCountOverriddenIn)
-    {
-        public override string ToString()
-            => $"{WorkItemsPerFeature} Work Items per Feature, percentile {(UsePercentile ? "on" : "off")} at {Percentile} over {PercentileHistoryInDays?.ToString(CultureInfo.InvariantCulture) ?? "no"} days, real child count overridden in [{string.Join(", ", RealChildCountOverriddenIn)}]";
-    }
-
-    /// <summary>A Feature-level record the scenario asked for is not there, so the step answers how it failed.</summary>
-    public sealed class FeatureLevelRecordMissingException(string message) : Exception(message);
-
-    /// <summary>
-    /// The two Feature-level records of a Portfolio, reached through the contracts their owners publish: Work Items'
-    /// default-size guess store and Forecasting's forecast input fingerprint store, and the Portfolio settings
-    /// Organisation set-up reads. The members are found by the names those contracts give them when the scenario
-    /// runs, so a contract that does not exist yet makes the step fail with what is missing rather than stop the
-    /// build of every other test.
-    /// </summary>
-    public static class FeatureLevelRecords
-    {
-        private const string DefaultSizeStore = "Lighthouse.Backend.Modules.WorkItems.Contracts.IDefaultSizeGuessStore";
-
-        private const string DefaultSizeValues = "Lighthouse.Backend.Modules.WorkItems.Contracts.DefaultSizeGuessValues";
-
-        private const string FingerprintStore = "Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore";
-
-        private static readonly string[] DefaultSizeFields =
-        [
-            nameof(Portfolio.DefaultAmountOfWorkItemsPerFeature),
-            nameof(Portfolio.UsePercentileToCalculateDefaultAmountOfWorkItems),
-            nameof(Portfolio.PercentileHistoryInDays),
-            nameof(Portfolio.DefaultWorkItemPercentile),
-            nameof(Portfolio.OverrideRealChildCountStates),
-        ];
-
-        private static readonly string[] SeedersOfTheRecords = ["DefaultSizeGuessSeeder", "ForecastFingerprintSeeder"];
-
-        /// <summary>Registers the two records as the product's Work Items and Forecasting modules do.</summary>
-        public static void RegisterAsTheProductDoes(IServiceCollection services)
-        {
-            AddIfPublished(typeof(WorkItemsModule), "AddDefaultSizeGuess", services);
-            AddIfPublished(typeof(ForecastingModule), "AddForecastFingerprint", services);
-        }
-
-        /// <summary>Whether a start-up seeder is one this release adds to copy the Portfolio columns into the records.</summary>
-        public static bool CopiesTheColumnsIntoTheRecords(ISeeder seeder) => SeedersOfTheRecords.Contains(seeder.GetType().Name);
-
-        public static async Task<DefaultSize> DefaultSizeOf(IServiceProvider services, int portfolioId)
-        {
-            var held = await Call(services, DefaultSizeStore, "Work Items' default-size guess store", "For", portfolioId)
-                ?? throw new FeatureLevelRecordMissingException($"Work Items answered no default-size guess for Portfolio {portfolioId}.");
-            return ReadDefaultSize(held);
-        }
-
-        public static async Task Stage(IServiceProvider services, int portfolioId, DefaultSize size)
-            => await Call(services, DefaultSizeStore, "Work Items' default-size guess store", "Stage", portfolioId, size);
-
-        public static async Task<string?> FingerprintOf(IServiceProvider services, int portfolioId)
-        {
-            var held = await Call(services, FingerprintStore, "Forecasting's forecast input fingerprint store", "Read", portfolioId);
-            return held switch
-            {
-                null => null,
-                string fingerprint => fingerprint,
-                _ => (string?)Property(held, "Fingerprint", "the forecast input fingerprint"),
-            };
-        }
-
-        /// <summary>Records the inputs a computed forecast was built from, as the forecast updater does once the run answered.</summary>
-        public static async Task<bool> TryRecordFingerprint(IServiceProvider services, int portfolioId, string? readAtGather, string fresh)
-            => await Call(services, FingerprintStore, "Forecasting's forecast input fingerprint store", "TrySet", portfolioId, readAtGather, fresh) is true;
-
-        public static async Task InvalidateFingerprint(IServiceProvider services, int portfolioId)
-            => await Call(services, FingerprintStore, "Forecasting's forecast input fingerprint store", "Invalidate", portfolioId);
-
-        /// <summary>The settings payload of a Portfolio as the Portfolio controller builds it: the settings Organisation set-up reads, made into the payload.</summary>
-        public static async Task<PortfolioSettingDto> SettingsPayloadOf(IServiceProvider services, int portfolioId, ISet<int> readableTeamIds, DateOnly today)
-        {
-            var read = typeof(IUnitSettings).GetMethod("ReadPortfolioSettings")
-                ?? throw new FeatureLevelRecordMissingException("Organisation set-up cannot read a Portfolio's settings: the unit settings have no ReadPortfolioSettings.");
-            var view = await Invoked(read, services.GetRequiredService<IUnitSettings>(), [portfolioId])
-                ?? throw new FeatureLevelRecordMissingException($"Organisation set-up answered no settings for Portfolio {portfolioId}.");
-
-            var toPayload = typeof(PortfolioExtensions).GetMethods(BindingFlags.Public | BindingFlags.Static).FirstOrDefault(method => method.Name == "ToPortfolioSettingDto")
-                ?? throw new FeatureLevelRecordMissingException("The Portfolio settings payload cannot be built from what Organisation set-up reads: there is no ToPortfolioSettingDto.");
-
-            var readParts = new List<object> { view };
-            readParts.AddRange(view.GetType().GetProperties().Select(property => property.GetValue(view)).OfType<object>());
-
-            var arguments = toPayload.GetParameters().Select(parameter => PayloadArgument(parameter, readParts, readableTeamIds, today, view)).ToArray();
-            return (PortfolioSettingDto)(await Invoked(toPayload, null, arguments, fillInCancellation: false))!;
-        }
-
-        private static object PayloadArgument(ParameterInfo parameter, List<object> readParts, ISet<int> readableTeamIds, DateOnly today, object view)
-        {
-            if (parameter.ParameterType == typeof(DateOnly))
-            {
-                return today;
-            }
-
-            if (parameter.ParameterType.IsInstanceOfType(readableTeamIds))
-            {
-                return readableTeamIds;
-            }
-
-            return readParts.FirstOrDefault(parameter.ParameterType.IsInstanceOfType)
-                ?? throw new FeatureLevelRecordMissingException($"Organisation set-up answered {view}, which holds no {parameter.ParameterType.Name} to build the settings payload from.");
-        }
-
-        private static void AddIfPublished(Type module, string name, IServiceCollection services)
-            => module.GetMethod(name, BindingFlags.Public | BindingFlags.Static, [typeof(IServiceCollection)])?.Invoke(null, [services]);
-
-        private static async Task<object?> Call(IServiceProvider services, string contract, string whatItIs, string operation, params object?[] given)
-        {
-            var type = typeof(Portfolio).Assembly.GetType(contract)
-                ?? throw new FeatureLevelRecordMissingException($"{whatItIs} does not exist: no {contract}.");
-            var target = services.GetService(type)
-                ?? throw new FeatureLevelRecordMissingException($"{whatItIs} is not registered.");
-            var method = type.GetMethods().FirstOrDefault(candidate => candidate.Name == operation && ValuesItTakes(candidate) == given.Length)
-                ?? throw new FeatureLevelRecordMissingException($"{whatItIs} has no {operation} taking {given.Length} values.");
-
-            return await Invoked(method, target, given);
-        }
-
-        private static int ValuesItTakes(MethodInfo method) => method.GetParameters().Count(parameter => parameter.ParameterType != typeof(CancellationToken));
-
-        private static async Task<object?> Invoked(MethodInfo method, object? target, object?[] given, bool fillInCancellation = true)
-        {
-            var values = new Queue<object?>(given);
-            var arguments = method.GetParameters()
-                .Select(parameter => fillInCancellation && parameter.ParameterType == typeof(CancellationToken) ? CancellationToken.None : AsTheContractTakesIt(values.Dequeue(), parameter.ParameterType))
-                .ToArray();
-
-            object? answer;
-            try
-            {
-                answer = method.Invoke(target, arguments);
-            }
-            catch (TargetInvocationException failure) when (failure.InnerException is { } inner)
-            {
-                ExceptionDispatchInfo.Capture(inner).Throw();
-                throw;
-            }
-
-            if (answer is not Task task)
-            {
-                return answer;
-            }
-
-            await task;
-            return task.GetType().IsGenericType ? task.GetType().GetProperty("Result")!.GetValue(task) : null;
-        }
-
-        private static object? AsTheContractTakesIt(object? value, Type parameterType)
-        {
-            if (value is int portfolioId && parameterType == typeof(UnitId))
-            {
-                return UnitId.ForPortfolio(portfolioId);
-            }
-
-            if (value is int single && parameterType != typeof(int) && parameterType.IsAssignableFrom(typeof(int[])))
-            {
-                return new[] { single };
-            }
-
-            if (value is int listed && parameterType.IsAssignableFrom(typeof(List<int>)) && parameterType != typeof(int))
-            {
-                return new List<int> { listed };
-            }
-
-            if (value is DefaultSize size)
-            {
-                return DefaultSizeValuesFor(size, parameterType);
-            }
-
-            return value;
-        }
-
-        private static object DefaultSizeValuesFor(DefaultSize size, Type valuesType)
-        {
-            if (valuesType.FullName != DefaultSizeValues)
-            {
-                throw new FeatureLevelRecordMissingException($"Work Items stages a default-size guess from a {valuesType.Name}, not from {DefaultSizeValues}.");
-            }
-
-            object?[] inFieldOrder = [size.WorkItemsPerFeature, size.UsePercentile, size.PercentileHistoryInDays, size.Percentile, size.RealChildCountOverriddenIn.ToList()];
-            var constructor = valuesType.GetConstructors().FirstOrDefault(candidate => candidate.GetParameters().Length == DefaultSizeFields.Length)
-                ?? throw new FeatureLevelRecordMissingException($"{DefaultSizeValues} cannot be made from the five default-size fields.");
-
-            var arguments = constructor.GetParameters()
-                .Select((parameter, position) =>
-                {
-                    var named = Array.FindIndex(DefaultSizeFields, field => string.Equals(field, parameter.Name, StringComparison.OrdinalIgnoreCase));
-                    return inFieldOrder[named >= 0 ? named : position];
-                })
-                .ToArray();
-            return constructor.Invoke(arguments);
-        }
-
-        private static DefaultSize ReadDefaultSize(object held)
-        {
-            var values = held.GetType().GetProperty(DefaultSizeFields[0]) is null && held.GetType().GetProperty("Values") is { } nested
-                ? nested.GetValue(held)!
-                : held;
-
-            return new DefaultSize(
-                (int)Property(values, DefaultSizeFields[0], "the Work Items per Feature")!,
-                (bool)Property(values, DefaultSizeFields[1], "whether a percentile is used")!,
-                (int?)Property(values, DefaultSizeFields[2], "the percentile's history in days"),
-                (int)Property(values, DefaultSizeFields[3], "the percentile")!,
-                ((IEnumerable<string>)Property(values, DefaultSizeFields[4], "the states that override the real child count")!).ToList());
-        }
-
-        private static object? Property(object held, string name, string whatItIs)
-            => (held.GetType().GetProperty(name, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)
-                ?? throw new FeatureLevelRecordMissingException($"{held.GetType().Name} holds no {name} ({whatItIs}).")).GetValue(held);
     }
 
     /// <summary>One record as a tracker holds it: days are counted back from today, and no day means not yet.</summary>

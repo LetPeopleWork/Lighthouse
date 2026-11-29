@@ -217,10 +217,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>An upgraded installation where Roadmap holds 12 Work Items per Feature; Roadmap&#x27;s settings are saved with 25
+<pre><code>An upgraded installation where Roadmap holds 12 Work Items per Feature; Roadmap&#x27;s settings are saved with 25; afterwards the previous release writes its columns alone
 </code></pre>
 
-<pre><code>The save answers saved; Roadmap&#x27;s default-size guess holds 25, its columns hold 25, its Features without children are sized 25, and apart from the default size its settings read as before
+<pre><code>The save answers saved; Roadmap&#x27;s columns hold 25, its Features without children are sized 25, and its default-size guess still holds 25 once the previous release wrote 99 into the columns alone
 </code></pre>
 
 <pre><code>A saved default size is shown after reload and sizes the Features without children, and nothing else of the Portfolio changes
@@ -232,7 +232,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs</p>
 
-<p>Saving_a_Portfolios_default_size_changes_it_the_columns_the_previous_release_reads_and_the_size_of_its_Features_without_children_and_nothing_else_of_its_settings</p>
+<p>Saving_a_Portfolios_default_size_changes_it_the_columns_the_previous_release_reads_and_the_size_of_its_Features_without_children</p>
 
 <pre><code>a save that writes the record and the columns but also resets the follow-the-default sources to the values sent; only fields the scenario sends are compared
 </code></pre>
@@ -298,10 +298,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>An upgraded installation; a Portfolio Checkout Revamp is created on Jira with 40 Work Items per Feature, percentile off at 50 over 30 days, real child count overridden in Done
+<pre><code>An upgraded installation; a Portfolio Checkout Revamp is created on Jira, its default-size guess staged on it, with 40 Work Items per Feature, percentile off at 50 over 30 days, real child count overridden in Done
 </code></pre>
 
-<pre><code>The create answers saved; Checkout Revamp&#x27;s default-size guess and its settings carry the values it was created with
+<pre><code>The create answers saved; its settings carry the values it was created with, and its default-size guess keeps them once the previous release wrote 99 into the columns alone
 </code></pre>
 
 <pre><code>A Portfolio created after the upgrade shows and uses the default size it was created with, and its settings open
@@ -313,9 +313,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs</p>
 
-<p>A_Portfolio_created_after_the_upgrade_reads_back_the_default_size_it_was_created_with</p>
+<p>A_Portfolio_created_after_the_upgrade_keeps_the_default_size_it_was_created_with_in_its_own_record</p>
 
-<pre><code>a create that writes no record, answered by the store&#x27;s fallback to the columns until the next start; the observation is the same until the seeder runs
+<pre><code>a record that keeps only the Work Items per Feature apart from the columns; the other four fields are written equal to the record
 </code></pre>
 
 <h6>Obligations</h6>
@@ -379,13 +379,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>An upgraded installation where Checkout holds its Features; Checkout is forecast and the inputs it computed from are recorded; Checkout is forecast again with nothing changed
+<pre><code>An upgraded installation where Checkout was forecast and its inputs recorded; Forecasting&#x27;s fingerprint is invalidated; the previous release writes the column alone back to the inputs of that forecast; Checkout is forecast again with nothing changed
 </code></pre>
 
-<pre><code>The second forecast is skipped, and Checkout&#x27;s fingerprint in Forecasting equals its column
+<pre><code>The forecast computes: the skip reads Forecasting&#x27;s record, not the column
 </code></pre>
 
-<pre><code>A forecast is not recomputed without cause
+<pre><code>A forecast is never kept stale, and is not recomputed without cause
 </code></pre>
 
 <h5>Disposition</h5>
@@ -394,12 +394,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs</p>
 
-<p>A_second_forecast_on_unchanged_inputs_is_skipped_on_the_fingerprint_Forecasting_holds_and_the_column_holds_the_same</p>
+<p>A_forecast_is_skipped_only_on_the_fingerprint_Forecasting_holds_and_not_on_the_column_kept_for_the_previous_release</p>
 
-<pre><code>a skip decision read from the column while both are written together; the column always equals the record by design, so the two cannot be told apart here
+<pre><code>a skip that reads the record but a recording that writes only the column; the CAS and Team refresh rows check the record against the column
 </code></pre>
 
 <h6>Obligations</h6>
+
 
 
 
@@ -478,7 +479,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs</p>
 
-<p>After_a_rollback_and_a_new_upgrade_the_fingerprint_is_the_one_the_previous_release_left_and_the_next_forecast_computes</p>
+<p>After_a_rollback_and_a_new_upgrade_the_fingerprint_is_the_one_the_previous_release_left</p>
 
 <pre><code>a seeder that takes the column only for Portfolios whose record is empty; the recorded fingerprint here is not empty, so it catches it
 </code></pre>
