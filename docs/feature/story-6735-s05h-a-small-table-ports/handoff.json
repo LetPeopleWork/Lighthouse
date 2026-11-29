@@ -3,7 +3,8 @@
 "B": 2,
 "C": 2,
 "D": 10,
-"F": 282,
+"E": 6,
+"F": 294,
 "K": 5,
 "L": 4,
 "P": 3,
@@ -1758,6 +1759,70 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"isolated": "no",
+"lacuna": "F284",
+"promises": [
+"P1"
+],
+"text": "F283"
+},
+{
+"blocking": "no",
+"id": "E2",
+"isolated": "no",
+"lacuna": "F286",
+"promises": [
+"P1"
+],
+"text": "F285"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"isolated": "no",
+"lacuna": "F288",
+"promises": [
+"P2"
+],
+"text": "F287"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"isolated": "no",
+"lacuna": "F290",
+"promises": [
+"P3"
+],
+"text": "F289"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"isolated": "no",
+"lacuna": "F292",
+"promises": [
+"P3"
+],
+"text": "F291"
+},
+{
+"blocking": "yes",
+"id": "E6",
+"isolated": "yes",
+"lacuna": "F294",
+"promises": [
+"P3"
+],
+"text": "F293"
+}
+]
+},
 "facts": {
 "F1": "S05h #6735 feature A: callers of optional features, app settings, blackout periods and recurring blackout rules, OAuth credentials, the licence and the generic Feature repository stop injecting IRepository<X> and depend on named, role-specific ports; behaviour unchanged",
 "F10": "Optional features are read and written through named ports, and a rule refuses new IRepository<OptionalFeature> callers",
@@ -1963,7 +2028,19 @@
 "F280": "ILicenseStore (LicenseStore over LighthouseAppContext)",
 "F281": "LicenseService depends on ILicenseStore in Application; the adapter depends on the context",
 "F282": "No production type outside the composition root and Services.Implementation.Repositories depends on IRepository<LicenseInformation>; empty allow-list",
+"F283": "A developer running the architecture rule check for these tables sees it pass on this candidate and fail when a new production dependency on IRepository<X> for optional features, app settings, blackout periods, recurring blackout rules, OAuth credentials or the licence is added outside the composition root and persistence adapters.",
+"F284": "Does not show whether each port exposes only the members its callers use, nor whether a table outside the six listed is covered by the rule.",
+"F285": "A developer reading the dependency declaration of each of the six caller areas finds a port named for that caller role, not a generic repository type.",
+"F286": "Reading declarations does not show unused members on a port, and no runtime capture covers it.",
+"F287": "The three callers that take the generic feature repository now take the feature-specific port, so a developer reading their dependency declarations sees IFeatureRepository and no IRepository<Feature>.",
+"F288": "Shows declarations only, not whether the feature port exposes the members those three callers use; callers beyond the three named are not covered.",
+"F289": "For the same stored data and the same request, the features, settings, blackout periods and licence answers a user sees through the API are the same as before the change.",
 "F29": "Commit shape: moves (registrations, harness lines, deleting the old repository class and its test) separate from edits (port, adapter, caller). Comments are rare and say the reason in plain words.",
+"F290": "Only the requests actually captured are compared; no pre-change response capture exists for the same data, so no before and after comparison is observable here.",
+"F291": "Saving or creating a setting or blackout period through the product leaves the same visible state as before the change.",
+"F292": "A user cannot see stored row shape or extra writes, only the state the product shows after the write.",
+"F293": "On SQLite and Postgres, a filtered lookup of these tables returns only the matching rows, and the filter is applied inside the database.",
+"F294": "A user sees only the filtered result; the SQL sent to the database is not visible from the product, so only a database query capture can show where the filter ran.",
 "F3": "Each caller of optional features, app settings, blackout periods, recurring blackout rules, OAuth credentials and the licence depends on a named, role-specific port with only the members it uses, and a rule refuses any new production dependency on IRepository<X> for these tables outside the composition root and the persistence adapters",
 "F30": "Producers and consumers of the new ports sit in one deployable and change in the same commit as their callers; no wire format, schema, persisted data or release schedule changes, so the primary oracle covers them",
 "F31": "Existing public ports: controllers and application services of the slice callers; per-slice ports for the provider tests",

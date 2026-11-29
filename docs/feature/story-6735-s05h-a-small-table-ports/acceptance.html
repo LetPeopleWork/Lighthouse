@@ -160,6 +160,118 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A developer running the architecture rule check for these tables sees it pass on this candidate and fail when a new production dependency on IRepository&lt;X&gt; for optional features, app settings, blackout periods, recurring blackout rules, OAuth credentials or the licence is added outside the composition root and persistence adapters.
+</code></pre>
+
+<pre><code>Does not show whether each port exposes only the members its callers use, nor whether a table outside the six listed is covered by the rule.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A developer reading the dependency declaration of each of the six caller areas finds a port named for that caller role, not a generic repository type.
+</code></pre>
+
+<pre><code>Reading declarations does not show unused members on a port, and no runtime capture covers it.
+</code></pre>
+
+<p>no</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>The three callers that take the generic feature repository now take the feature-specific port, so a developer reading their dependency declarations sees IFeatureRepository and no IRepository&lt;Feature&gt;.
+</code></pre>
+
+<pre><code>Shows declarations only, not whether the feature port exposes the members those three callers use; callers beyond the three named are not covered.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>For the same stored data and the same request, the features, settings, blackout periods and licence answers a user sees through the API are the same as before the change.
+</code></pre>
+
+<pre><code>Only the requests actually captured are compared; no pre-change response capture exists for the same data, so no before and after comparison is observable here.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>Saving or creating a setting or blackout period through the product leaves the same visible state as before the change.
+</code></pre>
+
+<pre><code>A user cannot see stored row shape or extra writes, only the state the product shows after the write.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>On SQLite and Postgres, a filtered lookup of these tables returns only the matching rows, and the filter is applied inside the database.
+</code></pre>
+
+<pre><code>A user sees only the filtered result; the SQL sent to the database is not visible from the product, so only a database query capture can show where the filter ran.
+</code></pre>
+
+<p>yes</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
