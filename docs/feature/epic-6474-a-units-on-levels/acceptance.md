@@ -2207,6 +2207,99 @@ the start compares a unit's old column with its subset instead of with what this
 ###### Obligations
 
 
+##### Covers
+
+P5
+
+```text
+Two people add a Team at the same moment to a Jira connection added after the upgrade, one reading Task and one reading Spike, both having read the connection's types before either is saved; once with no list stored for the connection yet, once after a first Team added Story to its Team level
+```
+
+```text
+One Team is added and answered OK; the other is answered 409 with code concurrency-conflict; the connection holds exactly one list; its Team level lists User Story, Bug, any type an earlier Team added and the added Team's type, never the refused one; only the added Team is stored on the connection
+```
+
+```text
+The person who saved second is told that someone else changed the list first and can save again; no type and no Team of the first person is lost, and no server error appears
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/UnmappedItemTypeWireContractTest\.cs
+
+Two\_Teams\_added\_at\_once\_keep\_one\_list\_lose\_no\_type\_and\_the\_later\_one\_is\_told\_someone\_else\_changed\_it\_first
+
+```text
+The loser is answered 409 but its Team was stored by an earlier save of its own
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+On the upgraded Jira connection, check the settings of Team Payments reading User Story and Spike, and of Portfolio Checkout reading Epic and Spike, through the routes the forms call before a save
+```
+
+```text
+Each check is answered 400 with code team-item-type-not-on-level or portfolio-item-type-not-on-level, and no connection's list changes
+```
+
+```text
+The form shows the refusal the save would give before the tracker is asked, and nothing is written
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/UnmappedItemTypeWireContractTest\.cs
+
+Checking\_a\_units\_settings\_with\_a\_type\_its\_connection\_does\_not\_list\_is\_answered\_400\_and\_writes\_no\_list
+
+```text
+The check refuses with the right code but its detail names no type, level or connection
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+On a Jira connection added after the upgrade, check a Team's settings reading Story and a Portfolio's settings reading Feature through the routes the forms call before a save
+```
+
+```text
+Each check is answered OK by the tracker's check and the connection still holds no list
+```
+
+```text
+A person setting up a unit on a new connection gets the save's answer from the check, and checking writes nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/UnmappedItemTypeWireContractTest\.cs
+
+Checking\_a\_units\_settings\_on\_a\_connection\_still\_on\_its\_create\_defaults\_is\_answered\_OK\_and\_writes\_no\_list
+
+```text
+The check accepts but would refuse the same types at the save
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

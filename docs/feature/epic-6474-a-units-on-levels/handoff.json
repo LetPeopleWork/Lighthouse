@@ -1115,6 +1115,57 @@
 "expected": "F1043",
 "stimulus": "F1042",
 "user_result": "F1044"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"still_passes_if": "F1049",
+"test": "Two_Teams_added_at_once_keep_one_list_lose_no_type_and_the_later_one_is_told_someone_else_changed_it_first",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnmappedItemTypeWireContractTest.cs"
+},
+"expected": "F1047",
+"stimulus": "F1046",
+"user_result": "F1048"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"still_passes_if": "F1053",
+"test": "Checking_a_units_settings_with_a_type_its_connection_does_not_list_is_answered_400_and_writes_no_list",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnmappedItemTypeWireContractTest.cs"
+},
+"expected": "F1051",
+"stimulus": "F1050",
+"user_result": "F1052"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"still_passes_if": "F1057",
+"test": "Checking_a_units_settings_on_a_connection_still_on_its_create_defaults_is_answered_OK_and_writes_no_list",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnmappedItemTypeWireContractTest.cs"
+},
+"expected": "F1055",
+"stimulus": "F1054",
+"user_result": "F1056"
 }
 ]
 },
@@ -1123,7 +1174,7 @@
 "C": 2,
 "D": 18,
 "E": 6,
-"F": 1045,
+"F": 1057,
 "K": 6,
 "L": 7,
 "N": 35,
@@ -5716,7 +5767,19 @@
 "F1043": "Search still reads nothing and needs item types, its last list kept for the previous release; Payments reads User Story, Epic; Growth stays marked",
 "F1044": "A type removed and added back is not ticked again silently for any Team",
 "F1045": "the start compares a unit's old column with its subset instead of with what this release last wrote",
+"F1046": "Two people add a Team at the same moment to a Jira connection added after the upgrade, one reading Task and one reading Spike, both having read the connection's types before either is saved; once with no list stored for the connection yet, once after a first Team added Story to its Team level",
+"F1047": "One Team is added and answered OK; the other is answered 409 with code concurrency-conflict; the connection holds exactly one list; its Team level lists User Story, Bug, any type an earlier Team added and the added Team's type, never the refused one; only the added Team is stored on the connection",
+"F1048": "The person who saved second is told that someone else changed the list first and can save again; no type and no Team of the first person is lost, and no server error appears",
+"F1049": "The loser is answered 409 but its Team was stored by an earlier save of its own",
 "F105": "Type names from /teams or /portfolios writes and from the migrator",
+"F1050": "On the upgraded Jira connection, check the settings of Team Payments reading User Story and Spike, and of Portfolio Checkout reading Epic and Spike, through the routes the forms call before a save",
+"F1051": "Each check is answered 400 with code team-item-type-not-on-level or portfolio-item-type-not-on-level, and no connection's list changes",
+"F1052": "The form shows the refusal the save would give before the tracker is asked, and nothing is written",
+"F1053": "The check refuses with the right code but its detail names no type, level or connection",
+"F1054": "On a Jira connection added after the upgrade, check a Team's settings reading Story and a Portfolio's settings reading Feature through the routes the forms call before a save",
+"F1055": "Each check is answered OK by the tracker's check and the connection still holds no list",
+"F1056": "A person setting up a unit on a new connection gets the save's answer from the check, and checking writes nothing",
+"F1057": "The check accepts but would refuse the same types at the save",
 "F106": "400 team-item-type-not-on-level naming type, level and connection; workItemTypes on reads",
 "F107": "Direct DB writes and the previous release after a rollback: covered by the start re-derivation; reflection and EF raw SQL not used. C# checker strength: construction centralised in Resolve, predicate not proved",
 "F108": "UnitId is never a bare int outside an adapter that knows the level",
