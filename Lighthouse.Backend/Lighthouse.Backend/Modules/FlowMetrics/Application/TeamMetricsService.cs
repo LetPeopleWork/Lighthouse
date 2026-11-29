@@ -122,7 +122,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         public ForecastThroughputStatus GetForecastThroughputStatus(Team team, Func<DateOnly, ThroughputSettings> windowOn, string? forecastFilterRuleSetJson, ThroughputFilterMode mode)
         {
             var window = windowOn(Clock.Today);
-            var ruleSet = mode == ThroughputFilterMode.SkipFilter ? null : throughputFilter.GetEffectiveRuleSet(forecastFilterRuleSetJson);
+            var ruleSet = RulesUnder(mode, () => throughputFilter.GetEffectiveRuleSet(forecastFilterRuleSetJson));
             var rules = ruleSet is null ? "unfiltered" : WorkItemRuleSetJson.Serialize(ruleSet);
             return ForecastThroughputStatusOver(team, window, $"{mode}_rules_{rules}", mode, unfiltered => ApplyRuleSet(unfiltered, ruleSet));
         }
@@ -886,9 +886,10 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         }
 
         private ForecastThroughputStatus ApplyForecastFilter(Team team, RunChartData unfiltered, ThroughputFilterMode mode)
-            => mode == ThroughputFilterMode.SkipFilter
-                ? new ForecastThroughputStatus(unfiltered, false, null)
-                : ApplyRuleSet(unfiltered, throughputFilter.GetEffectiveRuleSet(team));
+            => ApplyRuleSet(unfiltered, RulesUnder(mode, () => throughputFilter.GetEffectiveRuleSet(team)));
+
+        private static WorkItemRuleSet? RulesUnder(ThroughputFilterMode mode, Func<WorkItemRuleSet?> effectiveRules)
+            => mode == ThroughputFilterMode.SkipFilter ? null : effectiveRules();
 
         private ForecastThroughputStatus ApplyRuleSet(RunChartData unfiltered, WorkItemRuleSet? effectiveRuleSet)
         {
