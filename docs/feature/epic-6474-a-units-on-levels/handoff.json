@@ -1015,7 +1015,7 @@
 "C": 2,
 "D": 18,
 "E": 6,
-"F": 919,
+"F": 950,
 "K": 6,
 "L": 5,
 "N": 22,
@@ -4211,10 +4211,10 @@
 }
 ],
 "decisions": [
-"F301",
+"F924",
 "F361",
-"F362",
-"F466"
+"F925",
+"F926"
 ],
 "impact": [
 {
@@ -4222,18 +4222,6 @@
 "kind": "wire",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemOptionsOwnerDtoBase.cs:6",
 "reason": "F313"
-},
-{
-"decision": "Changed",
-"kind": "wire",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UpdateController.cs:17",
-"reason": "F314"
-},
-{
-"decision": "Changed",
-"kind": "domain",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/FetchFingerprint.cs:79",
-"reason": "F315"
 },
 {
 "decision": "Changed",
@@ -4246,18 +4234,6 @@
 "kind": "frontend",
 "locator": "Lighthouse.Frontend/src",
 "reason": "F317"
-},
-{
-"decision": "Changed",
-"kind": "persistence",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs:1",
-"reason": "F318"
-},
-{
-"decision": "Changed",
-"kind": "persistence",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1",
-"reason": "F318"
 },
 {
 "decision": "Changed",
@@ -4285,12 +4261,6 @@
 },
 {
 "decision": "Changed",
-"kind": "wire",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/WorkTrackingSystemOptionsOwnerExtensions.cs:1",
-"reason": "F321"
-},
-{
-"decision": "Changed",
 "kind": "application",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
 "reason": "F322"
@@ -4298,8 +4268,8 @@
 {
 "decision": "Changed",
 "kind": "migration",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Migrations:1",
-"reason": "F323"
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/20261129093805_AddUnitItemTypeSubsets.cs:9",
+"reason": "F948"
 },
 {
 "decision": "Changed",
@@ -4317,7 +4287,7 @@
 "decision": "Changed",
 "kind": "demo-data",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Factories/DemoDataFactory.cs:40",
-"reason": "F365"
+"reason": "F935"
 },
 {
 "decision": "Changed",
@@ -4389,33 +4359,63 @@
 "decision": "Changed",
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Units/UnitSettingsServiceTest.cs:1",
-"reason": "F552"
+"reason": "F936"
+},
+{
+"decision": "Changed",
+"kind": "application",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitItemTypes.cs:1",
+"reason": "F937"
+},
+{
+"decision": "Changed",
+"kind": "application",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitItemTypes.cs:1",
+"reason": "F938"
+},
+{
+"decision": "Changed",
+"kind": "wire",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/UnitRefusals.cs:1",
+"reason": "F939"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Units/UnitLifecycleServiceTest.cs:1",
+"reason": "F940"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs:1",
+"reason": "F940"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FetchShapingPropertyGuardTest.cs:1",
+"reason": "F941"
+},
+{
+"decision": "Changed",
+"kind": "migration",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/20261129093814_AddUnitItemTypeSubsets.cs:11",
+"reason": "F949"
+},
+{
+"decision": "Changed",
+"kind": "wire",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/SettingsOwnerDtoBase.cs:1",
+"reason": "F950"
 }
 ],
 "reuse": [
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/FetchFingerprint.cs:79",
-"reason": "F302",
-"symbol": "For"
-},
-{
-"decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
 "reason": "F303",
 "symbol": "WorkItemService"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs:1",
-"reason": "F304",
-"symbol": "Team"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1",
-"reason": "F305",
-"symbol": "Portfolio"
 },
 {
 "decision": "CreateNew",
@@ -4443,27 +4443,15 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/UpdateController.cs:1",
-"reason": "F308",
-"symbol": "UpdateController"
-},
-{
-"decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemOptionsOwnerDtoBase.cs:1",
 "reason": "F309",
 "symbol": "WorkTrackingSystemOptionsOwnerDtoBase"
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/WorkTrackingSystemOptionsOwnerExtensions.cs:1",
-"reason": "F310",
-"symbol": "WorkTrackingSystemOptionsOwnerExtensions"
-},
-{
-"decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Migrations:1",
-"reason": "F239",
-"symbol": "Migrations"
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/20261129093805_AddUnitItemTypeSubsets.cs:9",
+"reason": "F945",
+"symbol": "_20261129093805_AddUnitItemTypeSubsets"
 },
 {
 "decision": "Extend",
@@ -4480,7 +4468,7 @@
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Factories/DemoDataFactory.cs:40",
-"reason": "F363",
+"reason": "F927",
 "symbol": "DemoDataFactory"
 },
 {
@@ -4554,6 +4542,54 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Units/UnitSettingsServiceTest.cs:1",
 "reason": "F552",
 "symbol": "UnitSettingsServiceTest"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitItemTypes.cs:1",
+"reason": "F928",
+"symbol": "IUnitItemTypes"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitItemTypes.cs:1",
+"reason": "F929",
+"symbol": "UnitItemTypes"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/UnitRefusals.cs:1",
+"reason": "F930",
+"symbol": "UnitRefusals"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Units/UnitLifecycleServiceTest.cs:1",
+"reason": "F931",
+"symbol": "UnitLifecycleServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs:1",
+"reason": "F932",
+"symbol": "NewPortfolioStartingValueTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FetchShapingPropertyGuardTest.cs:1",
+"reason": "F933",
+"symbol": "FetchShapingPropertyGuardTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/20261129093814_AddUnitItemTypeSubsets.cs:11",
+"reason": "F946",
+"symbol": "_20261129093814_AddUnitItemTypeSubsets"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/SettingsOwnerDtoBase.cs:1",
+"reason": "F947",
+"symbol": "SettingsOwnerDtoBase"
 }
 ]
 },
@@ -4564,14 +4600,6 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs"
 },
 {
 "change": "Extend",
@@ -4591,27 +4619,16 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/API/UpdateController.cs"
-},
-{
-"change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemOptionsOwnerDtoBase.cs"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/WorkTrackingSystemOptionsOwnerExtensions.cs"
 },
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs"
 },
 {
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/FetchFingerprint.cs"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Migrations"
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/20261129093805_AddUnitItemTypeSubsets.cs",
+"reason": "F942"
 },
 {
 "change": "Extend",
@@ -4685,6 +4702,46 @@
 "change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Units/UnitSettingsServiceTest.cs",
 "reason": "F552"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitItemTypes.cs",
+"reason": "F920"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitItemTypes.cs",
+"reason": "F920"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/UnitRefusals.cs",
+"reason": "F921"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Units/UnitLifecycleServiceTest.cs",
+"reason": "F922"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs",
+"reason": "F922"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FetchShapingPropertyGuardTest.cs",
+"reason": "F923"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/20261129093814_AddUnitItemTypeSubsets.cs",
+"reason": "F943"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/SettingsOwnerDtoBase.cs",
+"reason": "F944"
 }
 ],
 "verification": [
@@ -5371,31 +5428,21 @@
 "F295": "The migration planner is pure: OrganisationStructureMigrationPlan depends on no EF, clock or I/O type",
 "F3": "Nobody's numbers change: for every Team and Portfolio of the demo data and of an upgrade fixture shaped like real installs, item counts by type, 90-day throughput, Work Item Age and every Feature's When-forecast percentiles (50/70/85/95 on pinned draws) are recorded before the restructuring and stay equal after each slice; a deliberate change that moves a number is caught, naming the unit and the number. Units whose type spelling changes to the mapping's spelling keep identical numbers and may refetch once.",
 "F30": "Formal verification: Quint 0.33.1 models the startup migrator protocol (two instances racing, crash before commit, previous-release edit after rollback, admin remove then re-add) in docs/feature/epic-6474-one-structure/design/models/organisation_structure_migrator.qnt; quint run (4000 samples, 10 steps) and quint verify (Apalache, 6 steps) found no violation of its six invariants, and each invariant was broken by its own mutant. Not modelled, checked by property and example tests instead: majority spelling, tie-break and order of the planner (pure function laws), the 400 and 409 decisions (finite outcomes, no shared state), LeafCapacity copy (same commit-or-skip pattern, no new window). TLA+/TLC and Agda not needed: no fairness-dependent claim, no type-level proof. Liveness: no liveness claim, the migrator is one synchronous startup step that commits or stops the start.",
-"F301": "Subset: Team and Portfolio gain ItemTypeSubset, NeedsItemTypes and WorkItemTypesAsWritten; the migrator's plan gains the subsets (old list in mapping spelling) and marks Jira, Azure DevOps and CSV units with no types. The settings save services call ConnectionMapping.Resolve: TypeNotMapped becomes ProblemDetails 400 team-item-type-not-on-level or portfolio-item-type-not-on-level with 'Spike is not on the Team level of <connection name>' (level word from the level's unit name), nothing saved, for every role. WorkItemService and FetchFingerprint read the effective list (subset intersected with the mapping). UpdateController returns 409 unit-needs-item-types for a marked unit, and the schedule skips it; its data stays. Reads return workItemTypes in mapping spelling and needsItemTypes.",
-"F302": "Sole owner of the fetch shape digest; reads the effective list",
 "F303": "Owns the fetch shape; passes the effective list to the connector",
-"F304": "Team already owns this responsibility in slice S4; extended in place, no parallel owner",
-"F305": "Portfolio already owns this responsibility in slice S4; extended in place, no parallel owner",
 "F306": "TeamsController already owns this responsibility in slice S4; extended in place, no parallel owner",
 "F307": "PortfoliosController already owns this responsibility in slice S4; extended in place, no parallel owner",
-"F308": "UpdateController already owns this responsibility in slice S4; extended in place, no parallel owner",
 "F309": "WorkTrackingSystemOptionsOwnerDtoBase already owns this responsibility in slice S4; extended in place, no parallel owner",
 "F31": "Examine proof: each slice's oracle lives in Lighthouse.Backend.Tests/Acceptance/OneStructure/ and is shown by the public command backend-tests with a slice fragment (for example backend-tests Acceptance.OneStructure.NumbersStayTheSame); forecast-answers-compare and metrics-answers-compare between af209fdfe and HEAD show the unchanged numbers on demo data; architecture-rules OrganisationSetup shows the boundary rules.",
-"F310": "WorkTrackingSystemOptionsOwnerExtensions already owns this responsibility in slice S4; extended in place, no parallel owner",
 "F311": "HistoricalSchemaPatch already owns this responsibility in slice S4; extended in place, no parallel owner",
 "F312": "No existing type owns UnitTypeLossNotice's responsibility (searched the module and its Contracts); see the shared reuse rows",
 "F313": "needsItemTypes added; workItemTypes in mapping spelling",
-"F314": "409 unit-needs-item-types",
-"F315": "Effective list in mapping spelling",
 "F316": "Three additive columns",
 "F317": "Forms show the 400 message as today's save error; needsItemTypes unread until feature C",
-"F318": "Extended persistence for slice S4; consumers listed in the slice's agreements change in the same commit",
 "F319": "New application for slice S4; consumers listed in the slice's agreements change in the same commit",
 "F32": "Kept as decided: no usage-data event in feature A (all slices invisible); an item maps to exactly one owning unit of its level (2026-11-24) is not built now; connector port fetching generically per unit stays a candidate for slice 12 (owner maintainer); whether a re-added level 2 gets seeded or last names stays open for slice 15 (owner maintainer).",
 "F320": "New adapter for slice S4; consumers listed in the slice's agreements change in the same commit",
 "F321": "Extended wire for slice S4; consumers listed in the slice's agreements change in the same commit",
 "F322": "Extended application for slice S4; consumers listed in the slice's agreements change in the same commit",
-"F323": "Additive migration for both providers generated by Create-Migration.ps1 (slice S4)",
 "F324": "Extended test for slice S4; consumers listed in the slice's agreements change in the same commit",
 "F325": "New domain for slice S4; consumers listed in the slice's agreements change in the same commit",
 "F326": "Team and Portfolio settings save services behind TeamsController and PortfoliosController, and the update service behind UpdateController",
@@ -5434,10 +5481,7 @@
 "F357": "ForConnection creates the create-defaults row when first needed",
 "F36": "Cross-context access only through Contracts namespaces (S09a rules in Lighthouse.Backend.Tests/Architecture); Forecasting owns LeafCapacity and Organisation set-up never writes its table; Work Items owns FetchFingerprint and its fetch shape.",
 "F361": "Maintainer decision, 2026-11-28: the 400 on an unmapped type starts with slice 04 (M1 kept, option a). Between slice 04 and slices 08 and 09 nobody can add a type to a mapping, so a write naming a type its connection does not map to the unit's level (for example Story on a connection that holds only the create defaults) is refused until feature D. Accepted because nothing is released before the whole Epic is done. No switch for adding unmapped types is built.",
-"F362": "DemoDataFactory writes Teams and Portfolios at runtime; it sets each unit's subset through ConnectionMapping.Resolve and the dual-write, so the demo connections get their mapping rows (create defaults when first needed) and the demo types resolve; a demo type outside the defaults is mapped by the migrator only for demo data present at the first upgrade.",
-"F363": "Owner of demo units; its writes go through the same subset path instead of a second writer",
 "F364": "Created by slice 02 as the only store of mapping rows; slice 04 gives it the create-on-first-need rule, so no second owner of mapping rows appears",
-"F365": "Sets ItemTypeSubset through Resolve and dual-writes WorkItemTypes",
 "F366": "Creates a missing mapping row with the create defaults inside the caller's transaction",
 "F367": "A unit save on a connection that has no mapping row",
 "F368": "The row is created with today's create defaults in the same transaction and the save resolves against it; nothing is refused for default types",
@@ -5529,7 +5573,6 @@
 "F462": "Through IUnitSettings and IUnitLifecycle on the migrated upgrade fixture: read units, save a Team with Spike, save a Team with bug, create a Team with Spike, request a refresh of the marked Jira Team; add a Jira connection after the upgrade and create a Team with User Story on it through IUnitLifecycle.CreateTeam; load the demo data after the upgrade; restart the migrator after editing a WorkItemTypes column",
 "F463": "Each unit reads its old list in mapping spelling; Spike refused on save and on create with ItemTypeNotMapped naming Spike, the Squad level and the connection, nothing saved and no UnitCreated published, also for a System Admin; bug stored as Bug; marked Jira Team gets UnitNeedsItemTypes and is skipped by the schedule, data kept; the new connection gets the create-defaults mapping and the Team with User Story is created; demo units load with their types; edited unit re-derived; only respelled units' fingerprints change; slice 01 numbers unchanged",
 "F464": "A connection with no mapping row refuses User Story, or gets a mapping copied from the saved Team's types; or a create accepts a type its connection does not map",
-"F466": "Read side and composition for slice 04: the oracle drives IUnitSettings (registered by AddOrganisationSetup) for saves and the manual refresh request, and IUnitLifecycle.CreateTeam and CreatePortfolio for creates (the single create path; slice 04 adds no create method). UnitLifecycleService resolves a create's item types with the same IConnectionMappingStore.ForConnection and ConnectionMapping.Resolve that UnitSettingsService uses for a save, before it commits and publishes UnitCreated; an unmapped type returns UnitSaveOutcome.ItemTypeNotMapped and nothing is saved or published. The oracle reads the effective types through today's Team and Portfolio repositories (WorkItemTypes, ItemTypeSubset, NeedsItemTypes), the mappings through IOrganisationStructureQuery.Mappings, and fingerprints through FetchFingerprint.For. The manual refresh is TeamController.UpdateTeamData and PortfolioController's refresh action (POST /teams/{id} and /portfolios/{id}); UpdateController is not involved. The wire contract test covers the 400 and 409 codes on the host.",
 "F467": "Created by slice 03 as the outcome of the single create port; slice 04 adds its refusal cases, so no second outcome type appears",
 "F468": "Created by slice 03 as the single create path; slice 04 adds the subset resolution there instead of a second create",
 "F469": "Create resolves item types and refuses unmapped ones",
@@ -5980,9 +6023,39 @@
 "F918": "Refreshing a Portfolio with types works as today",
 "F919": "every Portfolio with no Features is refused as needing item types",
 "F92": "first start on the upgrade fixture",
+"F920": "One item-type check shared by save and create",
+"F921": "One mapping of the refusal outcomes to the 400 and 409 answers",
+"F922": "Constructor arguments follow the new IUnitItemTypes dependency",
+"F923": "Three exclusion rows for ItemTypeSubset, NeedsItemTypes and WorkItemTypesAsWritten",
+"F924": "Subset: Team and Portfolio gain ItemTypeSubset, NeedsItemTypes and WorkItemTypesAsWritten; the migrator's plan gains the subsets (old list in mapping spelling) and marks Jira, Azure DevOps and CSV units with no types. Save and create both ask one application type, IUnitItemTypes (UnitItemTypes in Organisation set-up Application/Units), which reads IConnectionMappingStore.ForConnection and calls ConnectionMapping.Resolve: TypeNotMapped becomes UnitSaveOutcome.ItemTypeNotMapped, which API/Helpers/UnitRefusals maps to ProblemDetails 400 team-item-type-not-on-level or portfolio-item-type-not-on-level with 'Spike is not on the Team level of <connection name>' (level word from the level's unit name); no unit change is saved, for every role. WorkItemService and FetchFingerprint read the effective list (subset intersected with the mapping). The manual refresh on TeamController and PortfolioController answers 409 unit-needs-item-types (also from UnitRefusals) for a marked unit, and the schedule skips it; its data stays. UpdateController is unchanged. Reads return workItemTypes in mapping spelling and needsItemTypes.",
+"F925": "DemoDataFactory writes Teams and Portfolios at runtime but may not reach the Organisation set-up Domain (Factories stay outside it), so it does not call ConnectionMapping.Resolve: it sets each unit's types through owner.ReadOnly with that connection's create-default types. The factory writes no mapping row; the migrator creates the demo connection's row on the next start, and a demo type outside the defaults is mapped by the migrator only for demo data present at the first upgrade.",
+"F926": "Read side and composition for slice 04: the oracle drives IUnitSettings (registered by AddOrganisationSetup) for saves and the manual refresh request, and IUnitLifecycle.CreateTeam and CreatePortfolio for creates (the single create path; slice 04 adds no create method). UnitLifecycleService resolves a create's item types through the same IUnitItemTypes that UnitSettingsService uses for a save, before it commits the unit and publishes UnitCreated; an unmapped type returns UnitSaveOutcome.ItemTypeNotMapped and no unit is saved or published. A refused create on a connection with no mapping row still saves that connection's create-defaults mapping row (the oracle expects it); a refused update on a connection with no row saves none. The oracle reads the effective types through today's Team and Portfolio repositories (WorkItemTypes, ItemTypeSubset, NeedsItemTypes), the mappings through IOrganisationStructureQuery.Mappings, and fingerprints through FetchFingerprint.For. The manual refresh is TeamController.UpdateTeamData and PortfolioController's refresh action (POST /teams/{id} and /portfolios/{id}); UpdateController is not involved. The wire contract test covers the 400 and 409 codes on the host.",
+"F927": "Owner of demo units; sets each unit's types through owner.ReadOnly with the create defaults, because Factories may not reach the Organisation set-up Domain; the migrator stays the one writer of the demo mapping rows",
+"F928": "Save (UnitSettingsService) and create (UnitLifecycleService) both resolve a unit's types against its connection's mapping; neither service can own the check for the other, so one port owns it instead of two copies",
+"F929": "Implements IUnitItemTypes over IConnectionMappingStore.ForConnection and ConnectionMapping.Resolve; the decision itself stays in ConnectionMapping",
 "F93": "second start: no change",
+"F930": "TeamController, PortfolioController, TeamsController and PortfoliosController answer the same refusal outcomes; one helper owns the ProblemDetails 400 and 409 shapes instead of four copies",
+"F931": "Existing test class of UnitLifecycleService; only its constructor arguments follow the new dependency",
+"F932": "Existing test building UnitLifecycleService; only its constructor arguments follow the new dependency",
+"F933": "Existing guard over fetch-shaping owner properties; the three new properties get exclusion rows there, no second guard",
+"F935": "Sets each unit's types through owner.ReadOnly with the create defaults, without ConnectionMapping.Resolve; the demo mapping row is created by the migrator on the next start",
+"F936": "Receives the moved update and refresh rows at the application port; its constructor arguments follow the new IUnitItemTypes dependency",
+"F937": "New application port, registered by AddOrganisationSetup",
+"F938": "New implementation of IUnitItemTypes",
+"F939": "New API helper producing the 400 item-type-not-on-level and 409 unit-needs-item-types answers",
 "F94": "previous release edits Team 2's WorkItemTypes, then start",
+"F940": "Constructor arguments only",
+"F941": "Three exclusion rows: the new owner properties shape no fetch",
+"F942": "Additive AddUnitItemTypeSubsets migration in Lighthouse.Migrations.Sqlite/Migrations, generated with the CreateMigration script together with its Designer file and the model snapshot",
+"F943": "Additive AddUnitItemTypeSubsets migration in Lighthouse.Migrations.Postgres/Migrations, generated with the CreateMigration script together with its Designer file and the model snapshot, then edited by hand so the text[] columns default to '{}'",
+"F944": "Answers needsItemTypes on Team and Portfolio reads",
+"F945": "The Sqlite migrations project owns its provider migrations; the CreateMigration script adds this one to it",
+"F946": "The Postgres migrations project owns its provider migrations; the CreateMigration script adds this one to it",
+"F947": "Existing base of the Team and Portfolio settings payloads; needsItemTypes is read-only output there, never taken from a save",
+"F948": "Additive AddUnitItemTypeSubsets migration with its Designer file and the model snapshot, generated with the CreateMigration script",
+"F949": "Additive AddUnitItemTypeSubsets migration with its Designer file and the model snapshot, generated with the CreateMigration script; edited by hand so its text[] columns carry defaultValueSql '{}' and existing rows migrate",
 "F95": "admin removes Bug from level 1, a Team is marked, Bug re-added, then start",
+"F950": "Additive read-only needsItemTypes on the settings payloads",
 "F96": "Projection of the Quint model on the pure re-derivation rule plus one SQLite and one Postgres run of the migrator",
 "F97": "Re-derive a unit at start when its WorkItemTypes differs from its subset",
 "F98": "A unit marked as needing item types keeps its last list in WorkItemTypes, so the comparison sees a difference the previous release never made",

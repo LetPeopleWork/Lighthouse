@@ -5020,18 +5020,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>None.</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs</p>
-
-<p>Extend</p>
-
-<p>None.</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs</p>
-
-<p>Extend</p>
-
-<p>None.</p>
-
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/OrganisationStructureMigrationPlan.cs</p>
 
 <p>Extend</p>
@@ -5056,19 +5044,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>None.</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/API/UpdateController.cs</p>
-
-<p>Extend</p>
-
-<p>None.</p>
-
 <p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemOptionsOwnerDtoBase.cs</p>
-
-<p>Extend</p>
-
-<p>None.</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/WorkTrackingSystemOptionsOwnerExtensions.cs</p>
 
 <p>Extend</p>
 
@@ -5080,17 +5056,12 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>None.</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/FetchFingerprint.cs</p>
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/20261129093805_AddUnitItemTypeSubsets.cs</p>
 
-<p>Extend</p>
+<p>Create</p>
 
-<p>None.</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Migrations</p>
-
-<p>Extend</p>
-
-<p>None.</p>
+<pre><code>Additive AddUnitItemTypeSubsets migration in Lighthouse.Migrations.Sqlite/Migrations, generated with the CreateMigration script together with its Designer file and the model snapshot
+</code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/HistoricalSchemaPatch.cs</p>
 
@@ -5195,6 +5166,62 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>Receives the moved update and refresh rows at the application port
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitItemTypes.cs</p>
+
+<p>Create</p>
+
+<pre><code>One item-type check shared by save and create
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitItemTypes.cs</p>
+
+<p>Create</p>
+
+<pre><code>One item-type check shared by save and create
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/UnitRefusals.cs</p>
+
+<p>Create</p>
+
+<pre><code>One mapping of the refusal outcomes to the 400 and 409 answers
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Units/UnitLifecycleServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Constructor arguments follow the new IUnitItemTypes dependency
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Constructor arguments follow the new IUnitItemTypes dependency
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FetchShapingPropertyGuardTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Three exclusion rows for ItemTypeSubset, NeedsItemTypes and WorkItemTypesAsWritten
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/20261129093814_AddUnitItemTypeSubsets.cs</p>
+
+<p>Create</p>
+
+<pre><code>Additive AddUnitItemTypeSubsets migration in Lighthouse.Migrations.Postgres/Migrations, generated with the CreateMigration script together with its Designer file and the model snapshot, then edited by hand so the text[] columns default to &#x27;{}&#x27;
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/SettingsOwnerDtoBase.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Answers needsItemTypes on Team and Portfolio reads
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
 
 <h4>Verification</h4>
@@ -5256,16 +5283,16 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h5>Decisions</h5>
 
-<pre><code>Subset: Team and Portfolio gain ItemTypeSubset, NeedsItemTypes and WorkItemTypesAsWritten; the migrator&#x27;s plan gains the subsets (old list in mapping spelling) and marks Jira, Azure DevOps and CSV units with no types. The settings save services call ConnectionMapping.Resolve: TypeNotMapped becomes ProblemDetails 400 team-item-type-not-on-level or portfolio-item-type-not-on-level with &#x27;Spike is not on the Team level of &lt;connection name&gt;&#x27; (level word from the level&#x27;s unit name), nothing saved, for every role. WorkItemService and FetchFingerprint read the effective list (subset intersected with the mapping). UpdateController returns 409 unit-needs-item-types for a marked unit, and the schedule skips it; its data stays. Reads return workItemTypes in mapping spelling and needsItemTypes.
+<pre><code>Subset: Team and Portfolio gain ItemTypeSubset, NeedsItemTypes and WorkItemTypesAsWritten; the migrator&#x27;s plan gains the subsets (old list in mapping spelling) and marks Jira, Azure DevOps and CSV units with no types. Save and create both ask one application type, IUnitItemTypes (UnitItemTypes in Organisation set-up Application/Units), which reads IConnectionMappingStore.ForConnection and calls ConnectionMapping.Resolve: TypeNotMapped becomes UnitSaveOutcome.ItemTypeNotMapped, which API/Helpers/UnitRefusals maps to ProblemDetails 400 team-item-type-not-on-level or portfolio-item-type-not-on-level with &#x27;Spike is not on the Team level of &lt;connection name&gt;&#x27; (level word from the level&#x27;s unit name); no unit change is saved, for every role. WorkItemService and FetchFingerprint read the effective list (subset intersected with the mapping). The manual refresh on TeamController and PortfolioController answers 409 unit-needs-item-types (also from UnitRefusals) for a marked unit, and the schedule skips it; its data stays. UpdateController is unchanged. Reads return workItemTypes in mapping spelling and needsItemTypes.
 </code></pre>
 
 <pre><code>Maintainer decision, 2026-11-28: the 400 on an unmapped type starts with slice 04 (M1 kept, option a). Between slice 04 and slices 08 and 09 nobody can add a type to a mapping, so a write naming a type its connection does not map to the unit&#x27;s level (for example Story on a connection that holds only the create defaults) is refused until feature D. Accepted because nothing is released before the whole Epic is done. No switch for adding unmapped types is built.
 </code></pre>
 
-<pre><code>DemoDataFactory writes Teams and Portfolios at runtime; it sets each unit&#x27;s subset through ConnectionMapping.Resolve and the dual-write, so the demo connections get their mapping rows (create defaults when first needed) and the demo types resolve; a demo type outside the defaults is mapped by the migrator only for demo data present at the first upgrade.
+<pre><code>DemoDataFactory writes Teams and Portfolios at runtime but may not reach the Organisation set-up Domain (Factories stay outside it), so it does not call ConnectionMapping.Resolve: it sets each unit&#x27;s types through owner.ReadOnly with that connection&#x27;s create-default types. The factory writes no mapping row; the migrator creates the demo connection&#x27;s row on the next start, and a demo type outside the defaults is mapped by the migrator only for demo data present at the first upgrade.
 </code></pre>
 
-<pre><code>Read side and composition for slice 04: the oracle drives IUnitSettings (registered by AddOrganisationSetup) for saves and the manual refresh request, and IUnitLifecycle.CreateTeam and CreatePortfolio for creates (the single create path; slice 04 adds no create method). UnitLifecycleService resolves a create&#x27;s item types with the same IConnectionMappingStore.ForConnection and ConnectionMapping.Resolve that UnitSettingsService uses for a save, before it commits and publishes UnitCreated; an unmapped type returns UnitSaveOutcome.ItemTypeNotMapped and nothing is saved or published. The oracle reads the effective types through today&#x27;s Team and Portfolio repositories (WorkItemTypes, ItemTypeSubset, NeedsItemTypes), the mappings through IOrganisationStructureQuery.Mappings, and fingerprints through FetchFingerprint.For. The manual refresh is TeamController.UpdateTeamData and PortfolioController&#x27;s refresh action (POST /teams/{id} and /portfolios/{id}); UpdateController is not involved. The wire contract test covers the 400 and 409 codes on the host.
+<pre><code>Read side and composition for slice 04: the oracle drives IUnitSettings (registered by AddOrganisationSetup) for saves and the manual refresh request, and IUnitLifecycle.CreateTeam and CreatePortfolio for creates (the single create path; slice 04 adds no create method). UnitLifecycleService resolves a create&#x27;s item types through the same IUnitItemTypes that UnitSettingsService uses for a save, before it commits the unit and publishes UnitCreated; an unmapped type returns UnitSaveOutcome.ItemTypeNotMapped and no unit is saved or published. A refused create on a connection with no mapping row still saves that connection&#x27;s create-defaults mapping row (the oracle expects it); a refused update on a connection with no row saves none. The oracle reads the effective types through today&#x27;s Team and Portfolio repositories (WorkItemTypes, ItemTypeSubset, NeedsItemTypes), the mappings through IOrganisationStructureQuery.Mappings, and fingerprints through FetchFingerprint.For. The manual refresh is TeamController.UpdateTeamData and PortfolioController&#x27;s refresh action (POST /teams/{id} and /portfolios/{id}); UpdateController is not involved. The wire contract test covers the 400 and 409 codes on the host.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -5274,15 +5301,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h5>Reuse</h5>
 
-<p>For</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/FetchFingerprint.cs:79</p>
-
-<p>Extend</p>
-
-<pre><code>Sole owner of the fetch shape digest; reads the effective list
-</code></pre>
-
 <p>WorkItemService</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1</p>
@@ -5290,24 +5308,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <p>Extend</p>
 
 <pre><code>Owns the fetch shape; passes the effective list to the connector
-</code></pre>
-
-<p>Team</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs:1</p>
-
-<p>Extend</p>
-
-<pre><code>Team already owns this responsibility in slice S4; extended in place, no parallel owner
-</code></pre>
-
-<p>Portfolio</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1</p>
-
-<p>Extend</p>
-
-<pre><code>Portfolio already owns this responsibility in slice S4; extended in place, no parallel owner
 </code></pre>
 
 <p>OrganisationStructureMigrationPlan</p>
@@ -5346,15 +5346,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>PortfoliosController already owns this responsibility in slice S4; extended in place, no parallel owner
 </code></pre>
 
-<p>UpdateController</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/API/UpdateController.cs:1</p>
-
-<p>Extend</p>
-
-<pre><code>UpdateController already owns this responsibility in slice S4; extended in place, no parallel owner
-</code></pre>
-
 <p>WorkTrackingSystemOptionsOwnerDtoBase</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/WorkTrackingSystemOptionsOwnerDtoBase.cs:1</p>
@@ -5364,22 +5355,13 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>WorkTrackingSystemOptionsOwnerDtoBase already owns this responsibility in slice S4; extended in place, no parallel owner
 </code></pre>
 
-<p>WorkTrackingSystemOptionsOwnerExtensions</p>
+<p>_20261129093805_AddUnitItemTypeSubsets</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/WorkTrackingSystemOptionsOwnerExtensions.cs:1</p>
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/20261129093805_AddUnitItemTypeSubsets.cs:9</p>
 
 <p>Extend</p>
 
-<pre><code>WorkTrackingSystemOptionsOwnerExtensions already owns this responsibility in slice S4; extended in place, no parallel owner
-</code></pre>
-
-<p>Migrations</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Migrations:1</p>
-
-<p>CreateNew</p>
-
-<pre><code>No existing type owns Migrations&#x27;s responsibility (searched the module and its Contracts); see the shared reuse rows
+<pre><code>The Sqlite migrations project owns its provider migrations; the CreateMigration script adds this one to it
 </code></pre>
 
 <p>HistoricalSchemaPatch</p>
@@ -5406,7 +5388,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>Extend</p>
 
-<pre><code>Owner of demo units; its writes go through the same subset path instead of a second writer
+<pre><code>Owner of demo units; sets each unit&#x27;s types through owner.ReadOnly with the create defaults, because Factories may not reach the Organisation set-up Domain; the migrator stays the one writer of the demo mapping rows
 </code></pre>
 
 <p>ConnectionMappingStore</p>
@@ -5517,6 +5499,78 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>Receives the moved update and refresh rows at the application port
 </code></pre>
 
+<p>IUnitItemTypes</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitItemTypes.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Save (UnitSettingsService) and create (UnitLifecycleService) both resolve a unit&#x27;s types against its connection&#x27;s mapping; neither service can own the check for the other, so one port owns it instead of two copies
+</code></pre>
+
+<p>UnitItemTypes</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitItemTypes.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Implements IUnitItemTypes over IConnectionMappingStore.ForConnection and ConnectionMapping.Resolve; the decision itself stays in ConnectionMapping
+</code></pre>
+
+<p>UnitRefusals</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/UnitRefusals.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>TeamController, PortfolioController, TeamsController and PortfoliosController answer the same refusal outcomes; one helper owns the ProblemDetails 400 and 409 shapes instead of four copies
+</code></pre>
+
+<p>UnitLifecycleServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Units/UnitLifecycleServiceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class of UnitLifecycleService; only its constructor arguments follow the new dependency
+</code></pre>
+
+<p>NewPortfolioStartingValueTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test building UnitLifecycleService; only its constructor arguments follow the new dependency
+</code></pre>
+
+<p>FetchShapingPropertyGuardTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FetchShapingPropertyGuardTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing guard over fetch-shaping owner properties; the three new properties get exclusion rows there, no second guard
+</code></pre>
+
+<p>_20261129093814_AddUnitItemTypeSubsets</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/20261129093814_AddUnitItemTypeSubsets.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>The Postgres migrations project owns its provider migrations; the CreateMigration script adds this one to it
+</code></pre>
+
+<p>SettingsOwnerDtoBase</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/SettingsOwnerDtoBase.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing base of the Team and Portfolio settings payloads; needsItemTypes is read-only output there, never taken from a save
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>wire</p>
@@ -5526,24 +5580,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <p>Changed</p>
 
 <pre><code>needsItemTypes added; workItemTypes in mapping spelling
-</code></pre>
-
-<p>wire</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/API/UpdateController.cs:17</p>
-
-<p>Changed</p>
-
-<pre><code>409 unit-needs-item-types
-</code></pre>
-
-<p>domain</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/FetchFingerprint.cs:79</p>
-
-<p>Changed</p>
-
-<pre><code>Effective list in mapping spelling
 </code></pre>
 
 <p>persistence</p>
@@ -5562,24 +5598,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <p>UnchangedCompatible</p>
 
 <pre><code>Forms show the 400 message as today&#x27;s save error; needsItemTypes unread until feature C
-</code></pre>
-
-<p>persistence</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs:1</p>
-
-<p>Changed</p>
-
-<pre><code>Extended persistence for slice S4; consumers listed in the slice&#x27;s agreements change in the same commit
-</code></pre>
-
-<p>persistence</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1</p>
-
-<p>Changed</p>
-
-<pre><code>Extended persistence for slice S4; consumers listed in the slice&#x27;s agreements change in the same commit
 </code></pre>
 
 <p>application</p>
@@ -5618,15 +5636,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>Extended wire for slice S4; consumers listed in the slice&#x27;s agreements change in the same commit
 </code></pre>
 
-<p>wire</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/WorkTrackingSystemOptionsOwnerExtensions.cs:1</p>
-
-<p>Changed</p>
-
-<pre><code>Extended wire for slice S4; consumers listed in the slice&#x27;s agreements change in the same commit
-</code></pre>
-
 <p>application</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1</p>
@@ -5638,11 +5647,11 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>migration</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Migrations:1</p>
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/20261129093805_AddUnitItemTypeSubsets.cs:9</p>
 
 <p>Changed</p>
 
-<pre><code>Additive migration for both providers generated by Create-Migration.ps1 (slice S4)
+<pre><code>Additive AddUnitItemTypeSubsets migration with its Designer file and the model snapshot, generated with the CreateMigration script
 </code></pre>
 
 <p>test</p>
@@ -5669,7 +5678,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>Changed</p>
 
-<pre><code>Sets ItemTypeSubset through Resolve and dual-writes WorkItemTypes
+<pre><code>Sets each unit&#x27;s types through owner.ReadOnly with the create defaults, without ConnectionMapping.Resolve; the demo mapping row is created by the migrator on the next start
 </code></pre>
 
 <p>adapter</p>
@@ -5777,7 +5786,79 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>Changed</p>
 
-<pre><code>Receives the moved update and refresh rows at the application port
+<pre><code>Receives the moved update and refresh rows at the application port; its constructor arguments follow the new IUnitItemTypes dependency
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitItemTypes.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New application port, registered by AddOrganisationSetup
+</code></pre>
+
+<p>application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitItemTypes.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New implementation of IUnitItemTypes
+</code></pre>
+
+<p>wire</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/UnitRefusals.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New API helper producing the 400 item-type-not-on-level and 409 unit-needs-item-types answers
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Units/UnitLifecycleServiceTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Constructor arguments only
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DefaultFeatureSizing/NewPortfolioStartingValueTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Constructor arguments only
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FetchShapingPropertyGuardTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Three exclusion rows: the new owner properties shape no fetch
+</code></pre>
+
+<p>migration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/20261129093814_AddUnitItemTypeSubsets.cs:11</p>
+
+<p>Changed</p>
+
+<pre><code>Additive AddUnitItemTypeSubsets migration with its Designer file and the model snapshot, generated with the CreateMigration script; edited by hand so its text[] columns carry defaultValueSql &#x27;{}&#x27; and existing rows migrate
+</code></pre>
+
+<p>wire</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/SettingsOwnerDtoBase.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Additive read-only needsItemTypes on the settings payloads
 </code></pre>
 
 <h5>Agreement</h5>
