@@ -35,6 +35,112 @@
 "stimulus": "F299",
 "user_result": "F301"
 }
+],
+"S2": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F306",
+"test": "No_caller_outside_the_composition_root_and_the_persistence_adapters_asks_for_the_app_setting_repository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/AppSettingPortsArchUnitTest.cs"
+},
+"expected": "F304",
+"stimulus": "F303",
+"user_result": "F305"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F310",
+"test": "The_rule_asked_about_app_settings_leaves_callers_of_other_tables_alone",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/AppSettingPortsArchUnitTest.cs"
+},
+"expected": "F308",
+"stimulus": "F307",
+"user_result": "F309"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F314",
+"test": "A_lookup_by_key_gives_the_single_row_that_filtering_all_rows_by_that_key_gives",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AppSettingStoreParityOnBothProvidersTests.cs"
+},
+"expected": "F312",
+"stimulus": "F311",
+"user_result": "F313"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F318",
+"test": "A_lookup_for_a_key_nobody_holds_gives_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AppSettingStoreParityOnBothProvidersTests.cs"
+},
+"expected": "F316",
+"stimulus": "F315",
+"user_result": "F317"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F322",
+"test": "A_lookup_by_key_sends_its_key_condition_to_the_database",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AppSettingStoreParityOnBothProvidersTests.cs"
+},
+"expected": "F320",
+"stimulus": "F319",
+"user_result": "F321"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F326",
+"test": "A_saved_added_and_changed_setting_is_read_back_by_the_next_reader_and_leaves_other_rows_alone",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AppSettingStoreParityOnBothProvidersTests.cs"
+},
+"expected": "F324",
+"stimulus": "F323",
+"user_result": "F325"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F330",
+"test": "One_save_also_saves_the_pending_change_of_another_table_in_the_same_unit_of_work",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AppSettingStoreParityOnBothProvidersTests.cs"
+},
+"expected": "F328",
+"stimulus": "F327",
+"user_result": "F329"
+}
 ]
 },
 "counters": {
@@ -42,7 +148,7 @@
 "C": 2,
 "D": 10,
 "E": 6,
-"F": 302,
+"F": 330,
 "K": 5,
 "L": 4,
 "P": 3,
@@ -2089,9 +2195,37 @@
 "F300": "A lookup by key gives the single row that filtering all rows by that key gives, nothing for a key nobody holds, each of the same-Id rows by its own key, the statement sent to the database carries a WHERE on Key, and the saved change is read back with the other rows unchanged",
 "F301": "Optional features show the same answers and keep the same stored rows as before, on both databases, and a lookup asks the database for one row instead of reading the whole table",
 "F302": "A lookup that reads every row and filters in memory would still return the right row; the recorded WHERE-on-Key check rejects it. A save that rewrites every row would still read back the changed row; the unchanged-rows comparison rejects it",
+"F303": "Scan every production type for a dependence on the generic app-setting repository",
+"F304": "No type outside the composition root and the persistence adapters depends on it, with an empty list of exceptions",
+"F305": "App settings reach the code only through a named store, so no caller can read the whole table",
+"F306": "Only constructors are checked and a caller resolving the repository inside a method body slips through",
+"F307": "Ask the rule about app settings over made-up callers that hold another table's repository",
+"F308": "None of those callers is named",
+"F309": "A type holding another table's repository is never blamed for app settings",
 "F31": "Existing public ports: controllers and application services of the slice callers; per-slice ports for the provider tests",
+"F310": "The rule names any type holding any repository",
+"F311": "Look up each held key through the store on SQLite and Postgres",
+"F312": "Each lookup returns the same row as filtering all rows by that key",
+"F313": "The setting a user reads is the same as before",
+"F314": "The lookup returns the first row of the table",
+"F315": "Look up a key no setting holds on SQLite and Postgres",
+"F316": "The lookup answers with nothing",
+"F317": "A missing setting is still reported as missing",
+"F318": "An empty placeholder row is returned for an absent key",
+"F319": "Look up one key on SQLite and Postgres and record the statements sent",
 "F32": "Named reader and store ports with plain adapters over LighthouseAppContext; IFeatureRepository (existing)",
+"F320": "A statement carries a WHERE comparing the Key column with the key",
+"F321": "Reading one setting never loads the whole table",
+"F322": "The whole table is read and filtered in memory",
+"F323": "Change one setting, add another, save, then read in a second scope on SQLite and Postgres",
+"F324": "The changed value and the added row are read back and the untouched row is unchanged",
+"F325": "Settings a user saves are still there on the next read",
+"F326": "Save writes only the added row or rewrites untouched rows",
+"F327": "Change one setting and add another with a pending change of another table, then save once, on SQLite and Postgres",
+"F328": "The pending change of the other table is saved by the same save",
+"F329": "A change spanning settings and another table is saved together as before",
 "F33": "Callers depend inward on Contracts and Application ports; adapters in Adapters/Persistence depend on the context; no production type outside the composition root and the persistence adapters depends on IRepository<X> for the slice tables",
+"F330": "Save writes only the settings table",
 "F34": "A new production type injects IRepository<X> for a slice table",
 "F35": "The slice ArchUnit class fails and names the full type name",
 "F36": "A provider cannot translate a named read",

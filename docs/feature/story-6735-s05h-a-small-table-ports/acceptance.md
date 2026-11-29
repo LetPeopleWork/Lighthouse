@@ -66,6 +66,230 @@ A lookup that reads every row and filters in memory would still return the right
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P1
+
+```text
+Scan every production type for a dependence on the generic app-setting repository
+```
+
+```text
+No type outside the composition root and the persistence adapters depends on it, with an empty list of exceptions
+```
+
+```text
+App settings reach the code only through a named store, so no caller can read the whole table
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/SmallTablePorts\/AppSettingPortsArchUnitTest\.cs
+
+No\_caller\_outside\_the\_composition\_root\_and\_the\_persistence\_adapters\_asks\_for\_the\_app\_setting\_repository
+
+```text
+Only constructors are checked and a caller resolving the repository inside a method body slips through
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Ask the rule about app settings over made-up callers that hold another table's repository
+```
+
+```text
+None of those callers is named
+```
+
+```text
+A type holding another table's repository is never blamed for app settings
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/SmallTablePorts\/AppSettingPortsArchUnitTest\.cs
+
+The\_rule\_asked\_about\_app\_settings\_leaves\_callers\_of\_other\_tables\_alone
+
+```text
+The rule names any type holding any repository
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Look up each held key through the store on SQLite and Postgres
+```
+
+```text
+Each lookup returns the same row as filtering all rows by that key
+```
+
+```text
+The setting a user reads is the same as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/AppSettingStoreParityOnBothProvidersTests\.cs
+
+A\_lookup\_by\_key\_gives\_the\_single\_row\_that\_filtering\_all\_rows\_by\_that\_key\_gives
+
+```text
+The lookup returns the first row of the table
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Look up a key no setting holds on SQLite and Postgres
+```
+
+```text
+The lookup answers with nothing
+```
+
+```text
+A missing setting is still reported as missing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/AppSettingStoreParityOnBothProvidersTests\.cs
+
+A\_lookup\_for\_a\_key\_nobody\_holds\_gives\_nothing
+
+```text
+An empty placeholder row is returned for an absent key
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Look up one key on SQLite and Postgres and record the statements sent
+```
+
+```text
+A statement carries a WHERE comparing the Key column with the key
+```
+
+```text
+Reading one setting never loads the whole table
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/AppSettingStoreParityOnBothProvidersTests\.cs
+
+A\_lookup\_by\_key\_sends\_its\_key\_condition\_to\_the\_database
+
+```text
+The whole table is read and filtered in memory
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Change one setting, add another, save, then read in a second scope on SQLite and Postgres
+```
+
+```text
+The changed value and the added row are read back and the untouched row is unchanged
+```
+
+```text
+Settings a user saves are still there on the next read
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/AppSettingStoreParityOnBothProvidersTests\.cs
+
+A\_saved\_added\_and\_changed\_setting\_is\_read\_back\_by\_the\_next\_reader\_and\_leaves\_other\_rows\_alone
+
+```text
+Save writes only the added row or rewrites untouched rows
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Change one setting and add another with a pending change of another table, then save once, on SQLite and Postgres
+```
+
+```text
+The pending change of the other table is saved by the same save
+```
+
+```text
+A change spanning settings and another table is saved together as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/AppSettingStoreParityOnBothProvidersTests\.cs
+
+One\_save\_also\_saves\_the\_pending\_change\_of\_another\_table\_in\_the\_same\_unit\_of\_work
+
+```text
+Save writes only the settings table
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

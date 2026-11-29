@@ -212,6 +212,202 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Scan every production type for a dependence on the generic app-setting repository
+</code></pre>
+
+<pre><code>No type outside the composition root and the persistence adapters depends on it, with an empty list of exceptions
+</code></pre>
+
+<pre><code>App settings reach the code only through a named store, so no caller can read the whole table
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/AppSettingPortsArchUnitTest.cs</p>
+
+<p>No_caller_outside_the_composition_root_and_the_persistence_adapters_asks_for_the_app_setting_repository</p>
+
+<pre><code>Only constructors are checked and a caller resolving the repository inside a method body slips through
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask the rule about app settings over made-up callers that hold another table&#x27;s repository
+</code></pre>
+
+<pre><code>None of those callers is named
+</code></pre>
+
+<pre><code>A type holding another table&#x27;s repository is never blamed for app settings
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/AppSettingPortsArchUnitTest.cs</p>
+
+<p>The_rule_asked_about_app_settings_leaves_callers_of_other_tables_alone</p>
+
+<pre><code>The rule names any type holding any repository
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Look up each held key through the store on SQLite and Postgres
+</code></pre>
+
+<pre><code>Each lookup returns the same row as filtering all rows by that key
+</code></pre>
+
+<pre><code>The setting a user reads is the same as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AppSettingStoreParityOnBothProvidersTests.cs</p>
+
+<p>A_lookup_by_key_gives_the_single_row_that_filtering_all_rows_by_that_key_gives</p>
+
+<pre><code>The lookup returns the first row of the table
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Look up a key no setting holds on SQLite and Postgres
+</code></pre>
+
+<pre><code>The lookup answers with nothing
+</code></pre>
+
+<pre><code>A missing setting is still reported as missing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AppSettingStoreParityOnBothProvidersTests.cs</p>
+
+<p>A_lookup_for_a_key_nobody_holds_gives_nothing</p>
+
+<pre><code>An empty placeholder row is returned for an absent key
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Look up one key on SQLite and Postgres and record the statements sent
+</code></pre>
+
+<pre><code>A statement carries a WHERE comparing the Key column with the key
+</code></pre>
+
+<pre><code>Reading one setting never loads the whole table
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AppSettingStoreParityOnBothProvidersTests.cs</p>
+
+<p>A_lookup_by_key_sends_its_key_condition_to_the_database</p>
+
+<pre><code>The whole table is read and filtered in memory
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Change one setting, add another, save, then read in a second scope on SQLite and Postgres
+</code></pre>
+
+<pre><code>The changed value and the added row are read back and the untouched row is unchanged
+</code></pre>
+
+<pre><code>Settings a user saves are still there on the next read
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AppSettingStoreParityOnBothProvidersTests.cs</p>
+
+<p>A_saved_added_and_changed_setting_is_read_back_by_the_next_reader_and_leaves_other_rows_alone</p>
+
+<pre><code>Save writes only the added row or rewrites untouched rows
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Change one setting and add another with a pending change of another table, then save once, on SQLite and Postgres
+</code></pre>
+
+<pre><code>The pending change of the other table is saved by the same save
+</code></pre>
+
+<pre><code>A change spanning settings and another table is saved together as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AppSettingStoreParityOnBothProvidersTests.cs</p>
+
+<p>One_save_also_saves_the_pending_change_of_another_table_in_the_same_unit_of_work</p>
+
+<pre><code>Save writes only the settings table
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
