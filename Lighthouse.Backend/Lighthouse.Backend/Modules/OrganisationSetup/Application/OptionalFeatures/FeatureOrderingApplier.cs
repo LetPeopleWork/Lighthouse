@@ -3,7 +3,6 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.OptionalFeatures;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Platform.DomainEvents;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 
@@ -14,7 +13,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatu
     /// store the new value, then have every Portfolio forecast again.
     /// </summary>
     public class FeatureOrderingApplier(
-        IRepository<OptionalFeature> repository,
+        IOptionalFeatureStore store,
         IFeatureRankSeeder featureRankSeeder,
         IDomainEventDispatcher domainEventDispatcher) : IOptionalFeatureApplier
     {
@@ -35,8 +34,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatu
             }
 
             feature.Enabled = enabled;
-            repository.Update(feature);
-            await repository.Save();
+            await store.Save(feature);
 
             // The seeding above is awaited here rather than announced, because losing it would leave an
             // instance owning the order with no places at all and nothing to say so. Re-forecasting is

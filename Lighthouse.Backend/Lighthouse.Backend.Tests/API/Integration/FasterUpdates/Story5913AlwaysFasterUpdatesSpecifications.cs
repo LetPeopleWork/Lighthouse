@@ -52,14 +52,14 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         private void GivenTheInstanceHadFasterUpdates(HowTheOperatorLeftIt position)
         {
             using var scope = Factory.Services.CreateScope();
-            var repository = scope.ServiceProvider.GetRequiredService<IRepository<OptionalFeature>>();
+            var context = scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Data.LighthouseAppContext>();
 
             var enabled = position == HowTheOperatorLeftIt.On;
-            var stored = repository.GetByPredicate(feature => feature.Key == FasterUpdatesStoredKey);
+            var stored = context.OptionalFeatures.SingleOrDefault(feature => feature.Key == FasterUpdatesStoredKey);
 
             if (stored == null)
             {
-                repository.Add(new OptionalFeature
+                context.OptionalFeatures.Add(new OptionalFeature
                 {
                     Id = 0,
                     Key = FasterUpdatesStoredKey,
@@ -72,10 +72,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             else
             {
                 stored.Enabled = enabled;
-                repository.Update(stored);
+                context.OptionalFeatures.Update(stored);
             }
 
-            repository.Save().GetAwaiter().GetResult();
+            context.SaveChanges();
         }
 
         private void GivenTheInstanceHasNoPremiumLicence()
@@ -194,9 +194,9 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         private void ThenNoFasterUpdatesSettingIsStored()
         {
             using var scope = Factory.Services.CreateScope();
-            var repository = scope.ServiceProvider.GetRequiredService<IRepository<OptionalFeature>>();
+            var context = scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Data.LighthouseAppContext>();
 
-            Assert.That(repository.Exists(feature => feature.Key == FasterUpdatesStoredKey), Is.False,
+            Assert.That(context.OptionalFeatures.Any(feature => feature.Key == FasterUpdatesStoredKey), Is.False,
                 "A row that comes back on a later start-up is a switch nobody can see that the next release might read again.");
         }
 

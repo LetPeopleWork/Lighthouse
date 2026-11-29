@@ -501,7 +501,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             services.AddScoped<IFeatureStateTransitionRepository, FeatureStateTransitionRepository>();
             services.AddScoped<IWorkItemBlockedTransitionRepository, WorkItemBlockedTransitionRepository>();
             services.AddScoped<IFeatureBlockedTransitionRepository, FeatureBlockedTransitionRepository>();
-            services.AddScoped<IRepository<OptionalFeature>, OptionalFeatureRepository>();
+            services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOptionalFeatureReader, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OptionalFeatureReader>();
+            services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures.IOptionalFeatureStore, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OptionalFeatureStore>();
             services.AddScoped<IRepository<BlackoutPeriod>, BlackoutPeriodRepository>();
             services.AddScoped<IRepository<RecurringBlackoutRule>, RecurringBlackoutRuleRepository>();
 

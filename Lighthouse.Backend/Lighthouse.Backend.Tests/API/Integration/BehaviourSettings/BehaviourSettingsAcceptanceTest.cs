@@ -300,7 +300,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
         {
             using var scope = Factory.Services.CreateScope();
 
-            var repository = scope.ServiceProvider.GetRequiredService<IRepository<OptionalFeature>>();
+            var context = scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Data.LighthouseAppContext>();
 
             var feature = new OptionalFeature
             {
@@ -312,8 +312,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
                 IsPremium = isPremium,
             };
 
-            repository.Add(feature);
-            repository.Save().GetAwaiter().GetResult();
+            context.OptionalFeatures.Add(feature);
+            context.SaveChanges();
         }
 
         /// <summary>

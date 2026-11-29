@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Configuration;
 using Lighthouse.Backend.Models.OptionalFeatures;
 using Lighthouse.Backend.Models.UsageData;
@@ -343,10 +344,10 @@ namespace Lighthouse.Backend.Tests.Platform.UsageData
 
         private UsageDataGate AGate()
         {
-            var features = new Mock<IRepository<OptionalFeature>>();
+            var features = new Mock<IOptionalFeatureReader>();
             features
-                .Setup(repository => repository.GetByPredicate(It.IsAny<Func<OptionalFeature, bool>>()))
-                .Returns((Func<OptionalFeature, bool> named) => switches.Find(one => named(one)));
+                .Setup(repository => repository.FindByKey(It.IsAny<string>()))
+                .Returns((string key) => switches.Find(one => one.Key == key));
 
             var services = new ServiceCollection();
             services.AddScoped(_ => consents.Object);

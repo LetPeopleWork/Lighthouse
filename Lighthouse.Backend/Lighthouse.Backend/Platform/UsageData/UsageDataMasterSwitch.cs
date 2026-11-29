@@ -1,10 +1,10 @@
 using Lighthouse.Backend.Models.OptionalFeatures;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 
 namespace Lighthouse.Backend.Platform.UsageData
 {
-    public sealed class UsageDataMasterSwitch(IRepository<OptionalFeature> features) : IUsageDataMasterSwitch
+    public sealed class UsageDataMasterSwitch(IOptionalFeatureReader features) : IUsageDataMasterSwitch
     {
         /// <summary>
         /// The key the veto is stored under, and the same constant the seeder writes. One definition
@@ -26,7 +26,7 @@ namespace Lighthouse.Backend.Platform.UsageData
         /// </summary>
         public bool IsAllowed()
         {
-            return features.GetByPredicate(feature => feature.Key == Key)?.Enabled != true;
+            return features.FindByKey(Key)?.Enabled != true;
         }
     }
 }

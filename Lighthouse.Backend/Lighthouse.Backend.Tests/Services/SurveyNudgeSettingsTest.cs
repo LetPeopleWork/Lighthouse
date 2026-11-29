@@ -230,9 +230,9 @@ namespace Lighthouse.Backend.Tests.Services
         {
             return new AppSettingService(
                 repositoryMock.Object,
-                Mock.Of<IRepository<OptionalFeature>>(),
+                Mock.Of<IOptionalFeatureReader>(),
                 Mock.Of<IFeatureOrderingPolicyProvider>(),
-                new OptionalFeatureApplierRegistry([], new DefaultOptionalFeatureApplier(Mock.Of<IRepository<OptionalFeature>>())),
+                new OptionalFeatureApplierRegistry([], new DefaultOptionalFeatureApplier(Mock.Of<IOptionalFeatureStore>())),
                 timeProvider);
         }
 

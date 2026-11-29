@@ -251,13 +251,13 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
         protected void StoreTheVeto(bool engaged)
         {
             using var scope = Factory.Services.CreateScope();
-            var repository = scope.ServiceProvider.GetRequiredService<IRepository<OptionalFeature>>();
+            var context = scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Data.LighthouseAppContext>();
 
-            var existing = repository.GetByPredicate(feature => feature.Key == UsageDataMasterSwitch.Key);
+            var existing = context.OptionalFeatures.SingleOrDefault(feature => feature.Key == UsageDataMasterSwitch.Key);
 
             if (existing is null)
             {
-                repository.Add(new OptionalFeature
+                context.OptionalFeatures.Add(new OptionalFeature
                 {
                     Id = 0,
                     Key = UsageDataMasterSwitch.Key,
@@ -272,7 +272,7 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
                 existing.Enabled = engaged;
             }
 
-            repository.Save().GetAwaiter().GetResult();
+            context.SaveChanges();
         }
     }
 }

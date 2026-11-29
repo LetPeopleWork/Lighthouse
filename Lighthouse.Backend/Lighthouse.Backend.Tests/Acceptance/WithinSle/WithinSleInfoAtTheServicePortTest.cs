@@ -386,7 +386,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.WithinSle
                 services.AddScoped<IFeatureRepository, FeatureRepository>();
                 services.AddScoped<IFeatureOrdering, FeatureOrdering>();
                 services.AddScoped<IFeatureOrderingPolicyProvider, FeatureOrderingPolicyProvider>();
-                services.AddScoped<IRepository<OptionalFeature>, OptionalFeatureRepository>();
+                services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOptionalFeatureReader, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OptionalFeatureReader>();
+                services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures.IOptionalFeatureStore, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OptionalFeatureStore>();
                 services.AddScoped<IFeatureStateTransitionRepository, FeatureStateTransitionRepository>();
                 services.AddScoped<IWorkItemRepository, WorkItemRepository>();
                 services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();

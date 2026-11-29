@@ -13,7 +13,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 {
     public class AppSettingService(
         IRepository<AppSetting> repository,
-        IRepository<OptionalFeature> optionalFeatureRepository,
+        IOptionalFeatureReader optionalFeatureReader,
         IFeatureOrderingPolicyProvider featureOrderingPolicyProvider,
         OptionalFeatureApplierRegistry applierRegistry,
         TimeProvider timeProvider) : IAppSettingService
@@ -103,7 +103,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
         // whoever owns the setting is what keeps one choice from being written two different ways.
         public async Task<bool> SetFeatureOrderingPolicy(FeatureOrderingPolicy policy)
         {
-            var setting = optionalFeatureRepository.GetByPredicate(f => f.Key == OptionalFeatureKeys.FeatureOrderingKey);
+            var setting = optionalFeatureReader.FindByKey(OptionalFeatureKeys.FeatureOrderingKey);
 
             if (setting == null)
             {

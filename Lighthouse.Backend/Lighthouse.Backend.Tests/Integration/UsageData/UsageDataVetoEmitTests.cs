@@ -213,17 +213,17 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
         private void GivenNoVetoRowExists()
         {
             using var scope = Factory.Services.CreateScope();
-            var repository = scope.ServiceProvider.GetRequiredService<IRepository<OptionalFeature>>();
+            var context = scope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Data.LighthouseAppContext>();
 
-            var existing = repository.GetByPredicate(feature => feature.Key == UsageDataMasterSwitch.Key);
+            var existing = context.OptionalFeatures.SingleOrDefault(feature => feature.Key == UsageDataMasterSwitch.Key);
 
             if (existing is null)
             {
                 return;
             }
 
-            repository.Remove(existing);
-            repository.Save().GetAwaiter().GetResult();
+            context.OptionalFeatures.Remove(existing);
+            context.SaveChanges();
         }
 
         /// <summary>

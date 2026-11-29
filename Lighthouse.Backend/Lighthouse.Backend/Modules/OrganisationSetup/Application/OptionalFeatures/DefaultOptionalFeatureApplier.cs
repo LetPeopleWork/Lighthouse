@@ -1,5 +1,4 @@
 using Lighthouse.Backend.Models.OptionalFeatures;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures
 {
@@ -8,15 +7,14 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatu
     /// today. It answers for no setting in particular - it is what a setting gets when nobody has said it
     /// needs anything more - so it claims no key of its own.
     /// </summary>
-    public class DefaultOptionalFeatureApplier(IRepository<OptionalFeature> repository) : IOptionalFeatureApplier
+    public class DefaultOptionalFeatureApplier(IOptionalFeatureStore store) : IOptionalFeatureApplier
     {
         public string Key => string.Empty;
 
         public async Task ApplyAsync(OptionalFeature feature, bool enabled)
         {
             feature.Enabled = enabled;
-            repository.Update(feature);
-            await repository.Save();
+            await store.Save(feature);
         }
     }
 }

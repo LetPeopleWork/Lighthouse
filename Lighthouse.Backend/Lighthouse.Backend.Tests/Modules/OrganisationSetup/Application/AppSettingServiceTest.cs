@@ -18,7 +18,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         private static readonly string[] SeedThenRecord = ["seed", "record"];
 
         private Mock<IRepository<AppSetting>> repositoryMock;
-        private Mock<IRepository<OptionalFeature>> optionalFeatureRepositoryMock;
+        private Mock<IOptionalFeatureReader> optionalFeatureReaderMock;
+        private Mock<IOptionalFeatureStore> optionalFeatureStoreMock;
         private Mock<IFeatureOrderingPolicyProvider> policyProviderMock;
         private Mock<IFeatureRankSeeder> rankSeederMock;
         private Mock<IDomainEventDispatcher> domainEventDispatcherMock;
@@ -28,14 +29,15 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         public void Setup()
         {
             repositoryMock = new Mock<IRepository<AppSetting>>();
-            optionalFeatureRepositoryMock = new Mock<IRepository<OptionalFeature>>();
+            optionalFeatureReaderMock = new Mock<IOptionalFeatureReader>();
+            optionalFeatureStoreMock = new Mock<IOptionalFeatureStore>();
             policyProviderMock = new Mock<IFeatureOrderingPolicyProvider>();
             rankSeederMock = new Mock<IFeatureRankSeeder>();
             domainEventDispatcherMock = new Mock<IDomainEventDispatcher>();
 
             orderingSetting = new OptionalFeature { Id = 0, Key = OptionalFeatureKeys.FeatureOrderingKey, Enabled = false, IsPremium = true };
-            optionalFeatureRepositoryMock
-                .Setup(x => x.GetByPredicate(It.Is<Func<OptionalFeature, bool>>(predicate => predicate(orderingSetting))))
+            optionalFeatureReaderMock
+                .Setup(x => x.FindByKey(OptionalFeatureKeys.FeatureOrderingKey))
                 .Returns(orderingSetting);
         }
 
@@ -46,7 +48,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         {
             var steps = new List<string>();
             rankSeederMock.Setup(s => s.SeedMissingRanks()).Callback(() => steps.Add("seed")).Returns(Task.CompletedTask);
-            optionalFeatureRepositoryMock.Setup(x => x.Update(It.IsAny<OptionalFeature>())).Callback(() => steps.Add("record"));
+            optionalFeatureStoreMock.Setup(x => x.Save(It.IsAny<OptionalFeature>())).Callback(() => steps.Add("record")).Returns(Task.CompletedTask);
 
             await CreateService().SetFeatureOrderingPolicy(FeatureOrderingPolicy.ManualOrder);
 
@@ -61,7 +63,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
             using (Assert.EnterMultipleScope())
             {
                 rankSeederMock.Verify(s => s.SeedMissingRanks(), Times.Never);
-                optionalFeatureRepositoryMock.Verify(x => x.Update(orderingSetting), Times.Once);
+                optionalFeatureStoreMock.Verify(x => x.Save(orderingSetting), Times.Once);
                 Assert.That(orderingSetting.Enabled, Is.False);
             }
         }
@@ -85,8 +87,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [Test]
         public async Task SetFeatureOrderingPolicy_SettingIsNotInTheTable_ChangesNothingAndReportsIt()
         {
-            optionalFeatureRepositoryMock
-                .Setup(x => x.GetByPredicate(It.IsAny<Func<OptionalFeature, bool>>()))
+            optionalFeatureReaderMock
+                .Setup(x => x.FindByKey(It.IsAny<string>()))
                 .Returns((OptionalFeature?)null);
 
             var wasApplied = await CreateService().SetFeatureOrderingPolicy(FeatureOrderingPolicy.ManualOrder);
@@ -94,7 +96,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(wasApplied, Is.False);
-                optionalFeatureRepositoryMock.Verify(x => x.Update(It.IsAny<OptionalFeature>()), Times.Never);
+                optionalFeatureStoreMock.Verify(x => x.Save(It.IsAny<OptionalFeature>()), Times.Never);
                 rankSeederMock.Verify(s => s.SeedMissingRanks(), Times.Never);
             }
         }
@@ -241,17 +243,17 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         private AppSettingService CreateService()
         {
             var orderingApplier = new FeatureOrderingApplier(
-                optionalFeatureRepositoryMock.Object,
+                optionalFeatureStoreMock.Object,
                 rankSeederMock.Object,
                 domainEventDispatcherMock.Object);
 
             var applierRegistry = new OptionalFeatureApplierRegistry(
                 [orderingApplier],
-                new DefaultOptionalFeatureApplier(optionalFeatureRepositoryMock.Object));
+                new DefaultOptionalFeatureApplier(optionalFeatureStoreMock.Object));
 
             return new AppSettingService(
                 repositoryMock.Object,
-                optionalFeatureRepositoryMock.Object,
+                optionalFeatureReaderMock.Object,
                 policyProviderMock.Object,
                 applierRegistry,
                 TimeProvider.System);

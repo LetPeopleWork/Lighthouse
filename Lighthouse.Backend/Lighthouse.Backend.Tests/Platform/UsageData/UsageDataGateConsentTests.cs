@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Configuration;
 using Lighthouse.Backend.Models.OptionalFeatures;
 using Lighthouse.Backend.Models.UsageData;
@@ -197,9 +198,9 @@ namespace Lighthouse.Backend.Tests.Platform.UsageData
         {
             // Null means no row has ever been written for the master switch, which is the state
             // every instance starts in and the one that leaves the feature on, subject to consent.
-            var features = new Mock<IRepository<OptionalFeature>>();
+            var features = new Mock<IOptionalFeatureReader>();
             features
-                .Setup(repository => repository.GetByPredicate(It.IsAny<Func<OptionalFeature, bool>>()))
+                .Setup(repository => repository.FindByKey(It.IsAny<string>()))
                 .Returns((OptionalFeature?)null);
 
             var services = new ServiceCollection();

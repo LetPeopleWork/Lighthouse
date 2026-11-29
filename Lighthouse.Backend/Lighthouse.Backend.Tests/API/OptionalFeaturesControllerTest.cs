@@ -4,7 +4,7 @@ using Lighthouse.Backend.Models.OptionalFeatures;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -19,14 +19,17 @@ namespace Lighthouse.Backend.Tests.API
         // wording a refused administrator actually reads, so it must fail if the controller changes it.
         private const string PremiumRefusal = "Access Denied: Premium Features Required";
 
-        private Mock<IRepository<OptionalFeature>> repositoryMock;
+        private Mock<IOptionalFeatureReader> readerMock;
+
+        private Mock<IOptionalFeatureStore> storeMock;
 
         private Mock<ILicenseService> licenseServiceMock;
 
         [SetUp]
         public void Setup()
         {
-            repositoryMock = new Mock<IRepository<OptionalFeature>>();
+            readerMock = new Mock<IOptionalFeatureReader>();
+            storeMock = new Mock<IOptionalFeatureStore>();
             licenseServiceMock = new Mock<ILicenseService>();
         }
 
@@ -39,7 +42,7 @@ namespace Lighthouse.Backend.Tests.API
                 new OptionalFeature { Id = 1, Key = "Key2", Name = "Feature 2", Description = "Bar", Enabled = true },
             };
 
-            repositoryMock.Setup(x => x.GetAll()).Returns(features);
+            readerMock.Setup(x => x.GetAll()).Returns(features);
 
             var subject = CreateSubject();
 
@@ -58,7 +61,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetOptionalFeatureByKey_KeyDoesNotExist_ReturnsNotFound()
         {
-            repositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Func<OptionalFeature, bool>>())).Returns((OptionalFeature)null);
+            readerMock.Setup(x => x.FindByKey(It.IsAny<string>())).Returns((OptionalFeature)null);
 
             var subject = CreateSubject();
 
@@ -75,7 +78,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetOptionalFeatureByKey_KeyExists_ReturnsFeature()
         {
             var feature = new OptionalFeature { Id = 0, Key = "Key1", Name = "Feature 1", Description = "Foo", Enabled = false };
-            repositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Func<OptionalFeature, bool>>())).Returns(feature);
+            readerMock.Setup(x => x.FindByKey(It.IsAny<string>())).Returns(feature);
 
             var subject = CreateSubject();
 
@@ -95,7 +98,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateOptionalFeature_SettingWithKeyDoesNotExist_ReturnsNotFound()
         {
             var feature = new OptionalFeature { Id = 0, Key = "Key1", Name = "Feature 1", Description = "Foo", Enabled = false };
-            repositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Func<OptionalFeature, bool>>())).Returns((OptionalFeature)null);
+            readerMock.Setup(x => x.FindByKey(It.IsAny<string>())).Returns((OptionalFeature)null);
 
             var subject = CreateSubject();
 
@@ -112,7 +115,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateOptionalFeature_SettingWithKeyExists_Updates()
         {
             var feature = new OptionalFeature { Id = 0, Key = "Key1", Name = "Feature 1", Description = "Foo", Enabled = false };
-            repositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Func<OptionalFeature, bool>>())).Returns(feature);
+            readerMock.Setup(x => x.FindByKey(It.IsAny<string>())).Returns(feature);
 
             var subject = CreateSubject();
 
@@ -126,8 +129,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(okResult.StatusCode, Is.EqualTo(200));
                 Assert.That(okResult.Value, Is.EqualTo(feature));
 
-                repositoryMock.Verify(x => x.Update(feature));
-                repositoryMock.Verify(x => x.Save());
+                storeMock.Verify(x => x.Save(feature));
             }
         }
 
@@ -139,7 +141,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateOptionalFeature_IsPremium_OnlyEnablesIfUserHasLicense(bool isPremiumFeature, bool hasLicense, bool executeUpdate, int expectedStatusCode)
         {
             var feature = new OptionalFeature { Id = 0, Key = "Key1", Name = "Feature 1", Description = "Foo", Enabled = false, IsPremium = isPremiumFeature };
-            repositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Func<OptionalFeature, bool>>())).Returns(feature);
+            readerMock.Setup(x => x.FindByKey(It.IsAny<string>())).Returns(feature);
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(hasLicense);
 
             var subject = CreateSubject();
@@ -158,8 +160,7 @@ namespace Lighthouse.Backend.Tests.API
             }
 
             var expectedExecutionTimes = executeUpdate ? Times.Once() : Times.Never();
-            repositoryMock.Verify(x => x.Update(feature), expectedExecutionTimes);
-            repositoryMock.Verify(x => x.Save(), expectedExecutionTimes);
+            storeMock.Verify(x => x.Save(feature), expectedExecutionTimes);
         }
 
         [Test]
@@ -179,9 +180,9 @@ namespace Lighthouse.Backend.Tests.API
             // The real registry, holding only the applier that stores the value and does nothing else.
             // The settings these tests use have no consequences of their own, and building the registry
             // for real is what proves the controller reaches an applier at all rather than a stand-in.
-            var registry = new OptionalFeatureApplierRegistry([], new DefaultOptionalFeatureApplier(repositoryMock.Object));
+            var registry = new OptionalFeatureApplierRegistry([], new DefaultOptionalFeatureApplier(storeMock.Object));
 
-            return new OptionalFeaturesController(repositoryMock.Object, licenseServiceMock.Object, registry, NullLogger<OptionalFeaturesController>.Instance);
+            return new OptionalFeaturesController(readerMock.Object, licenseServiceMock.Object, registry, NullLogger<OptionalFeaturesController>.Instance);
         }
     }
 }

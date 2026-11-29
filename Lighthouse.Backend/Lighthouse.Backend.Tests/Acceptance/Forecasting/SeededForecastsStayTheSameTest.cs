@@ -214,7 +214,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             services.AddScoped<IFeatureOrdering, FeatureOrdering>();
             services.AddScoped<IFeatureOrderingPolicyProvider, FeatureOrderingPolicyProvider>();
             services.AddScoped<IPortfolioRepository, PortfolioRepository>();
-            services.AddScoped<IRepository<OptionalFeature>, OptionalFeatureRepository>();
+            services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOptionalFeatureReader, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OptionalFeatureReader>();
+            services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures.IOptionalFeatureStore, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OptionalFeatureStore>();
             services.AddScoped<IRepository<BlackoutPeriod>, BlackoutPeriodRepository>();
             services.AddScoped<IRepository<RecurringBlackoutRule>, RecurringBlackoutRuleRepository>();
             services.AddScoped<IBlackoutPeriodService, BlackoutPeriodService>();

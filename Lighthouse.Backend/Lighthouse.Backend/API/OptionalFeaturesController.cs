@@ -3,7 +3,7 @@ using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures;
 
@@ -13,7 +13,7 @@ namespace Lighthouse.Backend.API
     [Route("api/latest/[controller]")]
     [ApiController]
     public class OptionalFeaturesController(
-        IRepository<OptionalFeature> repository,
+        IOptionalFeatureReader reader,
         ILicenseService licenseService,
         OptionalFeatureApplierRegistry applierRegistry,
         ILogger<OptionalFeaturesController> logger) : ControllerBase
@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.API
         [HttpGet]
         public ActionResult<IEnumerable<OptionalFeature>> GetAll()
         {
-            var optionalFeatures = repository.GetAll();
+            var optionalFeatures = reader.GetAll();
             return Ok(optionalFeatures);
         }
 
@@ -30,7 +30,7 @@ namespace Lighthouse.Backend.API
         [HttpGet("{featureKey}")]
         public ActionResult<OptionalFeature> GetOptionalFeatureByKey(string featureKey)
         {
-            var feature = repository.GetByPredicate(f => f.Key == featureKey);
+            var feature = reader.FindByKey(featureKey);
 
             if (feature == null)
             {
@@ -47,7 +47,7 @@ namespace Lighthouse.Backend.API
             // By key, not by Id: the store keys these rows by their key, so nothing generates the number
             // and every row carries zero. Choosing a row by it matches all of them the moment there is
             // more than one.
-            var feature = repository.GetByPredicate(f => f.Key == featureKey);
+            var feature = reader.FindByKey(featureKey);
 
             if (feature == null)
             {

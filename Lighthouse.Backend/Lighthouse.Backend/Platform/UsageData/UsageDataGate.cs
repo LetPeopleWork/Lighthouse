@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Frozen;
 using Lighthouse.Backend.Configuration;
-using Lighthouse.Backend.Models.OptionalFeatures;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.UsageData;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.Extensions.DependencyInjection;
@@ -260,7 +260,7 @@ namespace Lighthouse.Backend.Platform.UsageData
         // stopped the feature would stop one of the two and not the other.
         private static bool TheAdministratorAllowsThis(IServiceScope scope)
         {
-            var features = scope.ServiceProvider.GetRequiredService<IRepository<OptionalFeature>>();
+            var features = scope.ServiceProvider.GetRequiredService<IOptionalFeatureReader>();
 
             return new UsageDataMasterSwitch(features).IsAllowed();
         }
