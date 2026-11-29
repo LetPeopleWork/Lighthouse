@@ -39,7 +39,8 @@
     "lastUpdated": "2026-10-24T09:00:00Z",
     "serviceLevelExpectationProbability": 0,
     "serviceLevelExpectationRange": 0,
-    "systemWIPLimit": 0
+    "systemWIPLimit": 0,
+    "needsItemTypes": false
   },
   {
     "featureWip": 0,
@@ -77,7 +78,8 @@
     "lastUpdated": "2026-10-24T09:00:00Z",
     "serviceLevelExpectationProbability": 0,
     "serviceLevelExpectationRange": 0,
-    "systemWIPLimit": 0
+    "systemWIPLimit": 0,
+    "needsItemTypes": false
   },
   {
     "featureWip": 0,
@@ -199,6 +201,7 @@
     "lastUpdated": "2026-10-24T09:00:00Z",
     "serviceLevelExpectationProbability": 0,
     "serviceLevelExpectationRange": 0,
-    "systemWIPLimit": 0
+    "systemWIPLimit": 0,
+    "needsItemTypes": false
   }
 ]

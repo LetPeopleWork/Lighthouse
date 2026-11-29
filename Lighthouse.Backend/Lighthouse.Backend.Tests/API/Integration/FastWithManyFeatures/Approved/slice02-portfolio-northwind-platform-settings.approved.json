@@ -37,6 +37,7 @@
   "workItemTypes": [
     "Epic"
   ],
+  "needsItemTypes": false,
   "toDoStates": [
     "New"
   ],
