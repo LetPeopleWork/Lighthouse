@@ -1292,13 +1292,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P5</p>
 
-<pre><code>Save Team Payments renamed and reading Spike
+<pre><code>Save Team Payments, and separately Portfolio Checkout, renamed and reading Spike
 </code></pre>
 
-<pre><code>Refused naming Spike, the Squad level and the Jira connection; name and every unit&#x27;s types unchanged
+<pre><code>Refused naming Spike, the Squad or Initiative level and the Jira connection; names and every unit&#x27;s types unchanged
 </code></pre>
 
-<pre><code>An unmapped type is refused and nothing is saved
+<pre><code>An unmapped type is refused on a Team and on a Portfolio and nothing is saved
 </code></pre>
 
 <h5>Disposition</h5>
@@ -1307,7 +1307,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
 
-<p>UnitReadsItsSubsetTest.Saving_a_Team_with_a_type_its_connection_does_not_list_is_refused_and_saves_nothing</p>
+<p>UnitReadsItsSubsetTest.Saving_a_unit_with_a_type_its_connection_does_not_list_for_its_level_is_refused_and_saves_nothing</p>
 
 <pre><code>the refusal is decided after other settings were staged but before commit
 </code></pre>
@@ -1348,13 +1348,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P5</p>
 
-<pre><code>Create a Jira Team reading User Story and Spike
+<pre><code>Create a Jira Team reading User Story and Spike, and separately a Jira Portfolio reading Epic and Spike
 </code></pre>
 
-<pre><code>Refused naming Spike, Squad and the connection; no Team added, nothing announced
+<pre><code>Refused naming Spike, the Squad or Initiative level and the connection; no unit added, nothing announced
 </code></pre>
 
-<pre><code>A create with an unmapped type is refused
+<pre><code>A create with an unmapped type is refused for a Team and a Portfolio
 </code></pre>
 
 <h5>Disposition</h5>
@@ -1363,7 +1363,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
 
-<p>UnitReadsItsSubsetTest.Creating_a_Team_with_a_type_its_connection_does_not_list_is_refused_announces_nothing_and_adds_no_Team</p>
+<p>UnitReadsItsSubsetTest.Creating_a_unit_with_a_type_its_connection_does_not_list_for_its_level_is_refused_announces_nothing_and_adds_no_unit</p>
 
 <pre><code>a refused create still writes the connection&#x27;s defaults row
 </code></pre>
@@ -1375,10 +1375,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P5</p>
 
-<pre><code>Ask to refresh the Jira Team with no types
+<pre><code>Ask to refresh the Jira, the Azure DevOps and the CSV Team with no types, each working on Portfolio Checkout
 </code></pre>
 
-<pre><code>Answered needs item types; no refresh started; its items stay
+<pre><code>Answered needs item types; no refresh started; its items stay; Checkout&#x27;s forecast inputs unchanged
 </code></pre>
 
 <pre><code>A marked unit is not refreshed and keeps its data
@@ -1390,9 +1390,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
 
-<p>UnitReadsItsSubsetTest.Asking_to_refresh_a_Jira_Team_with_no_types_is_refused_and_its_items_stay</p>
+<p>UnitReadsItsSubsetTest.Asking_to_refresh_a_Team_with_no_types_is_refused_and_its_items_and_its_Portfolios_forecast_inputs_stay</p>
 
-<pre><code>its Portfolios&#x27; forecast inputs are forgotten although no refresh starts
+<pre><code>the refusal is answered after the unit&#x27;s refresh log was written
 </code></pre>
 
 <h6>Obligations</h6>
@@ -1403,10 +1403,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P5</p>
 
-<pre><code>Ask to refresh Team Payments
+<pre><code>Ask to refresh Team Payments, which works on Portfolio Checkout
 </code></pre>
 
-<pre><code>Answered queued; Payments refreshed once
+<pre><code>Answered queued; Payments refreshed once; Checkout&#x27;s forecast inputs forgotten
 </code></pre>
 
 <pre><code>Refreshing a unit with types works as today
@@ -1418,9 +1418,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
 
-<p>UnitReadsItsSubsetTest.Asking_to_refresh_Team_Payments_starts_its_refresh</p>
+<p>UnitReadsItsSubsetTest.Asking_to_refresh_Team_Payments_starts_its_refresh_and_forgets_its_Portfolios_forecast_inputs</p>
 
-<pre><code>the forecast inputs of its Portfolios are not forgotten
+<pre><code>the forecast inputs are forgotten twice
 </code></pre>
 
 <h6>Obligations</h6>
@@ -1431,10 +1431,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P5</p>
 
-<pre><code>A scheduled refresh reaches the Jira Team with no types
+<pre><code>A scheduled refresh reaches the Jira, the Azure DevOps and the CSV Team with no types
 </code></pre>
 
-<pre><code>Its items stay
+<pre><code>Each keeps its items
 </code></pre>
 
 <pre><code>The schedule skips a marked unit and keeps its data
@@ -1446,7 +1446,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
 
-<p>UnitReadsItsSubsetTest.A_scheduled_refresh_reaching_a_Jira_Team_with_no_types_leaves_its_items</p>
+<p>UnitReadsItsSubsetTest.A_scheduled_refresh_reaching_a_Team_with_no_types_leaves_its_items</p>
 
 <pre><code>the fetch runs and returns nothing but the stored items are not replaced
 </code></pre>
@@ -1594,10 +1594,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P5</p>
 
-<pre><code>Read Team settings, save with Spike and refresh the typeless Team over the host
+<pre><code>Read Team settings; save a Team and a Portfolio with Spike; refresh the typeless Team and the typeless Portfolio over the host
 </code></pre>
 
-<pre><code>workItemTypes in mapping spelling and needsItemTypes; 400 team-item-type-not-on-level naming Spike, Team and the connection; 409 unit-needs-item-types
+<pre><code>workItemTypes in mapping spelling and needsItemTypes; 400 team-item-type-not-on-level or portfolio-item-type-not-on-level naming Spike, the level and the connection, nothing saved; 409 unit-needs-item-types on both routes
 </code></pre>
 
 <pre><code>Forms see the refusal as a save error
@@ -1611,7 +1611,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>UnmappedItemTypeWireContractTest</p>
 
-<pre><code>the Portfolio routes keep answering 200 on an unmapped type
+<pre><code>the Portfolio settings payload leaves needsItemTypes out
 </code></pre>
 
 <h6>Obligations</h6>
@@ -1860,6 +1860,62 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>Obligations</h6>
 
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Ask to refresh Jira Portfolio Partners, which reads no types
+</code></pre>
+
+<pre><code>Answered needs item types; no forecast asked; its forecast inputs unchanged
+</code></pre>
+
+<pre><code>A marked Portfolio is not refreshed and keeps its forecasts
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.Asking_to_refresh_a_Jira_Portfolio_with_no_types_is_refused_asks_for_no_forecast_and_keeps_its_forecast_inputs</p>
+
+<pre><code>the refusal is answered after the Portfolio&#x27;s features were cleared
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Ask to refresh Portfolio Checkout, which reads Epic and Change
+</code></pre>
+
+<pre><code>Answered queued; Checkout&#x27;s forecast asked for once; its forecast inputs forgotten
+</code></pre>
+
+<pre><code>Refreshing a Portfolio with types works as today
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.Asking_to_refresh_Portfolio_Checkout_asks_for_its_forecast_and_forgets_its_forecast_inputs</p>
+
+<pre><code>every Portfolio with no Features is refused as needing item types
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h2>Expectations</h2>
 

@@ -4,18 +4,22 @@ using System.Text;
 using System.Text.Json.Nodes;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Platform.Seeding;
+using Lighthouse.Backend.Tests.TestHelpers;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Lighthouse.Backend.Tests.Contracts
 {
     /// <summary>
-    /// What a caller sees on the wire when a Team reads item types its connection lists for the Team level: the
-    /// settings answer its types in the connection's spelling and whether it needs item types, a save naming a type
-    /// the connection does not list is answered 400 with a code naming why, and asking to refresh a Team that needs
-    /// item types is answered 409.
+    /// What a caller sees on the wire when a Team or a Portfolio reads item types its connection lists for its level:
+    /// the settings answer its types in the connection's spelling and whether it needs item types, a save naming a
+    /// type the connection does not list is answered 400 with a code naming why, and asking to refresh a unit that
+    /// needs item types is answered 409.
     /// </summary>
     public class UnmappedItemTypeWireContractTest : WireContractTest
     {
@@ -23,7 +27,9 @@ namespace Lighthouse.Backend.Tests.Contracts
 
         private static readonly string[] JustBug = ["Bug"];
 
-        private static readonly string[] PaymentsTypes = ["User Story", "Bug"];
+        private readonly Dictionary<string, int> unitThatReadsTypes = [];
+
+        private readonly Dictionary<string, int> unitThatNeedsItemTypes = [];
 
         private int payments;
 
@@ -31,8 +37,17 @@ namespace Lighthouse.Backend.Tests.Contracts
 
         private int growth;
 
+        // The free licence allows one Portfolio, and the refusals are pinned on two: one that reads types and one
+        // that needs them.
+        protected override WebApplicationFactory<Program> AdjustTheHost(TestWebApplicationFactory<Program> unchanged)
+            => unchanged.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+            {
+                services.RemoveAll<ILicenseService>();
+                services.AddScoped(_ => PortDoubles.PremiumLicence());
+            }));
+
         [SetUp]
-        public async Task AnUpgradedJiraConnectionHoldsThreeTeams()
+        public async Task AnUpgradedJiraConnectionHoldsThreeTeamsAndTwoPortfolios()
         {
             using (var scope = NewScope())
             {
@@ -47,6 +62,15 @@ namespace Lighthouse.Backend.Tests.Contracts
                 dbContext.Teams.AddRange(teams);
                 await dbContext.SaveChangesAsync();
                 (payments, search, growth) = (teams[0].Id, teams[1].Id, teams[2].Id);
+
+                var portfolios = new[] { APortfolio("Checkout", connection.Id, ["Epic"]), APortfolio("Partners", connection.Id, []) };
+                dbContext.Portfolios.AddRange(portfolios);
+                await dbContext.SaveChangesAsync();
+
+                unitThatReadsTypes["teams"] = payments;
+                unitThatReadsTypes["portfolios"] = portfolios[0].Id;
+                unitThatNeedsItemTypes["teams"] = growth;
+                unitThatNeedsItemTypes["portfolios"] = portfolios[1].Id;
             }
 
             using (var scope = NewScope())
@@ -75,34 +99,40 @@ namespace Lighthouse.Backend.Tests.Contracts
             }
         }
 
-        [Test]
-        public async Task Saving_a_Team_with_a_type_its_connection_does_not_list_is_answered_400_naming_the_type_the_level_and_the_connection()
+        [TestCase("teams", "User Story", "team-item-type-not-on-level", "Team")]
+        [TestCase("portfolios", "Epic", "portfolio-item-type-not-on-level", "Portfolio")]
+        public async Task Saving_a_unit_with_a_type_its_connection_does_not_list_is_answered_400_naming_the_type_the_level_and_the_connection(string units, string listed, string code, string level)
         {
-            var settings = await SettingsOf(payments);
-            settings["workItemTypes"] = new JsonArray("User Story", "Spike");
+            var unit = unitThatReadsTypes[units];
+            var typesBefore = TypesIn(await SettingsOf(units, unit));
+            var settings = await SettingsOf(units, unit);
+            settings["workItemTypes"] = new JsonArray(listed, "Spike");
 
-            using var response = await Client.PutAsync($"/api/latest/teams/{payments}", new StringContent(settings.ToJsonString(), Encoding.UTF8, "application/json"));
+            using var response = await Client.PutAsync($"/api/latest/{units}/{unit}", new StringContent(settings.ToJsonString(), Encoding.UTF8, "application/json"));
             var problem = await ProblemIn(response);
-            var after = await SettingsOf(payments);
+            var after = await SettingsOf(units, unit);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest), $"WHAT: the save answered {(int)response.StatusCode}. WHY: a Team may only read types its connection lists for the Team level. HOW: answer 400.");
-                Assert.That(problem?["code"]?.GetValue<string>(), Is.EqualTo("team-item-type-not-on-level"), $"WHAT: the refusal carries code {problem?["code"]?.ToJsonString() ?? "none"}. WHY: the form tells this refusal from others by its code. HOW: set code team-item-type-not-on-level.");
-                Assert.That(problem?["detail"]?.GetValue<string>() ?? string.Empty, Does.Contain("Spike").And.Contain("Team").And.Contain(Jira), $"WHAT: the refusal reads {problem?["detail"]?.ToJsonString() ?? "nothing"}. WHY: the person saving must learn which type is not on which level of which connection. HOW: name the type, the level and the connection.");
-                Assert.That(TypesIn(after), Is.EqualTo(PaymentsTypes), $"WHAT: after the refused save Payments reads [{string.Join(", ", TypesIn(after))}]. WHY: a refused save saves nothing. HOW: refuse before saving.");
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest), $"WHAT: the save of /{units}/{unit} answered {(int)response.StatusCode}. WHY: a unit may only read types its connection lists for its level. HOW: answer 400.");
+                Assert.That(problem?["code"]?.GetValue<string>(), Is.EqualTo(code), $"WHAT: the refusal carries code {problem?["code"]?.ToJsonString() ?? "none"}. WHY: the form tells this refusal from others by its code. HOW: set code {code}.");
+                Assert.That(problem?["detail"]?.GetValue<string>() ?? string.Empty, Does.Contain("Spike").And.Contain(level).And.Contain(Jira), $"WHAT: the refusal reads {problem?["detail"]?.ToJsonString() ?? "nothing"}. WHY: the person saving must learn which type is not on which level of which connection. HOW: name the type, the {level} level and the connection.");
+                Assert.That(TypesIn(after), Is.EqualTo(typesBefore), $"WHAT: after the refused save the unit reads [{string.Join(", ", TypesIn(after))}]. WHY: a refused save saves nothing. HOW: refuse before saving.");
             }
         }
 
-        [Test]
-        public async Task Asking_to_refresh_a_Team_that_needs_item_types_is_answered_409()
+        [TestCase("teams", "/api/latest/teams/{0}")]
+        [TestCase("portfolios", "/api/latest/portfolios/{0}/refresh")]
+        public async Task Asking_to_refresh_a_unit_that_needs_item_types_is_answered_409(string units, string refreshRoute)
         {
-            using var response = await Client.PostAsync($"/api/latest/teams/{growth}", null);
+            var unit = unitThatNeedsItemTypes[units];
+
+            using var response = await Client.PostAsync(string.Format(System.Globalization.CultureInfo.InvariantCulture, refreshRoute, unit), null);
             var problem = await ProblemIn(response);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Conflict), $"WHAT: the refresh answered {(int)response.StatusCode}. WHY: a Team that needs item types is not refreshed until one is ticked. HOW: answer 409.");
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Conflict), $"WHAT: the refresh of {units} {unit} answered {(int)response.StatusCode}. WHY: a unit that needs item types is not refreshed until one is ticked. HOW: answer 409.");
                 Assert.That(problem?["code"]?.GetValue<string>(), Is.EqualTo("unit-needs-item-types"), $"WHAT: the refusal carries code {problem?["code"]?.ToJsonString() ?? "none"}. WHY: the page tells this refusal from others by its code. HOW: set code unit-needs-item-types.");
             }
         }
@@ -116,8 +146,21 @@ namespace Lighthouse.Backend.Tests.Contracts
             return string.IsNullOrWhiteSpace(body) ? null : JsonNode.Parse(body);
         }
 
-        private async Task<JsonObject> SettingsOf(int teamId)
-            => (await Client.GetFromJsonAsync<JsonObject>($"/api/latest/teams/{teamId}/settings"))!;
+        private Task<JsonObject> SettingsOf(int teamId) => SettingsOf("teams", teamId);
+
+        private async Task<JsonObject> SettingsOf(string units, int unit)
+            => (await Client.GetFromJsonAsync<JsonObject>($"/api/latest/{units}/{unit}/settings"))!;
+
+        private static Portfolio APortfolio(string name, int connectionId, List<string> types) => new()
+        {
+            Name = name,
+            WorkTrackingSystemConnectionId = connectionId,
+            DataRetrievalValue = $"project = {name.ToUpperInvariant()} AND type = Epic",
+            WorkItemTypes = types,
+            ToDoStates = ["To Do"],
+            DoingStates = ["In Progress"],
+            DoneStates = ["Done"],
+        };
 
         private static Team ATeam(string name, int connectionId, List<string> types) => new()
         {

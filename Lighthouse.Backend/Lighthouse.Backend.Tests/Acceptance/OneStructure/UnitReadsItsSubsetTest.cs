@@ -60,6 +60,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private const string TeamLevelWord = "Squad";
 
+        private const string PortfolioLevelWord = "Initiative";
+
         private const int Payments = 1;
 
         private const int Platform = 2;
@@ -68,9 +70,26 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private const int Growth = 7;
 
+        private const int Release = 8;
+
+        private const int Imports = 9;
+
+        private const int Checkout = 1;
+
+        private const int Partners = 3;
+
+        private const int TheNextTeam = 10;
+
+        private const string ForecastInputsReadBeforeTheRefresh = "confirmed against the data before the refresh";
+
         private static readonly DateOnly Today = new(2026, 11, 28);
 
-        private static readonly string[] ItemsGrowthHolds = ["GRO-1", "GRO-2"];
+        private static readonly Dictionary<int, string[]> ItemsEachTeamWithNoTypesHolds = new()
+        {
+            [Growth] = ["GRO-1", "GRO-2"],
+            [Release] = ["REL-1"],
+            [Imports] = ["IMP-1"],
+        };
 
         private ServicePortHarness harness = null!;
 
@@ -80,12 +99,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private List<int> teamRefreshesAskedFor = null!;
 
+        private ForecastsAskedFor forecastsAskedFor = null!;
+
         [SetUp]
         public void GiveTheScenarioItsOwnDatabase()
         {
             queue = new QueueThatRunsAtOnce();
             seen = new UnitEventsSeen();
             teamRefreshesAskedFor = [];
+            forecastsAskedFor = new ForecastsAskedFor();
             harness = new ServicePortHarness(RegisterUnitSettingsAndTheRefreshAsTheProductBuildsThem);
             queue.RunIn(harness.NewScope);
         }
@@ -96,7 +118,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         [Test]
         public async Task Every_unit_reads_the_types_it_read_before_in_the_spelling_of_its_connections_list()
         {
-            await GivenAnUpgradedInstallationWithARespelledJiraTeamAndAJiraTeamWithNoTypes();
+            await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
 
             var units = WhenEveryUnitsTypesAreRead();
 
@@ -108,8 +130,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 Reads.Team(5, ["User Story", "Bug"]),
                 Reads.Team(Search, ["User Story", "Bug"]),
                 Reads.MarkedTeam(Growth),
-                Reads.Portfolio(1, ["Epic", "Change"]),
-                Reads.Portfolio(2, ["Epic"]));
+                Reads.MarkedTeam(Release),
+                Reads.MarkedTeam(Imports),
+                Reads.Portfolio(Checkout, ["Epic", "Change"]),
+                Reads.Portfolio(2, ["Epic"]),
+                Reads.MarkedPortfolio(Partners));
         }
 
         [Test]
@@ -122,23 +147,24 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             ThenOnlyTheseUnitsFetchDifferently(before, after, $"Team {Search}");
         }
 
-        [Test]
-        public async Task Saving_a_Team_with_a_type_its_connection_does_not_list_is_refused_and_saves_nothing()
+        [TestCaseSource(nameof(UnitsOnTheJiraConnection))]
+        public async Task Saving_a_unit_with_a_type_its_connection_does_not_list_for_its_level_is_refused_and_saves_nothing(UnitOnTheJiraConnection unit)
         {
-            await GivenAnUpgradedInstallationWithARespelledJiraTeamAndAJiraTeamWithNoTypes();
-            var before = WhenEveryUnitsTypesAreRead();
+            await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
+            var typesBefore = WhenEveryUnitsTypesAreRead();
+            var storedBefore = TheStored(unit);
 
-            var outcome = await WhenTeamPaymentsIsSavedRenamedAndReading("Payments and Billing", "User Story", "Spike");
+            var outcome = await WhenTheUnitIsSavedRenamedAndReading(unit, $"{unit.Name} renamed", unit.Listed, "Spike");
 
-            ThenTheWriteWasRefusedBecauseTheTypeIsNotListed(outcome, "Spike", TeamLevelWord, Jira);
-            ThenTheTeamIsStillNamed(Payments, "Payments");
-            ThenTheUnitsReadExactly(WhenEveryUnitsTypesAreRead(), [.. before]);
+            ThenTheWriteWasRefusedBecauseTheTypeIsNotListed(outcome, "Spike", unit.LevelWord, Jira);
+            ThenTheStoredUnitsAreUnchanged(unit, storedBefore);
+            ThenTheUnitsReadExactly(WhenEveryUnitsTypesAreRead(), [.. typesBefore]);
         }
 
         [Test]
         public async Task Saving_a_Team_with_a_type_in_another_case_stores_it_as_its_connection_spells_it()
         {
-            await GivenAnUpgradedInstallationWithARespelledJiraTeamAndAJiraTeamWithNoTypes();
+            await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
 
             var outcome = await WhenTeamPaymentsIsSavedRenamedAndReading("Payments", "bug", "User Story");
 
@@ -147,86 +173,117 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 Reads.Team(Payments, ["User Story", "Bug"]));
         }
 
-        [Test]
-        public async Task Creating_a_Team_with_a_type_its_connection_does_not_list_is_refused_announces_nothing_and_adds_no_Team()
+        [TestCaseSource(nameof(UnitsOnTheJiraConnection))]
+        public async Task Creating_a_unit_with_a_type_its_connection_does_not_list_for_its_level_is_refused_announces_nothing_and_adds_no_unit(UnitOnTheJiraConnection unit)
         {
-            await GivenAnUpgradedInstallationWithARespelledJiraTeamAndAJiraTeamWithNoTypes();
+            await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
+            var storedBefore = TheStored(unit);
 
-            var outcome = await WhenATeamIsCreatedReading("Checkout Squad", Jira, "User Story", "Spike");
+            var outcome = await WhenAUnitIsCreatedOnTheJiraConnectionReading(unit, "Checkout Squad", unit.Listed, "Spike");
 
-            ThenTheWriteWasRefusedBecauseTheTypeIsNotListed(outcome, "Spike", TeamLevelWord, Jira);
+            ThenTheWriteWasRefusedBecauseTheTypeIsNotListed(outcome, "Spike", unit.LevelWord, Jira);
             ThenNothingWasAnnounced();
-            ThenTheTeamsAreNumbered(1, 2, 3, 4, 5, Search, Growth);
+            ThenTheStoredUnitsAreUnchanged(unit, storedBefore);
         }
 
-        [Test]
-        public async Task Asking_to_refresh_a_Jira_Team_with_no_types_is_refused_and_its_items_stay()
+        [TestCaseSource(nameof(TeamsWithNoTypes))]
+        public async Task Asking_to_refresh_a_Team_with_no_types_is_refused_and_its_items_and_its_Portfolios_forecast_inputs_stay(int team)
         {
-            await GivenAnUpgradedInstallationWithARespelledJiraTeamAndAJiraTeamWithNoTypes();
+            await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
+            var forecastInputsBefore = ThePortfolioForecastInputs(Checkout);
 
-            var answer = await WhenARefreshIsRequestedFor(UnitId.ForTeam(Growth));
+            var answer = await WhenARefreshIsRequestedFor(UnitId.ForTeam(team));
 
-            ThenTheRefreshAnswerIs(answer, new RefreshRequest.UnitNeedsItemTypes(UnitId.ForTeam(Growth)));
+            ThenTheRefreshAnswerIs(answer, new RefreshRequest.UnitNeedsItemTypes(UnitId.ForTeam(team)));
             ThenNoTeamRefreshWasStarted();
-            ThenTeamGrowthStillHoldsItsItems();
+            ThenTheTeamStillHoldsItsItems(team);
+            ThenThePortfolioForecastInputsAreUntouched(Checkout, forecastInputsBefore);
         }
 
         [Test]
-        public async Task Asking_to_refresh_Team_Payments_starts_its_refresh()
+        public async Task Asking_to_refresh_Team_Payments_starts_its_refresh_and_forgets_its_Portfolios_forecast_inputs()
         {
-            await GivenAnUpgradedInstallationWithARespelledJiraTeamAndAJiraTeamWithNoTypes();
+            await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
+            var forecastInputsBefore = ThePortfolioForecastInputs(Checkout);
 
             var answer = await WhenARefreshIsRequestedFor(UnitId.ForTeam(Payments));
 
             ThenTheRefreshAnswerIs(answer, new RefreshRequest.RefreshQueued(UnitId.ForTeam(Payments)));
             ThenOnlyTheseTeamsWereRefreshed(Payments);
+            ThenThePortfolioForecastInputsWereForgotten(Checkout, forecastInputsBefore);
         }
 
         [Test]
-        public async Task A_scheduled_refresh_reaching_a_Jira_Team_with_no_types_leaves_its_items()
+        public async Task Asking_to_refresh_a_Jira_Portfolio_with_no_types_is_refused_asks_for_no_forecast_and_keeps_its_forecast_inputs()
         {
-            await GivenAnUpgradedInstallationWithARespelledJiraTeamAndAJiraTeamWithNoTypes();
+            await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
+            var forecastInputsBefore = ThePortfolioForecastInputs(Partners);
 
-            await WhenTheScheduledRefreshReachesTeam(Growth);
+            var answer = await WhenARefreshIsRequestedFor(UnitId.ForPortfolio(Partners));
 
-            ThenTeamGrowthStillHoldsItsItems();
+            ThenTheRefreshAnswerIs(answer, new RefreshRequest.UnitNeedsItemTypes(UnitId.ForPortfolio(Partners)));
+            ThenTheseForecastsWereAskedFor();
+            ThenThePortfolioForecastInputsAreUntouched(Partners, forecastInputsBefore);
+        }
+
+        [Test]
+        public async Task Asking_to_refresh_Portfolio_Checkout_asks_for_its_forecast_and_forgets_its_forecast_inputs()
+        {
+            await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
+            var forecastInputsBefore = ThePortfolioForecastInputs(Checkout);
+
+            var answer = await WhenARefreshIsRequestedFor(UnitId.ForPortfolio(Checkout));
+
+            ThenTheRefreshAnswerIs(answer, new RefreshRequest.RefreshQueued(UnitId.ForPortfolio(Checkout)));
+            ThenTheseForecastsWereAskedFor(Checkout);
+            ThenThePortfolioForecastInputsWereForgotten(Checkout, forecastInputsBefore);
+        }
+
+        [TestCaseSource(nameof(TeamsWithNoTypes))]
+        public async Task A_scheduled_refresh_reaching_a_Team_with_no_types_leaves_its_items(int team)
+        {
+            await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
+
+            await WhenTheScheduledRefreshReachesTeam(team);
+
+            ThenTheTeamStillHoldsItsItems(team);
         }
 
         [Test]
         public async Task A_Jira_connection_added_after_the_upgrade_gets_todays_defaults_and_takes_a_Team_reading_User_Story()
         {
-            await GivenAnUpgradedInstallationWithARespelledJiraTeamAndAJiraTeamWithNoTypes();
+            await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
             GivenAConnectionIsAddedAfterTheUpgrade(WorkTrackingSystems.Jira, AddedJira);
 
             var outcome = await WhenATeamIsCreatedReading("Onboarding", AddedJira, "User Story");
 
-            ThenTheUnitWasSaved(outcome, UnitId.ForTeam(8));
+            ThenTheUnitWasSaved(outcome, UnitId.ForTeam(TheNextTeam));
             await ThenTheConnectionLists(AddedJira, team: ["User Story", "Bug"], portfolio: ["Epic"]);
         }
 
         [Test]
         public async Task A_Team_reading_Story_on_a_Jira_connection_added_after_the_upgrade_is_refused()
         {
-            await GivenAnUpgradedInstallationWithARespelledJiraTeamAndAJiraTeamWithNoTypes();
+            await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
             GivenAConnectionIsAddedAfterTheUpgrade(WorkTrackingSystems.Jira, AddedJira);
 
             var outcome = await WhenATeamIsCreatedReading("Onboarding", AddedJira, "Story");
 
             ThenTheWriteWasRefusedBecauseTheTypeIsNotListed(outcome, "Story", TeamLevelWord, AddedJira);
-            ThenTheTeamsAreNumbered(1, 2, 3, 4, 5, Search, Growth);
+            ThenTheTeamsAreNumbered(1, 2, 3, 4, 5, Search, Growth, Release, Imports);
             await ThenTheConnectionLists(AddedJira, team: ["User Story", "Bug"], portfolio: ["Epic"]);
         }
 
         [Test]
         public async Task A_Linear_connection_added_after_the_upgrade_takes_a_Team_with_no_types_that_is_not_marked()
         {
-            await GivenAnUpgradedInstallationWithARespelledJiraTeamAndAJiraTeamWithNoTypes();
+            await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
             GivenAConnectionIsAddedAfterTheUpgrade(WorkTrackingSystems.Linear, AddedLinear);
 
             var outcome = await WhenATeamIsCreatedReading("Design", AddedLinear);
 
-            ThenTheUnitWasSaved(outcome, UnitId.ForTeam(8));
-            ThenTheUnitsReadExactly(WhenEveryUnitsTypesAreRead().Where(unit => unit.Unit == "Team 8").ToList(), Reads.Team(8, []));
+            ThenTheUnitWasSaved(outcome, UnitId.ForTeam(TheNextTeam));
+            ThenTheUnitsReadExactly(WhenEveryUnitsTypesAreRead().Where(unit => unit.Unit == $"Team {TheNextTeam}").ToList(), Reads.Team(TheNextTeam, []));
             await ThenTheConnectionLists(AddedLinear, team: [], portfolio: []);
         }
 
@@ -243,7 +300,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         [Test]
         public async Task A_Team_the_previous_release_edited_is_read_again_within_its_connections_list_on_the_next_start()
         {
-            await GivenAnUpgradedInstallationWithARespelledJiraTeamAndAJiraTeamWithNoTypes();
+            await GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes();
             var mappingsBefore = await TheMappings();
             GivenThePreviousReleaseSetTheTypesOfTeamPlatformTo("bug", "Task");
 
@@ -279,16 +336,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         // --- Given ---
 
-        private async Task GivenAnUpgradedInstallationWithARespelledJiraTeamAndAJiraTeamWithNoTypes()
+        private async Task GivenAnUpgradedInstallationWithARespelledTeamAndUnitsWithNoTypes()
         {
-            WriteTheInstallationWithARespelledJiraTeamAndAJiraTeamWithNoTypes();
+            WriteTheInstallationWithARespelledTeamAndUnitsWithNoTypes();
             await WhenTheApplicationStartsAgain();
             seen.Forget();
         }
 
         private async Task<IReadOnlyDictionary<string, string>> GivenEveryUnitsFetchBeforeTheUpgradeOfTheInstallationWithARespelledJiraTeam()
         {
-            WriteTheInstallationWithARespelledJiraTeamAndAJiraTeamWithNoTypes();
+            WriteTheInstallationWithARespelledTeamAndUnitsWithNoTypes();
             return await Task.FromResult<IReadOnlyDictionary<string, string>>(EveryUnitsFetch());
         }
 
@@ -302,21 +359,36 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             await WhenTheApplicationStartsAgain();
         }
 
-        private void WriteTheInstallationWithARespelledJiraTeamAndAJiraTeamWithNoTypes()
+        private void WriteTheInstallationWithARespelledTeamAndUnitsWithNoTypes()
         {
             using var scope = harness.NewScope();
             UpgradeFixture.WriteTheInstallation(scope.ServiceProvider, Today);
 
             var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             var jira = dbContext.WorkTrackingSystemConnections.Single(connection => connection.Name == Jira);
-            var search = AJiraTeam("Search", jira.Id, ["user story", "bug"]);
-            var growth = AJiraTeam("Growth", jira.Id, []);
-            dbContext.Teams.AddRange(search, growth);
+            var azureDevOps = dbContext.WorkTrackingSystemConnections.Single(connection => connection.WorkTrackingSystem == WorkTrackingSystems.AzureDevOps);
+            var csv = dbContext.WorkTrackingSystemConnections.Single(connection => connection.WorkTrackingSystem == WorkTrackingSystems.Csv);
+            var search = ATeam("Search", jira.Id, TrackerRecords.PaymentsQuery, ["user story", "bug"]);
+            var growth = ATeam("Growth", jira.Id, TrackerRecords.PaymentsQuery, []);
+            var release = ATeam("Release", azureDevOps.Id, TrackerRecords.PlatformQuery, []);
+            var imports = ATeam("Imports", csv.Id, TrackerRecords.DataUpload(Today), []);
+            dbContext.Teams.AddRange(search, growth, release, imports);
+            var partners = APortfolio("Partners", jira.Id, []);
+            dbContext.Portfolios.Add(partners);
             dbContext.SaveChanges();
 
             dbContext.WorkItems.AddRange(
-                new WorkItem(AnItemGrowthHolds("GRO-1", "In Progress"), growth),
-                new WorkItem(AnItemGrowthHolds("GRO-2", "Done"), growth));
+                new WorkItem(AnItemTheTeamHolds("GRO-1", "In Progress"), growth),
+                new WorkItem(AnItemTheTeamHolds("GRO-2", "Done"), growth),
+                new WorkItem(AnItemTheTeamHolds("REL-1", "In Progress"), release),
+                new WorkItem(AnItemTheTeamHolds("IMP-1", "Done"), imports));
+
+            var checkout = dbContext.Portfolios.Single(portfolio => portfolio.Id == Checkout);
+            var payByInvoice = AFeatureTheTeamsWorkOn("CHK-1", [(dbContext.Teams.Single(team => team.Id == Payments), 3, 5), (growth, 2, 2), (release, 1, 1), (imports, 1, 1)]);
+            payByInvoice.Portfolios.Add(checkout);
+            dbContext.Features.Add(payByInvoice);
+            checkout.ForecastInputFingerprint = ForecastInputsReadBeforeTheRefresh;
+            partners.ForecastInputFingerprint = ForecastInputsReadBeforeTheRefresh;
             dbContext.SaveChanges();
         }
 
@@ -378,8 +450,21 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             using var scope = harness.NewScope();
             var connectionId = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().WorkTrackingSystemConnections.Single(each => each.Name == connection).Id;
-            var team = AJiraTeam(name, connectionId, [.. types]);
+            var team = ATeam(name, connectionId, TrackerRecords.PaymentsQuery, [.. types]);
             return await scope.ServiceProvider.GetRequiredService<IUnitLifecycle>().CreateTeam(team, CancellationToken.None);
+        }
+
+        private async Task<UnitSaveOutcome> WhenTheUnitIsSavedRenamedAndReading(UnitOnTheJiraConnection unit, string name, params string[] types)
+        {
+            using var scope = harness.NewScope();
+            return await unit.SaveRenamedReading(scope.ServiceProvider.GetRequiredService<IUnitSettings>(), name, types);
+        }
+
+        private async Task<UnitSaveOutcome> WhenAUnitIsCreatedOnTheJiraConnectionReading(UnitOnTheJiraConnection unit, string name, params string[] types)
+        {
+            using var scope = harness.NewScope();
+            var connectionId = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().WorkTrackingSystemConnections.Single(each => each.Name == Jira).Id;
+            return await unit.CreateReading(scope.ServiceProvider.GetRequiredService<IUnitLifecycle>(), connectionId, name, types);
         }
 
         private async Task<RefreshRequest> WhenARefreshIsRequestedFor(UnitId unit)
@@ -429,13 +514,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             => Assert.That(outcome, Is.EqualTo(new UnitSaveOutcome.UnitSaved(unit)),
                 $"The write answered {outcome}, expected {unit} saved. A unit reading only types its connection lists for its level is saved, as today.");
 
-        private void ThenTheTeamIsStillNamed(int teamId, string name)
-        {
-            using var scope = harness.NewScope();
-            var stored = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(teamId)!.Name;
-            Assert.That(stored, Is.EqualTo(name),
-                $"After a refused save Team {teamId} is named {stored}, expected {name}. A refused save saves nothing of what it asked for.");
-        }
+        private static void ThenTheStoredUnitsAreUnchanged(UnitOnTheJiraConnection unit, IReadOnlyList<string> before, IReadOnlyList<string> after)
+            => Assert.That(after, Is.EqualTo(before),
+                $"After a refused write the {unit.Kind}s are [{string.Join(", ", after)}], expected [{string.Join(", ", before)}]. A refused save or create stores nothing of what it asked for, for a Team and for a Portfolio alike.");
+
+        private void ThenTheStoredUnitsAreUnchanged(UnitOnTheJiraConnection unit, IReadOnlyList<string> before)
+            => ThenTheStoredUnitsAreUnchanged(unit, before, TheStored(unit));
 
         private void ThenNothingWasAnnounced()
             => Assert.That(seen.Announcements, Is.Empty,
@@ -461,14 +545,33 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             => Assert.That(teamRefreshesAskedFor, Is.EqualTo(teams),
                 $"The Teams [{string.Join(", ", teamRefreshesAskedFor)}] were refreshed, expected [{string.Join(", ", teams)}]. Asking to refresh a unit that reads types starts its refresh once, as today.");
 
-        private void ThenTeamGrowthStillHoldsItsItems()
+        private void ThenTheTeamStillHoldsItsItems(int teamId)
         {
             using var scope = harness.NewScope();
             var held = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().WorkItems.AsNoTracking()
-                .Where(item => item.TeamId == Growth).Select(item => item.ReferenceId).OrderBy(id => id).ToList();
-            Assert.That(held, Is.EqualTo(ItemsGrowthHolds),
-                $"Team {Growth}, a Jira Team with no types, holds [{string.Join(", ", held)}], expected GRO-1 and GRO-2. A unit marked as needing item types is not refreshed and keeps the data it had.");
+                .Where(item => item.TeamId == teamId).Select(item => item.ReferenceId).OrderBy(id => id).ToList();
+            var expected = ItemsEachTeamWithNoTypesHolds[teamId];
+            Assert.That(held, Is.EqualTo(expected),
+                $"Team {teamId}, a Team with no types on a tracker that uses them, holds [{string.Join(", ", held)}], expected [{string.Join(", ", expected)}]. A unit marked as needing item types is not refreshed and keeps the data it had.");
         }
+
+        private void ThenThePortfolioForecastInputsAreUntouched(int portfolioId, string? before)
+        {
+            var after = ThePortfolioForecastInputs(portfolioId);
+            Assert.That(after, Is.EqualTo(before),
+                $"Portfolio {portfolioId}'s forecast inputs read {after ?? "nothing"} after the refused refresh, expected {before ?? "nothing"} as before. A refresh that is refused starts nothing, so the forecasts it would have made stale are kept.");
+        }
+
+        private void ThenThePortfolioForecastInputsWereForgotten(int portfolioId, string? before)
+        {
+            var after = ThePortfolioForecastInputs(portfolioId);
+            Assert.That(after, Is.Not.EqualTo(before),
+                $"Portfolio {portfolioId}'s forecast inputs still read {before ?? "nothing"} after the refresh. A refresh that starts makes the Portfolio's forecasts stale, so their inputs are forgotten, as today.");
+        }
+
+        private void ThenTheseForecastsWereAskedFor(params int[] portfolios)
+            => Assert.That(forecastsAskedFor.Portfolios, Is.EqualTo(portfolios),
+                $"The Portfolios [{string.Join(", ", forecastsAskedFor.Portfolios)}] were asked to forecast again, expected [{string.Join(", ", portfolios)}]. A Portfolio marked as needing item types is not refreshed; any other Portfolio's refresh asks for its forecast once, as today.");
 
         private async Task ThenTheConnectionLists(string connection, string[] team, string[] portfolio)
         {
@@ -510,6 +613,18 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             return teams.Concat(portfolios).ToDictionary(unit => unit.Item1, unit => unit.Item2);
         }
 
+        private string? ThePortfolioForecastInputs(int portfolioId)
+        {
+            using var scope = harness.NewScope();
+            return scope.ServiceProvider.GetRequiredService<IPortfolioRepository>().GetById(portfolioId)!.ForecastInputFingerprint;
+        }
+
+        private IReadOnlyList<string> TheStored(UnitOnTheJiraConnection unit)
+        {
+            using var scope = harness.NewScope();
+            return unit.Stored(scope.ServiceProvider);
+        }
+
         private async Task<IReadOnlyList<ConnectionMappingView>> TheMappings()
         {
             using var scope = harness.NewScope();
@@ -520,11 +635,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             => string.Join("; ", mappings.OrderBy(mapping => mapping.ConnectionId).Select(mapping =>
                 $"{mapping.ConnectionId}: {string.Join(" | ", mapping.TypesByLevel.OrderBy(level => level.Key, StringComparer.Ordinal).Select(level => $"{level.Key} [{string.Join(", ", level.Value)}]"))}"));
 
-        private static Team AJiraTeam(string name, int connectionId, List<string> types) => new()
+        private static Team ATeam(string name, int connectionId, string query, List<string> types) => new()
         {
             Name = name,
             WorkTrackingSystemConnectionId = connectionId,
-            DataRetrievalValue = TrackerRecords.PaymentsQuery,
+            DataRetrievalValue = query,
             WorkItemTypes = types,
             ToDoStates = ["To Do"],
             DoingStates = ["In Progress"],
@@ -532,7 +647,18 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             ThroughputHistory = 30,
         };
 
-        private static WorkItemBase AnItemGrowthHolds(string id, string state) => new()
+        private static Portfolio APortfolio(string name, int connectionId, List<string> types) => new()
+        {
+            Name = name,
+            WorkTrackingSystemConnectionId = connectionId,
+            DataRetrievalValue = TrackerRecords.CheckoutQuery,
+            WorkItemTypes = types,
+            ToDoStates = ["To Do"],
+            DoingStates = ["In Progress"],
+            DoneStates = ["Done"],
+        };
+
+        private static WorkItemBase AnItemTheTeamHolds(string id, string state) => new()
         {
             ReferenceId = id,
             Name = $"Item {id}",
@@ -545,6 +671,67 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             Url = string.Empty,
             Order = id,
         };
+
+        private static Feature AFeatureTheTeamsWorkOn(string id, IEnumerable<(Team Team, int RemainingItems, int TotalItems)> work) => new(work)
+        {
+            ReferenceId = id,
+            Name = $"Feature {id}",
+            Type = "Epic",
+            State = "In Progress",
+            StateCategory = StateCategories.Doing,
+            StartedDate = Today.AddDays(-10).ToDateTime(new TimeOnly(12, 0), DateTimeKind.Utc),
+            CreatedDate = Today.AddDays(-30).ToDateTime(new TimeOnly(12, 0), DateTimeKind.Utc),
+            Url = string.Empty,
+            Order = id,
+        };
+
+        // --- The units a write names ---
+
+        private static IEnumerable<TestCaseData> UnitsOnTheJiraConnection()
+        {
+            yield return new TestCaseData(new UnitOnTheJiraConnection("Team", "Payments", TeamLevelWord, "User Story",
+                (settings, name, types) => settings.SaveTeam(Payments, team =>
+                {
+                    team.Name = name;
+                    team.WorkItemTypes = [.. types];
+                }, CancellationToken.None),
+                (lifecycle, connectionId, name, types) => lifecycle.CreateTeam(ATeam(name, connectionId, TrackerRecords.PaymentsQuery, [.. types]), CancellationToken.None),
+                provider => [.. provider.GetRequiredService<IRepository<Team>>().GetAll().OrderBy(team => team.Id).Select(team => $"Team {team.Id} {team.Name}")]))
+                .SetArgDisplayNames("Team Payments");
+
+            yield return new TestCaseData(new UnitOnTheJiraConnection("Portfolio", "Checkout", PortfolioLevelWord, "Epic",
+                (settings, name, types) => settings.SavePortfolio(Checkout, portfolio =>
+                {
+                    portfolio.Name = name;
+                    portfolio.WorkItemTypes = [.. types];
+                }, CancellationToken.None),
+                (lifecycle, connectionId, name, types) => lifecycle.CreatePortfolio(APortfolio(name, connectionId, [.. types]), CancellationToken.None),
+                provider => [.. provider.GetRequiredService<IPortfolioRepository>().GetAll().OrderBy(portfolio => portfolio.Id).Select(portfolio => $"Portfolio {portfolio.Id} {portfolio.Name}")]))
+                .SetArgDisplayNames("Portfolio Checkout");
+        }
+
+        private static IEnumerable<TestCaseData> TeamsWithNoTypes()
+        {
+            yield return new TestCaseData(Growth).SetArgDisplayNames("Jira Team Growth");
+            yield return new TestCaseData(Release).SetArgDisplayNames("Azure DevOps Team Release");
+            yield return new TestCaseData(Imports).SetArgDisplayNames("CSV Team Imports");
+        }
+
+        /// <summary>
+        /// A Team or a Portfolio on the Jira connection as a write names it: how its settings are saved, how one is
+        /// created, and what is stored of its kind.
+        /// </summary>
+        public sealed record UnitOnTheJiraConnection(
+            string Kind,
+            string Name,
+            string LevelWord,
+            string Listed,
+            Func<IUnitSettings, string, string[], Task<UnitSaveOutcome>> SaveRenamedReading,
+            Func<IUnitLifecycle, int, string, string[], Task<UnitSaveOutcome>> CreateReading,
+            Func<IServiceProvider, IReadOnlyList<string>> Stored)
+        {
+            public override string ToString() => $"{Kind} {Name}";
+        }
 
         // --- Resolving a requested list ---
 
@@ -621,6 +808,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             public static UnitReads Portfolio(int number, string[] types) => new($"Portfolio {number}", types, types, types, false);
 
+            public static UnitReads MarkedPortfolio(int number) => new($"Portfolio {number}", [], [], [], true);
+
             public static UnitReads Of(string unit, WorkTrackingSystemOptionsOwner owner)
                 => new(unit, [.. owner.ItemTypeSubset], [.. owner.WorkItemTypes], [.. owner.WorkItemTypesAsWritten], owner.NeedsItemTypes);
         }
@@ -629,7 +818,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private void RegisterUnitSettingsAndTheRefreshAsTheProductBuildsThem(IServiceCollection services)
         {
-            UnitServicesAsTheProductBuildsThem.Register(services, [], queue, seen, new ForecastsAskedFor());
+            UnitServicesAsTheProductBuildsThem.Register(services, [], queue, seen, forecastsAskedFor);
 
             var refreshSettings = new Mock<IAppSettingService>();
             refreshSettings.Setup(service => service.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 60, RefreshAfter = 180, StartDelay = 10 });

@@ -652,12 +652,12 @@
 "disposition": {
 "kind": "Tested",
 "still_passes_if": "F814",
-"test": "UnitReadsItsSubsetTest.Saving_a_Team_with_a_type_its_connection_does_not_list_is_refused_and_saves_nothing",
+"test": "UnitReadsItsSubsetTest.Saving_a_unit_with_a_type_its_connection_does_not_list_for_its_level_is_refused_and_saves_nothing",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
 },
-"expected": "F812",
-"stimulus": "F811",
-"user_result": "F813"
+"expected": "F896",
+"stimulus": "F895",
+"user_result": "F897"
 },
 {
 "covers": [
@@ -683,12 +683,12 @@
 "L5"
 ],
 "still_passes_if": "F822",
-"test": "UnitReadsItsSubsetTest.Creating_a_Team_with_a_type_its_connection_does_not_list_is_refused_announces_nothing_and_adds_no_Team",
+"test": "UnitReadsItsSubsetTest.Creating_a_unit_with_a_type_its_connection_does_not_list_for_its_level_is_refused_announces_nothing_and_adds_no_unit",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
 },
-"expected": "F820",
-"stimulus": "F819",
-"user_result": "F821"
+"expected": "F899",
+"stimulus": "F898",
+"user_result": "F900"
 },
 {
 "covers": [
@@ -696,12 +696,12 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F826",
-"test": "UnitReadsItsSubsetTest.Asking_to_refresh_a_Jira_Team_with_no_types_is_refused_and_its_items_stay",
+"still_passes_if": "F903",
+"test": "UnitReadsItsSubsetTest.Asking_to_refresh_a_Team_with_no_types_is_refused_and_its_items_and_its_Portfolios_forecast_inputs_stay",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
 },
-"expected": "F824",
-"stimulus": "F823",
+"expected": "F902",
+"stimulus": "F901",
 "user_result": "F825"
 },
 {
@@ -710,12 +710,12 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F830",
-"test": "UnitReadsItsSubsetTest.Asking_to_refresh_Team_Payments_starts_its_refresh",
+"still_passes_if": "F906",
+"test": "UnitReadsItsSubsetTest.Asking_to_refresh_Team_Payments_starts_its_refresh_and_forgets_its_Portfolios_forecast_inputs",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
 },
-"expected": "F828",
-"stimulus": "F827",
+"expected": "F905",
+"stimulus": "F904",
 "user_result": "F829"
 },
 {
@@ -725,11 +725,11 @@
 "disposition": {
 "kind": "Tested",
 "still_passes_if": "F834",
-"test": "UnitReadsItsSubsetTest.A_scheduled_refresh_reaching_a_Jira_Team_with_no_types_leaves_its_items",
+"test": "UnitReadsItsSubsetTest.A_scheduled_refresh_reaching_a_Team_with_no_types_leaves_its_items",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
 },
-"expected": "F832",
-"stimulus": "F831",
+"expected": "F908",
+"stimulus": "F907",
 "user_result": "F833"
 },
 {
@@ -823,12 +823,12 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F858",
+"still_passes_if": "F911",
 "test": "UnmappedItemTypeWireContractTest",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnmappedItemTypeWireContractTest.cs"
 },
-"expected": "F856",
-"stimulus": "F855",
+"expected": "F910",
+"stimulus": "F909",
 "user_result": "F857"
 },
 {
@@ -979,6 +979,34 @@
 "expected": "F892",
 "stimulus": "F891",
 "user_result": "F893"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F915",
+"test": "UnitReadsItsSubsetTest.Asking_to_refresh_a_Jira_Portfolio_with_no_types_is_refused_asks_for_no_forecast_and_keeps_its_forecast_inputs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
+},
+"expected": "F913",
+"stimulus": "F912",
+"user_result": "F914"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F919",
+"test": "UnitReadsItsSubsetTest.Asking_to_refresh_Portfolio_Checkout_asks_for_its_forecast_and_forgets_its_forecast_inputs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
+},
+"expected": "F917",
+"stimulus": "F916",
+"user_result": "F918"
 }
 ]
 },
@@ -987,7 +1015,7 @@
 "C": 2,
 "D": 18,
 "E": 6,
-"F": 894,
+"F": 919,
 "K": 6,
 "L": 5,
 "N": 22,
@@ -5848,30 +5876,16 @@
 "F809": "A restricted API key is created all or nothing (maintainer decision 2026-11-29, in slice 03: \"lets fix it as part of the work we are doing, no new bug\"). Today ApiKeyService.CreateApiKeyAsync saves the ApiKey row and then its ApiKeyPermission rows in a second save, so between the saves, and for good if the second save fails, the key exists with no row, and GetEffectiveAccessAsync reads a key with no row as its owner's full access. This is the creation side of \"a deleted unit never widens an API key\". Observable promise: a key whose permission rows cannot be saved is not created; no key ever exists with zero rows because of its creation. Design: ApiKeyService takes LighthouseAppContext by constructor and reuses the Access idiom of RbacAdministrationService.RemoveUnitAssignmentsAsync: context.Database.CreateExecutionStrategy().ExecuteAsync over one attempt that opens context.Database.BeginTransactionAsync, adds and saves the key through IApiKeyRepository (the store assigns its id), adds and saves its rows through IRepository<ApiKeyPermission> (both repositories share the scoped context, so both saves join the transaction), and commits. The key and its rows are one aggregate, so one transaction changes one aggregate. Any exception inside the attempt disposes the transaction, which rolls it back, and the attempt detaches the key and the rows it added before rethrowing, so a retry by the Postgres strategy, or a later save in the same request scope, never writes them again. The exception then leaves CreateApiKeyAsync as today (ApiKeyController answers 500); no new outcome type. A key created with no scope (null or empty) keeps today's meaning: one save, no row, unrestricted, inside the same transaction. IApiKeyService and both CreateApiKeyAsync signatures stay; only the ApiKeyService constructor gains the context, which AccessModule's existing AddScoped<IApiKeyService, ApiKeyService> resolves, and ApiKeyServiceTest is its only direct constructor call. The oracle that pins it is ApiKeyServiceCreatesAllOrNothingTest: it builds the service on a relational SQLite in-memory context with the real ApiKeyRepository and ApiKeyPermissionRepository (the connection-plus-interceptor idiom RbacAdministrationServiceTest uses), with one row where a SaveChangesInterceptor throws when ApiKeyPermission rows are saved, asserting that the call throws and that no ApiKey and no ApiKeyPermission row is stored, and one row where a successful restricted create stores the key with exactly its rows. ApiKeyServiceTest is the crafter's target for the constructor change: its rows pass the new context parameter and keep their mocks. Architecture-test edges that change: AccessModuleBoundariesArchUnitTest's EdgesOfTheApplicationBelowItOrIntoThePlatform gains ApiKeyService -> LighthouseAppContext and the EF edges the transaction and the detach take (DbContext, DatabaseFacade, ExecutionStrategyExtensions, IExecutionStrategy, IDbContextTransaction, and EntityEntry`1 and EntityState for the detach), the exact set being what the compiled code reports, and its comment names API-key creation beside the unit-assignment removal as the reason the list grew. AccessTablesSingleReaderArchUnitTest is unchanged: it governs UserPermissions and RbacGroupMappings, which ApiKeyService does not touch. AccessApplicationLayoutArchUnitTest is unchanged: ApiKeyService stays in Access Application and its public members do not change. Claim to checker: all-or-nothing creation under failure and retry is modelled in Quint (docs/feature/epic-6474-a-units-on-levels/design/models/api_key_creation.qnt, quint verify per invariant, one mutant each); the shared api_key_unit_retirement model still models creation as two steps, createL then addLRow, which over-approximates the atomic creation, so its proven invariants still hold and it is left unchanged. Prefactoring per touched file: ApiKeyService.cs and ApiKeyServiceTest.cs each hold one top-level type, nothing moves; AccessModuleBoundariesArchUnitTest.cs keeps the decision already recorded for it. No shared decision or ADR changes.\n",
 "F81": "no Portfolio on a Jira connection -> level 2 Epic",
 "F810": "The existing unit class of ApiKeyService is the only direct caller of its constructor, so the constructor change lands there: its rows pass the new LighthouseAppContext parameter and keep their mocks. The all-or-nothing rule is pinned by ApiKeyServiceCreatesAllOrNothingTest, not by this class.",
-"F811": "Save Team Payments renamed and reading Spike",
-"F812": "Refused naming Spike, the Squad level and the Jira connection; name and every unit's types unchanged",
-"F813": "An unmapped type is refused and nothing is saved",
 "F814": "the refusal is decided after other settings were staged but before commit",
 "F815": "Save Team Payments reading bug and User Story",
 "F816": "Saved, reads User Story, Bug in the mapping's order and spelling",
 "F817": "A type in another case is stored as the connection spells it",
 "F818": "the stored lists are respelled but the old column keeps the request's case",
-"F819": "Create a Jira Team reading User Story and Spike",
 "F82": "no Team on a Linear connection -> empty",
-"F820": "Refused naming Spike, Squad and the connection; no Team added, nothing announced",
-"F821": "A create with an unmapped type is refused",
 "F822": "a refused create still writes the connection's defaults row",
-"F823": "Ask to refresh the Jira Team with no types",
-"F824": "Answered needs item types; no refresh started; its items stay",
 "F825": "A marked unit is not refreshed and keeps its data",
-"F826": "its Portfolios' forecast inputs are forgotten although no refresh starts",
-"F827": "Ask to refresh Team Payments",
-"F828": "Answered queued; Payments refreshed once",
 "F829": "Refreshing a unit with types works as today",
 "F83": "Small closed rule set; the broad union law covers the generated space",
-"F830": "the forecast inputs of its Portfolios are not forgotten",
-"F831": "A scheduled refresh reaches the Jira Team with no types",
-"F832": "Its items stay",
 "F833": "The schedule skips a marked unit and keeps its data",
 "F834": "the fetch runs and returns nothing but the stored items are not replaced",
 "F835": "Add a Jira connection after the upgrade and create a Team reading User Story",
@@ -5896,10 +5910,7 @@
 "F852": "The share of the level list in its spelling and order, or a refusal naming the first type that level does not list",
 "F853": "A unit reads only its level's types",
 "F854": "a duplicate request in another case is accepted twice",
-"F855": "Read Team settings, save with Spike and refresh the typeless Team over the host",
-"F856": "workItemTypes in mapping spelling and needsItemTypes; 400 team-item-type-not-on-level naming Spike, Team and the connection; 409 unit-needs-item-types",
 "F857": "Forms see the refusal as a save error",
-"F858": "the Portfolio routes keep answering 200 on an unmapped type",
 "F859": "An admin removes Bug from level 1, a Team is marked, Bug is re-added, then a start",
 "F86": "a case variant of a mapped type",
 "F860": "The marked Team is not re-ticked",
@@ -5940,9 +5951,34 @@
 "F892": "They only add columns and tables",
 "F893": "A rollback to the previous release still reads its data",
 "F894": "a migration rewrites WorkItemTypes in place with an update statement",
+"F895": "Save Team Payments, and separately Portfolio Checkout, renamed and reading Spike",
+"F896": "Refused naming Spike, the Squad or Initiative level and the Jira connection; names and every unit's types unchanged",
+"F897": "An unmapped type is refused on a Team and on a Portfolio and nothing is saved",
+"F898": "Create a Jira Team reading User Story and Spike, and separately a Jira Portfolio reading Epic and Spike",
+"F899": "Refused naming Spike, the Squad or Initiative level and the connection; no unit added, nothing announced",
 "F9": "Any screen or visible copy (slices 05, 05b, 06, 08, 08b, 09, 11, 15 in features C and D), Feature-level settings (10), one refresh per unit (12, 16), owners keyed by unit (13), clients (14), and any push before the maintainer's release.",
 "F90": "Resolve accepting a type mapped only on the other level",
+"F900": "A create with an unmapped type is refused for a Team and a Portfolio",
+"F901": "Ask to refresh the Jira, the Azure DevOps and the CSV Team with no types, each working on Portfolio Checkout",
+"F902": "Answered needs item types; no refresh started; its items stay; Checkout's forecast inputs unchanged",
+"F903": "the refusal is answered after the unit's refresh log was written",
+"F904": "Ask to refresh Team Payments, which works on Portfolio Checkout",
+"F905": "Answered queued; Payments refreshed once; Checkout's forecast inputs forgotten",
+"F906": "the forecast inputs are forgotten twice",
+"F907": "A scheduled refresh reaches the Jira, the Azure DevOps and the CSV Team with no types",
+"F908": "Each keeps its items",
+"F909": "Read Team settings; save a Team and a Portfolio with Spike; refresh the typeless Team and the typeless Portfolio over the host",
 "F91": "The startup migrator commits once: two racing instances leave one structure, a crash before commit leaves nothing, and a later start re-derives only units whose WorkItemTypes differs from WorkItemTypesAsWritten, never growing a mapping and never re-ticking a removed and re-added type",
+"F910": "workItemTypes in mapping spelling and needsItemTypes; 400 team-item-type-not-on-level or portfolio-item-type-not-on-level naming Spike, the level and the connection, nothing saved; 409 unit-needs-item-types on both routes",
+"F911": "the Portfolio settings payload leaves needsItemTypes out",
+"F912": "Ask to refresh Jira Portfolio Partners, which reads no types",
+"F913": "Answered needs item types; no forecast asked; its forecast inputs unchanged",
+"F914": "A marked Portfolio is not refreshed and keeps its forecasts",
+"F915": "the refusal is answered after the Portfolio's features were cleared",
+"F916": "Ask to refresh Portfolio Checkout, which reads Epic and Change",
+"F917": "Answered queued; Checkout's forecast asked for once; its forecast inputs forgotten",
+"F918": "Refreshing a Portfolio with types works as today",
+"F919": "every Portfolio with no Features is refused as needing item types",
 "F92": "first start on the upgrade fixture",
 "F93": "second start: no change",
 "F94": "previous release edits Team 2's WorkItemTypes, then start",
