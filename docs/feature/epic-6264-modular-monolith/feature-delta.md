@@ -89,6 +89,7 @@ G1  S01 ==> S02 (pilot gate) ======================+
 
     S05a ==> S05b..S05f ==> S05g
     6474 slice 03 ==> S05c (Unit ports; S05d absorbed);   6474 feature D --> S05e
+    S05a ==> S05h ==> S05g;   S05b --> S05h (soft);   6474 slice 3 / feature C --> S05h's last groups
     S02 -?-> S05f            (S02's DESIGN decides whether it absorbs S05f)
     S03a..h ==> S04b
     S03a..h ==> S09a ==> S09b (also needs: no cycles between contexts)
@@ -282,6 +283,19 @@ Conventions for every Story: `@infrastructure` · `job_id: infrastructure-only` 
   - [ ] Remaining callers (FeaturesController, TeamMetricsController, WorkItemService, OverTimeFillTarget, BlockedCountSeriesBuilder, RefreshLogService, WriteBackTriggerService, RefinementList, WorkTrackingSystemConnectionUsage, demo backfill handlers last) migrated, possibly as sub-slices.
   - [ ] `IRepository<T>.GetAllByPredicate` removed from the interface and `protected` on `RepositoryBase`. The build fails on any outside call.
   - [ ] ADR-163 → Accepted with a generalising note, or a new ADR.
+- *Extended 2026-11-29 (maintainer):* S05g also ends the inheritance: role interfaces (`IFeatureRepository`, `IWorkItemRepository`, `IDeliveryRepository`, `IApiKeyRepository`, the snapshot ports …) stop extending `IRepository<T>`, and the generic interface is deleted or becomes internal to the persistence adapters. Then the Epic DoD line "no production code depends on generic `IRepository<T>`" holds.
+
+#### S05h — Role-specific ports for the remaining small tables
+
+`@infrastructure` · job_id: infrastructure-only · **Size M–L** · Depends on: S05a (hard, done); S05b (soft) · Brief: `slices/slice-53-s05h-small-table-ports.md` · Added 2026-11-29 (maintainer)
+
+- infrastructure_rationale: about 20 caller files inject the generic `IRepository<X>` for 12 small tables (optional features, OAuth credentials, blackouts, settings, licence, user profiles, API-key permissions, refresh log, terminology, generic Feature uses). No other Story covered them, so the Epic DoD could not be met.
+- Elevator Pitch. **Before**: `UsageDataMasterSwitch` injects `IRepository<OptionalFeature>` and calls `GetByPredicate(f => f.Key == …)`, which reads the whole table. **After**: it calls a named reader of one optional feature by key, the file leaves the new inline ratchet list, and `grep "IRepository<OptionalFeature>"` finds only the composition root and the adapter. **Decision enabled**: S05g can end the inheritance from `IRepository<T>`.
+- AC:
+  - [ ] No production caller outside the composition root and the persistence adapters injects `IRepository<X>` for the 12 tables.
+  - [ ] No `IQueryable`, `Expression` or `Func` in the new port signatures. A ratchet list of the remaining files shrinks to empty.
+  - [ ] Behaviour-free; new filtering reads proven on SQLite and Postgres; mutation score held.
+  - [ ] The groups Epic 6474 touches (API keys and user profiles, refresh log, terminology) go last.
 
 #### S06 — Connector capability interfaces
 
@@ -763,6 +777,7 @@ Created 2026-10-22 as children of Epic #6264, all in state New. The Story ID in 
 | #6373 | S05e Role-specific persistence ports for WorkTrackingSystemConnection |
 | #6374 | S05f Move the two metrics services off `GetAllByPredicate` |
 | #6375 | S05g End state: `GetAllByPredicate` protected; ADR-163 generalised |
+| #6735 | S05h Role-specific ports for the remaining small tables (added 2026-11-29) |
 | #6376 | S06 Connector capability interfaces |
 | #6377 | S07a Split `WorkItemService` along use cases |
 | #6378 | S07b `BaseMetricsService` inheritance → composition |
@@ -979,7 +994,7 @@ backlog order in ADO.
 | Order | Epic | Stories | Builds on |
 |---|---|---|---|
 | 1 | #6506 Fast, reliable test suites (Active) | T1 #6459, T2 #6460, T3 #6461 (done); FE7 #6457, T4 #6462, T5 #6469 | nothing |
-| 2 | #6507 Narrow persistence access: repositories by role | S05a #6369 (done); S05b-g #6370-6375 | nothing |
+| 2 | #6507 Narrow persistence access: repositories by role | S05a #6369 (done); S05b-g #6370-6375; S05h #6735 | nothing |
 | 3 | #6508 Thin services and controllers | S06 #6376, S07a #6377, S07b #6378, S07d #6380, S12a-c #6386-6388 | #6507, softly |
 | 4 | #6509 Frontend packaged by module | FE1 #6389 (done); FE2-FE6 #6390-6394 | #6508, softly (FE4) |
 | 5 | #6510 Modules: package the bounded contexts | S01 #6357, S04a #6367, S11 #6385 (done); S02 #6358, S03a-h #6359-6366, S03i #6468, S04b #6368, S09a #6382, S09b #6383 | #6508 hard (S12c before the DTO moves of S02 and S03a-d), #6507 softly |

@@ -28,8 +28,17 @@ Once the list is empty, protecting the method costs nothing. **Disproved if** te
 
 ## Dependencies
 
-- Hard: S05a–S05f and the remaining callers.
+- Hard: S05a–S05f, **S05h**, and the remaining callers.
 
 ## Slicing
 
 Carpaccio slicing into ≤ 1-day slices happens at this Story's DESIGN (one caller group per slice).
+
+## Update 2026-11-29 — extended to the end of the inheritance
+
+The OUT line above is replaced. S05g now also takes layer 2: the role interfaces that inherit `IRepository<T>`
+(`IFeatureRepository`, `IWorkItemRepository`, `IDeliveryRepository`, `IApiKeyRepository`, the four snapshot ports
+and the others found at pick-up) stop extending it, so a caller of a role port no longer gets `GetAll`, `Remove` or
+`GetByPredicate` for free. `IRepository<T>` is then deleted, or kept internal to the persistence adapters as the base
+of `RepositoryBase`. After that, the Epic DoD line "no production code depends on generic `IRepository<T>`" holds.
+Hard: S05h (the small tables) first. Size grows to M–L; DESIGN re-sizes it and may split it.
