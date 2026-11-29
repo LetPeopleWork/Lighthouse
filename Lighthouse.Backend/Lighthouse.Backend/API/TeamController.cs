@@ -27,7 +27,7 @@ using Lighthouse.Backend.Platform.Host;
 namespace Lighthouse.Backend.API
 {
     // S6960 counts the injected services and reads the one only the delete uses as a second job. It is one job:
-    // this controller answers for one Team on its own route, and its delete now hands the work to the unit
+    // this controller answers for one Team on its own route, and its delete hands the work to the unit
     // lifecycle. Splitting it off would give the same route a second controller and the delete guard a second place to drift.
 #pragma warning disable S6960
     [Route("api/v1/teams/{teamId:int}")]

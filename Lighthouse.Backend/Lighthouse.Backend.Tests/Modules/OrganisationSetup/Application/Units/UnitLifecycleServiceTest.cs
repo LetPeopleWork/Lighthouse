@@ -127,8 +127,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
             const int teamId = 42;
 
             // The team reaches this portfolio only through the features it works on, and does not own it.
-            // Deleting a team used to read the affected portfolios from a stored team-to-portfolio relation
-            // that nothing deliberately maintained, so a portfolio like this one was left with stale numbers.
+            // Such a portfolio must still hear of the deletion, or its forecasts keep counting the team.
             var workedPortfolio = new Portfolio { Id = 1, Name = "Portfolio A" };
             var unrelatedPortfolio = new Portfolio { Id = 2, Name = "Portfolio B" };
             portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(teamId)).Returns([workedPortfolio.Id]);
