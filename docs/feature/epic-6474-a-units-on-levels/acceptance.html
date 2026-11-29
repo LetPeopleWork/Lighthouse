@@ -2162,6 +2162,698 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S5</h3>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>An installation of the previous release with five Teams on today&#x27;s defaults and one Team on fixed dates, Feature WIP 3 that adjusts itself and a filter for Bugs starts on this release
+</code></pre>
+
+<pre><code>Each of the six Teams has exactly one forecasting record holding the Feature WIP, adjust flag, fixed-dates flag, days, start and end dates and filter rules it held
+</code></pre>
+
+<pre><code>Nobody has to set their forecasting inputs again after the upgrade
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs</p>
+
+<p>Every_Team_of_an_upgraded_installation_holds_forecasting_inputs_with_the_values_it_held_before</p>
+
+<pre><code>the copy took the values right but also skipped a Team added after the first start, which the create row covers
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Every Team&#x27;s settings are read before the upgrade and again after this release starts, the second time from the Team and its forecasting record through the one mapping the Team controllers use
+</code></pre>
+
+<pre><code>Each Team&#x27;s settings payload serialises to the same JSON before and after, concurrency token included
+</code></pre>
+
+<pre><code>The settings screen and the clients read the same Team settings as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs</p>
+
+<p>Every_Teams_settings_read_exactly_as_before_the_upgrade</p>
+
+<pre><code>the mapping takes a payload field from the Team columns rather than the forecasting record while both still hold the same values; the save and forecast rows vary them apart
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>After the upgrade Team Payments is saved with Feature WIP 4 that adjusts itself, 45 days and a filter for Bugs, staged first and then saved with the Team
+</code></pre>
+
+<pre><code>The save answers saved; the forecasting record and the Team&#x27;s own columns both hold the saved values
+</code></pre>
+
+<pre><code>A saved setting holds, and a rollback to the previous release forecasts on the saved values too
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs</p>
+
+<p>Saving_a_Teams_forecasting_inputs_changes_them_and_the_columns_the_previous_release_reads</p>
+
+<pre><code>the record and the columns are written in two commits rather than one; no fault is injected between them
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>After the upgrade Team Payments is saved with Feature WIP 9 and a type Spike its Jira connection does not list for the Squad level
+</code></pre>
+
+<pre><code>The save is refused naming Spike, Squad and the connection; the forecasting record still holds today&#x27;s values and the Team reads exactly as before
+</code></pre>
+
+<pre><code>A refused save leaves the Team&#x27;s settings as they were
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs</p>
+
+<p>A_refused_save_changes_neither_the_Teams_forecasting_inputs_nor_the_Team</p>
+
+<pre><code>a concurrency refusal keeps the staged record; only the type refusal is driven here
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>After the upgrade a Team Onboarding is created on Jira with Feature WIP 2 that adjusts itself, 60 days and a filter for Bugs, its forecasting inputs staged on it before the create
+</code></pre>
+
+<pre><code>The create answers saved with the new Team; its settings read Feature WIP 2, adjusts itself, rolling 60 days and the Bug filter; the creation is announced exactly once
+</code></pre>
+
+<pre><code>A new Team&#x27;s settings open at once with the values it was created with
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs</p>
+
+<p>A_Team_created_after_the_upgrade_reads_back_the_forecasting_inputs_it_was_created_with_and_is_announced_once</p>
+
+<pre><code>the new Team&#x27;s start and end dates are stored wrong while fixed dates are off; only the rolling window is created here
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The numbers of the demo data and of the upgrade fixture are recorded on this release
+</code></pre>
+
+<pre><code>Item counts by type, 90-day throughput, Work Item Age and every Feature&#x27;s When percentiles equal the recorded expectation
+</code></pre>
+
+<pre><code>Nobody&#x27;s numbers change when the forecasting inputs move
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs</p>
+
+<p>Every_units_numbers_stay_as_recorded_and_two_recordings_agree</p>
+
+<pre><code>a forecasting input moves a number no recorded Feature&#x27;s forecast reads
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The compiled modules are checked against the listed boundary rules
+</code></pre>
+
+<pre><code>Organisation set-up&#x27;s Application reaches no Forecasting type, its Domain no Contracts type, and Forecasting&#x27;s Domain no Contracts type
+</code></pre>
+
+<pre><code>Forecasting owns the inputs without Organisation set-up depending on it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs</p>
+
+<p>AListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections</p>
+
+<pre><code>a reach through reflection or a string type name, which compiled edges do not show
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<p>P1</p>
+
+<pre><code>Team Payments looks back 30 days; only its forecasting record is saved to look back 90 days, its own columns untouched, and a manual When forecast of 5 items runs on pinned draws
+</code></pre>
+
+<pre><code>The 50, 70, 85 and 95 percent days equal those of a Team Payments that looked back 90 days before the upgrade, and differ from its 30-day forecast
+</code></pre>
+
+<pre><code>Manual forecasts answer from the Team&#x27;s forecasting inputs, the same as before for the same inputs
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs</p>
+
+<p>A_manual_forecast_draws_on_the_throughput_window_the_Teams_forecasting_inputs_hold</p>
+
+<pre><code>the forecast reads Feature WIP or the filter rules from the Team columns; only the throughput window is varied here
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Generated connections with Teams and Portfolios reading case variants of shared types, including a type on both levels, bug and Bug on two Teams, a connection with no Portfolio and a Linear unit with no types
+</code></pre>
+
+<pre><code>Each level lists the union of its units&#x27; types once ignoring case; no unit gains or loses a type
+</code></pre>
+
+<pre><code>What earlier slices delivered stays as it is while the forecasting inputs move
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/MappingFromUnitsTest.cs</p>
+
+<p>Each_level_of_a_connection_lists_every_type_its_units_read_once_whatever_the_case</p>
+
+<pre><code>a spelling rule error, which the finite spelling cases catch
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Two Teams read Bug and one reads bug on one connection
+</code></pre>
+
+<pre><code>The level lists Bug
+</code></pre>
+
+<pre><code>What earlier slices delivered stays as it is while the forecasting inputs move
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/MappingFromUnitsTest.cs</p>
+
+<p>Two_Teams_spelling_Bug_and_one_spelling_bug_give_the_level_the_spelling_most_of_them_use</p>
+
+<pre><code>ties resolved wrongly, covered by the tie case
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Team 1 reads bug and Team 2 reads Bug
+</code></pre>
+
+<pre><code>The level lists bug
+</code></pre>
+
+<pre><code>What earlier slices delivered stays as it is while the forecasting inputs move
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/MappingFromUnitsTest.cs</p>
+
+<p>A_tie_in_spelling_goes_to_the_Team_with_the_lowest_number</p>
+
+<pre><code>order of first appearance wrong, covered by its own case
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A Jira connection with Teams and no Portfolio is upgraded
+</code></pre>
+
+<pre><code>Its Portfolio level lists Epic
+</code></pre>
+
+<pre><code>What earlier slices delivered stays as it is while the forecasting inputs move
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/MappingFromUnitsTest.cs</p>
+
+<p>A_Jira_connection_with_Teams_and_no_Portfolio_gets_Epic_on_the_Portfolio_level</p>
+
+<pre><code>other trackers&#x27; defaults wrong, Linear covered separately
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A Linear connection with a Portfolio and no Team is upgraded
+</code></pre>
+
+<pre><code>Its Team level lists nothing
+</code></pre>
+
+<pre><code>What earlier slices delivered stays as it is while the forecasting inputs move
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/MappingFromUnitsTest.cs</p>
+
+<p>A_Linear_connection_with_a_Portfolio_and_no_Team_lists_nothing_on_the_Team_level</p>
+
+<pre><code>Jira defaults wrong, covered separately
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Generated level lists and requested lists with case variants, unmapped names, types mapped only on the other level and levels still on their create defaults
+</code></pre>
+
+<pre><code>The request resolves to its share of the level list in its spelling and order, a level on its create defaults widens to take it, or the first type the level does not list is named
+</code></pre>
+
+<pre><code>What earlier slices delivered stays as it is while the forecasting inputs move
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>A_requested_list_resolves_to_its_share_of_the_level_list_widening_a_level_on_its_create_defaults_or_names_the_first_type_the_level_does_not_list</p>
+
+<pre><code>a refusal message that names the type but the wrong level, covered by the save refusal rows
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The upgrade fixture starts on this release, on SQLite and on Postgres
+</code></pre>
+
+<pre><code>Two levels named in the organisation&#x27;s words with the mappings derived once
+</code></pre>
+
+<pre><code>What earlier slices delivered stays as it is while the forecasting inputs move
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/TwoLevelsFromTerminologyTest.cs</p>
+
+<p>The_upgrade_gives_two_levels_named_in_the_organisations_own_words</p>
+
+<pre><code>a racing second instance, covered by the Quint model
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The upgraded installation starts a second time
+</code></pre>
+
+<pre><code>Levels and mappings are exactly as the first start left them
+</code></pre>
+
+<pre><code>What earlier slices delivered stays as it is while the forecasting inputs move
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/TwoLevelsFromTerminologyTest.cs</p>
+
+<p>A_second_start_leaves_the_levels_and_the_mappings_as_the_first_start_left_them</p>
+
+<pre><code>a re-derivation after a previous-release edit, covered by its own case
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The previous release sets Team 2&#x27;s types to bug and Task, then this release starts
+</code></pre>
+
+<pre><code>Team 2 reads bug only and no mapping grows
+</code></pre>
+
+<pre><code>What earlier slices delivered stays as it is while the forecasting inputs move
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>A_Team_the_previous_release_edited_is_read_again_within_its_connections_list_on_the_next_start</p>
+
+<pre><code>a removed and re-added type re-ticked on a marked Team, which its own slice 04 scenario drives
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A Jira connection is added after the upgrade and a Team reading User Story is created on it
+</code></pre>
+
+<pre><code>Saved; the connection lists User Story and Bug for Teams and Epic for Portfolios
+</code></pre>
+
+<pre><code>What earlier slices delivered stays as it is while the forecasting inputs move
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>A_Jira_connection_added_after_the_upgrade_gets_todays_defaults_and_takes_a_Team_reading_User_Story</p>
+
+<pre><code>a refusal naming the wrong level, covered by the Story case
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A Linear connection is added after the upgrade and a Team with no types is created on it
+</code></pre>
+
+<pre><code>Saved, not marked, empty mapping
+</code></pre>
+
+<pre><code>What earlier slices delivered stays as it is while the forecasting inputs move
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>A_Linear_connection_added_after_the_upgrade_takes_a_Team_with_no_types_that_is_not_marked</p>
+
+<pre><code>none known
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The demo data is loaded after the upgrade
+</code></pre>
+
+<pre><code>Every demo unit reads the types it was loaded with
+</code></pre>
+
+<pre><code>What earlier slices delivered stays as it is while the forecasting inputs move
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>Demo_data_loaded_after_the_upgrade_keeps_every_units_types</p>
+
+<pre><code>none known
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An upgraded installation with a respelled Team and units with no types is read
+</code></pre>
+
+<pre><code>Each unit reads the types it read before in its connection list&#x27;s spelling
+</code></pre>
+
+<pre><code>What earlier slices delivered stays as it is while the forecasting inputs move
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>Every_unit_reads_the_types_it_read_before_in_the_spelling_of_its_connections_list</p>
+
+<pre><code>none known
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The compiled modules are checked
+</code></pre>
+
+<pre><code>Cross-context access goes through Contracts only, so the Team controllers reach Forecasting through its store contract
+</code></pre>
+
+<pre><code>What earlier slices delivered stays as it is while the forecasting inputs move
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs</p>
+
+<p>EveryEdgeFromOneContextIntoAnotherOutsideItsContracts_IsListed_AndEveryListedEdgeIsStillMade</p>
+
+<pre><code>reach through reflection or a string type name
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The compiled modules are checked
+</code></pre>
+
+<pre><code>Domain events live in the Contracts of the context that publishes them
+</code></pre>
+
+<pre><code>What earlier slices delivered stays as it is while the forecasting inputs move
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventsLiveWithTheirPublisherArchUnitTest.cs</p>
+
+<p>EveryDomainEvent_LivesInTheContractsOfTheContextThatPublishesIt</p>
+
+<pre><code>reach through reflection or a string type name
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The compiled modules are checked
+</code></pre>
+
+<pre><code>Context-owned model types, the new forecasting record included, live in the Domain of their owner
+</code></pre>
+
+<pre><code>What earlier slices delivered stays as it is while the forecasting inputs move
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextOwnedModelsTypesLiveInTheirModuleArchUnitTest.cs</p>
+
+<p>TheContextType_IsFoundOnlyInTheDomainOfItsOwner</p>
+
+<pre><code>reach through reflection or a string type name
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Every migration added after the baseline is checked
+</code></pre>
+
+<pre><code>No migration drops or narrows anything, so the new forecasting table is additive
+</code></pre>
+
+<pre><code>What earlier slices delivered stays as it is while the forecasting inputs move
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ExpandOnlyMigrationGuardTest.cs</p>
+
+<p>RealMigrations_AddedAfterBaseline_AreAdditiveOnly</p>
+
+<pre><code>a data copy that loses values, covered by the upgrade copy scenario
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

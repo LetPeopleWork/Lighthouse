@@ -1167,6 +1167,423 @@
 "stimulus": "F1054",
 "user_result": "F1056"
 }
+],
+"S5": [
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F1061",
+"test": "Every_Team_of_an_upgraded_installation_holds_forecasting_inputs_with_the_values_it_held_before",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs"
+},
+"expected": "F1059",
+"stimulus": "F1058",
+"user_result": "F1060"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F1065",
+"test": "Every_Teams_settings_read_exactly_as_before_the_upgrade",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs"
+},
+"expected": "F1063",
+"stimulus": "F1062",
+"user_result": "F1064"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F1069",
+"test": "Saving_a_Teams_forecasting_inputs_changes_them_and_the_columns_the_previous_release_reads",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs"
+},
+"expected": "F1067",
+"stimulus": "F1066",
+"user_result": "F1068"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F1073",
+"test": "A_refused_save_changes_neither_the_Teams_forecasting_inputs_nor_the_Team",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs"
+},
+"expected": "F1071",
+"stimulus": "F1070",
+"user_result": "F1072"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F1077",
+"test": "A_Team_created_after_the_upgrade_reads_back_the_forecasting_inputs_it_was_created_with_and_is_announced_once",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs"
+},
+"expected": "F1075",
+"stimulus": "F1074",
+"user_result": "F1076"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F1081",
+"test": "Every_units_numbers_stay_as_recorded_and_two_recordings_agree",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs"
+},
+"expected": "F1079",
+"stimulus": "F1078",
+"user_result": "F1080"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T9"
+],
+"still_passes_if": "F1085",
+"test": "AListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F1083",
+"stimulus": "F1082",
+"user_result": "F1084"
+},
+{
+"covers": [
+"P6",
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F1089",
+"test": "A_manual_forecast_draws_on_the_throughput_window_the_Teams_forecasting_inputs_hold",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs"
+},
+"expected": "F1087",
+"stimulus": "F1086",
+"user_result": "F1088"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F71",
+"L1/F72",
+"L1/F73",
+"L1/F74"
+],
+"still_passes_if": "F1093",
+"test": "Each_level_of_a_connection_lists_every_type_its_units_read_once_whatever_the_case",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/MappingFromUnitsTest.cs"
+},
+"expected": "F1091",
+"stimulus": "F1090",
+"user_result": "F1092"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F79"
+],
+"still_passes_if": "F1096",
+"test": "Two_Teams_spelling_Bug_and_one_spelling_bug_give_the_level_the_spelling_most_of_them_use",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/MappingFromUnitsTest.cs"
+},
+"expected": "F1095",
+"stimulus": "F1094",
+"user_result": "F1092"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F80"
+],
+"still_passes_if": "F1099",
+"test": "A_tie_in_spelling_goes_to_the_Team_with_the_lowest_number",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/MappingFromUnitsTest.cs"
+},
+"expected": "F1098",
+"stimulus": "F1097",
+"user_result": "F1092"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F81"
+],
+"still_passes_if": "F1101",
+"test": "A_Jira_connection_with_Teams_and_no_Portfolio_gets_Epic_on_the_Portfolio_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/MappingFromUnitsTest.cs"
+},
+"expected": "F509",
+"stimulus": "F1100",
+"user_result": "F1092"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F82"
+],
+"still_passes_if": "F1103",
+"test": "A_Linear_connection_with_a_Portfolio_and_no_Team_lists_nothing_on_the_Team_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/MappingFromUnitsTest.cs"
+},
+"expected": "F513",
+"stimulus": "F1102",
+"user_result": "F1092"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F86",
+"L3/F87"
+],
+"still_passes_if": "F1106",
+"test": "A_requested_list_resolves_to_its_share_of_the_level_list_widening_a_level_on_its_create_defaults_or_names_the_first_type_the_level_does_not_list",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
+},
+"expected": "F1105",
+"stimulus": "F1104",
+"user_result": "F1092"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F92"
+],
+"still_passes_if": "F1109",
+"test": "The_upgrade_gives_two_levels_named_in_the_organisations_own_words",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/TwoLevelsFromTerminologyTest.cs"
+},
+"expected": "F1108",
+"stimulus": "F1107",
+"user_result": "F1092"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F93"
+],
+"still_passes_if": "F1112",
+"test": "A_second_start_leaves_the_levels_and_the_mappings_as_the_first_start_left_them",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/TwoLevelsFromTerminologyTest.cs"
+},
+"expected": "F1111",
+"stimulus": "F1110",
+"user_result": "F1092"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F951",
+"T5"
+],
+"still_passes_if": "F1115",
+"test": "A_Team_the_previous_release_edited_is_read_again_within_its_connections_list_on_the_next_start",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
+},
+"expected": "F1114",
+"stimulus": "F1113",
+"user_result": "F1092"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F340"
+],
+"still_passes_if": "F1118",
+"test": "A_Jira_connection_added_after_the_upgrade_gets_todays_defaults_and_takes_a_Team_reading_User_Story",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
+},
+"expected": "F1117",
+"stimulus": "F1116",
+"user_result": "F1092"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F342"
+],
+"still_passes_if": "F1121",
+"test": "A_Linear_connection_added_after_the_upgrade_takes_a_Team_with_no_types_that_is_not_marked",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
+},
+"expected": "F1120",
+"stimulus": "F1119",
+"user_result": "F1092"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F343"
+],
+"still_passes_if": "F1121",
+"test": "Demo_data_loaded_after_the_upgrade_keeps_every_units_types",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
+},
+"expected": "F1123",
+"stimulus": "F1122",
+"user_result": "F1092"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F1121",
+"test": "Every_unit_reads_the_types_it_read_before_in_the_spelling_of_its_connections_list",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs"
+},
+"expected": "F1125",
+"stimulus": "F1124",
+"user_result": "F1092"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F1128",
+"test": "EveryEdgeFromOneContextIntoAnotherOutsideItsContracts_IsListed_AndEveryListedEdgeIsStillMade",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs"
+},
+"expected": "F1127",
+"stimulus": "F1126",
+"user_result": "F1092"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F1128",
+"test": "EveryDomainEvent_LivesInTheContractsOfTheContextThatPublishesIt",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventsLiveWithTheirPublisherArchUnitTest.cs"
+},
+"expected": "F1129",
+"stimulus": "F1126",
+"user_result": "F1092"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F1128",
+"test": "TheContextType_IsFoundOnlyInTheDomainOfItsOwner",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextOwnedModelsTypesLiveInTheirModuleArchUnitTest.cs"
+},
+"expected": "F1130",
+"stimulus": "F1126",
+"user_result": "F1092"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F1133",
+"test": "RealMigrations_AddedAfterBaseline_AreAdditiveOnly",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ExpandOnlyMigrationGuardTest.cs"
+},
+"expected": "F1132",
+"stimulus": "F1131",
+"user_result": "F1092"
+}
 ]
 },
 "counters": {
@@ -1174,7 +1591,7 @@
 "C": 2,
 "D": 18,
 "E": 6,
-"F": 1057,
+"F": 1133,
 "K": 6,
 "L": 7,
 "N": 35,
@@ -5780,15 +6197,91 @@
 "F1055": "Each check is answered OK by the tracker's check and the connection still holds no list",
 "F1056": "A person setting up a unit on a new connection gets the save's answer from the check, and checking writes nothing",
 "F1057": "The check accepts but would refuse the same types at the save",
+"F1058": "An installation of the previous release with five Teams on today's defaults and one Team on fixed dates, Feature WIP 3 that adjusts itself and a filter for Bugs starts on this release",
+"F1059": "Each of the six Teams has exactly one forecasting record holding the Feature WIP, adjust flag, fixed-dates flag, days, start and end dates and filter rules it held",
 "F106": "400 team-item-type-not-on-level naming type, level and connection; workItemTypes on reads",
+"F1060": "Nobody has to set their forecasting inputs again after the upgrade",
+"F1061": "the copy took the values right but also skipped a Team added after the first start, which the create row covers",
+"F1062": "Every Team's settings are read before the upgrade and again after this release starts, the second time from the Team and its forecasting record through the one mapping the Team controllers use",
+"F1063": "Each Team's settings payload serialises to the same JSON before and after, concurrency token included",
+"F1064": "The settings screen and the clients read the same Team settings as before",
+"F1065": "the mapping takes a payload field from the Team columns rather than the forecasting record while both still hold the same values; the save and forecast rows vary them apart",
+"F1066": "After the upgrade Team Payments is saved with Feature WIP 4 that adjusts itself, 45 days and a filter for Bugs, staged first and then saved with the Team",
+"F1067": "The save answers saved; the forecasting record and the Team's own columns both hold the saved values",
+"F1068": "A saved setting holds, and a rollback to the previous release forecasts on the saved values too",
+"F1069": "the record and the columns are written in two commits rather than one; no fault is injected between them",
 "F107": "Direct DB writes and the previous release after a rollback: covered by the start re-derivation; reflection and EF raw SQL not used. C# checker strength: construction centralised in Resolve, predicate not proved",
+"F1070": "After the upgrade Team Payments is saved with Feature WIP 9 and a type Spike its Jira connection does not list for the Squad level",
+"F1071": "The save is refused naming Spike, Squad and the connection; the forecasting record still holds today's values and the Team reads exactly as before",
+"F1072": "A refused save leaves the Team's settings as they were",
+"F1073": "a concurrency refusal keeps the staged record; only the type refusal is driven here",
+"F1074": "After the upgrade a Team Onboarding is created on Jira with Feature WIP 2 that adjusts itself, 60 days and a filter for Bugs, its forecasting inputs staged on it before the create",
+"F1075": "The create answers saved with the new Team; its settings read Feature WIP 2, adjusts itself, rolling 60 days and the Bug filter; the creation is announced exactly once",
+"F1076": "A new Team's settings open at once with the values it was created with",
+"F1077": "the new Team's start and end dates are stored wrong while fixed dates are off; only the rolling window is created here",
+"F1078": "The numbers of the demo data and of the upgrade fixture are recorded on this release",
+"F1079": "Item counts by type, 90-day throughput, Work Item Age and every Feature's When percentiles equal the recorded expectation",
 "F108": "UnitId is never a bare int outside an adapter that knows the level",
+"F1080": "Nobody's numbers change when the forecasting inputs move",
+"F1081": "a forecasting input moves a number no recorded Feature's forecast reads",
+"F1082": "The compiled modules are checked against the listed boundary rules",
+"F1083": "Organisation set-up's Application reaches no Forecasting type, its Domain no Contracts type, and Forecasting's Domain no Contracts type",
+"F1084": "Forecasting owns the inputs without Organisation set-up depending on it",
+"F1085": "a reach through reflection or a string type name, which compiled edges do not show",
+"F1086": "Team Payments looks back 30 days; only its forecasting record is saved to look back 90 days, its own columns untouched, and a manual When forecast of 5 items runs on pinned draws",
+"F1087": "The 50, 70, 85 and 95 percent days equal those of a Team Payments that looked back 90 days before the upgrade, and differ from its 30-day forecast",
+"F1088": "Manual forecasts answer from the Team's forecasting inputs, the same as before for the same inputs",
+"F1089": "the forecast reads Feature WIP or the filter rules from the Team columns; only the throughput window is varied here",
 "F109": "Team 3 and Portfolio 3 confused in a handler",
+"F1090": "Generated connections with Teams and Portfolios reading case variants of shared types, including a type on both levels, bug and Bug on two Teams, a connection with no Portfolio and a Linear unit with no types",
+"F1091": "Each level lists the union of its units' types once ignoring case; no unit gains or loses a type",
+"F1092": "What earlier slices delivered stays as it is while the forecasting inputs move",
+"F1093": "a spelling rule error, which the finite spelling cases catch",
+"F1094": "Two Teams read Bug and one reads bug on one connection",
+"F1095": "The level lists Bug",
+"F1096": "ties resolved wrongly, covered by the tie case",
+"F1097": "Team 1 reads bug and Team 2 reads Bug",
+"F1098": "The level lists bug",
+"F1099": "order of first appearance wrong, covered by its own case",
 "F11": "The promise that nobody's numbers change becomes a check every later slice runs.",
 "F110": "Route ids and stored discriminator pairs",
+"F1100": "A Jira connection with Teams and no Portfolio is upgraded",
+"F1101": "other trackers' defaults wrong, Linear covered separately",
+"F1102": "A Linear connection with a Portfolio and no Team is upgraded",
+"F1103": "Jira defaults wrong, covered separately",
+"F1104": "Generated level lists and requested lists with case variants, unmapped names, types mapped only on the other level and levels still on their create defaults",
+"F1105": "The request resolves to its share of the level list in its spelling and order, a level on its create defaults widens to take it, or the first type the level does not list is named",
+"F1106": "a refusal message that names the type but the wrong level, covered by the save refusal rows",
+"F1107": "The upgrade fixture starts on this release, on SQLite and on Postgres",
+"F1108": "Two levels named in the organisation's words with the mappings derived once",
+"F1109": "a racing second instance, covered by the Quint model",
 "F111": "Deleting Team 3 leaves Portfolio 3's members, reports and snapshots",
+"F1110": "The upgraded installation starts a second time",
+"F1111": "Levels and mappings are exactly as the first start left them",
+"F1112": "a re-derivation after a previous-release edit, covered by its own case",
+"F1113": "The previous release sets Team 2's types to bug and Task, then this release starts",
+"F1114": "Team 2 reads bug only and no mapping grows",
+"F1115": "a removed and re-added type re-ticked on a marked Team, which its own slice 04 scenario drives",
+"F1116": "A Jira connection is added after the upgrade and a Team reading User Story is created on it",
+"F1117": "Saved; the connection lists User Story and Bug for Teams and Epic for Portfolios",
+"F1118": "a refusal naming the wrong level, covered by the Story case",
+"F1119": "A Linear connection is added after the upgrade and a Team with no types is created on it",
 "F112": "Existing int-keyed side tables read by adapters; C# types block typed paths only",
+"F1120": "Saved, not marked, empty mapping",
+"F1121": "none known",
+"F1122": "The demo data is loaded after the upgrade",
+"F1123": "Every demo unit reads the types it was loaded with",
+"F1124": "An upgraded installation with a respelled Team and units with no types is read",
+"F1125": "Each unit reads the types it read before in its connection list's spelling",
+"F1126": "The compiled modules are checked",
+"F1127": "Cross-context access goes through Contracts only, so the Team controllers reach Forecasting through its store contract",
+"F1128": "reach through reflection or a string type name",
+"F1129": "Domain events live in the Contracts of the context that publishes them",
 "F113": "A type on both levels of one connection",
+"F1130": "Context-owned model types, the new forecasting record included, live in the Domain of their owner",
+"F1131": "Every migration added after the baseline is checked",
+"F1132": "No migration drops or narrows anything, so the new forecasting table is additive",
+"F1133": "a data copy that loses values, covered by the upgrade copy scenario",
 "F114": "An empty level list and an empty unit subset (Linear, ServiceNow)",
 "F115": "A Jira, Azure DevOps or CSV unit with no types, marked NeedsItemTypes, data kept, not refreshed",
 "F116": "A unit subset holding a type its connection does not map to its level",

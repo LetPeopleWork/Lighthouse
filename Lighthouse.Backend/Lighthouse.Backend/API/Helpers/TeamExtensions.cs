@@ -1,6 +1,7 @@
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Refinement;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 
 namespace Lighthouse.Backend.API.Helpers
 {
@@ -28,6 +29,12 @@ namespace Lighthouse.Backend.API.Helpers
                 teamDto.Portfolios.AddRange(portfolioReferences);
                 teamDto.Features.AddRange(features);
                 return teamDto;
+            }
+
+            public TeamSettingDto ToTeamSettingDto(LeafCapacityView capacity, DateOnly today)
+            {
+                _ = capacity;
+                return new TeamSettingDto(team, today);
             }
 
             public void SyncTeamWithTeamSettings(TeamSettingDto teamSetting)
