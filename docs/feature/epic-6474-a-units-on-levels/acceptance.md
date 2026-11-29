@@ -3092,6 +3092,204 @@ a data copy that loses values, covered by the upgrade copy scenario
 ###### Obligations
 
 
+##### Covers
+
+P6
+
+P1
+
+```text
+On an upgraded installation where Team Payments' own column says it takes on four Features at once, only Forecasting's record of the Team is changed to one Feature at a time and committed, with no column of the Team touched; then Portfolio Checkout is forecast on pinned draws.
+```
+
+```text
+Team Payments' column still says four; Portfolio Checkout's Feature forecasts equal those of an installation where the Team took on one Feature at a time before the upgrade, and the inputs the forecast is recognised by equal that installation's and differ from those of an installation taking on four.
+```
+
+```text
+A Team's Feature WIP set in Forecasting decides how many Features its forecasts work on at once, and a change to it makes a skipped forecast compute again.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LeafCapacityInForecastingTest\.cs
+
+A\_Portfolio\_forecast\_takes\_on\_as\_many\_Features\_at\_once\_as\_the\_Teams\_forecasting\_inputs\_say\_and\_not\_the\_column\_kept\_for\_the\_previous\_release
+
+```text
+The simulation reads the record's Feature WIP but the forecast's recognised inputs still render the Team column: the Feature forecasts match, the fingerprint assertion still fails, so it is caught.
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P6
+
+P1
+
+```text
+On an upgraded installation where Team Payments has no filter rules in its column, only Forecasting's record of the Team is changed to filter rules that leave Bugs out and committed, with no column touched; then a manual When forecast of five items runs on pinned draws.
+```
+
+```text
+The manual forecast says its filter was applied, names the Work Items it left out, and gives the same percentiles as a Team that left Bugs out before the upgrade.
+```
+
+```text
+A Team's forecast filter rules held by Forecasting decide which Work Items its forecast throughput leaves out.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LeafCapacityInForecastingTest\.cs
+
+A\_manual\_forecast\_leaves\_out\_the\_Work\_Items\_the\_Teams\_forecasting\_inputs\_filter\_out\_and\_not\_those\_of\_the\_column\_kept\_for\_the\_previous\_release
+
+```text
+A forecast that reads the record's rules for the chip but filters the throughput by the column: the percentiles differ from the reference, so it is caught; a cache that keeps an earlier unfiltered answer is not exercised because the scenario forecasts once after the change.
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P6
+
+P1
+
+```text
+On an upgraded installation where Team Payments takes on one Feature at a time, Team Payments' settings are saved the way the Team controller saves them with Feature WIP 3; then Portfolio Checkout is forecast on pinned draws.
+```
+
+```text
+Portfolio Checkout's Feature forecasts and its recognised inputs equal those of an installation where the Team took on three Features at once before the upgrade.
+```
+
+```text
+After a Team's settings are saved, its next forecast works on as many Features at once as were saved.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LeafCapacityInForecastingTest\.cs
+
+A\_Portfolio\_forecast\_after\_a\_settings\_save\_takes\_on\_as\_many\_Features\_at\_once\_as\_were\_saved
+
+```text
+A save that writes only the column while Forecasting still reads the column: passes, which the record-alone row above catches instead.
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P6
+
+```text
+After the upgrade a Team Onboarding is created on Jira the way the Teams controller creates it, with Feature WIP 2, a 60-day window and filter rules leaving Bugs out.
+```
+
+```text
+Forecasting's record of the new Team and the Team's own columns both hold Feature WIP 2, the 60-day window and those filter rules.
+```
+
+```text
+A new Team's forecasting inputs are kept in Forecasting and in the columns a rolled-back release still reads.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LeafCapacityInForecastingTest\.cs
+
+A\_Team\_created\_after\_the\_upgrade\_holds\_its\_forecasting\_inputs\_in\_Forecasting\_and\_in\_the\_columns\_the\_previous\_release\_reads
+
+```text
+A create that stages the record from the Team's columns instead of the requested values: passes only while both are equal, as here by construction.
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P6
+
+```text
+On an installation of the previous release, before this release's start has copied anything, Forecasting is asked for Team Planning's forecasting inputs; Planning holds Feature WIP 3 and fixed dates from 1 September to 31 October 2026 with filter rules leaving Bugs out.
+```
+
+```text
+Forecasting answers Planning's own values: Feature WIP 3, fixed dates, 61 days, 1 September to 31 October 2026 and the filter rules.
+```
+
+```text
+A Team that has no record yet (demo data, an import, a host before the upgrade) still forecasts and reads its settings with its own values.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LeafCapacityInForecastingTest\.cs
+
+A\_Team\_the\_upgrade\_has\_not\_reached\_yet\_answers\_the\_forecasting\_inputs\_its\_own\_columns\_hold
+
+```text
+A fallback that answers the Team's columns but today's default window instead of the fixed dates: caught, since the dates are compared.
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P6
+
+```text
+The compiled backend is read for every type outside Forecasting that reaches Forecasting's Domain, and for every edge from FlowMetrics' Application into Forecasting.
+```
+
+```text
+Only the database context reaches Forecasting's Domain from outside, with its reason listed; FlowMetrics' Application reaches Forecasting only through its listed edges, and every listed edge is still made.
+```
+
+```text
+Forecasting alone owns a Team's forecasting inputs; no other part of the product reaches into how it keeps them.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModuleBoundariesArchUnitTest\.cs
+
+TheForecastingDomain\_IsReachedFromOutsideOnlyByTheListedTypes
+
+```text
+A new FlowMetrics Application edge into Forecasting that is also added to the list: passes the Domain rule; the FlowMetrics outbound rule names listed edges, so a reviewer sees it in the list diff.
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

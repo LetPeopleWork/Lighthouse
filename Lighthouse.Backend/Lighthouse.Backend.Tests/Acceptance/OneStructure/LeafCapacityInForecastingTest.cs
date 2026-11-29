@@ -57,6 +57,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private const int Planning = 6;
 
+        private const string Checkout = "Checkout";
+
         private const string OnlyBugs = """{"version":1,"mode":"and","conditions":[{"fieldKey":"workitem.type","operator":"equals","value":"Bug"}]}""";
 
         private const int RemainingItems = 5;
@@ -164,6 +166,66 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             ThenTheManualForecastIs(await TheManualForecastOfTeamPayments(harness), lookingBack90Days);
         }
 
+        [Test]
+        public async Task A_Portfolio_forecast_takes_on_as_many_Features_at_once_as_the_Teams_forecasting_inputs_say_and_not_the_column_kept_for_the_previous_release()
+        {
+            var oneAtATime = await TheCheckoutForecastOfAnUpgradedInstallationWherePaymentsTakesOn(featuresAtOnce: 1);
+            var fourAtOnce = await TheCheckoutForecastOfAnUpgradedInstallationWherePaymentsTakesOn(featuresAtOnce: 4);
+            await GivenAnUpgradedInstallationWherePaymentsTakesOn(harness, featuresAtOnce: 4);
+
+            await WhenOnlyTheForecastingInputsOfTeamPaymentsAreChangedTo(WhatEveryFixtureTeamHoldsToday with { FeatureWip = 1 });
+
+            ThenTheColumnsThePreviousReleaseReadsOfTeamAre(Payments, WhatEveryFixtureTeamHoldsToday with { FeatureWip = 4 });
+            ThenTheTwoGiveDifferentPortfolioForecasts(oneAtATime, fourAtOnce);
+            ThenThePortfolioForecastIs(await TheCheckoutForecast(harness), oneAtATime, "Team Payments' forecasting inputs were changed to take on one Feature at a time while its column still says four");
+        }
+
+        [Test]
+        public async Task A_manual_forecast_leaves_out_the_Work_Items_the_Teams_forecasting_inputs_filter_out_and_not_those_of_the_column_kept_for_the_previous_release()
+        {
+            var leavingBugsOut = await GivenTheManualForecastOfAnUpgradedTeamPaymentsThatLeftBugsOutBeforeTheUpgrade();
+            await GivenAnUpgradedInstallation();
+            await GivenTeamPaymentsHoldsItsWorkItems(harness);
+
+            await WhenOnlyTheForecastingInputsOfTeamPaymentsAreChangedTo(WhatEveryFixtureTeamHoldsToday with { ForecastFilterRuleSetJson = OnlyBugs });
+
+            ThenTheForecastLeavesWorkItemsOut(leavingBugsOut);
+            ThenTheManualForecastWithWhatItLeftOutIs(await TheManualForecastOfTeamPaymentsWithWhatItLeftOut(harness), leavingBugsOut);
+        }
+
+        [Test]
+        public async Task A_Portfolio_forecast_after_a_settings_save_takes_on_as_many_Features_at_once_as_were_saved()
+        {
+            var threeAtOnce = await TheCheckoutForecastOfAnUpgradedInstallationWherePaymentsTakesOn(featuresAtOnce: 3);
+            await GivenAnUpgradedInstallationWherePaymentsTakesOn(harness, featuresAtOnce: 1);
+
+            await WhenTeamPaymentsIsSavedWith(WhatEveryFixtureTeamHoldsToday with { FeatureWip = 3 }, typesItReads: ["User Story", "Bug", "Epic"]);
+
+            ThenThePortfolioForecastIs(await TheCheckoutForecast(harness), threeAtOnce, "Team Payments' settings were saved to take on three Features at once");
+        }
+
+        [Test]
+        public async Task A_Team_created_after_the_upgrade_holds_its_forecasting_inputs_in_Forecasting_and_in_the_columns_the_previous_release_reads()
+        {
+            await GivenAnUpgradedInstallation();
+            var created = new LeafCapacityValues(2, false, 60, null, null, OnlyBugs);
+
+            var (_, team) = await WhenATeamIsCreatedOnJiraWith("Onboarding", created);
+
+            await ThenTheForecastingInputsOfTeamAre(team, created);
+            ThenTheColumnsThePreviousReleaseReadsOfTeamAre(team, created);
+        }
+
+        [Test]
+        public async Task A_Team_the_upgrade_has_not_reached_yet_answers_the_forecasting_inputs_its_own_columns_hold()
+        {
+            await GivenAnInstallationOfThePreviousReleaseWithTeamPlanningPlanningOnFixedDates(harness);
+
+            var held = await TheForecastingInputsOfTeam(Planning);
+
+            ThenTheForecastingInputsOfATeamWithoutARecordAre(held, Holds(Planning, WhatPlanningHoldsToday));
+        }
+
         // --- Given ---
 
         private static async Task GivenAnInstallationOfThePreviousReleaseWithTeamPlanningPlanningOnFixedDates(ServicePortHarness installation)
@@ -210,6 +272,53 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             using var scope = installation.NewScope();
             var team = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(Payments)!;
             await scope.ServiceProvider.GetRequiredService<ITeamDataService>().UpdateTeamData(team);
+        }
+
+        private static async Task GivenAnUpgradedInstallationWherePaymentsTakesOn(ServicePortHarness installation, int featuresAtOnce)
+        {
+            using (var scope = installation.NewScope())
+            {
+                UpgradeFixture.WriteTheInstallation(scope.ServiceProvider, Today);
+                var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+                dbContext.Teams.Single(team => team.Id == Payments).FeatureWIP = featuresAtOnce;
+                dbContext.SaveChanges();
+            }
+
+            await ThePreviousReleaseStarts(installation);
+            await WhenThisReleaseStarts(installation);
+            await GivenTeamPaymentsHoldsItsWorkItems(installation);
+            await GivenPortfolioCheckoutHoldsItsFeatures(installation);
+        }
+
+        private static async Task GivenPortfolioCheckoutHoldsItsFeatures(ServicePortHarness installation)
+        {
+            using var scope = installation.NewScope();
+            var portfolios = scope.ServiceProvider.GetRequiredService<IPortfolioRepository>();
+            await scope.ServiceProvider.GetRequiredService<IWorkItemService>().UpdateFeaturesForPortfolio(portfolios.GetAll().Single(portfolio => portfolio.Name == Checkout));
+            await portfolios.Save();
+        }
+
+        private static async Task<PortfolioForecast> TheCheckoutForecastOfAnUpgradedInstallationWherePaymentsTakesOn(int featuresAtOnce)
+        {
+            using var reference = NewInstallation(new UnitEventsSeen());
+            await GivenAnUpgradedInstallationWherePaymentsTakesOn(reference, featuresAtOnce);
+            return await TheCheckoutForecast(reference);
+        }
+
+        private static async Task<string> GivenTheManualForecastOfAnUpgradedTeamPaymentsThatLeftBugsOutBeforeTheUpgrade()
+        {
+            using var reference = NewInstallation(new UnitEventsSeen());
+            await GivenAnInstallationOfThePreviousReleaseWithTeamPlanningPlanningOnFixedDates(reference);
+            using (var scope = reference.NewScope())
+            {
+                var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+                dbContext.Teams.Single(team => team.Id == Payments).ForecastFilterRuleSetJson = OnlyBugs;
+                dbContext.SaveChanges();
+            }
+
+            await WhenThisReleaseStarts(reference);
+            await GivenTeamPaymentsHoldsItsWorkItems(reference);
+            return await TheManualForecastOfTeamPaymentsWithWhatItLeftOut(reference);
         }
 
         // --- When ---
@@ -272,6 +381,18 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 return (await scope.ServiceProvider.GetRequiredService<IUnitLifecycle>().CreateTeam(team, CancellationToken.None)).ToString();
             });
             return (outcome, team.Id);
+        }
+
+        /// <summary>Forecasting's record of Team Payments is changed and committed on its own; no column of the Team changes.</summary>
+        private async Task WhenOnlyTheForecastingInputsOfTeamPaymentsAreChangedTo(LeafCapacityValues capacity)
+        {
+            using var scope = harness.NewScope();
+            await Attempt(async () =>
+            {
+                var staging = await scope.ServiceProvider.GetRequiredService<ILeafCapacityStore>().Stage(UnitId.ForTeam(Payments), capacity, CancellationToken.None);
+                await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().SaveChangesAsync();
+                return staging.ToString();
+            });
         }
 
         // --- Then ---
@@ -346,7 +467,72 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             => Assert.That(forecast, Is.EqualTo(expected),
                 $"After its forecasting inputs were saved to look back 90 days, Team Payments' manual When forecast of {RemainingItems} items reads {forecast}, expected {expected}, as a Team that looked back 90 days before the upgrade. A forecast draws on the Team's forecasting inputs, not on the columns kept for the previous release.");
 
+        private static void ThenTheTwoGiveDifferentPortfolioForecasts(PortfolioForecast oneAtATime, PortfolioForecast fourAtOnce)
+        {
+            using var scope = Assert.EnterMultipleScope();
+            Assert.That(oneAtATime.Forecasts, Is.Not.EqualTo(fourAtOnce.Forecasts),
+                $"Portfolio Checkout forecasts {oneAtATime.Forecasts} with Team Payments taking on one Feature at a time and the same with four at once, so this scenario cannot tell which Feature WIP a forecast read. Pick Feature WIPs whose forecasts differ.");
+            Assert.That(oneAtATime.Fingerprint, Is.Not.EqualTo(fourAtOnce.Fingerprint),
+                $"Portfolio Checkout's forecast inputs read {oneAtATime.Fingerprint} for one Feature at a time and for four at once, so a changed Feature WIP would not make a skipped forecast compute again.");
+        }
+
+        private static void ThenThePortfolioForecastIs(PortfolioForecast forecast, PortfolioForecast expected, string after)
+        {
+            using var scope = Assert.EnterMultipleScope();
+            Assert.That(forecast.Forecasts, Is.EqualTo(expected.Forecasts),
+                $"After {after}, Portfolio Checkout's When forecasts read {forecast.Forecasts}, expected {expected.Forecasts}, as an installation whose Team held that Feature WIP before the upgrade. A forecast takes on as many Features at once as the Team's forecasting inputs say, not the column kept for the previous release.");
+            Assert.That(forecast.Fingerprint, Is.EqualTo(expected.Fingerprint),
+                $"After {after}, Portfolio Checkout's forecast inputs read {forecast.Fingerprint}, expected {expected.Fingerprint}. The inputs a forecast is recognised by carry the Feature WIP the forecast drew on, so a change to it computes the forecast again rather than keeping a stale one.");
+        }
+
+        private static void ThenTheForecastLeavesWorkItemsOut(string reference)
+            => Assert.That(reference, Does.StartWith("filter applied True"),
+                $"Team Payments' manual forecast with Bugs filtered out reads {reference}, so this scenario cannot tell whether a forecast read the filter. Pick filter rules that leave Work Items out of the throughput.");
+
+        private static void ThenTheManualForecastWithWhatItLeftOutIs(string forecast, string expected)
+            => Assert.That(forecast, Is.EqualTo(expected),
+                $"After its forecasting inputs were changed to leave Bugs out, Team Payments' manual When forecast of {RemainingItems} items reads {forecast}, expected {expected}, as a Team that left Bugs out before the upgrade. A forecast filters its throughput by the Team's forecasting inputs, not by the column kept for the previous release.");
+
+        private static void ThenTheForecastingInputsOfATeamWithoutARecordAre(string held, string expected)
+            => Assert.That(held, Is.EqualTo(expected),
+                $"A Team the upgrade has not copied yet reads forecasting inputs {held}, expected its own columns {expected}. Demo data, an import and a host before the upgrade hold Teams without a record, and their settings and forecasts must still answer the Team's values.");
+
         // --- Reading ---
+
+        private sealed record PortfolioForecast(string Forecasts, string Fingerprint);
+
+        /// <summary>Portfolio Checkout forecast on pinned draws: each Feature's When percentiles and the inputs the forecast is recognised by.</summary>
+        private static async Task<PortfolioForecast> TheCheckoutForecast(ServicePortHarness installation)
+        {
+            var fingerprint = "none";
+            var forecasts = await Attempt(async () =>
+            {
+                using (var scope = installation.NewScope())
+                {
+                    var portfolio = scope.ServiceProvider.GetRequiredService<IPortfolioRepository>().GetAll().Single(candidate => candidate.Name == Checkout);
+                    var outcome = await scope.ServiceProvider.GetRequiredService<IForecastService>().UpdateForecastsForPortfolio(portfolio, Today, CancellationToken.None);
+                    fingerprint = outcome is ForecastRunOutcome.Computed computed ? computed.FreshFingerprint ?? "none" : outcome.ToString();
+                }
+
+                using var reading = installation.NewScope();
+                var features = reading.ServiceProvider.GetRequiredService<IPortfolioRepository>().GetAll().Single(candidate => candidate.Name == Checkout).Features;
+                return string.Join("; ", features.OrderBy(feature => feature.ReferenceId, StringComparer.Ordinal)
+                    .Select(feature => $"{feature.ReferenceId} {string.Join(" ", TheFourPercentiles.Select(percentile => $"{percentile}%: {feature.Forecast.GetProbability(percentile)} days"))}"));
+            });
+            return new PortfolioForecast(forecasts, fingerprint);
+        }
+
+        private static async Task<string> TheManualForecastOfTeamPaymentsWithWhatItLeftOut(ServicePortHarness installation)
+        {
+            using var scope = installation.NewScope();
+            var team = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetById(Payments)!;
+            return await Attempt(async () =>
+            {
+                var forecast = await scope.ServiceProvider.GetRequiredService<IForecastService>().When(team, RemainingItems);
+                return $"filter applied {forecast.FilterApplied}, {forecast.ExcludedSummary ?? "nothing left out"}, "
+                    + string.Join(" ", TheFourPercentiles.Select(percentile => $"{percentile}%: {forecast.GetProbability(percentile)} days"));
+            });
+        }
 
         /// <summary>As the Team controller reads the settings: the Team from Organisation set-up, its forecasting inputs from Forecasting.</summary>
         private async Task<string> TheSettingsPayloadOfTeam(int team)

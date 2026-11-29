@@ -1583,6 +1583,117 @@
 "expected": "F1132",
 "stimulus": "F1131",
 "user_result": "F1092"
+},
+{
+"covers": [
+"P6",
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8",
+"L8/F1183"
+],
+"still_passes_if": "F1242",
+"test": "A_Portfolio_forecast_takes_on_as_many_Features_at_once_as_the_Teams_forecasting_inputs_say_and_not_the_column_kept_for_the_previous_release",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs"
+},
+"expected": "F1240",
+"stimulus": "F1239",
+"user_result": "F1241"
+},
+{
+"covers": [
+"P6",
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8",
+"L8/F1184"
+],
+"still_passes_if": "F1246",
+"test": "A_manual_forecast_leaves_out_the_Work_Items_the_Teams_forecasting_inputs_filter_out_and_not_those_of_the_column_kept_for_the_previous_release",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs"
+},
+"expected": "F1244",
+"stimulus": "F1243",
+"user_result": "F1245"
+},
+{
+"covers": [
+"P6",
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8",
+"L8/F1180"
+],
+"still_passes_if": "F1250",
+"test": "A_Portfolio_forecast_after_a_settings_save_takes_on_as_many_Features_at_once_as_were_saved",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs"
+},
+"expected": "F1248",
+"stimulus": "F1247",
+"user_result": "F1249"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8",
+"L8/F1185",
+"T6"
+],
+"still_passes_if": "F1254",
+"test": "A_Team_created_after_the_upgrade_holds_its_forecasting_inputs_in_Forecasting_and_in_the_columns_the_previous_release_reads",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs"
+},
+"expected": "F1252",
+"stimulus": "F1251",
+"user_result": "F1253"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8",
+"L8/F1186"
+],
+"still_passes_if": "F1258",
+"test": "A_Team_the_upgrade_has_not_reached_yet_answers_the_forecasting_inputs_its_own_columns_hold",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs"
+},
+"expected": "F1256",
+"stimulus": "F1255",
+"user_result": "F1257"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T17"
+],
+"still_passes_if": "F1262",
+"test": "TheForecastingDomain_IsReachedFromOutsideOnlyByTheListedTypes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F1260",
+"stimulus": "F1259",
+"user_result": "F1261"
 }
 ]
 },
@@ -1591,7 +1702,7 @@
 "C": 2,
 "D": 18,
 "E": 6,
-"F": 1238,
+"F": 1262,
 "K": 6,
 "L": 8,
 "N": 39,
@@ -7123,8 +7234,32 @@
 "F1236": "One of the two saves wins under the Team's concurrency token; the other answers 409 and changes nothing",
 "F1237": "The person whose save lost saves again",
 "F1238": "Record and column sit in one SaveChanges; the Quint model checks it",
+"F1239": "On an upgraded installation where Team Payments' own column says it takes on four Features at once, only Forecasting's record of the Team is changed to one Feature at a time and committed, with no column of the Team touched; then Portfolio Checkout is forecast on pinned draws.",
 "F124": "A type removed from a level and re-added there is ticked again for no unit on that level",
+"F1240": "Team Payments' column still says four; Portfolio Checkout's Feature forecasts equal those of an installation where the Team took on one Feature at a time before the upgrade, and the inputs the forecast is recognised by equal that installation's and differ from those of an installation taking on four.",
+"F1241": "A Team's Feature WIP set in Forecasting decides how many Features its forecasts work on at once, and a change to it makes a skipped forecast compute again.",
+"F1242": "The simulation reads the record's Feature WIP but the forecast's recognised inputs still render the Team column: the Feature forecasts match, the fingerprint assertion still fails, so it is caught.",
+"F1243": "On an upgraded installation where Team Payments has no filter rules in its column, only Forecasting's record of the Team is changed to filter rules that leave Bugs out and committed, with no column touched; then a manual When forecast of five items runs on pinned draws.",
+"F1244": "The manual forecast says its filter was applied, names the Work Items it left out, and gives the same percentiles as a Team that left Bugs out before the upgrade.",
+"F1245": "A Team's forecast filter rules held by Forecasting decide which Work Items its forecast throughput leaves out.",
+"F1246": "A forecast that reads the record's rules for the chip but filters the throughput by the column: the percentiles differ from the reference, so it is caught; a cache that keeps an earlier unfiltered answer is not exercised because the scenario forecasts once after the change.",
+"F1247": "On an upgraded installation where Team Payments takes on one Feature at a time, Team Payments' settings are saved the way the Team controller saves them with Feature WIP 3; then Portfolio Checkout is forecast on pinned draws.",
+"F1248": "Portfolio Checkout's Feature forecasts and its recognised inputs equal those of an installation where the Team took on three Features at once before the upgrade.",
+"F1249": "After a Team's settings are saved, its next forecast works on as many Features at once as were saved.",
 "F125": "one EF transaction",
+"F1250": "A save that writes only the column while Forecasting still reads the column: passes, which the record-alone row above catches instead.",
+"F1251": "After the upgrade a Team Onboarding is created on Jira the way the Teams controller creates it, with Feature WIP 2, a 60-day window and filter rules leaving Bugs out.",
+"F1252": "Forecasting's record of the new Team and the Team's own columns both hold Feature WIP 2, the 60-day window and those filter rules.",
+"F1253": "A new Team's forecasting inputs are kept in Forecasting and in the columns a rolled-back release still reads.",
+"F1254": "A create that stages the record from the Team's columns instead of the requested values: passes only while both are equal, as here by construction.",
+"F1255": "On an installation of the previous release, before this release's start has copied anything, Forecasting is asked for Team Planning's forecasting inputs; Planning holds Feature WIP 3 and fixed dates from 1 September to 31 October 2026 with filter rules leaving Bugs out.",
+"F1256": "Forecasting answers Planning's own values: Feature WIP 3, fixed dates, 61 days, 1 September to 31 October 2026 and the filter rules.",
+"F1257": "A Team that has no record yet (demo data, an import, a host before the upgrade) still forecasts and reads its settings with its own values.",
+"F1258": "A fallback that answers the Team's columns but today's default window instead of the fixed dates: caught, since the dates are compared.",
+"F1259": "The compiled backend is read for every type outside Forecasting that reaches Forecasting's Domain, and for every edge from FlowMetrics' Application into Forecasting.",
+"F1260": "Only the database context reaches Forecasting's Domain from outside, with its reason listed; FlowMetrics' Application reaches Forecasting only through its listed edges, and every listed edge is still made.",
+"F1261": "Forecasting alone owns a Team's forecasting inputs; no other part of the product reaches into how it keeps them.",
+"F1262": "A new FlowMetrics Application edge into Forecasting that is also added to the list: passes the Domain rule; the FlowMetrics outbound rule names listed edges, so a reviewer sees it in the list diff.",
 "F127": "Connector kind not modelled: every empty unit is marked; Linear and ServiceNow exemption tested by examples",
 "F128": "Commit inserts the structure row without the fixed-key check",
 "F13": "Names and item types get one source before any screen shows a level.",
