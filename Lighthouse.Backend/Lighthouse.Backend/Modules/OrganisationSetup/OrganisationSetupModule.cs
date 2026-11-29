@@ -16,6 +16,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
         {
             serviceCollection.AddScoped<IWorkTrackingSystemConnectionUsage, WorkTrackingSystemConnectionUsage>();
             serviceCollection.AddScoped<IAppSettingService, AppSettingService>();
+            serviceCollection.AddScoped<IAppSettingStore, AppSettingStore>();
             serviceCollection.AddScoped<IOptionalFeatureReader, OptionalFeatureReader>();
             serviceCollection.AddScoped<IOptionalFeatureStore, OptionalFeatureStore>();
             serviceCollection.AddScoped<IFeatureOrderingPolicyProvider, FeatureOrderingPolicyProvider>();

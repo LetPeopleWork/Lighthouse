@@ -6,7 +6,6 @@ using Lighthouse.Backend.Models.OptionalFeatures;
 using Lighthouse.Backend.Platform.Logging;
 using Lighthouse.Backend.Services.Implementation;
 using Lighthouse.Backend.Services.Interfaces;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -23,20 +22,20 @@ namespace Lighthouse.Backend.Tests.Services
     {
         private static readonly DateTimeOffset FirstRunInstant = new(2026, 6, 1, 9, 30, 0, TimeSpan.Zero);
 
-        private Mock<IRepository<AppSetting>> repositoryMock;
+        private Mock<IAppSettingStore> storeMock;
         private List<AppSetting> store;
 
         [SetUp]
         public void Setup()
         {
             store = [];
-            repositoryMock = new Mock<IRepository<AppSetting>>();
+            storeMock = new Mock<IAppSettingStore>();
 
-            repositoryMock
-                .Setup(repository => repository.GetByPredicate(It.IsAny<Func<AppSetting, bool>>()))
-                .Returns<Func<AppSetting, bool>>(predicate => store.FirstOrDefault(predicate));
+            storeMock
+                .Setup(repository => repository.FindByKey(It.IsAny<string>()))
+                .Returns<string>(key => store.FirstOrDefault(setting => setting.Key == key));
 
-            repositoryMock
+            storeMock
                 .Setup(repository => repository.Add(It.IsAny<AppSetting>()))
                 .Callback<AppSetting>(setting => store.Add(setting));
         }
@@ -65,7 +64,7 @@ namespace Lighthouse.Backend.Tests.Services
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(service.GetInstallTimestamp(), Is.EqualTo(FirstRunInstant));
-                repositoryMock.Verify(repository => repository.Add(It.IsAny<AppSetting>()), Times.Once);
+                storeMock.Verify(repository => repository.Add(It.IsAny<AppSetting>()), Times.Once);
             }
         }
 
@@ -217,7 +216,7 @@ namespace Lighthouse.Backend.Tests.Services
 
         private void EnableUpdate()
         {
-            repositoryMock
+            storeMock
                 .Setup(repository => repository.Update(It.IsAny<AppSetting>()))
                 .Callback<AppSetting>(setting =>
                 {
@@ -229,7 +228,7 @@ namespace Lighthouse.Backend.Tests.Services
         private AppSettingService CreateService(TimeProvider timeProvider)
         {
             return new AppSettingService(
-                repositoryMock.Object,
+                storeMock.Object,
                 Mock.Of<IOptionalFeatureReader>(),
                 Mock.Of<IFeatureOrderingPolicyProvider>(),
                 new OptionalFeatureApplierRegistry([], new DefaultOptionalFeatureApplier(Mock.Of<IOptionalFeatureStore>())),

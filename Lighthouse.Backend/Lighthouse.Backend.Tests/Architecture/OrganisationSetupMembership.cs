@@ -115,7 +115,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             .. Staying(
                 "Organisation set-up",
                 "a repository of settings, terminology or blackouts; repositories move when the persistence adapters are reshaped",
-                "Services/Implementation/Repositories/AppSettingRepository.cs",
                 "Services/Implementation/Repositories/TerminologyRepository.cs",
                 "Services/Implementation/Repositories/BlackoutPeriodRepository.cs",
                 "Services/Implementation/Repositories/RecurringBlackoutRuleRepository.cs"),

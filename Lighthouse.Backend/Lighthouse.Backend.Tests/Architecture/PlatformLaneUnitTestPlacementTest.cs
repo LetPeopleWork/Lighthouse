@@ -51,7 +51,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             ("Services/Implementation/OrphanedFeatureCleanupService.cs", "Work Items"),
             ("Services/Implementation/Repositories/ApiKeyPermissionRepository.cs", "Access, its persistence"),
             ("Services/Implementation/Repositories/ApiKeyRepository.cs", "Access, its persistence"),
-            ("Services/Implementation/Repositories/AppSettingRepository.cs", "Organisation set-up, its persistence"),
             ("Services/Implementation/Repositories/BlackoutPeriodRepository.cs", "Organisation set-up, its persistence"),
             ("Services/Implementation/Repositories/ConnectionHealthVerdictRepository.cs", "Tracker integration, its persistence"),
             ("Services/Implementation/Repositories/DeliveryMetricSnapshotRepository.cs", "Promises, its persistence"),

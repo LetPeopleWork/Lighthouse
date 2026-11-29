@@ -6,7 +6,6 @@ using Lighthouse.Backend.Services.Implementation;
 using Moq;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Platform.DomainEvents;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
@@ -17,7 +16,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
     {
         private static readonly string[] SeedThenRecord = ["seed", "record"];
 
-        private Mock<IRepository<AppSetting>> repositoryMock;
+        private Mock<IAppSettingStore> storeMock;
         private Mock<IOptionalFeatureReader> optionalFeatureReaderMock;
         private Mock<IOptionalFeatureStore> optionalFeatureStoreMock;
         private Mock<IFeatureOrderingPolicyProvider> policyProviderMock;
@@ -28,7 +27,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [SetUp]
         public void Setup()
         {
-            repositoryMock = new Mock<IRepository<AppSetting>>();
+            storeMock = new Mock<IAppSettingStore>();
             optionalFeatureReaderMock = new Mock<IOptionalFeatureReader>();
             optionalFeatureStoreMock = new Mock<IOptionalFeatureStore>();
             policyProviderMock = new Mock<IFeatureOrderingPolicyProvider>();
@@ -185,7 +184,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [Test]
         public void GetSettingByKey_KeyDoesNotExist_ThrowsException()
         {
-            repositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Func<AppSetting, bool>>())).Returns((AppSetting)null);
+            storeMock.Setup(x => x.FindByKey(It.IsAny<string>())).Returns((AppSetting)null);
 
             var service = CreateService();
 
@@ -195,7 +194,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [Test]
         public void GetRefreshLogRetentionRuns_ReturnsParsedValue()
         {
-            repositoryMock.Setup(x => x.GetByPredicate(It.Is<Func<AppSetting, bool>>(predicate => predicate(new AppSetting { Key = AppSettingKeys.RefreshLogRetentionRuns })))).Returns(new AppSetting { Key = AppSettingKeys.RefreshLogRetentionRuns, Value = "50" });
+            storeMock.Setup(x => x.FindByKey(AppSettingKeys.RefreshLogRetentionRuns)).Returns(new AppSetting { Key = AppSettingKeys.RefreshLogRetentionRuns, Value = "50" });
 
             var service = CreateService();
 
@@ -207,7 +206,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [Test]
         public void GetRefreshLogRetentionRuns_SettingMissing_ReturnsDefault30()
         {
-            repositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Func<AppSetting, bool>>())).Returns((AppSetting)null);
+            storeMock.Setup(x => x.FindByKey(It.IsAny<string>())).Returns((AppSetting)null);
 
             var service = CreateService();
 
@@ -219,7 +218,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [Test]
         public void GetRefreshLogRetentionRuns_ValueBelowMin_ClampsTo10()
         {
-            repositoryMock.Setup(x => x.GetByPredicate(It.Is<Func<AppSetting, bool>>(predicate => predicate(new AppSetting { Key = AppSettingKeys.RefreshLogRetentionRuns })))).Returns(new AppSetting { Key = AppSettingKeys.RefreshLogRetentionRuns, Value = "5" });
+            storeMock.Setup(x => x.FindByKey(AppSettingKeys.RefreshLogRetentionRuns)).Returns(new AppSetting { Key = AppSettingKeys.RefreshLogRetentionRuns, Value = "5" });
 
             var service = CreateService();
 
@@ -231,7 +230,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [Test]
         public void GetRefreshLogRetentionRuns_ValueAboveMax_ClampsTo200()
         {
-            repositoryMock.Setup(x => x.GetByPredicate(It.Is<Func<AppSetting, bool>>(predicate => predicate(new AppSetting { Key = AppSettingKeys.RefreshLogRetentionRuns })))).Returns(new AppSetting { Key = AppSettingKeys.RefreshLogRetentionRuns, Value = "999" });
+            storeMock.Setup(x => x.FindByKey(AppSettingKeys.RefreshLogRetentionRuns)).Returns(new AppSetting { Key = AppSettingKeys.RefreshLogRetentionRuns, Value = "999" });
 
             var service = CreateService();
 
@@ -252,7 +251,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
                 new DefaultOptionalFeatureApplier(optionalFeatureStoreMock.Object));
 
             return new AppSettingService(
-                repositoryMock.Object,
+                storeMock.Object,
                 optionalFeatureReaderMock.Object,
                 policyProviderMock.Object,
                 applierRegistry,
@@ -265,13 +264,13 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
             {
                 var key = keyValuePairs[i];
                 var value = keyValuePairs[i + 1];
-                repositoryMock.Setup(x => x.GetByPredicate(It.Is<Func<AppSetting, bool>>(predicate => predicate(new AppSetting { Key = key })))).Returns(new AppSetting { Key = key, Value = value });
+                storeMock.Setup(x => x.FindByKey(key)).Returns(new AppSetting { Key = key, Value = value });
             }
         }
 
         private void VerifyUpdateCalled(string key, string value)
         {
-            repositoryMock.Verify(x => x.Update(It.Is<AppSetting>(s => s.Key == key && s.Value == value)), Times.Once);
+            storeMock.Verify(x => x.Update(It.Is<AppSetting>(s => s.Key == key && s.Value == value)), Times.Once);
         }
     }
 }

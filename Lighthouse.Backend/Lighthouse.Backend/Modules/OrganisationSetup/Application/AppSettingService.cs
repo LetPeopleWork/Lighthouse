@@ -3,7 +3,6 @@ using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Models.OptionalFeatures;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using System.Globalization;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures;
@@ -12,7 +11,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 {
     public class AppSettingService(
-        IRepository<AppSetting> repository,
+        IAppSettingStore store,
         IOptionalFeatureReader optionalFeatureReader,
         IFeatureOrderingPolicyProvider featureOrderingPolicyProvider,
         OptionalFeatureApplierRegistry applierRegistry,
@@ -54,7 +53,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 
         public int GetRefreshLogRetentionRuns()
         {
-            var setting = repository.GetByPredicate(s => s.Key == AppSettingKeys.RefreshLogRetentionRuns);
+            var setting = store.FindByKey(AppSettingKeys.RefreshLogRetentionRuns);
             if (setting == null || !int.TryParse(setting.Value, out var value))
             {
                 return 30;
@@ -65,25 +64,25 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 
         public async Task EnsureInstallTimestamp()
         {
-            var existing = repository.GetByPredicate(s => s.Key == AppSettingKeys.InstallTimestamp);
+            var existing = store.FindByKey(AppSettingKeys.InstallTimestamp);
             if (existing != null)
             {
                 return;
             }
 
             var installedAt = timeProvider.GetUtcNow().ToUniversalTime();
-            repository.Add(new AppSetting
+            store.Add(new AppSetting
             {
                 Key = AppSettingKeys.InstallTimestamp,
                 Value = installedAt.ToString(RoundtripFormat, CultureInfo.InvariantCulture),
             });
 
-            await repository.Save();
+            await store.Save();
         }
 
         public DateTimeOffset? GetInstallTimestamp()
         {
-            var setting = repository.GetByPredicate(s => s.Key == AppSettingKeys.InstallTimestamp);
+            var setting = store.FindByKey(AppSettingKeys.InstallTimestamp);
             if (setting == null)
             {
                 return null;
@@ -117,7 +116,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 
         public DateTimeOffset? GetSurveyNudgeNextEligibleAt()
         {
-            var setting = repository.GetByPredicate(s => s.Key == AppSettingKeys.SurveyNudgeNextEligibleAt);
+            var setting = store.FindByKey(AppSettingKeys.SurveyNudgeNextEligibleAt);
             if (setting == null)
             {
                 return null;
@@ -140,7 +139,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
             UpsertSetting(AppSettingKeys.SurveyNudgeNextEligibleAt, nextEligibleAt.ToString(RoundtripFormat, CultureInfo.InvariantCulture));
             UpsertSetting(AppSettingKeys.SurveyNudgeRemindLaterCount, remindLaterCount.ToString(CultureInfo.InvariantCulture));
 
-            await repository.Save();
+            await store.Save();
         }
 
         private static DateTimeOffset ComputeNextEligibleAt(SurveyNudgeAction action, DateTimeOffset now, int remindLaterCount)
@@ -160,7 +159,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 
         private int GetRemindLaterCount()
         {
-            var setting = repository.GetByPredicate(s => s.Key == AppSettingKeys.SurveyNudgeRemindLaterCount);
+            var setting = store.FindByKey(AppSettingKeys.SurveyNudgeRemindLaterCount);
             if (setting == null || !int.TryParse(setting.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var count))
             {
                 return 0;
@@ -171,15 +170,15 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 
         private void UpsertSetting(string key, string value)
         {
-            var existing = repository.GetByPredicate(s => s.Key == key);
+            var existing = store.FindByKey(key);
             if (existing == null)
             {
-                repository.Add(new AppSetting { Key = key, Value = value });
+                store.Add(new AppSetting { Key = key, Value = value });
                 return;
             }
 
             existing.Value = value;
-            repository.Update(existing);
+            store.Update(existing);
         }
 
         private async Task UpdateRefreshSettingsAsync(RefreshSettings refreshSettings, string intervalKey, string refreshAfterKey, string delayKey)
@@ -193,11 +192,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
             var delay = GetSettingByKey(delayKey);
             delay.Value = refreshSettings.StartDelay.ToString();
 
-            repository.Update(interval);
-            repository.Update(refreshAfter);
-            repository.Update(delay);
+            store.Update(interval);
+            store.Update(refreshAfter);
+            store.Update(delay);
 
-            await repository.Save();
+            await store.Save();
         }
 
         private RefreshSettings CreateRefreshSettings(string intervalKey, string refreshAfterKey, string delayKey)
@@ -214,7 +213,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 
         private AppSetting GetSettingByKey(string key)
         {
-            var setting = repository.GetByPredicate((setting) => setting.Key == key);
+            var setting = store.FindByKey(key);
 
             return setting ?? throw new ArgumentNullException(nameof(key), "Setting with Key {key} not found");
         }
