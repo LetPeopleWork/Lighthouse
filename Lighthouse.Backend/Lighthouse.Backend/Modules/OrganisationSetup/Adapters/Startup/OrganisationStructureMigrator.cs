@@ -99,8 +99,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
 
         private async Task GiveEveryUnitItsSubset(OrganisationStructureMigrationPlan plan)
         {
-            List<WorkTrackingSystemOptionsOwner> units = [.. await context.Teams.ToListAsync(), .. await context.Portfolios.ToListAsync()];
-            foreach (var unit in units)
+            foreach (var unit in await EveryUnit())
             {
                 plan.SubsetOf(unit)?.ApplyTo(unit);
             }
@@ -115,9 +114,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
         {
             var trackers = await context.WorkTrackingSystemConnections.AsNoTracking()
                 .ToDictionaryAsync(connection => connection.Id, connection => connection.WorkTrackingSystem);
-            List<WorkTrackingSystemOptionsOwner> units = [.. await context.Teams.ToListAsync(), .. await context.Portfolios.ToListAsync()];
 
-            foreach (var unit in units.Where(unit => trackers.ContainsKey(unit.WorkTrackingSystemConnectionId)))
+            foreach (var unit in (await EveryUnit()).Where(unit => trackers.ContainsKey(unit.WorkTrackingSystemConnectionId)))
             {
                 var mapping = await mappingStore.ForConnection(unit.WorkTrackingSystemConnectionId, CancellationToken.None);
                 var subset = PlannedSubset.Within(mapping, unit, trackers[unit.WorkTrackingSystemConnectionId]);
@@ -126,21 +124,28 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
                     continue;
                 }
 
-                foreach (var lost in subset.TypesDroppedFrom(unit))
-                {
-                    context.UnitTypeLossNotices.Add(new UnitTypeLossNotice
-                    {
-                        StoredKind = LevelId.Of(unit).Key,
-                        UnitNumber = unit.Id,
-                        LostType = lost,
-                        RecordedAt = clock.Now.UtcDateTime,
-                    });
-                }
-
+                RecordTheTypesItLoses(unit, subset);
                 subset.ApplyTo(unit);
             }
 
             await context.SaveChangesAsync();
+        }
+
+        private async Task<List<WorkTrackingSystemOptionsOwner>> EveryUnit()
+            => [.. await context.Teams.ToListAsync(), .. await context.Portfolios.ToListAsync()];
+
+        private void RecordTheTypesItLoses(WorkTrackingSystemOptionsOwner unit, PlannedSubset subset)
+        {
+            foreach (var lost in subset.TypesDroppedFrom(unit))
+            {
+                context.UnitTypeLossNotices.Add(new UnitTypeLossNotice
+                {
+                    StoredKind = LevelId.Of(unit).Key,
+                    UnitNumber = unit.Id,
+                    LostType = lost,
+                    RecordedAt = clock.Now.UtcDateTime,
+                });
+            }
         }
 
         private static List<string> TypesNoLevelLists(IEnumerable<WorkTrackingSystemOptionsOwner> units, IReadOnlyList<ConnectionMapping> mappings)
