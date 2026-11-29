@@ -1168,6 +1168,134 @@ a handler registered from a module extension the block does not list
 ###### Obligations
 
 
+##### Covers
+
+P4
+
+```text
+Ada creates an API key restricted to Team 3, and the database refuses its permission rows
+```
+
+```text
+The create fails, and neither the key nor any permission row is stored
+```
+
+```text
+A key whose restriction could not be saved does not exist, so it can never act with Ada's full access
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/ApiKeyServiceCreatesAllOrNothingTest\.cs
+
+ApiKeyServiceCreatesAllOrNothingTest\.A\_key\_for\_Team\_3\_whose\_permission\_rows\_cannot\_be\_saved\_is\_not\_created
+
+```text
+The key is saved first and deleted again by a separate clean-up save after the failure instead of one transaction; between the two saves another request could read the key with no row
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+In one request, Ada's key for Team 3 fails because its permission rows are refused, then Ada creates a key for Portfolio 2
+```
+
+```text
+Only the Portfolio 2 key is stored, with its one row on Portfolio 2; nothing of the failed Team 3 key is written by the later save
+```
+
+```text
+A failed key does not come back later in the same request, with or without its restriction
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/ApiKeyServiceCreatesAllOrNothingTest\.cs
+
+ApiKeyServiceCreatesAllOrNothingTest\.A\_key\_that\_could\_not\_be\_created\_leaves\_nothing\_behind\_for\_the\_next\_key\_created\_in\_the\_same\_request
+
+```text
+A retry of the Postgres execution strategy that writes the key a second time after a transient failure; SQLite runs no retry, so this row cannot see it
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Ada creates an API key restricted to Team 3 and Portfolio 2
+```
+
+```text
+The key is stored with exactly two permission rows, Viewer on Team 3 and Viewer on Portfolio 2, and no other row
+```
+
+```text
+A restricted key is created with the access that was asked for
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/ApiKeyServiceCreatesAllOrNothingTest\.cs
+
+ApiKeyServiceCreatesAllOrNothingTest\.A\_key\_for\_Team\_3\_and\_Portfolio\_2\_is\_stored\_with\_exactly\_those\_two\_permission\_rows
+
+```text
+The key and its rows are saved in two separate commits that both succeed; only the failure rows tell one transaction from two
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Ada creates an API key with no scope
+```
+
+```text
+The key is stored with no permission row, as before
+```
+
+```text
+A key meant to carry Ada's full access is still created as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/ApiKeyServiceCreatesAllOrNothingTest\.cs
+
+ApiKeyServiceCreatesAllOrNothingTest\.A\_key\_created\_without\_a\_scope\_is\_stored\_with\_no\_permission\_row\_as\_before
+
+```text
+The key with no scope is saved outside the transaction; the stored result is the same
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows
