@@ -304,7 +304,6 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 ThroughputHistory = 30,
                 UseFixedDatesForThroughput = false,
                 FeatureWIP = 1,
-                AutomaticallyAdjustFeatureWIP = false,
                 DoneItemsCutoffDays = 365,
                 StateMappings = [],
             };

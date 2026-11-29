@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             var timeProvider = new FakeTimeProvider(DayBoundaryInstant);
             timeProvider.SetLocalTimeZone(InstanceZoneAheadOfUtc);
             var subject = TeamMetricsServiceReading(new LighthouseClock(InstanceZoneAheadOfUtc, timeProvider));
-            var team = new Team { AutomaticallyAdjustFeatureWIP = false };
+            var team = new Team();
 
             await subject.UpdateTeamMetrics(team);
 

@@ -321,7 +321,6 @@ namespace Lighthouse.Backend.Tests.API
                 DoneStates = existingTeam.DoneStates,
                 WorkItemTypes = ["User Story", "Bug"],
                 WorkTrackingSystemConnectionId = 2,
-                AutomaticallyAdjustFeatureWIP = true,
             };
 
             var subject = CreateSubject();
@@ -357,7 +356,6 @@ namespace Lighthouse.Backend.Tests.API
                 DoneStates = existingTeam.DoneStates,
                 WorkItemTypes = [.. workItemTypes],
                 WorkTrackingSystemConnectionId = 2,
-                AutomaticallyAdjustFeatureWIP = true,
             };
 
             var subject = CreateSubject();
@@ -394,7 +392,6 @@ namespace Lighthouse.Backend.Tests.API
                 DoingStates = doingStates.ToList(),
                 DoneStates = doneStates.ToList(),
                 WorkTrackingSystemConnectionId = 2,
-                AutomaticallyAdjustFeatureWIP = true,
             };
 
             var subject = CreateSubject();
@@ -429,7 +426,6 @@ namespace Lighthouse.Backend.Tests.API
                 DoneStates = existingTeam.DoneStates,
                 WorkItemTypes = ["User Story", "Bug"],
                 WorkTrackingSystemConnectionId = workTrackingSystemConnectionId,
-                AutomaticallyAdjustFeatureWIP = true,
             };
 
             var subject = CreateSubject();

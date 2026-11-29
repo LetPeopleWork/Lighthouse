@@ -406,7 +406,6 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 ["throughputHistory"] = 30,
                 ["useFixedDatesForThroughput"] = false,
                 ["featureWIP"] = 1,
-                ["automaticallyAdjustFeatureWIP"] = false,
                 ["doneItemsCutoffDays"] = 365,
                 ["stalenessThresholdDays"] = 0,
                 ["blockedStalenessThresholdDays"] = 0,

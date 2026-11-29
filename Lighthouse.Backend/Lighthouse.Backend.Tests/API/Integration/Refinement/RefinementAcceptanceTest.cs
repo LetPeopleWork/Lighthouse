@@ -386,7 +386,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
                 ThroughputHistory = ThroughputHistoryDays,
                 UseFixedDatesForThroughput = false,
                 FeatureWIP = 1,
-                AutomaticallyAdjustFeatureWIP = false,
                 DoneItemsCutoffDays = 365,
                 ServiceLevelExpectationProbability = team.SleProbability,
                 ServiceLevelExpectationRange = team.SleRange,
