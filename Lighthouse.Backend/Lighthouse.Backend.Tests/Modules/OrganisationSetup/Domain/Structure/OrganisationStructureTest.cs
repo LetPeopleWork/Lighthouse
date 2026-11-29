@@ -1,0 +1,121 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
+
+namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure
+{
+    /// <summary>An organisation has two levels, ordered from the one where the work is done, and each is renamed only with all four of its names.</summary>
+    [TestFixture]
+    public class OrganisationStructureTest
+    {
+        private static T[] Values<T>(params T[] items) => items;
+
+        private static readonly TermPair Squad = new("Squad", "Squads");
+        private static readonly TermPair Ticket = new("Ticket", "Tickets");
+        private static readonly TermPair Programme = new("Programme", "Programmes");
+        private static readonly TermPair Outcome = new("Outcome", "Outcomes");
+
+        private static OrganisationStructure Seeded() => OrganisationStructure.Seed(Squad, Ticket, Programme, Outcome);
+
+        [Test]
+        public void A_seeded_structure_puts_the_Team_level_first_and_the_Portfolio_level_above_it()
+        {
+            var levels = Seeded().Levels;
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(levels.Select(level => level.Id), Is.EqualTo(new[] { LevelId.Team, LevelId.Portfolio }));
+                Assert.That(levels.Select(level => level.Ordinal), Is.EqualTo(Values(1, 2)));
+                Assert.That(levels[0].UnitName, Is.EqualTo(Squad));
+                Assert.That(levels[0].ItemName, Is.EqualTo(Ticket));
+                Assert.That(levels[1].UnitName, Is.EqualTo(Programme));
+                Assert.That(levels[1].ItemName, Is.EqualTo(Outcome));
+            }
+        }
+
+        [Test]
+        public void Levels_given_from_the_top_are_held_from_the_one_where_the_work_is_done()
+        {
+            var structure = new OrganisationStructure([new Level(LevelId.Portfolio, 2, Programme, Outcome), new Level(LevelId.Team, 1, Squad, Ticket)]);
+
+            Assert.That(structure.Levels.Select(level => level.Id), Is.EqualTo(new[] { LevelId.Team, LevelId.Portfolio }));
+        }
+
+        [Test]
+        public void One_level_is_refused_naming_the_keys_given()
+        {
+            var refusal = Assert.Throws<ArgumentException>(() => _ = new OrganisationStructure([new Level(LevelId.Team, 1, Squad, Ticket)]));
+
+            Assert.That(refusal!.Message, Does.Contain("exactly 2 levels").And.Contain("[Team]"));
+        }
+
+        [Test]
+        public void Three_levels_are_refused()
+        {
+            Assert.Throws<ArgumentException>(() => _ = new OrganisationStructure([
+                new Level(LevelId.Team, 1, Squad, Ticket),
+                new Level(LevelId.Portfolio, 2, Programme, Outcome),
+                new Level(new LevelId("Division"), 3, Programme, Outcome),
+            ]));
+        }
+
+        [Test]
+        public void Two_levels_with_the_same_key_are_refused_naming_both()
+        {
+            var refusal = Assert.Throws<ArgumentException>(() => _ = new OrganisationStructure([new Level(LevelId.Team, 1, Squad, Ticket), new Level(LevelId.Team, 2, Programme, Outcome)]));
+
+            Assert.That(refusal!.Message, Does.Contain("[Team, Team]"));
+        }
+
+        [Test]
+        public void Renaming_a_level_changes_its_names_and_keeps_its_place_and_the_other_level()
+        {
+            var structure = Seeded();
+            var newUnit = new TermPair("Crew", "Crews");
+            var newItem = new TermPair("Job", "Jobs");
+
+            var outcome = structure.Rename(LevelId.Portfolio, newUnit, newItem);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(outcome, Is.EqualTo(new RenameOutcome.Renamed(LevelId.Portfolio)));
+                Assert.That(structure.Levels[1].UnitName, Is.EqualTo(newUnit));
+                Assert.That(structure.Levels[1].ItemName, Is.EqualTo(newItem));
+                Assert.That(structure.Levels[1].Ordinal, Is.EqualTo(2));
+                Assert.That(structure.Levels[1].Id, Is.EqualTo(LevelId.Portfolio));
+                Assert.That(structure.Levels[0].UnitName, Is.EqualTo(Squad));
+            }
+        }
+
+        [Test]
+        public void Renaming_a_level_the_organisation_does_not_have_is_refused_and_changes_nothing()
+        {
+            var structure = Seeded();
+            var division = new LevelId("Division");
+
+            var outcome = structure.Rename(division, new TermPair("Crew", "Crews"), new TermPair("Job", "Jobs"));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(outcome, Is.EqualTo(new RenameOutcome.LevelNotFound(division)));
+                Assert.That(structure.Levels.Select(level => level.UnitName), Is.EqualTo(new[] { Squad, Programme }));
+            }
+        }
+
+        [TestCase("", "Crews", "Job", "Jobs", "UnitSingular")]
+        [TestCase("Crew", " ", "Job", "Jobs", "UnitPlural")]
+        [TestCase("Crew", "Crews", "", "Jobs", "ItemSingular")]
+        [TestCase("Crew", "Crews", "Job", "  ", "ItemPlural")]
+        public void Renaming_with_an_empty_name_is_refused_naming_the_field_and_changes_nothing(string unitSingular, string unitPlural, string itemSingular, string itemPlural, string field)
+        {
+            var structure = Seeded();
+
+            var outcome = structure.Rename(LevelId.Team, new TermPair(unitSingular, unitPlural), new TermPair(itemSingular, itemPlural));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(outcome, Is.EqualTo(new RenameOutcome.NameMissing(LevelId.Team, field)));
+                Assert.That(structure.Levels[0].UnitName, Is.EqualTo(Squad));
+                Assert.That(structure.Levels[0].ItemName, Is.EqualTo(Ticket));
+            }
+        }
+    }
+}

@@ -1,0 +1,36 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs",
+      "**/Modules/OrganisationSetup/Domain/Structure/Level.cs",
+      "**/Modules/OrganisationSetup/Domain/Structure/LevelId.cs",
+      "**/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/OrganisationStructureMigrationPlan.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQuery.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/PlannedSubset.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/TerminologyWords.cs",
+      "**/Modules/OrganisationSetup/Application/Units/UnitItemTypes.cs",
+      "**/Modules/OrganisationSetup/Application/Units/UnitDirectory.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connections.ConnectionSaveServiceTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structure.OrganisationStructureMigrationPlanTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structure.OrganisationStructureQueryTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structure.TerminologyWordsTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.TerminologyServiceTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units.UnitDirectoryTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units.UnitItemTypesTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units.UnitLifecycleServiceTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units.UnitSettingsServiceTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Mapping.ConnectionMappingTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure.OrganisationStructureTest)&FullyQualifiedName!~IntegrationTest&FullyQualifiedName!~Tests.Acceptance&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Tests.Contracts&FullyQualifiedName!~Tests.Architecture&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

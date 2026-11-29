@@ -1,0 +1,47 @@
+using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Moq;
+
+namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
+{
+    /// <summary>The units on a level: the Teams on the Team level, the Portfolios on the one above, each by number.</summary>
+    [TestFixture]
+    public class UnitDirectoryTest
+    {
+        private readonly Mock<IRepository<Team>> teams = new();
+        private readonly Mock<IRepository<Portfolio>> portfolios = new();
+
+        [SetUp]
+        public void SetUp()
+        {
+            teams.Setup(repository => repository.GetAll()).Returns([new Team { Id = 5, Name = "Later", WorkTrackingSystemConnectionId = 2 }, new Team { Id = 1, Name = "First", WorkTrackingSystemConnectionId = 3 }]);
+            portfolios.Setup(repository => repository.GetAll()).Returns([new Portfolio { Id = 9, Name = "Programme", WorkTrackingSystemConnectionId = 4 }]);
+        }
+
+        private UnitDirectory Subject() => new(teams.Object, portfolios.Object);
+
+        [Test]
+        public async Task The_Team_level_lists_the_Teams_by_number()
+        {
+            Assert.That(await Subject().UnitsOn(UnitId.TeamLevel, CancellationToken.None), Is.EqualTo(new[]
+            {
+                new UnitView(UnitId.ForTeam(1), "First", 3),
+                new UnitView(UnitId.ForTeam(5), "Later", 2),
+            }));
+        }
+
+        [Test]
+        public async Task The_Portfolio_level_lists_the_Portfolios()
+        {
+            Assert.That(await Subject().UnitsOn(UnitId.PortfolioLevel, CancellationToken.None), Is.EqualTo(new[] { new UnitView(UnitId.ForPortfolio(9), "Programme", 4) }));
+        }
+
+        [Test]
+        public async Task A_level_the_organisation_does_not_have_lists_no_units()
+        {
+            Assert.That(await Subject().UnitsOn("Division", CancellationToken.None), Is.Empty);
+        }
+    }
+}

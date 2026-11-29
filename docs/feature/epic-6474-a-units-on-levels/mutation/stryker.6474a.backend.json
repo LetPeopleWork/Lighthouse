@@ -1,0 +1,70 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs",
+      "**/Modules/OrganisationSetup/Domain/Mapping/ResolveOutcome.cs",
+      "**/Modules/OrganisationSetup/Domain/Structure/Level.cs",
+      "**/Modules/OrganisationSetup/Domain/Structure/LevelId.cs",
+      "**/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs",
+      "**/Modules/OrganisationSetup/Domain/Structure/RenameOutcome.cs",
+      "**/Modules/OrganisationSetup/Domain/UnitTypeLossNotice.cs",
+      "**/Modules/OrganisationSetup/Contracts/UnitId.cs",
+      "**/Modules/OrganisationSetup/Contracts/StructureRead.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/OrganisationStructureMigrationPlan.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQuery.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/PlannedSubset.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/TerminologyWords.cs",
+      "**/Modules/OrganisationSetup/Application/TerminologyService.cs",
+      "**/Modules/OrganisationSetup/Application/Units/UnitItemTypes.cs",
+      "**/Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs",
+      "**/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs",
+      "**/Modules/OrganisationSetup/Application/Units/UnitDirectory.cs",
+      "**/Modules/OrganisationSetup/Application/Units/DeletionOutcome.cs",
+      "**/Modules/OrganisationSetup/Application/Units/UnitSaveOutcome.cs",
+      "**/Modules/OrganisationSetup/Application/Units/RefreshRequest.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingStore.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs",
+      "**/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs",
+      "**/Modules/Forecasting/Application/ForecastService.cs",
+      "**/Modules/Forecasting/Application/ForecastInputFingerprint.cs",
+      "**/Modules/Forecasting/Application/ForecastFilterRuleService.cs",
+      "**/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandler.cs",
+      "**/Modules/Forecasting/Domain/ForecastRunPlan.cs",
+      "**/Modules/Forecasting/Adapters/Startup/LeafCapacitySeeder.cs",
+      "**/Modules/FlowMetrics/Application/TeamMetricsService.cs",
+      "**/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs",
+      "**/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs",
+      "**/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepository.cs",
+      "**/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepository.cs",
+      "**/Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepository.cs",
+      "**/Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs",
+      "**/Modules/Access/Application/ApiKeyService.cs",
+      "**/Modules/WorkItems/Application/Policies/PortfolioDeletedOrphanedFeatureCleanupHandler.cs",
+      "**/Modules/WorkItems/Application/Policies/TeamDeletedRefreshLogCleanupHandler.cs",
+      "**/Models/ThroughputSettings.cs",
+      "**/Models/WorkTrackingSystemOptionsOwner.cs",
+      "**/API/Helpers/UnitRefusals.cs",
+      "**/API/Helpers/TeamExtensions.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Lighthouse.Backend.Tests.API.DTO.DeliverySufficiencyDtoTest|FullyQualifiedName~Lighthouse.Backend.Tests.API.Helpers.OwnerSettingRefusalsTest|FullyQualifiedName~Lighthouse.Backend.Tests.API.LogsControllerTest|FullyQualifiedName~Lighthouse.Backend.Tests.API.PortfolioControllerTest|FullyQualifiedName~Lighthouse.Backend.Tests.API.PortfoliosControllerTest|FullyQualifiedName~Lighthouse.Backend.Tests.API.RefinementVotesControllerTest|FullyQualifiedName~Lighthouse.Backend.Tests.API.SuggestionsControllerTest|FullyQualifiedName~Lighthouse.Backend.Tests.API.TeamControllerTest|FullyQualifiedName~Lighthouse.Backend.Tests.API.TeamsControllerTest|FullyQualifiedName~Lighthouse.Backend.Tests.Models.DeliveryJointForecastTest|FullyQualifiedName~Lighthouse.Backend.Tests.Models.FeatureUnknownForecastTest|FullyQualifiedName~Lighthouse.Backend.Tests.Models.Forecast.AggregatedWhenForecastTest|FullyQualifiedName~Lighthouse.Backend.Tests.Models.Forecast.DeliveryCompletionForecastTest|FullyQualifiedName~Lighthouse.Backend.Tests.Models.ParentSourcesOwnerWriteThroughTest|FullyQualifiedName~Lighthouse.Backend.Tests.Models.WorkTrackingSystemOptionsOwnerTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Access.Application.ApiKeyServiceTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Access.Application.UnitDeletedMembershipCleanupHandlerTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background.OverTimeHistoryFillerTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence.BlockedCountSnapshotRepositoryTests|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence.PercentilesOverTimeSnapshotRepositoryTests|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence.ProcessBehaviorSnapshotRepositoryTests|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.BaseMetricsServiceNamedCycleTimeTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.BlockedCountSeriesBuilderTests|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.ClosedInRangeCharacterisationTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.InstanceDayItemBucketingTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.MetricsAsOfGroupNameTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.NamedCycleTimeAnswerTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.PercentileSnapshotWriterTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies.BlockedCountSnapshotRecordingHandlerTests|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies.DemoBlockedHistoryBackfillHandlerTests|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies.DemoPercentilesBackfillHandlerTests|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies.PercentilesOverTimeRecordingHandlerTests|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies.ProcessBehaviorRecordingHandlerTests|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies.UnitDeletedSnapshotCleanupHandlerTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.PortfolioWorkItemAgeAsOfDateTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.ProcessBehaviorSnapshotWriterTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.TeamMetricsServiceSnapshotTests|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.TeamMetricsServiceTests|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.TeamWorkItemAgeAsOfDateTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence.LeafCapacityStoreTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Forecasting.Application.APortfolioForecast|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Forecasting.Application.ForecastDrawCoordinatesTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Forecasting.Application.ForecastInputFingerprintTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Forecasting.Application.ForecastServiceCrossTeamDependencyTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Forecasting.Application.ForecastServiceDependencyTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Forecasting.Application.ForecastServiceSchedulerTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Forecasting.Application.ForecastServiceStartDayTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Forecasting.Application.ForecastServiceTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Forecasting.Application.MultiTeamJointForecastTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies.TeamDeletedForecastRetriggerHandlerTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Forecasting.Domain.ForecastRunThatCannotEndTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connections.ConnectionSaveServiceTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structure.OrganisationStructureMigrationPlanTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structure.OrganisationStructureQueryTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structure.TerminologyWordsTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.TerminologyServiceTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units.UnitDirectoryTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units.UnitItemTypesTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units.UnitLifecycleServiceTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units.UnitSettingsServiceTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Mapping.ConnectionMappingTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure.OrganisationStructureTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Refinement.Application.RefinementViewQueryTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Refinement.Application.SizingLogCommandsTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Reports.Application.ReportBulkCommandsTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Reports.Application.ReportBulkRemoverTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Reports.Application.ReportLoggingTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connectors.Csv.CsvCancellationGranularityTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connectors.Jira.IssueFactoryTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connectors.Jira.JiraReleaseSweepLineTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.WorkItemStateTransitionMapperTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.WorkItems.Application.DefaultFeatureSizingTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies.PortfolioDeletedOrphanedFeatureCleanupHandlerTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies.TeamDeletedRefreshLogCleanupHandlerTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.WorkItems.Domain.FetchFingerprintAcrossTheConnectionDefaultsUpgradeTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.WorkItems.Domain.FetchFingerprintTest|FullyQualifiedName~Lighthouse.Backend.Tests.Platform.UsageData.UsageDataGateBudgetTests|FullyQualifiedName~Lighthouse.Backend.Tests.Platform.UsageData.UsageDataGateReportingTests|FullyQualifiedName~Lighthouse.Backend.Tests.Services.Implementation.DomainEvents.SnapshotRecordedDayInstanceZoneTest|FullyQualifiedName~Lighthouse.Backend.Tests.Services.Implementation.Repositories.FeatureRepositoryTest|FullyQualifiedName~Lighthouse.Backend.Tests.Services.Implementation.Repositories.ForecastConfirmationRepositoryRelationalTest|FullyQualifiedName~Lighthouse.Backend.Tests.Services.Implementation.Seeding.CategoryListNormalisationSeederTests|FullyQualifiedName~Lighthouse.Backend.Tests.Services.Implementation.Seeding.TerminologySeederTests|FullyQualifiedName~Lighthouse.Backend.Tests.Startup.LoggingConfiguratorTest)&FullyQualifiedName!~IntegrationTest&FullyQualifiedName!~Tests.Acceptance&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Tests.Contracts&FullyQualifiedName!~Tests.Architecture&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
