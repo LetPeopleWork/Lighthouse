@@ -151,6 +151,12 @@ namespace Lighthouse.Backend.Tests.Architecture
             new(nameof(WorkTrackingSystemConnection.WriteBackMappingDefinitions), Cost.Nothing, "Write-back is an outbound path; it shapes nothing that is fetched."),
 
             // --- Excluded: derived, or evaluated over the stored set every cycle ---
+            new(nameof(WorkTrackingSystemOptionsOwner.ItemTypeSubset), Cost.Nothing,
+                "Written together with WorkItemTypes, which holds the same list and is in the fingerprint."),
+            new(nameof(WorkTrackingSystemOptionsOwner.WorkItemTypesAsWritten), Cost.Nothing,
+                "A copy of the list last written, kept only to tell an older release's edit apart; never sent to a tracker."),
+            new(nameof(WorkTrackingSystemOptionsOwner.NeedsItemTypes), Cost.Nothing,
+                "A marked unit is not fetched at all, so it shapes no fetch; its stored data is kept."),
             new("AllStates", Cost.Nothing, "Derived from the three state columns and the mappings, all of which are registered."),
             new("OpenStates", Cost.Nothing, "Derived, as AllStates."),
             new(nameof(Portfolio.IgnoreDependencies), Cost.Nothing,

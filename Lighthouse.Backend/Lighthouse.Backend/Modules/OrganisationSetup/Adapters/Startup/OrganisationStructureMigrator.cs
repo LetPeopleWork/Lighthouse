@@ -1,8 +1,10 @@
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
+using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Platform.Seeding;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,19 +12,23 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
 {
     /// <summary>
     /// Builds the two levels and every connection's type mapping on the first start after the upgrade, in one
-    /// transaction that is checked before it commits. Later starts find the structure and leave it alone.
+    /// transaction that is checked before it commits, and gives every unit its share of its level's list. Later
+    /// starts leave the structure alone and read again, within its connection's list, every unit the previous
+    /// release edited or added.
     /// </summary>
     public sealed class OrganisationStructureMigrator(
         LighthouseAppContext context,
         IOrganisationStructureStore structureStore,
         IConnectionMappingStore mappingStore,
+        ILighthouseClock clock,
         ILogger<OrganisationStructureMigrator> logger) : ISeeder
     {
         public async Task Seed()
         {
             if (await structureStore.Load(CancellationToken.None) is not null)
             {
-                logger.LogDebug("The organisation structure exists already; nothing to upgrade");
+                logger.LogDebug("The organisation structure exists already; reading again the units an older release changed");
+                await ReadAgainTheUnitsAnOlderReleaseChanged();
                 return;
             }
 
@@ -84,9 +90,57 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
                     + "and report this message with the units it names.");
             }
 
+            await GiveEveryUnitItsSubset(plan);
+
             await transaction.CommitAsync();
             logger.LogInformation("Built the organisation structure: {Levels} levels, {Connections} connection mappings",
                 plan.Levels.Count, plan.Mappings.Select(mapping => mapping.ConnectionId).Distinct().Count());
+        }
+
+        private async Task GiveEveryUnitItsSubset(OrganisationStructureMigrationPlan plan)
+        {
+            List<WorkTrackingSystemOptionsOwner> units = [.. await context.Teams.ToListAsync(), .. await context.Portfolios.ToListAsync()];
+            foreach (var unit in units)
+            {
+                plan.SubsetOf(unit)?.ApplyTo(unit);
+            }
+
+            await context.SaveChangesAsync();
+        }
+
+        // The previous release writes only WorkItemTypes, so a unit it edited or created reads differently from
+        // what this release wrote. The list of its connection is never widened: a type it does not hold is dropped
+        // from the unit, and the drop is recorded so it can be shown.
+        private async Task ReadAgainTheUnitsAnOlderReleaseChanged()
+        {
+            var trackers = await context.WorkTrackingSystemConnections.AsNoTracking()
+                .ToDictionaryAsync(connection => connection.Id, connection => connection.WorkTrackingSystem);
+            List<WorkTrackingSystemOptionsOwner> units = [.. await context.Teams.ToListAsync(), .. await context.Portfolios.ToListAsync()];
+
+            foreach (var unit in units.Where(unit => trackers.ContainsKey(unit.WorkTrackingSystemConnectionId)))
+            {
+                var mapping = await mappingStore.ForConnection(unit.WorkTrackingSystemConnectionId, CancellationToken.None);
+                var subset = PlannedSubset.Within(mapping, unit, trackers[unit.WorkTrackingSystemConnectionId]);
+                if (subset.IsReadBy(unit))
+                {
+                    continue;
+                }
+
+                foreach (var lost in subset.TypesDroppedFrom(unit))
+                {
+                    context.UnitTypeLossNotices.Add(new UnitTypeLossNotice
+                    {
+                        StoredKind = unit is Team ? nameof(Team) : nameof(Portfolio),
+                        UnitNumber = unit.Id,
+                        LostType = lost,
+                        RecordedAt = clock.Now.UtcDateTime,
+                    });
+                }
+
+                subset.ApplyTo(unit);
+            }
+
+            await context.SaveChangesAsync();
         }
 
         private static List<string> TypesNoLevelLists(IEnumerable<WorkTrackingSystemOptionsOwner> units, IReadOnlyList<ConnectionMapping> mappings)

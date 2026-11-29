@@ -10,9 +10,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
     {
         public async Task<ConnectionMapping> ForConnection(int connectionId, CancellationToken cancellationToken)
         {
-            var stored = await context.ConnectionMappings
-                .Include(mapping => mapping.Levels)
-                .SingleOrDefaultAsync(mapping => mapping.ConnectionId == connectionId, cancellationToken);
+            var stored = await Tracked(connectionId, cancellationToken);
             if (stored is not null)
             {
                 return ToMapping(stored);
@@ -41,13 +39,19 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
 
         public async Task Save(ConnectionMapping mapping, CancellationToken cancellationToken)
         {
-            var stored = await context.ConnectionMappings
-                .Include(record => record.Levels)
-                .SingleOrDefaultAsync(record => record.ConnectionId == mapping.ConnectionId, cancellationToken);
+            var stored = await Tracked(mapping.ConnectionId, cancellationToken);
 
             Stage(mapping, stored);
             await context.SaveChangesAsync(cancellationToken);
         }
+
+        // A row staged earlier in this unit of work, such as the create defaults a first need added, is not in the
+        // database yet; it is the one to read and change, or a second row for the same connection would be added.
+        private async Task<ConnectionMappingRecord?> Tracked(int connectionId, CancellationToken cancellationToken)
+            => context.ConnectionMappings.Local.FirstOrDefault(mapping => mapping.ConnectionId == connectionId)
+                ?? await context.ConnectionMappings
+                    .Include(mapping => mapping.Levels)
+                    .SingleOrDefaultAsync(mapping => mapping.ConnectionId == connectionId, cancellationToken);
 
         private void Stage(ConnectionMapping mapping, ConnectionMappingRecord? stored)
         {

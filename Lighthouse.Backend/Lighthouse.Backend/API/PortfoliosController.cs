@@ -118,7 +118,10 @@ namespace Lighthouse.Backend.API
 
             newPortfolio.SyncWithPortfolioSettings(portfolioSetting, teamRepository);
 
-            await unitLifecycle.CreatePortfolio(newPortfolio, cancellationToken);
+            if (await unitLifecycle.CreatePortfolio(newPortfolio, cancellationToken) is UnitSaveOutcome.ItemTypeNotMapped refused)
+            {
+                return this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused);
+            }
 
             await rbacAdministrationService.EnsureCreatorPortfolioAdminAsync(User, newPortfolio.Id, cancellationToken);
 

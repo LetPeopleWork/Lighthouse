@@ -148,6 +148,6 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         }
 
         private UnitSettingsService CreateSubject()
-            => new(teamRepositoryMock.Object, portfolioRepositoryMock.Object, teamUpdaterMock.Object, portfolioUpdaterMock.Object);
+            => new(teamRepositoryMock.Object, portfolioRepositoryMock.Object, teamUpdaterMock.Object, portfolioUpdaterMock.Object, Mock.Of<IUnitItemTypes>());
     }
 }

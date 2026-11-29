@@ -42,6 +42,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping
         // Linear has no item types: a unit there reads every item its query returns.
         public static bool UsesItemTypes(WorkTrackingSystems tracker) => tracker != WorkTrackingSystems.Linear;
 
+        // A Jira, Azure DevOps or CSV query is narrowed by its item types, so a unit there with none would fetch
+        // nothing and lose its data; ServiceNow and Linear read what their query returns.
+        public static bool NeedsItemTypes(WorkTrackingSystems tracker, IReadOnlyCollection<string> types)
+            => types.Count == 0 && tracker is WorkTrackingSystems.Jira or WorkTrackingSystems.AzureDevOps or WorkTrackingSystems.Csv;
+
         public ResolveOutcome Resolve(LevelId level, IEnumerable<string> requested)
         {
             var listed = TypesOn(level);

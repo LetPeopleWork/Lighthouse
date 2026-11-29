@@ -10,13 +10,14 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
         IRepository<Team> teamRepository,
         IPortfolioRepository portfolioRepository,
         ITeamUpdater teamUpdater,
-        IPortfolioUpdater portfolioUpdater) : IUnitSettings
+        IPortfolioUpdater portfolioUpdater,
+        IUnitItemTypes unitItemTypes) : IUnitSettings
     {
         public Task<UnitSaveOutcome> SaveTeam(int teamId, Action<Team> applyRequestedSettings, CancellationToken cancellationToken)
-            => Saved(teamRepository, UnitId.ForTeam(teamId), applyRequestedSettings);
+            => Saved(teamRepository, UnitId.ForTeam(teamId), applyRequestedSettings, cancellationToken);
 
         public Task<UnitSaveOutcome> SavePortfolio(int portfolioId, Action<Portfolio> applyRequestedSettings, CancellationToken cancellationToken)
-            => Saved(portfolioRepository, UnitId.ForPortfolio(portfolioId), applyRequestedSettings);
+            => Saved(portfolioRepository, UnitId.ForPortfolio(portfolioId), applyRequestedSettings, cancellationToken);
 
         public Task<RefreshRequest> RequestRefresh(UnitId unit, CancellationToken cancellationToken)
         {
@@ -33,7 +34,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             return Task.FromResult<RefreshRequest>(new RefreshRequest.UnitToRefreshNotFound(unit));
         }
 
-        private static async Task<UnitSaveOutcome> Saved<TUnit>(IRepository<TUnit> units, UnitId unit, Action<TUnit> applyRequestedSettings)
+        private async Task<UnitSaveOutcome> Saved<TUnit>(IRepository<TUnit> units, UnitId unit, Action<TUnit> applyRequestedSettings, CancellationToken cancellationToken)
             where TUnit : WorkTrackingSystemOptionsOwner
         {
             var stored = units.GetById(unit.Number);
@@ -43,6 +44,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             }
 
             applyRequestedSettings(stored);
+
+            // Refused before anything is saved: the request's changes stay on this unit of work, which is dropped.
+            if (await unitItemTypes.NarrowToItsLevel(stored, cancellationToken) is { } refused)
+            {
+                return refused;
+            }
 
             units.Update(stored);
             await units.Save();
@@ -60,6 +67,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
                 return new RefreshRequest.UnitToRefreshNotFound(unit);
             }
 
+            if (team.NeedsItemTypes)
+            {
+                return new RefreshRequest.UnitNeedsItemTypes(unit);
+            }
+
             await portfolioRepository.ForgetForecastInputs(portfolioRepository.GetPortfolioIdsForTeam(team.Id), cancellationToken);
             teamUpdater.TriggerUpdate(team.Id);
 
@@ -68,6 +80,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 
         private async Task<RefreshRequest> RefreshPortfolio(UnitId unit, CancellationToken cancellationToken)
         {
+            if (portfolioRepository.GetById(unit.Number) is { NeedsItemTypes: true })
+            {
+                return new RefreshRequest.UnitNeedsItemTypes(unit);
+            }
+
             await portfolioRepository.ForgetForecastInputs([unit.Number], cancellationToken);
             portfolioUpdater.TriggerUpdate(unit.Number);
 

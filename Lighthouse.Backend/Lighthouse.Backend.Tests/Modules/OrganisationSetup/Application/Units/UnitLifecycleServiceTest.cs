@@ -69,7 +69,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
             var whatHappened = new List<string>();
             teamRepositoryMock.Setup(x => x.Save()).Callback(() => { team.Id = 7; whatHappened.Add("saved"); }).Returns(Task.CompletedTask);
 
-            await new UnitLifecycleService(teamRepositoryMock.Object, portfolioRepositoryMock.Object, updateQueueServiceMock.Object, new RecordingDispatcher(whatHappened))
+            await new UnitLifecycleService(teamRepositoryMock.Object, portfolioRepositoryMock.Object, updateQueueServiceMock.Object, new RecordingDispatcher(whatHappened), Mock.Of<IUnitItemTypes>())
                 .CreateTeam(team, aborted.Token);
 
             Assert.That(whatHappened, Is.EqualTo(SavedThenAnnouncedTeam7),
@@ -201,7 +201,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         }
 
         private UnitLifecycleService CreateSubject()
-            => new(teamRepositoryMock.Object, portfolioRepositoryMock.Object, updateQueueServiceMock.Object, domainEventDispatcherMock.Object);
+            => new(teamRepositoryMock.Object, portfolioRepositoryMock.Object, updateQueueServiceMock.Object, domainEventDispatcherMock.Object, Mock.Of<IUnitItemTypes>());
 
         private sealed class RecordingDispatcher(List<string> whatHappened) : IDomainEventDispatcher
         {

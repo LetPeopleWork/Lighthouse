@@ -92,6 +92,11 @@ namespace Lighthouse.Backend.API
                 return NotFound(null);
             }
 
+            if (refresh is RefreshRequest.UnitNeedsItemTypes)
+            {
+                return this.NeedsItemTypes();
+            }
+
             return Ok();
         }
 
@@ -140,6 +145,11 @@ namespace Lighthouse.Backend.API
 
                 savedTeam = team;
             }, HttpContext?.RequestAborted ?? default);
+
+            if (outcome is UnitSaveOutcome.ItemTypeNotMapped refused)
+            {
+                return this.ItemTypeNotOnLevel(UnitRefusals.TeamItemTypeNotOnLevel, refused);
+            }
 
             if (outcome is not UnitSaveOutcome.UnitSaved || savedTeam is null)
             {

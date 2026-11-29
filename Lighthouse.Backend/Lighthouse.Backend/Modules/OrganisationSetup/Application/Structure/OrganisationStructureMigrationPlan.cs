@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
@@ -10,20 +11,25 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
     /// </summary>
     public sealed class OrganisationStructureMigrationPlan
     {
-        internal OrganisationStructureMigrationPlan(IReadOnlyList<PlannedLevel> levels, IReadOnlyList<PlannedMapping> mappings)
+        internal OrganisationStructureMigrationPlan(IReadOnlyList<PlannedLevel> levels, IReadOnlyList<PlannedMapping> mappings, IReadOnlyList<PlannedSubset> subsets)
         {
             Levels = levels;
             Mappings = mappings;
+            Subsets = subsets;
         }
 
         public IReadOnlyList<PlannedLevel> Levels { get; }
 
         public IReadOnlyList<PlannedMapping> Mappings { get; }
 
-        public IReadOnlyList<PlannedSubset> Subsets { get; } = [];
+        /// <summary>Every unit's types in its connection's spelling, and which Jira, Azure DevOps or CSV units have none.</summary>
+        public IReadOnlyList<PlannedSubset> Subsets { get; }
 
         internal OrganisationStructure TheStructure()
             => new([.. Levels.Select(level => new Level(level.Id, level.Ordinal, level.UnitName, level.ItemName))]);
+
+        internal PlannedSubset? SubsetOf(WorkTrackingSystemOptionsOwner unit)
+            => Subsets.FirstOrDefault(subset => subset.Unit == (unit is Team ? UnitId.ForTeam(unit.Id) : UnitId.ForPortfolio(unit.Id)));
 
         internal IEnumerable<ConnectionMapping> TheConnectionMappings()
             => Mappings
@@ -49,7 +55,17 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
                 })
                 .ToList();
 
-            return new OrganisationStructureMigrationPlan(levels, mappings);
+            var connectionMappings = mappings
+                .GroupBy(mapping => mapping.ConnectionId)
+                .ToDictionary(connection => connection.Key, connection => ConnectionMapping.From(connection.Key, connection.ToDictionary(mapping => mapping.Level, mapping => mapping.Types)));
+            var trackers = connections.ToDictionary(connection => connection.Id, connection => connection.WorkTrackingSystem);
+
+            var subsets = teams.Cast<WorkTrackingSystemOptionsOwner>().Concat(portfolios)
+                .Where(unit => connectionMappings.ContainsKey(unit.WorkTrackingSystemConnectionId))
+                .Select(unit => PlannedSubset.Within(connectionMappings[unit.WorkTrackingSystemConnectionId], unit, trackers[unit.WorkTrackingSystemConnectionId]))
+                .ToList();
+
+            return new OrganisationStructureMigrationPlan(levels, mappings, subsets);
         }
 
         private static List<WorkTrackingSystemOptionsOwner> OnConnection(IEnumerable<WorkTrackingSystemOptionsOwner> units, WorkTrackingSystemConnection connection)

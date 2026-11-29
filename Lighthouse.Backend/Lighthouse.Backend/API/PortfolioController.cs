@@ -65,7 +65,12 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.PortfolioWrite, ScopeIdRouteKey = "portfolioId")]
         public async Task<ActionResult> UpdateFeaturesForPortfolio(int portfolioId, CancellationToken cancellationToken)
         {
-            await unitSettings.RequestRefresh(UnitId.ForPortfolio(portfolioId), cancellationToken);
+            var refresh = await unitSettings.RequestRefresh(UnitId.ForPortfolio(portfolioId), cancellationToken);
+
+            if (refresh is RefreshRequest.UnitNeedsItemTypes)
+            {
+                return this.NeedsItemTypes();
+            }
 
             return Ok();
         }
@@ -160,13 +165,15 @@ namespace Lighthouse.Backend.API
                 savedPortfolio = portfolio;
             }, HttpContext?.RequestAborted ?? default);
 
-            if (outcome is not UnitSaveOutcome.UnitSaved || savedPortfolio is null)
-            {
-                return NotFound();
-            }
-
-            return Ok(new PortfolioSettingDto(savedPortfolio));
+            return AnswerTo(outcome, savedPortfolio);
         }
+
+        private ActionResult<PortfolioSettingDto> AnswerTo(UnitSaveOutcome outcome, Portfolio? savedPortfolio) => outcome switch
+        {
+            UnitSaveOutcome.ItemTypeNotMapped refused => this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused),
+            UnitSaveOutcome.UnitSaved when savedPortfolio is not null => Ok(new PortfolioSettingDto(savedPortfolio)),
+            _ => NotFound(),
+        };
 
         // The settings leave out an Owning Team the caller cannot read, so the form sends no owner back.
         // That must not read as "clear the owner", or any save by such a caller would wipe it. The stored owner

@@ -50,8 +50,20 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// </summary>
         private CancellationToken Stopping => cancellationContext.Current;
 
+        // A query narrowed by no item type finds nothing, and a refresh would then remove everything the unit held.
+        private SyncOutcome KeptBecauseItNeedsItemTypes(WorkTrackingSystemOptionsOwner unit)
+        {
+            logger.LogInformation("Not refreshing {UnitName}: it reads no item types, so its data is kept until one is ticked", unit.Name);
+            return new SyncOutcome(SyncMode.Delta, 0, 0) { Reason = "needs item types" };
+        }
+
         public async Task<SyncOutcome> UpdateFeaturesForPortfolio(Portfolio portfolio)
         {
+            if (portfolio.NeedsItemTypes)
+            {
+                return KeptBecauseItNeedsItemTypes(portfolio);
+            }
+
             logger.LogInformation("Updating Features for Portfolio {PortfolioName}", portfolio.Name);
 
             var fetchShape = FetchShape.Of(portfolio);
@@ -77,6 +89,11 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
         public async Task<SyncOutcome> UpdateWorkItemsForTeam(Team team)
         {
+            if (team.NeedsItemTypes)
+            {
+                return KeptBecauseItNeedsItemTypes(team);
+            }
+
             logger.LogInformation("Updating Work Items for Team {TeamName}", team.Name);
 
             var fetchShape = FetchShape.Of(team);

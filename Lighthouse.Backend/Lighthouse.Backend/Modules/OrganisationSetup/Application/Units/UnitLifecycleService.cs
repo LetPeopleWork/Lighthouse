@@ -14,10 +14,17 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
         IRepository<Team> teamRepository,
         IPortfolioRepository portfolioRepository,
         IUpdateQueueService updateQueueService,
-        IDomainEventDispatcher domainEventDispatcher) : IUnitLifecycle
+        IDomainEventDispatcher domainEventDispatcher,
+        IUnitItemTypes unitItemTypes) : IUnitLifecycle
     {
         public async Task<UnitSaveOutcome> CreateTeam(Team team, CancellationToken cancellationToken)
         {
+            if (await unitItemTypes.NarrowToItsLevel(team, cancellationToken) is { } refused)
+            {
+                await KeepTheListTheRefusalWasJudgedAgainst(teamRepository);
+                return refused;
+            }
+
             teamRepository.Add(team);
             await teamRepository.Save();
 
@@ -26,6 +33,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 
         public async Task<UnitSaveOutcome> CreatePortfolio(Portfolio portfolio, CancellationToken cancellationToken)
         {
+            if (await unitItemTypes.NarrowToItsLevel(portfolio, cancellationToken) is { } refused)
+            {
+                await KeepTheListTheRefusalWasJudgedAgainst(portfolioRepository);
+                return refused;
+            }
+
             portfolioRepository.Add(portfolio);
             await portfolioRepository.Save();
 
@@ -46,6 +59,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 
             return Task.FromResult<DeletionOutcome>(new DeletionOutcome.UnitNotFound(unit));
         }
+
+        // Nothing of the refused unit is staged, so this saves only the connection's list that a first need created
+        // with today's defaults; the next unit on that connection is judged against the same list.
+        private static Task KeepTheListTheRefusalWasJudgedAgainst<TUnit>(IRepository<TUnit> units) where TUnit : class
+            => units.Save();
 
         private async Task<UnitSaveOutcome> Announced(UnitId unit, CancellationToken cancellationToken)
         {

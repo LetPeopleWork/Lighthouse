@@ -73,6 +73,12 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             new("Portfolios", "ParentSources", "TEXT", "AddParentSources"),
             new("WorkTrackingSystemConnections", "ParentSourcesForTeams", "TEXT", "AddParentSources"),
             new("WorkTrackingSystemConnections", "ParentSourcesForPortfolios", "TEXT", "AddParentSources"),
+            new("Teams", "ItemTypeSubset", "TEXT", "AddUnitItemTypeSubsets", PostgresType: "text[]"),
+            new("Teams", "NeedsItemTypes", "INTEGER", "AddUnitItemTypeSubsets", PostgresType: "boolean"),
+            new("Teams", "WorkItemTypesAsWritten", "TEXT", "AddUnitItemTypeSubsets", PostgresType: "text[]"),
+            new("Portfolios", "ItemTypeSubset", "TEXT", "AddUnitItemTypeSubsets", PostgresType: "text[]"),
+            new("Portfolios", "NeedsItemTypes", "INTEGER", "AddUnitItemTypeSubsets", PostgresType: "boolean"),
+            new("Portfolios", "WorkItemTypesAsWritten", "TEXT", "AddUnitItemTypeSubsets", PostgresType: "text[]"),
         ];
 
         /// <summary>Call right after rolling back, before seeding through the EF model.</summary>

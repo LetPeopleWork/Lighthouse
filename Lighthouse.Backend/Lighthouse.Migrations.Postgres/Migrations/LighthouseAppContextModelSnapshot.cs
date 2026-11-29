@@ -17,7 +17,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128175250_AddOrganisationStructure";
+    public override string LastMigrationId => "20261129093814_AddUnitItemTypeSubsets";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1119,9 +1119,16 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .HasColumnType("boolean")
                     .HasDefaultValue(true);
 
+                b.PrimitiveCollection<List<string>>("ItemTypeSubset")
+                    .IsRequired()
+                    .HasColumnType("text[]");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasColumnType("text");
+
+                b.Property<bool>("NeedsItemTypes")
+                    .HasColumnType("boolean");
 
                 b.PrimitiveCollection<List<string>>("OverrideRealChildCountStates")
                     .IsRequired()
@@ -1206,6 +1213,10 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .HasColumnType("text[]");
 
                 b.PrimitiveCollection<List<string>>("WorkItemTypes")
+                    .IsRequired()
+                    .HasColumnType("text[]");
+
+                b.PrimitiveCollection<List<string>>("WorkItemTypesAsWritten")
                     .IsRequired()
                     .HasColumnType("text[]");
 
@@ -1567,9 +1578,16 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<string>("ForecastFilterRuleSetJson")
                     .HasColumnType("text");
 
+                b.PrimitiveCollection<List<string>>("ItemTypeSubset")
+                    .IsRequired()
+                    .HasColumnType("text[]");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasColumnType("text");
+
+                b.Property<bool>("NeedsItemTypes")
+                    .HasColumnType("boolean");
 
                 b.Property<int?>("OwnEstimationAdditionalFieldDefinitionId")
                     .HasColumnType("integer")
@@ -1644,6 +1662,10 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .HasColumnType("text[]");
 
                 b.PrimitiveCollection<List<string>>("WorkItemTypes")
+                    .IsRequired()
+                    .HasColumnType("text[]");
+
+                b.PrimitiveCollection<List<string>>("WorkItemTypesAsWritten")
                     .IsRequired()
                     .HasColumnType("text[]");
 
@@ -2119,6 +2141,33 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("OrganisationStructures");
+            });
+
+        modelBuilder.Entity("Lighthouse.Backend.Modules.OrganisationSetup.Domain.UnitTypeLossNotice", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("LostType")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<DateTime>("RecordedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("StoredKind")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<int>("UnitNumber")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.ToTable("UnitTypeLossNotices");
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.Forecast.StartForecast", b =>

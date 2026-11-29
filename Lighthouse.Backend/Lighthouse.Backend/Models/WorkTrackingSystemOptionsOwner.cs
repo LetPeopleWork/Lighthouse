@@ -23,19 +23,32 @@ namespace Lighthouse.Backend.Models
 
         public abstract List<string> WorkItemTypes { get; set; }
 
-        // Not stored yet: the columns arrive with the migration that starts writing them.
-
         /// <summary>The item types this unit picked from the ones its connection maps to its level.</summary>
-        [NotMapped]
         public List<string> ItemTypeSubset { get; set; } = [];
 
         /// <summary>A unit on a tracker that needs item types and has none: it is not fetched, and keeps its data.</summary>
-        [NotMapped]
         public bool NeedsItemTypes { get; set; }
 
         /// <summary>The list this release last wrote into <see cref="WorkItemTypes"/>, so an edit by an older release can be told apart.</summary>
-        [NotMapped]
         public List<string> WorkItemTypesAsWritten { get; set; } = [];
+
+        /// <summary>
+        /// Reads only these types, already narrowed to its connection's list for its level. The previous release
+        /// reads <see cref="WorkItemTypes"/>, so it is written the same list and stays able to fetch after a downgrade.
+        /// </summary>
+        public void ReadOnly(IReadOnlyList<string> types, bool needsItemTypes)
+        {
+            ItemTypeSubset = [.. types];
+            WorkItemTypes = [.. types];
+            WorkItemTypesAsWritten = [.. types];
+            NeedsItemTypes = needsItemTypes;
+        }
+
+        public bool ReadsExactly(IReadOnlyList<string> types, bool needsItemTypes)
+            => NeedsItemTypes == needsItemTypes
+                && ItemTypeSubset.SequenceEqual(types, StringComparer.Ordinal)
+                && WorkItemTypes.SequenceEqual(types, StringComparer.Ordinal)
+                && WorkItemTypesAsWritten.SequenceEqual(types, StringComparer.Ordinal);
 
         public List<string> ToDoStates { get; set; } = new List<string> { "New", "Proposed", "To Do" };
 

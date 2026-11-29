@@ -42,6 +42,7 @@ namespace Lighthouse.Backend.Factories
                 DataRetrievalValue = ParseCsv(name)
             };
 
+            demoProject.ReadOnly(demoProject.WorkItemTypes, needsItemTypes: false);
             return demoProject;
         }
 
@@ -72,6 +73,7 @@ namespace Lighthouse.Backend.Factories
                 demoTeam.OwnEstimation(new EstimationBundle(StoryPointsFieldId, StoryPoints, false, []));
             }
 
+            demoTeam.ReadOnly(demoTeam.WorkItemTypes, needsItemTypes: false);
             return demoTeam;
         }
 

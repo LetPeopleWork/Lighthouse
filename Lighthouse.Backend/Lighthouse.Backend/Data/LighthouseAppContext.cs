@@ -14,6 +14,7 @@ using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Models.OptionalFeatures;
 using Lighthouse.Backend.Models.UsageData;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
+using UnitTypeLossNotice = Lighthouse.Backend.Modules.OrganisationSetup.Domain.UnitTypeLossNotice;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -112,6 +113,8 @@ namespace Lighthouse.Backend.Data
         public DbSet<ConnectionMappingRecord> ConnectionMappings { get; set; } = null!;
 
         public DbSet<ConnectionLevelMappingRecord> ConnectionLevelMappings { get; set; } = null!;
+
+        public DbSet<UnitTypeLossNotice> UnitTypeLossNotices { get; set; } = null!;
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -758,6 +761,14 @@ namespace Lighthouse.Backend.Data
             {
                 entity.ToTable("ConnectionLevelMappings");
                 entity.HasKey(level => new { level.ConnectionId, level.LevelKey });
+            });
+
+            modelBuilder.Entity<UnitTypeLossNotice>(entity =>
+            {
+                entity.ToTable("UnitTypeLossNotices");
+                entity.HasKey(notice => notice.Id);
+                entity.Property(notice => notice.StoredKind).IsRequired();
+                entity.Property(notice => notice.LostType).IsRequired();
             });
         }
 

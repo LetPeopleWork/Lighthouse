@@ -162,7 +162,10 @@ namespace Lighthouse.Backend.API
                 }
             }
 
-            await unitLifecycle.CreateTeam(newTeam, cancellationToken);
+            if (await unitLifecycle.CreateTeam(newTeam, cancellationToken) is UnitSaveOutcome.ItemTypeNotMapped refused)
+            {
+                return this.ItemTypeNotOnLevel(UnitRefusals.TeamItemTypeNotOnLevel, refused);
+            }
 
             await rbacAdministrationService.EnsureCreatorTeamAdminAsync(User, newTeam.Id, cancellationToken);
 

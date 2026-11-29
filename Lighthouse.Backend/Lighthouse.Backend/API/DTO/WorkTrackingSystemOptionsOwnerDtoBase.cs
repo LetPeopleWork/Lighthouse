@@ -17,6 +17,7 @@ namespace Lighthouse.Backend.API.DTO
             ServiceLevelExpectationProbability = workTrackingSystemOptionsOwner.ServiceLevelExpectationProbability;
             ServiceLevelExpectationRange = workTrackingSystemOptionsOwner.ServiceLevelExpectationRange;
             SystemWIPLimit = workTrackingSystemOptionsOwner.SystemWIPLimit;
+            NeedsItemTypes = workTrackingSystemOptionsOwner.NeedsItemTypes;
         }
 
         public string Name { get; set; }
@@ -32,6 +33,9 @@ namespace Lighthouse.Backend.API.DTO
         public int ServiceLevelExpectationRange { get; }
 
         public int SystemWIPLimit { get; }
+
+        /// <summary>A Jira, Azure DevOps or CSV unit that reads no item types: it is not refreshed until one is ticked.</summary>
+        public bool NeedsItemTypes { get; }
 
     }
 }

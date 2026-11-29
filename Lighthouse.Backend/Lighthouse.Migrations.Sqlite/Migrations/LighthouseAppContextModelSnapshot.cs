@@ -15,7 +15,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128175242_AddOrganisationStructure";
+    public override string LastMigrationId => "20261129093805_AddUnitItemTypeSubsets";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1063,9 +1063,16 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .HasColumnType("INTEGER")
                     .HasDefaultValue(true);
 
+                b.PrimitiveCollection<string>("ItemTypeSubset")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasColumnType("TEXT");
+
+                b.Property<bool>("NeedsItemTypes")
+                    .HasColumnType("INTEGER");
 
                 b.PrimitiveCollection<string>("OverrideRealChildCountStates")
                     .IsRequired()
@@ -1150,6 +1157,10 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT");
 
                 b.PrimitiveCollection<string>("WorkItemTypes")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.PrimitiveCollection<string>("WorkItemTypesAsWritten")
                     .IsRequired()
                     .HasColumnType("TEXT");
 
@@ -1497,9 +1508,16 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<string>("ForecastFilterRuleSetJson")
                     .HasColumnType("TEXT");
 
+                b.PrimitiveCollection<string>("ItemTypeSubset")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasColumnType("TEXT");
+
+                b.Property<bool>("NeedsItemTypes")
+                    .HasColumnType("INTEGER");
 
                 b.Property<int?>("OwnEstimationAdditionalFieldDefinitionId")
                     .HasColumnType("INTEGER")
@@ -1574,6 +1592,10 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT");
 
                 b.PrimitiveCollection<string>("WorkItemTypes")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.PrimitiveCollection<string>("WorkItemTypesAsWritten")
                     .IsRequired()
                     .HasColumnType("TEXT");
 
@@ -2031,6 +2053,31 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("OrganisationStructures");
+            });
+
+        modelBuilder.Entity("Lighthouse.Backend.Modules.OrganisationSetup.Domain.UnitTypeLossNotice", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("LostType")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("RecordedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("StoredKind")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("UnitNumber")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Id");
+
+                b.ToTable("UnitTypeLossNotices");
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Models.Forecast.StartForecast", b =>

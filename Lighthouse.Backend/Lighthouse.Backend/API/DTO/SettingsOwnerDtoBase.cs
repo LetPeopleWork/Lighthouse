@@ -17,6 +17,7 @@ namespace Lighthouse.Backend.API.DTO
             Name = workTrackingSystemOptionsOwner.Name;
             DataRetrievalValue = workTrackingSystemOptionsOwner.DataRetrievalValue;
             WorkItemTypes = workTrackingSystemOptionsOwner.WorkItemTypes;
+            NeedsItemTypes = workTrackingSystemOptionsOwner.NeedsItemTypes;
             ToDoStates = workTrackingSystemOptionsOwner.NormalisedStatesFor(workTrackingSystemOptionsOwner.ToDoStates);
             DoingStates = workTrackingSystemOptionsOwner.NormalisedStatesFor(workTrackingSystemOptionsOwner.DoingStates);
             DoneStates = workTrackingSystemOptionsOwner.NormalisedStatesFor(workTrackingSystemOptionsOwner.DoneStates);
@@ -62,6 +63,9 @@ namespace Lighthouse.Backend.API.DTO
         public string DataRetrievalValue { get; set; }
 
         public List<string> WorkItemTypes { get; set; } = [];
+
+        /// <summary>Answered, never taken from a save: whether the unit reads no item types on a tracker that needs them.</summary>
+        public bool NeedsItemTypes { get; }
 
         public List<string> ToDoStates { get; set; } = [];
 
