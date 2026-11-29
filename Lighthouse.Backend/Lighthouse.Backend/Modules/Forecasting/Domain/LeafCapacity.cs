@@ -32,15 +32,15 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
 #pragma warning disable S107
         public static LeafCapacity Create(int teamId, int featureWip, bool automaticallyAdjustFeatureWip, bool useFixedDatesForThroughput, int throughputHistoryDays, DateTime? throughputHistoryStartDate, DateTime? throughputHistoryEndDate, string? forecastFilterRuleSetJson)
         {
-            var capacity = WithValues(featureWip, automaticallyAdjustFeatureWip, useFixedDatesForThroughput, throughputHistoryDays, throughputHistoryStartDate, throughputHistoryEndDate, forecastFilterRuleSetJson);
-            capacity.TeamId = teamId;
+            var capacity = new LeafCapacity { TeamId = teamId };
+            capacity.Take(featureWip, automaticallyAdjustFeatureWip, useFixedDatesForThroughput, throughputHistoryDays, throughputHistoryStartDate, throughputHistoryEndDate, forecastFilterRuleSetJson);
             return capacity;
         }
 
         public static LeafCapacity CreateForNewTeam(Team team, int featureWip, bool automaticallyAdjustFeatureWip, bool useFixedDatesForThroughput, int throughputHistoryDays, DateTime? throughputHistoryStartDate, DateTime? throughputHistoryEndDate, string? forecastFilterRuleSetJson)
         {
-            var capacity = WithValues(featureWip, automaticallyAdjustFeatureWip, useFixedDatesForThroughput, throughputHistoryDays, throughputHistoryStartDate, throughputHistoryEndDate, forecastFilterRuleSetJson);
-            capacity.Team = team;
+            var capacity = new LeafCapacity { Team = team };
+            capacity.Take(featureWip, automaticallyAdjustFeatureWip, useFixedDatesForThroughput, throughputHistoryDays, throughputHistoryStartDate, throughputHistoryEndDate, forecastFilterRuleSetJson);
             return capacity;
         }
 #pragma warning restore S107
@@ -66,33 +66,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
         /// the newer values and the record takes them.
         /// </summary>
         public void TakeTheColumnsOf(Team team)
-        {
-            if (!HoldsTheColumnsOf(team))
-            {
-                Take(team.FeatureWIP, team.AutomaticallyAdjustFeatureWIP, team.UseFixedDatesForThroughput, team.ThroughputHistory,
-                    team.ThroughputHistoryStartDate, team.ThroughputHistoryEndDate, team.ForecastFilterRuleSetJson);
-            }
-        }
-
-        private bool HoldsTheColumnsOf(Team team)
-            => FeatureWip == team.FeatureWIP
-               && AutomaticallyAdjustFeatureWip == team.AutomaticallyAdjustFeatureWIP
-               && UseFixedDatesForThroughput == team.UseFixedDatesForThroughput
-               && ThroughputHistoryDays == team.ThroughputHistory
-               && ThroughputHistoryStartDate == team.ThroughputHistoryStartDate
-               && ThroughputHistoryEndDate == team.ThroughputHistoryEndDate
-               && ForecastFilterRuleSetJson == team.ForecastFilterRuleSetJson;
-
-        private static LeafCapacity WithValues(int featureWip, bool automaticallyAdjustFeatureWip, bool useFixedDatesForThroughput, int throughputHistoryDays, DateTime? throughputHistoryStartDate, DateTime? throughputHistoryEndDate, string? forecastFilterRuleSetJson)
-            => new()
-            {
-                FeatureWip = featureWip,
-                AutomaticallyAdjustFeatureWip = automaticallyAdjustFeatureWip,
-                UseFixedDatesForThroughput = useFixedDatesForThroughput,
-                ThroughputHistoryDays = throughputHistoryDays,
-                ThroughputHistoryStartDate = throughputHistoryStartDate,
-                ThroughputHistoryEndDate = throughputHistoryEndDate,
-                ForecastFilterRuleSetJson = forecastFilterRuleSetJson,
-            };
+            => Take(team.FeatureWIP, team.AutomaticallyAdjustFeatureWIP, team.UseFixedDatesForThroughput, team.ThroughputHistory,
+                team.ThroughputHistoryStartDate, team.ThroughputHistoryEndDate, team.ForecastFilterRuleSetJson);
     }
 }

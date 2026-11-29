@@ -21,11 +21,10 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Startup
                 if (held.TryGetValue(team.Id, out var capacity))
                 {
                     capacity.TakeTheColumnsOf(team);
+                    continue;
                 }
-                else
-                {
-                    context.LeafCapacities.Add(LeafCapacity.CopiedFrom(team));
-                }
+
+                context.LeafCapacities.Add(LeafCapacity.CopiedFrom(team));
             }
 
             await context.SaveChangesAsync();
