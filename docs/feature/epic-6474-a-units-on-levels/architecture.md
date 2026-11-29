@@ -771,11 +771,7 @@ second start: no change
 ```
 
 ```text
-previous release edits Team 2's WorkItemTypes, then start
-```
-
-```text
-admin removes Bug from level 1, a Team is marked, Bug re-added, then start
+previous release edits Team 2s WorkItemTypes, then start
 ```
 
 ```text
@@ -789,7 +785,7 @@ docs\/feature\/epic\-6474\-one\-structure\/design\/models\/organisation\_structu
 #### L5
 
 ```text
-A connection without a mapping row gets one with today's create defaults the first time it is needed and never one derived from units' types; a unit saved there with default types is accepted, as today
+A connection without a mapping row gets one with the create defaults the first time it is needed and never one derived from units types; a unit saved there with default types is accepted, as today
 ```
 
 Invariant
@@ -806,10 +802,6 @@ Finite
 
 ```text
 Jira connection added after the upgrade, POST team with User Story -> saved, mapping level 1 = User Story, Bug
-```
-
-```text
-same connection, second Team with Story -> 400 naming Story, the Team level and the connection (M1, maintainer 2026-11-28)
 ```
 
 ```text
@@ -1042,18 +1034,6 @@ WorkItemTypesAsWritten
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/WorkTrackingSystemOptionsOwner\.cs
 
-LateMappingIsDefaults
-
-Invariant
-
-```text
-A connection's mapping row, created when first needed, holds today's create defaults
-```
-
-ForConnection
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/ConnectionMappingStore\.cs
-
 LateSubsetWithinMapping
 
 Invariant
@@ -1066,17 +1046,53 @@ Resolve
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/ConnectionMapping\.cs
 
-LateDefaultsAccepted
+LateCreateDefaultsAcceptsEveryType
 
 Invariant
 
 ```text
-Saving a Team with today's defaults on a connection without a mapping row is accepted
+While a level is CreateDefaults no save or create is refused
 ```
 
-ForConnection
+Resolve
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/ConnectionMappingStore\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/ConnectionMapping\.cs
+
+LateCreateDefaultsKeepsDefaults
+
+Invariant
+
+```text
+Widening only adds: a CreateDefaults level keeps the create defaults
+```
+
+Resolve
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/ConnectionMapping\.cs
+
+LateAdminListNeverGrowsFromUnits
+
+Invariant
+
+```text
+A level an admin wrote never grows from a unit save
+```
+
+Resolve
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/ConnectionMapping\.cs
+
+LateOriginStaysAdmin
+
+Invariant
+
+```text
+Once an admin wrote a level it never returns to CreateDefaults
+```
+
+Origin
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/ConnectionLevelMappingRecord\.cs
 
 ##### Atoms
 
@@ -1106,14 +1122,14 @@ one EF transaction
 
 Action
 
-saveTeamOnNewConnection
+lateCommit
 
-ForConnection
+NarrowToItsLevel
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/ConnectionMappingStore\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Units\/UnitItemTypes\.cs
 
 ```text
-inside the unit save's EF transaction
+inside the unit save EF transaction, guarded by the ConnectionLevelMappings concurrency token
 ```
 
 State
@@ -1146,6 +1162,48 @@ feature D slice 08 \(not built in feature A\)
 
 None.
 
+Action
+
+lateBegin
+
+ForConnection
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/ConnectionMappingStore\.cs
+
+None.
+
+Action
+
+saveTeamOnUpgradedConnection
+
+SaveTeam
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Units\/UnitSettingsService\.cs
+
+```text
+one EF transaction
+```
+
+Action
+
+adminWritesLate
+
+model\-only
+
+feature D slice 08 \(not built in feature A\)
+
+None.
+
+State
+
+late\.origin
+
+Origin
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/ConnectionLevelMappingRecord\.cs
+
+None.
+
 ##### Assumptions
 
 ```text
@@ -1162,7 +1220,67 @@ No admin adds a type in feature A; removeThenReAdd stands for slice 08 and is mo
 
 ##### Mutants
 
-###### N7
+###### N23
+
+```text
+The widening commit skips the concurrency-token check (lost update between two writers)
+```
+
+###### Kills
+
+LateSubsetWithinMapping
+
+###### N24
+
+```text
+A CreateDefaults level refuses types outside the create defaults (the S4 behaviour before option 1)
+```
+
+###### Kills
+
+LateCreateDefaultsAcceptsEveryType
+
+###### N25
+
+```text
+Widening replaces the level list by the requested types
+```
+
+###### Kills
+
+LateCreateDefaultsKeepsDefaults
+
+###### N26
+
+```text
+Widening ignores the origin and widens an admin-written level
+```
+
+###### Kills
+
+LateAdminListNeverGrowsFromUnits
+
+###### N27
+
+```text
+The admin write leaves the origin as it was
+```
+
+###### Kills
+
+LateOriginStaysAdmin
+
+###### N28
+
+```text
+A save on an upgrade-filled level stores a type the level does not list
+```
+
+###### Kills
+
+SubsetWithinMapping
+
+###### N29
 
 ```text
 Commit inserts the structure row without the fixed-key check
@@ -1172,17 +1290,17 @@ Commit inserts the structure row without the fixed-key check
 
 SingleStructure
 
-###### N8
+###### N30
 
 ```text
-Re-derivation adds the previous release's types to the mapping
+Re-derivation adds the previous release types to the mapping
 ```
 
 ###### Kills
 
 MappingNeverGrowsFromUnits
 
-###### N9
+###### N31
 
 ```text
 Re-derivation copies the old list without intersecting the mapping
@@ -1192,7 +1310,7 @@ Re-derivation copies the old list without intersecting the mapping
 
 SubsetWithinMapping
 
-###### N10
+###### N32
 
 ```text
 Re-derivation leaves the needs-item-types mark unchanged
@@ -1202,7 +1320,7 @@ Re-derivation leaves the needs-item-types mark unchanged
 
 MarkMatchesEmptiness
 
-###### N11
+###### N33
 
 ```text
 Planner lets the Feature level win a contested type
@@ -1212,7 +1330,7 @@ Planner lets the Feature level win a contested type
 
 UpgradeKeepsEveryType
 
-###### N12
+###### N34
 
 ```text
 Re-derivation compares WorkItemTypes with the subset
@@ -1222,30 +1340,10 @@ Re-derivation compares WorkItemTypes with the subset
 
 ReAddTicksNoUnit
 
-###### N13
+###### N35
 
 ```text
-A missing mapping row is derived from the saved unit's types
-```
-
-###### Kills
-
-LateMappingIsDefaults
-
-###### N14
-
-```text
-A missing mapping row refuses every type
-```
-
-###### Kills
-
-LateDefaultsAccepted
-
-###### N15
-
-```text
-The save stores the requested types without resolving them
+The save stores the requested types even when the level refuses them
 ```
 
 ###### Kills
@@ -5665,6 +5763,78 @@ Extend
 Answers needsItemTypes on Team and Portfolio reads
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/MappingOrigin\.cs
+
+Create
+
+```text
+Option 1: the level origin and the create-defaults widening
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/ConnectionMapping\.cs
+
+Extend
+
+```text
+Option 1: the level origin and the create-defaults widening
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/ResolveOutcome\.cs
+
+Extend
+
+```text
+Option 1: the level origin and the create-defaults widening
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/ConnectionLevelMappingRecord\.cs
+
+Extend
+
+```text
+Option 1: the level origin and the create-defaults widening
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/IConnectionMappingStore\.cs
+
+Extend
+
+```text
+Option 1: the level origin and the create-defaults widening
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/PlannedMapping\.cs
+
+Extend
+
+```text
+Option 1: the level origin and the create-defaults widening
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/LighthouseAppContext\.cs
+
+Extend
+
+```text
+Option 1: the level origin and the create-defaults widening
+```
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\/LighthouseAppContextModelSnapshot\.cs
+
+Extend
+
+```text
+Create-Migration.ps1 adds the expand-only AddConnectionLevelMappingOrigin migration and updates this snapshot
+```
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\/LighthouseAppContextModelSnapshot\.cs
+
+Extend
+
+```text
+Same migration for Postgres
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitReadsItsSubsetTest\.cs
 
 #### Verification
@@ -5673,6 +5843,8 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitR
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.UnitReadsItsSubset
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UnmappedItemTypeWireContractTest
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ExpandOnlyMigrationGuardTest
+pnpm --dir Lighthouse.EndToEndTests exec playwright test tests/specs/jira tests/specs/ado tests/specs/csv tests/specs/servicenow tests/specs/portfolios/PortfolioEdit.spec.ts tests/specs/portfolios/DeliverySourcePicker.spec.ts tests/specs/teams/TeamsOverview.spec.ts
 ```
 
 #### Supports
@@ -5686,15 +5858,15 @@ None.
 #### Public oracle
 
 ```text
-Through IUnitSettings and IUnitLifecycle on the migrated upgrade fixture: read units, save a Team with Spike, save a Team with bug, create a Team with Spike, request a refresh of the marked Jira Team; add a Jira connection after the upgrade and create a Team with User Story on it through IUnitLifecycle.CreateTeam; load the demo data after the upgrade; restart the migrator after editing a WorkItemTypes column
+Through IUnitSettings, IUnitLifecycle and IUnitItemTypes.Validate on the migrated upgrade fixture: read units, save a Team with Spike, save a Team with bug, create a Team with Spike, request a refresh of the marked Jira Team; add a Jira connection after the upgrade and create a Team with Story, then one with Story and Task, then a Portfolio with Feature; validate a CSV Team with Task on a new connection; on an admin-written level create a Team with Story; remove Bug from level 1 as an admin, re-add it, start; load the demo data; restart the migrator after editing a WorkItemTypes column
 ```
 
 ```text
-Each unit reads its old list in mapping spelling; Spike refused on save and on create with ItemTypeNotMapped naming Spike, the Squad level and the connection, nothing saved and no UnitCreated published, also for a System Admin; bug stored as Bug; marked Jira Team gets UnitNeedsItemTypes and is skipped by the schedule, data kept; the new connection gets the create-defaults mapping and the Team with User Story is created; demo units load with their types; edited unit re-derived; only respelled units' fingerprints change; slice 01 numbers unchanged
+Each unit reads its old list in mapping spelling; on upgrade-filled and admin-written levels Spike and Story are refused with ItemTypeNotMapped naming type, level and connection, nothing saved and no UnitCreated, also for a System Admin; on the new connection the Teams and the Portfolio are created, the levels list User Story, Bug, Story, Task and Epic, Feature and stay CreateDefaults; validate accepts Task and writes nothing; the re-added Bug is ticked for no Team; bug stored as Bug; the marked Jira Team gets UnitNeedsItemTypes, data kept; demo units keep their types; only respelled units fingerprints change; slice 01 numbers unchanged
 ```
 
 ```text
-A connection with no mapping row refuses User Story, or gets a mapping copied from the saved Team's types; or a create accepts a type its connection does not map
+A create-defaults level refuses Story, or loses User Story or Bug when widened, or validate writes a mapping row; or an upgrade-filled or admin-written level accepts Spike or Story; or a start re-ticks the re-added Bug
 ```
 
 ##### Promises
@@ -5734,11 +5906,11 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 ##### Decisions
 
 ```text
-Subset: Team and Portfolio gain ItemTypeSubset, NeedsItemTypes and WorkItemTypesAsWritten; the migrator's plan gains the subsets (old list in mapping spelling) and marks Jira, Azure DevOps and CSV units with no types. Save and create both ask one application type, IUnitItemTypes (UnitItemTypes in Organisation set-up Application/Units), which reads IConnectionMappingStore.ForConnection and calls ConnectionMapping.Resolve: TypeNotMapped becomes UnitSaveOutcome.ItemTypeNotMapped, which API/Helpers/UnitRefusals maps to ProblemDetails 400 team-item-type-not-on-level or portfolio-item-type-not-on-level with 'Spike is not on the Team level of <connection name>' (level word from the level's unit name); no unit change is saved, for every role. WorkItemService and FetchFingerprint read the effective list (subset intersected with the mapping). The manual refresh on TeamController and PortfolioController answers 409 unit-needs-item-types (also from UnitRefusals) for a marked unit, and the schedule skips it; its data stays. UpdateController is unchanged. Reads return workItemTypes in mapping spelling and needsItemTypes.
+Subset: Team and Portfolio gain ItemTypeSubset, NeedsItemTypes and WorkItemTypesAsWritten; the migrator plan gains the subsets (old list in mapping spelling) and marks Jira, Azure DevOps and CSV units with no types. Save, create and validate ask one application type, IUnitItemTypes (UnitItemTypes in Organisation set-up Application/Units), which reads the connection mapping and calls ConnectionMapping.Resolve. On a level whose origin is CreateDefaults, Resolve answers MappedSubset with the requested types appended to the level list (requested spelling, after the listed ones; a case variant of a listed type takes the listed spelling) and NarrowToItsLevel stages the widened mapping in the same unit of work as the unit; Validate resolves without staging anything. On a level whose origin is FilledFromUnits or WrittenByAdmin, Resolve answers TypeNotMapped, which becomes UnitSaveOutcome.ItemTypeNotMapped and API/Helpers/UnitRefusals 400 team-item-type-not-on-level or portfolio-item-type-not-on-level (Spike is not on the Team level of <connection name>); nothing is saved, for every role. WorkItemService and FetchFingerprint read the effective list. The manual refresh answers 409 unit-needs-item-types for a marked unit and the schedule skips it; its data stays. Reads return workItemTypes in mapping spelling and needsItemTypes.
 ```
 
 ```text
-Maintainer decision, 2026-11-28: the 400 on an unmapped type starts with slice 04 (M1 kept, option a). Between slice 04 and slices 08 and 09 nobody can add a type to a mapping, so a write naming a type its connection does not map to the unit's level (for example Story on a connection that holds only the create defaults) is refused until feature D. Accepted because nothing is released before the whole Epic is done. No switch for adding unmapped types is built.
+Maintainer decision, 2026-11-29 (option 1), replacing the 2026-11-28 refusal until feature D: while a level of a connection still holds only its create defaults, a save or create adds the types it names to that level, the same way the upgrade fills a level from the units it finds. A level the upgrade filled from existing units, or one an admin wrote (feature D), refuses an unmapped type in full. M1 (no automatic adding) is softened for create-defaults levels until feature D and kept for every other level. Reason: the 400 refused every Team and Portfolio set-up on a new connection whose wanted types were not exactly User Story, Bug or Epic (Jira Story, CSV Task, ServiceNow board types), so a fresh install could not set up a Team and the E2E set-up flows failed.
 ```
 
 ```text
@@ -5746,7 +5918,11 @@ DemoDataFactory writes Teams and Portfolios at runtime but may not reach the Org
 ```
 
 ```text
-Read side and composition for slice 04: the oracle drives IUnitSettings (registered by AddOrganisationSetup) for saves and the manual refresh request, and IUnitLifecycle.CreateTeam and CreatePortfolio for creates (the single create path; slice 04 adds no create method). UnitLifecycleService resolves a create's item types through the same IUnitItemTypes that UnitSettingsService uses for a save, before it commits the unit and publishes UnitCreated; an unmapped type returns UnitSaveOutcome.ItemTypeNotMapped and no unit is saved or published. A refused create on a connection with no mapping row still saves that connection's create-defaults mapping row (the oracle expects it); a refused update on a connection with no row saves none. The oracle reads the effective types through today's Team and Portfolio repositories (WorkItemTypes, ItemTypeSubset, NeedsItemTypes), the mappings through IOrganisationStructureQuery.Mappings, and fingerprints through FetchFingerprint.For. The manual refresh is TeamController.UpdateTeamData and PortfolioController's refresh action (POST /teams/{id} and /portfolios/{id}); UpdateController is not involved. The wire contract test covers the 400 and 409 codes on the host.
+Read side and composition for slice 04: the oracle drives IUnitSettings for saves and the manual refresh, IUnitLifecycle.CreateTeam and CreatePortfolio for creates, and IUnitItemTypes.Validate for the validate step the controllers call before a connector check. UnitLifecycleService resolves a create through the same IUnitItemTypes before it commits the unit and publishes UnitCreated; a refused create saves and publishes nothing. A create or save on a connection with no mapping row creates that row with the create defaults, origin CreateDefaults on both levels, widened by the requested types, in the same transaction as the unit. The oracle sets up an upgrade-filled level by running the migrator on the upgrade fixture, and an admin-written level, which has no driving port before feature D, through IConnectionMappingStore.Save with ConnectionMapping.From and MappingOrigin.WrittenByAdmin, narrowing the Teams on it through the Team repository as the feature D edit will. It reads mappings and origins through IOrganisationStructureQuery.Mappings, effective types through the Team and Portfolio repositories and fingerprints through FetchFingerprint.For. The wire contract covers the 400 and 409 codes on the host on an upgrade-filled connection.
+```
+
+```text
+Marker carrier: MappingOrigin, a closed enum CreateDefaults | FilledFromUnits | WrittenByAdmin in Organisation set-up Domain/Mapping, held per level of a ConnectionMapping (ConnectionMapping keeps per LevelId a list and its origin) and stored as a string column Origin on ConnectionLevelMappings, plus a concurrency token on that row so two saves widening the same level cannot lose a type (the loser answers the existing UnitSaveOutcome conflict, 409, nothing saved). Writers: OrganisationStructureMigrationPlan gives FilledFromUnits to a level it fills from units and CreateDefaults to a level with no units; ConnectionMappingStore.ForConnection gives CreateDefaults to a row it creates; only ConnectionMapping.Resolve widens, and only a CreateDefaults level; the feature D admin edit will write WrittenByAdmin, never back. A widened level stays CreateDefaults. The expand-only migration, generated by Lighthouse.Backend/Create-Migration.ps1 for SQLite and Postgres, adds Origin with default FilledFromUnits for every existing row (unreleased rows keep the full refusal), and HistoricalSchemaPatch learns the column and token. Alternatives rejected: a marker per connection row (the maintainer words name the connection, but a level with no units already gets defaults per level at the upgrade, and a connection-wide flag would refuse a first Portfolio on an upgraded connection that had only Teams while protecting no unit); deriving create-defaults from the list equal to the defaults (an upgraded level whose units read exactly User Story and Bug would lose its protection, and a widened level would lose its status); a boolean IsCreateDefaults (cannot tell upgrade-filled from admin-written, which feature D needs); a log of who wrote the mapping (no reader).
 ```
 
 ##### Constraints
@@ -6053,6 +6229,106 @@ Extend
 
 ```text
 Existing base of the Team and Portfolio settings payloads; needsItemTypes is read-only output there, never taken from a save
+```
+
+Resolve
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/ConnectionMapping\.cs\:47
+
+Extend
+
+```text
+The single decider of a unit subset owns the widening too, so no second decider of what a level accepts appears
+```
+
+MappedSubset
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/ResolveOutcome\.cs\:9
+
+Extend
+
+```text
+Carries the possibly widened mapping so the caller decides staging and validate stays write-free
+```
+
+ConnectionLevelMappingRecord
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/ConnectionLevelMappingRecord\.cs\:5
+
+Extend
+
+```text
+The per-level row already stored; Origin and the concurrency token are its columns
+```
+
+IConnectionMappingStore
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/IConnectionMappingStore\.cs\:1
+
+Extend
+
+```text
+Gains Peek for validate; ForConnection and Save keep their meaning and carry the origin
+```
+
+PlannedMapping
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/PlannedMapping\.cs\:1
+
+Extend
+
+```text
+The planner already knows whether a level was filled from units or got defaults; it records that as the origin
+```
+
+LighthouseAppContext
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/LighthouseAppContext\.cs\:1
+
+Extend
+
+```text
+Maps the Origin column and the concurrency token of ConnectionLevelMappings
+```
+
+MappingOrigin
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/MappingOrigin\.cs\:1
+
+CreateNew
+
+```text
+No existing type records how a level list was written; ResolveOutcome answers a resolution and LevelId names a level
+```
+
+LighthouseAppContextModelSnapshot
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\/LighthouseAppContextModelSnapshot\.cs\:1
+
+Extend
+
+```text
+Generated by Create-Migration.ps1, as every migration of the feature
+```
+
+LighthouseAppContextModelSnapshot
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\/LighthouseAppContextModelSnapshot\.cs\:1
+
+Extend
+
+```text
+Generated by Create-Migration.ps1 for Postgres
+```
+
+MigrationName
+
+Lighthouse\.Backend\/Create\-Migration\.ps1\:3
+
+Reuse
+
+```text
+The CreateMigration script generates the SQLite and Postgres migrations; dotnet ef is not called directly
 ```
 
 ##### Impact
@@ -6377,6 +6653,106 @@ Changed
 Additive read-only needsItemTypes on the settings payloads
 ```
 
+domain
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/MappingOrigin\.cs\:1
+
+Changed
+
+```text
+New closed enum
+```
+
+domain
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/ConnectionMapping\.cs\:7
+
+Changed
+
+```text
+Per-level origin and widening; From gains the origins; all callers (planner, store, migrator) pass them in the same commit
+```
+
+domain
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/ResolveOutcome\.cs\:9
+
+Changed
+
+```text
+MappedSubset gains the mapping; UnitItemTypes is its only consumer
+```
+
+persistence
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/ConnectionLevelMappingRecord\.cs\:5
+
+Changed
+
+```text
+Origin column and concurrency token
+```
+
+interface
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/IConnectionMappingStore\.cs\:1
+
+Changed
+
+```text
+Peek added; ConnectionMappingStore is the one implementation
+```
+
+application
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/PlannedMapping\.cs\:1
+
+Changed
+
+```text
+Origin added; OrganisationStructureMigrationPlan and the migrator read it
+```
+
+persistence
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Data\/LighthouseAppContext\.cs\:1
+
+Changed
+
+```text
+Model configuration of the new column and token
+```
+
+migration
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\:1
+
+Changed
+
+```text
+Expand-only AddConnectionLevelMappingOrigin, default FilledFromUnits
+```
+
+migration
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\/LighthouseAppContextModelSnapshot\.cs\:1
+
+Changed
+
+```text
+Expand-only AddConnectionLevelMappingOrigin, Origin default FilledFromUnits, plus the concurrency token
+```
+
+migration
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\/LighthouseAppContextModelSnapshot\.cs\:1
+
+Changed
+
+```text
+Same migration for Postgres
+```
+
 ##### Agreement
 
 None.
@@ -6473,9 +6849,115 @@ UnitTypeLossNotice
 
 public sealed class UnitTypeLossNotice \{ int Id\; string StoredKind\; int UnitNumber\; string LostType\; DateTime RecordedAt \}  \(EF entity\, Domain\)
 
+MappingOrigin
+
+public enum MappingOrigin \{ CreateDefaults\, FilledFromUnits\, WrittenByAdmin \}  \(Domain\/Mapping\, one file\)
+
+ConnectionMapping
+
+ConnectionMapping keeps per LevelId a level list and its MappingOrigin\; From\(int connectionId\, IReadOnlyDictionary\<LevelId\, IReadOnlyList\<string\>\> typesByLevel\, IReadOnlyDictionary\<LevelId\, MappingOrigin\> originByLevel\)\; WithCreateDefaults gives CreateDefaults to both levels\; MappingOrigin OriginOf\(LevelId level\)\; ResolveOutcome Resolve\(LevelId level\, IEnumerable\<string\> requested\) returns a ConnectionMapping\-widened MappedSubset on a CreateDefaults level
+
+ResolveOutcome\.MappedSubset
+
+public sealed record MappedSubset\(IReadOnlyList\<string\> Types\, ConnectionMapping Mapping\) \: ResolveOutcome  \(Mapping is this mapping\, widened when the level was CreateDefaults\; the caller stages it only on a save or create\)
+
+IUnitItemTypes\.Validate
+
+Task\<UnitSaveOutcome\.ItemTypeNotMapped\?\> Validate\(WorkTrackingSystemOptionsOwner unit\, CancellationToken cancellationToken\)  \(same answer as NarrowToItsLevel\, sets the transient unit effective list\, stages and writes nothing\; reads through IConnectionMappingStore\.Peek\)
+
+IConnectionMappingStore\.Peek
+
+Task\<ConnectionMapping\> Peek\(int connectionId\, CancellationToken cancellationToken\)  \(the stored mapping\, or the create defaults of the connection\, without staging a row\)
+
+PlannedMapping
+
+public sealed record PlannedMapping\(int ConnectionId\, LevelId Level\, IReadOnlyList\<string\> Types\, MappingOrigin Origin\)
+
 ##### Laws
 
-None.
+###### L6
+
+```text
+While a level of a connection is CreateDefaults, a save or create naming a type that level does not list is accepted and adds the type to that level, which stays CreateDefaults and keeps the create defaults; validate gives the same answer and writes nothing; a FilledFromUnits or WrittenByAdmin level refuses the type with 400 naming type, level and connection and nothing is saved
+```
+
+Invariant
+
+Application
+
+ConnectionMapping
+
+###### Treatment
+
+Finite
+
+###### Cases
+
+```text
+Jira connection added after the upgrade, create a Team reading Story: created, the Team level of that connection lists User Story, Bug, Story and is still CreateDefaults, the Team reads Story
+```
+
+```text
+same connection, create a second Team reading Story and Task: created, the level lists User Story, Bug, Story, Task, the first Team still reads Story
+```
+
+```text
+same connection, a Portfolio reading Feature: created, its Portfolio level lists Epic, Feature
+```
+
+```text
+CSV connection added after the upgrade, validate a Team reading User Story, Bug, Task: accepted, no mapping row and no unit written
+```
+
+```text
+migrated connection whose Team level the upgrade filled from its units, save a Team with Spike: 400 naming Spike, the Team level and the connection, nothing saved, level unchanged
+```
+
+```text
+migrated connection with Teams and no Portfolio at the upgrade, create a Portfolio reading Initiative: created, its Portfolio level lists Epic, Initiative
+```
+
+```text
+connection whose Team level an admin wrote, create a Team reading Story: refused with 400, no unit and no UnitCreated, level unchanged
+```
+
+```text
+Finite outcomes at the service port; the Quint model covers origin, widening and the two-writer race
+```
+
+###### Evidence
+
+docs\/feature\/epic\-6474\-one\-structure\/design\/models\/organisation\_structure\_migrator\.qnt
+
+###### L7
+
+```text
+A type an admin removed from a level and re-added there is ticked again for no unit at the next start
+```
+
+Invariant
+
+Infrastructure
+
+OrganisationStructureMigrator
+
+###### Treatment
+
+Finite
+
+###### Cases
+
+```text
+admin removes Bug from level 1, a Team is marked, Bug re-added, then start
+```
+
+```text
+No driving port edits a mapping before feature D: the oracle writes both admin edits through IConnectionMappingStore.Save with WrittenByAdmin and narrows the Team through the Team repository, then runs OrganisationStructureMigrator.Seed
+```
+
+###### Evidence
+
+docs\/feature\/epic\-6474\-one\-structure\/design\/models\/organisation\_structure\_migrator\.qnt
 
 ##### Refuted
 
@@ -6651,6 +7133,14 @@ Extend
 Receives the moved GET settings rows
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitNumbersRecorder\.cs
+
+Extend
+
+```text
+Support of NumbersStayTheSame builds IForecastService; once ForecastService reads ILeafCapacityStore it must call AddLeafCapacity and run LeafCapacitySeeder after the migrator
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LeafCapacityInForecastingTest\.cs
 
 #### Verification
@@ -6691,7 +7181,7 @@ P1
 #### Prefactoring
 
 ```text
-Two commits before the oracle. (1) Signature step, no behaviour: create Modules/Forecasting/Contracts/LeafCapacityView.cs, LeafCapacityValues.cs and ILeafCapacityStore.cs, Domain/LeafCapacity.cs (no Contracts type), Adapters/Persistence/LeafCapacityStore.cs (All returns an empty list, ForTeam, Stage and StageForNewTeam throw NotImplementedException), Adapters/Startup/LeafCapacitySeeder.cs (Seed returns a completed task), AddLeafCapacity in ForecastingModule.cs (not yet called by Program.cs), and Application/Units/TeamSettingsView.cs with ReadTeamSettings on IUnitSettings. (2) Behaviour-preserving move: the load step of TeamController's GET settings moves unchanged into UnitSettingsService.ReadTeamSettings; the controller keeps mapping to TeamSettingDto through API.Helpers. In the same commit the GET settings rows of TeamControllerTest move down to UnitSettingsServiceTest and TeamControllerTest keeps its mapping rows with IUnitSettings mocked. Per touched existing file: TeamController.cs, TeamControllerTest.cs, UnitSettingsServiceTest.cs and ForecastingModule.cs each hold one type, nothing moves. Follow-up change: the controllers stage the capacity and read it from LeafCapacity
+One commit before the oracle, already recorded in the S5 craft record: the signature step (Forecasting Contracts LeafCapacityView, LeafCapacityValues, ILeafCapacityStore; Domain LeafCapacity; LeafCapacityStore and LeafCapacitySeeder stubs; AddLeafCapacity; TeamSettingsView and IUnitSettings.ReadTeamSettings) together with the move of the GET settings load into UnitSettingsService.ReadTeamSettings and of its controller test rows to UnitSettingsServiceTest. Still owed in the signature form before craft: TeamExtensions.ToTeamSettingDto(team, capacity, today) returning new TeamSettingDto(team, today) and ignoring the capacity, so the payload scenario compiles and is RED. LeafCapacity.Create and CreateForNewTeam keep their eight parameters under a narrow S107 suppression: they mirror the persisted columns one to one, the store maps LeafCapacityValues to them, and a Domain value type would need an EF owned-type mapping that no consumer reads. LeafCapacity.ThroughputSettings(DateOnly) is behaviour and is written in S5 craft. Per touched existing file: TeamController.cs, TeamControllerTest.cs, UnitSettingsServiceTest.cs, ForecastingModule.cs, TeamExtensions.cs and UnitNumbersRecorder.cs each hold one type, nothing moves. Follow-up change: the controllers stage the capacity and map it through ToTeamSettingDto, and forecasts read LeafCapacity
 ```
 
 ```text
@@ -6919,6 +7409,16 @@ CreateNew
 Receives the moved GET settings rows
 ```
 
+UnitNumbersRecorder
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitNumbersRecorder\.cs\:78
+
+Extend
+
+```text
+The one recorder of slice 01 numbers; its service registration gains AddLeafCapacity instead of a second recorder
+```
+
 ##### Impact
 
 wire
@@ -7121,6 +7621,16 @@ Changed
 Receives the moved GET settings rows
 ```
 
+test\-support
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitNumbersRecorder\.cs\:307
+
+Changed
+
+```text
+Registers AddLeafCapacity and seeds LeafCapacities so forecasts read the copied values; recorded numbers stay equal
+```
+
 ##### Agreement
 
 Teams capacity columns
@@ -7192,6 +7702,10 @@ Task\<TeamSettingsView\> ReadTeamSettings\(int teamId\, CancellationToken cancel
 LeafCapacityValues
 
 public sealed record LeafCapacityValues\(int FeatureWip\, bool AutomaticallyAdjustFeatureWip\, bool UseFixedDatesForThroughput\, int ThroughputHistoryDays\, DateTime\? ThroughputHistoryStartDate\, DateTime\? ThroughputHistoryEndDate\, string\? ForecastFilterRuleSetJson\)  \(Forecasting\/Contracts\; the capacity without a Team id\)
+
+TeamExtensions\.ToTeamSettingDto
+
+public static TeamSettingDto ToTeamSettingDto\(this Team team\, LeafCapacityView capacity\, DateOnly today\)  \(API\/Helpers\/TeamExtensions\.cs\; the one mapping from a Team and its leaf capacity to the settings payload\, used by TeamController GET and PUT settings and TeamsController create\; the payload scenario calls it on what IUnitSettings\.ReadTeamSettings and ILeafCapacityStore\.ForTeam return\)
 
 ##### Laws
 

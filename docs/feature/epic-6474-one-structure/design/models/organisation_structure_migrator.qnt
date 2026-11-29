@@ -8,6 +8,7 @@ module organisation_structure_migrator {
   pure val Units: Set[str] = Set("team", "portfolio")
   pure val LevelOf: str -> int = Map("team" -> 1, "portfolio" -> 2)
   pure val Spellings: Set[int] = Set(1, 2, 3, 4)
+  pure val W: Set[int] = Set(1, 2)
   pure def Fold(s: int): int = if (s == 2) 1 else s
   pure def FoldAll(xs: Set[int]): Set[int] = xs.map(x => Fold(x))
   // today's create defaults: User Story (4), Bug (1) on level 1; Epic (3) on level 2
@@ -33,15 +34,19 @@ module organisation_structure_migrator {
   var reAdded: Set[(int, int)]
   var editedByPrevious: Set[str]
   // the connection added after the upgrade
-  var lateRow: bool                   // its ConnectionMappings row exists
-  var lateMapping: Set[int]           // its level-1 list
-  var lateSubset: Set[int]            // the subset of the Team saved on it
-  var lateOutcome: str                // none | saved | refused
-  var lateRequested: Set[int]
+  // The connection added after the upgrade: its ConnectionLevelMappings row for level 1, how that row was written
+  // (Origin: CreateDefaults until an admin writes it, then WrittenByAdmin), a version standing for the row's
+  // concurrency token, and two writers (1, 2) each saving a Team on it in its own transaction.
+  type LateState = {
+    row: bool, origin: str, mapping: Set[int], adminList: Set[int], adminWrote: bool, version: int,
+    seen: int -> int, seenMap: int -> Set[int], seenOrigin: int -> str, want: int -> Set[int], subset: int -> Set[int], outcome: int -> str, requested: int -> Set[int],
+    refusedOnDefaults: bool,
+  }
+  var late: LateState
 
   action unchangedGhosts = all {
     planned' = planned, upgradeOld' = upgradeOld, upgradeSubset' = upgradeSubset,
-    reAdded' = reAdded, editedByPrevious' = editedByPrevious, lateRow' = lateRow, lateMapping' = lateMapping, lateSubset' = lateSubset, lateOutcome' = lateOutcome, lateRequested' = lateRequested,
+    reAdded' = reAdded, editedByPrevious' = editedByPrevious, late' = late,
   }
 
   action init = {
@@ -61,7 +66,11 @@ module organisation_structure_migrator {
       upgradeSubset' = Map("team" -> Set(), "portfolio" -> Set()),
       reAdded' = Set(),
       editedByPrevious' = Set(),
-      lateRow' = false, lateMapping' = Set(), lateSubset' = Set(), lateOutcome' = "none", lateRequested' = Set(),
+      late' = {
+        row: false, origin: "CreateDefaults", mapping: Set(), adminList: Set(), adminWrote: false, version: 0,
+        seen: Map(1 -> -1, 2 -> -1), seenMap: Map(1 -> Set(), 2 -> Set()), seenOrigin: Map(1 -> "none", 2 -> "none"), want: Map(1 -> Set(), 2 -> Set()), subset: Map(1 -> Set(), 2 -> Set()),
+        outcome: Map(1 -> "none", 2 -> "none"), requested: Map(1 -> Set(), 2 -> Set()), refusedOnDefaults: false,
+      },
     }
   }
 
@@ -90,7 +99,7 @@ module organisation_structure_migrator {
         asWritten' = asWritten, planned' = planned, upgradeOld' = upgradeOld, upgradeSubset' = upgradeSubset,
       },
       phase' = phase.set(i, "done"),
-      sawStructure' = sawStructure, oldTypes' = oldTypes, reAdded' = reAdded, editedByPrevious' = editedByPrevious, lateRow' = lateRow, lateMapping' = lateMapping, lateSubset' = lateSubset, lateOutcome' = lateOutcome, lateRequested' = lateRequested,
+      sawStructure' = sawStructure, oldTypes' = oldTypes, reAdded' = reAdded, editedByPrevious' = editedByPrevious, late' = late,
     }
   }
 
@@ -126,7 +135,7 @@ module organisation_structure_migrator {
     editedByPrevious' = editedByPrevious.union(Set(u)),
     asWritten' = asWritten, structureRows' = structureRows, mapping' = mapping, unitSubset' = unitSubset,
     needsTypes' = needsTypes, planned' = planned, upgradeOld' = upgradeOld, upgradeSubset' = upgradeSubset,
-    reAdded' = reAdded, lateRow' = lateRow, lateMapping' = lateMapping, lateSubset' = lateSubset, lateOutcome' = lateOutcome, lateRequested' = lateRequested,
+    reAdded' = reAdded, late' = late,
   }
 
   // A System Admin removes a mapped type (units that tick it are narrowed in the same transaction; the save
@@ -143,25 +152,85 @@ module organisation_structure_migrator {
       reAdded' = reAdded.union(Set((lvl, t))),
       mapping' = mapping, structureRows' = structureRows, phase' = phase, sawStructure' = sawStructure,
       planned' = planned, upgradeOld' = upgradeOld, upgradeSubset' = upgradeSubset,
-      editedByPrevious' = editedByPrevious, lateRow' = lateRow, lateMapping' = lateMapping, lateSubset' = lateSubset, lateOutcome' = lateOutcome, lateRequested' = lateRequested,
+      editedByPrevious' = editedByPrevious, late' = late,
     }
   }
 
-  // ConnectionMapping.ForConnection: a connection with no mapping row gets one with today's create defaults the first
-  // time it is needed (first Resolve or first unit create on it), in the same transaction, never from the unit's types.
-  action saveTeamOnNewConnection(t: Set[int]): bool = {
-    val m = if (not(lateRow)) Defaults.get(1) else lateMapping
-    val ok = FoldAll(t).subseteq(m)
+  // UnitItemTypes.NarrowToItsLevel, first half: a save or create of a Team on the added connection reads the row (or
+  // its absence) and the version it saw.
+  action lateBegin(w: int, t: Set[int]): bool = all {
+    structureRows > 0, late.seen.get(w) == -1,
+    late' = late.with("seen", late.seen.set(w, late.version)).with("want", late.want.set(w, t))
+      .with("seenMap", late.seenMap.set(w, if (late.row) late.mapping else Defaults.get(1)))
+      .with("seenOrigin", late.seenOrigin.set(w, if (late.row) late.origin else "CreateDefaults")),
+    oldTypes' = oldTypes, asWritten' = asWritten, structureRows' = structureRows, mapping' = mapping,
+    unitSubset' = unitSubset, needsTypes' = needsTypes, phase' = phase, sawStructure' = sawStructure,
+    planned' = planned, upgradeOld' = upgradeOld, upgradeSubset' = upgradeSubset, reAdded' = reAdded,
+    editedByPrevious' = editedByPrevious,
+  }
+
+  // Second half, one transaction. A missing row gets today's create defaults (ConnectionMappingStore.ForConnection);
+  // while the row is CreateDefaults, ConnectionMapping.Resolve adds the requested types to the level; a row written by
+  // an admin refuses a type it does not list. The commit fails when another writer changed the row since it was read.
+  action lateCommit(w: int): bool = {
+    val m0 = late.seenMap.get(w)
+    val origin0 = late.seenOrigin.get(w)
+    val req = FoldAll(late.want.get(w))
+    val widened = if (origin0 == "CreateDefaults") m0.union(req) else m0
+    val ok = req.subseteq(widened)
     all {
-      structureRows > 0,
-      lateRow' = true, lateMapping' = m,
-      lateSubset' = if (ok) FoldAll(t) else lateSubset,
-      lateOutcome' = if (ok) "saved" else "refused",
-      lateRequested' = t,
+      structureRows > 0, late.seen.get(w) >= 0,
+      if (late.seen.get(w) != late.version)
+        late' = late.with("seen", late.seen.set(w, -1)).with("outcome", late.outcome.set(w, "conflict"))
+      else
+        late' = {
+          row: true, origin: origin0, mapping: if (ok) widened else m0, adminList: late.adminList,
+          adminWrote: late.adminWrote, version: late.version + 1,
+          seen: late.seen.set(w, -1), seenMap: late.seenMap, seenOrigin: late.seenOrigin, want: late.want,
+          subset: if (ok) late.subset.set(w, req) else late.subset,
+          outcome: late.outcome.set(w, if (ok) "saved" else "refused"),
+          requested: late.requested.set(w, late.want.get(w)),
+          refusedOnDefaults: late.refusedOnDefaults or (not(ok) and origin0 == "CreateDefaults"),
+        },
       oldTypes' = oldTypes, asWritten' = asWritten, structureRows' = structureRows, mapping' = mapping,
-      unitSubset' = unitSubset, needsTypes' = needsTypes, phase' = phase, sawStructure' = sawStructure,
-      planned' = planned, upgradeOld' = upgradeOld, upgradeSubset' = upgradeSubset, reAdded' = reAdded,
-      editedByPrevious' = editedByPrevious,
+    unitSubset' = unitSubset, needsTypes' = needsTypes, phase' = phase, sawStructure' = sawStructure,
+    planned' = planned, upgradeOld' = upgradeOld, upgradeSubset' = upgradeSubset, reAdded' = reAdded,
+    editedByPrevious' = editedByPrevious,
+    }
+  }
+
+  // Feature D (model-only here): an admin writes the added connection's level-1 list; Teams there are narrowed to it
+  // in the same transaction, and the row is WrittenByAdmin from then on.
+  action adminWritesLate(t: Set[int]): bool = all {
+    late.row, W.forall(w => late.seen.get(w) == -1),
+    late' = late.with("origin", "WrittenByAdmin").with("mapping", FoldAll(t)).with("adminList", FoldAll(t))
+      .with("adminWrote", true).with("version", late.version + 1)
+      .with("subset", W.mapBy(w => late.subset.get(w).intersect(FoldAll(t)))),
+    oldTypes' = oldTypes, asWritten' = asWritten, structureRows' = structureRows, mapping' = mapping,
+    unitSubset' = unitSubset, needsTypes' = needsTypes, phase' = phase, sawStructure' = sawStructure,
+    planned' = planned, upgradeOld' = upgradeOld, upgradeSubset' = upgradeSubset, reAdded' = reAdded,
+    editedByPrevious' = editedByPrevious,
+  }
+
+  // UnitSettingsService.SaveTeam on the migrated connection, whose lists the upgrade filled from its units: a type the
+  // level does not list is refused and nothing is saved; an accepted save dual-writes WorkItemTypes (a Team left
+  // empty keeps its last list there) and ticks what it names.
+  action saveTeamOnUpgradedConnection(t: Set[int]): bool = {
+    val req = FoldAll(t)
+    val ok = req.subseteq(mapping.get(1))
+    val written = if (req.size() == 0) oldTypes.get("team") else req
+    all {
+      structureRows > 0, phase.get(1) != "read", phase.get(2) != "read",
+      if (ok) all {
+        unitSubset' = unitSubset.set("team", req), needsTypes' = needsTypes.set("team", req.size() == 0),
+        oldTypes' = oldTypes.set("team", written), asWritten' = asWritten.set("team", written),
+        reAdded' = reAdded.filter(e => e._1 != 1 or not(req.contains(e._2))),
+      } else all {
+        unitSubset' = unitSubset, needsTypes' = needsTypes, oldTypes' = oldTypes, asWritten' = asWritten, reAdded' = reAdded,
+      },
+      mapping' = mapping, structureRows' = structureRows, phase' = phase, sawStructure' = sawStructure,
+      planned' = planned, upgradeOld' = upgradeOld, upgradeSubset' = upgradeSubset,
+      editedByPrevious' = editedByPrevious, late' = late,
     }
   }
 
@@ -171,7 +240,9 @@ module organisation_structure_migrator {
     nondet t = Spellings.powerset().oneOf()
     nondet lvl = Set(1, 2).oneOf()
     nondet t1 = Spellings.oneOf()
-    any { begin(i), commitFirstUpgrade(i), rederive(i), crash(i), previousReleaseEdits(u, t), removeThenReAdd(lvl, t1), saveTeamOnNewConnection(t) }
+    nondet w = W.oneOf()
+    any { begin(i), commitFirstUpgrade(i), rederive(i), crash(i), previousReleaseEdits(u, t), removeThenReAdd(lvl, t1),
+          lateBegin(w, t), lateCommit(w), adminWritesLate(t), saveTeamOnUpgradedConnection(t) }
   }
 
   // Two racing instances never both migrate.
@@ -187,10 +258,14 @@ module organisation_structure_migrator {
   // A type removed from a level and re-added there is ticked again for no unit on that level the previous release did not edit.
   val ReAddTicksNoUnit = Units.forall(u => editedByPrevious.contains(u) or reAdded.forall(e => e._1 != LevelOf.get(u) or not(unitSubset.get(u).contains(e._2))))
 
-  // A connection's mapping row, once created, holds today's create defaults (no type is added in feature A).
-  val LateMappingIsDefaults = not(lateRow) or lateMapping == Defaults.get(1)
-  // A Team on the new connection reads only what that connection maps.
-  val LateSubsetWithinMapping = lateSubset.subseteq(lateMapping)
-  // Saving a Team with today's defaults on a connection without a mapping row is accepted, as it is today.
-  val LateDefaultsAccepted = lateOutcome != "refused" or not(FoldAll(lateRequested).subseteq(Defaults.get(1)))
+  // While the added connection's row holds only what create defaults and saves put there, no save is refused.
+  val LateCreateDefaultsAcceptsEveryType = not(late.refusedOnDefaults)
+  // Widening only adds: a CreateDefaults row keeps today's create defaults.
+  val LateCreateDefaultsKeepsDefaults = not(late.row) or late.origin != "CreateDefaults" or Defaults.get(1).subseteq(late.mapping)
+  // A row an admin wrote never grows from a unit's save.
+  val LateAdminListNeverGrowsFromUnits = late.origin != "WrittenByAdmin" or late.mapping == late.adminList
+  // Once an admin wrote the row it never returns to CreateDefaults.
+  val LateOriginStaysAdmin = not(late.adminWrote) or late.origin == "WrittenByAdmin"
+  // Every Team on the added connection reads only what that connection maps, also after two concurrent saves.
+  val LateSubsetWithinMapping = W.forall(w => late.subset.get(w).subseteq(late.mapping))
 }

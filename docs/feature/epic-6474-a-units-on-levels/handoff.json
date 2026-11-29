@@ -1015,10 +1015,10 @@
 "C": 2,
 "D": 18,
 "E": 6,
-"F": 950,
+"F": 1009,
 "K": 6,
-"L": 5,
-"N": 22,
+"L": 7,
+"N": 35,
 "P": 6,
 "S": 5,
 "T": 16,
@@ -1482,8 +1482,7 @@
 "cases": [
 "F92",
 "F93",
-"F94",
-"F95"
+"F951"
 ],
 "kind": "Finite",
 "reason": "F96"
@@ -1497,11 +1496,10 @@
 "kind": "Invariant",
 "layer": "Application",
 "owner": "IConnectionMappingStore",
-"statement": "F339",
+"statement": "F952",
 "treatment": {
 "cases": [
 "F340",
-"F341",
 "F342",
 "F343"
 ],
@@ -1533,11 +1531,11 @@
 "symbol": "Seed"
 },
 {
-"atomicity": "F348",
+"atomicity": "F957",
 "kind": "Action",
-"name": "saveTeamOnNewConnection",
-"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingStore.cs",
-"symbol": "ForConnection"
+"name": "lateCommit",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitItemTypes.cs",
+"symbol": "NarrowToItsLevel"
 },
 {
 "kind": "State",
@@ -1556,69 +1554,122 @@
 "name": "removeThenReAdd",
 "site": "feature D slice 08 (not built in feature A)",
 "symbol": "model-only"
+},
+{
+"kind": "Action",
+"name": "lateBegin",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingStore.cs",
+"symbol": "ForConnection"
+},
+{
+"atomicity": "F125",
+"kind": "Action",
+"name": "saveTeamOnUpgradedConnection",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs",
+"symbol": "SaveTeam"
+},
+{
+"kind": "Action",
+"name": "adminWritesLate",
+"site": "feature D slice 08 (not built in feature A)",
+"symbol": "model-only"
+},
+{
+"kind": "State",
+"name": "late.origin",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionLevelMappingRecord.cs",
+"symbol": "Origin"
 }
 ],
 "language": "Quint",
 "mutants": [
 {
+"description": "F958",
+"id": "N23",
+"kills": [
+"LateSubsetWithinMapping"
+]
+},
+{
+"description": "F959",
+"id": "N24",
+"kills": [
+"LateCreateDefaultsAcceptsEveryType"
+]
+},
+{
+"description": "F960",
+"id": "N25",
+"kills": [
+"LateCreateDefaultsKeepsDefaults"
+]
+},
+{
+"description": "F961",
+"id": "N26",
+"kills": [
+"LateAdminListNeverGrowsFromUnits"
+]
+},
+{
+"description": "F962",
+"id": "N27",
+"kills": [
+"LateOriginStaysAdmin"
+]
+},
+{
+"description": "F963",
+"id": "N28",
+"kills": [
+"SubsetWithinMapping"
+]
+},
+{
 "description": "F128",
-"id": "N7",
+"id": "N29",
 "kills": [
 "SingleStructure"
 ]
 },
 {
-"description": "F129",
-"id": "N8",
+"description": "F964",
+"id": "N30",
 "kills": [
 "MappingNeverGrowsFromUnits"
 ]
 },
 {
 "description": "F130",
-"id": "N9",
+"id": "N31",
 "kills": [
 "SubsetWithinMapping"
 ]
 },
 {
 "description": "F131",
-"id": "N10",
+"id": "N32",
 "kills": [
 "MarkMatchesEmptiness"
 ]
 },
 {
 "description": "F132",
-"id": "N11",
+"id": "N33",
 "kills": [
 "UpgradeKeepsEveryType"
 ]
 },
 {
 "description": "F133",
-"id": "N12",
+"id": "N34",
 "kills": [
 "ReAddTicksNoUnit"
 ]
 },
 {
-"description": "F351",
-"id": "N13",
-"kills": [
-"LateMappingIsDefaults"
-]
-},
-{
-"description": "F352",
-"id": "N14",
-"kills": [
-"LateDefaultsAccepted"
-]
-},
-{
-"description": "F353",
-"id": "N15",
+"description": "F965",
+"id": "N35",
 "kills": [
 "LateSubsetWithinMapping"
 ]
@@ -1670,13 +1721,6 @@
 },
 {
 "kind": "Invariant",
-"name": "LateMappingIsDefaults",
-"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingStore.cs",
-"statement": "F345",
-"symbol": "ForConnection"
-},
-{
-"kind": "Invariant",
 "name": "LateSubsetWithinMapping",
 "site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs",
 "statement": "F346",
@@ -1684,10 +1728,31 @@
 },
 {
 "kind": "Invariant",
-"name": "LateDefaultsAccepted",
-"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingStore.cs",
-"statement": "F347",
-"symbol": "ForConnection"
+"name": "LateCreateDefaultsAcceptsEveryType",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs",
+"statement": "F953",
+"symbol": "Resolve"
+},
+{
+"kind": "Invariant",
+"name": "LateCreateDefaultsKeepsDefaults",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs",
+"statement": "F954",
+"symbol": "Resolve"
+},
+{
+"kind": "Invariant",
+"name": "LateAdminListNeverGrowsFromUnits",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs",
+"statement": "F955",
+"symbol": "Resolve"
+},
+{
+"kind": "Invariant",
+"name": "LateOriginStaysAdmin",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionLevelMappingRecord.cs",
+"statement": "F956",
+"symbol": "Origin"
 }
 ]
 },
@@ -4140,13 +4205,13 @@
 ]
 },
 "public_oracle": {
-"expected": "F463",
-"falsifier": "F464",
+"expected": "F974",
+"falsifier": "F975",
 "promises": [
 "P5",
 "P1"
 ],
-"stimulus": "F462"
+"stimulus": "F973"
 },
 "records": {
 "architectural_tests": [
@@ -4208,13 +4273,38 @@
 {
 "name": "UnitTypeLossNotice",
 "signature": "public sealed class UnitTypeLossNotice { int Id; string StoredKind; int UnitNumber; string LostType; DateTime RecordedAt }  (EF entity, Domain)"
+},
+{
+"name": "MappingOrigin",
+"signature": "public enum MappingOrigin { CreateDefaults, FilledFromUnits, WrittenByAdmin }  (Domain/Mapping, one file)"
+},
+{
+"name": "ConnectionMapping",
+"signature": "ConnectionMapping keeps per LevelId a level list and its MappingOrigin; From(int connectionId, IReadOnlyDictionary<LevelId, IReadOnlyList<string>> typesByLevel, IReadOnlyDictionary<LevelId, MappingOrigin> originByLevel); WithCreateDefaults gives CreateDefaults to both levels; MappingOrigin OriginOf(LevelId level); ResolveOutcome Resolve(LevelId level, IEnumerable<string> requested) returns a ConnectionMapping-widened MappedSubset on a CreateDefaults level"
+},
+{
+"name": "ResolveOutcome.MappedSubset",
+"signature": "public sealed record MappedSubset(IReadOnlyList<string> Types, ConnectionMapping Mapping) : ResolveOutcome  (Mapping is this mapping, widened when the level was CreateDefaults; the caller stages it only on a save or create)"
+},
+{
+"name": "IUnitItemTypes.Validate",
+"signature": "Task<UnitSaveOutcome.ItemTypeNotMapped?> Validate(WorkTrackingSystemOptionsOwner unit, CancellationToken cancellationToken)  (same answer as NarrowToItsLevel, sets the transient unit effective list, stages and writes nothing; reads through IConnectionMappingStore.Peek)"
+},
+{
+"name": "IConnectionMappingStore.Peek",
+"signature": "Task<ConnectionMapping> Peek(int connectionId, CancellationToken cancellationToken)  (the stored mapping, or the create defaults of the connection, without staging a row)"
+},
+{
+"name": "PlannedMapping",
+"signature": "public sealed record PlannedMapping(int ConnectionId, LevelId Level, IReadOnlyList<string> Types, MappingOrigin Origin)"
 }
 ],
 "decisions": [
-"F924",
-"F361",
+"F976",
+"F977",
 "F925",
-"F926"
+"F978",
+"F979"
 ],
 "impact": [
 {
@@ -4408,6 +4498,108 @@
 "kind": "wire",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/SettingsOwnerDtoBase.cs:1",
 "reason": "F950"
+},
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/MappingOrigin.cs:1",
+"reason": "F990"
+},
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs:7",
+"reason": "F991"
+},
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ResolveOutcome.cs:9",
+"reason": "F992"
+},
+{
+"decision": "Changed",
+"kind": "persistence",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionLevelMappingRecord.cs:5",
+"reason": "F993"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IConnectionMappingStore.cs:1",
+"reason": "F994"
+},
+{
+"decision": "Changed",
+"kind": "application",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/PlannedMapping.cs:1",
+"reason": "F995"
+},
+{
+"decision": "Changed",
+"kind": "persistence",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
+"reason": "F996"
+},
+{
+"decision": "Changed",
+"kind": "migration",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations:1",
+"reason": "F997"
+},
+{
+"decision": "Changed",
+"kind": "migration",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F998"
+},
+{
+"decision": "Changed",
+"kind": "migration",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F972"
+}
+],
+"laws": [
+{
+"evidence": [
+"docs/feature/epic-6474-one-structure/design/models/organisation_structure_migrator.qnt"
+],
+"id": "L6",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "ConnectionMapping",
+"statement": "F999",
+"treatment": {
+"cases": [
+"F1000",
+"F1001",
+"F1002",
+"F1003",
+"F1004",
+"F1005",
+"F1006"
+],
+"kind": "Finite",
+"reason": "F1007"
+}
+},
+{
+"evidence": [
+"docs/feature/epic-6474-one-structure/design/models/organisation_structure_migrator.qnt"
+],
+"id": "L7",
+"kind": "Invariant",
+"layer": "Infrastructure",
+"owner": "OrganisationStructureMigrator",
+"statement": "F1008",
+"treatment": {
+"cases": [
+"F95"
+],
+"kind": "Finite",
+"reason": "F1009"
+}
 }
 ],
 "reuse": [
@@ -4590,6 +4782,66 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/SettingsOwnerDtoBase.cs:1",
 "reason": "F947",
 "symbol": "SettingsOwnerDtoBase"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs:47",
+"reason": "F980",
+"symbol": "Resolve"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ResolveOutcome.cs:9",
+"reason": "F981",
+"symbol": "MappedSubset"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionLevelMappingRecord.cs:5",
+"reason": "F982",
+"symbol": "ConnectionLevelMappingRecord"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IConnectionMappingStore.cs:1",
+"reason": "F983",
+"symbol": "IConnectionMappingStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/PlannedMapping.cs:1",
+"reason": "F984",
+"symbol": "PlannedMapping"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
+"reason": "F985",
+"symbol": "LighthouseAppContext"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/MappingOrigin.cs:1",
+"reason": "F986",
+"symbol": "MappingOrigin"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F987",
+"symbol": "LighthouseAppContextModelSnapshot"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F988",
+"symbol": "LighthouseAppContextModelSnapshot"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Create-Migration.ps1:3",
+"reason": "F989",
+"symbol": "MigrationName"
 }
 ]
 },
@@ -4742,19 +4994,66 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/SettingsOwnerDtoBase.cs",
 "reason": "F944"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/MappingOrigin.cs",
+"reason": "F970"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs",
+"reason": "F970"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ResolveOutcome.cs",
+"reason": "F970"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionLevelMappingRecord.cs",
+"reason": "F970"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IConnectionMappingStore.cs",
+"reason": "F970"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/PlannedMapping.cs",
+"reason": "F970"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs",
+"reason": "F970"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs",
+"reason": "F971"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs",
+"reason": "F972"
 }
 ],
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.UnitReadsItsSubset",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UnmappedItemTypeWireContractTest",
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame"
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ExpandOnlyMigrationGuardTest",
+"pnpm --dir Lighthouse.EndToEndTests exec playwright test tests/specs/jira tests/specs/ado tests/specs/csv tests/specs/servicenow tests/specs/portfolios/PortfolioEdit.spec.ts tests/specs/portfolios/DeliverySourcePicker.spec.ts tests/specs/teams/TeamsOverview.spec.ts"
 ]
 },
 "S5": {
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterTeamSettingsIntegrationTest.cs",
-"move": "F557",
+"move": "F967",
 "preserved": "F558",
 "verification": [
 "dotnet build Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj",
@@ -4827,6 +5126,10 @@
 {
 "name": "LeafCapacityValues",
 "signature": "public sealed record LeafCapacityValues(int FeatureWip, bool AutomaticallyAdjustFeatureWip, bool UseFixedDatesForThroughput, int ThroughputHistoryDays, DateTime? ThroughputHistoryStartDate, DateTime? ThroughputHistoryEndDate, string? ForecastFilterRuleSetJson)  (Forecasting/Contracts; the capacity without a Team id)"
+},
+{
+"name": "TeamExtensions.ToTeamSettingDto",
+"signature": "public static TeamSettingDto ToTeamSettingDto(this Team team, LeafCapacityView capacity, DateOnly today)  (API/Helpers/TeamExtensions.cs; the one mapping from a Team and its leaf capacity to the settings payload, used by TeamController GET and PUT settings and TeamsController create; the payload scenario calls it on what IUnitSettings.ReadTeamSettings and ILeafCapacityStore.ForTeam return)"
 }
 ],
 "contract_tests": [
@@ -4965,6 +5268,12 @@
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Units/UnitSettingsServiceTest.cs:1",
 "reason": "F556"
+},
+{
+"decision": "Changed",
+"kind": "test-support",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:307",
+"reason": "F969"
 }
 ],
 "reuse": [
@@ -5081,6 +5390,12 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Units/UnitSettingsServiceTest.cs:1",
 "reason": "F556",
 "symbol": "UnitSettingsServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:78",
+"reason": "F968",
+"symbol": "UnitNumbersRecorder"
 }
 ]
 },
@@ -5167,6 +5482,11 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Units/UnitSettingsServiceTest.cs",
 "reason": "F556"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs",
+"reason": "F966"
 }
 ],
 "verification": [
@@ -5238,6 +5558,16 @@
 "F1": "Epic 6474 One structure, feature A of four: Teams and Portfolios become units on two seeded levels (slices 01, 02, 03, 04, 07 of docs/feature/epic-6474-one-structure), with nobody's numbers changing. Product authority: docs/feature/epic-6474-one-structure/feature-delta.md (DISCUSS, DESIGN, DEVOPS and the maintainer decisions of 2026-11-06, 2026-11-27 and 2026-11-28, which win over the slice files), the slice files and design/upstream-changes.md.",
 "F10": "Slice 01 (Story 6483): a characterisation check records every unit's numbers for the demo data and an upgrade fixture (Jira, Azure DevOps, Linear, ServiceNow and CSV Teams, a Portfolio reading Epic and Change, custom Terminology Squad and Initiative, a Jira Team and an Azure DevOps Portfolio both reading Epic, a Team reading bug while others read Bug, a Linear Team with no types), agrees with itself on unchanged code and fails naming the unit and the number when a Team stops reading a type. Test only, no production change.",
 "F100": "Each type sits on one level per connection",
+"F1000": "Jira connection added after the upgrade, create a Team reading Story: created, the Team level of that connection lists User Story, Bug, Story and is still CreateDefaults, the Team reads Story",
+"F1001": "same connection, create a second Team reading Story and Task: created, the level lists User Story, Bug, Story, Task, the first Team still reads Story",
+"F1002": "same connection, a Portfolio reading Feature: created, its Portfolio level lists Epic, Feature",
+"F1003": "CSV connection added after the upgrade, validate a Team reading User Story, Bug, Task: accepted, no mapping row and no unit written",
+"F1004": "migrated connection whose Team level the upgrade filled from its units, save a Team with Spike: 400 naming Spike, the Team level and the connection, nothing saved, level unchanged",
+"F1005": "migrated connection with Teams and no Portfolio at the upgrade, create a Portfolio reading Initiative: created, its Portfolio level lists Epic, Initiative",
+"F1006": "connection whose Team level an admin wrote, create a Team reading Story: refused with 400, no unit and no UnitCreated, level unchanged",
+"F1007": "Finite outcomes at the service port; the Quint model covers origin, widening and the two-writer race",
+"F1008": "A type an admin removed from a level and re-added there is ticked again for no unit at the next start",
+"F1009": "No driving port edits a mapping before feature D: the oracle writes both admin edits through IConnectionMappingStore.Save with WrittenByAdmin and narrows the Team through the Team repository, then runs OrganisationStructureMigrator.Seed",
 "F101": "A tracker uses one type on two levels told apart by the query (2026-11-27)",
 "F102": "Jira Team reads Epic and a Jira Portfolio reads Epic: one of them would lose Epic and its numbers",
 "F103": "A unit's stored subset never holds a type its connection does not map to its level",
@@ -5267,7 +5597,6 @@
 "F125": "one EF transaction",
 "F127": "Connector kind not modelled: every empty unit is marked; Linear and ServiceNow exemption tested by examples",
 "F128": "Commit inserts the structure row without the fixed-key check",
-"F129": "Re-derivation adds the previous release's types to the mapping",
 "F13": "Names and item types get one source before any screen shows a level.",
 "F130": "Re-derivation copies the old list without intersecting the mapping",
 "F131": "Re-derivation leaves the needs-item-types mark unchanged",
@@ -5458,29 +5787,20 @@
 "F336": "Unchanged by the dual-write invariant",
 "F337": "Receives the effective list, equal to the dual-written column; matches types ignoring case as today",
 "F338": "Runtime writer of WorkItemTypes for demo Teams and Portfolios: it must set the subset through ConnectionMapping.Resolve and the dual-write, so demo units created after the upgrade on a connection without a mapping row get the create-defaults mapping",
-"F339": "A connection without a mapping row gets one with today's create defaults the first time it is needed and never one derived from units' types; a unit saved there with default types is accepted, as today",
 "F34": "No id, route (/teams/{id}, /portfolios/{id}), payload field name or stored discriminator changes; feature A adds only the 400 on an unmapped type, needsItemTypes on /teams and /portfolios reads and the 409 unit-needs-item-types on manual Update.",
 "F340": "Jira connection added after the upgrade, POST team with User Story -> saved, mapping level 1 = User Story, Bug",
-"F341": "same connection, second Team with Story -> 400 naming Story, the Team level and the connection (M1, maintainer 2026-11-28)",
 "F342": "Linear connection added after the upgrade, Team with no types -> saved, empty mapping",
 "F343": "demo data load after the upgrade -> every demo unit saved with its types",
 "F344": "Finite cases at the service port; the Quint model covers the create-on-first-need rule",
-"F345": "A connection's mapping row, created when first needed, holds today's create defaults",
 "F346": "A unit on a connection added after the upgrade reads only what that connection maps",
-"F347": "Saving a Team with today's defaults on a connection without a mapping row is accepted",
-"F348": "inside the unit save's EF transaction",
 "F349": "Two connections: one migrated at the upgrade with one Team and one Portfolio, one added after the upgrade with one Team saved on it; four spellings with one case pair",
 "F35": "Input bounds: an item type is a non-empty trimmed string, compared ignoring case (OrdinalIgnoreCase); a level list and a unit subset may be empty (Linear, ServiceNow, connectors without types); no upper bound on list length or type length exists today and none is added; level names are four non-empty strings as Terminology entries are today, no length bound added.",
 "F350": "No admin adds a type in feature A; removeThenReAdd stands for slice 08 and is model-only",
-"F351": "A missing mapping row is derived from the saved unit's types",
-"F352": "A missing mapping row refuses every type",
-"F353": "The save stores the requested types without resolving them",
 "F354": "Run OrganisationStructureMigrator through ISeeder.Seed on the upgrade fixture (SQLite and Postgres), then call TerminologyService get-all and update",
 "F355": "Two levels named Squad/Squads, Work Item/Work Items and Initiative/Initiatives, Feature/Features; per connection with units, level 1 = union of its Teams' types once ignoring case, level 2 = union of its Portfolios' types, Epic on both levels of the connection that reads it twice, create defaults where a level of such a connection has no units; get-all returns the same eight words; update renames the level; slice 01 numbers unchanged",
 "F356": "Runtime writer of WorkItemTypes; sets the subset",
 "F357": "ForConnection creates the create-defaults row when first needed",
 "F36": "Cross-context access only through Contracts namespaces (S09a rules in Lighthouse.Backend.Tests/Architecture); Forecasting owns LeafCapacity and Organisation set-up never writes its table; Work Items owns FetchFingerprint and its fetch shape.",
-"F361": "Maintainer decision, 2026-11-28: the 400 on an unmapped type starts with slice 04 (M1 kept, option a). Between slice 04 and slices 08 and 09 nobody can add a type to a mapping, so a write naming a type its connection does not map to the unit's level (for example Story on a connection that holds only the create defaults) is refused until feature D. Accepted because nothing is released before the whole Epic is done. No switch for adding unmapped types is built.",
 "F364": "Created by slice 02 as the only store of mapping rows; slice 04 gives it the create-on-first-need rule, so no second owner of mapping rows appears",
 "F366": "Creates a missing mapping row with the create defaults inside the caller's transaction",
 "F367": "A unit save on a connection that has no mapping row",
@@ -5570,9 +5890,6 @@
 "F46": "One Postgres per test run for the migrator's provider check.",
 "F460": "Gains the ItemTypeNotMapped and UnitToSaveNotFound cases",
 "F461": "Creates resolve the item types before commit",
-"F462": "Through IUnitSettings and IUnitLifecycle on the migrated upgrade fixture: read units, save a Team with Spike, save a Team with bug, create a Team with Spike, request a refresh of the marked Jira Team; add a Jira connection after the upgrade and create a Team with User Story on it through IUnitLifecycle.CreateTeam; load the demo data after the upgrade; restart the migrator after editing a WorkItemTypes column",
-"F463": "Each unit reads its old list in mapping spelling; Spike refused on save and on create with ItemTypeNotMapped naming Spike, the Squad level and the connection, nothing saved and no UnitCreated published, also for a System Admin; bug stored as Bug; marked Jira Team gets UnitNeedsItemTypes and is skipped by the schedule, data kept; the new connection gets the create-defaults mapping and the Team with User Story is created; demo units load with their types; edited unit re-derived; only respelled units' fingerprints change; slice 01 numbers unchanged",
-"F464": "A connection with no mapping row refuses User Story, or gets a mapping copied from the saved Team's types; or a create accepts a type its connection does not map",
 "F467": "Created by slice 03 as the outcome of the single create port; slice 04 adds its refusal cases, so no second outcome type appears",
 "F468": "Created by slice 03 as the single create path; slice 04 adds the subset resolution there instead of a second create",
 "F469": "Create resolves item types and refuses unmapped ones",
@@ -5667,7 +5984,6 @@
 "F554": "Save and manual refresh answers over the host, fingerprints, slice 01 numbers, architecture rules",
 "F555": "GET settings rows move down to UnitSettingsServiceTest; the class keeps mapping rows with IUnitSettings and ILeafCapacityStore mocked",
 "F556": "Receives the moved GET settings rows",
-"F557": "Two commits before the oracle. (1) Signature step, no behaviour: create Modules/Forecasting/Contracts/LeafCapacityView.cs, LeafCapacityValues.cs and ILeafCapacityStore.cs, Domain/LeafCapacity.cs (no Contracts type), Adapters/Persistence/LeafCapacityStore.cs (All returns an empty list, ForTeam, Stage and StageForNewTeam throw NotImplementedException), Adapters/Startup/LeafCapacitySeeder.cs (Seed returns a completed task), AddLeafCapacity in ForecastingModule.cs (not yet called by Program.cs), and Application/Units/TeamSettingsView.cs with ReadTeamSettings on IUnitSettings. (2) Behaviour-preserving move: the load step of TeamController's GET settings moves unchanged into UnitSettingsService.ReadTeamSettings; the controller keeps mapping to TeamSettingDto through API.Helpers. In the same commit the GET settings rows of TeamControllerTest move down to UnitSettingsServiceTest and TeamControllerTest keeps its mapping rows with IUnitSettings mocked. Per touched existing file: TeamController.cs, TeamControllerTest.cs, UnitSettingsServiceTest.cs and ForecastingModule.cs each hold one type, nothing moves. Follow-up change: the controllers stage the capacity and read it from LeafCapacity",
 "F558": "Team settings payload and validation over the host, forecasts, slice 01 numbers, architecture rules",
 "F559": "List the units of the Team level and of the Portfolio level on an upgraded installation shaped like real installs",
 "F56": "IDomainEventDispatcher",
@@ -6027,9 +6343,7 @@
 "F921": "One mapping of the refusal outcomes to the 400 and 409 answers",
 "F922": "Constructor arguments follow the new IUnitItemTypes dependency",
 "F923": "Three exclusion rows for ItemTypeSubset, NeedsItemTypes and WorkItemTypesAsWritten",
-"F924": "Subset: Team and Portfolio gain ItemTypeSubset, NeedsItemTypes and WorkItemTypesAsWritten; the migrator's plan gains the subsets (old list in mapping spelling) and marks Jira, Azure DevOps and CSV units with no types. Save and create both ask one application type, IUnitItemTypes (UnitItemTypes in Organisation set-up Application/Units), which reads IConnectionMappingStore.ForConnection and calls ConnectionMapping.Resolve: TypeNotMapped becomes UnitSaveOutcome.ItemTypeNotMapped, which API/Helpers/UnitRefusals maps to ProblemDetails 400 team-item-type-not-on-level or portfolio-item-type-not-on-level with 'Spike is not on the Team level of <connection name>' (level word from the level's unit name); no unit change is saved, for every role. WorkItemService and FetchFingerprint read the effective list (subset intersected with the mapping). The manual refresh on TeamController and PortfolioController answers 409 unit-needs-item-types (also from UnitRefusals) for a marked unit, and the schedule skips it; its data stays. UpdateController is unchanged. Reads return workItemTypes in mapping spelling and needsItemTypes.",
 "F925": "DemoDataFactory writes Teams and Portfolios at runtime but may not reach the Organisation set-up Domain (Factories stay outside it), so it does not call ConnectionMapping.Resolve: it sets each unit's types through owner.ReadOnly with that connection's create-default types. The factory writes no mapping row; the migrator creates the demo connection's row on the next start, and a demo type outside the defaults is mapped by the migrator only for demo data present at the first upgrade.",
-"F926": "Read side and composition for slice 04: the oracle drives IUnitSettings (registered by AddOrganisationSetup) for saves and the manual refresh request, and IUnitLifecycle.CreateTeam and CreatePortfolio for creates (the single create path; slice 04 adds no create method). UnitLifecycleService resolves a create's item types through the same IUnitItemTypes that UnitSettingsService uses for a save, before it commits the unit and publishes UnitCreated; an unmapped type returns UnitSaveOutcome.ItemTypeNotMapped and no unit is saved or published. A refused create on a connection with no mapping row still saves that connection's create-defaults mapping row (the oracle expects it); a refused update on a connection with no row saves none. The oracle reads the effective types through today's Team and Portfolio repositories (WorkItemTypes, ItemTypeSubset, NeedsItemTypes), the mappings through IOrganisationStructureQuery.Mappings, and fingerprints through FetchFingerprint.For. The manual refresh is TeamController.UpdateTeamData and PortfolioController's refresh action (POST /teams/{id} and /portfolios/{id}); UpdateController is not involved. The wire contract test covers the 400 and 409 codes on the host.",
 "F927": "Owner of demo units; sets each unit's types through owner.ReadOnly with the create defaults, because Factories may not reach the Organisation set-up Domain; the migrator stays the one writer of the demo mapping rows",
 "F928": "Save (UnitSettingsService) and create (UnitLifecycleService) both resolve a unit's types against its connection's mapping; neither service can own the check for the other, so one port owns it instead of two copies",
 "F929": "Implements IUnitItemTypes over IConnectionMappingStore.ForConnection and ConnectionMapping.Resolve; the decision itself stays in ConnectionMapping",
@@ -6043,7 +6357,6 @@
 "F937": "New application port, registered by AddOrganisationSetup",
 "F938": "New implementation of IUnitItemTypes",
 "F939": "New API helper producing the 400 item-type-not-on-level and 409 unit-needs-item-types answers",
-"F94": "previous release edits Team 2's WorkItemTypes, then start",
 "F940": "Constructor arguments only",
 "F941": "Three exclusion rows: the new owner properties shape no fetch",
 "F942": "Additive AddUnitItemTypeSubsets migration in Lighthouse.Migrations.Sqlite/Migrations, generated with the CreateMigration script together with its Designer file and the model snapshot",
@@ -6056,10 +6369,59 @@
 "F949": "Additive AddUnitItemTypeSubsets migration with its Designer file and the model snapshot, generated with the CreateMigration script; edited by hand so its text[] columns carry defaultValueSql '{}' and existing rows migrate",
 "F95": "admin removes Bug from level 1, a Team is marked, Bug re-added, then start",
 "F950": "Additive read-only needsItemTypes on the settings payloads",
+"F951": "previous release edits Team 2s WorkItemTypes, then start",
+"F952": "A connection without a mapping row gets one with the create defaults the first time it is needed and never one derived from units types; a unit saved there with default types is accepted, as today",
+"F953": "While a level is CreateDefaults no save or create is refused",
+"F954": "Widening only adds: a CreateDefaults level keeps the create defaults",
+"F955": "A level an admin wrote never grows from a unit save",
+"F956": "Once an admin wrote a level it never returns to CreateDefaults",
+"F957": "inside the unit save EF transaction, guarded by the ConnectionLevelMappings concurrency token",
+"F958": "The widening commit skips the concurrency-token check (lost update between two writers)",
+"F959": "A CreateDefaults level refuses types outside the create defaults (the S4 behaviour before option 1)",
 "F96": "Projection of the Quint model on the pure re-derivation rule plus one SQLite and one Postgres run of the migrator",
+"F960": "Widening replaces the level list by the requested types",
+"F961": "Widening ignores the origin and widens an admin-written level",
+"F962": "The admin write leaves the origin as it was",
+"F963": "A save on an upgrade-filled level stores a type the level does not list",
+"F964": "Re-derivation adds the previous release types to the mapping",
+"F965": "The save stores the requested types even when the level refuses them",
+"F966": "Support of NumbersStayTheSame builds IForecastService; once ForecastService reads ILeafCapacityStore it must call AddLeafCapacity and run LeafCapacitySeeder after the migrator",
+"F967": "One commit before the oracle, already recorded in the S5 craft record: the signature step (Forecasting Contracts LeafCapacityView, LeafCapacityValues, ILeafCapacityStore; Domain LeafCapacity; LeafCapacityStore and LeafCapacitySeeder stubs; AddLeafCapacity; TeamSettingsView and IUnitSettings.ReadTeamSettings) together with the move of the GET settings load into UnitSettingsService.ReadTeamSettings and of its controller test rows to UnitSettingsServiceTest. Still owed in the signature form before craft: TeamExtensions.ToTeamSettingDto(team, capacity, today) returning new TeamSettingDto(team, today) and ignoring the capacity, so the payload scenario compiles and is RED. LeafCapacity.Create and CreateForNewTeam keep their eight parameters under a narrow S107 suppression: they mirror the persisted columns one to one, the store maps LeafCapacityValues to them, and a Domain value type would need an EF owned-type mapping that no consumer reads. LeafCapacity.ThroughputSettings(DateOnly) is behaviour and is written in S5 craft. Per touched existing file: TeamController.cs, TeamControllerTest.cs, UnitSettingsServiceTest.cs, ForecastingModule.cs, TeamExtensions.cs and UnitNumbersRecorder.cs each hold one type, nothing moves. Follow-up change: the controllers stage the capacity and map it through ToTeamSettingDto, and forecasts read LeafCapacity",
+"F968": "The one recorder of slice 01 numbers; its service registration gains AddLeafCapacity instead of a second recorder",
+"F969": "Registers AddLeafCapacity and seeds LeafCapacities so forecasts read the copied values; recorded numbers stay equal",
 "F97": "Re-derive a unit at start when its WorkItemTypes differs from its subset",
+"F970": "Option 1: the level origin and the create-defaults widening",
+"F971": "Create-Migration.ps1 adds the expand-only AddConnectionLevelMappingOrigin migration and updates this snapshot",
+"F972": "Same migration for Postgres",
+"F973": "Through IUnitSettings, IUnitLifecycle and IUnitItemTypes.Validate on the migrated upgrade fixture: read units, save a Team with Spike, save a Team with bug, create a Team with Spike, request a refresh of the marked Jira Team; add a Jira connection after the upgrade and create a Team with Story, then one with Story and Task, then a Portfolio with Feature; validate a CSV Team with Task on a new connection; on an admin-written level create a Team with Story; remove Bug from level 1 as an admin, re-add it, start; load the demo data; restart the migrator after editing a WorkItemTypes column",
+"F974": "Each unit reads its old list in mapping spelling; on upgrade-filled and admin-written levels Spike and Story are refused with ItemTypeNotMapped naming type, level and connection, nothing saved and no UnitCreated, also for a System Admin; on the new connection the Teams and the Portfolio are created, the levels list User Story, Bug, Story, Task and Epic, Feature and stay CreateDefaults; validate accepts Task and writes nothing; the re-added Bug is ticked for no Team; bug stored as Bug; the marked Jira Team gets UnitNeedsItemTypes, data kept; demo units keep their types; only respelled units fingerprints change; slice 01 numbers unchanged",
+"F975": "A create-defaults level refuses Story, or loses User Story or Bug when widened, or validate writes a mapping row; or an upgrade-filled or admin-written level accepts Spike or Story; or a start re-ticks the re-added Bug",
+"F976": "Subset: Team and Portfolio gain ItemTypeSubset, NeedsItemTypes and WorkItemTypesAsWritten; the migrator plan gains the subsets (old list in mapping spelling) and marks Jira, Azure DevOps and CSV units with no types. Save, create and validate ask one application type, IUnitItemTypes (UnitItemTypes in Organisation set-up Application/Units), which reads the connection mapping and calls ConnectionMapping.Resolve. On a level whose origin is CreateDefaults, Resolve answers MappedSubset with the requested types appended to the level list (requested spelling, after the listed ones; a case variant of a listed type takes the listed spelling) and NarrowToItsLevel stages the widened mapping in the same unit of work as the unit; Validate resolves without staging anything. On a level whose origin is FilledFromUnits or WrittenByAdmin, Resolve answers TypeNotMapped, which becomes UnitSaveOutcome.ItemTypeNotMapped and API/Helpers/UnitRefusals 400 team-item-type-not-on-level or portfolio-item-type-not-on-level (Spike is not on the Team level of <connection name>); nothing is saved, for every role. WorkItemService and FetchFingerprint read the effective list. The manual refresh answers 409 unit-needs-item-types for a marked unit and the schedule skips it; its data stays. Reads return workItemTypes in mapping spelling and needsItemTypes.",
+"F977": "Maintainer decision, 2026-11-29 (option 1), replacing the 2026-11-28 refusal until feature D: while a level of a connection still holds only its create defaults, a save or create adds the types it names to that level, the same way the upgrade fills a level from the units it finds. A level the upgrade filled from existing units, or one an admin wrote (feature D), refuses an unmapped type in full. M1 (no automatic adding) is softened for create-defaults levels until feature D and kept for every other level. Reason: the 400 refused every Team and Portfolio set-up on a new connection whose wanted types were not exactly User Story, Bug or Epic (Jira Story, CSV Task, ServiceNow board types), so a fresh install could not set up a Team and the E2E set-up flows failed.",
+"F978": "Read side and composition for slice 04: the oracle drives IUnitSettings for saves and the manual refresh, IUnitLifecycle.CreateTeam and CreatePortfolio for creates, and IUnitItemTypes.Validate for the validate step the controllers call before a connector check. UnitLifecycleService resolves a create through the same IUnitItemTypes before it commits the unit and publishes UnitCreated; a refused create saves and publishes nothing. A create or save on a connection with no mapping row creates that row with the create defaults, origin CreateDefaults on both levels, widened by the requested types, in the same transaction as the unit. The oracle sets up an upgrade-filled level by running the migrator on the upgrade fixture, and an admin-written level, which has no driving port before feature D, through IConnectionMappingStore.Save with ConnectionMapping.From and MappingOrigin.WrittenByAdmin, narrowing the Teams on it through the Team repository as the feature D edit will. It reads mappings and origins through IOrganisationStructureQuery.Mappings, effective types through the Team and Portfolio repositories and fingerprints through FetchFingerprint.For. The wire contract covers the 400 and 409 codes on the host on an upgrade-filled connection.",
+"F979": "Marker carrier: MappingOrigin, a closed enum CreateDefaults | FilledFromUnits | WrittenByAdmin in Organisation set-up Domain/Mapping, held per level of a ConnectionMapping (ConnectionMapping keeps per LevelId a list and its origin) and stored as a string column Origin on ConnectionLevelMappings, plus a concurrency token on that row so two saves widening the same level cannot lose a type (the loser answers the existing UnitSaveOutcome conflict, 409, nothing saved). Writers: OrganisationStructureMigrationPlan gives FilledFromUnits to a level it fills from units and CreateDefaults to a level with no units; ConnectionMappingStore.ForConnection gives CreateDefaults to a row it creates; only ConnectionMapping.Resolve widens, and only a CreateDefaults level; the feature D admin edit will write WrittenByAdmin, never back. A widened level stays CreateDefaults. The expand-only migration, generated by Lighthouse.Backend/Create-Migration.ps1 for SQLite and Postgres, adds Origin with default FilledFromUnits for every existing row (unreleased rows keep the full refusal), and HistoricalSchemaPatch learns the column and token. Alternatives rejected: a marker per connection row (the maintainer words name the connection, but a level with no units already gets defaults per level at the upgrade, and a connection-wide flag would refuse a first Portfolio on an upgraded connection that had only Teams while protecting no unit); deriving create-defaults from the list equal to the defaults (an upgraded level whose units read exactly User Story and Bug would lose its protection, and a widened level would lose its status); a boolean IsCreateDefaults (cannot tell upgrade-filled from admin-written, which feature D needs); a log of who wrote the mapping (no reader).",
 "F98": "A unit marked as needing item types keeps its last list in WorkItemTypes, so the comparison sees a difference the previous release never made",
-"F99": "Team ticks Bug only; admin removes Bug (Team marked, column keeps Bug); admin re-adds Bug; start re-derives and ticks Bug again, against M2"
+"F980": "The single decider of a unit subset owns the widening too, so no second decider of what a level accepts appears",
+"F981": "Carries the possibly widened mapping so the caller decides staging and validate stays write-free",
+"F982": "The per-level row already stored; Origin and the concurrency token are its columns",
+"F983": "Gains Peek for validate; ForConnection and Save keep their meaning and carry the origin",
+"F984": "The planner already knows whether a level was filled from units or got defaults; it records that as the origin",
+"F985": "Maps the Origin column and the concurrency token of ConnectionLevelMappings",
+"F986": "No existing type records how a level list was written; ResolveOutcome answers a resolution and LevelId names a level",
+"F987": "Generated by Create-Migration.ps1, as every migration of the feature",
+"F988": "Generated by Create-Migration.ps1 for Postgres",
+"F989": "The CreateMigration script generates the SQLite and Postgres migrations; dotnet ef is not called directly",
+"F99": "Team ticks Bug only; admin removes Bug (Team marked, column keeps Bug); admin re-adds Bug; start re-derives and ticks Bug again, against M2",
+"F990": "New closed enum",
+"F991": "Per-level origin and widening; From gains the origins; all callers (planner, store, migrator) pass them in the same commit",
+"F992": "MappedSubset gains the mapping; UnitItemTypes is its only consumer",
+"F993": "Origin column and concurrency token",
+"F994": "Peek added; ConnectionMappingStore is the one implementation",
+"F995": "Origin added; OrganisationStructureMigrationPlan and the migrator read it",
+"F996": "Model configuration of the new column and token",
+"F997": "Expand-only AddConnectionLevelMappingOrigin, default FilledFromUnits",
+"F998": "Expand-only AddConnectionLevelMappingOrigin, Origin default FilledFromUnits, plus the concurrency token",
+"F999": "While a level of a connection is CreateDefaults, a save or create naming a type that level does not list is accepted and adds the type to that level, which stays CreateDefaults and keeps the create defaults; validate gives the same answer and writes nothing; a FilledFromUnits or WrittenByAdmin level refuses the type with 400 naming type, level and connection and nothing is saved"
 },
 "product": {
 "promises": [
