@@ -23,6 +23,20 @@ namespace Lighthouse.Backend.Models
 
         public abstract List<string> WorkItemTypes { get; set; }
 
+        // Not stored yet: the columns arrive with the migration that starts writing them.
+
+        /// <summary>The item types this unit picked from the ones its connection maps to its level.</summary>
+        [NotMapped]
+        public List<string> ItemTypeSubset { get; set; } = [];
+
+        /// <summary>A unit on a tracker that needs item types and has none: it is not fetched, and keeps its data.</summary>
+        [NotMapped]
+        public bool NeedsItemTypes { get; set; }
+
+        /// <summary>The list this release last wrote into <see cref="WorkItemTypes"/>, so an edit by an older release can be told apart.</summary>
+        [NotMapped]
+        public List<string> WorkItemTypesAsWritten { get; set; } = [];
+
         public List<string> ToDoStates { get; set; } = new List<string> { "New", "Proposed", "To Do" };
 
         public List<string> DoingStates { get; set; } = new List<string> { "Active", "Resolved", "In Progress", "Committed" };

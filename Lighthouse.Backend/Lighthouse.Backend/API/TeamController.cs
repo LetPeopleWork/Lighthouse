@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.API
         IRepository<Team> teamRepository,
         IPortfolioRepository portfolioRepository,
         IWorkItemRepository workItemRepository,
-        ITeamUpdater teamUpdateService,
+        IUnitSettings unitSettings,
         IBlackoutPeriodService blackoutPeriodService,
         IUnitLifecycle unitLifecycle,
         IRbacAdministrationService rbacAdministrationService,
@@ -85,15 +85,12 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.TeamWrite, ScopeIdRouteKey = "teamId")]
         public async Task<ActionResult> UpdateTeamData(int teamId, CancellationToken cancellationToken)
         {
-            var team = teamRepository.GetById(teamId);
+            var refresh = await unitSettings.RequestRefresh(UnitId.ForTeam(teamId), cancellationToken);
 
-            if (team == null)
+            if (refresh is RefreshRequest.UnitToRefreshNotFound)
             {
                 return NotFound(null);
             }
-
-            await portfolioRepository.ForgetForecastInputs(portfolioRepository.GetPortfolioIdsForTeam(team.Id), cancellationToken);
-            teamUpdateService.TriggerUpdate(team.Id);
 
             return Ok();
         }
@@ -118,7 +115,8 @@ namespace Lighthouse.Backend.API
                 return refusal;
             }
 
-            return await this.GetEntityByIdAnExecuteAction(teamRepository, teamId, async team =>
+            Team? savedTeam = null;
+            var outcome = await unitSettings.SaveTeam(teamId, team =>
             {
                 if (!canUsePremiumFeatures)
                 {
@@ -130,24 +128,25 @@ namespace Lighthouse.Backend.API
                 if (team.WorkItemRelatedSettingsChanged(teamSetting))
                 {
                     workItemRepository.RemoveWorkItemsForTeam(team.Id);
-                    await workItemRepository.Save();
                 }
 
                 team.SyncTeamWithTeamSettings(teamSetting);
                 team.BlockedRuleSetJson = teamSetting.BlockedRuleSetJson;
-
-                teamRepository.Update(team);
 
                 if (teamSetting.ConcurrencyToken.HasValue)
                 {
                     teamRepository.ApplyConcurrencyTokenForEdit(team, teamSetting.ConcurrencyToken.Value);
                 }
 
-                await teamRepository.Save();
+                savedTeam = team;
+            }, HttpContext?.RequestAborted ?? default);
 
-                var teamSettingDto = new TeamSettingDto(team, clock.Today);
-                return teamSettingDto;
-            });
+            if (outcome is not UnitSaveOutcome.UnitSaved || savedTeam is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(new TeamSettingDto(savedTeam, clock.Today));
         }
 
         [HttpGet("settings")]

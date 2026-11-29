@@ -20,6 +20,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 
         public IReadOnlyList<PlannedMapping> Mappings { get; }
 
+        public IReadOnlyList<PlannedSubset> Subsets { get; } = [];
+
         internal OrganisationStructure TheStructure()
             => new([.. Levels.Select(level => new Level(level.Id, level.Ordinal, level.UnitName, level.ItemName))]);
 

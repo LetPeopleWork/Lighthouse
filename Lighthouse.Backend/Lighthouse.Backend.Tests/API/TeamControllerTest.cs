@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<IPortfolioRepository> portfolioRepositoryMock;
         private Mock<IWorkItemRepository> workItemRepoMock;
 
-        private Mock<ITeamUpdater> teamUpdateServiceMock;
+        private Mock<IUnitSettings> unitSettingsMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
         private Mock<IUnitLifecycle> unitLifecycleMock;
         private Mock<IRbacAdministrationService> rbacAdministrationServiceMock;
@@ -52,7 +52,13 @@ namespace Lighthouse.Backend.Tests.API
             portfolioRepositoryMock = new Mock<IPortfolioRepository>();
             portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(It.IsAny<int>())).Returns([]);
             workItemRepoMock = new Mock<IWorkItemRepository>();
-            teamUpdateServiceMock = new Mock<ITeamUpdater>();
+            unitSettingsMock = new Mock<IUnitSettings>();
+            unitSettingsMock
+                .Setup(x => x.SaveTeam(It.IsAny<int>(), It.IsAny<Action<Team>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((int teamId, Action<Team> applyRequestedSettings, CancellationToken _) => SavedWith(teamId, applyRequestedSettings));
+            unitSettingsMock
+                .Setup(x => x.RequestRefresh(It.IsAny<UnitId>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((UnitId unit, CancellationToken _) => new RefreshRequest.RefreshQueued(unit));
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
             blackoutPeriodServiceMock.Setup(x => x.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
             rbacAdministrationServiceMock = new Mock<IRbacAdministrationService>();
@@ -261,8 +267,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var result = await subject.UpdateTeam(132, updatedTeamSettings);
 
-            teamRepositoryMock.Verify(x => x.Update(existingTeam));
-            teamRepositoryMock.Verify(x => x.Save());
+            VerifyTeamSaved(Times.Once());
 
             using (Assert.EnterMultipleScope())
             {
@@ -432,7 +437,7 @@ namespace Lighthouse.Backend.Tests.API
             using (Assert.EnterMultipleScope())
             {
                 workItemRepoMock.Verify(x => x.RemoveWorkItemsForTeam(existingTeam.Id), shouldDelete ? Times.Once : Times.Never);
-                workItemRepoMock.Verify(x => x.Save(), shouldDelete ? Times.Once : Times.Never);
+                VerifyTeamSaved(Times.Once());
             }
         }
 
@@ -453,40 +458,30 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task UpdateTeamData_GivenTeamId_ForgetsWhatWasConfirmedForItsPortfoliosThenTriggersTeamUpdate()
+        public async Task UpdateTeamData_RefreshQueued_AsksForTheTeamsRefreshAndAnswersOk()
         {
-            var expectedTeam = new Team { Id = 12 };
-            teamRepositoryMock.Setup(x => x.GetById(12)).Returns(expectedTeam);
-            portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(12)).Returns([7, 8]);
-            var calls = new List<string>();
-            portfolioRepositoryMock
-                .Setup(x => x.ForgetForecastInputs(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()))
-                .Callback<IReadOnlyCollection<int>, CancellationToken>((ids, _) => calls.Add($"forget {string.Join(",", ids.Order())}"))
-                .Returns(Task.CompletedTask);
-            teamUpdateServiceMock.Setup(x => x.TriggerUpdate(It.IsAny<int>())).Callback<int>(id => calls.Add($"trigger {id}"));
-
             var subject = CreateSubject();
 
             var response = await subject.UpdateTeamData(12, CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(calls, Is.EqualTo(new List<string> { "forget 7,8", "trigger 12" }));
                 Assert.That(response, Is.InstanceOf<OkResult>());
-                var okResult = response as OkResult;
-                Assert.That(okResult.StatusCode, Is.EqualTo(200));
+                unitSettingsMock.Verify(x => x.RequestRefresh(UnitId.ForTeam(12), It.IsAny<CancellationToken>()), Times.Once);
             }
         }
 
         [Test]
         public async Task UpdateTeamData_TeamDoesNotExist_ReturnsNotFound()
         {
+            unitSettingsMock
+                .Setup(x => x.RequestRefresh(UnitId.ForTeam(12), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new RefreshRequest.UnitToRefreshNotFound(UnitId.ForTeam(12)));
             var subject = CreateSubject();
 
             var response = await subject.UpdateTeamData(12, CancellationToken.None);
 
             Assert.That(response, Is.InstanceOf<NotFoundObjectResult>());
-            portfolioRepositoryMock.Verify(x => x.ForgetForecastInputs(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()), Times.Never);
             var notFoundObjectResult = response as NotFoundObjectResult;
             using (Assert.EnterMultipleScope())
             {
@@ -567,7 +562,7 @@ namespace Lighthouse.Backend.Tests.API
                 var badRequest = result.Result as BadRequestObjectResult;
                 Assert.That(badRequest?.Value, Is.EqualTo("Throughput history must be at least 1 day."));
                 Assert.That(team.ThroughputHistory, Is.EqualTo(45));
-                teamRepositoryMock.Verify(x => x.Save(), Times.Never);
+                VerifyTeamSaved(Times.Never());
             }
         }
 
@@ -594,7 +589,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
                 Assert.That(team.SystemWIPLimit, Is.EqualTo(5));
                 Assert.That(team.ThroughputHistory, Is.Zero);
-                teamRepositoryMock.Verify(x => x.Save(), Times.Once);
+                VerifyTeamSaved(Times.Once());
             }
         }
 
@@ -621,7 +616,7 @@ namespace Lighthouse.Backend.Tests.API
                 var badRequest = result.Result as BadRequestObjectResult;
                 Assert.That(badRequest?.Value, Is.EqualTo("Throughput history must be at least 1 day."));
                 Assert.That(team.ThroughputHistory, Is.Zero);
-                teamRepositoryMock.Verify(x => x.Save(), Times.Never);
+                VerifyTeamSaved(Times.Never());
             }
         }
 
@@ -858,7 +853,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(ShapeOf(team.RefinementSettings?.StageRules.Ready), Is.EqualTo("or: workitem.tags contains ready | workitem.type equals Bug"));
                 Assert.That(ShapeOf(team.RefinementSettings?.StageRules.BeingRefined), Is.EqualTo("or: workitem.tags contains refining | workitem.type equals Bug"));
                 forecastFilterRuleServiceMock.Verify(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), team), Times.Exactly(2));
-                teamRepositoryMock.Verify(x => x.Save(), Times.Once);
+                VerifyTeamSaved(Times.Once());
             }
         }
 
@@ -884,7 +879,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
                 Assert.That((result.Result as BadRequestObjectResult)?.Value as string, Does.StartWith(expectedError));
                 Assert.That(team.RefinementSettings, Is.Null);
-                teamRepositoryMock.Verify(x => x.Save(), Times.Never);
+                VerifyTeamSaved(Times.Never());
             }
         }
 
@@ -985,7 +980,7 @@ namespace Lighthouse.Backend.Tests.API
             var result = await CreateSubject().UpdateTeam(1, dto);
 
             Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
-            teamRepositoryMock.Verify(x => x.Save(), Times.Never);
+            VerifyTeamSaved(Times.Never());
         }
 
         [Test]
@@ -1020,7 +1015,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(problem?.Detail, Is.EqualTo("The source of the Parent sources must be one of: ConnectionDefault, Own. Nothing was saved."));
             }
 
-            teamRepositoryMock.Verify(x => x.Save(), Times.Never);
+            VerifyTeamSaved(Times.Never());
         }
 
         // Moving a Team to another connection throws its Work Items away, so a save refused only after that
@@ -1048,7 +1043,7 @@ namespace Lighthouse.Backend.Tests.API
             }
 
             workItemRepoMock.Verify(x => x.RemoveWorkItemsForTeam(It.IsAny<int>()), Times.Never);
-            teamRepositoryMock.Verify(x => x.Save(), Times.Never);
+            VerifyTeamSaved(Times.Never());
         }
 
         [Test]
@@ -1073,7 +1068,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(problem?.Detail, Is.EqualTo("One of the Parent sources is not an Additional Field of this Team's connection. Nothing was saved."));
             }
 
-            teamRepositoryMock.Verify(x => x.Save(), Times.Never);
+            VerifyTeamSaved(Times.Never());
         }
 
         [Test]
@@ -1121,7 +1116,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That((refusal?.Value as ProblemDetails)?.Extensions["code"], Is.EqualTo("team-field-not-on-connection"));
             }
 
-            teamRepositoryMock.Verify(x => x.Save(), Times.Never);
+            VerifyTeamSaved(Times.Never());
         }
 
         [Test]
@@ -1143,7 +1138,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(problem?.Detail, Is.EqualTo("The Estimation Field is not an Additional Field of this Team's connection. Nothing was saved."));
             }
 
-            teamRepositoryMock.Verify(x => x.Save(), Times.Never);
+            VerifyTeamSaved(Times.Never());
         }
 
         [Test]
@@ -1228,6 +1223,22 @@ namespace Lighthouse.Backend.Tests.API
             portfolio.Features.Add(feature);
         }
 
+        // Stands in for the settings service the way it answers for a stored Team: the request's changes land on
+        // the Team the repository holds, so the rows here read what the controller made of the request.
+        private UnitSaveOutcome SavedWith(int teamId, Action<Team> applyRequestedSettings)
+        {
+            if (teamRepositoryMock.Object.GetById(teamId) is not { } stored)
+            {
+                return new UnitSaveOutcome.UnitToSaveNotFound(UnitId.ForTeam(teamId));
+            }
+
+            applyRequestedSettings(stored);
+            return new UnitSaveOutcome.UnitSaved(UnitId.ForTeam(teamId));
+        }
+
+        private void VerifyTeamSaved(Times times)
+            => unitSettingsMock.Verify(x => x.SaveTeam(It.IsAny<int>(), It.IsAny<Action<Team>>(), It.IsAny<CancellationToken>()), times);
+
         private TeamController CreateSubject(Team[]? teams = null, Portfolio[]? portfolios = null)
         {
             teams ??= [];
@@ -1238,7 +1249,7 @@ namespace Lighthouse.Backend.Tests.API
             portfolioRepositoryMock.Setup(x => x.AllWithoutForecasts()).Returns(portfolios);
 
             return new TeamController(
-                teamRepositoryMock.Object, portfolioRepositoryMock.Object, workItemRepoMock.Object, teamUpdateServiceMock.Object, blackoutPeriodServiceMock.Object, unitLifecycleMock.Object, rbacAdministrationServiceMock.Object, forecastFilterRuleServiceMock.Object, blockedItemServiceMock.Object, licenseServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), new OwnerSettingRefusals(connectionRepositoryMock.Object, terminologyServiceMock.Object));
+                teamRepositoryMock.Object, portfolioRepositoryMock.Object, workItemRepoMock.Object, unitSettingsMock.Object, blackoutPeriodServiceMock.Object, unitLifecycleMock.Object, rbacAdministrationServiceMock.Object, forecastFilterRuleServiceMock.Object, blockedItemServiceMock.Object, licenseServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), new OwnerSettingRefusals(connectionRepositoryMock.Object, terminologyServiceMock.Object));
         }
     }
 }

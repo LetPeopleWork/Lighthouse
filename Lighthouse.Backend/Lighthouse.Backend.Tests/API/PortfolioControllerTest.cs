@@ -31,7 +31,7 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<IRepository<Team>> teamRepoMock;
         private Mock<IRbacAdministrationService> rbacAdministrationServiceMock;
 
-        private Mock<IPortfolioUpdater> portfolioUpdaterMock;
+        private Mock<IUnitSettings> unitSettingsMock;
         private Mock<IUnitLifecycle> unitLifecycleMock;
         private Mock<IBlockedItemService> blockedItemServiceMock;
         private Mock<IRepository<WorkTrackingSystemConnection>> connectionRepositoryMock;
@@ -45,7 +45,13 @@ namespace Lighthouse.Backend.Tests.API
             terminologyServiceMock = new Mock<ITerminologyService>();
             teamRepoMock = new Mock<IRepository<Team>>();
             rbacAdministrationServiceMock = new Mock<IRbacAdministrationService>();
-            portfolioUpdaterMock = new Mock<IPortfolioUpdater>();
+            unitSettingsMock = new Mock<IUnitSettings>();
+            unitSettingsMock
+                .Setup(x => x.SavePortfolio(It.IsAny<int>(), It.IsAny<Action<Portfolio>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((int portfolioId, Action<Portfolio> applyRequestedSettings, CancellationToken _) => SavedWith(portfolioId, applyRequestedSettings));
+            unitSettingsMock
+                .Setup(x => x.RequestRefresh(It.IsAny<UnitId>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((UnitId unit, CancellationToken _) => new RefreshRequest.RefreshQueued(unit));
             unitLifecycleMock = new Mock<IUnitLifecycle>();
             unitLifecycleMock
                 .Setup(x => x.Delete(It.IsAny<UnitId>(), It.IsAny<CancellationToken>()))
@@ -130,18 +136,8 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task UpdateFeaturesForPortfolio_PortfolioExists_ForgetsWhatWasConfirmedThenUpdatesAndRefreshesForecasts()
+        public async Task UpdateFeaturesForPortfolio_AsksForThePortfoliosRefreshAndAnswersOk()
         {
-            var testPortfolios = GetTestPortfolios();
-            var testPortfolio = testPortfolios[^1];
-            portfolioRepoMock.Setup(x => x.GetById(42)).Returns(testPortfolio);
-            var calls = new List<string>();
-            portfolioRepoMock
-                .Setup(x => x.ForgetForecastInputs(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()))
-                .Callback<IReadOnlyCollection<int>, CancellationToken>((ids, _) => calls.Add($"forget {string.Join(",", ids.Order())}"))
-                .Returns(Task.CompletedTask);
-            portfolioUpdaterMock.Setup(x => x.TriggerUpdate(It.IsAny<int>())).Callback<int>(id => calls.Add($"trigger {id}"));
-
             var subject = CreateSubject();
 
             var result = await subject.UpdateFeaturesForPortfolio(42, CancellationToken.None);
@@ -149,11 +145,7 @@ namespace Lighthouse.Backend.Tests.API
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(result, Is.InstanceOf<OkResult>());
-
-                var okResult = result as OkResult;
-                Assert.That(okResult.StatusCode, Is.EqualTo(200));
-
-                Assert.That(calls, Is.EqualTo(new List<string> { "forget 42", "trigger 42" }));
+                unitSettingsMock.Verify(x => x.RequestRefresh(UnitId.ForPortfolio(42), It.IsAny<CancellationToken>()), Times.Once);
             }
         }
 
@@ -384,8 +376,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var result = await subject.UpdatePortfolio(132, updatedPortfolioSettings);
 
-            portfolioRepoMock.Verify(x => x.Update(existingPortfolio));
-            portfolioRepoMock.Verify(x => x.Save());
+            VerifyPortfolioSaved(Times.Once());
 
             using (Assert.EnterMultipleScope())
             {
@@ -586,7 +577,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(problem?.Detail, Is.EqualTo("The source of the Parent sources must be one of: ConnectionDefault, Own. Nothing was saved."));
             }
 
-            portfolioRepoMock.Verify(x => x.Save(), Times.Never);
+            VerifyPortfolioSaved(Times.Never());
         }
 
         [Test]
@@ -606,7 +597,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(problem?.Detail, Is.EqualTo("One of the Parent sources is not an Additional Field of this Portfolio's connection. Nothing was saved."));
             }
 
-            portfolioRepoMock.Verify(x => x.Save(), Times.Never);
+            VerifyPortfolioSaved(Times.Never());
         }
 
         [Test]
@@ -672,7 +663,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(problem?.Detail, Is.EqualTo("The Dependency Field source must be one of: ConnectionDefault, Own. Nothing was saved."));
             }
 
-            portfolioRepoMock.Verify(x => x.Save(), Times.Never);
+            VerifyPortfolioSaved(Times.Never());
         }
 
         [Test]
@@ -693,7 +684,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(problem?.Detail, Is.EqualTo("The Dependency Field is not an Additional Field of this Program's connection. Nothing was saved."));
             }
 
-            portfolioRepoMock.Verify(x => x.Save(), Times.Never);
+            VerifyPortfolioSaved(Times.Never());
         }
 
         [Test]
@@ -723,7 +714,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(problem?.Detail, Is.EqualTo("The Size Estimate Field is not an Additional Field of this Program's connection. Nothing was saved."));
             }
 
-            portfolioRepoMock.Verify(x => x.Save(), Times.Never);
+            VerifyPortfolioSaved(Times.Never());
         }
 
         [Test]
@@ -753,7 +744,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(problem?.Detail, Is.EqualTo("The Epic Owner Field is not an Additional Field of this Program's connection. Nothing was saved."));
             }
 
-            portfolioRepoMock.Verify(x => x.Save(), Times.Never);
+            VerifyPortfolioSaved(Times.Never());
         }
 
         [Test]
@@ -791,7 +782,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(result.Result.TheProblem()?.Extensions["code"], Is.EqualTo("portfolio-field-not-on-connection"));
             }
 
-            portfolioRepoMock.Verify(x => x.Save(), Times.Never);
+            VerifyPortfolioSaved(Times.Never());
         }
 
         [Test]
@@ -945,12 +936,28 @@ namespace Lighthouse.Backend.Tests.API
             Assert.That(result, Is.InstanceOf<NotFoundResult>());
         }
 
+        // Stands in for the settings service the way it answers for a stored Portfolio: the request's changes land
+        // on the Portfolio the repository holds, so the rows here read what the controller made of the request.
+        private UnitSaveOutcome SavedWith(int portfolioId, Action<Portfolio> applyRequestedSettings)
+        {
+            if (portfolioRepoMock.Object.GetById(portfolioId) is not { } stored)
+            {
+                return new UnitSaveOutcome.UnitToSaveNotFound(UnitId.ForPortfolio(portfolioId));
+            }
+
+            applyRequestedSettings(stored);
+            return new UnitSaveOutcome.UnitSaved(UnitId.ForPortfolio(portfolioId));
+        }
+
+        private void VerifyPortfolioSaved(Times times)
+            => unitSettingsMock.Verify(x => x.SavePortfolio(It.IsAny<int>(), It.IsAny<Action<Portfolio>>(), It.IsAny<CancellationToken>()), times);
+
         private PortfolioController CreateSubject()
         {
             return new PortfolioController(
                 portfolioRepoMock.Object,
                 teamRepoMock.Object,
-                portfolioUpdaterMock.Object,
+                unitSettingsMock.Object,
                 rbacAdministrationServiceMock.Object,
                 FeatureOrderingTestHelper.FollowingTheTracker(),
                 blockedItemServiceMock.Object,

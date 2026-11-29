@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.API
     public class PortfolioController(
         IPortfolioRepository portfolioRepository,
         IRepository<Team> teamRepository,
-        IPortfolioUpdater portfolioUpdater,
+        IUnitSettings unitSettings,
         IRbacAdministrationService rbacAdministrationService,
         IFeatureOrdering featureOrdering,
         IBlockedItemService blockedItemService,
@@ -65,8 +65,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.PortfolioWrite, ScopeIdRouteKey = "portfolioId")]
         public async Task<ActionResult> UpdateFeaturesForPortfolio(int portfolioId, CancellationToken cancellationToken)
         {
-            await portfolioRepository.ForgetForecastInputs([portfolioId], cancellationToken);
-            portfolioUpdater.TriggerUpdate(portfolioId);
+            await unitSettings.RequestRefresh(UnitId.ForPortfolio(portfolioId), cancellationToken);
 
             return Ok();
         }
@@ -134,10 +133,14 @@ namespace Lighthouse.Backend.API
                 return settingRefusal;
             }
 
-            return await this.GetEntityByIdAnExecuteAction(portfolioRepository, portfolioId, async portfolio =>
+            if (portfolioForValidation != null)
             {
-                await KeepOwningTeamTheCallerCannotRead(portfolio, portfolioSetting);
+                await KeepOwningTeamTheCallerCannotRead(portfolioForValidation, portfolioSetting);
+            }
 
+            Portfolio? savedPortfolio = null;
+            var outcome = await unitSettings.SavePortfolio(portfolioId, portfolio =>
+            {
                 if (portfolio.WorkItemRelatedSettingsChanged(portfolioSetting))
                 {
                     // Drop this portfolio's claim on its Features rather than deleting them: another
@@ -149,18 +152,20 @@ namespace Lighthouse.Backend.API
                 portfolio.SyncWithPortfolioSettings(portfolioSetting, teamRepository);
                 portfolio.BlockedRuleSetJson = portfolioSetting.BlockedRuleSetJson;
 
-                portfolioRepository.Update(portfolio);
-
                 if (portfolioSetting.ConcurrencyToken.HasValue)
                 {
                     portfolioRepository.ApplyConcurrencyTokenForEdit(portfolio, portfolioSetting.ConcurrencyToken.Value);
                 }
 
-                await portfolioRepository.Save();
+                savedPortfolio = portfolio;
+            }, HttpContext?.RequestAborted ?? default);
 
-                var updatedPortfolioSettings = new PortfolioSettingDto(portfolio);
-                return updatedPortfolioSettings;
-            });
+            if (outcome is not UnitSaveOutcome.UnitSaved || savedPortfolio is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(new PortfolioSettingDto(savedPortfolio));
         }
 
         // The settings leave out an Owning Team the caller cannot read, so the form sends no owner back.

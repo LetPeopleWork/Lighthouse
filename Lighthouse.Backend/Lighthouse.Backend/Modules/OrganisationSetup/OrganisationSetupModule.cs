@@ -27,6 +27,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
             serviceCollection.AddScoped<IRecurringBlackoutRuleService, RecurringBlackoutRuleService>();
             serviceCollection.AddScoped<IConnectionSaveService, Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.ConnectionSaveService>();
             serviceCollection.AddScoped<IUnitLifecycle, UnitLifecycleService>();
+            serviceCollection.AddScoped<IUnitSettings, UnitSettingsService>();
             serviceCollection.AddScoped<IUnitDirectory, UnitDirectory>();
 
             return serviceCollection;
