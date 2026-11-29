@@ -801,3 +801,22 @@ installations with shared Features are migrated.
 
 Found while fixing Bug #6665 (former parent Features left on Team pages). That fix keeps today's many-to-many and
 acts when a Feature leaves its **last** Portfolio; with one unit per item that rule becomes "leaves its unit".
+
+## Input for #6455 DESIGN: the unit API once there is a third level (maintainer, 2026-11-29)
+
+D9 left "how the API looks in a units-on-levels world" open. #6474 keeps `/teams` and `/portfolios` with their routes,
+ids and payloads (its A-D8: a `/units` API now would move clients and UI for no user gain). That only works while there
+are two levels: they are named views of the leaf level and the level above. A third level has no route of its own, and
+one more controller pair per level does not scale, so **#6455 DESIGN decides the target unit API**, together with the
+one-table question ADR-275 leaves open (one `Units` table with a (level, number) key) and the one-unit-per-item rule
+above.
+
+Direction the maintainer expects: unit routes keyed by level (for example `/levels/{levelId}/units/{unitId}` or
+`/units?level=…`), next to the `/levels/{levelId}/…` resource #6474 already adds. Points to carry in:
+- **Levels have stable ids, not ordinals, in the URL** (ADR-270 Decision 4: never "level 2" in code); the ordinal is a
+  field, so URLs stay valid if a level is added below or between.
+- **`/teams` and `/portfolios` are deprecated, not removed** (D9): they stay as aliases of the leaf level and the level
+  above, removed on a schedule the maintainer sets.
+- **The contract is the OpenAPI document** (ADR-288): CI's oasdiff refuses an unintended break, so the new routes and
+  the deprecations land as a deliberate contract change, with a Lighthouse-Clients major version (as #6474 slice 14
+  does for its 400).
