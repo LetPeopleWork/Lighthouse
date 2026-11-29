@@ -1,26 +1,36 @@
 {
 "counters": {
 "D": 6,
-"F": 288,
-"K": 5,
-"L": 10,
-"N": 4,
+"F": 386,
+"K": 6,
+"L": 13,
+"N": 12,
 "P": 4,
 "S": 4,
 "T": 5,
-"Y": 11
+"Y": 12
 },
 "design": {
 "adrs": [
 {
 "key": "005",
-"status": "Accepted",
+"status": "Superseded by 007",
 "title": "One refresh per unit with steps chosen by level"
 },
 {
 "key": "006",
-"status": "Accepted",
+"status": "Superseded by 008",
 "title": "One data freshness value replaces the refresh settings"
+},
+{
+"key": "007",
+"status": "Accepted",
+"title": "One refresh per unit with steps chosen by level (numbering note)"
+},
+{
+"key": "008",
+"status": "Accepted",
+"title": "One data freshness value per level replaces the refresh settings"
 }
 ],
 "paradigm": "object_oriented",
@@ -72,7 +82,7 @@
 },
 {
 "id": "K3",
-"text": "F24"
+"text": "F299"
 },
 {
 "id": "K4",
@@ -81,6 +91,10 @@
 {
 "id": "K5",
 "text": "F26"
+},
+{
+"id": "K6",
+"text": "F298"
 }
 ],
 "decisions": [
@@ -230,10 +244,14 @@
 "closure": [
 {
 "axis": "Safety",
-"basis": "F95",
+"basis": "F308",
 "design": "Pass",
 "evidence": [
-"docs/feature/epic-6474-b-one-refresh/models/forecast_fingerprint_move.qnt"
+"docs/feature/epic-6474-b-one-refresh/models/forecast_fingerprint_move.qnt",
+"docs/feature/epic-6474-b-one-refresh/models/receipts/checks.txt",
+"docs/feature/epic-6474-b-one-refresh/models/mutants/fp_no_compare_and_set.qnt",
+"docs/feature/epic-6474-b-one-refresh/models/mutants/fp_column_only.qnt",
+"docs/feature/epic-6474-b-one-refresh/models/mutants/fp_seeder_keeps_existing_record.qnt"
 ],
 "runtime": "DesignedNotBuilt",
 "subject": "F94"
@@ -267,7 +285,8 @@
 "F58",
 "F59",
 "F60",
-"F61"
+"F61",
+"F300"
 ],
 "impact": [
 {
@@ -414,7 +433,8 @@
 {
 "assumptions": [
 "F90",
-"F91"
+"F91",
+"F304"
 ],
 "atoms": [
 {
@@ -446,20 +466,40 @@
 "name": "gather",
 "site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:95",
 "symbol": "ForecastService"
+},
+{
+"atomicity": "F303",
+"kind": "Action",
+"name": "upgrade",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/ForecastFingerprintSeeder.cs:1",
+"symbol": "ForecastFingerprintSeeder"
+},
+{
+"kind": "Action",
+"name": "rollback",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:113",
+"symbol": "model-only (the previous release, column only)"
 }
 ],
 "language": "Quint",
 "mutants": [
 {
-"description": "F92",
-"id": "N1",
+"description": "F305",
+"id": "N5",
 "kills": [
 "SkipIsSound"
 ]
 },
 {
-"description": "F93",
-"id": "N2",
+"description": "F306",
+"id": "N6",
+"kills": [
+"ColumnMatchesRecord"
+]
+},
+{
+"description": "F307",
+"id": "N7",
 "kills": [
 "ColumnMatchesRecord"
 ]
@@ -471,14 +511,14 @@
 "kind": "Invariant",
 "name": "SkipIsSound",
 "site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:95",
-"statement": "F88",
+"statement": "F301",
 "symbol": "ForecastService"
 },
 {
 "kind": "Invariant",
 "name": "ColumnMatchesRecord",
 "site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs:1",
-"statement": "F89",
+"statement": "F302",
 "symbol": "ForecastInputFingerprintStore"
 }
 ]
@@ -670,14 +710,14 @@
 "source": "F103"
 },
 {
-"allowed": "F110",
-"forbidden": "F111",
+"allowed": "F311",
+"forbidden": "F312",
 "id": "Y3",
 "kind": "Stressor",
 "owner": "nw-solution-architect",
-"preserved": "F109",
-"residue": "F112",
-"source": "F108"
+"preserved": "F310",
+"residue": "F313",
+"source": "F309"
 }
 ]
 },
@@ -1183,19 +1223,19 @@
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs",
-"move": "F220",
+"move": "F318",
 "preserved": "F221",
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame"
 ]
 },
 "public_oracle": {
-"expected": "F218",
-"falsifier": "F219",
+"expected": "F316",
+"falsifier": "F317",
 "promises": [
 "P3"
 ],
-"stimulus": "F217"
+"stimulus": "F315"
 },
 "records": {
 "agreement": [
@@ -1204,7 +1244,7 @@
 "decision": "Migrated",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/AppSettingsController.cs:24",
 "party": "Producer",
-"reason": "F235"
+"reason": "F336"
 },
 {
 "contract": "appsettings refresh routes",
@@ -1224,34 +1264,36 @@
 "closure": [
 {
 "axis": "Safety",
-"basis": "F271",
+"basis": "F371",
 "design": "Pass",
 "evidence": [
-"docs/feature/epic-6474-b-one-refresh/models/data_freshness_schedule.qnt"
+"docs/feature/epic-6474-b-one-refresh/models/data_freshness_schedule.qnt",
+"docs/feature/epic-6474-b-one-refresh/models/receipts/checks.txt",
+"docs/feature/epic-6474-b-one-refresh/models/receipts/mutant-diffs.txt"
 ],
 "runtime": "DesignedNotBuilt",
-"subject": "F270"
+"subject": "F370"
 },
 {
 "axis": "Inhabitation",
-"basis": "F272",
+"basis": "F372",
 "design": "Pass",
 "runtime": "DesignedNotBuilt",
-"subject": "F270"
+"subject": "F370"
 },
 {
 "axis": "PublicReachability",
-"basis": "F273",
+"basis": "F373",
 "design": "Pass",
 "runtime": "DesignedNotBuilt",
-"subject": "F270"
+"subject": "F370"
 },
 {
 "axis": "Liveness",
-"basis": "F274",
+"basis": "F374",
 "design": "Pass",
 "runtime": "DesignedNotBuilt",
-"subject": "F270"
+"subject": "F370"
 }
 ],
 "constructors": [
@@ -1261,13 +1303,19 @@
 },
 {
 "name": "DataFreshness.FromRefreshSettings",
-"signature": "DataFreshness FromRefreshSettings(RefreshSettings team, RefreshSettings feature)"
+"signature": "DataFreshness FromRefreshSettings(RefreshSettings ofOneLevel)"
+},
+{
+"name": "OrganisationStructure.SetFreshness",
+"signature": "FreshnessOutcome SetFreshness(LevelId level, DataFreshness freshness)"
 }
 ],
 "decisions": [
-"F222",
-"F223",
-"F224"
+"F319",
+"F320",
+"F321",
+"F322",
+"F323"
 ],
 "impact": [
 {
@@ -1365,6 +1413,60 @@
 "kind": "consumer",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:144",
 "reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs:1",
+"reason": "F334"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:1",
+"reason": "F334"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/LevelRecord.cs:1",
+"reason": "F334"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs:1",
+"reason": "F334"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:1",
+"reason": "F334"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
+"reason": "F334"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1",
+"reason": "F334"
+},
+{
+"decision": "Changed",
+"kind": "migration-snapshot",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F335"
+},
+{
+"decision": "Changed",
+"kind": "migration-snapshot",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F335"
 }
 ],
 "laws": [
@@ -1372,24 +1474,25 @@
 "evidence": [
 "docs/feature/epic-6474-b-one-refresh/models/data_freshness_schedule.qnt"
 ],
-"id": "L8",
+"id": "L11",
 "kind": "Algebraic",
 "layer": "Domain",
 "owner": "DataFreshness",
-"statement": "F239",
+"statement": "F337",
 "treatment": {
-"falsifier": "F245",
+"falsifier": "F343",
 "generator": {
-"domain": "F240",
+"domain": "F338",
 "must_include": [
-"F241",
-"F242"
+"F339",
+"F340",
+"F341"
 ],
 "seed_policy": "fixed seed per run, printed on failure",
 "shrinking": "F243",
-"size_bound": "4 integers"
+"size_bound": "4 integers and one flag"
 },
-"independent_observation": "F244",
+"independent_observation": "F342",
 "kind": "Broad"
 }
 },
@@ -1397,36 +1500,37 @@
 "evidence": [
 "docs/feature/epic-6474-b-one-refresh/models/data_freshness_schedule.qnt"
 ],
-"id": "L9",
+"id": "L12",
 "kind": "Invariant",
 "layer": "Domain",
 "owner": "DataFreshness",
-"statement": "F246",
+"statement": "F344",
 "treatment": {
-"falsifier": "F252",
+"falsifier": "F349",
 "generator": {
-"domain": "F247",
+"domain": "F345",
 "must_include": [
-"F248",
-"F249"
+"F346",
+"F249",
+"F347"
 ],
 "seed_policy": "fixed seed per run, printed on failure",
 "shrinking": "F250",
-"size_bound": "2 integers"
+"size_bound": "3 integers"
 },
-"independent_observation": "F251",
+"independent_observation": "F348",
 "kind": "Broad"
 }
 },
 {
-"id": "L10",
+"id": "L13",
 "kind": "Invariant",
 "layer": "Application",
-"owner": "AppSettingService",
-"statement": "F253",
+"owner": "LevelFreshnessService",
+"statement": "F350",
 "treatment": {
 "cases": [
-"F254",
+"F351",
 "F255",
 "F256"
 ],
@@ -1439,7 +1543,8 @@
 {
 "assumptions": [
 "F266",
-"F267"
+"F363",
+"F364"
 ],
 "atoms": [
 {
@@ -1456,16 +1561,23 @@
 "symbol": "UnitUpdater"
 },
 {
-"kind": "State",
-"name": "lastRefresh",
-"site": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:5",
-"symbol": "WorkTrackingSystemOptionsOwner.UpdateTime"
+"atomicity": "F362",
+"kind": "Action",
+"name": "setFreshness",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:1",
+"symbol": "OrganisationStructure.SetFreshness"
 },
 {
 "kind": "State",
 "name": "freshness",
-"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/DataFreshness.cs:1",
-"symbol": "DataFreshness.MaxAgeMinutes"
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs:3",
+"symbol": "Level.Freshness"
+},
+{
+"kind": "State",
+"name": "lastRefresh",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:5",
+"symbol": "WorkTrackingSystemOptionsOwner.UpdateTime"
 },
 {
 "kind": "Action",
@@ -1477,18 +1589,39 @@
 "language": "Quint",
 "mutants": [
 {
-"description": "F268",
-"id": "N3",
+"description": "F365",
+"id": "N8",
 "kills": [
 "UnrequestedUnitIsFresh",
 "RequestedBeforeFreshnessIsReached"
 ]
 },
 {
-"description": "F269",
-"id": "N4",
+"description": "F366",
+"id": "N9",
 "kills": [
 "NoUnitRefreshesLessOften"
+]
+},
+{
+"description": "F367",
+"id": "N10",
+"kills": [
+"UnrequestedUnitIsFresh"
+]
+},
+{
+"description": "F368",
+"id": "N11",
+"kills": [
+"FreshnessIsPositive"
+]
+},
+{
+"description": "F369",
+"id": "N12",
+"kills": [
+"UnrequestedUnitIsFresh"
 ]
 }
 ],
@@ -1498,28 +1631,28 @@
 "kind": "Invariant",
 "name": "UnrequestedUnitIsFresh",
 "site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/DataFreshness.cs:1",
-"statement": "F261",
+"statement": "F358",
 "symbol": "DataFreshness.IsDue"
 },
 {
 "kind": "Invariant",
 "name": "RequestedBeforeFreshnessIsReached",
 "site": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Background/UnitUpdater.cs:1",
-"statement": "F262",
+"statement": "F359",
 "symbol": "UnitUpdater"
 },
 {
 "kind": "Invariant",
 "name": "NoUnitRefreshesLessOften",
 "site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/DataFreshness.cs:1",
-"statement": "F263",
+"statement": "F360",
 "symbol": "DataFreshness.FromRefreshSettings"
 },
 {
 "kind": "Invariant",
 "name": "FreshnessIsPositive",
 "site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/DataFreshness.cs:1",
-"statement": "F264",
+"statement": "F361",
 "symbol": "DataFreshness.Create"
 }
 ]
@@ -1533,9 +1666,14 @@
 ],
 "refuted": [
 {
-"cause": "F259",
-"counterexample": "F260",
-"statement": "F258"
+"cause": "F353",
+"counterexample": "F354",
+"statement": "F352"
+},
+{
+"cause": "F356",
+"counterexample": "F357",
+"statement": "F355"
 }
 ],
 "reuse": [
@@ -1640,18 +1778,156 @@
 "locator": "Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts:31",
 "reason": "F230",
 "symbol": "createMockApiServiceContext"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs:3",
+"reason": "F324",
+"symbol": "IDataFreshnessPolicy"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs:3",
+"reason": "F324",
+"symbol": "ILevelFreshnessSettings"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs:3",
+"reason": "F324",
+"symbol": "LevelFreshnessChanged"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs:3",
+"reason": "F324",
+"symbol": "LevelFreshnessService"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs:3",
+"reason": "F324",
+"symbol": "LevelFreshnessSeeder"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs:3",
+"reason": "F324",
+"symbol": "LevelFreshnessChangedWakeUpHandler"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs:3",
+"reason": "F324",
+"symbol": "RefreshLoopWakeUp"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs:3",
+"reason": "F325",
+"symbol": "Level"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:1",
+"reason": "F326",
+"symbol": "OrganisationStructure"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/LevelRecord.cs:1",
+"reason": "F327",
+"symbol": "LevelRecord"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs:8",
+"reason": "F328",
+"symbol": "OrganisationStructureStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:1",
+"reason": "F329",
+"symbol": "OrganisationSetupModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:116",
+"reason": "F330",
+"symbol": "LighthouseAppContext"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1",
+"reason": "F331",
+"symbol": "Program"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F332",
+"symbol": "LighthouseAppContextModelSnapshot"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F332",
+"symbol": "LighthouseAppContextModelSnapshot"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IDataFreshnessPolicy.cs:1",
+"reason": "F333",
+"symbol": "IDataFreshnessPolicy"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/ILevelFreshnessSettings.cs:1",
+"reason": "F333",
+"symbol": "ILevelFreshnessSettings"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelFreshnessChanged.cs:1",
+"reason": "F333",
+"symbol": "LevelFreshnessChanged"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelFreshnessService.cs:1",
+"reason": "F333",
+"symbol": "LevelFreshnessService"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/LevelFreshnessSeeder.cs:1",
+"reason": "F333",
+"symbol": "LevelFreshnessSeeder"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/LevelFreshnessChangedWakeUpHandler.cs:1",
+"reason": "F333",
+"symbol": "LevelFreshnessChangedWakeUpHandler"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Background/RefreshLoopWakeUp.cs:1",
+"reason": "F333",
+"symbol": "RefreshLoopWakeUp"
 }
 ],
 "risks": [
 {
-"allowed": "F277",
-"forbidden": "F278",
+"allowed": "F377",
+"forbidden": "F378",
 "id": "Y9",
 "kind": "Stressor",
 "owner": "UnitUpdater",
-"preserved": "F276",
-"residue": "F279",
-"source": "F275"
+"preserved": "F376",
+"residue": "F379",
+"source": "F375"
 },
 {
 "allowed": "F282",
@@ -1672,6 +1948,16 @@
 "preserved": "F285",
 "residue": "F288",
 "source": "F108"
+},
+{
+"allowed": "F150",
+"forbidden": "F382",
+"id": "Y12",
+"kind": "Stressor",
+"owner": "nw-software-crafter",
+"preserved": "F381",
+"residue": "F383",
+"source": "F380"
 }
 ]
 },
@@ -1747,6 +2033,72 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IDataFreshnessPolicy.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/ILevelFreshnessSettings.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelFreshnessChanged.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelFreshnessService.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/LevelFreshnessSeeder.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/LevelFreshnessChangedWakeUpHandler.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Background/RefreshLoopWakeUp.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/LevelRecord.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs",
+"reason": "F314"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs",
+"reason": "F314"
 }
 ],
 "verification": [
@@ -2286,11 +2638,7 @@
 "F106": "Record and column diverging",
 "F107": "Both writes in one SaveChanges",
 "F108": "Negates: the install is never rolled back (second stressor set)",
-"F109": "The previous release reads equal columns and a valid fingerprint",
 "F11": "One refresh pipeline instead of two.",
-"F110": "One extra forecast run after rollback",
-"F111": "A skipped forecast on a stale fingerprint",
-"F112": "Columns dual-written",
 "F113": "On the upgrade fixture with QueueThatRunsAtOnce and UnitEventsSeen, call IUnitRefresh.TriggerUpdate for Payments Crew and Checkout Revamp; request Search again while its refresh runs; refresh a unit marked needs item types and a fourth Team without Premium",
 "F114": "Pinned numbers and forecasts equal unit-numbers.expected.json; Payments Crew publishes TeamDataRefreshed once; Checkout Revamp publishes PortfolioFeaturesRefreshed then PortfolioForecastsUpdated, and its forecast runs once after the Delivery save; Search runs exactly once more; the skipped units keep data and UpdateTime; queue keys Team, Features, Forecasts as today",
 "F115": "Steps chosen by is Team or the Feature-level steps run for a Team; the forecast queued from a PortfolioFeaturesRefreshed handler before the Delivery save; the second Search request dropped or run twice",
@@ -2406,15 +2754,8 @@
 "F214": "Fallback words from TerminologySeeder defaults",
 "F215": "The free-tier refusal reaches the wire as 403 with the configured unit word",
 "F216": "POST a fourth Team without Premium answers 403 Free users can use up to 3 Teams.",
-"F217": "Run AppSettingSeeder on an install whose six rows hold Team 60/180/10 and Feature 30/120/15, read IAppSettingService.GetDataFreshness; save 0 and 90 through UpdateDataFreshness; run one UnitUpdater check with FakeLighthouseClock over units aged 66, 67 and 89 minutes; render the Refresh and ordering tab with the settings service answering, pending and failing",
-"F218": "Freshness 150 after the upgrade; 0 refused with the bound and 150 kept; 90 stored; with 90 (check period 22) the units aged 67 and 89 are requested and 66 is not; Start Delay read from configuration; the tab shows one field Refresh data that is older than with 90, the spinner while loading and the could-not-load look on failure",
-"F219": "Upgrade takes the larger sum or Refresh After alone (240 or 180); IsDue at age >= freshness so the unit aged 67 waits; the page still shows Interval, Refresh After or Start Delay",
 "F22": "Expand-only EF migrations generated by Lighthouse.Backend/Create-Migration.ps1 for SQLite and Postgres; no column renamed, dropped or rewritten. The Portfolio default-size columns and ForecastInputFingerprint column stay and are dual-written; the six PeriodicRefresh AppSetting rows stay and are no longer written after S3.",
-"F220": "Signature step: DataFreshness, DataFreshnessDto, IAppSettingService.GetDataFreshness and UpdateDataFreshness answering from the Team settings, and the DataFreshness routes. Per touched file: AppSettingService.cs, IAppSettingService.cs, AppSettingKeys.cs, AppSettingSeeder.cs, AppSettingsController.cs, UnitUpdater.cs, ConnectionHealthCadence.cs, TeamMetricsService.cs, PortfolioMetricsService.cs, RefreshSettingUpdater.tsx, RefreshAndOrderingTab.tsx, SettingsService.ts each hold one type or component, nothing moves; MockApiServiceProvider.ts is a test helper, nothing moves. Follow-up: the loop and the page read the one value.",
 "F221": "Slice 01 numbers",
-"F222": "DataFreshness (Organisation set-up Domain, value object) holds MaxAgeMinutes (at least 1) and owns the schedule rule: CheckPeriod = max(1, MaxAgeMinutes / 4); IsDue(age) = age >= MaxAgeMinutes - CheckPeriod; FromRefreshSettings(team, feature) = the smaller of the two sums Interval + Refresh After. Its constructor Create(int) returns the value or a refusal naming the bound. IAppSettingService gains GetDataFreshness and UpdateDataFreshness (key PeriodicRefresh:DataFreshness:MaxAgeMinutes); AppSettingSeeder writes the key from the six old rows when it is absent (upgrade) or from the defaults on a fresh install (240). GetTeamDataRefreshSettings, GetFeatureRefreshSettings and their updates leave the interface once their readers moved.",
-"F223": "UnitUpdater waits Start Delay once (IConfiguration PeriodicRefresh:StartDelayMinutes, default 10, at least 0, in appsettings.json; no screen), then loops every CheckPeriod and triggers every unit whose minutes since UpdateTime satisfy IsDue, both levels alike. TeamMetricsService and PortfolioMetricsService take CheckPeriod as their cache interval; ConnectionHealthCadence takes CheckPeriod instead of the two Intervals. The wire: GET/PUT api/latest/appsettings/DataFreshness with { maxAgeMinutes }, 400 below 1; TeamRefresh and FeatureRefresh routes are removed. CLI and MCP: lighthouse-clients packages name none of these routes, so nothing changes there.",
-"F224": "UI: RefreshSettingUpdater becomes one number field in one box on Settings, Organization, Refresh and ordering, titled Keep data fresh, label Refresh data that is older than (minutes), helper Every Team and Portfolio is refreshed before its data gets older than this (Team and Portfolio rendered in the configured words). It keeps LoadingAnimation for its loading and could-not-load looks; Save stays the existing ActionButton. Sketch reviewed by the maintainer at the start of DELIVER before the oracle.",
 "F225": "Owns the organisation settings; gains the one value",
 "F226": "Existing control with loading and failure looks; reduced to one field",
 "F227": "Seeds settings at start; gains the upgrade rule",
@@ -2426,55 +2767,20 @@
 "F232": "One value instead of two refresh types",
 "F233": "Left unused; removed with the old routes reader gone",
 "F234": "Throws for periodic refresh as today",
-"F235": "TeamRefresh and FeatureRefresh replaced by DataFreshness",
 "F236": "Same deployable, moves with the producer",
 "F237": "grep over packages finds no refresh-settings route",
 "F238": "Route and reader ship in one deployable; the clients name no refresh route",
-"F239": "Upgrade: the freshness value equals the smaller of Interval + Refresh After over the two old types, so it is never longer than either old longest gap",
-"F24": "Input bounds: the freshness value is a whole number of minutes, at least 1, no upper bound. Deviation, narrower: today Interval and Refresh After have no server bound; a value below 1 is refused with 400 because the check period would be 0 and the loop would spin. Default-size guess values keep exactly their bounds of today (none added). Start Delay is a whole number of minutes, at least 0, read from configuration; a missing key means 10.",
-"F240": "Interval and Refresh After each 1..100000 minutes for both types",
-"F241": "defaults 60/180 and 60/180 (240)",
-"F242": "one type sum smaller than the other",
 "F243": "native integer shrinking toward 1",
-"F244": "min of the two sums written out",
-"F245": "max instead of min, or Refresh After alone",
-"F246": "While the server runs after its first check, a unit not waiting for its refresh is no older than the freshness value at the next check, and every request is made before the data reaches it",
-"F247": "freshness 1..100000 minutes; ages 0..3 x freshness",
-"F248": "freshness 1, 3, 4, 240",
 "F249": "age exactly freshness - check period",
 "F25": "Tests: backend acceptance scenarios drive the application-service port through ServicePortHarness under Lighthouse.Backend.Tests/Acceptance/OneStructure/; a host only for a wire contract in Tests/Contracts. The Lighthouse test-writing skill wins over nWave timing and property density. No nWave scenario tags in code. Each slice owns its oracle files and never edits an earlier slice oracle or support files.",
 "F250": "native integer shrinking",
-"F251": "age + check period compared with freshness when IsDue is false",
-"F252": "IsDue at age >= freshness, or a check period of 0",
-"F253": "A freshness value below 1 is refused with its bound and the stored value is unchanged",
-"F254": "0: refused, 400, stored 240 kept",
 "F255": "-5: refused",
 "F256": "1: stored",
 "F257": "Boundary values",
-"F258": "FreshnessIsPositive is falsified by a check period of 0",
-"F259": "Law scope: the model takes F from old settings that are at least 1, so F >= 1 holds by construction and a zero check period stalls the clock instead of breaking a state invariant",
 "F26": "Ownership: Work Items owns DefaultSizeGuess, the refresh (UnitUpdater, steps, UnitRefreshEligibility); Forecasting owns the forecast input fingerprint record and only the forecast run writes it; Organisation set-up owns LevelRole, DataFreshness and the mapping fields that stay on the Portfolio row; Access keeps all RBAC logic in IRbacAdministrationService; Licensing owns the free-tier limits. Cross-context access only through Contracts.",
-"F260": "Mutant checkPeriod = F / 4 with F = 3: no violation in 20000 samples; the spin is excluded by DataFreshness.Create and the max(1, F / 4) rule, pinned by example",
-"F261": "After the first check, a unit not waiting for its refresh is no older than F at the next check",
-"F262": "Every request after the first check is made at an age below F",
-"F263": "F is at most each old Interval + Refresh After",
-"F264": "F is at least 1",
 "F265": "after Start Delay",
 "F266": "Time reaches the scheduler only at its checks; a refresh finishes between two checks or never",
-"F267": "Data may already be older than the value when the server starts",
-"F268": "IsDue triggers at age >= F (Refresh After semantics)",
-"F269": "Upgrade takes the larger sum",
 "F27": "The unit identity of feature A; gains Role. No second identity.",
-"F270": "One freshness value",
-"F271": "Quint run 20000 samples x 25 steps per invariant and verify 10 steps found no violation; the two mutants killed",
-"F272": "Seeder builds it from the six rows or the defaults; PUT builds it from the form",
-"F273": "IAppSettingService.GetDataFreshness and UpdateDataFreshness; UnitUpdater check",
-"F274": "No liveness claim: a refresh can fail at the tracker; the claim is a request before F, a safety property over the check clock",
-"F275": "Negates: data is fresh when the server starts",
-"F276": "Every unit older than F is requested at the first check",
-"F277": "Data older than F during Start Delay and the first refresh",
-"F278": "A unit left unrequested after the first check",
-"F279": "P3 holds from the first check on",
 "F28": "Pattern precedent for S1: record keyed by unit id, store in Contracts, startup seeder copying the columns, dual write in one SaveChanges.",
 "F280": "Negates: a requested refresh succeeds",
 "F281": "The unit is requested again at every check",
@@ -2485,17 +2791,110 @@
 "F286": "A value changed after the upgrade is lost on rollback",
 "F287": "Old rows rewritten or dropped",
 "F288": "Old rows kept, unwritten",
+"F289": "A Portfolio's default-size guess settings and its forecast input fingerprint each move to their owner's record keyed by the Portfolio id (the default-size guess to Work Items, the fingerprint to Forecasting); the Size Estimate, Feature Owner and Dependency fields with their follows-the-default sources, IgnoreDependencies and the owning Team stay on the Portfolio; every Portfolio settings payload and every forecast answer stays as today.",
 "F29": "The queue owns keys and coalescing; S2 and S3 call it with the same UpdateType keys.",
-"F3": "A Portfolio's Feature-level settings (default-size guess settings, the Size Estimate, Feature Owner and Dependency fields with their follows-the-default sources, IgnoreDependencies, the owning Team and the forecast input fingerprint) are held in one record per level-2 unit keyed by unit id; every Portfolio settings payload and every forecast answer stays as today.",
+"F290": "Benjamin Huser-Berta (maintainer), 2026-11-29, in chat",
+"F291": "Amend P1 to the design: two records with their own owners per the DESIGN correction in feature-delta.md, mapping fields stay on the Portfolio.",
+"F292": "Permissions, free-tier limits, report owners and snapshot owners resolve through the unit and its level; every stored value, wire value, status and API answer stays as today and System Admin is unchanged, except that the free-tier limit messages name the level's configured unit word (plural, or singular for a limit of 1).",
+"F293": "Amend P4 to maintainer decision MA5: free-tier messages use the level's configured unit word.",
+"F298": "The per-level freshness values live on Settings, Organization, Refresh and ordering for now and move to each level's own page once Organisation shows the levels (feature C of Epic 6474, slices 05 and 06), step by step per ADR-271.",
+"F299": "Input bounds: each level freshness value is a whole number of minutes, at least 1, no upper bound. Deviation, narrower: today Interval and Refresh After have no server bound; a value below 1 is refused with 400 At least 1 minute, because the check period would be 0 and the loop would spin. Default-size guess values keep exactly their bounds of today (none added). Start Delay is a whole number of minutes, at least 0, read from configuration; a missing key means 10.",
 "F30": "Publishes the three refresh events as today.",
+"F300": "Both seeders reconcile at every start: DefaultSizeGuessSeeder and ForecastFingerprintSeeder create a missing record from the Portfolio columns and overwrite an existing record whose values differ from the columns (DefaultSizeGuess.TakeTheColumnsOf, ForecastFingerprint.TakeTheColumnOf, as LeafCapacitySeeder.TakeTheColumnsOf does). After a rollback the previous release writes only the columns, so on the next upgrade the columns are the truth.",
+"F301": "A fingerprint the running release reads that equals the current digest means the stored forecast was built from the current inputs",
+"F302": "While this release runs, including right after an upgrade, the column equals the record",
+"F303": "at start, before any forecast run",
+"F304": "Rollback and upgrade happen between forecast runs; the previous release reads and writes only the column",
+"F305": "setFingerprint writes without the compare-and-set (models/mutants/fp_no_compare_and_set.qnt)",
+"F306": "setFingerprint writes the column only, the record untouched (models/mutants/fp_column_only.qnt)",
+"F307": "The seeder keeps an existing record at upgrade (models/mutants/fp_seeder_keeps_existing_record.qnt)",
+"F308": "Quint 0.33.1: quint run 20000 samples x 14 steps per invariant and quint verify 8 steps found no violation of SkipIsSound and ColumnMatchesRecord across rollback and upgrade; the three stored mutants each violate their invariant; argv and output in models/receipts/checks.txt",
+"F309": "Negates: the install is never rolled back, nor upgraded again after a rollback (second stressor set)",
 "F31": "No shared contract crosses parties that change apart: the refresh-settings routes are read only by the frontend of the same deployable and release; lighthouse-clients names neither route; stored discriminators keep their values. Slice oracles cover the in-deployable callers.",
+"F310": "The previous release reads equal columns and a valid fingerprint; after the next upgrade the records equal the columns the previous release wrote",
+"F311": "One extra forecast run after rollback or upgrade",
+"F312": "A skipped forecast on a stale fingerprint; a record keeping a value the previous release overwrote in the column",
+"F313": "Columns dual-written; seeders take the columns into differing records at start; ColumnMatchesRecord checked right after upgrade in the model",
+"F314": "FreshnessMinutes on Levels; Create-Migration.ps1 generates the migration and its designer file",
+"F315": "Run the seeders on an install whose six rows hold Team 60/180/10 and Feature 30/120/15, read ILevelFreshnessSettings.All; on a fresh install read All; save 0 and then 90 for Teams through Save; run one UnitUpdater check with FakeLighthouseClock over a Team aged 67 and a Portfolio aged 120; render the Refresh and ordering tab with the settings service answering, pending and failing",
+"F316": "Upgrade: Teams 240, Portfolios 150; fresh install: 300 on both; 0 refused with At least 1 minute and 240 kept; 90 stored and applied at the wake-up check: the Team aged 67 is requested (check period 22), the Portfolio aged 120 is requested (150 - 37 = 113); Start Delay read from configuration; the tab shows Teams: and Portfolios: rows with their values in the configured words, the note Each is refreshed before its data gets older than this., the spinner while loading and the could-not-load look on failure",
+"F317": "One value for both levels or the smaller sum (150 on Teams); Refresh After alone (180); IsDue at age >= freshness so the Team aged 67 waits; a fresh install showing 240; the page still showing Interval, Refresh After or Start Delay",
+"F318": "Signature step: DataFreshness, IDataFreshnessPolicy, ILevelFreshnessSettings, LevelFreshnessChanged, LevelFreshnessService and LevelFreshnessSeeder stubs, Level.Freshness, DataFreshnessDto and the DataFreshness routes answering from the old Team and Feature settings. Per touched file: Level.cs, OrganisationStructure.cs, LevelRecord.cs, OrganisationStructureStore.cs, AppSettingService.cs, IAppSettingService.cs, AppSettingKeys.cs, AppSettingSeeder.cs, AppSettingsController.cs, UnitUpdater.cs, ConnectionHealthCadence.cs, TeamMetricsService.cs, PortfolioMetricsService.cs, RefreshSettingUpdater.tsx, RefreshAndOrderingTab.tsx, SettingsService.ts each hold one type or component, nothing moves; MockApiServiceProvider.ts is a test helper, nothing moves. Follow-up: the loop and the page read the per-level values.",
+"F319": "DataFreshness (Organisation set-up Domain, value object) holds MaxAgeMinutes (at least 1) and owns the schedule rule: CheckPeriod = max(1, MaxAgeMinutes / 4); IsDue(age) = age >= MaxAgeMinutes - CheckPeriod. Create(int) returns the value or a refusal At least 1 minute. FromRefreshSettings(RefreshSettings) = Interval + Refresh After of that one level. NewInstallDefault is the one named constant, 300 minutes. T = F / 4 is a design choice (it keeps today 60-minute check and 180-minute trigger at 240); the model does not check it, F / 2 passes every invariant too.",
 "F32": "Each slice records the producers and consumers of the contract it changes; no contract is changed by the feature as a whole.",
+"F320": "One value per level, stored on the Level: Level.Freshness (Organisation set-up Domain/Structure), persisted as the nullable column FreshnessMinutes on LevelRecord (Levels table, expand-only migration). Owner per ADR-270: the level is Organisation set-up aggregate data with its names and ordinal, saved under the OrganisationStructure concurrency token, and a level added by Epic 6455 brings its own value; one AppSettings row per level id was rejected because it repeats the level identity in a string key that no level lifecycle keeps in step. OrganisationStructure.SetFreshness(LevelId, DataFreshness) changes it and publishes LevelFreshnessChanged(LevelId) after commit. LevelFreshnessSeeder (ISeeder, after OrganisationStructureMigrator) fills an empty value: upgrade, when the old rows exist, takes level Team from the Team refresh settings and level Portfolio from the Feature refresh settings (each its own Interval + Refresh After); a new install, which no longer gets the six old rows from AppSettingSeeder, takes NewInstallDefault on every level. The six old rows stay on upgraded installs, unwritten.",
+"F321": "Scheduler seam: UnitUpdater asks IDataFreshnessPolicy.For(UnitId) (Organisation set-up Contracts), which today resolves through the unit level to that level value; a per-unit override is a future option only. LevelFreshnessService (Organisation set-up Application) implements IDataFreshnessPolicy and ILevelFreshnessSettings (All, Save(LevelId, minutes)). UnitUpdater waits Start Delay once (IConfiguration PeriodicRefresh:StartDelayMinutes, default 10, in appsettings.json, no screen), then reads the values at every loop, requests every unit whose age satisfies its level IsDue, and sleeps the smallest CheckPeriod over the levels; a LevelFreshnessChanged handler in Work Items releases RefreshLoopWakeUp so a saved value is applied at once. TeamMetricsService, PortfolioMetricsService and ConnectionHealthCadence take the CheckPeriod of their level. Wire: GET api/latest/appsettings/DataFreshness answers [{ levelId, maxAgeMinutes }] per level; PUT takes { levelId, maxAgeMinutes }, 400 At least 1 minute below 1; TeamRefresh and FeatureRefresh routes are removed; lighthouse-clients names none of them.",
+"F322": "UI (placement decided: on Refresh and ordering for now; moves to each level own page once Organisation shows the levels, feature C slices 05 and 06): RefreshSettingUpdater shows one row per level, named by the plural of the configured word: Teams: Refresh data that is older than [N] minutes, Portfolios: the same; under the rows Each is refreshed before its data gets older than this. A value below 1 shows At least 1 minute and is not saved. Loading and failure keep the existing LoadingAnimation looks.",
+"F323": "Promise P3 as amended: a refresh is requested before a unit data reaches its level value. Exceptions: a failed or slow fetch; data older than the value before and at the first check after Start Delay; a unit already older than a value an admin just lowered, requested by the wake-up check of that save.",
+"F324": "No owner exists for the per-level freshness seam, its event or the wake-up; Level holds the value",
+"F325": "The level owns its names and ordinal; it gains Freshness",
+"F326": "Aggregate root of the levels; gains SetFreshness under its concurrency token",
+"F327": "Gains the FreshnessMinutes column",
+"F328": "Maps FreshnessMinutes",
+"F329": "Registers LevelFreshnessService and the seeder",
 "F33": "Shared records change no file; every target and consumer is closed per slice.",
+"F330": "Maps the new column",
+"F331": "Registers the seeder after OrganisationStructureMigrator",
+"F332": "Generated model snapshot",
+"F333": "No owner exists for the per-level freshness seam, its event, its seeder or the loop wake-up; Level holds the value",
+"F334": "Holds, persists or registers the per-level value",
+"F335": "Create-Migration.ps1 generates the migration files",
+"F336": "TeamRefresh and FeatureRefresh replaced by DataFreshness with one value per level",
+"F337": "Upgrade: each level value equals its own Interval + Refresh After (Team settings for level Team, Feature settings for level Portfolio), so no level refreshes less often than before; a new install gets NewInstallDefault on every level",
+"F338": "Interval and Refresh After each 1..100000 minutes per level; old rows present or absent",
+"F339": "defaults 60/180 on both levels (240 each)",
 "F34": "Prefactoring is decided per slice.",
+"F340": "different sums on the two levels",
+"F341": "no old rows (300 on both)",
+"F342": "the sum of each level settings written out",
+"F343": "one value for both levels, the smaller or larger sum, or Refresh After alone",
+"F344": "While the server runs after its first check, a unit not waiting for its refresh is no older than its level value at the next check, also across a saved change, and every request is made no later than that value",
+"F345": "two levels, each freshness 1..100000 minutes; ages 0..3 x freshness; a save of either level",
+"F346": "freshness 1, 3, 4, 240, 300",
+"F347": "a save lowering one level",
+"F348": "age + loop period compared with the level value when IsDue is false",
+"F349": "IsDue at age >= freshness; one level value used for every unit; a save not applied until the old sleep ends",
 "F35": "Application-service ports: IUnitSettings (settings read and save), IUnitRefresh (refresh a unit), IAppSettingService (freshness), IRbacAdministrationService (access), the free-tier limit rule and report and snapshot owner lookups; HTTP controllers only translate.",
+"F350": "A level value below 1 is refused with At least 1 minute and every stored value is unchanged",
+"F351": "0 for Teams: refused, 400, stored value kept",
+"F352": "Every request is made strictly before the data reaches F",
+"F353": "Carrier: whole minutes; with F = 1 the check period is 1 and the earliest request after a refresh is at age 1 = F. The law was restated as no later than F, and a request triggered by a save that lowers F is an exception",
+"F354": "F = 1 for the Feature level, unit refreshed at clock 11, requested at the check at clock 12 with age 1 (quint run --seed=7 before the restatement; that receipt was replaced by the current checks.txt)",
+"F355": "T = F / 4 is required by the freshness invariants",
+"F356": "Law scope: the invariants hold for any check period between 1 and F / 2; F / 4 is a design choice",
+"F357": "models/mutants/ds_check_period_half.qnt passes All in quint run 20000 samples (receipts/checks.txt)",
+"F358": "After the first check, a unit not waiting for its refresh is no older than its level F at the next check, across saves",
+"F359": "Every request after the first check is made at an age no later than its level F in force at that check",
 "F36": "LighthouseAppContext (EF, both providers)",
+"F360": "Each level upgraded F is at most its own old Interval + Refresh After",
+"F361": "Every level F in force is at least 1",
+"F362": "commit, then LevelFreshnessChanged wakes the loop",
+"F363": "Data may already be older than the value when the server starts or when a value is lowered",
+"F364": "Unit 1 sits on the leaf level, unit 2 on the Feature level",
+"F365": "IsDue triggers at age >= F (models/mutants/ds_due_at_freshness.qnt)",
+"F366": "Upgrade adds one more Interval (models/mutants/ds_upgrade_adds_an_interval.qnt)",
+"F367": "A save does not wake the loop, the old value applies until the next sleep ends (models/mutants/ds_save_does_not_wake.qnt)",
+"F368": "Create admits 0 (models/mutants/ds_create_admits_zero.qnt)",
+"F369": "One value used for every level (models/mutants/ds_one_value_for_every_level.qnt)",
 "F37": "IUpdateQueueService",
+"F370": "Freshness per level",
+"F371": "Quint 0.33.1: quint run 20000 samples x 25 steps per invariant found no violation; quint verify of All at 8 steps timed out at 180 s and was repaired by narrowing to 6 steps, recorded in receipts/checks.txt; five stored mutants each violate their invariant",
+"F372": "LevelFreshnessSeeder builds each level value from its old settings or NewInstallDefault; PUT builds one from the form",
+"F373": "ILevelFreshnessSettings.All and Save; IDataFreshnessPolicy.For from the UnitUpdater check",
+"F374": "No liveness claim: a refresh can fail at the tracker; P3 promises the request, a safety property over the check clock",
+"F375": "Negates: data is fresh when the server starts or when an admin lowers a value",
+"F376": "Every unit older than its level value is requested at the first check or at the wake-up check of the save",
+"F377": "Data older than the value during Start Delay, before the first refresh, or right after a lowering save",
+"F378": "A unit left unrequested after the first check or after the save",
+"F379": "P3 holds from those checks on",
 "F38": "IWorkTrackingConnector via IWorkItemService and ITeamDataService",
+"F380": "Negates: the loop sleeps only between unchanged values (second stressor set)",
+"F381": "A saved value applies at once",
+"F382": "A lowered value waiting for the old, longer sleep",
+"F383": "LevelFreshnessChanged releases RefreshLoopWakeUp; the model mutant ds_save_does_not_wake shows the violation",
+"F384": "Settings, Organization, Refresh and ordering holds one value per level, the oldest the data of any unit on that level may be in minutes (default 300 on a new install), named in the configured words, instead of two refresh types with three numbers each; after the upgrade each level takes its own Interval plus Refresh After, so no Team or Portfolio refreshes less often than before; a refresh is requested no later than when a unit's data reaches its level's value (a failed or slow tracker fetch can still leave it older), and the first check runs after Start Delay, which is no longer an organisation setting.",
+"F385": "Benjamin Huser-Berta (maintainer), 2026-11-29, in chat (P3 wording approved)",
+"F386": "Precision only: minutes are whole numbers, so the request comes no later than the value, not strictly before it (model counterexample at a value of 1).",
 "F39": "IConfiguration for Start Delay",
 "F4": "Every Team and Portfolio refreshes through one refresh per unit whose steps are chosen by its level; the pinned numbers of every unit, the published refresh events and their order, and the update queue keys stay as today.",
 "F40": "API -> Application -> Domain; Work Items, Forecasting, Access, Licensing, Reports and Flow metrics reach Organisation set-up only through its Contracts; Organisation set-up never reaches them.",
@@ -2508,7 +2907,6 @@
 "F47": "Two builds are equal when every unit answers the same pinned numbers, the same settings JSON byte for byte and the same ordered event list",
 "F48": "Other modules reach Organisation set-up, Work Items and Forecasting only through their Contracts, including LevelRole, IUnitRefresh, IDefaultSizeGuessStore and IForecastInputFingerprintStore",
 "F49": "New domain types live in their module Domain folder, not in Models (DefaultSizeGuess, ForecastFingerprint, DataFreshness, FreeTierLimits)",
-"F5": "Settings, Organization, Refresh and ordering holds one value, the oldest any unit's data may be in minutes, instead of two refresh types with three numbers each; after the upgrade no Team or Portfolio refreshes less often than before, no unit's data gets older than the value while the server runs, and Start Delay is no longer an organisation setting while the server still waits before its first refresh.",
 "F50": "Migrations stay expand-only",
 "F51": "Each domain event lives with its publisher: the three refresh events stay in Work Items and Forecasting Contracts",
 "F52": "Create-Migration.ps1 generates the migration and its designer file for both providers",
@@ -2519,7 +2917,6 @@
 "F57": "Portfolio settings payload JSON and slice 01 numbers",
 "F58": "DefaultSizeGuess (Work Items Domain, table DefaultSizeGuesses keyed by Portfolio id with a cascading FK, so keyed by the level-2 unit id) holds DefaultAmountOfWorkItemsPerFeature, UsePercentileToCalculateDefaultAmountOfWorkItems, PercentileHistoryInDays, DefaultWorkItemPercentile and OverrideRealChildCountStates, and owns the default-size decision WorkItemService asks today of the Portfolio. The Portfolio columns are a dual-written copy for the previous release: the settings save and the create stage the record and write the columns in one SaveChanges under the Portfolio concurrency token, as LeafCapacity does. IDefaultSizeGuessStore (Work Items Contracts: For(portfolioId), Stage(portfolioId, DefaultSizeGuessValues)) answers the columns for a Portfolio without a record until the seeder runs.",
 "F59": "ForecastFingerprint (Forecasting Domain, table ForecastFingerprints keyed by Portfolio id) holds the forecast input fingerprint. IForecastInputFingerprintStore (Forecasting Contracts: Read, TrySet(readAtGather, fresh), Invalidate) replaces the two ExecuteUpdateAsync methods of PortfolioRepository; each writes the record by compare-and-set and the old column in the same transaction. No settings save writes it (the SetAfterSaveBehavior(Ignore) meaning is kept by having no other writer). Deviation from the slice note \"old columns unwritten\": dual-written like LeafCapacity so a rollback never skips a forecast on a stale fingerprint.",
-"F6": "Permissions, free-tier limits, report owners and snapshot owners resolve through the unit and its level; every stored value, wire value, message in the configured words and API answer stays as today, and System Admin is unchanged.",
 "F60": "Deviation from P1 wording \"one record\", following the DESIGN correction in feature-delta (ADR-270 Mapping is not Translation): the Size Estimate, Feature Owner and Dependency fields with their sources, IgnoreDependencies and OwningTeamId stay on the Portfolio row, which is already the one record of the level-2 unit keyed by its id; a FeatureLevelMapping value object is not built because no consumer reads the grouping now. The two Feature-level extensions are DefaultSizeGuess and ForecastFingerprint, each with its owner. Host to confirm with the product owner.",
 "F61": "Composition: PortfolioController and PortfoliosController stage IDefaultSizeGuessStore and call IUnitSettings.SavePortfolio on the request scoped LighthouseAppContext; IUnitSettings gains ReadPortfolioSettings returning PortfolioSettingsView; PortfolioExtensions.ToPortfolioSettingDto reads the record. Startup: DefaultSizeGuessSeeder and ForecastFingerprintSeeder implement ISeeder, registered after OrganisationStructureMigrator, copying the columns for every Portfolio without a record. Registered by WorkItemsModule.AddDefaultSizeGuess and ForecastingModule.AddForecastFingerprint, called by Program.cs and the tests.",
 "F62": "Keeps the columns as the dual-written copy and the mapping fields.",
@@ -2550,26 +2947,33 @@
 "F85": "Changed default size between gather and set: fingerprint not set, next refresh recomputes",
 "F86": "Team refresh invalidates: next forecast recomputes",
 "F87": "Interleavings are covered by the Quint model; examples pin the projection",
-"F88": "A fingerprint equal to the current digest means the stored forecast was built from the current inputs",
-"F89": "The old column equals the record",
 "F9": "Upper levels stop carrying Portfolio-only settings.",
 "F90": "The update queue runs one forecast per Portfolio at a time",
 "F91": "A change the digest cannot see invalidates the fingerprint with a fresh token",
-"F92": "setFingerprint writes without the compare-and-set",
-"F93": "setFingerprint leaves the column unwritten",
 "F94": "Feature-level records",
-"F95": "Quint run 20000 samples and verify 8 steps found no violation of SkipIsSound and ColumnMatchesRecord; both mutants killed",
 "F96": "Seeder builds a record for every Portfolio from its columns; create builds one from the request",
 "F97": "IUnitSettings.ReadPortfolioSettings and SavePortfolio, the forecast through IForecastService",
 "F98": "Negates: every Portfolio has a record (demo data and import write Portfolios without the settings path)",
 "F99": "Settings and forecasts answer the Portfolio values"
 },
 "product": {
+"decisions": [
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F298"
+}
+],
 "promises": [
 {
+"amendment": {
+"authority": "F290",
+"reason": "F291"
+},
 "id": "P1",
 "kind": "Outcome",
-"text": "F3"
+"text": "F289"
 },
 {
 "id": "P2",
@@ -2577,14 +2981,22 @@
 "text": "F4"
 },
 {
+"amendment": {
+"authority": "F385",
+"reason": "F386"
+},
 "id": "P3",
 "kind": "Outcome",
-"text": "F5"
+"text": "F384"
 },
 {
+"amendment": {
+"authority": "F290",
+"reason": "F293"
+},
 "id": "P4",
 "kind": "Outcome",
-"text": "F6"
+"text": "F292"
 }
 ],
 "scope_out": [

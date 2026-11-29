@@ -1,0 +1,55 @@
+== mutants/ds_check_period_half.qnt (diff against data_freshness_schedule.qnt)
+33c33
+<   pure def checkPeriod(f: int): int = if (f / 4 >= 1) f / 4 else 1
+---
+>   pure def checkPeriod(f: int): int = if (f / 2 >= 1) f / 2 else 1
+== mutants/ds_create_admits_zero.qnt (diff against data_freshness_schedule.qnt)
+94c94
+<     nondet f = 1.to(9).oneOf()
+---
+>     nondet f = 0.to(9).oneOf()
+== mutants/ds_due_at_freshness.qnt (diff against data_freshness_schedule.qnt)
+36c36
+<   pure def isDue(f: int, age: int): bool = age >= f - checkPeriod(f)
+---
+>   pure def isDue(f: int, age: int): bool = age >= f
+== mutants/ds_one_value_for_every_level.qnt (diff against data_freshness_schedule.qnt)
+44c44
+<     pending' = UNITS.mapBy(u => pending.get(u) or isDue(fs.get(levelOf(u)), c - lastRefresh.get(u))),
+---
+>     pending' = UNITS.mapBy(u => pending.get(u) or isDue(fs.get(1), c - lastRefresh.get(u))),
+46c46
+<       if (counted and not(pending.get(u)) and isDue(fs.get(levelOf(u)), c - lastRefresh.get(u))) c - lastRefresh.get(u)
+---
+>       if (counted and not(pending.get(u)) and isDue(fs.get(1), c - lastRefresh.get(u))) c - lastRefresh.get(u)
+49c49
+<       if (counted and not(pending.get(u)) and isDue(fs.get(levelOf(u)), c - lastRefresh.get(u))) fs.get(levelOf(u))
+---
+>       if (counted and not(pending.get(u)) and isDue(fs.get(1), c - lastRefresh.get(u))) fs.get(levelOf(u))
+== mutants/ds_save_does_not_wake.qnt (diff against data_freshness_schedule.qnt)
+97c97
+<       check(clock, freshness.set(l, f), false), keepSettings,
+---
+>       check(clock, freshness, false), keepSettings,
+== mutants/ds_upgrade_adds_an_interval.qnt (diff against data_freshness_schedule.qnt)
+30c30
+<   pure def upgradeFreshness(interval: int, refreshAfter: int): int = interval + refreshAfter
+---
+>   pure def upgradeFreshness(interval: int, refreshAfter: int): int = interval + refreshAfter + interval
+== mutants/fp_column_only.qnt (diff against forecast_fingerprint_move.qnt)
+70c70
+<     record' = if (not(rolledBack) and record == readAtGather) gathered else record,
+---
+>     record' = record,
+== mutants/fp_no_compare_and_set.qnt (diff against forecast_fingerprint_move.qnt)
+70,71c70,71
+<     record' = if (not(rolledBack) and record == readAtGather) gathered else record,
+<     column' = if (current == readAtGather) gathered else column,
+---
+>     record' = if (not(rolledBack)) gathered else record,
+>     column' = if (true) gathered else column,
+== mutants/fp_seeder_keeps_existing_record.qnt (diff against forecast_fingerprint_move.qnt)
+87c87
+<     record' = column, column' = column,
+---
+>     record' = record, column' = column,

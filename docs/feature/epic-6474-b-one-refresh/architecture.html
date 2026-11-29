@@ -206,7 +206,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>K3</h4>
 
-<pre><code>Input bounds: the freshness value is a whole number of minutes, at least 1, no upper bound. Deviation, narrower: today Interval and Refresh After have no server bound; a value below 1 is refused with 400 because the check period would be 0 and the loop would spin. Default-size guess values keep exactly their bounds of today (none added). Start Delay is a whole number of minutes, at least 0, read from configuration; a missing key means 10.
+<pre><code>Input bounds: each level freshness value is a whole number of minutes, at least 1, no upper bound. Deviation, narrower: today Interval and Refresh After have no server bound; a value below 1 is refused with 400 At least 1 minute, because the check period would be 0 and the loop would spin. Default-size guess values keep exactly their bounds of today (none added). Start Delay is a whole number of minutes, at least 0, read from configuration; a missing key means 10.
 </code></pre>
 
 <h4>K4</h4>
@@ -217,6 +217,11 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h4>K5</h4>
 
 <pre><code>Ownership: Work Items owns DefaultSizeGuess, the refresh (UnitUpdater, steps, UnitRefreshEligibility); Forecasting owns the forecast input fingerprint record and only the forecast run writes it; Organisation set-up owns LevelRole, DataFreshness and the mapping fields that stay on the Portfolio row; Access keeps all RBAC logic in IRbacAdministrationService; Licensing owns the free-tier limits. Cross-context access only through Contracts.
+</code></pre>
+
+<h4>K6</h4>
+
+<pre><code>The per-level freshness values live on Settings, Organization, Refresh and ordering for now and move to each level&#x27;s own page once Organisation shows the levels (feature C of Epic 6474, slices 05 and 06), step by step per ADR-271.
 </code></pre>
 
 <h3>Reuse</h3>
@@ -643,6 +648,9 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 </code></pre>
 
 <pre><code>Composition: PortfolioController and PortfoliosController stage IDefaultSizeGuessStore and call IUnitSettings.SavePortfolio on the request scoped LighthouseAppContext; IUnitSettings gains ReadPortfolioSettings returning PortfolioSettingsView; PortfolioExtensions.ToPortfolioSettingDto reads the record. Startup: DefaultSizeGuessSeeder and ForecastFingerprintSeeder implement ISeeder, registered after OrganisationStructureMigrator, copying the columns for every Portfolio without a record. Registered by WorkItemsModule.AddDefaultSizeGuess and ForecastingModule.AddForecastFingerprint, called by Program.cs and the tests.
+</code></pre>
+
+<pre><code>Both seeders reconcile at every start: DefaultSizeGuessSeeder and ForecastFingerprintSeeder create a missing record from the Portfolio columns and overwrite an existing record whose values differ from the columns (DefaultSizeGuess.TakeTheColumnsOf, ForecastFingerprint.TakeTheColumnOf, as LeafCapacitySeeder.TakeTheColumnsOf does). After a rollback the previous release writes only the columns, so on the next upgrade the columns are the truth.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -1207,7 +1215,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>Invariant</p>
 
-<pre><code>A fingerprint equal to the current digest means the stored forecast was built from the current inputs
+<pre><code>A fingerprint the running release reads that equals the current digest means the stored forecast was built from the current inputs
 </code></pre>
 
 <p>ForecastService</p>
@@ -1218,7 +1226,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>Invariant</p>
 
-<pre><code>The old column equals the record
+<pre><code>While this release runs, including right after an upgrade, the column equals the record
 </code></pre>
 
 <p>ForecastInputFingerprintStore</p>
@@ -1277,6 +1285,27 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>None.</p>
 
+<p>Action</p>
+
+<p>upgrade</p>
+
+<p>ForecastFingerprintSeeder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/ForecastFingerprintSeeder.cs:1</p>
+
+<pre><code>at start, before any forecast run
+</code></pre>
+
+<p>Action</p>
+
+<p>rollback</p>
+
+<p>model-only (the previous release, column only)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:113</p>
+
+<p>None.</p>
+
 <h6>Assumptions</h6>
 
 <pre><code>The update queue runs one forecast per Portfolio at a time
@@ -1285,20 +1314,32 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>A change the digest cannot see invalidates the fingerprint with a fresh token
 </code></pre>
 
+<pre><code>Rollback and upgrade happen between forecast runs; the previous release reads and writes only the column
+</code></pre>
+
 <h6>Mutants</h6>
 
-<p>######## N1</p>
+<p>######## N5</p>
 
-<pre><code>setFingerprint writes without the compare-and-set
+<pre><code>setFingerprint writes without the compare-and-set (models/mutants/fp_no_compare_and_set.qnt)
 </code></pre>
 
 <h6>Kills</h6>
 
 <p>SkipIsSound</p>
 
-<p>######## N2</p>
+<p>######## N6</p>
 
-<pre><code>setFingerprint leaves the column unwritten
+<pre><code>setFingerprint writes the column only, the record untouched (models/mutants/fp_column_only.qnt)
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>ColumnMatchesRecord</p>
+
+<p>######## N7</p>
+
+<pre><code>The seeder keeps an existing record at upgrade (models/mutants/fp_seeder_keeps_existing_record.qnt)
 </code></pre>
 
 <h6>Kills</h6>
@@ -1316,12 +1357,20 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>DesignedNotBuilt</p>
 
-<pre><code>Quint run 20000 samples and verify 8 steps found no violation of SkipIsSound and ColumnMatchesRecord; both mutants killed
+<pre><code>Quint 0.33.1: quint run 20000 samples x 14 steps per invariant and quint verify 8 steps found no violation of SkipIsSound and ColumnMatchesRecord across rollback and upgrade; the three stored mutants each violate their invariant; argv and output in models/receipts/checks.txt
 </code></pre>
 
 <h6>Evidence</h6>
 
 <p>docs/feature/epic-6474-b-one-refresh/models/forecast_fingerprint_move.qnt</p>
+
+<p>docs/feature/epic-6474-b-one-refresh/models/receipts/checks.txt</p>
+
+<p>docs/feature/epic-6474-b-one-refresh/models/mutants/fp_no_compare_and_set.qnt</p>
+
+<p>docs/feature/epic-6474-b-one-refresh/models/mutants/fp_column_only.qnt</p>
+
+<p>docs/feature/epic-6474-b-one-refresh/models/mutants/fp_seeder_keeps_existing_record.qnt</p>
 
 <pre><code>Feature-level records
 </code></pre>
@@ -1403,19 +1452,19 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>Stressor</p>
 
-<pre><code>Negates: the install is never rolled back (second stressor set)
+<pre><code>Negates: the install is never rolled back, nor upgraded again after a rollback (second stressor set)
 </code></pre>
 
-<pre><code>The previous release reads equal columns and a valid fingerprint
+<pre><code>The previous release reads equal columns and a valid fingerprint; after the next upgrade the records equal the columns the previous release wrote
 </code></pre>
 
-<pre><code>One extra forecast run after rollback
+<pre><code>One extra forecast run after rollback or upgrade
 </code></pre>
 
-<pre><code>A skipped forecast on a stale fingerprint
+<pre><code>A skipped forecast on a stale fingerprint; a record keeping a value the previous release overwrote in the column
 </code></pre>
 
-<pre><code>Columns dual-written
+<pre><code>Columns dual-written; seeders take the columns into differing records at start; ColumnMatchesRecord checked right after upgrade in the model
 </code></pre>
 
 <p>nw-solution-architect</p>
@@ -2209,6 +2258,104 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>None.</p>
 
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IDataFreshnessPolicy.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/ILevelFreshnessSettings.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelFreshnessChanged.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelFreshnessService.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/LevelFreshnessSeeder.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/LevelFreshnessChangedWakeUpHandler.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Background/RefreshLoopWakeUp.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/LevelRecord.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs</p>
+
+<p>Extend</p>
+
+<pre><code>FreshnessMinutes on Levels; Create-Migration.ps1 generates the migration and its designer file
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs</p>
+
+<p>Extend</p>
+
+<pre><code>FreshnessMinutes on Levels; Create-Migration.ps1 generates the migration and its designer file
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs</p>
 
 <h4>Verification</h4>
@@ -2230,13 +2377,13 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h4>Public oracle</h4>
 
-<pre><code>Run AppSettingSeeder on an install whose six rows hold Team 60/180/10 and Feature 30/120/15, read IAppSettingService.GetDataFreshness; save 0 and 90 through UpdateDataFreshness; run one UnitUpdater check with FakeLighthouseClock over units aged 66, 67 and 89 minutes; render the Refresh and ordering tab with the settings service answering, pending and failing
+<pre><code>Run the seeders on an install whose six rows hold Team 60/180/10 and Feature 30/120/15, read ILevelFreshnessSettings.All; on a fresh install read All; save 0 and then 90 for Teams through Save; run one UnitUpdater check with FakeLighthouseClock over a Team aged 67 and a Portfolio aged 120; render the Refresh and ordering tab with the settings service answering, pending and failing
 </code></pre>
 
-<pre><code>Freshness 150 after the upgrade; 0 refused with the bound and 150 kept; 90 stored; with 90 (check period 22) the units aged 67 and 89 are requested and 66 is not; Start Delay read from configuration; the tab shows one field Refresh data that is older than with 90, the spinner while loading and the could-not-load look on failure
+<pre><code>Upgrade: Teams 240, Portfolios 150; fresh install: 300 on both; 0 refused with At least 1 minute and 240 kept; 90 stored and applied at the wake-up check: the Team aged 67 is requested (check period 22), the Portfolio aged 120 is requested (150 - 37 = 113); Start Delay read from configuration; the tab shows Teams: and Portfolios: rows with their values in the configured words, the note Each is refreshed before its data gets older than this., the spinner while loading and the could-not-load look on failure
 </code></pre>
 
-<pre><code>Upgrade takes the larger sum or Refresh After alone (240 or 180); IsDue at age &gt;= freshness so the unit aged 67 waits; the page still shows Interval, Refresh After or Start Delay
+<pre><code>One value for both levels or the smaller sum (150 on Teams); Refresh After alone (180); IsDue at age &gt;= freshness so the Team aged 67 waits; a fresh install showing 240; the page still showing Interval, Refresh After or Start Delay
 </code></pre>
 
 <h5>Promises</h5>
@@ -2245,7 +2392,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h4>Prefactoring</h4>
 
-<pre><code>Signature step: DataFreshness, DataFreshnessDto, IAppSettingService.GetDataFreshness and UpdateDataFreshness answering from the Team settings, and the DataFreshness routes. Per touched file: AppSettingService.cs, IAppSettingService.cs, AppSettingKeys.cs, AppSettingSeeder.cs, AppSettingsController.cs, UnitUpdater.cs, ConnectionHealthCadence.cs, TeamMetricsService.cs, PortfolioMetricsService.cs, RefreshSettingUpdater.tsx, RefreshAndOrderingTab.tsx, SettingsService.ts each hold one type or component, nothing moves; MockApiServiceProvider.ts is a test helper, nothing moves. Follow-up: the loop and the page read the one value.
+<pre><code>Signature step: DataFreshness, IDataFreshnessPolicy, ILevelFreshnessSettings, LevelFreshnessChanged, LevelFreshnessService and LevelFreshnessSeeder stubs, Level.Freshness, DataFreshnessDto and the DataFreshness routes answering from the old Team and Feature settings. Per touched file: Level.cs, OrganisationStructure.cs, LevelRecord.cs, OrganisationStructureStore.cs, AppSettingService.cs, IAppSettingService.cs, AppSettingKeys.cs, AppSettingSeeder.cs, AppSettingsController.cs, UnitUpdater.cs, ConnectionHealthCadence.cs, TeamMetricsService.cs, PortfolioMetricsService.cs, RefreshSettingUpdater.tsx, RefreshAndOrderingTab.tsx, SettingsService.ts each hold one type or component, nothing moves; MockApiServiceProvider.ts is a test helper, nothing moves. Follow-up: the loop and the page read the per-level values.
 </code></pre>
 
 <pre><code>Slice 01 numbers
@@ -2262,13 +2409,19 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h5>Decisions</h5>
 
-<pre><code>DataFreshness (Organisation set-up Domain, value object) holds MaxAgeMinutes (at least 1) and owns the schedule rule: CheckPeriod = max(1, MaxAgeMinutes / 4); IsDue(age) = age &gt;= MaxAgeMinutes - CheckPeriod; FromRefreshSettings(team, feature) = the smaller of the two sums Interval + Refresh After. Its constructor Create(int) returns the value or a refusal naming the bound. IAppSettingService gains GetDataFreshness and UpdateDataFreshness (key PeriodicRefresh:DataFreshness:MaxAgeMinutes); AppSettingSeeder writes the key from the six old rows when it is absent (upgrade) or from the defaults on a fresh install (240). GetTeamDataRefreshSettings, GetFeatureRefreshSettings and their updates leave the interface once their readers moved.
+<pre><code>DataFreshness (Organisation set-up Domain, value object) holds MaxAgeMinutes (at least 1) and owns the schedule rule: CheckPeriod = max(1, MaxAgeMinutes / 4); IsDue(age) = age &gt;= MaxAgeMinutes - CheckPeriod. Create(int) returns the value or a refusal At least 1 minute. FromRefreshSettings(RefreshSettings) = Interval + Refresh After of that one level. NewInstallDefault is the one named constant, 300 minutes. T = F / 4 is a design choice (it keeps today 60-minute check and 180-minute trigger at 240); the model does not check it, F / 2 passes every invariant too.
 </code></pre>
 
-<pre><code>UnitUpdater waits Start Delay once (IConfiguration PeriodicRefresh:StartDelayMinutes, default 10, at least 0, in appsettings.json; no screen), then loops every CheckPeriod and triggers every unit whose minutes since UpdateTime satisfy IsDue, both levels alike. TeamMetricsService and PortfolioMetricsService take CheckPeriod as their cache interval; ConnectionHealthCadence takes CheckPeriod instead of the two Intervals. The wire: GET/PUT api/latest/appsettings/DataFreshness with { maxAgeMinutes }, 400 below 1; TeamRefresh and FeatureRefresh routes are removed. CLI and MCP: lighthouse-clients packages name none of these routes, so nothing changes there.
+<pre><code>One value per level, stored on the Level: Level.Freshness (Organisation set-up Domain/Structure), persisted as the nullable column FreshnessMinutes on LevelRecord (Levels table, expand-only migration). Owner per ADR-270: the level is Organisation set-up aggregate data with its names and ordinal, saved under the OrganisationStructure concurrency token, and a level added by Epic 6455 brings its own value; one AppSettings row per level id was rejected because it repeats the level identity in a string key that no level lifecycle keeps in step. OrganisationStructure.SetFreshness(LevelId, DataFreshness) changes it and publishes LevelFreshnessChanged(LevelId) after commit. LevelFreshnessSeeder (ISeeder, after OrganisationStructureMigrator) fills an empty value: upgrade, when the old rows exist, takes level Team from the Team refresh settings and level Portfolio from the Feature refresh settings (each its own Interval + Refresh After); a new install, which no longer gets the six old rows from AppSettingSeeder, takes NewInstallDefault on every level. The six old rows stay on upgraded installs, unwritten.
 </code></pre>
 
-<pre><code>UI: RefreshSettingUpdater becomes one number field in one box on Settings, Organization, Refresh and ordering, titled Keep data fresh, label Refresh data that is older than (minutes), helper Every Team and Portfolio is refreshed before its data gets older than this (Team and Portfolio rendered in the configured words). It keeps LoadingAnimation for its loading and could-not-load looks; Save stays the existing ActionButton. Sketch reviewed by the maintainer at the start of DELIVER before the oracle.
+<pre><code>Scheduler seam: UnitUpdater asks IDataFreshnessPolicy.For(UnitId) (Organisation set-up Contracts), which today resolves through the unit level to that level value; a per-unit override is a future option only. LevelFreshnessService (Organisation set-up Application) implements IDataFreshnessPolicy and ILevelFreshnessSettings (All, Save(LevelId, minutes)). UnitUpdater waits Start Delay once (IConfiguration PeriodicRefresh:StartDelayMinutes, default 10, in appsettings.json, no screen), then reads the values at every loop, requests every unit whose age satisfies its level IsDue, and sleeps the smallest CheckPeriod over the levels; a LevelFreshnessChanged handler in Work Items releases RefreshLoopWakeUp so a saved value is applied at once. TeamMetricsService, PortfolioMetricsService and ConnectionHealthCadence take the CheckPeriod of their level. Wire: GET api/latest/appsettings/DataFreshness answers [{ levelId, maxAgeMinutes }] per level; PUT takes { levelId, maxAgeMinutes }, 400 At least 1 minute below 1; TeamRefresh and FeatureRefresh routes are removed; lighthouse-clients names none of them.
+</code></pre>
+
+<pre><code>UI (placement decided: on Refresh and ordering for now; moves to each level own page once Organisation shows the levels, feature C slices 05 and 06): RefreshSettingUpdater shows one row per level, named by the plural of the configured word: Teams: Refresh data that is older than [N] minutes, Portfolios: the same; under the rows Each is refreshed before its data gets older than this. A value below 1 shows At least 1 minute and is not saved. Loading and failure keep the existing LoadingAnimation looks.
+</code></pre>
+
+<pre><code>Promise P3 as amended: a refresh is requested before a unit data reaches its level value. Exceptions: a failed or slow fetch; data older than the value before and at the first check after Start Delay; a unit already older than a value an admin just lowered, requested by the wake-up check of that save.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -2430,6 +2583,213 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>Test helper mocking the settings service; gains the freshness calls
 </code></pre>
 
+<p>IDataFreshnessPolicy</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs:3</p>
+
+<p>CreateNew</p>
+
+<pre><code>No owner exists for the per-level freshness seam, its event or the wake-up; Level holds the value
+</code></pre>
+
+<p>ILevelFreshnessSettings</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs:3</p>
+
+<p>CreateNew</p>
+
+<pre><code>No owner exists for the per-level freshness seam, its event or the wake-up; Level holds the value
+</code></pre>
+
+<p>LevelFreshnessChanged</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs:3</p>
+
+<p>CreateNew</p>
+
+<pre><code>No owner exists for the per-level freshness seam, its event or the wake-up; Level holds the value
+</code></pre>
+
+<p>LevelFreshnessService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs:3</p>
+
+<p>CreateNew</p>
+
+<pre><code>No owner exists for the per-level freshness seam, its event or the wake-up; Level holds the value
+</code></pre>
+
+<p>LevelFreshnessSeeder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs:3</p>
+
+<p>CreateNew</p>
+
+<pre><code>No owner exists for the per-level freshness seam, its event or the wake-up; Level holds the value
+</code></pre>
+
+<p>LevelFreshnessChangedWakeUpHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs:3</p>
+
+<p>CreateNew</p>
+
+<pre><code>No owner exists for the per-level freshness seam, its event or the wake-up; Level holds the value
+</code></pre>
+
+<p>RefreshLoopWakeUp</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs:3</p>
+
+<p>CreateNew</p>
+
+<pre><code>No owner exists for the per-level freshness seam, its event or the wake-up; Level holds the value
+</code></pre>
+
+<p>Level</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>The level owns its names and ordinal; it gains Freshness
+</code></pre>
+
+<p>OrganisationStructure</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Aggregate root of the levels; gains SetFreshness under its concurrency token
+</code></pre>
+
+<p>LevelRecord</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/LevelRecord.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Gains the FreshnessMinutes column
+</code></pre>
+
+<p>OrganisationStructureStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>Maps FreshnessMinutes
+</code></pre>
+
+<p>OrganisationSetupModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Registers LevelFreshnessService and the seeder
+</code></pre>
+
+<p>LighthouseAppContext</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:116</p>
+
+<p>Extend</p>
+
+<pre><code>Maps the new column
+</code></pre>
+
+<p>Program</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Registers the seeder after OrganisationStructureMigrator
+</code></pre>
+
+<p>LighthouseAppContextModelSnapshot</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Generated model snapshot
+</code></pre>
+
+<p>LighthouseAppContextModelSnapshot</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Generated model snapshot
+</code></pre>
+
+<p>IDataFreshnessPolicy</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IDataFreshnessPolicy.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No owner exists for the per-level freshness seam, its event, its seeder or the loop wake-up; Level holds the value
+</code></pre>
+
+<p>ILevelFreshnessSettings</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/ILevelFreshnessSettings.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No owner exists for the per-level freshness seam, its event, its seeder or the loop wake-up; Level holds the value
+</code></pre>
+
+<p>LevelFreshnessChanged</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelFreshnessChanged.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No owner exists for the per-level freshness seam, its event, its seeder or the loop wake-up; Level holds the value
+</code></pre>
+
+<p>LevelFreshnessService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelFreshnessService.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No owner exists for the per-level freshness seam, its event, its seeder or the loop wake-up; Level holds the value
+</code></pre>
+
+<p>LevelFreshnessSeeder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/LevelFreshnessSeeder.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No owner exists for the per-level freshness seam, its event, its seeder or the loop wake-up; Level holds the value
+</code></pre>
+
+<p>LevelFreshnessChangedWakeUpHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/LevelFreshnessChangedWakeUpHandler.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No owner exists for the per-level freshness seam, its event, its seeder or the loop wake-up; Level holds the value
+</code></pre>
+
+<p>RefreshLoopWakeUp</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Background/RefreshLoopWakeUp.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No owner exists for the per-level freshness seam, its event, its seeder or the loop wake-up; Level holds the value
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>implementation</p>
@@ -2576,6 +2936,87 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>Throws for periodic refresh as today
 </code></pre>
 
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Holds, persists or registers the per-level value
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Holds, persists or registers the per-level value
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/LevelRecord.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Holds, persists or registers the per-level value
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Holds, persists or registers the per-level value
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Holds, persists or registers the per-level value
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Holds, persists or registers the per-level value
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Holds, persists or registers the per-level value
+</code></pre>
+
+<p>migration-snapshot</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Create-Migration.ps1 generates the migration files
+</code></pre>
+
+<p>migration-snapshot</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Create-Migration.ps1 generates the migration files
+</code></pre>
+
 <h5>Agreement</h5>
 
 <p>appsettings refresh routes</p>
@@ -2586,7 +3027,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>Migrated</p>
 
-<pre><code>TeamRefresh and FeatureRefresh replaced by DataFreshness
+<pre><code>TeamRefresh and FeatureRefresh replaced by DataFreshness with one value per level
 </code></pre>
 
 <p>appsettings refresh routes</p>
@@ -2638,13 +3079,17 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>DataFreshness.FromRefreshSettings</p>
 
-<p>DataFreshness FromRefreshSettings(RefreshSettings team, RefreshSettings feature)</p>
+<p>DataFreshness FromRefreshSettings(RefreshSettings ofOneLevel)</p>
+
+<p>OrganisationStructure.SetFreshness</p>
+
+<p>FreshnessOutcome SetFreshness(LevelId level, DataFreshness freshness)</p>
 
 <h5>Laws</h5>
 
-<h6>L8</h6>
+<h6>L11</h6>
 
-<pre><code>Upgrade: the freshness value equals the smaller of Interval + Refresh After over the two old types, so it is never longer than either old longest gap
+<pre><code>Upgrade: each level value equals its own Interval + Refresh After (Team settings for level Team, Feature settings for level Portfolio), so no level refreshes less often than before; a new install gets NewInstallDefault on every level
 </code></pre>
 
 <p>Algebraic</p>
@@ -2659,19 +3104,22 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h6>Generator</h6>
 
-<pre><code>Interval and Refresh After each 1..100000 minutes for both types
+<pre><code>Interval and Refresh After each 1..100000 minutes per level; old rows present or absent
 </code></pre>
 
-<p>4 integers</p>
+<p>4 integers and one flag</p>
 
 <p>fixed seed per run, printed on failure</p>
 
 <h6>Must include</h6>
 
-<pre><code>defaults 60/180 and 60/180 (240)
+<pre><code>defaults 60/180 on both levels (240 each)
 </code></pre>
 
-<pre><code>one type sum smaller than the other
+<pre><code>different sums on the two levels
+</code></pre>
+
+<pre><code>no old rows (300 on both)
 </code></pre>
 
 <p>None.</p>
@@ -2679,19 +3127,19 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>native integer shrinking toward 1
 </code></pre>
 
-<pre><code>min of the two sums written out
+<pre><code>the sum of each level settings written out
 </code></pre>
 
-<pre><code>max instead of min, or Refresh After alone
+<pre><code>one value for both levels, the smaller or larger sum, or Refresh After alone
 </code></pre>
 
 <h6>Evidence</h6>
 
 <p>docs/feature/epic-6474-b-one-refresh/models/data_freshness_schedule.qnt</p>
 
-<h6>L9</h6>
+<h6>L12</h6>
 
-<pre><code>While the server runs after its first check, a unit not waiting for its refresh is no older than the freshness value at the next check, and every request is made before the data reaches it
+<pre><code>While the server runs after its first check, a unit not waiting for its refresh is no older than its level value at the next check, also across a saved change, and every request is made no later than that value
 </code></pre>
 
 <p>Invariant</p>
@@ -2706,19 +3154,22 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h6>Generator</h6>
 
-<pre><code>freshness 1..100000 minutes; ages 0..3 x freshness
+<pre><code>two levels, each freshness 1..100000 minutes; ages 0..3 x freshness; a save of either level
 </code></pre>
 
-<p>2 integers</p>
+<p>3 integers</p>
 
 <p>fixed seed per run, printed on failure</p>
 
 <h6>Must include</h6>
 
-<pre><code>freshness 1, 3, 4, 240
+<pre><code>freshness 1, 3, 4, 240, 300
 </code></pre>
 
 <pre><code>age exactly freshness - check period
+</code></pre>
+
+<pre><code>a save lowering one level
 </code></pre>
 
 <p>None.</p>
@@ -2726,26 +3177,26 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>native integer shrinking
 </code></pre>
 
-<pre><code>age + check period compared with freshness when IsDue is false
+<pre><code>age + loop period compared with the level value when IsDue is false
 </code></pre>
 
-<pre><code>IsDue at age &gt;= freshness, or a check period of 0
+<pre><code>IsDue at age &gt;= freshness; one level value used for every unit; a save not applied until the old sleep ends
 </code></pre>
 
 <h6>Evidence</h6>
 
 <p>docs/feature/epic-6474-b-one-refresh/models/data_freshness_schedule.qnt</p>
 
-<h6>L10</h6>
+<h6>L13</h6>
 
-<pre><code>A freshness value below 1 is refused with its bound and the stored value is unchanged
+<pre><code>A level value below 1 is refused with At least 1 minute and every stored value is unchanged
 </code></pre>
 
 <p>Invariant</p>
 
 <p>Application</p>
 
-<p>AppSettingService</p>
+<p>LevelFreshnessService</p>
 
 <h6>Treatment</h6>
 
@@ -2753,7 +3204,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h6>Cases</h6>
 
-<pre><code>0: refused, 400, stored 240 kept
+<pre><code>0 for Teams: refused, 400, stored value kept
 </code></pre>
 
 <pre><code>-5: refused
@@ -2771,13 +3222,22 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h5>Refuted</h5>
 
-<pre><code>FreshnessIsPositive is falsified by a check period of 0
+<pre><code>Every request is made strictly before the data reaches F
 </code></pre>
 
-<pre><code>Law scope: the model takes F from old settings that are at least 1, so F &gt;= 1 holds by construction and a zero check period stalls the clock instead of breaking a state invariant
+<pre><code>Carrier: whole minutes; with F = 1 the check period is 1 and the earliest request after a refresh is at age 1 = F. The law was restated as no later than F, and a request triggered by a save that lowers F is an exception
 </code></pre>
 
-<pre><code>Mutant checkPeriod = F / 4 with F = 3: no violation in 20000 samples; the spin is excluded by DataFreshness.Create and the max(1, F / 4) rule, pinned by example
+<pre><code>F = 1 for the Feature level, unit refreshed at clock 11, requested at the check at clock 12 with age 1 (quint run --seed=7 before the restatement; that receipt was replaced by the current checks.txt)
+</code></pre>
+
+<pre><code>T = F / 4 is required by the freshness invariants
+</code></pre>
+
+<pre><code>Law scope: the invariants hold for any check period between 1 and F / 2; F / 4 is a design choice
+</code></pre>
+
+<pre><code>models/mutants/ds_check_period_half.qnt passes All in quint run 20000 samples (receipts/checks.txt)
 </code></pre>
 
 <h5>Claims</h5>
@@ -2800,7 +3260,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>Invariant</p>
 
-<pre><code>After the first check, a unit not waiting for its refresh is no older than F at the next check
+<pre><code>After the first check, a unit not waiting for its refresh is no older than its level F at the next check, across saves
 </code></pre>
 
 <p>DataFreshness.IsDue</p>
@@ -2811,7 +3271,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>Invariant</p>
 
-<pre><code>Every request after the first check is made at an age below F
+<pre><code>Every request after the first check is made at an age no later than its level F in force at that check
 </code></pre>
 
 <p>UnitUpdater</p>
@@ -2822,7 +3282,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>Invariant</p>
 
-<pre><code>F is at most each old Interval + Refresh After
+<pre><code>Each level upgraded F is at most its own old Interval + Refresh After
 </code></pre>
 
 <p>DataFreshness.FromRefreshSettings</p>
@@ -2833,7 +3293,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>Invariant</p>
 
-<pre><code>F is at least 1
+<pre><code>Every level F in force is at least 1
 </code></pre>
 
 <p>DataFreshness.Create</p>
@@ -2863,6 +3323,27 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>after Start Delay
 </code></pre>
 
+<p>Action</p>
+
+<p>setFreshness</p>
+
+<p>OrganisationStructure.SetFreshness</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:1</p>
+
+<pre><code>commit, then LevelFreshnessChanged wakes the loop
+</code></pre>
+
+<p>State</p>
+
+<p>freshness</p>
+
+<p>Level.Freshness</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/Level.cs:3</p>
+
+<p>None.</p>
+
 <p>State</p>
 
 <p>lastRefresh</p>
@@ -2870,16 +3351,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <p>WorkTrackingSystemOptionsOwner.UpdateTime</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:5</p>
-
-<p>None.</p>
-
-<p>State</p>
-
-<p>freshness</p>
-
-<p>DataFreshness.MaxAgeMinutes</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/DataFreshness.cs:1</p>
 
 <p>None.</p>
 
@@ -2898,14 +3369,17 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>Time reaches the scheduler only at its checks; a refresh finishes between two checks or never
 </code></pre>
 
-<pre><code>Data may already be older than the value when the server starts
+<pre><code>Data may already be older than the value when the server starts or when a value is lowered
+</code></pre>
+
+<pre><code>Unit 1 sits on the leaf level, unit 2 on the Feature level
 </code></pre>
 
 <h6>Mutants</h6>
 
-<p>######## N3</p>
+<p>######## N8</p>
 
-<pre><code>IsDue triggers at age &gt;= F (Refresh After semantics)
+<pre><code>IsDue triggers at age &gt;= F (models/mutants/ds_due_at_freshness.qnt)
 </code></pre>
 
 <h6>Kills</h6>
@@ -2914,18 +3388,45 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>RequestedBeforeFreshnessIsReached</p>
 
-<p>######## N4</p>
+<p>######## N9</p>
 
-<pre><code>Upgrade takes the larger sum
+<pre><code>Upgrade adds one more Interval (models/mutants/ds_upgrade_adds_an_interval.qnt)
 </code></pre>
 
 <h6>Kills</h6>
 
 <p>NoUnitRefreshesLessOften</p>
 
+<p>######## N10</p>
+
+<pre><code>A save does not wake the loop, the old value applies until the next sleep ends (models/mutants/ds_save_does_not_wake.qnt)
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>UnrequestedUnitIsFresh</p>
+
+<p>######## N11</p>
+
+<pre><code>Create admits 0 (models/mutants/ds_create_admits_zero.qnt)
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>FreshnessIsPositive</p>
+
+<p>######## N12</p>
+
+<pre><code>One value used for every level (models/mutants/ds_one_value_for_every_level.qnt)
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>UnrequestedUnitIsFresh</p>
+
 <h5>Closure</h5>
 
-<pre><code>One freshness value
+<pre><code>Freshness per level
 </code></pre>
 
 <p>Safety</p>
@@ -2934,14 +3435,18 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>DesignedNotBuilt</p>
 
-<pre><code>Quint run 20000 samples x 25 steps per invariant and verify 10 steps found no violation; the two mutants killed
+<pre><code>Quint 0.33.1: quint run 20000 samples x 25 steps per invariant found no violation; quint verify of All at 8 steps timed out at 180 s and was repaired by narrowing to 6 steps, recorded in receipts/checks.txt; five stored mutants each violate their invariant
 </code></pre>
 
 <h6>Evidence</h6>
 
 <p>docs/feature/epic-6474-b-one-refresh/models/data_freshness_schedule.qnt</p>
 
-<pre><code>One freshness value
+<p>docs/feature/epic-6474-b-one-refresh/models/receipts/checks.txt</p>
+
+<p>docs/feature/epic-6474-b-one-refresh/models/receipts/mutant-diffs.txt</p>
+
+<pre><code>Freshness per level
 </code></pre>
 
 <p>Inhabitation</p>
@@ -2950,14 +3455,14 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>DesignedNotBuilt</p>
 
-<pre><code>Seeder builds it from the six rows or the defaults; PUT builds it from the form
+<pre><code>LevelFreshnessSeeder builds each level value from its old settings or NewInstallDefault; PUT builds one from the form
 </code></pre>
 
 <h6>Evidence</h6>
 
 <p>None.</p>
 
-<pre><code>One freshness value
+<pre><code>Freshness per level
 </code></pre>
 
 <p>PublicReachability</p>
@@ -2966,14 +3471,14 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>DesignedNotBuilt</p>
 
-<pre><code>IAppSettingService.GetDataFreshness and UpdateDataFreshness; UnitUpdater check
+<pre><code>ILevelFreshnessSettings.All and Save; IDataFreshnessPolicy.For from the UnitUpdater check
 </code></pre>
 
 <h6>Evidence</h6>
 
 <p>None.</p>
 
-<pre><code>One freshness value
+<pre><code>Freshness per level
 </code></pre>
 
 <p>Liveness</p>
@@ -2982,7 +3487,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>DesignedNotBuilt</p>
 
-<pre><code>No liveness claim: a refresh can fail at the tracker; the claim is a request before F, a safety property over the check clock
+<pre><code>No liveness claim: a refresh can fail at the tracker; P3 promises the request, a safety property over the check clock
 </code></pre>
 
 <h6>Evidence</h6>
@@ -2995,19 +3500,19 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>Stressor</p>
 
-<pre><code>Negates: data is fresh when the server starts
+<pre><code>Negates: data is fresh when the server starts or when an admin lowers a value
 </code></pre>
 
-<pre><code>Every unit older than F is requested at the first check
+<pre><code>Every unit older than its level value is requested at the first check or at the wake-up check of the save
 </code></pre>
 
-<pre><code>Data older than F during Start Delay and the first refresh
+<pre><code>Data older than the value during Start Delay, before the first refresh, or right after a lowering save
 </code></pre>
 
-<pre><code>A unit left unrequested after the first check
+<pre><code>A unit left unrequested after the first check or after the save
 </code></pre>
 
-<pre><code>P3 holds from the first check on
+<pre><code>P3 holds from those checks on
 </code></pre>
 
 <p>UnitUpdater</p>
@@ -3050,6 +3555,27 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 </code></pre>
 
 <pre><code>Old rows kept, unwritten
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h6>Y12</h6>
+
+<p>Stressor</p>
+
+<pre><code>Negates: the loop sleeps only between unchanged values (second stressor set)
+</code></pre>
+
+<pre><code>A saved value applies at once
+</code></pre>
+
+<pre><code>none
+</code></pre>
+
+<pre><code>A lowered value waiting for the old, longer sleep
+</code></pre>
+
+<pre><code>LevelFreshnessChanged releases RefreshLoopWakeUp; the model mutant ds_save_does_not_wake shows the violation
 </code></pre>
 
 <p>nw-software-crafter</p>
@@ -3944,7 +4470,9 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h2>ADRs</h2>
 
-<p>- 005 One refresh per unit with steps chosen by level — Accepted</p>
-<p>- 006 One data freshness value replaces the refresh settings — Accepted</p>
+<p>- 005 One refresh per unit with steps chosen by level — Superseded by 007</p>
+<p>- 006 One data freshness value replaces the refresh settings — Superseded by 008</p>
+<p>- 007 One refresh per unit with steps chosen by level (numbering note) — Accepted</p>
+<p>- 008 One data freshness value per level replaces the refresh settings — Accepted</p>
 
 </body></html>

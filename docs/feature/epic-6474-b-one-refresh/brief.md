@@ -25,12 +25,18 @@ None.
 Outcome
 
 ```text
-A Portfolio's Feature-level settings (default-size guess settings, the Size Estimate, Feature Owner and Dependency fields with their follows-the-default sources, IgnoreDependencies, the owning Team and the forecast input fingerprint) are held in one record per level-2 unit keyed by unit id; every Portfolio settings payload and every forecast answer stays as today.
+A Portfolio's default-size guess settings and its forecast input fingerprint each move to their owner's record keyed by the Portfolio id (the default-size guess to Work Items, the fingerprint to Forecasting); the Size Estimate, Feature Owner and Dependency fields with their follows-the-default sources, IgnoreDependencies and the owning Team stay on the Portfolio; every Portfolio settings payload and every forecast answer stays as today.
 ```
 
 #### Amendment
 
-None.
+```text
+Benjamin Huser-Berta (maintainer), 2026-11-29, in chat
+```
+
+```text
+Amend P1 to the design: two records with their own owners per the DESIGN correction in feature-delta.md, mapping fields stay on the Portfolio.
+```
 
 ### P2
 
@@ -49,24 +55,36 @@ None.
 Outcome
 
 ```text
-Settings, Organization, Refresh and ordering holds one value, the oldest any unit's data may be in minutes, instead of two refresh types with three numbers each; after the upgrade no Team or Portfolio refreshes less often than before, no unit's data gets older than the value while the server runs, and Start Delay is no longer an organisation setting while the server still waits before its first refresh.
+Settings, Organization, Refresh and ordering holds one value per level, the oldest the data of any unit on that level may be in minutes (default 300 on a new install), named in the configured words, instead of two refresh types with three numbers each; after the upgrade each level takes its own Interval plus Refresh After, so no Team or Portfolio refreshes less often than before; a refresh is requested no later than when a unit's data reaches its level's value (a failed or slow tracker fetch can still leave it older), and the first check runs after Start Delay, which is no longer an organisation setting.
 ```
 
 #### Amendment
 
-None.
+```text
+Benjamin Huser-Berta (maintainer), 2026-11-29, in chat (P3 wording approved)
+```
+
+```text
+Precision only: minutes are whole numbers, so the request comes no later than the value, not strictly before it (model counterexample at a value of 1).
+```
 
 ### P4
 
 Outcome
 
 ```text
-Permissions, free-tier limits, report owners and snapshot owners resolve through the unit and its level; every stored value, wire value, message in the configured words and API answer stays as today, and System Admin is unchanged.
+Permissions, free-tier limits, report owners and snapshot owners resolve through the unit and its level; every stored value, wire value, status and API answer stays as today and System Admin is unchanged, except that the free-tier limit messages name the level's configured unit word (plural, or singular for a limit of 1).
 ```
 
 #### Amendment
 
-None.
+```text
+Benjamin Huser-Berta (maintainer), 2026-11-29, in chat
+```
+
+```text
+Amend P4 to maintainer decision MA5: free-tier messages use the level's configured unit word.
+```
 
 ## Scope
 
@@ -78,7 +96,14 @@ Level 3 and beyond (Epic 6455); a freshness value per level; the Organisation sh
 
 ## Decisions
 
-None.
+```text
+The per-level freshness values live on Settings, Organization, Refresh and ordering for now and move to each level's own page once Organisation shows the levels (feature C of Epic 6474, slices 05 and 06), step by step per ADR-271.
+```
+
+#### Status
+
+Confirmed
+
 
 ## Journey
 

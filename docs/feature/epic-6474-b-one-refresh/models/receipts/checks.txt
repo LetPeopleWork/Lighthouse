@@ -1,0 +1,99 @@
+quint 0.33.1
+$ quint typecheck forecast_fingerprint_move.qnt
+exit=0
+
+$ quint typecheck data_freshness_schedule.qnt
+exit=0
+
+$ quint run forecast_fingerprint_move.qnt --invariant=SkipIsSound --max-samples=20000 --max-steps=14 --seed=7
+[ok] No violation found (2021ms at 9896 traces/second).
+exit=0
+
+$ quint run forecast_fingerprint_move.qnt --invariant=ColumnMatchesRecord --max-samples=20000 --max-steps=14 --seed=7
+[ok] No violation found (2232ms at 8961 traces/second).
+exit=0
+
+$ quint verify forecast_fingerprint_move.qnt --invariant=All --max-steps=8
+The outcome is: NoError                                           I@19:00:57.605
+[ok] No violation found (4664ms).
+exit=0
+
+$ quint run data_freshness_schedule.qnt --invariant=UnrequestedUnitIsFresh --max-samples=20000 --max-steps=25 --seed=7
+[ok] No violation found (7622ms at 2624 traces/second).
+exit=0
+
+$ quint run data_freshness_schedule.qnt --invariant=RequestedBeforeFreshnessIsReached --max-samples=20000 --max-steps=25 --seed=7
+[ok] No violation found (6488ms at 3083 traces/second).
+exit=0
+
+$ quint run data_freshness_schedule.qnt --invariant=NoUnitRefreshesLessOften --max-samples=20000 --max-steps=25 --seed=7
+[ok] No violation found (7362ms at 2717 traces/second).
+exit=0
+
+$ quint run data_freshness_schedule.qnt --invariant=FreshnessIsPositive --max-samples=20000 --max-steps=25 --seed=7
+[ok] No violation found (7454ms at 2683 traces/second).
+exit=0
+
+$ quint verify data_freshness_schedule.qnt --invariant=All --max-steps=8
+exit=124
+
+$ quint run mutants/fp_no_compare_and_set.qnt --invariant=SkipIsSound --max-samples=20000 --max-steps=14 --seed=7
+[violation] Found an issue (17ms at 176 traces/second).
+error: Invariant violated
+exit=1
+
+$ quint run mutants/fp_column_only.qnt --invariant=ColumnMatchesRecord --max-samples=20000 --max-steps=14 --seed=7
+[violation] Found an issue (19ms at 53 traces/second).
+error: Invariant violated
+exit=1
+
+$ quint run mutants/fp_seeder_keeps_existing_record.qnt --invariant=ColumnMatchesRecord --max-samples=20000 --max-steps=14 --seed=7
+[violation] Found an issue (18ms at 111 traces/second).
+error: Invariant violated
+exit=1
+
+$ quint run mutants/ds_due_at_freshness.qnt --invariant=UnrequestedUnitIsFresh --max-samples=20000 --max-steps=25 --seed=7
+[violation] Found an issue (21ms at 48 traces/second).
+error: Invariant violated
+exit=1
+
+$ quint run mutants/ds_due_at_freshness.qnt --invariant=RequestedBeforeFreshnessIsReached --max-samples=20000 --max-steps=25 --seed=7
+[violation] Found an issue (22ms at 45 traces/second).
+error: Invariant violated
+exit=1
+
+$ quint run mutants/ds_upgrade_adds_an_interval.qnt --invariant=NoUnitRefreshesLessOften --max-samples=20000 --max-steps=5 --seed=7
+[violation] Found an issue (16ms at 63 traces/second).
+error: Invariant violated
+exit=1
+
+$ quint run mutants/ds_save_does_not_wake.qnt --invariant=UnrequestedUnitIsFresh --max-samples=20000 --max-steps=25 --seed=7
+[violation] Found an issue (21ms at 143 traces/second).
+error: Invariant violated
+exit=1
+
+$ quint run mutants/ds_create_admits_zero.qnt --invariant=FreshnessIsPositive --max-samples=20000 --max-steps=25 --seed=7
+[violation] Found an issue (21ms at 95 traces/second).
+error: Invariant violated
+exit=1
+
+$ quint run mutants/ds_one_value_for_every_level.qnt --invariant=UnrequestedUnitIsFresh --max-samples=20000 --max-steps=25 --seed=7
+[violation] Found an issue (20ms at 100 traces/second).
+error: Invariant violated
+exit=1
+
+$ quint run mutants/ds_check_period_half.qnt --invariant=All --max-samples=20000 --max-steps=25 --seed=7
+[ok] No violation found (7274ms at 2750 traces/second).
+exit=0
+
+$ quint verify mutants/ds_check_period_half.qnt --invariant=All --max-steps=8
+The outcome is: NoError                                           I@19:07:41.249
+[ok] No violation found (177465ms).
+exit=0
+
+
+# repair of the timed-out bound: verify All at 8 steps hit the 180 s budget (exit 124); attempt 2 narrows the bound to 6 steps
+$ quint verify data_freshness_schedule.qnt --invariant=All --max-steps=6
+The outcome is: NoError                                           I@19:08:25.727
+[ok] No violation found (41170ms).
+exit=0
