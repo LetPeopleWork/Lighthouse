@@ -29,18 +29,18 @@ namespace Lighthouse.Backend.API
         private readonly IWorkTrackingConnectorFactory workTrackingConnectorFactory;
         private readonly ICryptoService cryptoService;
         private readonly ILicenseService licenseService;
-        private readonly IRepository<OAuthCredential> oAuthCredentialRepository;
+        private readonly IOAuthCredentialReader oAuthCredentialReader;
         private readonly IWorkTrackingSystemConnectionUsage connectionUsage;
 
         public WorkTrackingSystemConnectionsController(
-            IWorkTrackingSystemFactory workTrackingSystemFactory, IRepository<WorkTrackingSystemConnection> repository, IWorkTrackingConnectorFactory workTrackingConnectorFactory, ICryptoService cryptoService, ILicenseService licenseService, IRepository<OAuthCredential> oAuthCredentialRepository, IWorkTrackingSystemConnectionUsage connectionUsage)
+            IWorkTrackingSystemFactory workTrackingSystemFactory, IRepository<WorkTrackingSystemConnection> repository, IWorkTrackingConnectorFactory workTrackingConnectorFactory, ICryptoService cryptoService, ILicenseService licenseService, IOAuthCredentialReader oAuthCredentialReader, IWorkTrackingSystemConnectionUsage connectionUsage)
         {
             this.workTrackingSystemFactory = workTrackingSystemFactory;
             this.repository = repository;
             this.workTrackingConnectorFactory = workTrackingConnectorFactory;
             this.cryptoService = cryptoService;
             this.licenseService = licenseService;
-            this.oAuthCredentialRepository = oAuthCredentialRepository;
+            this.oAuthCredentialReader = oAuthCredentialReader;
             this.connectionUsage = connectionUsage;
         }
 
@@ -63,9 +63,7 @@ namespace Lighthouse.Backend.API
         public ActionResult<IEnumerable<WorkTrackingSystemConnectionDto>> GetWorkTrackingSystemConnections()
         {
             var existingConnections = repository.GetAll();
-            var credentialsByConnectionId = oAuthCredentialRepository
-                .GetAll()
-                .ToDictionary(c => c.WorkTrackingSystemConnectionId);
+            var credentialsByConnectionId = oAuthCredentialReader.AllByConnection();
             var usageByConnectionId = connectionUsage.ByConnection();
             var followerGroupsByConnectionId = connectionUsage.FollowerGroupsByConnection();
 

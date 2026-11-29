@@ -14,7 +14,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.Policies
     /// asked for.
     /// </summary>
     public class FeatureRankChangedForecastTriggerHandler(
-        IRepository<Feature> featureRepository,
+        IFeatureRepository featureRepository,
         IForecastUpdater forecastUpdater) : IDomainEventHandler<FeatureRankChanged>
     {
         public Task HandleAsync(FeatureRankChanged domainEvent, CancellationToken cancellationToken)

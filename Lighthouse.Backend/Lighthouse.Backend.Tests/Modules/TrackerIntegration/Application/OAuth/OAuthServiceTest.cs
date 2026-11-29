@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         private Mock<IOAuthProviderRegistry> providerRegistryMock = null!;
         private Mock<IOAuthProvider> providerMock = null!;
         private Mock<IRepository<WorkTrackingSystemConnection>> connectionRepositoryMock = null!;
-        private Mock<IRepository<OAuthCredential>> credentialRepositoryMock = null!;
+        private Mock<IOAuthCredentialStore> credentialRepositoryMock = null!;
         private Mock<ICryptoService> cryptoServiceMock = null!;
         private Mock<IOAuthStateTokenIssuer> stateTokenIssuerMock = null!;
         private Mock<IServiceConfig> serviceConfigMock = null!;
@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
             providerRegistryMock.Setup(r => r.GetByKey(ProviderKey)).Returns(providerMock.Object);
 
             connectionRepositoryMock = new Mock<IRepository<WorkTrackingSystemConnection>>();
-            credentialRepositoryMock = new Mock<IRepository<OAuthCredential>>();
+            credentialRepositoryMock = new Mock<IOAuthCredentialStore>();
 
             cryptoServiceMock = new Mock<ICryptoService>();
             cryptoServiceMock.Setup(c => c.Decrypt(EncryptedClientId)).Returns(PlaintextClientId);
@@ -279,8 +279,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 UpdatedAt = timeProvider.GetUtcNow().AddDays(-1),
             };
             credentialRepositoryMock
-                .Setup(r => r.GetByPredicate(It.IsAny<Func<OAuthCredential, bool>>()))
-                .Returns<Func<OAuthCredential, bool>>(predicate => predicate(existing) ? existing : null);
+                .Setup(r => r.FindForConnection(It.IsAny<int>()))
+                .Returns<int>(connectionId => connectionId == existing.WorkTrackingSystemConnectionId ? existing : null);
             var newExpiresAt = timeProvider.GetUtcNow().AddHours(1);
             providerMock
                 .Setup(p => p.ExchangeCodeAsync("auth-code-456", It.IsAny<OAuthFlowContext>(), It.IsAny<CancellationToken>()))
@@ -334,8 +334,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 UpdatedAt = timeProvider.GetUtcNow().AddDays(-1),
             };
             credentialRepositoryMock
-                .Setup(r => r.GetByPredicate(It.IsAny<Func<OAuthCredential, bool>>()))
-                .Returns<Func<OAuthCredential, bool>>(predicate => predicate(existing) ? existing : null);
+                .Setup(r => r.FindForConnection(It.IsAny<int>()))
+                .Returns<int>(connectionId => connectionId == existing.WorkTrackingSystemConnectionId ? existing : null);
 
             var sut = CreateService();
 
@@ -368,8 +368,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 UpdatedAt = timeProvider.GetUtcNow(),
             };
             credentialRepositoryMock
-                .Setup(r => r.GetByPredicate(It.IsAny<Func<OAuthCredential, bool>>()))
-                .Returns<Func<OAuthCredential, bool>>(predicate => predicate(credential) ? credential : null);
+                .Setup(r => r.FindForConnection(It.IsAny<int>()))
+                .Returns<int>(connectionId => connectionId == credential.WorkTrackingSystemConnectionId ? credential : null);
 
             var sut = CreateService();
 
@@ -382,7 +382,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         public async Task EnsureFreshTokenAsync_NoCredential_ThrowsInvalidOperationException()
         {
             credentialRepositoryMock
-                .Setup(r => r.GetByPredicate(It.IsAny<Func<OAuthCredential, bool>>()))
+                .Setup(r => r.FindForConnection(It.IsAny<int>()))
                 .Returns((OAuthCredential?)null);
 
             var sut = CreateService();
@@ -405,8 +405,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 UpdatedAt = timeProvider.GetUtcNow(),
             };
             credentialRepositoryMock
-                .Setup(r => r.GetByPredicate(It.IsAny<Func<OAuthCredential, bool>>()))
-                .Returns<Func<OAuthCredential, bool>>(predicate => predicate(credential) ? credential : null);
+                .Setup(r => r.FindForConnection(It.IsAny<int>()))
+                .Returns<int>(connectionId => connectionId == credential.WorkTrackingSystemConnectionId ? credential : null);
 
             var sut = CreateService();
 
@@ -430,8 +430,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 UpdatedAt = timeProvider.GetUtcNow(),
             };
             credentialRepositoryMock
-                .Setup(r => r.GetByPredicate(It.IsAny<Func<OAuthCredential, bool>>()))
-                .Returns<Func<OAuthCredential, bool>>(predicate => predicate(credential) ? credential : null);
+                .Setup(r => r.FindForConnection(It.IsAny<int>()))
+                .Returns<int>(connectionId => connectionId == credential.WorkTrackingSystemConnectionId ? credential : null);
 
             var sut = CreateService();
 
@@ -463,8 +463,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 UpdatedAt = timeProvider.GetUtcNow().AddMinutes(-10),
             };
             credentialRepositoryMock
-                .Setup(r => r.GetByPredicate(It.IsAny<Func<OAuthCredential, bool>>()))
-                .Returns<Func<OAuthCredential, bool>>(predicate => predicate(credential) ? credential : null);
+                .Setup(r => r.FindForConnection(It.IsAny<int>()))
+                .Returns<int>(connectionId => connectionId == credential.WorkTrackingSystemConnectionId ? credential : null);
 
             var newExpiry = timeProvider.GetUtcNow().AddHours(1);
             providerMock
@@ -515,8 +515,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 UpdatedAt = timeProvider.GetUtcNow().AddMinutes(-10),
             };
             credentialRepositoryMock
-                .Setup(r => r.GetByPredicate(It.IsAny<Func<OAuthCredential, bool>>()))
-                .Returns<Func<OAuthCredential, bool>>(predicate => predicate(credential) ? credential : null);
+                .Setup(r => r.FindForConnection(It.IsAny<int>()))
+                .Returns<int>(connectionId => connectionId == credential.WorkTrackingSystemConnectionId ? credential : null);
 
             var refreshGate = new TaskCompletionSource<OAuthTokens>(TaskCreationOptions.RunContinuationsAsynchronously);
             var newExpiry = timeProvider.GetUtcNow().AddHours(1);
@@ -566,8 +566,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 UpdatedAt = timeProvider.GetUtcNow().AddMinutes(-10),
             };
             credentialRepositoryMock
-                .Setup(r => r.GetByPredicate(It.IsAny<Func<OAuthCredential, bool>>()))
-                .Returns<Func<OAuthCredential, bool>>(predicate => predicate(credential) ? credential : null);
+                .Setup(r => r.FindForConnection(It.IsAny<int>()))
+                .Returns<int>(connectionId => connectionId == credential.WorkTrackingSystemConnectionId ? credential : null);
 
             var blocker = new TaskCompletionSource<OAuthTokens>(TaskCreationOptions.RunContinuationsAsynchronously);
             providerMock
@@ -607,8 +607,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 UpdatedAt = timeProvider.GetUtcNow().AddMinutes(-10),
             };
             credentialRepositoryMock
-                .Setup(r => r.GetByPredicate(It.IsAny<Func<OAuthCredential, bool>>()))
-                .Returns<Func<OAuthCredential, bool>>(predicate => predicate(credential) ? credential : null);
+                .Setup(r => r.FindForConnection(It.IsAny<int>()))
+                .Returns<int>(connectionId => connectionId == credential.WorkTrackingSystemConnectionId ? credential : null);
 
             providerMock
                 .Setup(p => p.RefreshTokenAsync(It.IsAny<OAuthRefreshContext>(), It.IsAny<CancellationToken>()))
@@ -712,8 +712,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 UpdatedAt = timeProvider.GetUtcNow().AddMinutes(-10),
             };
             credentialRepositoryMock
-                .Setup(r => r.GetByPredicate(It.IsAny<Func<OAuthCredential, bool>>()))
-                .Returns<Func<OAuthCredential, bool>>(predicate => predicate(credential) ? credential : null);
+                .Setup(r => r.FindForConnection(It.IsAny<int>()))
+                .Returns<int>(connectionId => connectionId == credential.WorkTrackingSystemConnectionId ? credential : null);
 
             providerException = new OAuthProviderResponseException(ProviderKey, 400, "invalid_grant", "Refresh token expired or revoked.");
             providerMock
@@ -820,8 +820,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 UpdatedAt = timeProvider.GetUtcNow().AddMinutes(-10),
             };
             credentialRepositoryMock
-                .Setup(r => r.GetByPredicate(It.IsAny<Func<OAuthCredential, bool>>()))
-                .Returns<Func<OAuthCredential, bool>>(predicate => predicate(credential) ? credential : null);
+                .Setup(r => r.FindForConnection(It.IsAny<int>()))
+                .Returns<int>(connectionId => connectionId == credential.WorkTrackingSystemConnectionId ? credential : null);
 
             return credential;
         }

@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         private Mock<IWorkTrackingConnector> connectorMock = null!;
         private Mock<ILogger<WriteBackService>> loggerMock = null!;
         private Mock<IWorkItemRepository> workItemRepositoryMock = null!;
-        private Mock<IRepository<Feature>> featureRepositoryMock = null!;
+        private Mock<IFeatureRepository> featureRepositoryMock = null!;
 
         private List<string> warnings = null!;
         private List<Feature> features = null!;
@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             connectorMock.As<IWriteBackTarget>();
             loggerMock = new Mock<ILogger<WriteBackService>>();
             workItemRepositoryMock = new Mock<IWorkItemRepository>();
-            featureRepositoryMock = new Mock<IRepository<Feature>>();
+            featureRepositoryMock = new Mock<IFeatureRepository>();
 
             warnings = [];
             features = [];
@@ -286,6 +286,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         private WriteBackService CreateSubject()
-            => new(connectorFactoryMock.Object, loggerMock.Object, workItemRepositoryMock.Object, featureRepositoryMock.Object, Mock.Of<IRepository<OAuthCredential>>());
+            => new(connectorFactoryMock.Object, loggerMock.Object, workItemRepositoryMock.Object, featureRepositoryMock.Object, Mock.Of<IOAuthCredentialReader>());
     }
 }

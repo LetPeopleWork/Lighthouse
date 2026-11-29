@@ -181,8 +181,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
             }
 
             using var verificationScope = factory.Services.CreateScope();
-            var credentialRepo = verificationScope.ServiceProvider.GetRequiredService<IRepository<OAuthCredential>>();
-            var credential = credentialRepo.GetByPredicate(c => c.WorkTrackingSystemConnectionId == SeededConnectionId);
+            var credentialRepo = verificationScope.ServiceProvider.GetRequiredService<IOAuthCredentialStore>();
+            var credential = credentialRepo.FindForConnection(SeededConnectionId);
             Assert.That(credential, Is.Not.Null);
             Assert.That(credential!.Status, Is.EqualTo(OAuthCredentialStatus.Valid));
         }
@@ -227,8 +227,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
             }
 
             using var verificationScope = factory.Services.CreateScope();
-            var credentialRepo = verificationScope.ServiceProvider.GetRequiredService<IRepository<OAuthCredential>>();
-            var credential = credentialRepo.GetByPredicate(c => c.WorkTrackingSystemConnectionId == SeededConnectionId);
+            var credentialRepo = verificationScope.ServiceProvider.GetRequiredService<IOAuthCredentialStore>();
+            var credential = credentialRepo.FindForConnection(SeededConnectionId);
             Assert.That(credential, Is.Null);
         }
 
@@ -330,8 +330,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
 
             using var verificationScope = factory.Services.CreateScope();
-            var credentialRepo = verificationScope.ServiceProvider.GetRequiredService<IRepository<OAuthCredential>>();
-            var credential = credentialRepo.GetByPredicate(c => c.WorkTrackingSystemConnectionId == SeededConnectionId);
+            var credentialRepo = verificationScope.ServiceProvider.GetRequiredService<IOAuthCredentialStore>();
+            var credential = credentialRepo.FindForConnection(SeededConnectionId);
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(credential, Is.Not.Null);

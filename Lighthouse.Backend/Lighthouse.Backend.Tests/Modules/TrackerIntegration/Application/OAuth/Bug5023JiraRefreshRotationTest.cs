@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.OAuth;
@@ -69,8 +70,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
 
             var connectionRepository = new WorkTrackingSystemConnectionRepository(
                 context, NullLogger<WorkTrackingSystemConnectionRepository>.Instance);
-            var credentialRepository = new OAuthCredentialRepository(
-                context, NullLogger<OAuthCredentialRepository>.Instance);
+            var credentialRepository = new OAuthCredentialStore(context);
 
             var refreshTokensReceivedByProvider = new List<string>();
             var providerRegistry = BuildRotatingProviderRegistry(timeProvider, refreshTokensReceivedByProvider);
@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 Assert.That(token, Is.EqualTo($"plain-at-{cycle}"),
                     $"Cycle {cycle}: caller should receive the freshly-rotated access token from Atlassian.");
 
-                var persisted = credentialRepository.GetByPredicate(c => c.WorkTrackingSystemConnectionId == ConnectionId)!;
+                var persisted = credentialRepository.FindForConnection(ConnectionId)!;
 
                 using (Assert.EnterMultipleScope())
                 {
@@ -144,8 +144,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
 
             var connectionRepository = new WorkTrackingSystemConnectionRepository(
                 context, NullLogger<WorkTrackingSystemConnectionRepository>.Instance);
-            var credentialRepository = new OAuthCredentialRepository(
-                context, NullLogger<OAuthCredentialRepository>.Instance);
+            var credentialRepository = new OAuthCredentialStore(context);
 
             var refreshTokensReceivedByProvider = new List<string>();
             var providerRegistry = BuildRotatingProviderRegistry(timeProvider, refreshTokensReceivedByProvider);
@@ -190,7 +189,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 "Across the rotation chain, the exact plaintext refresh token Atlassian issued in " +
                 "response N must be the value sent on the request for response N+1.");
 
-            var persisted = credentialRepository.GetByPredicate(c => c.WorkTrackingSystemConnectionId == ConnectionId)!;
+            var persisted = credentialRepository.FindForConnection(ConnectionId)!;
             Assert.That(cryptoService.Object.Decrypt(persisted.RefreshToken), Is.EqualTo("plain-rt-5"),
                 "After the final rotation the at-rest refresh token must decrypt back to the most " +
                 "recently issued plaintext — i.e. it was encrypted exactly once.");

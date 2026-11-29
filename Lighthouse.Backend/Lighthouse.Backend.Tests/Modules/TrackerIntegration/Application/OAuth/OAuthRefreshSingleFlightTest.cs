@@ -55,10 +55,10 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 UpdatedAt = timeProvider.GetUtcNow().AddMinutes(-10),
             };
 
-            var credentialRepositoryMock = new Mock<IRepository<OAuthCredential>>();
+            var credentialRepositoryMock = new Mock<IOAuthCredentialStore>();
             credentialRepositoryMock
-                .Setup(r => r.GetByPredicate(It.IsAny<Func<OAuthCredential, bool>>()))
-                .Returns<Func<OAuthCredential, bool>>(predicate => predicate(credential) ? credential : null);
+                .Setup(r => r.FindForConnection(It.IsAny<int>()))
+                .Returns<int>(connectionId => connectionId == credential.WorkTrackingSystemConnectionId ? credential : null);
 
             var cryptoServiceMock = new Mock<ICryptoService>();
             cryptoServiceMock.Setup(c => c.Decrypt(EncryptedClientId)).Returns(PlaintextClientId);

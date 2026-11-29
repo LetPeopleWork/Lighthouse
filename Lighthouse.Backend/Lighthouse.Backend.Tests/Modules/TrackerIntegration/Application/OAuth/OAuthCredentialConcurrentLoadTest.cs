@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.OAuth;
@@ -86,8 +87,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
 
             var connectionRepository = new WorkTrackingSystemConnectionRepository(
                 context, NullLogger<WorkTrackingSystemConnectionRepository>.Instance);
-            var credentialRepository = new OAuthCredentialRepository(
-                context, NullLogger<OAuthCredentialRepository>.Instance);
+            var credentialRepository = new OAuthCredentialStore(context);
 
             var providerRegistryMock = new Mock<IOAuthProviderRegistry>();
             var stateTokenIssuerMock = new Mock<IOAuthStateTokenIssuer>();

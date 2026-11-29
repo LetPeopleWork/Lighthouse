@@ -78,8 +78,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
             }
 
             using var verificationScope = factory.Services.CreateScope();
-            var credentialRepo = verificationScope.ServiceProvider.GetRequiredService<IRepository<OAuthCredential>>();
-            var credential = credentialRepo.GetByPredicate(c => c.WorkTrackingSystemConnectionId == seededConnectionId);
+            var credentialRepo = verificationScope.ServiceProvider.GetRequiredService<IOAuthCredentialStore>();
+            var credential = credentialRepo.FindForConnection(seededConnectionId);
             Assert.That(credential, Is.Null);
         }
 

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -367,8 +368,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.JiraOAuthWriteConsent
             {
                 using var scope = harness.NewScope();
                 var connection = scope.ServiceProvider.GetRequiredService<IRepository<WorkTrackingSystemConnection>>().GetById(connectionId)!;
-                var credential = scope.ServiceProvider.GetRequiredService<IRepository<OAuthCredential>>()
-                    .GetByPredicate(c => c.WorkTrackingSystemConnectionId == connectionId);
+                var credential = scope.ServiceProvider.GetRequiredService<IOAuthCredentialStore>()
+                    .FindForConnection(connectionId);
                 return new WorkTrackingSystemConnectionDto(connection, credential);
             }
 
@@ -420,7 +421,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.JiraOAuthWriteConsent
             private void AnEarlierSignIn(DateTimeOffset expiresAt)
             {
                 using var scope = harness.NewScope();
-                var credentials = scope.ServiceProvider.GetRequiredService<IRepository<OAuthCredential>>();
+                var credentials = scope.ServiceProvider.GetRequiredService<IOAuthCredentialStore>();
                 credentials.Add(new OAuthCredential
                 {
                     WorkTrackingSystemConnectionId = connectionId,
@@ -451,7 +452,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.JiraOAuthWriteConsent
                 services.AddSingleton<IOAuthProvider, JiraOAuthProvider>();
                 services.AddSingleton<IOAuthProviderRegistry, OAuthProviderRegistry>();
                 services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
-                services.AddScoped<IRepository<OAuthCredential>, OAuthCredentialRepository>();
+                services.AddScoped<IOAuthCredentialReader, OAuthCredentialReader>();
+                services.AddScoped<IOAuthCredentialStore, OAuthCredentialStore>();
                 services.AddScoped<IOAuthService, OAuthService>();
 
                 services.AddSingleton<ILogger<WriteBackService>>(writeBackLog);
@@ -486,9 +488,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.JiraOAuthWriteConsent
                 return factory.Object;
             }
 
-            private static IRepository<Feature> StoredWorkHolding(Feature storedFeature)
+            private static IFeatureRepository StoredWorkHolding(Feature storedFeature)
             {
-                var features = new Mock<IRepository<Feature>>();
+                var features = new Mock<IFeatureRepository>();
                 features.Setup(repository => repository.GetAll()).Returns(() => new[] { storedFeature });
                 features.Setup(repository => repository.Save()).Returns(Task.CompletedTask);
                 return features.Object;

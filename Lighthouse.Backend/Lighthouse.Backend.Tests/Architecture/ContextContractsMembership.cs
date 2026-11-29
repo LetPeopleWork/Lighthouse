@@ -63,6 +63,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Seed("IDescriptionBlockMerger", "TrackerIntegration", "Application"),
             Seed("IFeatureSource", "TrackerIntegration", "Application"),
             Seed("IIncrementalSource", "TrackerIntegration", "Application"),
+            Seed("IOAuthCredentialReader", "TrackerIntegration", "Application"),
             Seed("IWorkTrackingConnector", "TrackerIntegration", "Application"),
             Seed("IWorkTrackingConnectorFactory", "TrackerIntegration", "Application"),
             Seed("IWriteBackTarget", "TrackerIntegration", "Application"),

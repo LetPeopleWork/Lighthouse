@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private Mock<ILicenseService> licenseServiceMock;
 
-        private Mock<IRepository<OAuthCredential>> oAuthCredentialRepositoryMock;
+        private Mock<IOAuthCredentialReader> oAuthCredentialRepositoryMock;
 
         private static readonly string[] DependencyAndPortfolioEstimation = ["dependencyFieldForPortfolios", "estimationForPortfolios"];
 
@@ -49,8 +49,8 @@ namespace Lighthouse.Backend.Tests.API
             workTrackingConnectorFactoryMock = new Mock<IWorkTrackingConnectorFactory>();
             cryptoServiceMock = new Mock<ICryptoService>();
             licenseServiceMock = new Mock<ILicenseService>();
-            oAuthCredentialRepositoryMock = new Mock<IRepository<OAuthCredential>>();
-            oAuthCredentialRepositoryMock.Setup(x => x.GetAll()).Returns(Array.Empty<OAuthCredential>());
+            oAuthCredentialRepositoryMock = new Mock<IOAuthCredentialReader>();
+            oAuthCredentialRepositoryMock.Setup(x => x.AllByConnection()).Returns(new Dictionary<int, OAuthCredential>());
 
             cryptoServiceMock.Setup(x => x.Encrypt(It.IsAny<string>())).Returns((string input) => input);
             cryptoServiceMock.Setup(x => x.Decrypt(It.IsAny<string>())).Returns((string input) => input);
@@ -670,10 +670,10 @@ namespace Lighthouse.Backend.Tests.API
             var connection = new WorkTrackingSystemConnection { Id = 17 };
             repositoryMock.Setup(x => x.GetAll()).Returns(new[] { connection });
             oAuthCredentialRepositoryMock
-                .Setup(x => x.GetAll())
-                .Returns(new[]
+                .Setup(x => x.AllByConnection())
+                .Returns(new Dictionary<int, OAuthCredential>
                 {
-                    new OAuthCredential
+                    [17] = new OAuthCredential
                     {
                         WorkTrackingSystemConnectionId = 17,
                         Status = status,
@@ -721,10 +721,10 @@ namespace Lighthouse.Backend.Tests.API
             var connection = new WorkTrackingSystemConnection { Id = 23 };
             repositoryMock.Setup(x => x.GetAll()).Returns(new[] { connection });
             oAuthCredentialRepositoryMock
-                .Setup(x => x.GetAll())
-                .Returns(new[]
+                .Setup(x => x.AllByConnection())
+                .Returns(new Dictionary<int, OAuthCredential>
                 {
-                    new OAuthCredential
+                    [23] = new OAuthCredential
                     {
                         WorkTrackingSystemConnectionId = 23,
                         Status = OAuthCredentialStatus.Valid,
@@ -746,8 +746,8 @@ namespace Lighthouse.Backend.Tests.API
             var connection = new WorkTrackingSystemConnection { Id = 41 };
             repositoryMock.Setup(x => x.GetAll()).Returns(new[] { connection });
             oAuthCredentialRepositoryMock
-                .Setup(x => x.GetAll())
-                .Returns(Array.Empty<OAuthCredential>());
+                .Setup(x => x.AllByConnection())
+                .Returns(new Dictionary<int, OAuthCredential>());
 
             var subject = CreateSubject();
 

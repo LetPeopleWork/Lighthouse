@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.Models;
+﻿using Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Models.ConnectionHealth;
 using Lighthouse.Backend.Models.Encryption;
@@ -148,7 +149,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
             var connection = NewConnection(secretValue: null);
 
             using var scope = Factory.Services.CreateScope();
-            var credentials = scope.ServiceProvider.GetRequiredService<IRepository<OAuthCredential>>();
+            var credentials = scope.ServiceProvider.GetRequiredService<IOAuthCredentialStore>();
             var hostNow = scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow();
 
             credentials.Add(new OAuthCredential

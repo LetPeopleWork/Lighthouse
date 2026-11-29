@@ -100,6 +100,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ["TrackerIntegrationModuleBoundariesArchUnitTest.RefinementReportsAccessAndLicensing"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
             ["TrackerIntegrationModuleBoundariesArchUnitTest.TrackerIntegrationLegalCallers"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
             ["TrackerIntegrationModuleBoundariesArchUnitTest.TrackerIntegrationModule"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
+            ["TrackerIntegrationModuleBoundariesArchUnitTest.TheModuleBesidesItsPersistenceAdaptersAndItsStartUp"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
             ["TrackerIntegrationModuleBoundariesArchUnitTest.WorkItemsModule"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
             ["TrackerIntegrationOAuthAndHealthLayoutArchUnitTest.ModuleNamespace"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),
             ["TrackerIntegrationUnitTestPlacementTest.ProductionProjectDirectory"] = PatternDeclaration.Context(Namespace, WholeContextOrMore),

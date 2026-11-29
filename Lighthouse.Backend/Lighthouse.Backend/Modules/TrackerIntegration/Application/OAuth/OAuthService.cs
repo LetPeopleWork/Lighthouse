@@ -17,7 +17,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth
 
         private readonly IOAuthProviderRegistry providerRegistry;
         private readonly IRepository<WorkTrackingSystemConnection> connectionRepository;
-        private readonly IRepository<OAuthCredential> credentialRepository;
+        private readonly IOAuthCredentialStore credentialStore;
         private readonly ICryptoService cryptoService;
         private readonly IOAuthStateTokenIssuer stateTokenIssuer;
         private readonly IServiceConfig serviceConfig;
@@ -30,7 +30,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth
         public OAuthService(
             IOAuthProviderRegistry providerRegistry,
             IRepository<WorkTrackingSystemConnection> connectionRepository,
-            IRepository<OAuthCredential> credentialRepository,
+            IOAuthCredentialStore credentialStore,
             ICryptoService cryptoService,
             IOAuthStateTokenIssuer stateTokenIssuer,
             IServiceConfig serviceConfig,
@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth
             : this(
                 providerRegistry,
                 connectionRepository,
-                credentialRepository,
+                credentialStore,
                 cryptoService,
                 stateTokenIssuer,
                 serviceConfig,
@@ -55,7 +55,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth
         public OAuthService(
             IOAuthProviderRegistry providerRegistry,
             IRepository<WorkTrackingSystemConnection> connectionRepository,
-            IRepository<OAuthCredential> credentialRepository,
+            IOAuthCredentialStore credentialStore,
             ICryptoService cryptoService,
             IOAuthStateTokenIssuer stateTokenIssuer,
             IServiceConfig serviceConfig,
@@ -67,7 +67,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth
         {
             this.providerRegistry = providerRegistry;
             this.connectionRepository = connectionRepository;
-            this.credentialRepository = credentialRepository;
+            this.credentialStore = credentialStore;
             this.cryptoService = cryptoService;
             this.stateTokenIssuer = stateTokenIssuer;
             this.serviceConfig = serviceConfig;
@@ -106,7 +106,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth
             var durationMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
 
             UpsertValidCredential(connection.Id, tokens);
-            await credentialRepository.Save();
+            await credentialStore.Save();
 
             logger.LogInformation(
                 "oauth.flow.completed {ConnectionId} {ProviderKey} {DurationMs} {Scopes}",
@@ -120,7 +120,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth
 
         private void UpsertValidCredential(int connectionId, OAuthTokens tokens)
         {
-            var existing = credentialRepository.GetByPredicate(c => c.WorkTrackingSystemConnectionId == connectionId);
+            var existing = credentialStore.FindForConnection(connectionId);
             var now = timeProvider.GetUtcNow();
 
             if (existing is not null)
@@ -131,11 +131,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth
                 existing.Status = OAuthCredentialStatus.Valid;
                 existing.UpdatedAt = now;
                 existing.GrantedRights = tokens.GrantedRights;
-                credentialRepository.Update(existing);
+                credentialStore.Update(existing);
                 return;
             }
 
-            credentialRepository.Add(new OAuthCredential
+            credentialStore.Add(new OAuthCredential
             {
                 WorkTrackingSystemConnectionId = connectionId,
                 AccessToken = tokens.AccessToken,
@@ -149,7 +149,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth
 
         public async Task DisconnectAsync(int connectionId, CancellationToken cancellationToken)
         {
-            var credential = credentialRepository.GetByPredicate(c => c.WorkTrackingSystemConnectionId == connectionId);
+            var credential = credentialStore.FindForConnection(connectionId);
             if (credential is null)
             {
                 logger.LogDebug(
@@ -165,8 +165,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth
             credential.AccessToken = string.Empty;
             credential.RefreshToken = string.Empty;
             credential.UpdatedAt = timeProvider.GetUtcNow();
-            credentialRepository.Update(credential);
-            await credentialRepository.Save();
+            credentialStore.Update(credential);
+            await credentialStore.Save();
 
             logger.LogInformation(
                 "oauth.credential.status_changed {CredentialId} {ConnectionId} {FromStatus} {ToStatus}",
@@ -209,7 +209,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth
 
         private OAuthCredential LoadValidCredentialOrThrow(int connectionId)
         {
-            var credential = credentialRepository.GetByPredicate(c => c.WorkTrackingSystemConnectionId == connectionId);
+            var credential = credentialStore.FindForConnection(connectionId);
             if (credential is null)
             {
                 throw new InvalidOperationException(
@@ -268,8 +268,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth
             credential.RefreshToken = refreshed.RefreshToken;
             credential.ExpiresAt = refreshed.ExpiresAt;
             credential.UpdatedAt = timeProvider.GetUtcNow();
-            credentialRepository.Update(credential);
-            await credentialRepository.Save();
+            credentialStore.Update(credential);
+            await credentialStore.Save();
 
             logger.LogInformation(
                 "oauth.token.refreshed {CredentialId} {ConnectionId} {ProviderKey}",
@@ -289,8 +289,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth
             var fromStatus = credential.Status;
             credential.Status = OAuthCredentialStatus.RefreshFailed;
             credential.UpdatedAt = timeProvider.GetUtcNow();
-            credentialRepository.Update(credential);
-            await credentialRepository.Save();
+            credentialStore.Update(credential);
+            await credentialStore.Save();
 
             logger.LogWarning(
                 providerException,

@@ -14,7 +14,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHe
     public sealed class ConnectionHealthService(
         IRepository<WorkTrackingSystemConnection> connectionRepository,
         ConnectionHealthVerdictRepository verdictRepository,
-        IRepository<OAuthCredential> credentialRepository,
+        IOAuthCredentialReader credentialReader,
         IWorkTrackingConnectorFactory connectorFactory,
         ICryptoService cryptoService,
         ConnectionHealthCadence cadence,
@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHe
             // One row per connection, because the schema says so: OAuthCredentials carries a unique index
             // on the connection id. Grouping defensively here would turn a corrupt table into a plausible
             // answer instead of a failure somebody looks at.
-            var credentials = credentialRepository.GetAll().ToDictionary(credential => credential.WorkTrackingSystemConnectionId);
+            var credentials = credentialReader.AllByConnection();
 
             IReadOnlyList<ConnectionHealthDto> health =
             [
@@ -223,7 +223,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHe
             => verdictRepository.GetByPredicate(verdict => verdict.WorkTrackingSystemConnectionId == connectionId);
 
         private OAuthCredential? CredentialFor(int connectionId)
-            => credentialRepository.GetByPredicate(credential => credential.WorkTrackingSystemConnectionId == connectionId);
+            => credentialReader.FindForConnection(connectionId);
 
         /// <summary>
         /// A broken OAuth grant is folded in rather than replacing the verdict, so the wording an

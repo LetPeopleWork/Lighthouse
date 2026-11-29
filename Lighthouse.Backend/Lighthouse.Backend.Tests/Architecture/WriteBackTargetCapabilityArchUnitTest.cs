@@ -153,7 +153,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 new() { WorkItemId = "W-1", TargetFieldReference = "Age", Value = "3" },
             ];
 
-            return new CsvWriteBackScenario(connection, feature, workItem, updates, new Mock<IRepository<Feature>>(), new Mock<IWorkItemRepository>());
+            return new CsvWriteBackScenario(connection, feature, workItem, updates, new Mock<IFeatureRepository>(), new Mock<IWorkItemRepository>());
 
             static WorkItemBase ItemWithStoredValue(string reference)
                 => new() { ReferenceId = reference, AdditionalFieldValues = new Dictionary<int, string?> { { 7, StoredValue } } };
@@ -168,7 +168,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             scenario.Features.Setup(repository => repository.GetAll()).Returns([scenario.Feature]);
             scenario.WorkItems.Setup(repository => repository.GetAll()).Returns([scenario.WorkItem]);
 
-            var service = new WriteBackService(connectorFactory.Object, NullLogger<WriteBackService>.Instance, scenario.WorkItems.Object, scenario.Features.Object, Mock.Of<IRepository<OAuthCredential>>());
+            var service = new WriteBackService(connectorFactory.Object, NullLogger<WriteBackService>.Instance, scenario.WorkItems.Object, scenario.Features.Object, Mock.Of<IOAuthCredentialReader>());
 
             return service.WriteFieldsToWorkItems(scenario.Connection, scenario.Updates);
         }
@@ -211,7 +211,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Feature Feature,
             WorkItem WorkItem,
             WriteBackFieldUpdate[] Updates,
-            Mock<IRepository<Feature>> Features,
+            Mock<IFeatureRepository> Features,
             Mock<IWorkItemRepository> WorkItems);
     }
 }

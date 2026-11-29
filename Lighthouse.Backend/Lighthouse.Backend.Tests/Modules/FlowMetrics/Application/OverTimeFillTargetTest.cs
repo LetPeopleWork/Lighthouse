@@ -255,7 +255,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 .Setup(repository => repository.GetAllByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>()))
                 .Returns((Expression<Func<WorkItem, bool>> predicate) => (workItems ?? []).AsQueryable().Where(predicate));
 
-            var storedDeliveries = new Mock<IRepository<Feature>>();
+            var storedDeliveries = new Mock<IFeatureRepository>();
             storedDeliveries
                 .Setup(repository => repository.GetAllByPredicate(It.IsAny<Expression<Func<Feature, bool>>>()))
                 .Returns((Expression<Func<Feature, bool>> predicate) => (deliveries ?? []).AsQueryable().Where(predicate));

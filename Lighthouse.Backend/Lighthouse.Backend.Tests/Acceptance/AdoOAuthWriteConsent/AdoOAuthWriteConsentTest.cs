@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -388,7 +389,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.AdoOAuthWriteConsent
             private void AnEarlierSignIn(DateTimeOffset expiresAt)
             {
                 using var scope = harness.NewScope();
-                var credentials = scope.ServiceProvider.GetRequiredService<IRepository<OAuthCredential>>();
+                var credentials = scope.ServiceProvider.GetRequiredService<IOAuthCredentialStore>();
                 credentials.Add(new OAuthCredential
                 {
                     WorkTrackingSystemConnectionId = connectionId,
@@ -419,7 +420,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.AdoOAuthWriteConsent
                 services.AddSingleton<IOAuthProvider, AdoOAuthProvider>();
                 services.AddSingleton<IOAuthProviderRegistry, OAuthProviderRegistry>();
                 services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
-                services.AddScoped<IRepository<OAuthCredential>, OAuthCredentialRepository>();
+                services.AddScoped<IOAuthCredentialReader, OAuthCredentialReader>();
+                services.AddScoped<IOAuthCredentialStore, OAuthCredentialStore>();
                 services.AddScoped<IOAuthService, OAuthService>();
 
                 services.AddSingleton<ILogger<WriteBackService>>(writeBackLog);
@@ -454,9 +456,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.AdoOAuthWriteConsent
                 return factory.Object;
             }
 
-            private static IRepository<Feature> StoredWorkHolding(Feature storedFeature)
+            private static IFeatureRepository StoredWorkHolding(Feature storedFeature)
             {
-                var features = new Mock<IRepository<Feature>>();
+                var features = new Mock<IFeatureRepository>();
                 features.Setup(repository => repository.GetAll()).Returns(() => new[] { storedFeature });
                 features.Setup(repository => repository.Save()).Returns(Task.CompletedTask);
                 return features.Object;

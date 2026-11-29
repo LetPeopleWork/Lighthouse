@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             }
 
             var metrics = services.GetRequiredService<IPortfolioMetricsService>();
-            var deliveries = services.GetRequiredService<IRepository<Feature>>();
+            var deliveries = services.GetRequiredService<IFeatureRepository>();
             var clock = services.GetRequiredService<ILighthouseClock>();
             var lastObservedOn = clock.ToInstanceDay(portfolio.UpdateTime);
             var retention = RetentionEdge.For(lastObservedOn, portfolio);

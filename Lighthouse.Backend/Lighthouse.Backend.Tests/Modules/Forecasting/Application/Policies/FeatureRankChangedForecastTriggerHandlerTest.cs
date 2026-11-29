@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
     {
         private const int SiblingTeamId = 42;
 
-        private Mock<IRepository<Feature>> featureRepositoryMock;
+        private Mock<IFeatureRepository> featureRepositoryMock;
         private Mock<IRepository<Portfolio>> portfolioRepositoryMock;
         private Mock<IPortfolioRepository> portfolioCatalogueMock;
         private Mock<IForecastUpdater> forecastUpdaterMock;
@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
         [SetUp]
         public void SetUp()
         {
-            featureRepositoryMock = new Mock<IRepository<Feature>>();
+            featureRepositoryMock = new Mock<IFeatureRepository>();
             portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
             portfolioCatalogueMock = new Mock<IPortfolioRepository>();
             forecastUpdaterMock = new Mock<IForecastUpdater>();

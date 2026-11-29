@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
 
         private Mock<IRepository<Portfolio>> portfolioRepositoryMock = null!;
 
-        private Mock<IRepository<Feature>> deliveryRepositoryMock = null!;
+        private Mock<IFeatureRepository> deliveryRepositoryMock = null!;
 
         private Portfolio? portfolio;
 
@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
             storedDeliveries.Clear();
 
             portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
-            deliveryRepositoryMock = new Mock<IRepository<Feature>>();
+            deliveryRepositoryMock = new Mock<IFeatureRepository>();
             teamRepositoryMock = new Mock<IRepository<Team>>();
             teamMetricsMock = new Mock<ITeamMetricsService>();
             workItemRepositoryMock = new Mock<IWorkItemRepository>();

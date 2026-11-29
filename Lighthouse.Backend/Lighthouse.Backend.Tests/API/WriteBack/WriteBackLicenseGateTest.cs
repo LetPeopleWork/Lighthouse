@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
         private Mock<IWorkTrackingConnectorFactory> workTrackingConnectorFactoryMock;
         private Mock<ICryptoService> cryptoServiceMock;
         private Mock<ILicenseService> licenseServiceMock;
-        private Mock<IRepository<OAuthCredential>> oAuthCredentialRepositoryMock;
+        private Mock<IOAuthCredentialReader> oAuthCredentialRepositoryMock;
 
         [SetUp]
         public void Setup()
@@ -34,8 +34,8 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
             workTrackingConnectorFactoryMock = new Mock<IWorkTrackingConnectorFactory>();
             cryptoServiceMock = new Mock<ICryptoService>();
             licenseServiceMock = new Mock<ILicenseService>();
-            oAuthCredentialRepositoryMock = new Mock<IRepository<OAuthCredential>>();
-            oAuthCredentialRepositoryMock.Setup(x => x.GetAll()).Returns(Array.Empty<OAuthCredential>());
+            oAuthCredentialRepositoryMock = new Mock<IOAuthCredentialReader>();
+            oAuthCredentialRepositoryMock.Setup(x => x.AllByConnection()).Returns(new Dictionary<int, OAuthCredential>());
 
             cryptoServiceMock.Setup(x => x.Encrypt(It.IsAny<string>())).Returns((string input) => input);
         }

@@ -12,8 +12,8 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
         IWorkTrackingConnectorFactory connectorFactory,
         ILogger<WriteBackService> logger,
         IWorkItemRepository workItemRepository,
-        IRepository<Feature> featureRepository,
-        IRepository<OAuthCredential> credentialRepository)
+        IFeatureRepository featureRepository,
+        IOAuthCredentialReader credentialReader)
         : IWriteBackService
     {
         public async Task<WriteBackResult> WriteFieldsToWorkItems(
@@ -179,7 +179,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
         // A connection without an OAuth sign-in, one with a personal access token for example, is not limited here.
         private bool SignInLacksTheRightsToWrite(WorkTrackingSystemConnection connection)
         {
-            var credential = credentialRepository.GetByPredicate(c => c.WorkTrackingSystemConnectionId == connection.Id);
+            var credential = credentialReader.FindForConnection(connection.Id);
             return credential?.LacksRightsFor(connection) ?? false;
         }
 
