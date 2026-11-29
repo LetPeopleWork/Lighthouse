@@ -156,7 +156,488 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A Team holding a Feature WIP of 2 is saved asking for 0, and again asking for -1
+</code></pre>
+
+<pre><code>The save is refused for its Feature WIP; the Team and its forecasting inputs still hold 2
+</code></pre>
+
+<pre><code>A Feature WIP below 1 is never stored; the Team keeps the number it had
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/FeatureWipIsANumberTest.cs</p>
+
+<p>FeatureWipIsANumberTest.A_save_asking_for_a_Feature_WIP_below_1_is_refused_and_changes_nothing</p>
+
+<pre><code>a refusal that still writes the Team column through the controller; the wire save row reads the settings back
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A Team holding a Feature WIP of 2 is saved asking for 1, 2, 3 and the largest whole number
+</code></pre>
+
+<pre><code>Each save is accepted and the Team&#x27;s forecasting inputs hold the number asked for
+</code></pre>
+
+<pre><code>Any whole number of at least 1 is kept as given
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/FeatureWipIsANumberTest.cs</p>
+
+<p>FeatureWipIsANumberTest.A_save_asking_for_a_Feature_WIP_of_at_least_1_keeps_it</p>
+
+<pre><code>a rule refusing only values above a ceiling; none is promised
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A new Team is created asking for a Feature WIP of 0
+</code></pre>
+
+<pre><code>The create is refused for its Feature WIP and no Team is created
+</code></pre>
+
+<pre><code>A Team cannot be created with a Feature WIP below 1
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/FeatureWipIsANumberTest.cs</p>
+
+<p>FeatureWipIsANumberTest.Creating_a_Team_with_a_Feature_WIP_of_0_is_refused_and_creates_no_Team</p>
+
+<pre><code>a controller that creates the Team despite the refused staging; the wire create row covers it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The Team settings are saved over the API with featureWIP 0 for a Team holding 2
+</code></pre>
+
+<pre><code>Answered 400 with code team-feature-wip-refused; the settings still read featureWIP 2
+</code></pre>
+
+<pre><code>The settings page shows the save error and nothing was saved
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Forecasting/FeatureWipWireContractTest.cs</p>
+
+<p>FeatureWipWireContractTest.Saving_a_Feature_WIP_of_0_is_answered_400_with_its_code_and_saves_nothing</p>
+
+<pre><code>any detail wording; the message text is deliberately not pinned
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A Team is created over the API with featureWIP 0
+</code></pre>
+
+<pre><code>Answered 400 with code team-feature-wip-refused; the Teams list still holds only the existing Team
+</code></pre>
+
+<pre><code>The create wizard shows the error and no Team appears
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Forecasting/FeatureWipWireContractTest.cs</p>
+
+<p>FeatureWipWireContractTest.Creating_a_Team_with_a_Feature_WIP_of_0_is_answered_400_with_its_code_and_creates_no_Team</p>
+
+<pre><code>any detail wording; the message text is deliberately not pinned
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A Team&#x27;s metrics are refreshed: Feature WIP 1 set to adjust itself with 3 Features in progress, Feature WIP 2 set to adjust itself with none in progress, Feature WIP 2 not set to adjust with 3 in progress
+</code></pre>
+
+<pre><code>The Team and its forecasting inputs keep 1, 2 and 2
+</code></pre>
+
+<pre><code>A refresh never changes the Feature WIP a person set
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/FeatureWipIsANumberTest.cs</p>
+
+<p>FeatureWipIsANumberTest.A_refresh_keeps_the_Feature_WIP_whatever_the_old_auto_adjust_setting_and_the_Features_in_progress</p>
+
+<pre><code>an adjust that only lowers the value; 3 above 1 makes the current adjust visible
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The Team settings are saved over the API still sending automaticallyAdjustFeatureWIP true
+</code></pre>
+
+<pre><code>Answered 200; the settings then read automaticallyAdjustFeatureWIP false
+</code></pre>
+
+<pre><code>Existing CLI and MCP clients keep saving, and no Team adjusts itself
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Forecasting/FeatureWipWireContractTest.cs</p>
+
+<p>FeatureWipWireContractTest.A_save_still_sending_the_old_auto_adjust_field_as_true_is_saved_and_reads_it_as_false</p>
+
+<pre><code>the column stored true while the GET answers false; the refresh and upgrade rows cover the column
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The Team settings are saved over the API leaving out automaticallyAdjustFeatureWIP, with featureWIP 3
+</code></pre>
+
+<pre><code>Answered 200; the settings then read featureWIP 3
+</code></pre>
+
+<pre><code>New clients need not send the old field
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Forecasting/FeatureWipWireContractTest.cs</p>
+
+<p>FeatureWipWireContractTest.A_save_leaving_out_the_old_auto_adjust_field_is_saved</p>
+
+<pre><code>none known
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A SQLite database of the previous release holds Teams and forecasting inputs with Feature WIP 0, 1 and an auto-adjusted 4, then this release upgrades it
+</code></pre>
+
+<pre><code>Both tables read 1, 1, 4 and the auto-adjust false for every Team; the columns are still there
+</code></pre>
+
+<pre><code>After the upgrade no Team has a Feature WIP below 1, the auto-adjusted Team keeps 4, and forecasts do not change
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureWipUpgradeMigrationTests.cs</p>
+
+<p>FeatureWipUpgradeMigrationTests.On_Sqlite_the_upgrade_makes_every_Feature_WIP_at_least_1_and_switches_the_auto_adjust_off</p>
+
+<pre><code>a migration that also changes other capacity columns; not observed
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The same previous-release rows on Postgres, then this release upgrades it
+</code></pre>
+
+<pre><code>Both tables read 1, 1, 4 and the auto-adjust false for every Team; the columns are still there
+</code></pre>
+
+<pre><code>The upgrade behaves the same on Postgres
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureWipUpgradeMigrationTests.cs</p>
+
+<p>FeatureWipUpgradeMigrationTests.On_Postgres_the_upgrade_makes_every_Feature_WIP_at_least_1_and_switches_the_auto_adjust_off</p>
+
+<pre><code>a migration that also changes other capacity columns; not observed
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A Team&#x27;s Flow Metrics settings with Feature WIP 2 are shown on an instance that calls Features Outcome and WIP Load
+</code></pre>
+
+<pre><code>One number field labelled Outcome Load showing 2 with a least value of 1, and no checkbox naming Outcome or adjusting
+</code></pre>
+
+<pre><code>The settings show only the Feature WIP number, in the instance&#x27;s own words
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/BaseSettings/FlowMetricsConfigurationComponent.test.tsx</p>
+
+<p>FlowMetricsConfigurationComponent &gt; Feature WIP Configuration &gt; shows a Team&#x27;s Feature WIP as one whole number of at least 1 in the instance&#x27;s own terms, with no checkbox for it</p>
+
+<pre><code>a checkbox labelled with neither term nor adjusting; the design has none
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A Team&#x27;s settings show Feature WIP 2 and 5 is typed into it
+</code></pre>
+
+<pre><code>The change is passed on as featureWIP 5
+</code></pre>
+
+<pre><code>Typing a number changes the Team&#x27;s Feature WIP
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/BaseSettings/FlowMetricsConfigurationComponent.test.tsx</p>
+
+<p>FlowMetricsConfigurationComponent &gt; Feature WIP Configuration &gt; passes a typed Feature WIP on as a whole number</p>
+
+<pre><code>none known
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Flow Metrics settings that are not a Team&#x27;s are shown
+</code></pre>
+
+<pre><code>No Feature WIP field is shown
+</code></pre>
+
+<pre><code>Portfolio settings carry no Feature WIP
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/BaseSettings/FlowMetricsConfigurationComponent.test.tsx</p>
+
+<p>FlowMetricsConfigurationComponent &gt; Feature WIP Configuration &gt; shows no Feature WIP when the settings are not a Team&#x27;s</p>
+
+<pre><code>a field under another label; the label is what the user reads
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A Team the previous release stored with Feature WIP -1, 0, 1 or 3 in its own column and no forecasting inputs; this release starts
+</code></pre>
+
+<pre><code>Its forecasting inputs read 1, 1, 1 and 3
+</code></pre>
+
+<pre><code>A Team&#x27;s forecast never takes on fewer than 1 Feature at once, and a valid number is kept
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/FeatureWipIsANumberTest.cs</p>
+
+<p>FeatureWipIsANumberTest.A_Team_whose_own_column_holds_a_Feature_WIP_below_1_forecasts_with_1_after_the_next_start</p>
+
+<pre><code>a carry-over that maps only 0 and keeps negatives; -1 rules it out
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A Team holding Feature WIP 2 whose own column a rolled-back release then wrote as 0; this release starts
+</code></pre>
+
+<pre><code>Its forecasting inputs read 1
+</code></pre>
+
+<pre><code>Rolling back and forward again never leaves a Team with a Feature WIP below 1
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/FeatureWipIsANumberTest.cs</p>
+
+<p>FeatureWipIsANumberTest.A_Feature_WIP_of_0_written_by_a_rolled_back_release_reads_1_after_the_next_start</p>
+
+<pre><code>a start that ignores the column and keeps 2; the expected 1 rules it out
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Every migration of both providers is checked for dropped or altered columns
+</code></pre>
+
+<pre><code>No FeatureWIP or AutomaticallyAdjustFeatureWIP column is dropped or altered
+</code></pre>
+
+<pre><code>The previous release still runs on an upgraded database
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ExpandOnlyMigrationGuardTest.cs</p>
+
+<p>ExpandOnlyMigrationGuardTest</p>
+
+<pre><code>a data update that changes values beyond max(1, v); the upgrade rows observe the values
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The Forecasting, FlowMetrics and context-contract architecture checks run over every module
+</code></pre>
+
+<pre><code>Forecasting&#x27;s Domain takes no Contracts, the API reaches Forecasting only through its Contracts, FlowMetrics does not reach Forecasting
+</code></pre>
+
+<pre><code>The rule has one owner, so save, create and forecast cannot disagree
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs</p>
+
+<p>ForecastingModuleBoundariesArchUnitTest, ForecastingDomainLayoutArchUnitTest, FlowMetricsDoesNotReachForecastingArchUnitTest, ContextContractsArchUnitTest</p>
+
+<pre><code>a second owner of the least value inside Forecasting itself; left to review
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

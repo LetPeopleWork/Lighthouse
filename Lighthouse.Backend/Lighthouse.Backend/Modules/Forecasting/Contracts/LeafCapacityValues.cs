@@ -11,5 +11,12 @@ namespace Lighthouse.Backend.Modules.Forecasting.Contracts
         int ThroughputHistoryDays,
         DateTime? ThroughputHistoryStartDate,
         DateTime? ThroughputHistoryEndDate,
-        string? ForecastFilterRuleSetJson);
+        string? ForecastFilterRuleSetJson)
+    {
+        public LeafCapacityValues(int featureWip, bool useFixedDatesForThroughput, int throughputHistoryDays, DateTime? throughputHistoryStartDate,
+            DateTime? throughputHistoryEndDate, string? forecastFilterRuleSetJson)
+            : this(featureWip, false, useFixedDatesForThroughput, throughputHistoryDays, throughputHistoryStartDate, throughputHistoryEndDate, forecastFilterRuleSetJson)
+        {
+        }
+    }
 }

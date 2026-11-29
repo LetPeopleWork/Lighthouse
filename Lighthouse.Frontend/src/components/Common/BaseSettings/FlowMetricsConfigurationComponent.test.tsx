@@ -8,6 +8,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import type React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import {
 	type IWorkItemRuleSchema,
 	parseRuleSet,
@@ -42,6 +43,26 @@ const adminRbac = {
 	isPortfolioAdmin: (_id: number) => true,
 	summary: {},
 };
+
+const termsRef = vi.hoisted(() => ({
+	current: {} as Record<string, string>,
+}));
+
+vi.mock("../../../services/TerminologyContext", async () => {
+	const actual = await vi.importActual<
+		typeof import("../../../services/TerminologyContext")
+	>("../../../services/TerminologyContext");
+	return {
+		...actual,
+		useTerminology: () => {
+			const own = actual.useTerminology();
+			return {
+				...own,
+				getTerm: (key: string) => termsRef.current[key] ?? own.getTerm(key),
+			};
+		},
+	};
+});
 
 const rbacRef = vi.hoisted(() => ({ current: null as unknown }));
 
@@ -99,13 +120,13 @@ describe("FlowMetricsConfigurationComponent", () => {
 
 	const mockSettingsWithFeatureWIP = {
 		...mockSettings,
-		featureWIP: 0,
-		automaticallyAdjustFeatureWIP: false,
+		featureWIP: 2,
 	};
 	const mockOnSettingsChange = vi.fn();
 
 	beforeEach(() => {
 		vi.clearAllMocks();
+		termsRef.current = {};
 		rbacRef.current = adminRbac;
 		schemaRef.getForecastFilterSchema.mockResolvedValue(testRuleSchema);
 		schemaRef.getRuleSchema.mockResolvedValue(testRuleSchema);
@@ -405,7 +426,7 @@ describe("FlowMetricsConfigurationComponent", () => {
 		});
 	});
 	describe("Feature WIP Configuration", () => {
-		it("should not show feature WIP section when showFeatureWip is false", () => {
+		it("shows no Feature WIP when the settings are not a Team's", () => {
 			render(
 				<FlowMetricsConfigurationComponent
 					settings={mockSettingsWithFeatureWIP}
@@ -415,67 +436,16 @@ describe("FlowMetricsConfigurationComponent", () => {
 				/>,
 			);
 
-			const allText = screen.queryByText(/Set Feature WIP/i);
-			expect(allText).not.toBeInTheDocument();
+			expect(
+				screen.queryByRole("spinbutton", { name: /^Feature WIP$/ }),
+			).not.toBeInTheDocument();
 		});
 
-		it("should show feature WIP section when showFeatureWip is true", () => {
-			render(
-				<FlowMetricsConfigurationComponent
-					settings={mockSettingsWithFeatureWIP}
-					onSettingsChange={mockOnSettingsChange}
-					stalenessSeedDefault={5}
-					showFeatureWip={true}
-				/>,
-			);
-
-			const labels = screen.getAllByText(/Set/);
-			const featureWipLabel = labels.find((label) =>
-				label.textContent?.includes("Feature WIP"),
-			);
-			expect(featureWipLabel).toBeInTheDocument();
-		});
-
-		it("should show Feature WIP checkbox unchecked initially when featureWIP is 0", () => {
-			render(
-				<FlowMetricsConfigurationComponent
-					settings={mockSettingsWithFeatureWIP}
-					onSettingsChange={mockOnSettingsChange}
-					stalenessSeedDefault={5}
-					showFeatureWip={true}
-				/>,
-			);
-
-			const checkboxes = screen.getAllByRole("checkbox");
-			// With feature WIP enabled, it should be the second checkbox (index 1)
-			const featureWipCheckbox = checkboxes[1];
-			expect(featureWipCheckbox).not.toBeChecked();
-		});
-
-		it("should show Feature WIP checkbox checked initially when featureWIP is greater than 0", () => {
-			const settingsWithFeatureWIPEnabled = {
-				...mockSettingsWithFeatureWIP,
-				featureWIP: 3,
+		it("shows a Team's Feature WIP as one whole number of at least 1 in the instance's own terms, with no checkbox for it", () => {
+			termsRef.current = {
+				[TERMINOLOGY_KEYS.FEATURE]: "Outcome",
+				[TERMINOLOGY_KEYS.WIP]: "Load",
 			};
-
-			render(
-				<FlowMetricsConfigurationComponent
-					settings={settingsWithFeatureWIPEnabled}
-					onSettingsChange={mockOnSettingsChange}
-					stalenessSeedDefault={5}
-					showFeatureWip={true}
-				/>,
-			);
-
-			const checkboxes = screen.getAllByRole("checkbox");
-			// With feature WIP enabled, it should be the second checkbox (index 1)
-			const featureWipCheckbox = checkboxes[1];
-			expect(featureWipCheckbox).toBeChecked();
-		});
-
-		it("should set featureWIP to 1 when checkbox is checked", async () => {
-			const user = userEvent.setup();
-			vi.clearAllMocks();
 
 			render(
 				<FlowMetricsConfigurationComponent
@@ -486,140 +456,32 @@ describe("FlowMetricsConfigurationComponent", () => {
 				/>,
 			);
 
-			const checkboxes = screen.getAllByRole("checkbox");
-			// With feature WIP enabled, it should be the second checkbox (index 1)
-			const featureWipCheckbox = checkboxes[1];
-			await user.click(featureWipCheckbox);
-
-			const featureWIPCall = mockOnSettingsChange.mock.calls.find(
-				(call) => call[0] === "featureWIP" && call[1] === 1,
-			);
-			expect(featureWIPCall).toBeTruthy();
+			const featureWip = screen.getByRole("spinbutton", {
+				name: /^Outcome Load$/,
+			});
+			expect(featureWip).toHaveValue(2);
+			expect(featureWip).toHaveAttribute("min", "1");
+			expect(
+				screen.queryAllByRole("checkbox", { name: /Outcome|adjust/i }),
+			).toHaveLength(0);
 		});
 
-		it("should set featureWIP to 0 when checkbox is unchecked", async () => {
-			const user = userEvent.setup();
-			vi.clearAllMocks();
-
-			const settingsWithFeatureWIPEnabled = {
-				...mockSettingsWithFeatureWIP,
-				featureWIP: 3,
-			};
-
+		it("passes a typed Feature WIP on as a whole number", () => {
 			render(
 				<FlowMetricsConfigurationComponent
-					settings={settingsWithFeatureWIPEnabled}
+					settings={mockSettingsWithFeatureWIP}
 					onSettingsChange={mockOnSettingsChange}
 					stalenessSeedDefault={5}
 					showFeatureWip={true}
 				/>,
 			);
 
-			const checkboxes = screen.getAllByRole("checkbox");
-			// With feature WIP enabled, it should be the second checkbox (index 1)
-			const featureWipCheckbox = checkboxes[1];
-			await user.click(featureWipCheckbox);
-
-			const featureWIPCall = mockOnSettingsChange.mock.calls.find(
-				(call) => call[0] === "featureWIP" && call[1] === 0,
-			);
-			expect(featureWIPCall).toBeTruthy();
-		});
-		it("should update featureWIP value when input changes", async () => {
-			const user = userEvent.setup();
-			vi.clearAllMocks();
-
-			const settingsWithFeatureWIPEnabled = {
-				...mockSettingsWithFeatureWIP,
-				featureWIP: 3,
-			};
-
-			render(
-				<FlowMetricsConfigurationComponent
-					settings={settingsWithFeatureWIPEnabled}
-					onSettingsChange={mockOnSettingsChange}
-					stalenessSeedDefault={5}
-					showFeatureWip={true}
-				/>,
+			fireEvent.change(
+				screen.getByRole("spinbutton", { name: /^Feature WIP$/ }),
+				{ target: { value: "5" } },
 			);
 
-			// When Feature WIP is enabled, spinbutton for Feature WIP should exist
-			const inputs = screen.getAllByRole("spinbutton");
-			const featureWipInput = inputs[0];
-
-			await user.clear(featureWipInput);
-			await user.type(featureWipInput, "5");
-
-			// Just verify that onSettingsChange was called after updating the input
-			expect(mockOnSettingsChange).toHaveBeenCalled();
-		});
-		it("should toggle automaticallyAdjustFeatureWIP when checkbox is clicked", async () => {
-			const user = userEvent.setup();
-			vi.clearAllMocks();
-
-			const settingsWithFeatureWIPEnabled = {
-				...mockSettingsWithFeatureWIP,
-				featureWIP: 3,
-			};
-
-			render(
-				<FlowMetricsConfigurationComponent
-					settings={settingsWithFeatureWIPEnabled}
-					onSettingsChange={mockOnSettingsChange}
-					stalenessSeedDefault={5}
-					showFeatureWip={true}
-				/>,
-			);
-
-			// With feature WIP enabled and checked, auto-adjust checkbox should be the third checkbox
-			const checkboxes = screen.getAllByRole("checkbox");
-			const autoAdjustCheckbox = checkboxes[2];
-
-			await user.click(autoAdjustCheckbox);
-
-			const autoAdjustCall = mockOnSettingsChange.mock.calls.find(
-				(call) =>
-					call[0] === "automaticallyAdjustFeatureWIP" && call[1] === true,
-			);
-			expect(autoAdjustCall).toBeTruthy();
-		});
-
-		it("should also reset automaticallyAdjustFeatureWIP when feature WIP is disabled", async () => {
-			const user = userEvent.setup();
-			vi.clearAllMocks();
-
-			const settingsWithFeatureWIPEnabled = {
-				...mockSettingsWithFeatureWIP,
-				featureWIP: 3,
-				automaticallyAdjustFeatureWIP: true,
-			};
-
-			render(
-				<FlowMetricsConfigurationComponent
-					settings={settingsWithFeatureWIPEnabled}
-					onSettingsChange={mockOnSettingsChange}
-					stalenessSeedDefault={5}
-					showFeatureWip={true}
-				/>,
-			);
-
-			// With feature WIP enabled, feature WIP checkbox should be the second checkbox
-			const checkboxes = screen.getAllByRole("checkbox");
-			const featureWipCheckbox = checkboxes[1];
-
-			await user.click(featureWipCheckbox); // Disable feature WIP
-
-			// Should reset both featureWIP and automaticallyAdjustFeatureWIP
-			const featureWipCall = mockOnSettingsChange.mock.calls.find(
-				(call) => call[0] === "featureWIP" && call[1] === 0,
-			);
-			expect(featureWipCall).toBeTruthy();
-
-			const autoAdjustCall = mockOnSettingsChange.mock.calls.find(
-				(call) =>
-					call[0] === "automaticallyAdjustFeatureWIP" && call[1] === false,
-			);
-			expect(autoAdjustCall).toBeTruthy();
+			expect(mockOnSettingsChange).toHaveBeenCalledWith("featureWIP", 5);
 		});
 	});
 

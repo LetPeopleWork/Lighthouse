@@ -23,16 +23,16 @@ namespace Lighthouse.Backend.Tests.TestDoubles
                     stored.ThroughputHistoryStartDate, stored.ThroughputHistoryEndDate, stored.ForecastFilterRuleSetJson)
                 : new LeafCapacityView(team, 0, false, false, Team.DefaultThroughputHistoryDays, null, null, null);
 
-        public Task Stage(UnitId team, LeafCapacityValues capacity, CancellationToken cancellationToken)
+        public Task<CapacityStaging> Stage(UnitId team, LeafCapacityValues capacity, CancellationToken cancellationToken)
         {
             Staged.Add((team, capacity));
-            return Task.CompletedTask;
+            return Task.FromResult<CapacityStaging>(new CapacityStaging.Staged());
         }
 
-        public Task StageForNewTeam(Team team, LeafCapacityValues capacity, CancellationToken cancellationToken)
+        public Task<CapacityStaging> StageForNewTeam(Team team, LeafCapacityValues capacity, CancellationToken cancellationToken)
         {
             Staged.Add((UnitId.ForTeam(team.Id), capacity));
-            return Task.CompletedTask;
+            return Task.FromResult<CapacityStaging>(new CapacityStaging.Staged());
         }
     }
 }

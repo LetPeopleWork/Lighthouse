@@ -13,9 +13,9 @@ namespace Lighthouse.Backend.Modules.Forecasting.Contracts
 
         Task<LeafCapacityView> ForTeam(UnitId team, CancellationToken cancellationToken);
 
-        Task Stage(UnitId team, LeafCapacityValues capacity, CancellationToken cancellationToken);
+        Task<CapacityStaging> Stage(UnitId team, LeafCapacityValues capacity, CancellationToken cancellationToken);
 
         /// <summary>Keyed through the Team itself, so the capacity gets the Team's id in the same save that creates the Team.</summary>
-        Task StageForNewTeam(Team team, LeafCapacityValues capacity, CancellationToken cancellationToken);
+        Task<CapacityStaging> StageForNewTeam(Team team, LeafCapacityValues capacity, CancellationToken cancellationToken);
     }
 }

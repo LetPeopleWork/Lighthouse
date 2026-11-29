@@ -1,8 +1,311 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F117",
+"L1/F118",
+"L3/F129",
+"L3/F130"
+],
+"still_passes_if": "F202",
+"test": "FeatureWipIsANumberTest.A_save_asking_for_a_Feature_WIP_below_1_is_refused_and_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/FeatureWipIsANumberTest.cs"
+},
+"expected": "F200",
+"stimulus": "F199",
+"user_result": "F201"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F119",
+"L1/F120",
+"L1/F121",
+"L3/F132"
+],
+"still_passes_if": "F206",
+"test": "FeatureWipIsANumberTest.A_save_asking_for_a_Feature_WIP_of_at_least_1_keeps_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/FeatureWipIsANumberTest.cs"
+},
+"expected": "F204",
+"stimulus": "F203",
+"user_result": "F205"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F131"
+],
+"still_passes_if": "F210",
+"test": "FeatureWipIsANumberTest.Creating_a_Team_with_a_Feature_WIP_of_0_is_refused_and_creates_no_Team",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/FeatureWipIsANumberTest.cs"
+},
+"expected": "F208",
+"stimulus": "F207",
+"user_result": "F209"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F214",
+"test": "FeatureWipWireContractTest.Saving_a_Feature_WIP_of_0_is_answered_400_with_its_code_and_saves_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Forecasting/FeatureWipWireContractTest.cs"
+},
+"expected": "F212",
+"stimulus": "F211",
+"user_result": "F213"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F214",
+"test": "FeatureWipWireContractTest.Creating_a_Team_with_a_Feature_WIP_of_0_is_answered_400_with_its_code_and_creates_no_Team",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Forecasting/FeatureWipWireContractTest.cs"
+},
+"expected": "F216",
+"stimulus": "F215",
+"user_result": "F217"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F134",
+"L4/F135",
+"L4/F136"
+],
+"still_passes_if": "F221",
+"test": "FeatureWipIsANumberTest.A_refresh_keeps_the_Feature_WIP_whatever_the_old_auto_adjust_setting_and_the_Features_in_progress",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/FeatureWipIsANumberTest.cs"
+},
+"expected": "F219",
+"stimulus": "F218",
+"user_result": "F220"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F141",
+"T3"
+],
+"still_passes_if": "F225",
+"test": "FeatureWipWireContractTest.A_save_still_sending_the_old_auto_adjust_field_as_true_is_saved_and_reads_it_as_false",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Forecasting/FeatureWipWireContractTest.cs"
+},
+"expected": "F223",
+"stimulus": "F222",
+"user_result": "F224"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F142",
+"T3"
+],
+"still_passes_if": "F229",
+"test": "FeatureWipWireContractTest.A_save_leaving_out_the_old_auto_adjust_field_is_saved",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Forecasting/FeatureWipWireContractTest.cs"
+},
+"expected": "F227",
+"stimulus": "F226",
+"user_result": "F228"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F125",
+"L5/F126",
+"L5/F138",
+"T1"
+],
+"still_passes_if": "F233",
+"test": "FeatureWipUpgradeMigrationTests.On_Sqlite_the_upgrade_makes_every_Feature_WIP_at_least_1_and_switches_the_auto_adjust_off",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureWipUpgradeMigrationTests.cs"
+},
+"expected": "F231",
+"stimulus": "F230",
+"user_result": "F232"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F125",
+"L5/F126",
+"L5/F138",
+"T1"
+],
+"still_passes_if": "F233",
+"test": "FeatureWipUpgradeMigrationTests.On_Postgres_the_upgrade_makes_every_Feature_WIP_at_least_1_and_switches_the_auto_adjust_off",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureWipUpgradeMigrationTests.cs"
+},
+"expected": "F231",
+"stimulus": "F234",
+"user_result": "F235"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F239",
+"test": "FlowMetricsConfigurationComponent > Feature WIP Configuration > shows a Team's Feature WIP as one whole number of at least 1 in the instance's own terms, with no checkbox for it",
+"test_path": "Lighthouse.Frontend/src/components/Common/BaseSettings/FlowMetricsConfigurationComponent.test.tsx"
+},
+"expected": "F237",
+"stimulus": "F236",
+"user_result": "F238"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F229",
+"test": "FlowMetricsConfigurationComponent > Feature WIP Configuration > passes a typed Feature WIP on as a whole number",
+"test_path": "Lighthouse.Frontend/src/components/Common/BaseSettings/FlowMetricsConfigurationComponent.test.tsx"
+},
+"expected": "F241",
+"stimulus": "F240",
+"user_result": "F242"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F246",
+"test": "FlowMetricsConfigurationComponent > Feature WIP Configuration > shows no Feature WIP when the settings are not a Team's",
+"test_path": "Lighthouse.Frontend/src/components/Common/BaseSettings/FlowMetricsConfigurationComponent.test.tsx"
+},
+"expected": "F244",
+"stimulus": "F243",
+"user_result": "F245"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F124",
+"L2/F125",
+"L2/F126",
+"L2/F127"
+],
+"still_passes_if": "F250",
+"test": "FeatureWipIsANumberTest.A_Team_whose_own_column_holds_a_Feature_WIP_below_1_forecasts_with_1_after_the_next_start",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/FeatureWipIsANumberTest.cs"
+},
+"expected": "F248",
+"stimulus": "F247",
+"user_result": "F249"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F139"
+],
+"still_passes_if": "F254",
+"test": "FeatureWipIsANumberTest.A_Feature_WIP_of_0_written_by_a_rolled_back_release_reads_1_after_the_next_start",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/FeatureWipIsANumberTest.cs"
+},
+"expected": "F252",
+"stimulus": "F251",
+"user_result": "F253"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F258",
+"test": "ExpandOnlyMigrationGuardTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ExpandOnlyMigrationGuardTest.cs"
+},
+"expected": "F256",
+"stimulus": "F255",
+"user_result": "F257"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F262",
+"test": "ForecastingModuleBoundariesArchUnitTest, ForecastingDomainLayoutArchUnitTest, FlowMetricsDoesNotReachForecastingArchUnitTest, ContextContractsArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F260",
+"stimulus": "F259",
+"user_result": "F261"
+}
+]
+},
 "counters": {
 "B": 1,
 "C": 1,
-"F": 198,
+"F": 262,
 "L": 6,
 "N": 4,
 "P": 4,
@@ -1362,14 +1665,78 @@
 "F196": "FeatureWip and CapacityStaging stay inside Forecasting's layers: Domain takes no Contracts, API reaches Forecasting only through Contracts, FlowMetrics does not reach Forecasting",
 "F197": "The Team settings wire shape stays compatible for clients released apart: PUT with automaticallyAdjustFeatureWIP true or omitted saves, GET answers it false, featureWIP 0 answers 400 team-feature-wip-refused",
 "F198": "status code, problem-details code, JSON property automaticallyAdjustFeatureWIP=false on GET",
+"F199": "A Team holding a Feature WIP of 2 is saved asking for 0, and again asking for -1",
 "F2": "Feature WIP is one plain number per Team that forecasts use as they always did, with no setting that suggests a mode Lighthouse does not have",
 "F20": "The seeder carries a stored 0 over as 1: LeafCapacity.CopiedFrom and TakeTheColumnsOf take Team.FeatureWIP through FeatureWip.CarriedOverFrom, so a Team column a rolled-back release wrote as 0 still reads 1 after the next start, which is what the forecast already drew from it.",
+"F200": "The save is refused for its Feature WIP; the Team and its forecasting inputs still hold 2",
+"F201": "A Feature WIP below 1 is never stored; the Team keeps the number it had",
+"F202": "a refusal that still writes the Team column through the controller; the wire save row reads the settings back",
+"F203": "A Team holding a Feature WIP of 2 is saved asking for 1, 2, 3 and the largest whole number",
+"F204": "Each save is accepted and the Team's forecasting inputs hold the number asked for",
+"F205": "Any whole number of at least 1 is kept as given",
+"F206": "a rule refusing only values above a ceiling; none is promised",
+"F207": "A new Team is created asking for a Feature WIP of 0",
+"F208": "The create is refused for its Feature WIP and no Team is created",
+"F209": "A Team cannot be created with a Feature WIP below 1",
 "F21": "Frontend shows one number: FlowMetricsConfigurationComponent drops isFeatureWipEnabled and both checkboxes and keeps one TextField (label '{Feature} {WIP}' from the terminology, type number, min 1, step 1, value settings.featureWIP); ITeamSettings drops automaticallyAdjustFeatureWIP; CreateTeamWizard sends DEFAULT_FEATURE_WIP (1) and no flag; TeamMetricsView shows team.featureWip and no longer fetches the settings to read the flag; the quick settings (FeatureWipQuickSetting, PortfolioFeatureWipQuickSetting, which edits each Team's Feature WIP from the portfolio page) use min 1 and lose the 'Not set' branch. A typed 0 reaches the server and the settings page's existing save error shows the 400.",
+"F210": "a controller that creates the Team despite the refused staging; the wire create row covers it",
+"F211": "The Team settings are saved over the API with featureWIP 0 for a Team holding 2",
+"F212": "Answered 400 with code team-feature-wip-refused; the settings still read featureWIP 2",
+"F213": "The settings page shows the save error and nothing was saved",
+"F214": "any detail wording; the message text is deliberately not pinned",
+"F215": "A Team is created over the API with featureWIP 0",
+"F216": "Answered 400 with code team-feature-wip-refused; the Teams list still holds only the existing Team",
+"F217": "The create wizard shows the error and no Team appears",
+"F218": "A Team's metrics are refreshed: Feature WIP 1 set to adjust itself with 3 Features in progress, Feature WIP 2 set to adjust itself with none in progress, Feature WIP 2 not set to adjust with 3 in progress",
+"F219": "The Team and its forecasting inputs keep 1, 2 and 2",
 "F22": "Formal check with Quint, no liveness claim: the four invariants span several writers of one value (save, create, refresh, migration, seeder, a rolled-back release), so a Quint state model checks them (quint run per invariant, quint verify for all, one killed mutant each). No liveness claim: every transition is a synchronous request, refresh or start step; nothing must eventually happen. TLA+ and Agda are not needed: no fairness and no type proof is claimed.",
+"F220": "A refresh never changes the Feature WIP a person set",
+"F221": "an adjust that only lowers the value; 3 above 1 makes the current adjust visible",
+"F222": "The Team settings are saved over the API still sending automaticallyAdjustFeatureWIP true",
+"F223": "Answered 200; the settings then read automaticallyAdjustFeatureWIP false",
+"F224": "Existing CLI and MCP clients keep saving, and no Team adjusts itself",
+"F225": "the column stored true while the GET answers false; the refresh and upgrade rows cover the column",
+"F226": "The Team settings are saved over the API leaving out automaticallyAdjustFeatureWIP, with featureWIP 3",
+"F227": "Answered 200; the settings then read featureWIP 3",
+"F228": "New clients need not send the old field",
+"F229": "none known",
 "F23": "Layers: domain FeatureWip states {Accepted n>=1, Refused n<1}; application outcomes Staged or FeatureWipRefused at the capacity port, and UpdateTeamMetrics leaves Feature WIP as stored; adapter: 400 problem details on save/create, GET flag false; infrastructure: the migration maps every stored value v to max(1, v) once, the seeder maps the column the same way at each start.",
+"F230": "A SQLite database of the previous release holds Teams and forecasting inputs with Feature WIP 0, 1 and an auto-adjusted 4, then this release upgrades it",
+"F231": "Both tables read 1, 1, 4 and the auto-adjust false for every Team; the columns are still there",
+"F232": "After the upgrade no Team has a Feature WIP below 1, the auto-adjusted Team keeps 4, and forecasts do not change",
+"F233": "a migration that also changes other capacity columns; not observed",
+"F234": "The same previous-release rows on Postgres, then this release upgrades it",
+"F235": "The upgrade behaves the same on Postgres",
+"F236": "A Team's Flow Metrics settings with Feature WIP 2 are shown on an instance that calls Features Outcome and WIP Load",
+"F237": "One number field labelled Outcome Load showing 2 with a least value of 1, and no checkbox naming Outcome or adjusting",
+"F238": "The settings show only the Feature WIP number, in the instance's own words",
+"F239": "a checkbox labelled with neither term nor adjusting; the design has none",
 "F24": "Context map unchanged: contexts Forecasting (owner of Feature WIP) and FlowMetrics (loses the auto-adjust), UI surface Team Settings tab and create wizard; no new term; no domain event published or consumed; ADR-270 and ARCHITECTURE.md change only if they list the auto-adjust, removing that line.",
+"F240": "A Team's settings show Feature WIP 2 and 5 is typed into it",
+"F241": "The change is passed on as featureWIP 5",
+"F242": "Typing a number changes the Team's Feature WIP",
+"F243": "Flow Metrics settings that are not a Team's are shown",
+"F244": "No Feature WIP field is shown",
+"F245": "Portfolio settings carry no Feature WIP",
+"F246": "a field under another label; the label is what the user reads",
+"F247": "A Team the previous release stored with Feature WIP -1, 0, 1 or 3 in its own column and no forecasting inputs; this release starts",
+"F248": "Its forecasting inputs read 1, 1, 1 and 3",
+"F249": "A Team's forecast never takes on fewer than 1 Feature at once, and a valid number is kept",
 "F25": "No ADR change: the rule extends Forecasting's existing leaf capacity (ADR-270 contexts unchanged) and the migration follows the existing expand-only rule; no shared decision changes.",
+"F250": "a carry-over that maps only 0 and keeps negatives; -1 rules it out",
+"F251": "A Team holding Feature WIP 2 whose own column a rolled-back release then wrote as 0; this release starts",
+"F252": "Its forecasting inputs read 1",
+"F253": "Rolling back and forward again never leaves a Team with a Feature WIP below 1",
+"F254": "a start that ignores the column and keeps 2; the expected 1 rules it out",
+"F255": "Every migration of both providers is checked for dropped or altered columns",
+"F256": "No FeatureWIP or AutomaticallyAdjustFeatureWIP column is dropped or altered",
+"F257": "The previous release still runs on an upgraded database",
+"F258": "a data update that changes values beyond max(1, v); the upgrade rows observe the values",
+"F259": "The Forecasting, FlowMetrics and context-contract architecture checks run over every module",
 "F26": "Feature WIP bound: whole number, least 1, default 1, no upper bound (authority states none; int range is the only ceiling). Applies to save (PUT team settings) and create (POST teams). Deviation: the /teams/validate endpoint is not given the refusal, because no promise names it and create refuses anyway.",
+"F260": "Forecasting's Domain takes no Contracts, the API reaches Forecasting only through its Contracts, FlowMetrics does not reach Forecasting",
+"F261": "The rule has one owner, so save, create and forecast cannot disagree",
+"F262": "a second owner of the least value inside Forecasting itself; left to review",
 "F27": "Expand-only: no FeatureWIP or AutomaticallyAdjustFeatureWIP column of Teams or LeafCapacities is dropped or altered (dropping is out of scope, a later release); ExpandOnlyMigrationGuardTest keeps holding.",
 "F28": "The migration is generated with Lighthouse.Backend/Create-Migration.ps1 only (both providers), never dotnet ef migrations add.",
 "F29": "No forecast changes: every Team's effective Feature WIP before and after the upgrade is max(1, stored), which SimulatedRun already used.",

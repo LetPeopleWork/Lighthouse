@@ -34,24 +34,25 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
             return ViewOf(LeafCapacity.CopiedFrom(stored));
         }
 
-        public async Task Stage(UnitId team, LeafCapacityValues capacity, CancellationToken cancellationToken)
+        public async Task<CapacityStaging> Stage(UnitId team, LeafCapacityValues capacity, CancellationToken cancellationToken)
         {
             if (await context.LeafCapacities.FindAsync([team.Number], cancellationToken) is { } held)
             {
                 held.Take(capacity.FeatureWip, capacity.AutomaticallyAdjustFeatureWip, capacity.UseFixedDatesForThroughput, capacity.ThroughputHistoryDays,
                     capacity.ThroughputHistoryStartDate, capacity.ThroughputHistoryEndDate, capacity.ForecastFilterRuleSetJson);
-                return;
+                return new CapacityStaging.Staged();
             }
 
             context.LeafCapacities.Add(LeafCapacity.Create(team.Number, capacity.FeatureWip, capacity.AutomaticallyAdjustFeatureWip, capacity.UseFixedDatesForThroughput,
                 capacity.ThroughputHistoryDays, capacity.ThroughputHistoryStartDate, capacity.ThroughputHistoryEndDate, capacity.ForecastFilterRuleSetJson));
+            return new CapacityStaging.Staged();
         }
 
-        public Task StageForNewTeam(Team team, LeafCapacityValues capacity, CancellationToken cancellationToken)
+        public Task<CapacityStaging> StageForNewTeam(Team team, LeafCapacityValues capacity, CancellationToken cancellationToken)
         {
             context.LeafCapacities.Add(LeafCapacity.CreateForNewTeam(team, capacity.FeatureWip, capacity.AutomaticallyAdjustFeatureWip, capacity.UseFixedDatesForThroughput,
                 capacity.ThroughputHistoryDays, capacity.ThroughputHistoryStartDate, capacity.ThroughputHistoryEndDate, capacity.ForecastFilterRuleSetJson));
-            return Task.CompletedTask;
+            return Task.FromResult<CapacityStaging>(new CapacityStaging.Staged());
         }
 
         private static LeafCapacityView ViewOf(LeafCapacity capacity)
