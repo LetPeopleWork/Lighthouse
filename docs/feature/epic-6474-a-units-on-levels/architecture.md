@@ -3446,6 +3446,22 @@ Extend
 Gains RemoveAllOf(ownerId, ownerType), the owner-keyed removal the unit-deleted snapshot clean-up asks for
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/ApiKeyService\.cs
+
+Extend
+
+```text
+CreateApiKeyAsync saves the key and its permission rows in one transaction under the execution strategy; the constructor gains LighthouseAppContext
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/ApiKeyServiceTest\.cs
+
+Extend
+
+```text
+Pins atomic creation: on a relational SQLite context a failing permission-row save leaves no key and no row; a successful restricted create stores the key with exactly its rows
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitsOnLevelsTest\.cs
 
 #### Verification
@@ -3454,6 +3470,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/Units
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.UnitsOnLevels
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~DomainEventHandlerOrderPinTest
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Modules.Access.Application.ApiKeyServiceTest
 ```
 
 #### Supports
@@ -3554,10 +3571,18 @@ Order and failure of the UnitDeleted reactions. The two clean-ups are registered
 Prefactoring for the clean-up delta, per touched existing file: IRbacAdministrationService.cs, RbacAdministrationService.cs and Program.cs each hold one top-level type, so nothing moves; each touched architecture test and test class holds one type; the two handlers are new files with one type each.
 ```
 
+```text
+A restricted API key is created all or nothing (maintainer decision 2026-11-29, in slice 03: "lets fix it as part of the work we are doing, no new bug"). Today ApiKeyService.CreateApiKeyAsync saves the ApiKey row and then its ApiKeyPermission rows in a second save, so between the saves, and for good if the second save fails, the key exists with no row, and GetEffectiveAccessAsync reads a key with no row as its owner's full access. This is the creation side of "a deleted unit never widens an API key". Observable promise: a key whose permission rows cannot be saved is not created; no key ever exists with zero rows because of its creation. Design: ApiKeyService takes LighthouseAppContext by constructor and reuses the Access idiom of RbacAdministrationService.RemoveUnitAssignmentsAsync: context.Database.CreateExecutionStrategy().ExecuteAsync over one attempt that opens context.Database.BeginTransactionAsync, adds and saves the key through IApiKeyRepository (the store assigns its id), adds and saves its rows through IRepository<ApiKeyPermission> (both repositories share the scoped context, so both saves join the transaction), and commits. The key and its rows are one aggregate, so one transaction changes one aggregate. Any exception inside the attempt disposes the transaction, which rolls it back, and the attempt detaches the key and the rows it added before rethrowing, so a retry by the Postgres strategy, or a later save in the same request scope, never writes them again. The exception then leaves CreateApiKeyAsync as today (ApiKeyController answers 500); no new outcome type. A key created with no scope (null or empty) keeps today's meaning: one save, no row, unrestricted, inside the same transaction. IApiKeyService and both CreateApiKeyAsync signatures stay; only the ApiKeyService constructor gains the context, which AccessModule's existing AddScoped<IApiKeyService, ApiKeyService> resolves, and ApiKeyServiceTest is its only direct constructor call. The test that pins it is ApiKeyServiceTest: its CreateApiKey rows build the service on a relational SQLite in-memory context with the real ApiKeyRepository and ApiKeyPermissionRepository (the connection-plus-interceptor idiom RbacAdministrationServiceTest uses), with one row where a SaveChangesInterceptor throws when ApiKeyPermission rows are saved, asserting that the call throws and that no ApiKey and no ApiKeyPermission row is stored, and one row where a successful restricted create stores the key with exactly its rows; the other rows keep their mocks. Architecture-test edges that change: AccessModuleBoundariesArchUnitTest's EdgesOfTheApplicationBelowItOrIntoThePlatform gains ApiKeyService -> LighthouseAppContext and the EF edges the transaction and the detach take (DbContext, DatabaseFacade, ExecutionStrategyExtensions, IExecutionStrategy, IDbContextTransaction, and EntityEntry`1 and EntityState for the detach), the exact set being what the compiled code reports, and its comment names API-key creation beside the unit-assignment removal as the reason the list grew. AccessTablesSingleReaderArchUnitTest is unchanged: it governs UserPermissions and RbacGroupMappings, which ApiKeyService does not touch. AccessApplicationLayoutArchUnitTest is unchanged: ApiKeyService stays in Access Application and its public members do not change. Claim to checker: all-or-nothing creation under failure and retry is modelled in Quint (docs/feature/epic-6474-a-units-on-levels/design/models/api_key_creation.qnt, quint verify per invariant, one mutant each); the shared api_key_unit_retirement model still models creation as two steps, createL then addLRow, which over-approximates the atomic creation, so its proven invariants still hold and it is left unchanged. Prefactoring per touched file: ApiKeyService.cs and ApiKeyServiceTest.cs each hold one top-level type, nothing moves; AccessModuleBoundariesArchUnitTest.cs keeps the decision already recorded for it. No shared decision or ADR changes.
+```
+
 ##### Constraints
 
 ```text
 Auth-off installs and RBAC audit: the access clean-up runs in every auth mode, with no enforcement or licence check; access tables hold rows on auth-off installs only if RBAC was on earlier (row counts not measured). There is no permission audit trail in the code (searched), so the clean-up writes none; an audit would be a new requirement.
+```
+
+```text
+API-key creation bounds: the all-or-nothing promise covers a create with a non-empty scope; a create with a null or empty scope still stores a key with no permission row (the deliberate unrestricted key, unchanged). The scope list carries no size bound today and gains none. The IApiKeyService signatures, the ApiKeyCreationResult shape and the ApiKeyController responses stay as they are; a failed create still surfaces as the exception it raised, now with nothing stored. Retries are only those of the configured execution strategy (Postgres retries transient failures; SQLite does not); ApiKeyService adds no retry loop of its own.
 ```
 
 ##### Reuse
@@ -4180,6 +4205,56 @@ Extend
 
 ```text
 Owns the WithinSleSnapshot table, so it implements RemoveAllOf with its own GetAllByPredicate, Remove and Save; the repository leak law keeps that query inside the repository
+```
+
+ApiKeyRepository
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/ApiKeyRepository\.cs\:7
+
+Reuse
+
+```text
+Add and Save stay the key's write path; it shares the scoped LighthouseAppContext, so its save joins the transaction unchanged
+```
+
+ApiKeyServiceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/ApiKeyServiceTest\.cs\:13
+
+Extend
+
+```text
+The existing unit class of ApiKeyService pins the rule; its CreateApiKey rows move from mocks to a relational SQLite context, the rest keep their mocks
+```
+
+CreateApiKeyAsync
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/ApiKeyService\.cs\:30
+
+Extend
+
+```text
+The sole creator of ApiKey and ApiKeyPermission rows in production; it owns the key-and-grants aggregate, so the all-or-nothing rule belongs here, not in a new service or in the repositories
+```
+
+RemoveUnitAssignmentsAsync
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/RbacAdministrationService\.cs\:853
+
+Reuse
+
+```text
+Access's existing execution-strategy-plus-transaction idiom (CreateExecutionStrategy, ExecuteAsync over one attempt, BeginTransactionAsync, commit) is followed as a pattern; FeatureRankingService uses the same idiom; no shared helper is extracted
+```
+
+ARelationalContext
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/RbacAdministrationServiceTest\.cs\:3863
+
+Reuse
+
+```text
+The SQLite in-memory connection plus interceptor idiom is followed in ApiKeyServiceTest; the private helper is not shared and RbacAdministrationServiceTest is not edited for it
 ```
 
 ##### Impact
@@ -4854,6 +4929,116 @@ Changed
 Implements RemoveAllOf over its own table; existing reads unchanged
 ```
 
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/ApiKeyService\.cs\:10
+
+Changed
+
+```text
+Constructor gains LighthouseAppContext; CreateApiKeyAsync runs both saves in one transaction under the execution strategy and detaches its entities on failure
+```
+
+interface
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/IApiKeyService\.cs\:6
+
+UnchangedCompatible
+
+```text
+Both CreateApiKeyAsync signatures and ApiKeyCreationResult stay
+```
+
+composition
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/AccessModule\.cs\:10
+
+UnchangedCompatible
+
+```text
+AddScoped<IApiKeyService, ApiKeyService> resolves the new constructor parameter from the scoped LighthouseAppContext
+```
+
+consumer
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/ApiKeyController\.cs\:19
+
+UnchangedCompatible
+
+```text
+Calls IApiKeyService only; a failed create still throws and answers 500, now with nothing stored
+```
+
+consumer
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Adapters\/Http\/ApiKeyAuthenticationHandler\.cs\:13
+
+UnchangedCompatible
+
+```text
+Validates keys only; creation is not on its path
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/ApiKeyServiceTest\.cs\:38
+
+Changed
+
+```text
+The only direct constructor call; passes a context, and the CreateApiKey rows run on a relational SQLite context with a failing-save interceptor row
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/AccessModuleBoundariesArchUnitTest\.cs\:123
+
+Changed
+
+```text
+EdgesOfTheApplicationBelowItOrIntoThePlatform gains the ApiKeyService edges into LighthouseAppContext and EF's transaction, execution-strategy and entry types; the comment names API-key creation
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/AccessTablesSingleReaderArchUnitTest\.cs\:14
+
+UnchangedCompatible
+
+```text
+Governs UserPermissions and RbacGroupMappings only; ApiKeyService touches neither
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ProgramNamesModulesOnlyArchUnitTest\.cs\:364
+
+UnchangedCompatible
+
+```text
+The fixture registers the ApiKeyService type and never resolves it
+```
+
+acceptance\-support
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitKeyedRows\.cs\:102
+
+UnchangedCompatible
+
+```text
+Creates restricted keys through IApiKeyService on the SQLite host; a successful create stores the same key and rows as before
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/McpInboundAuth\/McpInboundAuthTestHost\.cs\:1
+
+UnchangedCompatible
+
+```text
+Resolves IApiKeyService from the host container on SQLite, where the default strategy runs the transaction once
+```
+
 ##### Agreement
 
 UnitDeleted
@@ -4902,7 +5087,53 @@ Publishers and handlers live in one deployable and change in the same commit; ev
 
 ##### Boundaries
 
-None.
+```text
+IUnitLifecycle (create and delete a unit) and IUnitDirectory (list units per level), registered by AddOrganisationSetup; API-key creation through IApiKeyService.CreateApiKeyAsync
+```
+
+###### Driven ports
+
+```text
+IDomainEventDispatcher publishing UnitCreated and UnitDeleted after commit
+```
+
+```text
+IRbacAdministrationService.RemoveUnitAssignmentsAsync and the four Flow metrics snapshot repositories' RemoveAllOf
+```
+
+```text
+IApiKeyRepository and IRepository<ApiKeyPermission> over the scoped LighthouseAppContext transaction
+```
+
+```text
+API controllers -> Organisation set-up Application -> its Contracts; Access, Flow metrics, Work Items and Forecasting react to Organisation set-up Contracts events; Organisation set-up's Application reaches no Access, Work Items or API type
+```
+
+###### Failures
+
+####### B6
+
+```text
+Saving the permission rows or the commit fails with a transient Postgres error
+```
+
+Retry
+
+```text
+The transaction rolls back, the attempt detaches its entities and the strategy runs it again; at most one key with its rows is stored
+```
+
+####### B7
+
+```text
+Saving the permission rows fails for good, or retries run out
+```
+
+Refusal
+
+```text
+CreateApiKeyAsync throws; no ApiKey and no ApiKeyPermission row is stored
+```
 
 ##### Observations
 
@@ -4960,7 +5191,95 @@ None.
 
 ##### Models
 
+Quint
+
+docs\/feature\/epic\-6474\-a\-units\-on\-levels\/design\/models\/api\_key\_creation\.qnt
+
+###### Properties
+
+NoKeyWithoutRows
+
+Invariant
+
+```text
+No reader ever sees a committed key without a permission row
+```
+
+CreateApiKeyAsync
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/ApiKeyService\.cs
+
+RowsBelongToKeys
+
+Invariant
+
+```text
+Every committed permission row belongs to a committed key
+```
+
+CreateApiKeyAsync
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/ApiKeyService\.cs
+
+AtMostOneKey
+
+Invariant
+
+```text
+One call creates at most one key however often the strategy retries
+```
+
+CreateApiKeyAsync
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/ApiKeyService\.cs
+
+FailedCreateLeavesNothing
+
+Invariant
+
+```text
+A call that ends with the error leaves no key and no row
+```
+
+CreateApiKeyAsync
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Application\/ApiKeyService\.cs
+
+###### Atoms
+
 None.
+
+###### Assumptions
+
+```text
+Readers see committed rows only; no foreign key from a permission row to its key is assumed
+```
+
+###### Mutants
+
+######## N21
+
+```text
+DetachOnFailure = false: a failed attempt leaves its row entities tracked as Added
+```
+
+###### Kills
+
+RowsBelongToKeys
+
+######## N22
+
+```text
+Transactional = false: each save commits on its own, as today
+```
+
+###### Kills
+
+NoKeyWithoutRows
+
+FailedCreateLeavesNothing
+
+AtMostOneKey
 
 ##### Closure
 
