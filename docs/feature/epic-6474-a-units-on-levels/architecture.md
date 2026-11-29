@@ -7065,18 +7065,6 @@ Extend
 
 None.
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Migrations
-
-Extend
-
-None.
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/HistoricalSchemaPatch\.cs
-
-Extend
-
-None.
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/LeafCapacityView\.cs
 
 Create
@@ -7141,6 +7129,310 @@ Extend
 Support of NumbersStayTheSame builds IForecastService; once ForecastService reads ILeafCapacityStore it must call AddLeafCapacity and run LeafCapacitySeeder after the migrator
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/BenchmarkPortfolio\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/ForecastWallClockProbe\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/SharedClockBaselineFixture\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastRealityCheck\/RealityCheckAtThePortTest\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastRealityCheck\/RealityCheckWallClockProbe\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastedStartDates\/StartForecastWallClockProbe\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/Refinement\/RefinementAtThePortTest\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ResponsiveDuringUpdates\/ForecastWhileItUpdatesAcceptanceTest\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/SkipUnchangedForecasts\/SkipUnchangedForecastsAcceptanceTest\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamsControllerTest\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/SeededForecastsStayTheSameTest\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DependencySingleDecisionArchUnitTest\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModuleBoundariesArchUnitTest\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastInputFingerprintAcrossProvidersTests\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastOnTheLaneIdentityOnPostgresTests\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastDrawCoordinatesTest\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceCrossTeamDependencyTest\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceDependencyTest\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceSchedulerTest\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceStartDayTest\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceTest\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/MultiTeamJointForecastTest\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/OnePortfolioForecast\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Domain\/ForecastRunThatCannotEndTest\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DefaultFeatureSizingTest\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/TeamMetricsServiceTests\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/TeamMetricsFollowTheTeamRefreshTest\.cs
+
+Extend
+
+```text
+Follows the S5 constructor or owner change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations
+
+Extend
+
+```text
+AddLeafCapacities and model snapshot
+```
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations
+
+Extend
+
+```text
+AddLeafCapacities and model snapshot
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/ThroughputSettings\.cs
+
+Extend
+
+```text
+One window rule
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Team\.cs
+
+Extend
+
+```text
+Delegates to ThroughputSettings.For
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Contracts\/ITeamMetricsService\.cs
+
+Extend
+
+```text
+Window-taking overload
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/TeamMetricsService\.cs
+
+Extend
+
+```text
+Window-keyed cache; auto-adjust removed
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/ForecastRunPlan\.cs
+
+Extend
+
+```text
+Carries the record's Feature WIP
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/SimulatedRun\.cs
+
+Extend
+
+```text
+Feature WIP from the plan's capacity
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/ForecastInputFingerprint\.cs
+
+Extend
+
+```text
+Record's Feature WIP in the digest
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/Policies\/TeamDataRefreshedForecastTriggerHandler\.cs
+
+Extend
+
+```text
+Applies the auto-adjust before triggering forecasts
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/LeafCapacityFromTheTeam\.cs
+
+Create
+
+```text
+Shared ILeafCapacityStore test double
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LeafCapacityInForecastingTest\.cs
 
 #### Verification
@@ -7148,6 +7440,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LeafC
 ```text
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.LeafCapacityInForecasting
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Architecture.ForecastingModuleBoundaries|FullyQualifiedName~Architecture.FlowMetricsApplicationOutbound
 ```
 
 #### Supports
@@ -7161,15 +7454,15 @@ None.
 #### Public oracle
 
 ```text
-Run LeafCapacitySeeder on the upgrade fixture; read and save Team settings the way TeamController does (IUnitSettings.ReadTeamSettings with ILeafCapacityStore.ForTeam; ILeafCapacityStore.Stage then IUnitSettings.SaveTeam); create a Team the way TeamsController does (build the Team entity, ILeafCapacityStore.StageForNewTeam on it with featureWIP 2, then IUnitLifecycle.CreateTeam with that entity) and read its settings back; make a save refused and read again; run a manual When forecast with pinned draws
+Run LeafCapacitySeeder on the upgrade fixture; read and save Team settings the way TeamController does (IUnitSettings.ReadTeamSettings with ILeafCapacityStore.ForTeam; ILeafCapacityStore.Stage then IUnitSettings.SaveTeam); create a Team the way TeamsController does and read its settings back; make a save refused and read again; run a manual When forecast with pinned draws. Rows owed by this revision: handle TeamDataRefreshed through Forecasting's handler for an auto-adjusting Team and for one that is not, then read its settings; stage a record alone (ILeafCapacityStore.Stage and commit, no SaveTeam) whose Feature WIP or rule set differs from the Team columns, then run a manual forecast with pinned draws and compute the input fingerprint
 ```
 
 ```text
-One LeafCapacity per existing Team with today's values; settings payload byte-identical before and after; a save changes the record and the old columns together; the created Team reads back featureWIP 2 and the other values it was created with, and UnitCreated is published once; a refused save leaves neither the record nor the Team changed; forecasts and slice 01 numbers unchanged
+One LeafCapacity per existing Team with today's values; settings payload byte-identical before and after; a save changes the record and the old columns together; the created Team reads back featureWIP 2 and the other values it was created with, and UnitCreated is published once; a refused save leaves neither the record nor the Team changed; forecasts and slice 01 numbers unchanged. Owed rows: an auto-adjusting Team's record, column and settings payload all show the count of Features in progress after its refresh, a Team not auto-adjusting keeps its value; a forecast and its fingerprint follow the record's Feature WIP and rule set, not the columns
 ```
 
 ```text
-A Team created after the seeder has no LeafCapacities row, so reading its settings throws; or the forecast reads Team.FeatureWIP after a save changed only LeafCapacity
+A Team created after the seeder has no LeafCapacities row, so reading its settings throws; the auto-adjust writes only Team.FeatureWIP, so GET settings shows the stale saved Feature WIP (the build of ea9e33845); SimulatedRun, ForecastInputFingerprint or ForecastFilterRuleService read the Team columns, so a record staged alone does not change the forecast
 ```
 
 ##### Promises
@@ -7206,11 +7499,19 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 ##### Decisions
 
 ```text
-LeafCapacity (Forecasting Domain) holds Feature WIP, automatically adjust Feature WIP, fixed-dates flag, throughput start/end and days, forecast filter rule set; table LeafCapacities keyed by Team id with cascading FK; ILeafCapacityStore in Forecasting Contracts; LeafCapacitySeeder copies today's Team values at start where no row exists or where the Team columns differ (rollback). The Team settings save is composed in the API layer: the controller stages the capacity with ILeafCapacityStore.Stage and calls IUnitSettings.SaveTeam, which dual-writes the old columns and commits both in one unit of work under the Team's concurrency token. Forecast reads (Team.GetThroughputSettings callers, ForecastFilterRuleService, Feature WIP readers) read LeafCapacity.
+LeafCapacity (Forecasting Domain, table LeafCapacities keyed by Team id, cascading FK) is the one source of a Team's Feature WIP, auto-adjust flag, throughput window and forecast filter rules for every Forecasting reader and writer. The Team columns are a dual-written copy for the previous release and rollback only: every writer of the record also writes them in the same unit of work, and no Forecasting type reads them. Departure 1 decided as an S5 obligation, not deferred: the forecast's Feature WIP (ForecastRunPlan hands SimulatedRun the LeafCapacity Feature WIP, not Team.FeatureWIP), ForecastInputFingerprint (renders the record's Feature WIP), ForecastFilterRuleService (rules from the record) read LeafCapacity through ILeafCapacityStore; and the auto-adjust of Feature WIP moves out of FlowMetrics TeamMetricsService.UpdateFeatureWipForTeam into LeafCapacity.AdjustFeatureWip(featuresInProgress), applied by Forecasting's TeamDataRefreshedForecastTriggerHandler before it triggers the Portfolio forecasts (count from ITeamMetricsService.GetInProgressFeatureReferences as of today), which stages the record and mirrors the result onto the tracked Team's FeatureWIP column in one save. Reason: P6 promises the inputs are owned by Forecasting and the Team settings payload unchanged; as built, the auto-adjust writes Team.FeatureWIP only while GET settings maps Feature WIP from the record, so an auto-adjusting Team's payload shows the stale saved value until the next start, and the seeder's rollback comparison then overwrites the record; and Forecasting readers of the Team columns would make the copy a second authority that the column-removal release breaks silently. FlowMetrics Application still never reaches Forecasting.
 ```
 
 ```text
 Read side and composition for slice 07: the oracle registers AddOrganisationSetup, AddOrganisationStructure and AddLeafCapacity, runs the seeders in order, reads capacities through ILeafCapacityStore.All, reads and saves settings through IUnitSettings.ReadTeamSettings and SaveTeam (payload compared as serialized JSON), reads the old Team columns through today's Team repository, and runs a manual When forecast through IForecastService with a pinned IDrawStreamFactory.
+```
+
+```text
+Kept as built: Team.GetThroughputSettings stays for its non-Forecasting callers (TeamDto, SLE, Refinement, ProcessBehaviorSnapshotWriter) and, with LeafCapacity.ThroughputSettings, delegates to the one window rule Models/ThroughputSettings.For. ITeamMetricsService gains GetForecastThroughputStatus(team, Func<DateOnly, ThroughputSettings>, mode) so Forecasting passes the record's window; its cache key includes the window dates so a changed window never answers from a stale entry. LeafCapacityStore.ForTeam answers from the Team's columns when no record exists yet (demo data, import, a host before the seeder) through LeafCapacity.CopiedFrom. The PUT settings and create responses keep new TeamSettingDto(savedTeam): the saved Team's columns are the dual-written copy of what was staged, so the bytes equal; only GET maps through ToTeamSettingDto. Non-Forecasting readers of the copy move in the release that stops writing the columns.
+```
+
+```text
+Forecasting's Domain is reached from outside by exactly one type, Lighthouse.Backend.Data.LighthouseAppContext, because the single EF context maps every table (ADR-275 decision 7) and LeafCapacity is an EF entity with its DbSet there. Rejected: an IEntityTypeConfiguration in Forecasting Adapters only relocates the edge (the context must then name the configuration), and ApplyConfigurationsFromAssembly hides it from the IL rule. The list in ForecastingModuleBoundariesArchUnitTest keeps this one entry with its reason and still only shrinks otherwise.
 ```
 
 ##### Constraints
@@ -7223,10 +7524,10 @@ GetThroughputSettings
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Team\.cs\:55
 
-Replace
+Extend
 
 ```text
-Throughput window moves to LeafCapacity, which owns the decision; Team keeps the columns read-only for rollback
+Kept for TeamDto, SLE, Refinement and the process-behaviour writer; now delegates to ThroughputSettings.For, so the window rule has one owner
 ```
 
 ForecastFilterRuleService
@@ -7319,24 +7620,24 @@ Extend
 LighthouseAppContext already owns this responsibility in slice S5; extended in place, no parallel owner
 ```
 
-Migrations
+AddLeafCapacities
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Migrations\:1
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\:1
 
 CreateNew
 
 ```text
-No existing type owns Migrations's responsibility (searched the module and its Contracts); see the shared reuse rows
+Expand-only migration per provider made with CreateMigration; one new table, no existing column touched
 ```
 
 HistoricalSchemaPatch
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/HistoricalSchemaPatch\.cs\:1
 
-Extend
+Reuse
 
 ```text
-HistoricalSchemaPatch already owns this responsibility in slice S5; extended in place, no parallel owner
+It patches new columns on Deliveries only; a new table needs no patch
 ```
 
 LeafCapacityView
@@ -7417,6 +7718,366 @@ Extend
 
 ```text
 The one recorder of slice 01 numbers; its service registration gains AddLeafCapacity instead of a second recorder
+```
+
+For
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/ThroughputSettings\.cs\:22
+
+Extend
+
+```text
+The existing window value type gains the one rule that both the Team copy and LeafCapacity call
+```
+
+TeamMetricsService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/TeamMetricsService\.cs\:869
+
+Extend
+
+```text
+Owner of forecast throughput status; takes the window from its caller and keys its cache by it; loses UpdateFeatureWipForTeam, a Forecasting decision
+```
+
+TeamDataRefreshedForecastTriggerHandler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/Policies\/TeamDataRefreshedForecastTriggerHandler\.cs\:1
+
+Extend
+
+```text
+Forecasting's existing reaction to a Team refresh; applying the auto-adjust before triggering orders it before the forecast by construction, with no new handler
+```
+
+ForecastRunPlan
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/ForecastRunPlan\.cs\:19
+
+Extend
+
+```text
+Holds each Team of a run; carries its LeafCapacity Feature WIP so SimulatedRun stops reading Team.FeatureWIP
+```
+
+ForecastInputFingerprint
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/ForecastInputFingerprint\.cs\:84
+
+Extend
+
+```text
+Owner of the forecast input digest; renders the record's Feature WIP so a change in it still invalidates a skipped forecast
+```
+
+LeafCapacityFromTheTeam
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/LeafCapacityFromTheTeam\.cs\:1
+
+CreateNew
+
+```text
+One test double of ILeafCapacityStore answering from a Team, shared by the ForecastService construction sites instead of each building a store
+```
+
+BenchmarkPortfolio
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/BenchmarkPortfolio\.cs\:29
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+ForecastWallClockProbe
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/ForecastWallClockProbe\.cs\:31
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+SharedClockBaselineFixture
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/SharedClockBaselineFixture\.cs\:31
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+RealityCheckAtThePortTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastRealityCheck\/RealityCheckAtThePortTest\.cs\:39
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+RealityCheckWallClockProbe
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastRealityCheck\/RealityCheckWallClockProbe\.cs\:49
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+StartForecastWallClockProbe
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastedStartDates\/StartForecastWallClockProbe\.cs\:36
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+RefinementAtThePortTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/Refinement\/RefinementAtThePortTest\.cs\:42
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+ForecastWhileItUpdatesAcceptanceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ResponsiveDuringUpdates\/ForecastWhileItUpdatesAcceptanceTest\.cs\:33
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+SkipUnchangedForecastsAcceptanceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/SkipUnchangedForecasts\/SkipUnchangedForecastsAcceptanceTest\.cs\:45
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+TeamsControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamsControllerTest\.cs\:28
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+SeededForecastsStayTheSameTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/SeededForecastsStayTheSameTest\.cs\:43
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+DependencySingleDecisionArchUnitTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DependencySingleDecisionArchUnitTest\.cs\:39
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+ForecastingModuleBoundariesArchUnitTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModuleBoundariesArchUnitTest\.cs\:43
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+ForecastInputFingerprintAcrossProvidersTests
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastInputFingerprintAcrossProvidersTests\.cs\:32
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+ForecastOnTheLaneIdentityOnPostgresTests
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastOnTheLaneIdentityOnPostgresTests\.cs\:31
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+ForecastDrawCoordinatesTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastDrawCoordinatesTest\.cs\:30
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+ForecastServiceCrossTeamDependencyTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceCrossTeamDependencyTest\.cs\:30
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+ForecastServiceDependencyTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceDependencyTest\.cs\:29
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+ForecastServiceSchedulerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceSchedulerTest\.cs\:21
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+ForecastServiceStartDayTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceStartDayTest\.cs\:29
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+ForecastServiceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceTest\.cs\:20
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+MultiTeamJointForecastTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/MultiTeamJointForecastTest\.cs\:21
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+OnePortfolioForecast
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/OnePortfolioForecast\.cs\:24
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+ForecastRunThatCannotEndTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Domain\/ForecastRunThatCannotEndTest\.cs\:30
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+DefaultFeatureSizingTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DefaultFeatureSizingTest\.cs\:31
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+TeamMetricsServiceTests
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/TeamMetricsServiceTests\.cs\:19
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+TeamMetricsFollowTheTeamRefreshTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/TeamMetricsFollowTheTeamRefreshTest\.cs\:60
+
+Extend
+
+```text
+Existing test or support; follows the S5 constructor or owner change in place, no parallel test
+```
+
+AddLeafCapacities
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\:1
+
+CreateNew
+
+```text
+Expand-only migration per provider made with CreateMigration; one new table
+```
+
+ITeamMetricsService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Contracts\/ITeamMetricsService\.cs\:7
+
+Extend
+
+```text
+Existing owner of this responsibility; extended in place for S5, no parallel owner
+```
+
+SimulatedRun
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/SimulatedRun\.cs\:13
+
+Extend
+
+```text
+Existing owner of this responsibility; extended in place for S5, no parallel owner
 ```
 
 ##### Impact
@@ -7533,22 +8194,22 @@ Extended composition-root for slice S5; consumers listed in the slice's agreemen
 
 migration
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Migrations\:1
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations\:1
 
 Changed
 
 ```text
-Additive migration for both providers generated by Create-Migration.ps1 (slice S5)
+AddLeafCapacities and the model snapshot, SQLite and Postgres
 ```
 
 test
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/HistoricalSchemaPatch\.cs\:1
 
-Changed
+UnchangedCompatible
 
 ```text
-Extended test for slice S5; consumers listed in the slice's agreements change in the same commit
+A new table, no new Deliveries column
 ```
 
 public\-signature
@@ -7631,6 +8292,376 @@ Changed
 Registers AddLeafCapacity and seeds LeafCapacities so forecasts read the copied values; recorded numbers stay equal
 ```
 
+migration
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/Migrations\:1
+
+Changed
+
+```text
+AddLeafCapacities and the model snapshot
+```
+
+domain
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/ThroughputSettings\.cs\:1
+
+Changed
+
+```text
+Gains For, the one window rule
+```
+
+domain
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Team\.cs\:55
+
+Changed
+
+```text
+GetThroughputSettings delegates to ThroughputSettings.For; columns kept as the dual-written copy
+```
+
+contract
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Contracts\/ITeamMetricsService\.cs\:1
+
+Changed
+
+```text
+New GetForecastThroughputStatus overload taking the window; existing members unchanged
+```
+
+application
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/TeamMetricsService\.cs\:1
+
+Changed
+
+```text
+Window-keyed cache; UpdateFeatureWipForTeam removed (moves to Forecasting)
+```
+
+domain
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/ForecastRunPlan\.cs\:1
+
+Changed
+
+```text
+Carries each Team's LeafCapacity Feature WIP
+```
+
+domain
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/SimulatedRun\.cs\:110
+
+Changed
+
+```text
+Reads Feature WIP from the plan's capacity, not Team.FeatureWIP
+```
+
+application
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/ForecastInputFingerprint\.cs\:84
+
+Changed
+
+```text
+Renders the record's Feature WIP
+```
+
+application
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/Policies\/TeamDataRefreshedForecastTriggerHandler\.cs\:1
+
+Changed
+
+```text
+Applies LeafCapacity.AdjustFeatureWip and mirrors it onto the Team column before triggering forecasts
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/BenchmarkPortfolio\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/ForecastWallClockProbe\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/SharedClockBaselineFixture\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastRealityCheck\/RealityCheckAtThePortTest\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastRealityCheck\/RealityCheckWallClockProbe\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastedStartDates\/StartForecastWallClockProbe\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/Refinement\/RefinementAtThePortTest\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ResponsiveDuringUpdates\/ForecastWhileItUpdatesAcceptanceTest\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/SkipUnchangedForecasts\/SkipUnchangedForecastsAcceptanceTest\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamsControllerTest\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/SeededForecastsStayTheSameTest\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DependencySingleDecisionArchUnitTest\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModuleBoundariesArchUnitTest\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastInputFingerprintAcrossProvidersTests\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastOnTheLaneIdentityOnPostgresTests\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastDrawCoordinatesTest\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceCrossTeamDependencyTest\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceDependencyTest\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceSchedulerTest\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceStartDayTest\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceTest\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/MultiTeamJointForecastTest\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/OnePortfolioForecast\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Domain\/ForecastRunThatCannotEndTest\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DefaultFeatureSizingTest\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/TeamMetricsServiceTests\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/TeamMetricsFollowTheTeamRefreshTest\.cs\:1
+
+Changed
+
+```text
+Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
+```
+
+test\-support
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/LeafCapacityFromTheTeam\.cs\:1
+
+Changed
+
+```text
+New shared test double of ILeafCapacityStore
+```
+
 ##### Agreement
 
 Teams capacity columns
@@ -7655,6 +8686,42 @@ Migrated
 
 ```text
 Reads LeafCapacity
+```
+
+Teams capacity columns
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/Policies\/TeamDataRefreshedForecastTriggerHandler\.cs\:1
+
+Producer
+
+Migrated
+
+```text
+The auto-adjust writes the record and mirrors Feature WIP onto the column the previous release reads
+```
+
+Teams capacity columns
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/TeamMetricsService\.cs\:869
+
+Producer
+
+Migrated
+
+```text
+Stops writing FeatureWIP; the auto-adjust moves to Forecasting
+```
+
+Teams capacity columns
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Team\.cs\:55
+
+Consumer
+
+UnchangedCompatible
+
+```text
+Non-Forecasting window readers read the dual-written copy until the column-removal release
 ```
 
 ##### Not applicable
@@ -7685,7 +8752,7 @@ public interface ILeafCapacityStore \{ Task\<IReadOnlyList\<LeafCapacityView\>\>
 
 LeafCapacity
 
-public sealed class LeafCapacity \{ static LeafCapacity Create\(int teamId\, int featureWip\, bool automaticallyAdjustFeatureWip\, bool useFixedDatesForThroughput\, int throughputHistoryDays\, DateTime\? throughputHistoryStartDate\, DateTime\? throughputHistoryEndDate\, string\? forecastFilterRuleSetJson\)\; static LeafCapacity CreateForNewTeam\(Team team\, int featureWip\, bool automaticallyAdjustFeatureWip\, bool useFixedDatesForThroughput\, int throughputHistoryDays\, DateTime\? throughputHistoryStartDate\, DateTime\? throughputHistoryEndDate\, string\? forecastFilterRuleSetJson\)\; ThroughputSettings ThroughputSettings\(DateOnly today\)\; \}  \(Forecasting\/Domain EF entity keyed by TeamId with a Team navigation\; takes no Contracts type\: the store maps LeafCapacityValues to these primitives\)
+public sealed class LeafCapacity \{ static LeafCapacity Create\(int teamId\, int featureWip\, bool automaticallyAdjustFeatureWip\, bool useFixedDatesForThroughput\, int throughputHistoryDays\, DateTime\? throughputHistoryStartDate\, DateTime\? throughputHistoryEndDate\, string\? forecastFilterRuleSetJson\)\; static LeafCapacity CreateForNewTeam\(Team team\, \.\.\.same seven values\)\; static LeafCapacity CopiedFrom\(Team team\)\; void Take\(\.\.\.seven values\)\; void TakeTheColumnsOf\(Team team\)\; bool AdjustFeatureWip\(int featuresInProgress\) \(changes FeatureWip only when AutomaticallyAdjustFeatureWip\, returns whether it changed\)\; ThroughputSettings ThroughputSettings\(DateOnly today\) \}  \(Forecasting\/Domain EF entity keyed by TeamId with a Team navigation\; takes no Contracts type\)
 
 LeafCapacitySeeder
 
@@ -7705,9 +8772,69 @@ public sealed record LeafCapacityValues\(int FeatureWip\, bool AutomaticallyAdju
 
 TeamExtensions\.ToTeamSettingDto
 
-public static TeamSettingDto ToTeamSettingDto\(this Team team\, LeafCapacityView capacity\, DateOnly today\)  \(API\/Helpers\/TeamExtensions\.cs\; the one mapping from a Team and its leaf capacity to the settings payload\, used by TeamController GET and PUT settings and TeamsController create\; the payload scenario calls it on what IUnitSettings\.ReadTeamSettings and ILeafCapacityStore\.ForTeam return\)
+public static TeamSettingDto ToTeamSettingDto\(this Team team\, LeafCapacityView capacity\, DateOnly today\)  \(API\/Helpers\/TeamExtensions\.cs\; maps a Team and its leaf capacity to the settings payload for TeamController GET settings\; PUT and create respond with new TeamSettingDto\(savedTeam\)\)
+
+ThroughputSettings\.For
+
+public static ThroughputSettings For\(DateOnly today\, int historyDays\, bool useFixedDates\, DateTime\? startDate\, DateTime\? endDate\)  \(Models\/ThroughputSettings\.cs\; the one window rule\, called by Team\.GetThroughputSettings and LeafCapacity\.ThroughputSettings\)
+
+ITeamMetricsService\.GetForecastThroughputStatus
+
+ForecastThroughputStatus GetForecastThroughputStatus\(Team team\, Func\<DateOnly\, ThroughputSettings\> window\, ThroughputFilterMode mode\)  \(FlowMetrics\/Contracts\; cache key includes the window\'s start and end dates\)
 
 ##### Laws
+
+###### L8
+
+```text
+After every committed writer, a Team's LeafCapacity record and its capacity columns hold equal values, and every Forecasting reader answers from the record
+```
+
+Invariant
+
+Application
+
+LeafCapacityStore
+
+###### Treatment
+
+Finite
+
+###### Cases
+
+```text
+Settings save with Feature WIP 3: record 3, column 3, next manual forecast uses 3
+```
+
+```text
+Auto-adjusting Team with record 2 and 3 Features in progress, Team refreshed: record 3, column 3, GET settings featureWIP 3
+```
+
+```text
+Team not auto-adjusting with record 2 and 3 Features in progress, Team refreshed: record 2, column 2
+```
+
+```text
+Record staged alone with Feature WIP 1 while the column holds 4: the manual forecast with pinned draws equals the one for Feature WIP 1, and the input fingerprint differs from the one for 4
+```
+
+```text
+Record staged alone with a rule set excluding Bugs while the column holds none: the forecast throughput is filtered
+```
+
+```text
+Team created with Feature WIP 2: record 2, column 2; a refused save changes neither
+```
+
+```text
+Team with no record (demo data): the store answers its columns
+```
+
+```text
+The writers (settings save, create, auto-adjust on refresh, seeder) and the Forecasting readers (window, Feature WIP, fingerprint, filter rules) are a closed finite set, so one example per writer and reader covers the law
+```
+
+###### Evidence
 
 None.
 
@@ -7725,15 +8852,271 @@ None.
 
 ##### Models
 
+Quint
+
+docs\/feature\/epic\-6474\-one\-structure\/design\/models\/leaf\_capacity\_dual\_write\.qnt
+
+###### Properties
+
+recordEqualsColumn
+
+Invariant
+
+```text
+After every committed save the record and the column hold the same Feature WIP
+```
+
+LeafCapacity\.FeatureWip
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/LeafCapacity\.cs\:1
+
+###### Atoms
+
+State
+
+column
+
+Team\.FeatureWIP
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Team\.cs\:11
+
 None.
 
+State
+
+record
+
+LeafCapacity\.FeatureWip
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/LeafCapacity\.cs\:1
+
+None.
+
+State
+
+token
+
+Team concurrency token
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Team\.cs\:1
+
+None.
+
+Action
+
+begin
+
+TeamDataRefreshedForecastTriggerHandler\.HandleAsync \/ IUnitSettings\.ReadTeamSettings
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/Policies\/TeamDataRefreshedForecastTriggerHandler\.cs\:12
+
+None.
+
+Action
+
+commit
+
+ILeafCapacityStore\.Stage with the Team column in one SaveChanges
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Adapters\/Persistence\/LeafCapacityStore\.cs\:37
+
+```text
+one SaveChanges under the Team's token
+```
+
+###### Assumptions
+
+```text
+Two writers on one Team: the settings save and the auto-adjust on refresh
+```
+
+```text
+Each writer commits record and column in one SaveChanges guarded by the Team's concurrency token
+```
+
+###### Mutants
+
+######## N36
+
+```text
+The auto-adjust writes the column only (the build of ea9e33845)
+```
+
+###### Kills
+
+recordEqualsColumn
+
+######## N37
+
+```text
+Record and column commit in two separate saves
+```
+
+###### Kills
+
+recordEqualsColumn
+
 ##### Closure
+
+```text
+Record equals column under a concurrent refresh and settings save
+```
+
+Safety
+
+Pass
+
+DesignedNotBuilt
+
+```text
+Quint model: verify to 6 steps finds no violation; both mutants violate recordEqualsColumn under quint run
+```
+
+###### Evidence
+
+docs\/feature\/epic\-6474\-one\-structure\/design\/models\/leaf\_capacity\_dual\_write\.qnt
+
+```text
+Auto-adjust and settings save
+```
+
+Liveness
+
+Pass
+
+DesignedNotBuilt
+
+```text
+Not applicable: each writer is one synchronous save with no waiting or retry loop
+```
+
+###### Evidence
+
+None.
+
+```text
+An auto-adjusted Feature WIP reaches the settings payload and the forecast
+```
+
+PublicReachability
+
+Pass
+
+DesignedNotBuilt
+
+```text
+TeamDataRefreshed -> TeamDataRefreshedForecastTriggerHandler -> LeafCapacity.AdjustFeatureWip -> ILeafCapacityStore -> IUnitSettings.ReadTeamSettings with ToTeamSettingDto, and IForecastService
+```
+
+###### Evidence
 
 None.
 
 ##### Risks
 
-None.
+###### Y10
+
+Stressor
+
+```text
+Negates: the metrics cache is fresh when Forecasting's refresh handler counts in-progress Features (handler order among TeamDataRefreshed handlers is not fixed)
+```
+
+```text
+Feature WIP equals the count of Features in progress as of the refresh
+```
+
+```text
+Count read from current data rather than the metrics cache
+```
+
+```text
+A count from before the refresh written to the record
+```
+
+```text
+Crafter reads the count uncached or invalidates first; oracle row 2 observes it
+```
+
+nw\-software\-crafter
+
+###### Y11
+
+Bypass
+
+```text
+Negates: every Team has a record (demo data and import store Teams without the settings path)
+```
+
+```text
+Forecasts and settings answer the Team's values
+```
+
+```text
+LeafCapacityStore.ForTeam answers the columns until the next start's seeder copies them
+```
+
+```text
+A throw or default values for a Team without a record
+```
+
+```text
+Fallback in ForTeam; the seeder closes it at start
+```
+
+LeafCapacityStore
+
+###### Y12
+
+Stressor
+
+```text
+Negates: the Team capacity columns stay (the column-removal release drops them)
+```
+
+```text
+Non-Forecasting window readers keep answering
+```
+
+```text
+They move to the record or a Forecasting contract in that release
+```
+
+```text
+Dropping the columns while TeamDto, SLE, Refinement, ProcessBehaviorSnapshotWriter or the PUT/create response still read them
+```
+
+```text
+Owned by the release that stops writing the columns
+```
+
+nw\-solution\-architect
+
+###### Y13
+
+Stressor
+
+```text
+Negates: a refresh and a settings save never overlap on one Team
+```
+
+```text
+One of the two saves wins under the Team's concurrency token, as when TeamMetricsService wrote FeatureWIP
+```
+
+```text
+The losing adjust waits for the next refresh
+```
+
+```text
+Record and column diverging because one save committed only half
+```
+
+```text
+Both halves sit in one SaveChanges; the Quint model checks it
+```
+
+nw\-software\-crafter
 
 ##### Architectural tests
 
@@ -7747,6 +9130,18 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OrganisationSetup
 
 ```text
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Architecture.OrganisationSetup
+```
+
+###### T17
+
+```text
+Forecasting's Domain is reached from outside only by LighthouseAppContext; FlowMetrics Application never reaches Forecasting (the auto-adjust moves into Forecasting, not across)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModuleBoundariesArchUnitTest\.cs
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Architecture.ForecastingModuleBoundaries|FullyQualifiedName~Architecture.FlowMetricsApplicationOutbound
 ```
 
 ##### Contract tests

@@ -1591,14 +1591,14 @@
 "C": 2,
 "D": 18,
 "E": 6,
-"F": 1133,
+"F": 1220,
 "K": 6,
-"L": 7,
-"N": 35,
+"L": 8,
+"N": 37,
 "P": 6,
 "S": 5,
-"T": 16,
-"Y": 9
+"T": 17,
+"Y": 13
 },
 "design": {
 "paradigm": "object_oriented",
@@ -5641,13 +5641,13 @@
 ]
 },
 "public_oracle": {
-"expected": "F471",
-"falsifier": "F452",
+"expected": "F1146",
+"falsifier": "F1147",
 "promises": [
 "P6",
 "P1"
 ],
-"stimulus": "F470"
+"stimulus": "F1145"
 },
 "records": {
 "agreement": [
@@ -5664,6 +5664,27 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:1",
 "party": "Consumer",
 "reason": "F253"
+},
+{
+"contract": "Teams capacity columns",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/TeamDataRefreshedForecastTriggerHandler.cs:1",
+"party": "Producer",
+"reason": "F1176"
+},
+{
+"contract": "Teams capacity columns",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs:869",
+"party": "Producer",
+"reason": "F1177"
+},
+{
+"contract": "Teams capacity columns",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs:55",
+"party": "Consumer",
+"reason": "F1178"
 }
 ],
 "architectural_tests": [
@@ -5672,6 +5693,38 @@
 "id": "T9",
 "obligation": "F447",
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Architecture.ForecastingModuleBoundaries|FullyQualifiedName~Architecture.FlowMetricsApplicationOutbound",
+"id": "T17",
+"obligation": "F1220",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F1195",
+"design": "Pass",
+"evidence": [
+"docs/feature/epic-6474-one-structure/design/models/leaf_capacity_dual_write.qnt"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F1194"
+},
+{
+"axis": "Liveness",
+"basis": "F1197",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F1196"
+},
+{
+"axis": "PublicReachability",
+"basis": "F1199",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F1198"
 }
 ],
 "constructors": [
@@ -5685,7 +5738,7 @@
 },
 {
 "name": "LeafCapacity",
-"signature": "public sealed class LeafCapacity { static LeafCapacity Create(int teamId, int featureWip, bool automaticallyAdjustFeatureWip, bool useFixedDatesForThroughput, int throughputHistoryDays, DateTime? throughputHistoryStartDate, DateTime? throughputHistoryEndDate, string? forecastFilterRuleSetJson); static LeafCapacity CreateForNewTeam(Team team, int featureWip, bool automaticallyAdjustFeatureWip, bool useFixedDatesForThroughput, int throughputHistoryDays, DateTime? throughputHistoryStartDate, DateTime? throughputHistoryEndDate, string? forecastFilterRuleSetJson); ThroughputSettings ThroughputSettings(DateOnly today); }  (Forecasting/Domain EF entity keyed by TeamId with a Team navigation; takes no Contracts type: the store maps LeafCapacityValues to these primitives)"
+"signature": "public sealed class LeafCapacity { static LeafCapacity Create(int teamId, int featureWip, bool automaticallyAdjustFeatureWip, bool useFixedDatesForThroughput, int throughputHistoryDays, DateTime? throughputHistoryStartDate, DateTime? throughputHistoryEndDate, string? forecastFilterRuleSetJson); static LeafCapacity CreateForNewTeam(Team team, ...same seven values); static LeafCapacity CopiedFrom(Team team); void Take(...seven values); void TakeTheColumnsOf(Team team); bool AdjustFeatureWip(int featuresInProgress) (changes FeatureWip only when AutomaticallyAdjustFeatureWip, returns whether it changed); ThroughputSettings ThroughputSettings(DateOnly today) }  (Forecasting/Domain EF entity keyed by TeamId with a Team navigation; takes no Contracts type)"
 },
 {
 "name": "LeafCapacitySeeder",
@@ -5705,7 +5758,15 @@
 },
 {
 "name": "TeamExtensions.ToTeamSettingDto",
-"signature": "public static TeamSettingDto ToTeamSettingDto(this Team team, LeafCapacityView capacity, DateOnly today)  (API/Helpers/TeamExtensions.cs; the one mapping from a Team and its leaf capacity to the settings payload, used by TeamController GET and PUT settings and TeamsController create; the payload scenario calls it on what IUnitSettings.ReadTeamSettings and ILeafCapacityStore.ForTeam return)"
+"signature": "public static TeamSettingDto ToTeamSettingDto(this Team team, LeafCapacityView capacity, DateOnly today)  (API/Helpers/TeamExtensions.cs; maps a Team and its leaf capacity to the settings payload for TeamController GET settings; PUT and create respond with new TeamSettingDto(savedTeam))"
+},
+{
+"name": "ThroughputSettings.For",
+"signature": "public static ThroughputSettings For(DateOnly today, int historyDays, bool useFixedDates, DateTime? startDate, DateTime? endDate)  (Models/ThroughputSettings.cs; the one window rule, called by Team.GetThroughputSettings and LeafCapacity.ThroughputSettings)"
+},
+{
+"name": "ITeamMetricsService.GetForecastThroughputStatus",
+"signature": "ForecastThroughputStatus GetForecastThroughputStatus(Team team, Func<DateOnly, ThroughputSettings> window, ThroughputFilterMode mode)  (FlowMetrics/Contracts; cache key includes the window's start and end dates)"
 }
 ],
 "contract_tests": [
@@ -5721,8 +5782,10 @@
 }
 ],
 "decisions": [
-"F446",
-"F423"
+"F1148",
+"F423",
+"F1149",
+"F1150"
 ],
 "impact": [
 {
@@ -5794,14 +5857,14 @@
 {
 "decision": "Changed",
 "kind": "migration",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Migrations:1",
-"reason": "F250"
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations:1",
+"reason": "F1163"
 },
 {
-"decision": "Changed",
+"decision": "UnchangedCompatible",
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/HistoricalSchemaPatch.cs:1",
-"reason": "F251"
+"reason": "F1164"
 },
 {
 "decision": "Changed",
@@ -5850,13 +5913,325 @@
 "kind": "test-support",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:307",
 "reason": "F969"
+},
+{
+"decision": "Changed",
+"kind": "migration",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations:1",
+"reason": "F1165"
+},
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/ThroughputSettings.cs:1",
+"reason": "F1166"
+},
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs:55",
+"reason": "F1167"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs:1",
+"reason": "F1168"
+},
+{
+"decision": "Changed",
+"kind": "application",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs:1",
+"reason": "F1169"
+},
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/ForecastRunPlan.cs:1",
+"reason": "F1170"
+},
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/SimulatedRun.cs:110",
+"reason": "F1171"
+},
+{
+"decision": "Changed",
+"kind": "application",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastInputFingerprint.cs:84",
+"reason": "F1172"
+},
+{
+"decision": "Changed",
+"kind": "application",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/TeamDataRefreshedForecastTriggerHandler.cs:1",
+"reason": "F1173"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/BenchmarkPortfolio.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/ForecastWallClockProbe.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/SharedClockBaselineFixture.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckAtThePortTest.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckWallClockProbe.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastedStartDates/StartForecastWallClockProbe.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Refinement/RefinementAtThePortTest.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/ForecastWhileItUpdatesAcceptanceTest.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/SkipUnchangedForecasts/SkipUnchangedForecastsAcceptanceTest.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/SeededForecastsStayTheSameTest.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DependencySingleDecisionArchUnitTest.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputFingerprintAcrossProvidersTests.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastDrawCoordinatesTest.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceCrossTeamDependencyTest.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceDependencyTest.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceSchedulerTest.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceStartDayTest.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/MultiTeamJointForecastTest.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/OnePortfolioForecast.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ForecastRunThatCannotEndTest.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs:1",
+"reason": "F1174"
+},
+{
+"decision": "Changed",
+"kind": "test-support",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/LeafCapacityFromTheTeam.cs:1",
+"reason": "F1175"
+}
+],
+"laws": [
+{
+"id": "L8",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "LeafCapacityStore",
+"statement": "F1179",
+"treatment": {
+"cases": [
+"F1180",
+"F1181",
+"F1182",
+"F1183",
+"F1184",
+"F1185",
+"F1186"
+],
+"kind": "Finite",
+"reason": "F1187"
+}
+}
+],
+"models": [
+{
+"assumptions": [
+"F1190",
+"F1191"
+],
+"atoms": [
+{
+"kind": "State",
+"name": "column",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs:11",
+"symbol": "Team.FeatureWIP"
+},
+{
+"kind": "State",
+"name": "record",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/LeafCapacity.cs:1",
+"symbol": "LeafCapacity.FeatureWip"
+},
+{
+"kind": "State",
+"name": "token",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs:1",
+"symbol": "Team concurrency token"
+},
+{
+"kind": "Action",
+"name": "begin",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/TeamDataRefreshedForecastTriggerHandler.cs:12",
+"symbol": "TeamDataRefreshedForecastTriggerHandler.HandleAsync / IUnitSettings.ReadTeamSettings"
+},
+{
+"atomicity": "F1189",
+"kind": "Action",
+"name": "commit",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs:37",
+"symbol": "ILeafCapacityStore.Stage with the Team column in one SaveChanges"
+}
+],
+"language": "Quint",
+"mutants": [
+{
+"description": "F1192",
+"id": "N36",
+"kills": [
+"recordEqualsColumn"
+]
+},
+{
+"description": "F1193",
+"id": "N37",
+"kills": [
+"recordEqualsColumn"
+]
+}
+],
+"path": "docs/feature/epic-6474-one-structure/design/models/leaf_capacity_dual_write.qnt",
+"properties": [
+{
+"kind": "Invariant",
+"name": "recordEqualsColumn",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/LeafCapacity.cs:1",
+"statement": "F1188",
+"symbol": "LeafCapacity.FeatureWip"
+}
+]
 }
 ],
 "reuse": [
 {
-"decision": "Replace",
+"decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs:55",
-"reason": "F229",
+"reason": "F1151",
 "symbol": "GetThroughputSettings"
 },
 {
@@ -5915,14 +6290,14 @@
 },
 {
 "decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Migrations:1",
-"reason": "F239",
-"symbol": "Migrations"
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations:1",
+"reason": "F1152",
+"symbol": "AddLeafCapacities"
 },
 {
-"decision": "Extend",
+"decision": "Reuse",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/HistoricalSchemaPatch.cs:1",
-"reason": "F240",
+"reason": "F1153",
 "symbol": "HistoricalSchemaPatch"
 },
 {
@@ -5972,6 +6347,264 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:78",
 "reason": "F968",
 "symbol": "UnitNumbersRecorder"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/ThroughputSettings.cs:22",
+"reason": "F1154",
+"symbol": "For"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs:869",
+"reason": "F1155",
+"symbol": "TeamMetricsService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/TeamDataRefreshedForecastTriggerHandler.cs:1",
+"reason": "F1156",
+"symbol": "TeamDataRefreshedForecastTriggerHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/ForecastRunPlan.cs:19",
+"reason": "F1157",
+"symbol": "ForecastRunPlan"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastInputFingerprint.cs:84",
+"reason": "F1158",
+"symbol": "ForecastInputFingerprint"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/LeafCapacityFromTheTeam.cs:1",
+"reason": "F1159",
+"symbol": "LeafCapacityFromTheTeam"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/BenchmarkPortfolio.cs:29",
+"reason": "F1160",
+"symbol": "BenchmarkPortfolio"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/ForecastWallClockProbe.cs:31",
+"reason": "F1160",
+"symbol": "ForecastWallClockProbe"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/SharedClockBaselineFixture.cs:31",
+"reason": "F1160",
+"symbol": "SharedClockBaselineFixture"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckAtThePortTest.cs:39",
+"reason": "F1160",
+"symbol": "RealityCheckAtThePortTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckWallClockProbe.cs:49",
+"reason": "F1160",
+"symbol": "RealityCheckWallClockProbe"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastedStartDates/StartForecastWallClockProbe.cs:36",
+"reason": "F1160",
+"symbol": "StartForecastWallClockProbe"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Refinement/RefinementAtThePortTest.cs:42",
+"reason": "F1160",
+"symbol": "RefinementAtThePortTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/ForecastWhileItUpdatesAcceptanceTest.cs:33",
+"reason": "F1160",
+"symbol": "ForecastWhileItUpdatesAcceptanceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/SkipUnchangedForecasts/SkipUnchangedForecastsAcceptanceTest.cs:45",
+"reason": "F1160",
+"symbol": "SkipUnchangedForecastsAcceptanceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs:28",
+"reason": "F1160",
+"symbol": "TeamsControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/SeededForecastsStayTheSameTest.cs:43",
+"reason": "F1160",
+"symbol": "SeededForecastsStayTheSameTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DependencySingleDecisionArchUnitTest.cs:39",
+"reason": "F1160",
+"symbol": "DependencySingleDecisionArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs:43",
+"reason": "F1160",
+"symbol": "ForecastingModuleBoundariesArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputFingerprintAcrossProvidersTests.cs:32",
+"reason": "F1160",
+"symbol": "ForecastInputFingerprintAcrossProvidersTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs:31",
+"reason": "F1160",
+"symbol": "ForecastOnTheLaneIdentityOnPostgresTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastDrawCoordinatesTest.cs:30",
+"reason": "F1160",
+"symbol": "ForecastDrawCoordinatesTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceCrossTeamDependencyTest.cs:30",
+"reason": "F1160",
+"symbol": "ForecastServiceCrossTeamDependencyTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceDependencyTest.cs:29",
+"reason": "F1160",
+"symbol": "ForecastServiceDependencyTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceSchedulerTest.cs:21",
+"reason": "F1160",
+"symbol": "ForecastServiceSchedulerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceStartDayTest.cs:29",
+"reason": "F1160",
+"symbol": "ForecastServiceStartDayTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs:20",
+"reason": "F1160",
+"symbol": "ForecastServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/MultiTeamJointForecastTest.cs:21",
+"reason": "F1160",
+"symbol": "MultiTeamJointForecastTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/OnePortfolioForecast.cs:24",
+"reason": "F1160",
+"symbol": "OnePortfolioForecast"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ForecastRunThatCannotEndTest.cs:30",
+"reason": "F1160",
+"symbol": "ForecastRunThatCannotEndTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:31",
+"reason": "F1160",
+"symbol": "DefaultFeatureSizingTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs:19",
+"reason": "F1160",
+"symbol": "TeamMetricsServiceTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs:60",
+"reason": "F1160",
+"symbol": "TeamMetricsFollowTheTeamRefreshTest"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations:1",
+"reason": "F1161",
+"symbol": "AddLeafCapacities"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs:7",
+"reason": "F1162",
+"symbol": "ITeamMetricsService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/SimulatedRun.cs:13",
+"reason": "F1162",
+"symbol": "SimulatedRun"
+}
+],
+"risks": [
+{
+"allowed": "F1202",
+"forbidden": "F1203",
+"id": "Y10",
+"kind": "Stressor",
+"owner": "nw-software-crafter",
+"preserved": "F1201",
+"residue": "F1204",
+"source": "F1200"
+},
+{
+"allowed": "F1207",
+"forbidden": "F1208",
+"id": "Y11",
+"kind": "Bypass",
+"owner": "LeafCapacityStore",
+"preserved": "F1206",
+"residue": "F1209",
+"source": "F1205"
+},
+{
+"allowed": "F1212",
+"forbidden": "F1213",
+"id": "Y12",
+"kind": "Stressor",
+"owner": "nw-solution-architect",
+"preserved": "F1211",
+"residue": "F1214",
+"source": "F1210"
+},
+{
+"allowed": "F1217",
+"forbidden": "F1218",
+"id": "Y13",
+"kind": "Stressor",
+"owner": "nw-software-crafter",
+"preserved": "F1216",
+"residue": "F1219",
+"source": "F1215"
 }
 ]
 },
@@ -6017,14 +6650,6 @@
 "path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs"
 },
 {
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Migrations"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/HistoricalSchemaPatch.cs"
-},
-{
 "change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/LeafCapacityView.cs",
 "reason": "F419"
@@ -6063,11 +6688,202 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs",
 "reason": "F966"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/BenchmarkPortfolio.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/ForecastWallClockProbe.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/SharedClockBaselineFixture.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckAtThePortTest.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckWallClockProbe.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastedStartDates/StartForecastWallClockProbe.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Refinement/RefinementAtThePortTest.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/ForecastWhileItUpdatesAcceptanceTest.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/SkipUnchangedForecasts/SkipUnchangedForecastsAcceptanceTest.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/SeededForecastsStayTheSameTest.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DependencySingleDecisionArchUnitTest.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputFingerprintAcrossProvidersTests.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastDrawCoordinatesTest.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceCrossTeamDependencyTest.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceDependencyTest.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceSchedulerTest.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceStartDayTest.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/MultiTeamJointForecastTest.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/OnePortfolioForecast.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ForecastRunThatCannotEndTest.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceTests.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs",
+"reason": "F1134"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations",
+"reason": "F1135"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations",
+"reason": "F1135"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/ThroughputSettings.cs",
+"reason": "F1136"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs",
+"reason": "F1137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Contracts/ITeamMetricsService.cs",
+"reason": "F1138"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs",
+"reason": "F1139"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/ForecastRunPlan.cs",
+"reason": "F1140"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/SimulatedRun.cs",
+"reason": "F1141"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastInputFingerprint.cs",
+"reason": "F1142"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/TeamDataRefreshedForecastTriggerHandler.cs",
+"reason": "F1143"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/LeafCapacityFromTheTeam.cs",
+"reason": "F1144"
 }
 ],
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.LeafCapacityInForecasting",
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame"
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Architecture.ForecastingModuleBoundaries|FullyQualifiedName~Architecture.FlowMetricsApplicationOutbound"
 ]
 }
 }
@@ -6282,16 +7098,103 @@
 "F1131": "Every migration added after the baseline is checked",
 "F1132": "No migration drops or narrows anything, so the new forecasting table is additive",
 "F1133": "a data copy that loses values, covered by the upgrade copy scenario",
+"F1134": "Follows the S5 constructor or owner change",
+"F1135": "AddLeafCapacities and model snapshot",
+"F1136": "One window rule",
+"F1137": "Delegates to ThroughputSettings.For",
+"F1138": "Window-taking overload",
+"F1139": "Window-keyed cache; auto-adjust removed",
 "F114": "An empty level list and an empty unit subset (Linear, ServiceNow)",
+"F1140": "Carries the record's Feature WIP",
+"F1141": "Feature WIP from the plan's capacity",
+"F1142": "Record's Feature WIP in the digest",
+"F1143": "Applies the auto-adjust before triggering forecasts",
+"F1144": "Shared ILeafCapacityStore test double",
+"F1145": "Run LeafCapacitySeeder on the upgrade fixture; read and save Team settings the way TeamController does (IUnitSettings.ReadTeamSettings with ILeafCapacityStore.ForTeam; ILeafCapacityStore.Stage then IUnitSettings.SaveTeam); create a Team the way TeamsController does and read its settings back; make a save refused and read again; run a manual When forecast with pinned draws. Rows owed by this revision: handle TeamDataRefreshed through Forecasting's handler for an auto-adjusting Team and for one that is not, then read its settings; stage a record alone (ILeafCapacityStore.Stage and commit, no SaveTeam) whose Feature WIP or rule set differs from the Team columns, then run a manual forecast with pinned draws and compute the input fingerprint",
+"F1146": "One LeafCapacity per existing Team with today's values; settings payload byte-identical before and after; a save changes the record and the old columns together; the created Team reads back featureWIP 2 and the other values it was created with, and UnitCreated is published once; a refused save leaves neither the record nor the Team changed; forecasts and slice 01 numbers unchanged. Owed rows: an auto-adjusting Team's record, column and settings payload all show the count of Features in progress after its refresh, a Team not auto-adjusting keeps its value; a forecast and its fingerprint follow the record's Feature WIP and rule set, not the columns",
+"F1147": "A Team created after the seeder has no LeafCapacities row, so reading its settings throws; the auto-adjust writes only Team.FeatureWIP, so GET settings shows the stale saved Feature WIP (the build of ea9e33845); SimulatedRun, ForecastInputFingerprint or ForecastFilterRuleService read the Team columns, so a record staged alone does not change the forecast",
+"F1148": "LeafCapacity (Forecasting Domain, table LeafCapacities keyed by Team id, cascading FK) is the one source of a Team's Feature WIP, auto-adjust flag, throughput window and forecast filter rules for every Forecasting reader and writer. The Team columns are a dual-written copy for the previous release and rollback only: every writer of the record also writes them in the same unit of work, and no Forecasting type reads them. Departure 1 decided as an S5 obligation, not deferred: the forecast's Feature WIP (ForecastRunPlan hands SimulatedRun the LeafCapacity Feature WIP, not Team.FeatureWIP), ForecastInputFingerprint (renders the record's Feature WIP), ForecastFilterRuleService (rules from the record) read LeafCapacity through ILeafCapacityStore; and the auto-adjust of Feature WIP moves out of FlowMetrics TeamMetricsService.UpdateFeatureWipForTeam into LeafCapacity.AdjustFeatureWip(featuresInProgress), applied by Forecasting's TeamDataRefreshedForecastTriggerHandler before it triggers the Portfolio forecasts (count from ITeamMetricsService.GetInProgressFeatureReferences as of today), which stages the record and mirrors the result onto the tracked Team's FeatureWIP column in one save. Reason: P6 promises the inputs are owned by Forecasting and the Team settings payload unchanged; as built, the auto-adjust writes Team.FeatureWIP only while GET settings maps Feature WIP from the record, so an auto-adjusting Team's payload shows the stale saved value until the next start, and the seeder's rollback comparison then overwrites the record; and Forecasting readers of the Team columns would make the copy a second authority that the column-removal release breaks silently. FlowMetrics Application still never reaches Forecasting.",
+"F1149": "Kept as built: Team.GetThroughputSettings stays for its non-Forecasting callers (TeamDto, SLE, Refinement, ProcessBehaviorSnapshotWriter) and, with LeafCapacity.ThroughputSettings, delegates to the one window rule Models/ThroughputSettings.For. ITeamMetricsService gains GetForecastThroughputStatus(team, Func<DateOnly, ThroughputSettings>, mode) so Forecasting passes the record's window; its cache key includes the window dates so a changed window never answers from a stale entry. LeafCapacityStore.ForTeam answers from the Team's columns when no record exists yet (demo data, import, a host before the seeder) through LeafCapacity.CopiedFrom. The PUT settings and create responses keep new TeamSettingDto(savedTeam): the saved Team's columns are the dual-written copy of what was staged, so the bytes equal; only GET maps through ToTeamSettingDto. Non-Forecasting readers of the copy move in the release that stops writing the columns.",
 "F115": "A Jira, Azure DevOps or CSV unit with no types, marked NeedsItemTypes, data kept, not refreshed",
+"F1150": "Forecasting's Domain is reached from outside by exactly one type, Lighthouse.Backend.Data.LighthouseAppContext, because the single EF context maps every table (ADR-275 decision 7) and LeafCapacity is an EF entity with its DbSet there. Rejected: an IEntityTypeConfiguration in Forecasting Adapters only relocates the edge (the context must then name the configuration), and ApplyConfigurationsFromAssembly hides it from the IL rule. The list in ForecastingModuleBoundariesArchUnitTest keeps this one entry with its reason and still only shrinks otherwise.",
+"F1151": "Kept for TeamDto, SLE, Refinement and the process-behaviour writer; now delegates to ThroughputSettings.For, so the window rule has one owner",
+"F1152": "Expand-only migration per provider made with CreateMigration; one new table, no existing column touched",
+"F1153": "It patches new columns on Deliveries only; a new table needs no patch",
+"F1154": "The existing window value type gains the one rule that both the Team copy and LeafCapacity call",
+"F1155": "Owner of forecast throughput status; takes the window from its caller and keys its cache by it; loses UpdateFeatureWipForTeam, a Forecasting decision",
+"F1156": "Forecasting's existing reaction to a Team refresh; applying the auto-adjust before triggering orders it before the forecast by construction, with no new handler",
+"F1157": "Holds each Team of a run; carries its LeafCapacity Feature WIP so SimulatedRun stops reading Team.FeatureWIP",
+"F1158": "Owner of the forecast input digest; renders the record's Feature WIP so a change in it still invalidates a skipped forecast",
+"F1159": "One test double of ILeafCapacityStore answering from a Team, shared by the ForecastService construction sites instead of each building a store",
 "F116": "A unit subset holding a type its connection does not map to its level",
+"F1160": "Existing test or support; follows the S5 constructor or owner change in place, no parallel test",
+"F1161": "Expand-only migration per provider made with CreateMigration; one new table",
+"F1162": "Existing owner of this responsibility; extended in place for S5, no parallel owner",
+"F1163": "AddLeafCapacities and the model snapshot, SQLite and Postgres",
+"F1164": "A new table, no new Deliveries column",
+"F1165": "AddLeafCapacities and the model snapshot",
+"F1166": "Gains For, the one window rule",
+"F1167": "GetThroughputSettings delegates to ThroughputSettings.For; columns kept as the dual-written copy",
+"F1168": "New GetForecastThroughputStatus overload taking the window; existing members unchanged",
+"F1169": "Window-keyed cache; UpdateFeatureWipForTeam removed (moves to Forecasting)",
 "F117": "Two structure rows, or a level count other than two in feature A",
+"F1170": "Carries each Team's LeafCapacity Feature WIP",
+"F1171": "Reads Feature WIP from the plan's capacity, not Team.FeatureWIP",
+"F1172": "Renders the record's Feature WIP",
+"F1173": "Applies LeafCapacity.AdjustFeatureWip and mirrors it onto the Team column before triggering forecasts",
+"F1174": "Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner",
+"F1175": "New shared test double of ILeafCapacityStore",
+"F1176": "The auto-adjust writes the record and mirrors Feature WIP onto the column the previous release reads",
+"F1177": "Stops writing FeatureWIP; the auto-adjust moves to Forecasting",
+"F1178": "Non-Forecasting window readers read the dual-written copy until the column-removal release",
+"F1179": "After every committed writer, a Team's LeafCapacity record and its capacity columns hold equal values, and every Forecasting reader answers from the record",
 "F118": "Units whose connection was deleted outside Lighthouse (orphan connection id): migrator plans them on an empty mapping and marks them; to confirm on the upgrade fixture",
+"F1180": "Settings save with Feature WIP 3: record 3, column 3, next manual forecast uses 3",
+"F1181": "Auto-adjusting Team with record 2 and 3 Features in progress, Team refreshed: record 3, column 3, GET settings featureWIP 3",
+"F1182": "Team not auto-adjusting with record 2 and 3 Features in progress, Team refreshed: record 2, column 2",
+"F1183": "Record staged alone with Feature WIP 1 while the column holds 4: the manual forecast with pinned draws equals the one for Feature WIP 1, and the input fingerprint differs from the one for 4",
+"F1184": "Record staged alone with a rule set excluding Bugs while the column holds none: the forecast throughput is filtered",
+"F1185": "Team created with Feature WIP 2: record 2, column 2; a refused save changes neither",
+"F1186": "Team with no record (demo data): the store answers its columns",
+"F1187": "The writers (settings save, create, auto-adjust on refresh, seeder) and the Forecasting readers (window, Feature WIP, fingerprint, filter rules) are a closed finite set, so one example per writer and reader covers the law",
+"F1188": "After every committed save the record and the column hold the same Feature WIP",
+"F1189": "one SaveChanges under the Team's token",
 "F119": "Two racing instances never both migrate",
+"F1190": "Two writers on one Team: the settings save and the auto-adjust on refresh",
+"F1191": "Each writer commits record and column in one SaveChanges guarded by the Team's concurrency token",
+"F1192": "The auto-adjust writes the column only (the build of ea9e33845)",
+"F1193": "Record and column commit in two separate saves",
+"F1194": "Record equals column under a concurrent refresh and settings save",
+"F1195": "Quint model: verify to 6 steps finds no violation; both mutants violate recordEqualsColumn under quint run",
+"F1196": "Auto-adjust and settings save",
+"F1197": "Not applicable: each writer is one synchronous save with no waiting or retry loop",
+"F1198": "An auto-adjusted Feature WIP reaches the settings payload and the forecast",
+"F1199": "TeamDataRefreshed -> TeamDataRefreshedForecastTriggerHandler -> LeafCapacity.AdjustFeatureWip -> ILeafCapacityStore -> IUnitSettings.ReadTeamSettings with ToTeamSettingDto, and IForecastService",
 "F12": "Slice 02 (Story 6484): after the upgrade (expand-only migration) an installation has two levels named from its Terminology, each connection maps its units' types per level once ignoring case (a type both levels read sits on both), a fresh install or a connection with no units on a level gets today's create defaults, GET /terminology/all returns the same eight entries served from the levels, PUT /terminology writes them to the levels under today's Premium and System Admin guard, and slice 01's check stays green.",
 "F120": "A unit reads only what its connection maps to its level",
+"F1200": "Negates: the metrics cache is fresh when Forecasting's refresh handler counts in-progress Features (handler order among TeamDataRefreshed handlers is not fixed)",
+"F1201": "Feature WIP equals the count of Features in progress as of the refresh",
+"F1202": "Count read from current data rather than the metrics cache",
+"F1203": "A count from before the refresh written to the record",
+"F1204": "Crafter reads the count uncached or invalidates first; oracle row 2 observes it",
+"F1205": "Negates: every Team has a record (demo data and import store Teams without the settings path)",
+"F1206": "Forecasts and settings answer the Team's values",
+"F1207": "LeafCapacityStore.ForTeam answers the columns until the next start's seeder copies them",
+"F1208": "A throw or default values for a Team without a record",
+"F1209": "Fallback in ForTeam; the seeder closes it at start",
 "F121": "After the first upgrade the migrator never changes a mapping",
+"F1210": "Negates: the Team capacity columns stay (the column-removal release drops them)",
+"F1211": "Non-Forecasting window readers keep answering",
+"F1212": "They move to the record or a Forecasting contract in that release",
+"F1213": "Dropping the columns while TeamDto, SLE, Refinement, ProcessBehaviorSnapshotWriter or the PUT/create response still read them",
+"F1214": "Owned by the release that stops writing the columns",
+"F1215": "Negates: a refresh and a settings save never overlap on one Team",
+"F1216": "One of the two saves wins under the Team's concurrency token, as when TeamMetricsService wrote FeatureWIP",
+"F1217": "The losing adjust waits for the next refresh",
+"F1218": "Record and column diverging because one save committed only half",
+"F1219": "Both halves sit in one SaveChanges; the Quint model checks it",
 "F122": "A unit is marked as needing item types exactly when it reads none",
+"F1220": "Forecasting's Domain is reached from outside only by LighthouseAppContext; FlowMetrics Application never reaches Forecasting (the auto-adjust moves into Forecasting, not across)",
 "F123": "At the first upgrade every unit keeps every type it read ignoring case",
 "F124": "A type removed from a level and re-added there is ticked again for no unit on that level",
 "F125": "one EF transaction",
@@ -6391,7 +7294,6 @@
 "F220": "Extended composition-root for slice S3; consumers listed in the slice's agreements change in the same commit",
 "F221": "Extended test for slice S3; consumers listed in the slice's agreements change in the same commit",
 "F222": "Publishers and handlers live in one deployable and change in the same commit; events are in-process and never persisted",
-"F229": "Throughput window moves to LeafCapacity, which owns the decision; Team keeps the columns read-only for rollback",
 "F230": "Owner of forecast filter rules; reads them from LeafCapacity",
 "F231": "No existing type owns LeafCapacity's responsibility (searched the module and its Contracts); see the shared reuse rows",
 "F232": "No existing type owns ILeafCapacityStore's responsibility (searched the module and its Contracts); see the shared reuse rows",
@@ -6403,7 +7305,6 @@
 "F238": "LighthouseAppContext already owns this responsibility in slice S5; extended in place, no parallel owner",
 "F239": "No existing type owns Migrations's responsibility (searched the module and its Contracts); see the shared reuse rows",
 "F24": "Persistence (ADR-275, revised): Team and Portfolio keep their tables, ids and sequences; WorkTrackingSystemOptionsOwner keeps its name (the rename to Unit is moved out: no promised observation reads it). New additive tables OrganisationStructures (fixed key 1, concurrency token), Levels, ConnectionMappings, ConnectionLevelMappings (connection id, level id, item types stored as units store lists); new columns ItemTypeSubset, NeedsItemTypes, WorkItemTypesAsWritten on Teams and Portfolios (slice 04); new table LeafCapacities keyed by Team id with cascading FK (slice 07). Generated by Lighthouse.Backend/Create-Migration.ps1 for SQLite and Postgres; HistoricalSchemaPatch learns every new table and column.",
-"F240": "HistoricalSchemaPatch already owns this responsibility in slice S5; extended in place, no parallel owner",
 "F241": "Payload byte-identical",
 "F242": "New LeafCapacities table",
 "F243": "Reads capacity from LeafCapacity",
@@ -6413,8 +7314,6 @@
 "F247": "Extended application for slice S5; consumers listed in the slice's agreements change in the same commit",
 "F248": "Extended wire for slice S5; consumers listed in the slice's agreements change in the same commit",
 "F249": "Extended composition-root for slice S5; consumers listed in the slice's agreements change in the same commit",
-"F250": "Additive migration for both providers generated by Create-Migration.ps1 (slice S5)",
-"F251": "Extended test for slice S5; consumers listed in the slice's agreements change in the same commit",
 "F252": "Dual-written with LeafCapacity",
 "F253": "Reads LeafCapacity",
 "F254": "Team capacity columns outlive the producer: the previous release reads FeatureWIP and throughput columns this release dual-writes",
@@ -6576,11 +7475,9 @@
 "F440": "Signature step, no behaviour, its own commit before the oracle: create Domain/Structure/LevelId.cs, TermPair.cs, OrganisationStructure.cs, Level.cs, RenameOutcome.cs; Domain/Mapping/ConnectionMapping.cs, ResolveOutcome.cs (Domain reaches only its own Domain, Models and the base library); Contracts/LevelView.cs, OrganisationStructureView.cs, StructureRead.cs, ConnectionMappingView.cs, IOrganisationStructureQuery.cs (primitives only); Application/Structure/IOrganisationStructureStore.cs, IConnectionMappingStore.cs, OrganisationStructureQuery.cs, TerminologyWords.cs, OrganisationStructureMigrationPlan.cs, PlannedLevel.cs, PlannedMapping.cs; Adapters/Startup/OrganisationStructureMigrator.cs; Adapters/Persistence/OrganisationStructureStore.cs, ConnectionMappingStore.cs (all under Modules/OrganisationSetup); add AddOrganisationStructure to OrganisationSetupModule.cs registering them (not yet called by Program.cs). Bodies: Seed returns a completed task, Structure returns StructureRead.NotMigrated, Mappings and All return empty lists, the rest throw NotImplementedException. Per touched existing file: OrganisationSetupModule.cs holds one type, nothing moves. Follow-up change: the migrator, the stores and the level-backed terminology",
 "F441": "Domain-owned value type; Contracts carry the stored key and names as primitives",
 "F442": "New Domain value type",
-"F446": "LeafCapacity (Forecasting Domain) holds Feature WIP, automatically adjust Feature WIP, fixed-dates flag, throughput start/end and days, forecast filter rule set; table LeafCapacities keyed by Team id with cascading FK; ILeafCapacityStore in Forecasting Contracts; LeafCapacitySeeder copies today's Team values at start where no row exists or where the Team columns differ (rollback). The Team settings save is composed in the API layer: the controller stages the capacity with ILeafCapacityStore.Stage and calls IUnitSettings.SaveTeam, which dual-writes the old columns and commits both in one unit of work under the Team's concurrency token. Forecast reads (Team.GetThroughputSettings callers, ForecastFilterRuleService, Feature WIP readers) read LeafCapacity.",
 "F447": "Organisation set-up's Application never reaches Forecasting (a context that builds on it); its Domain never reaches its Contracts; Forecasting's Domain never reaches Contracts",
 "F449": "Capacity values without a Team id, so a create can stage them before the id exists",
 "F45": "The port test substrate with a database per scenario.",
-"F452": "A Team created after the seeder has no LeafCapacities row, so reading its settings throws; or the forecast reads Team.FeatureWIP after a save changed only LeafCapacity",
 "F453": "LeafCapacityView carries the Team id, which a new Team does not have yet",
 "F454": "New Contracts record staged by create and update",
 "F455": "Organisation set-up's Application never reaches a context that builds on it (OrganisationSetupModuleBoundariesArchUnitTest), so the Team settings save does not call Forecasting. The API layer composes the two owners on the request's scoped LighthouseAppContext. There is one create path per unit: the controller builds the entity through its API.Helpers mapping and calls IUnitLifecycle.CreateTeam(Team) or CreatePortfolio(Portfolio), which resolves the item types (from slice 04), commits, and is the single publisher of UnitCreated. Team create: TeamsController builds the Team, stages its capacity with ILeafCapacityStore.StageForNewTeam(Team, LeafCapacityValues), then calls IUnitLifecycle.CreateTeam; the staged LeafCapacities row's Team navigation points at that entity, so EF keys it to the database-generated id in the same SaveChanges. Team update: TeamController stages with ILeafCapacityStore.Stage(UnitId, LeafCapacityValues), then calls IUnitSettings.SaveTeam. Either commit writes both rows or neither under the Team's concurrency token. A refused save or create (400, 409, not found, concurrency) never calls SaveChanges, so the staged row is dropped when the request scope disposes the context. Reads: the controller reads the Team through IUnitSettings.ReadTeamSettings and the capacity through ILeafCapacityStore.ForTeam, and maps both to TeamSettingDto through API.Helpers; every Team has a row, from the seeder for existing Teams and from StageForNewTeam for new ones.",
@@ -6594,8 +7491,6 @@
 "F468": "Created by slice 03 as the single create path; slice 04 adds the subset resolution there instead of a second create",
 "F469": "Create resolves item types and refuses unmapped ones",
 "F47": "Dual-written with the effective list",
-"F470": "Run LeafCapacitySeeder on the upgrade fixture; read and save Team settings the way TeamController does (IUnitSettings.ReadTeamSettings with ILeafCapacityStore.ForTeam; ILeafCapacityStore.Stage then IUnitSettings.SaveTeam); create a Team the way TeamsController does (build the Team entity, ILeafCapacityStore.StageForNewTeam on it with featureWIP 2, then IUnitLifecycle.CreateTeam with that entity) and read its settings back; make a save refused and read again; run a manual When forecast with pinned draws",
-"F471": "One LeafCapacity per existing Team with today's values; settings payload byte-identical before and after; a save changes the record and the old columns together; the created Team reads back featureWIP 2 and the other values it was created with, and UnitCreated is published once; a refused save leaves neither the record nor the Team changed; forecasts and slice 01 numbers unchanged",
 "F472": "An installation whose Terminology calls Teams Squads and Portfolios Initiatives is upgraded and started, on SQLite and on Postgres",
 "F473": "Exactly two levels: level 1 Squad/Squads with Work Item/Work Items, level 2 Initiative/Initiatives with Feature/Features",
 "F474": "The organisation's own words name its two levels after the upgrade",
