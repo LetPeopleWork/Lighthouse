@@ -7337,14 +7337,6 @@ Extend
 Follows the S5 constructor or owner change
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/TeamMetricsFollowTheTeamRefreshTest\.cs
-
-Extend
-
-```text
-Follows the S5 constructor or owner change
-```
-
 Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/Migrations
 
 Extend
@@ -7390,7 +7382,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/Tea
 Extend
 
 ```text
-Window-keyed cache; auto-adjust removed
+Window-keyed cache
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/ForecastRunPlan\.cs
@@ -7415,14 +7407,6 @@ Extend
 
 ```text
 Record's Feature WIP in the digest
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/Policies\/TeamDataRefreshedForecastTriggerHandler\.cs
-
-Extend
-
-```text
-Applies the auto-adjust before triggering forecasts
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/LeafCapacityFromTheTeam\.cs
@@ -7454,15 +7438,15 @@ None.
 #### Public oracle
 
 ```text
-Run LeafCapacitySeeder on the upgrade fixture; read and save Team settings the way TeamController does (IUnitSettings.ReadTeamSettings with ILeafCapacityStore.ForTeam; ILeafCapacityStore.Stage then IUnitSettings.SaveTeam); create a Team the way TeamsController does and read its settings back; make a save refused and read again; run a manual When forecast with pinned draws. Rows owed by this revision: handle TeamDataRefreshed through Forecasting's handler for an auto-adjusting Team and for one that is not, then read its settings; stage a record alone (ILeafCapacityStore.Stage and commit, no SaveTeam) whose Feature WIP or rule set differs from the Team columns, then run a manual forecast with pinned draws and compute the input fingerprint
+Run LeafCapacitySeeder on the upgrade fixture; read and save Team settings the way TeamController does (IUnitSettings.ReadTeamSettings with ILeafCapacityStore.ForTeam; ILeafCapacityStore.Stage then IUnitSettings.SaveTeam); create a Team the way TeamsController does and read its settings back; make a save refused and read again; run a manual When forecast with pinned draws. Row owed by this revision: stage a record alone (ILeafCapacityStore.Stage and commit, no SaveTeam, the Team columns left as they were) whose Feature WIP or rule set differs from the columns, then run a manual forecast with pinned draws and compute the input fingerprint
 ```
 
 ```text
-One LeafCapacity per existing Team with today's values; settings payload byte-identical before and after; a save changes the record and the old columns together; the created Team reads back featureWIP 2 and the other values it was created with, and UnitCreated is published once; a refused save leaves neither the record nor the Team changed; forecasts and slice 01 numbers unchanged. Owed rows: an auto-adjusting Team's record, column and settings payload all show the count of Features in progress after its refresh, a Team not auto-adjusting keeps its value; a forecast and its fingerprint follow the record's Feature WIP and rule set, not the columns
+One LeafCapacity per existing Team with today's values; settings payload byte-identical before and after; a save changes the record and the old columns together; the created Team reads back featureWIP 2 and the other values it was created with, and UnitCreated is published once; a refused save leaves neither the record nor the Team changed; forecasts and slice 01 numbers unchanged. Owed row: the pinned forecast, its input fingerprint and the filtered throughput follow the record's Feature WIP and rule set, not the columns
 ```
 
 ```text
-A Team created after the seeder has no LeafCapacities row, so reading its settings throws; the auto-adjust writes only Team.FeatureWIP, so GET settings shows the stale saved Feature WIP (the build of ea9e33845); SimulatedRun, ForecastInputFingerprint or ForecastFilterRuleService read the Team columns, so a record staged alone does not change the forecast
+A Team created after the seeder has no LeafCapacities row, so reading its settings throws; SimulatedRun, ForecastInputFingerprint or ForecastFilterRuleService read the Team columns (the build of ea9e33845 and 03a00baf6), so a record staged alone does not change the forecast, the fingerprint or the filtered throughput
 ```
 
 ##### Promises
@@ -7499,7 +7483,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 ##### Decisions
 
 ```text
-LeafCapacity (Forecasting Domain, table LeafCapacities keyed by Team id, cascading FK) is the one source of a Team's Feature WIP, auto-adjust flag, throughput window and forecast filter rules for every Forecasting reader and writer. The Team columns are a dual-written copy for the previous release and rollback only: every writer of the record also writes them in the same unit of work, and no Forecasting type reads them. Departure 1 decided as an S5 obligation, not deferred: the forecast's Feature WIP (ForecastRunPlan hands SimulatedRun the LeafCapacity Feature WIP, not Team.FeatureWIP), ForecastInputFingerprint (renders the record's Feature WIP), ForecastFilterRuleService (rules from the record) read LeafCapacity through ILeafCapacityStore; and the auto-adjust of Feature WIP moves out of FlowMetrics TeamMetricsService.UpdateFeatureWipForTeam into LeafCapacity.AdjustFeatureWip(featuresInProgress), applied by Forecasting's TeamDataRefreshedForecastTriggerHandler before it triggers the Portfolio forecasts (count from ITeamMetricsService.GetInProgressFeatureReferences as of today), which stages the record and mirrors the result onto the tracked Team's FeatureWIP column in one save. Reason: P6 promises the inputs are owned by Forecasting and the Team settings payload unchanged; as built, the auto-adjust writes Team.FeatureWIP only while GET settings maps Feature WIP from the record, so an auto-adjusting Team's payload shows the stale saved value until the next start, and the seeder's rollback comparison then overwrites the record; and Forecasting readers of the Team columns would make the copy a second authority that the column-removal release breaks silently. FlowMetrics Application still never reaches Forecasting.
+LeafCapacity (Forecasting Domain, table LeafCapacities keyed by Team id, cascading FK) is the one source of a Team's Feature WIP (FeatureWip, at least FeatureWip.Least), throughput window and forecast filter rules for every Forecasting reader. The Team columns are a dual-written copy for the previous release and rollback only: the settings save and create stage the record and write the columns in the same unit of work, and no Forecasting type reads them. Departure 1 decided as an S5 obligation, not deferred: ForecastRunPlan hands SimulatedRun the record's Feature WIP instead of Team.FeatureWIP; ForecastInputFingerprint renders the record's Feature WIP; ForecastFilterRuleService takes the rules from the record; each through ILeafCapacityStore.ForTeam. Reason: P6 promises the inputs are owned by Forecasting; while Forecasting readers read the columns, the copy stays a second authority and the release that drops the columns breaks them silently. The auto-adjust writer is out of S5: Story 6737 removed it (the flag is always written false).
 ```
 
 ```text
@@ -7732,22 +7716,12 @@ The existing window value type gains the one rule that both the Team copy and Le
 
 TeamMetricsService
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/TeamMetricsService\.cs\:869
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/TeamMetricsService\.cs\:1
 
 Extend
 
 ```text
-Owner of forecast throughput status; takes the window from its caller and keys its cache by it; loses UpdateFeatureWipForTeam, a Forecasting decision
-```
-
-TeamDataRefreshedForecastTriggerHandler
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/Policies\/TeamDataRefreshedForecastTriggerHandler\.cs\:1
-
-Extend
-
-```text
-Forecasting's existing reaction to a Team refresh; applying the auto-adjust before triggering orders it before the forecast by construction, with no new handler
+Owner of forecast throughput status; takes the window from its caller and keys its cache by it
 ```
 
 ForecastRunPlan
@@ -8033,16 +8007,6 @@ Existing test or support; follows the S5 constructor or owner change in place, n
 TeamMetricsServiceTests
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/TeamMetricsServiceTests\.cs\:19
-
-Extend
-
-```text
-Existing test or support; follows the S5 constructor or owner change in place, no parallel test
-```
-
-TeamMetricsFollowTheTeamRefreshTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/TeamMetricsFollowTheTeamRefreshTest\.cs\:60
 
 Extend
 
@@ -8339,7 +8303,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/Tea
 Changed
 
 ```text
-Window-keyed cache; UpdateFeatureWipForTeam removed (moves to Forecasting)
+Window-keyed cache
 ```
 
 domain
@@ -8370,16 +8334,6 @@ Changed
 
 ```text
 Renders the record's Feature WIP
-```
-
-application
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/Policies\/TeamDataRefreshedForecastTriggerHandler\.cs\:1
-
-Changed
-
-```text
-Applies LeafCapacity.AdjustFeatureWip and mirrors it onto the Team column before triggering forecasts
 ```
 
 test
@@ -8642,16 +8596,6 @@ Changed
 Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
 ```
 
-test
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/TeamMetricsFollowTheTeamRefreshTest\.cs\:1
-
-Changed
-
-```text
-Constructs ForecastService or the window-taking metrics API, or pins a moved rule; follows the new constructor or owner
-```
-
 test\-support
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/LeafCapacityFromTheTeam\.cs\:1
@@ -8690,30 +8634,6 @@ Reads LeafCapacity
 
 Teams capacity columns
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/Policies\/TeamDataRefreshedForecastTriggerHandler\.cs\:1
-
-Producer
-
-Migrated
-
-```text
-The auto-adjust writes the record and mirrors Feature WIP onto the column the previous release reads
-```
-
-Teams capacity columns
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/TeamMetricsService\.cs\:869
-
-Producer
-
-Migrated
-
-```text
-Stops writing FeatureWIP; the auto-adjust moves to Forecasting
-```
-
-Teams capacity columns
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Team\.cs\:55
 
 Consumer
@@ -8748,11 +8668,11 @@ public sealed record LeafCapacityView\(UnitId Team\, int FeatureWip\, bool Autom
 
 ILeafCapacityStore
 
-public interface ILeafCapacityStore \{ Task\<IReadOnlyList\<LeafCapacityView\>\> All\(CancellationToken cancellationToken\)\; Task\<LeafCapacityView\> ForTeam\(UnitId team\, CancellationToken cancellationToken\)\; Task Stage\(UnitId team\, LeafCapacityValues capacity\, CancellationToken cancellationToken\)\; Task StageForNewTeam\(Team team\, LeafCapacityValues capacity\, CancellationToken cancellationToken\)\; \}  \(Forecasting\/Contracts\; both Stage operations only add to the scoped unit of work\; the unit save commits it\; StageForNewTeam keys the row through the Team navigation so EF assigns the Team id in the same SaveChanges\)
+public interface ILeafCapacityStore \{ Task\<IReadOnlyList\<LeafCapacityView\>\> All\(CancellationToken cancellationToken\)\; Task\<LeafCapacityView\> ForTeam\(UnitId team\, CancellationToken cancellationToken\)\; Task\<CapacityStaging\> Stage\(UnitId team\, LeafCapacityValues capacity\, CancellationToken cancellationToken\)\; Task\<CapacityStaging\> StageForNewTeam\(Team team\, LeafCapacityValues capacity\, CancellationToken cancellationToken\)\; \}  \(Forecasting\/Contracts\; CapacityStaging is Staged or FeatureWipRefused\(Reason\, Least\)\; staging only adds to the scoped unit of work\, the unit save commits it\)
 
 LeafCapacity
 
-public sealed class LeafCapacity \{ static LeafCapacity Create\(int teamId\, int featureWip\, bool automaticallyAdjustFeatureWip\, bool useFixedDatesForThroughput\, int throughputHistoryDays\, DateTime\? throughputHistoryStartDate\, DateTime\? throughputHistoryEndDate\, string\? forecastFilterRuleSetJson\)\; static LeafCapacity CreateForNewTeam\(Team team\, \.\.\.same seven values\)\; static LeafCapacity CopiedFrom\(Team team\)\; void Take\(\.\.\.seven values\)\; void TakeTheColumnsOf\(Team team\)\; bool AdjustFeatureWip\(int featuresInProgress\) \(changes FeatureWip only when AutomaticallyAdjustFeatureWip\, returns whether it changed\)\; ThroughputSettings ThroughputSettings\(DateOnly today\) \}  \(Forecasting\/Domain EF entity keyed by TeamId with a Team navigation\; takes no Contracts type\)
+public sealed class LeafCapacity \{ static LeafCapacity Create\(int teamId\, FeatureWip featureWip\, bool useFixedDatesForThroughput\, int throughputHistoryDays\, DateTime\? throughputHistoryStartDate\, DateTime\? throughputHistoryEndDate\, string\? forecastFilterRuleSetJson\)\; static LeafCapacity CreateForNewTeam\(Team team\, FeatureWip featureWip\, \.\.\.same values\)\; static LeafCapacity CopiedFrom\(Team team\)\; void Take\(FeatureWip featureWip\, \.\.\.same values\)\; void TakeTheColumnsOf\(Team team\)\; ThroughputSettings ThroughputSettings\(DateOnly today\) \}  \(Forecasting\/Domain EF entity keyed by TeamId with a Team navigation\; AutomaticallyAdjustFeatureWip is always false\)
 
 LeafCapacitySeeder
 
@@ -8807,14 +8727,6 @@ Settings save with Feature WIP 3: record 3, column 3, next manual forecast uses 
 ```
 
 ```text
-Auto-adjusting Team with record 2 and 3 Features in progress, Team refreshed: record 3, column 3, GET settings featureWIP 3
-```
-
-```text
-Team not auto-adjusting with record 2 and 3 Features in progress, Team refreshed: record 2, column 2
-```
-
-```text
 Record staged alone with Feature WIP 1 while the column holds 4: the manual forecast with pinned draws equals the one for Feature WIP 1, and the input fingerprint differs from the one for 4
 ```
 
@@ -8831,7 +8743,7 @@ Team with no record (demo data): the store answers its columns
 ```
 
 ```text
-The writers (settings save, create, auto-adjust on refresh, seeder) and the Forecasting readers (window, Feature WIP, fingerprint, filter rules) are a closed finite set, so one example per writer and reader covers the law
+The writers (settings save, create, seeder) and the Forecasting readers (window, Feature WIP, fingerprint, filter rules) are a closed finite set, so one example per writer and reader covers the law
 ```
 
 ###### Evidence
@@ -8866,9 +8778,9 @@ Invariant
 After every committed save the record and the column hold the same Feature WIP
 ```
 
-LeafCapacity\.FeatureWip
+FeatureWip
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/LeafCapacity\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/LeafCapacity\.cs\:16
 
 ###### Atoms
 
@@ -8888,7 +8800,7 @@ record
 
 LeafCapacity\.FeatureWip
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/LeafCapacity\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/LeafCapacity\.cs\:16
 
 None.
 
@@ -8906,9 +8818,9 @@ Action
 
 begin
 
-TeamDataRefreshedForecastTriggerHandler\.HandleAsync \/ IUnitSettings\.ReadTeamSettings
+IUnitSettings\.ReadTeamSettings
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/Policies\/TeamDataRefreshedForecastTriggerHandler\.cs\:12
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/TeamController\.cs\:1
 
 None.
 
@@ -8916,7 +8828,7 @@ Action
 
 commit
 
-ILeafCapacityStore\.Stage with the Team column in one SaveChanges
+ILeafCapacityStore\.Stage with IUnitSettings\.SaveTeam in one SaveChanges
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Adapters\/Persistence\/LeafCapacityStore\.cs\:37
 
@@ -8927,26 +8839,26 @@ one SaveChanges under the Team's token
 ###### Assumptions
 
 ```text
-Two writers on one Team: the settings save and the auto-adjust on refresh
+Two overlapping Team settings saves on one Team
 ```
 
 ```text
-Each writer commits record and column in one SaveChanges guarded by the Team's concurrency token
+Each save commits record and column in one SaveChanges guarded by the Team's concurrency token
 ```
 
 ###### Mutants
 
-######## N36
+######## N38
 
 ```text
-The auto-adjust writes the column only (the build of ea9e33845)
+A save writes the column only
 ```
 
 ###### Kills
 
 recordEqualsColumn
 
-######## N37
+######## N39
 
 ```text
 Record and column commit in two separate saves
@@ -8959,7 +8871,7 @@ recordEqualsColumn
 ##### Closure
 
 ```text
-Record equals column under a concurrent refresh and settings save
+Record equals column under two overlapping settings saves
 ```
 
 Safety
@@ -8977,7 +8889,25 @@ Quint model: verify to 6 steps finds no violation; both mutants violate recordEq
 docs\/feature\/epic\-6474\-one\-structure\/design\/models\/leaf\_capacity\_dual\_write\.qnt
 
 ```text
-Auto-adjust and settings save
+Forecasting readers answer from the record
+```
+
+PublicReachability
+
+Pass
+
+DesignedNotBuilt
+
+```text
+ILeafCapacityStore.Stage -> unit save -> ILeafCapacityStore.ForTeam -> ForecastRunPlan/SimulatedRun, ForecastInputFingerprint, ForecastFilterRuleService -> IForecastService manual forecast
+```
+
+###### Evidence
+
+None.
+
+```text
+Settings save
 ```
 
 Liveness
@@ -8994,51 +8924,7 @@ Not applicable: each writer is one synchronous save with no waiting or retry loo
 
 None.
 
-```text
-An auto-adjusted Feature WIP reaches the settings payload and the forecast
-```
-
-PublicReachability
-
-Pass
-
-DesignedNotBuilt
-
-```text
-TeamDataRefreshed -> TeamDataRefreshedForecastTriggerHandler -> LeafCapacity.AdjustFeatureWip -> ILeafCapacityStore -> IUnitSettings.ReadTeamSettings with ToTeamSettingDto, and IForecastService
-```
-
-###### Evidence
-
-None.
-
 ##### Risks
-
-###### Y10
-
-Stressor
-
-```text
-Negates: the metrics cache is fresh when Forecasting's refresh handler counts in-progress Features (handler order among TeamDataRefreshed handlers is not fixed)
-```
-
-```text
-Feature WIP equals the count of Features in progress as of the refresh
-```
-
-```text
-Count read from current data rather than the metrics cache
-```
-
-```text
-A count from before the refresh written to the record
-```
-
-```text
-Crafter reads the count uncached or invalidates first; oracle row 2 observes it
-```
-
-nw\-software\-crafter
 
 ###### Y11
 
@@ -9092,20 +8978,20 @@ Owned by the release that stops writing the columns
 
 nw\-solution\-architect
 
-###### Y13
+###### Y14
 
 Stressor
 
 ```text
-Negates: a refresh and a settings save never overlap on one Team
+Negates: two settings saves never overlap on one Team
 ```
 
 ```text
-One of the two saves wins under the Team's concurrency token, as when TeamMetricsService wrote FeatureWIP
+One of the two saves wins under the Team's concurrency token; the other answers 409 and changes nothing
 ```
 
 ```text
-The losing adjust waits for the next refresh
+The person whose save lost saves again
 ```
 
 ```text
@@ -9113,7 +8999,7 @@ Record and column diverging because one save committed only half
 ```
 
 ```text
-Both halves sit in one SaveChanges; the Quint model checks it
+Record and column sit in one SaveChanges; the Quint model checks it
 ```
 
 nw\-software\-crafter

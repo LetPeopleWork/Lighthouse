@@ -1,9 +1,9 @@
-// A Team's LeafCapacity record and its old capacity columns, written by two actors:
-// the settings save (a person) and the auto-adjust on a Team refresh. Each writer reads the
-// Team's concurrency token, then commits record and column in one save that the token guards.
+// A Team's LeafCapacity record and its old capacity columns, written by two overlapping Team
+// settings saves (two people editing one Team). Each save reads the Team's concurrency token,
+// then commits record and column in one SaveChanges that the token guards.
 module leaf_capacity_dual_write {
   type Writer = str
-  val WRITERS: Set[Writer] = Set("settingsSave", "autoAdjust")
+  val WRITERS: Set[Writer] = Set("firstSave", "secondSave")
   val VALUES: Set[int] = 1.to(3)
 
   // Team.FeatureWIP column, LeafCapacity.FeatureWip, Team concurrency token
@@ -22,7 +22,7 @@ module leaf_capacity_dual_write {
     pending' = WRITERS.mapBy(_ => 0),
   }
 
-  // IUnitSettings.ReadTeamSettings / the refresh handler loading the tracked Team
+  // IUnitSettings.ReadTeamSettings loading the tracked Team
   action begin(w: Writer, v: int): bool = all {
     readToken.get(w) == -1,
     readToken' = readToken.set(w, token),
@@ -30,7 +30,7 @@ module leaf_capacity_dual_write {
     column' = column, record' = record, token' = token,
   }
 
-  // one SaveChanges: ILeafCapacityStore.Stage + Team column, guarded by the Team's token
+  // one SaveChanges: ILeafCapacityStore.Stage and IUnitSettings.SaveTeam's column write, guarded by the Team's token
   action commit(w: Writer): bool = all {
     readToken.get(w) != -1,
     if (readToken.get(w) == token) all {
