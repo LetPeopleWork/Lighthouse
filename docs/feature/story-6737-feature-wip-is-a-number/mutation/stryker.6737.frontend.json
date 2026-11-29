@@ -1,0 +1,30 @@
+{
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "vitest": { "configFile": "vitest.stryker.mutation.ts" },
+  "reporters": ["clear-text", "progress", "json"],
+  "coverageAnalysis": "perTest",
+  "incrementalFile": "reports/mutation/stryker-incremental-6737.json",
+  "concurrency": 2,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "disableTypeChecks": false,
+  "ignorePatterns": ["/dist", "/coverage", "/playwright-report", "/reports"],
+  "mutate": [
+    "src/components/Common/BaseSettings/FlowMetricsConfigurationComponent.tsx:146-146",
+    "src/components/Common/BaseSettings/FlowMetricsConfigurationComponent.tsx:425-442",
+    "src/components/Common/QuickSettings/FeatureWipQuickSetting.tsx:73-74",
+    "src/components/Common/QuickSettings/PortfolioFeatureWipQuickSetting.tsx:128-128",
+    "src/components/Common/QuickSettings/WipSettingDialog.tsx:18-18",
+    "src/components/Common/QuickSettings/WipSettingDialog.tsx:25-25",
+    "src/components/Common/QuickSettings/WipSettingDialog.tsx:89-89",
+    "src/components/Common/QuickSettings/WipSettingDialog.tsx:97-97",
+    "src/components/Common/QuickSettings/WipSettingDialog.tsx:108-108",
+    "src/models/Team/TeamSettings.ts:5-7",
+    "src/pages/Teams/Detail/TeamMetricsView.tsx:98-98"
+  ],
+  "thresholds": { "high": 90, "low": 80, "break": 0 },
+  "jsonReporter": { "fileName": "reports/mutation/stryker-6737-frontend.json" },
+  "tempDirName": ".stryker-tmp-6737"
+}

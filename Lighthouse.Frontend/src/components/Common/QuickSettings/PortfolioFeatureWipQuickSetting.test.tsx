@@ -99,6 +99,10 @@ describe("PortfolioFeatureWipQuickSetting", () => {
 
 		expect(alphaInput).toHaveValue(3);
 		expect(betaInput).toHaveValue(5);
+		for (const input of [alphaInput, betaInput]) {
+			expect(input).toHaveAttribute("min", "1");
+			expect(input).toHaveAttribute("step", "1");
+		}
 	});
 
 	it("should call onSave for modified teams when Enter is pressed", async () => {

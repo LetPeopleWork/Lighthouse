@@ -68,7 +68,7 @@ describe("WipSettingDialog", () => {
 		});
 
 		it("should apply disabled color when isUnset is true", () => {
-			const { container } = renderWithTheme(
+			renderWithTheme(
 				<WipSettingIconButton
 					tooltipText="Set WIP"
 					isUnset={true}
@@ -76,8 +76,19 @@ describe("WipSettingDialog", () => {
 				/>,
 			);
 
-			const button = container.querySelector(".MuiIconButton-root");
-			expect(button).toBeInTheDocument();
+			expect(screen.getByRole("button", { name: "Set WIP" })).toHaveStyle({
+				color: "rgba(0, 0, 0, 0.26)",
+			});
+		});
+
+		it("uses the primary colour when nothing says the setting is unset", () => {
+			renderWithTheme(
+				<WipSettingIconButton tooltipText="Set WIP" onClick={vi.fn()} />,
+			);
+
+			expect(screen.getByRole("button", { name: "Set WIP" })).toHaveStyle({
+				color: "#1976d2",
+			});
 		});
 	});
 

@@ -1,0 +1,31 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/Forecasting/Domain/FeatureWip.cs",
+      "**/Modules/Forecasting/Domain/LeafCapacity.cs",
+      "**/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs",
+      "**/Modules/OrganisationSetup/Domain/OwnerTerms.cs",
+      "**/API/Helpers/OwnerSettingRefusals.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTestInIsolation",
+    "test-case-filter": "(FullyQualifiedName~Tests.Modules.Forecasting.Domain.FeatureWipTest|FullyQualifiedName~Tests.Modules.Forecasting.Domain.LeafCapacityTest|FullyQualifiedName~Tests.Modules.Forecasting.Adapters.Persistence.LeafCapacityStoreTest|FullyQualifiedName~Tests.Modules.OrganisationSetup.Domain.OwnerTermsTest|FullyQualifiedName~Tests.API.Helpers.OwnerSettingRefusalsTest)",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

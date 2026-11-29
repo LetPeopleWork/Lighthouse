@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Moq;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 
 namespace Lighthouse.Backend.Tests.API.Helpers
 {
@@ -269,6 +270,28 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             owner.OwnEstimation(new EstimationBundle(AFieldOfTheConnection, "Points", false, []));
 
             Assert.That(TheRefusalIfAny(AnEstimationSaveFor(SettingsOwnerKind.Team, SettingSource.Own, AFieldOfTheConnection), owner, SettingsOwnerKind.Team), Is.Null);
+        }
+
+        [Test]
+        public void A_refused_Feature_WIP_is_refused_in_the_instances_own_words_with_the_reason_and_the_least()
+        {
+            var terminology = new Mock<ITerminologyService>();
+            terminology.Setup(service => service.GetAll()).Returns([
+                new TerminologyEntry { Key = "feature", Value = "Outcome" }, new TerminologyEntry { Key = "wip", Value = "Load" },
+            ]);
+            var refusals = new OwnerSettingRefusals(new Mock<IRepository<WorkTrackingSystemConnection>>().Object, terminology.Object);
+
+            var refusal = refusals.FeatureWipRefused(new AController(), new CapacityStaging.FeatureWipRefused("must be a whole number of at least 1, and 0 was asked for", 1));
+
+            var problem = (ProblemDetails)refusal.Value!;
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(refusal.StatusCode, Is.EqualTo(StatusCodes.Status400BadRequest));
+                Assert.That(problem.Extensions["code"], Is.EqualTo("team-feature-wip-refused"));
+                Assert.That(problem.Title, Is.EqualTo("The Outcome Load cannot be saved."));
+                Assert.That(problem.Detail, Is.EqualTo(
+                    "Outcome Load must be a whole number of at least 1, and 0 was asked for. Enter a whole number of 1 or more and save again. Nothing was saved."));
+            }
         }
 
         private sealed class AController : ControllerBase
