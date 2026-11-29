@@ -1286,6 +1286,581 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Save Team Payments renamed and reading Spike
+</code></pre>
+
+<pre><code>Refused naming Spike, the Squad level and the Jira connection; name and every unit&#x27;s types unchanged
+</code></pre>
+
+<pre><code>An unmapped type is refused and nothing is saved
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.Saving_a_Team_with_a_type_its_connection_does_not_list_is_refused_and_saves_nothing</p>
+
+<pre><code>the refusal is decided after other settings were staged but before commit
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Save Team Payments reading bug and User Story
+</code></pre>
+
+<pre><code>Saved, reads User Story, Bug in the mapping&#x27;s order and spelling
+</code></pre>
+
+<pre><code>A type in another case is stored as the connection spells it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.Saving_a_Team_with_a_type_in_another_case_stores_it_as_its_connection_spells_it</p>
+
+<pre><code>the stored lists are respelled but the old column keeps the request&#x27;s case
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Create a Jira Team reading User Story and Spike
+</code></pre>
+
+<pre><code>Refused naming Spike, Squad and the connection; no Team added, nothing announced
+</code></pre>
+
+<pre><code>A create with an unmapped type is refused
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.Creating_a_Team_with_a_type_its_connection_does_not_list_is_refused_announces_nothing_and_adds_no_Team</p>
+
+<pre><code>a refused create still writes the connection&#x27;s defaults row
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Ask to refresh the Jira Team with no types
+</code></pre>
+
+<pre><code>Answered needs item types; no refresh started; its items stay
+</code></pre>
+
+<pre><code>A marked unit is not refreshed and keeps its data
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.Asking_to_refresh_a_Jira_Team_with_no_types_is_refused_and_its_items_stay</p>
+
+<pre><code>its Portfolios&#x27; forecast inputs are forgotten although no refresh starts
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Ask to refresh Team Payments
+</code></pre>
+
+<pre><code>Answered queued; Payments refreshed once
+</code></pre>
+
+<pre><code>Refreshing a unit with types works as today
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.Asking_to_refresh_Team_Payments_starts_its_refresh</p>
+
+<pre><code>the forecast inputs of its Portfolios are not forgotten
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A scheduled refresh reaches the Jira Team with no types
+</code></pre>
+
+<pre><code>Its items stay
+</code></pre>
+
+<pre><code>The schedule skips a marked unit and keeps its data
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.A_scheduled_refresh_reaching_a_Jira_Team_with_no_types_leaves_its_items</p>
+
+<pre><code>the fetch runs and returns nothing but the stored items are not replaced
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Add a Jira connection after the upgrade and create a Team reading User Story
+</code></pre>
+
+<pre><code>Saved; the connection lists User Story, Bug on the Team level and Epic on the Portfolio level
+</code></pre>
+
+<pre><code>A new connection takes today&#x27;s defaults
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.A_Jira_connection_added_after_the_upgrade_gets_todays_defaults_and_takes_a_Team_reading_User_Story</p>
+
+<pre><code>the defaults row is saved in a second transaction after the Team
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Create a Team reading Story on that added Jira connection
+</code></pre>
+
+<pre><code>Refused naming Story, Squad and the added connection; no Team added; defaults listed
+</code></pre>
+
+<pre><code>Story is refused until a mapping can be edited
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.A_Team_reading_Story_on_a_Jira_connection_added_after_the_upgrade_is_refused</p>
+
+<pre><code>the defaults row is created even though the create is refused
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Add a Linear connection after the upgrade and create a Team with no types
+</code></pre>
+
+<pre><code>Saved, not marked; the connection lists nothing on either level
+</code></pre>
+
+<pre><code>Connectors without types keep today&#x27;s meaning
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.A_Linear_connection_added_after_the_upgrade_takes_a_Team_with_no_types_that_is_not_marked</p>
+
+<pre><code>a Linear connection gets the Jira defaults while its Team stays unmarked
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Load the demo data after the first start
+</code></pre>
+
+<pre><code>Every demo unit with types reads them as its subset and in both stored lists
+</code></pre>
+
+<pre><code>Demo units load with their types
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.Demo_data_loaded_after_the_upgrade_keeps_every_units_types</p>
+
+<pre><code>a demo type is respelled to a different case by the mapping
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Resolve 300 generated requested lists against generated connection lists
+</code></pre>
+
+<pre><code>The share of the level list in its spelling and order, or a refusal naming the first type that level does not list
+</code></pre>
+
+<pre><code>A unit reads only its level&#x27;s types
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.A_requested_list_resolves_to_its_share_of_the_level_list_or_names_the_first_type_the_level_does_not_list</p>
+
+<pre><code>a duplicate request in another case is accepted twice
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Read Team settings, save with Spike and refresh the typeless Team over the host
+</code></pre>
+
+<pre><code>workItemTypes in mapping spelling and needsItemTypes; 400 team-item-type-not-on-level naming Spike, Team and the connection; 409 unit-needs-item-types
+</code></pre>
+
+<pre><code>Forms see the refusal as a save error
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UnmappedItemTypeWireContractTest.cs</p>
+
+<p>UnmappedItemTypeWireContractTest</p>
+
+<pre><code>the Portfolio routes keep answering 200 on an unmapped type
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>An admin removes Bug from level 1, a Team is marked, Bug is re-added, then a start
+</code></pre>
+
+<pre><code>The marked Team is not re-ticked
+</code></pre>
+
+<pre><code>A removed and re-added type is not given back silently
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>No public operation edits a connection&#x27;s list in feature A; the Quint model covers the rule
+</code></pre>
+
+<p>acceptance designer of feature D (slices 08 and 09)</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Read every unit&#x27;s types on the upgraded installation with a respelled Jira Team and a Jira Team with no types
+</code></pre>
+
+<pre><code>Each unit reads its old list in its connection&#x27;s spelling, the previous release&#x27;s list holds the same, the typeless Jira Team is marked
+</code></pre>
+
+<pre><code>Nobody&#x27;s units lose or gain a type at the upgrade
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.Every_unit_reads_the_types_it_read_before_in_the_spelling_of_its_connections_list</p>
+
+<pre><code>the three lists agree but are written in the requested order instead of the mapping&#x27;s
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P5</p>
+
+<pre><code>Read every unit&#x27;s fetch before and after the upgrade
+</code></pre>
+
+<pre><code>Only the respelled Team fetches differently
+</code></pre>
+
+<pre><code>Only respelled units refetch once
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.Only_the_Team_whose_spelling_changed_fetches_differently_after_the_upgrade</p>
+
+<pre><code>the fingerprint reads the subset without intersecting it with the mapping
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The previous release sets Team Platform to bug and Task, then the application starts
+</code></pre>
+
+<pre><code>Platform reads bug only, Payments unchanged, mappings unchanged
+</code></pre>
+
+<pre><code>A rollback edit is re-read within the connection&#x27;s list
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs</p>
+
+<p>UnitReadsItsSubsetTest.A_Team_the_previous_release_edited_is_read_again_within_its_connections_list_on_the_next_start</p>
+
+<pre><code>every unit is re-derived on every start
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Read every dependency of Organisation set-up&#x27;s Application, now including the unit settings service
+</code></pre>
+
+<pre><code>No Application type reaches the API layer; the allow-list does not grow
+</code></pre>
+
+<pre><code>The settings save stays inside Organisation set-up
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs</p>
+
+<p>OrganisationSetupModuleBoundariesArchUnitTest</p>
+
+<pre><code>an API type reaches Application through an allow-listed entry
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Read every reference to Organisation set-up from other modules
+</code></pre>
+
+<pre><code>Only Contracts types are reached
+</code></pre>
+
+<pre><code>Other parts of Lighthouse read units only through the published contract
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs</p>
+
+<p>ContextContractsArchUnitTest</p>
+
+<pre><code>Work Items reads the mapping through a Contracts type that carries a Domain type
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Read where each domain event lives
+</code></pre>
+
+<pre><code>UnitCreated and UnitDeleted live with Organisation set-up
+</code></pre>
+
+<pre><code>Each announcement is owned by the part that makes it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventsLiveWithTheirPublisherArchUnitTest.cs</p>
+
+<p>DomainEventsLiveWithTheirPublisherArchUnitTest</p>
+
+<pre><code>a new event is published from a module other than where it lives
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Read where the new domain types live
+</code></pre>
+
+<pre><code>The type-loss notice lives in Organisation set-up&#x27;s Domain, not in Models
+</code></pre>
+
+<pre><code>The structure&#x27;s rules stay in their own module
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextOwnedModelsTypesLiveInTheirModuleArchUnitTest.cs</p>
+
+<p>ContextOwnedModelsTypesLiveInTheirModuleArchUnitTest</p>
+
+<pre><code>a domain type sits in the module folder but in another namespace
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Read the slice&#x27;s migrations
+</code></pre>
+
+<pre><code>They only add columns and tables
+</code></pre>
+
+<pre><code>A rollback to the previous release still reads its data
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ExpandOnlyMigrationGuardTest.cs</p>
+
+<p>ExpandOnlyMigrationGuardTest</p>
+
+<pre><code>a migration rewrites WorkItemTypes in place with an update statement
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
