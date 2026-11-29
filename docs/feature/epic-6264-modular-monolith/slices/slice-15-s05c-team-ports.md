@@ -29,7 +29,7 @@ A handful of named queries cover every Team consumer. **Disproved if** consumers
 
 ## Dependencies
 
-- Hard: S05a.
+- Hard: S05a; **Epic 6474 slice 03** (Unit ports), see the update below.
 - Soft: S01, S07c (Team aggregate shape).
 
 ## Notes for DESIGN
@@ -40,3 +40,13 @@ A handful of named queries cover every Team consumer. **Disproved if** consumers
 ## Slicing
 
 Carpaccio slicing into ≤ 1-day slices happens at this Story's DESIGN (e.g. one consumer group per slice).
+
+## Update 2026-11-29 — re-scoped after Epic 6474
+
+Epic 6474 slice 03 builds `IUnitReader` / `IUnitStore`, one reader and store for every unit, Team included
+(`docs/feature/epic-6474-one-structure/feature-delta.md`, "Domain Model — Epic 6264 re-cut"). A Team pair built
+before it would only be merged into the Unit pair. So this Story **waits for 6474 slice 03** and then does what
+6474 leaves: it moves the remaining `IRepository<Team>` consumers onto the Unit ports and removes the
+`ITeamUpdater` facade that 6474 keeps behind a caller ratchet. Its baseline is re-counted against the code after
+slice 03. S05b's finding (in-memory filtering through `Func` predicates) decides whether the Unit ports are
+checked for it too.

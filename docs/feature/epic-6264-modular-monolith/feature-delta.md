@@ -88,6 +88,7 @@ G1  S01 ==> S02 (pilot gate) ======================+
     S05c/d/e, S06, S07a-d, S12a/b --- soft (less to move) ---+
 
     S05a ==> S05b..S05f ==> S05g
+    6474 slice 03 ==> S05c, S05d (Unit ports);   6474 feature D --> S05e
     S02 -?-> S05f            (S02's DESIGN decides whether it absorbs S05f)
     S03a..h ==> S04b
     S03a..h ==> S09a ==> S09b (also needs: no cycles between contexts)
@@ -259,6 +260,7 @@ Conventions for every Story: `@infrastructure` · `job_id: infrastructure-only` 
   - [ ] No `IQueryable`, `Expression` or `Func` in those port signatures.
   - [ ] Affected files are removed from both S05a baselines in the same PR.
   - [ ] Behaviour-free, tests green, mutation score held.
+- *Re-scoped 2026-11-29 (maintainer):* Epic 6474 slice 03 builds `IUnitReader`/`IUnitStore` for every unit, so **S05c and S05d wait for it**. Then they move the remaining `IRepository<Team>`/`<Portfolio>` consumers onto the Unit ports and remove the `ITeamUpdater`/`IPortfolioUpdater` facades that 6474 keeps. **S05e waits for 6474 feature D** (soft), because that feature changes connection mapping. See each brief's update block.
 
 #### S05f — Move the two metrics services off `GetAllByPredicate`
 

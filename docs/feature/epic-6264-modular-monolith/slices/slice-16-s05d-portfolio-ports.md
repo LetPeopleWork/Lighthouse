@@ -28,7 +28,7 @@ As in S05c. **Disproved if** consumers need ad-hoc predicates.
 
 ## Dependencies
 
-- Hard: S05a.
+- Hard: S05a; **Epic 6474 slice 03** (Unit ports), see the update below.
 - Soft: S05c (same pattern), S01.
 
 ## Notes for DESIGN
@@ -38,3 +38,11 @@ Portfolio is concurrency-tokened. Keep token handling intact.
 ## Slicing
 
 Carpaccio slicing into ≤ 1-day slices happens at this Story's DESIGN.
+
+## Update 2026-11-29 — re-scoped after Epic 6474
+
+Epic 6474 slice 03 builds `IUnitReader` / `IUnitStore`, which replace a Portfolio pair as well as a Team pair
+(`docs/feature/epic-6474-one-structure/feature-delta.md`, "Domain Model — Epic 6264 re-cut"). So this Story
+**waits for 6474 slice 03**. After that, it moves the remaining `IRepository<Portfolio>` consumers onto the Unit
+ports and removes the `IPortfolioUpdater` facade that 6474 keeps behind a caller ratchet. The Delivery
+repositories and `RecordableDeliveries` (S03d's note in the catalogue) stay out, as above. Re-count after slice 03.
