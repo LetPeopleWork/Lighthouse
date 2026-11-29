@@ -1,7 +1,9 @@
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Domain;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -11,6 +13,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
         IApiKeyRepository repository,
         IRepository<UserProfile> userProfileRepository,
         IRepository<ApiKeyPermission> apiKeyPermissionRepository,
+        LighthouseAppContext context,
         ILogger<ApiKeyService> logger,
         TimeProvider timeProvider) : IApiKeyService
     {
@@ -52,25 +55,21 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 Salt = salt,
             };
 
-            repository.Add(apiKey);
-            await repository.Save();
-
-            if (scope is not null && scope.Count > 0)
-            {
-                foreach (var entry in scope)
+            var permissions = (scope ?? [])
+                .Select(entry => new ApiKeyPermission
                 {
-                    apiKeyPermissionRepository.Add(new ApiKeyPermission
-                    {
-                        ApiKeyId = apiKey.Id,
-                        Role = entry.Role,
-                        ScopeType = entry.ScopeType,
-                        ScopeId = entry.ScopeId,
-                        GrantedAt = createdAt,
-                    });
-                }
+                    Role = entry.Role,
+                    ScopeType = entry.ScopeType,
+                    ScopeId = entry.ScopeId,
+                    GrantedAt = createdAt,
+                })
+                .ToList();
 
-                await apiKeyPermissionRepository.Save();
-            }
+            // A key with no permission row answers with its owner's full access, so a restricted key must never be stored
+            // without its rows. Postgres runs with a retrying execution strategy, which refuses a user-initiated
+            // transaction unless the whole unit of work is handed to it. SQLite's default strategy just invokes it.
+            var strategy = context.Database.CreateExecutionStrategy();
+            await strategy.ExecuteAsync(() => StoreKeyWithItsPermissionsAsync(apiKey, permissions));
 
             return new ApiKeyCreationResult
             {
@@ -80,6 +79,49 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 CreatedAt = apiKey.CreatedAt,
                 PlainTextKey = plainTextKey,
             };
+        }
+
+        private async Task StoreKeyWithItsPermissionsAsync(ApiKey apiKey, List<ApiKeyPermission> permissions)
+        {
+            await using var transaction = await context.Database.BeginTransactionAsync();
+
+            try
+            {
+                repository.Add(apiKey);
+                await repository.Save();
+
+                if (permissions.Count > 0)
+                {
+                    foreach (var permission in permissions)
+                    {
+                        permission.ApiKeyId = apiKey.Id;
+                        apiKeyPermissionRepository.Add(permission);
+                    }
+
+                    await apiKeyPermissionRepository.Save();
+                }
+
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                // The rolled-back key and rows stay tracked otherwise, so a retry or the next save in this request
+                // would write them again; their ids came from the rolled-back inserts, so a retry must get new ones.
+                ForgetWhatTheFailedCreateAdded(apiKey, permissions);
+                throw;
+            }
+        }
+
+        private void ForgetWhatTheFailedCreateAdded(ApiKey apiKey, List<ApiKeyPermission> permissions)
+        {
+            foreach (var permission in permissions)
+            {
+                context.Entry(permission).State = EntityState.Detached;
+                permission.Id = 0;
+            }
+
+            context.Entry(apiKey).State = EntityState.Detached;
+            apiKey.Id = 0;
         }
 
         public IEnumerable<ApiKeyInfo> GetApiKeysByOwnerSubject(string ownerSubject)

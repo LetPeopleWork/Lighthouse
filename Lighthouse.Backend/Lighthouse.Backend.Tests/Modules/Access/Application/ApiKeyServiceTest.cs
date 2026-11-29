@@ -1,9 +1,13 @@
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Domain;
+using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
@@ -16,6 +20,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         private Mock<IRepository<UserProfile>> userProfileRepositoryMock;
         private Mock<IRepository<ApiKeyPermission>> apiKeyPermissionRepositoryMock;
         private Mock<ILogger<ApiKeyService>> loggerMock;
+        private LighthouseAppContext context;
         private ApiKeyService subject;
         private readonly FakeTimeProvider time = new(TheClocksInstant);
 
@@ -33,14 +38,28 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             userProfileRepositoryMock = new Mock<IRepository<UserProfile>>();
             apiKeyPermissionRepositoryMock = new Mock<IRepository<ApiKeyPermission>>();
             loggerMock = new Mock<ILogger<ApiKeyService>>();
+            context = new LighthouseAppContext(
+                new DbContextOptionsBuilder<LighthouseAppContext>()
+                    .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                    .ConfigureWarnings(warnings => warnings.Ignore(InMemoryEventId.TransactionIgnoredWarning))
+                    .Options,
+                Mock.Of<ICryptoService>(),
+                Mock.Of<ILogger<LighthouseAppContext>>());
             userProfileRepositoryMock.Setup(r => r.GetAll()).Returns([]);
             apiKeyPermissionRepositoryMock.Setup(r => r.GetAll()).Returns([]);
             subject = new ApiKeyService(
                 repositoryMock.Object,
                 userProfileRepositoryMock.Object,
                 apiKeyPermissionRepositoryMock.Object,
+                context,
                 loggerMock.Object,
                 time);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            context.Dispose();
         }
 
         // --- CreateApiKey ---
