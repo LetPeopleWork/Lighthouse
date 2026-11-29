@@ -10,18 +10,14 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
     /// </summary>
     public sealed class UnitDirectory(IRepository<Team> teamRepository, IRepository<Portfolio> portfolioRepository) : IUnitDirectory
     {
-        private static readonly string TeamLevel = UnitId.ForTeam(0).Level;
-
-        private static readonly string PortfolioLevel = UnitId.ForPortfolio(0).Level;
-
         public Task<IReadOnlyList<UnitView>> UnitsOn(string level, CancellationToken cancellationToken)
         {
             IEnumerable<UnitView> units = [];
-            if (level == TeamLevel)
+            if (level == UnitId.TeamLevel)
             {
                 units = teamRepository.GetAll().Select(team => new UnitView(UnitId.ForTeam(team.Id), team.Name, team.WorkTrackingSystemConnectionId));
             }
-            else if (level == PortfolioLevel)
+            else if (level == UnitId.PortfolioLevel)
             {
                 units = portfolioRepository.GetAll().Select(portfolio => new UnitView(UnitId.ForPortfolio(portfolio.Id), portfolio.Name, portfolio.WorkTrackingSystemConnectionId));
             }

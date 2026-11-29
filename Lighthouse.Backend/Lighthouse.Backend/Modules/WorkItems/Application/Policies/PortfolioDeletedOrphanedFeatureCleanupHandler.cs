@@ -11,7 +11,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Policies
             ArgumentNullException.ThrowIfNull(domainEvent);
 
             // Only a Portfolio holds Features, so only its deletion can leave one in no Portfolio.
-            if (domainEvent.Unit != UnitId.ForPortfolio(domainEvent.Unit.Number))
+            if (!domainEvent.Unit.IsPortfolio)
             {
                 return Task.CompletedTask;
             }

@@ -20,12 +20,12 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             ArgumentNullException.ThrowIfNull(domainEvent);
 
             var unit = domainEvent.Unit;
-            if (unit == UnitId.ForTeam(unit.Number))
+            if (unit.IsTeam)
             {
                 await RemoveSnapshotsOf(OwnerType.Team, unit.Number);
             }
 
-            if (unit == UnitId.ForPortfolio(unit.Number))
+            if (unit.IsPortfolio)
             {
                 await RemoveSnapshotsOf(OwnerType.Portfolio, unit.Number);
             }

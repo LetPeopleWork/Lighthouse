@@ -34,12 +34,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 
         public Task<DeletionOutcome> Delete(UnitId unit, CancellationToken cancellationToken)
         {
-            if (unit == UnitId.ForTeam(unit.Number))
+            if (unit.IsTeam)
             {
                 return DeleteTeam(unit, cancellationToken);
             }
 
-            if (unit == UnitId.ForPortfolio(unit.Number))
+            if (unit.IsPortfolio)
             {
                 return DeletePortfolio(unit, cancellationToken);
             }

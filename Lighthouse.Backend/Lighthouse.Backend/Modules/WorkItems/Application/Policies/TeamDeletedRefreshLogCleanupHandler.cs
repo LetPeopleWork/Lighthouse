@@ -12,12 +12,12 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Policies
             ArgumentNullException.ThrowIfNull(domainEvent);
 
             var unit = domainEvent.Unit;
-            if (unit == UnitId.ForTeam(unit.Number))
+            if (unit.IsTeam)
             {
                 return refreshLogService.RemoveRefreshLogsForEntity(RefreshType.Team, unit.Number);
             }
 
-            if (unit == UnitId.ForPortfolio(unit.Number))
+            if (unit.IsPortfolio)
             {
                 return refreshLogService.RemoveRefreshLogsForEntity(RefreshType.Portfolio, unit.Number);
             }

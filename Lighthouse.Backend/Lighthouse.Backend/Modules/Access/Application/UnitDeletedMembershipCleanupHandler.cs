@@ -15,12 +15,12 @@ namespace Lighthouse.Backend.Modules.Access.Application
             ArgumentNullException.ThrowIfNull(domainEvent);
 
             var unit = domainEvent.Unit;
-            if (unit == UnitId.ForTeam(unit.Number))
+            if (unit.IsTeam)
             {
                 await RemoveAssignmentsOn(PermissionScopeType.Team, unit.Number, cancellationToken);
             }
 
-            if (unit == UnitId.ForPortfolio(unit.Number))
+            if (unit.IsPortfolio)
             {
                 await RemoveAssignmentsOn(PermissionScopeType.Portfolio, unit.Number, cancellationToken);
             }
