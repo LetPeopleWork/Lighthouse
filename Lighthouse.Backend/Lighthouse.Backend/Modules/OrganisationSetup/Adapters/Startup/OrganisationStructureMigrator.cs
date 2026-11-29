@@ -115,7 +115,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
             var trackers = await context.WorkTrackingSystemConnections.AsNoTracking()
                 .ToDictionaryAsync(connection => connection.Id, connection => connection.WorkTrackingSystem);
 
-            foreach (var unit in (await EveryUnit()).Where(unit => trackers.ContainsKey(unit.WorkTrackingSystemConnectionId)))
+            // A unit only this release wrote is left as it is: an admin may have narrowed it below its level's list,
+            // and a type added back to that list later is not ticked again for it.
+            foreach (var unit in (await EveryUnit()).Where(unit => trackers.ContainsKey(unit.WorkTrackingSystemConnectionId) && unit.AnOlderReleaseChangedItsTypes()))
             {
                 var mapping = await mappingStore.ForConnection(unit.WorkTrackingSystemConnectionId, CancellationToken.None);
                 var subset = PlannedSubset.Within(mapping, unit, trackers[unit.WorkTrackingSystemConnectionId]);
@@ -158,7 +160,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
                 var mapping = byConnection.GetValueOrDefault(unit.WorkTrackingSystemConnectionId)
                     ?? ConnectionMapping.From(unit.WorkTrackingSystemConnectionId, new Dictionary<LevelId, IReadOnlyList<string>>());
                 return unit.WorkItemTypes
-                    .Where(type => mapping.Resolve(level, [type]) is ResolveOutcome.TypeNotMapped)
+                    .Where(type => !mapping.Lists(level, type))
                     .Select(type => $"{level.Key} {unit.Id} ({unit.Name}) reads {type}, which connection {unit.WorkTrackingSystemConnectionId} does not list on that level");
             })];
         }

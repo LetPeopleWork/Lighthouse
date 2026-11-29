@@ -460,6 +460,7 @@ namespace Lighthouse.Backend.Tests.API
                 rbacAdministrationServiceMock.Object,
                 FeatureOrderingTestHelper.FollowingTheTracker(),
                 unitLifecycleMock.Object,
+                Mock.Of<IUnitItemTypes>(),
                 TestToday.Clock,
                 new OwnerSettingRefusals(workTrackingSystemConnectionRepoMock.Object, terminologyServiceMock.Object)
             );

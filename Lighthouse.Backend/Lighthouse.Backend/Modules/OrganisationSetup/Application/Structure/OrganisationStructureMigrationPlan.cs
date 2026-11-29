@@ -31,9 +31,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             => Subsets.FirstOrDefault(subset => subset.Unit == PlannedSubset.UnitOf(unit));
 
         internal IEnumerable<ConnectionMapping> TheConnectionMappings()
-            => Mappings
-                .GroupBy(mapping => mapping.ConnectionId)
-                .Select(connection => ConnectionMapping.From(connection.Key, connection.ToDictionary(mapping => mapping.Level, mapping => mapping.Types)));
+            => MappingsOf(Mappings).Values;
 
         public static OrganisationStructureMigrationPlan From(
             IReadOnlyList<Team> teams,
@@ -54,9 +52,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
                 })
                 .ToList();
 
-            var connectionMappings = mappings
-                .GroupBy(mapping => mapping.ConnectionId)
-                .ToDictionary(connection => connection.Key, connection => ConnectionMapping.From(connection.Key, connection.ToDictionary(mapping => mapping.Level, mapping => mapping.Types)));
+            var connectionMappings = MappingsOf(mappings);
             var trackers = connections.ToDictionary(connection => connection.Id, connection => connection.WorkTrackingSystem);
 
             var subsets = teams.Cast<WorkTrackingSystemOptionsOwner>().Concat(portfolios)
@@ -67,16 +63,25 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             return new OrganisationStructureMigrationPlan(levels, mappings, subsets);
         }
 
+        private static Dictionary<int, ConnectionMapping> MappingsOf(IEnumerable<PlannedMapping> mappings)
+            => mappings
+                .GroupBy(mapping => mapping.ConnectionId)
+                .ToDictionary(connection => connection.Key, connection => ConnectionMapping.From(
+                    connection.Key,
+                    connection.ToDictionary(mapping => mapping.Level, mapping => mapping.Types),
+                    connection.ToDictionary(mapping => mapping.Level, mapping => mapping.Origin)));
+
         private static List<WorkTrackingSystemOptionsOwner> OnConnection(IEnumerable<WorkTrackingSystemOptionsOwner> units, WorkTrackingSystemConnection connection)
             => [.. units.Where(unit => unit.WorkTrackingSystemConnectionId == connection.Id).OrderBy(unit => unit.Id)];
 
         private static PlannedMapping MappingOf(WorkTrackingSystemConnection connection, LevelId level, List<WorkTrackingSystemOptionsOwner> unitsByNumber)
         {
-            var types = unitsByNumber.Count > 0
-                ? TypesReadBy(unitsByNumber)
-                : ConnectionMapping.WithCreateDefaults(connection).TypesOn(level);
+            if (unitsByNumber.Count == 0)
+            {
+                return new PlannedMapping(connection.Id, level, ConnectionMapping.WithCreateDefaults(connection).TypesOn(level), MappingOrigin.CreateDefaults);
+            }
 
-            return new PlannedMapping(connection.Id, level, types);
+            return new PlannedMapping(connection.Id, level, TypesReadBy(unitsByNumber), MappingOrigin.FilledFromUnits);
         }
 
         // Each type is listed once whatever the case, in the order it first appears going through the units by

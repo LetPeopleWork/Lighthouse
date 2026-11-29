@@ -10,11 +10,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping
     public sealed class ConnectionMapping
     {
         private readonly Dictionary<LevelId, IReadOnlyList<string>> typesByLevel;
+        private readonly Dictionary<LevelId, MappingOrigin> originByLevel;
 
-        internal ConnectionMapping(int connectionId, IReadOnlyDictionary<LevelId, IReadOnlyList<string>> typesByLevel)
+        private ConnectionMapping(int connectionId, IReadOnlyDictionary<LevelId, IReadOnlyList<string>> typesByLevel, IReadOnlyDictionary<LevelId, MappingOrigin> originByLevel)
         {
             ConnectionId = connectionId;
             this.typesByLevel = typesByLevel.ToDictionary(level => level.Key, level => OnceEachWhateverTheCase(level.Value));
+            this.originByLevel = originByLevel.ToDictionary(level => level.Key, level => level.Value);
         }
 
         public int ConnectionId { get; }
@@ -24,34 +26,34 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping
 
         /// <summary>
         /// Today's create defaults: the types a new Team or Portfolio starts with, or nothing on a connector that has
-        /// no item types.
+        /// no item types. Both levels are on their create defaults, so a unit may still add the types it reads.
         /// </summary>
         public static ConnectionMapping WithCreateDefaults(int connectionId, bool connectorUsesItemTypes)
-            => new(connectionId, new Dictionary<LevelId, IReadOnlyList<string>>
-            {
-                [LevelId.Team] = connectorUsesItemTypes ? new Team().WorkItemTypes : [],
-                [LevelId.Portfolio] = connectorUsesItemTypes ? new Portfolio().WorkItemTypes : [],
-            });
+            => new(connectionId,
+                new Dictionary<LevelId, IReadOnlyList<string>>
+                {
+                    [LevelId.Team] = connectorUsesItemTypes ? new Team().WorkItemTypes : [],
+                    [LevelId.Portfolio] = connectorUsesItemTypes ? new Portfolio().WorkItemTypes : [],
+                },
+                new Dictionary<LevelId, MappingOrigin>
+                {
+                    [LevelId.Team] = MappingOrigin.CreateDefaults,
+                    [LevelId.Portfolio] = MappingOrigin.CreateDefaults,
+                });
 
         public static ConnectionMapping WithCreateDefaults(WorkTrackingSystemConnection connection)
             => WithCreateDefaults(connection.Id, UsesItemTypes(connection.WorkTrackingSystem));
 
+        /// <summary>A mapping whose every level was filled from the units found on the connection.</summary>
         public static ConnectionMapping From(int connectionId, IReadOnlyDictionary<LevelId, IReadOnlyList<string>> typesByLevel)
-            => new(connectionId, typesByLevel);
+            => new(connectionId, typesByLevel, typesByLevel.Keys.ToDictionary(level => level, _ => MappingOrigin.FilledFromUnits));
 
-        // Declared signature only: the origins are not kept yet.
         public static ConnectionMapping From(int connectionId, IReadOnlyDictionary<LevelId, IReadOnlyList<string>> typesByLevel, IReadOnlyDictionary<LevelId, MappingOrigin> originByLevel)
-        {
-            _ = originByLevel;
-            return new(connectionId, typesByLevel);
-        }
+            => new(connectionId, typesByLevel, originByLevel);
 
-        // Declared signature only: every level answers as if the upgrade had filled it.
+        // A level nobody recorded the origin of is held to its list in full, as an upgrade-filled one is.
         public MappingOrigin OriginOf(LevelId level)
-        {
-            _ = typesByLevel.ContainsKey(level);
-            return MappingOrigin.FilledFromUnits;
-        }
+            => originByLevel.TryGetValue(level, out var origin) ? origin : MappingOrigin.FilledFromUnits;
 
         // Linear has no item types: a unit there reads every item its query returns.
         public static bool UsesItemTypes(WorkTrackingSystems tracker) => tracker != WorkTrackingSystems.Linear;
@@ -61,19 +63,26 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping
         public static bool NeedsItemTypes(WorkTrackingSystems tracker, IReadOnlyCollection<string> types)
             => types.Count == 0 && tracker is WorkTrackingSystems.Jira or WorkTrackingSystems.AzureDevOps or WorkTrackingSystems.Csv;
 
+        /// <summary>
+        /// The share of the level's list a unit asking for these types reads. Nobody chose the create defaults for
+        /// this connection, so a level still on them takes a type it does not list, after the listed ones and in the
+        /// spelling asked for, and stays on its defaults; any other level refuses such a type and names it.
+        /// </summary>
         public ResolveOutcome Resolve(LevelId level, IEnumerable<string> requested)
         {
-            var listed = TypesOn(level);
             var wanted = requested.ToList();
+            var notListed = wanted.Where(type => !Lists(level, type)).ToList();
 
-            var notListed = wanted.Find(type => !listed.Contains(type, StringComparer.OrdinalIgnoreCase));
-            if (notListed is not null)
+            if (notListed.Count > 0 && OriginOf(level) != MappingOrigin.CreateDefaults)
             {
-                return new ResolveOutcome.TypeNotMapped(notListed, level, ConnectionId);
+                return new ResolveOutcome.TypeNotMapped(notListed[0], level, ConnectionId);
             }
 
-            return new ResolveOutcome.MappedSubset([.. listed.Where(type => wanted.Contains(type, StringComparer.OrdinalIgnoreCase))], this);
+            var mapping = notListed.Count == 0 ? this : WidenedBy(level, notListed);
+            return new ResolveOutcome.MappedSubset([.. mapping.TypesOn(level).Where(type => wanted.Contains(type, StringComparer.OrdinalIgnoreCase))], mapping);
         }
+
+        public bool Lists(LevelId level, string type) => TypesOn(level).Contains(type, StringComparer.OrdinalIgnoreCase);
 
         public IReadOnlyList<string> TypesOn(LevelId level)
             => typesByLevel.TryGetValue(level, out var types) ? types : [];
@@ -82,6 +91,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping
         {
             var portfolio = TypesOn(LevelId.Portfolio);
             return [.. TypesOn(LevelId.Team).Where(type => portfolio.Contains(type, StringComparer.OrdinalIgnoreCase))];
+        }
+
+        private ConnectionMapping WidenedBy(LevelId level, IEnumerable<string> added)
+        {
+            var widened = typesByLevel.ToDictionary(each => each.Key, each => each.Value);
+            widened[level] = [.. TypesOn(level), .. added];
+            return new ConnectionMapping(ConnectionId, widened, originByLevel);
         }
 
         private static IReadOnlyList<string> OnceEachWhateverTheCase(IEnumerable<string> types)

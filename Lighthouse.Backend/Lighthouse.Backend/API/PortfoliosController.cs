@@ -33,6 +33,7 @@ namespace Lighthouse.Backend.API
         IRbacAdministrationService rbacAdministrationService,
         IFeatureOrdering featureOrdering,
         IUnitLifecycle unitLifecycle,
+        IUnitItemTypes unitItemTypes,
         ILighthouseClock clock,
         OwnerSettingRefusals ownerSettingRefusals)
         : ControllerBase
@@ -147,6 +148,11 @@ namespace Lighthouse.Backend.API
             }
 
             portfolio.SyncWithPortfolioSettings(portfolioSettingDto, teamRepository);
+
+            if (await unitItemTypes.Validate(portfolio, cancellationToken) is { } refused)
+            {
+                return this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused);
+            }
 
             var workItemService = workTrackingConnectorFactory.GetWorkTrackingConnector(portfolio.WorkTrackingSystemConnection.WorkTrackingSystem);
 

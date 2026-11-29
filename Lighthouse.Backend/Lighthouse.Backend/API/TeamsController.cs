@@ -35,6 +35,7 @@ namespace Lighthouse.Backend.API
         IRbacAdministrationService rbacAdministrationService,
         IForecastFilterRuleService forecastFilterRuleService,
         IUnitLifecycle unitLifecycle,
+        IUnitItemTypes unitItemTypes,
         ILighthouseClock clock,
         OwnerSettingRefusals ownerSettingRefusals)
         : ControllerBase
@@ -213,6 +214,11 @@ namespace Lighthouse.Backend.API
             }
 
             team.SyncTeamWithTeamSettings(teamSettingDto);
+
+            if (await unitItemTypes.Validate(team, cancellationToken) is { } refused)
+            {
+                return this.ItemTypeNotOnLevel(UnitRefusals.TeamItemTypeNotOnLevel, refused);
+            }
 
             var workItemService = workTrackingConnectorFactory.GetWorkTrackingConnector(team.WorkTrackingSystemConnection.WorkTrackingSystem);
 

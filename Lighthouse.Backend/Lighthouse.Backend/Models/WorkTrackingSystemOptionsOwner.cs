@@ -44,6 +44,13 @@ namespace Lighthouse.Backend.Models
             NeedsItemTypes = needsItemTypes;
         }
 
+        /// <summary>
+        /// The previous release writes only <see cref="WorkItemTypes"/>, so a list that no longer matches what this
+        /// release last wrote there was changed by it.
+        /// </summary>
+        public bool AnOlderReleaseChangedItsTypes()
+            => !WorkItemTypes.SequenceEqual(WorkItemTypesAsWritten, StringComparer.Ordinal);
+
         public bool ReadsExactly(IReadOnlyList<string> types, bool needsItemTypes)
             => NeedsItemTypes == needsItemTypes
                 && ItemTypeSubset.SequenceEqual(types, StringComparer.Ordinal)

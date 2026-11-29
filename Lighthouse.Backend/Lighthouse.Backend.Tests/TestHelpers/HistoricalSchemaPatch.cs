@@ -30,7 +30,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         /// </param>
         /// <param name="PostgresType">Only for a column whose type no single name covers on both providers, such as a list.</param>
         /// <param name="Default">Only for a column the model reads back after an insert because it declares a default: the real migration gives it that default, so the patched column must too, or the read-back is NULL.</param>
-        private sealed record LaterColumn(string Table, string Column, string Type, string AddedByMigration, string? PostgresType = null, string? Default = null);
+        /// <param name="TableAddedByMigration">Only for a table a later migration created: a fixture pinned before it has no such table to patch.</param>
+        private sealed record LaterColumn(string Table, string Column, string Type, string AddedByMigration, string? PostgresType = null, string? Default = null, string? TableAddedByMigration = null);
 
         private static readonly LaterColumn[] ColumnsAddedAfterTheseFixturesPinnedTheirSchema =
         [
@@ -79,6 +80,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             new("Portfolios", "ItemTypeSubset", "TEXT", "AddUnitItemTypeSubsets", PostgresType: "text[]"),
             new("Portfolios", "NeedsItemTypes", "INTEGER", "AddUnitItemTypeSubsets", PostgresType: "boolean"),
             new("Portfolios", "WorkItemTypesAsWritten", "TEXT", "AddUnitItemTypeSubsets", PostgresType: "text[]"),
+            new("ConnectionLevelMappings", "Origin", "TEXT", "AddConnectionLevelMappingOrigin", PostgresType: "text", Default: "'FilledFromUnits'", TableAddedByMigration: "AddOrganisationStructure"),
+            new("ConnectionLevelMappings", "ConcurrencyToken", "TEXT", "AddConnectionLevelMappingOrigin", PostgresType: "uuid", TableAddedByMigration: "AddOrganisationStructure"),
         ];
 
         /// <summary>Call right after rolling back, before seeding through the EF model.</summary>
@@ -99,7 +102,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             var pending = (await context.Database.GetPendingMigrationsAsync()).ToList();
 
             foreach (var column in ColumnsAddedAfterTheseFixturesPinnedTheirSchema
-                .Where(column => pending.Exists(migration => migration.EndsWith(column.AddedByMigration, StringComparison.Ordinal))))
+                .Where(column => pending.Exists(migration => migration.EndsWith(column.AddedByMigration, StringComparison.Ordinal)))
+                .Where(column => column.TableAddedByMigration is null || !pending.Exists(migration => migration.EndsWith(column.TableAddedByMigration, StringComparison.Ordinal))))
             {
                 await context.Database.ExecuteSqlRawAsync(statement(column));
             }

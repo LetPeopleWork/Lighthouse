@@ -15,6 +15,7 @@ using Lighthouse.Backend.Models.OptionalFeatures;
 using Lighthouse.Backend.Models.UsageData;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using UnitTypeLossNotice = Lighthouse.Backend.Modules.OrganisationSetup.Domain.UnitTypeLossNotice;
+using MappingOrigin = Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping.MappingOrigin;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -761,6 +762,8 @@ namespace Lighthouse.Backend.Data
             {
                 entity.ToTable("ConnectionLevelMappings");
                 entity.HasKey(level => new { level.ConnectionId, level.LevelKey });
+                entity.Property(level => level.Origin).IsRequired().HasDefaultValue(nameof(MappingOrigin.FilledFromUnits));
+                entity.Property(level => level.ConcurrencyToken).IsConcurrencyToken();
             });
 
             modelBuilder.Entity<UnitTypeLossNotice>(entity =>
@@ -998,7 +1001,7 @@ namespace Lighthouse.Backend.Data
 
         private static bool InvolvesConcurrencyTokenEntity(DbUpdateConcurrencyException exception)
         {
-            return exception.Entries.Any(entry => entry.Entity is IConcurrencyTokenEntity);
+            return exception.Entries.Any(entry => entry.Entity is IConcurrencyTokenEntity or ConnectionLevelMappingRecord);
         }
 
         private void PreprocessDataBeforeSave()

@@ -16,16 +16,23 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
                 return ToMapping(stored);
             }
 
-            var connection = await context.WorkTrackingSystemConnections.AsNoTracking()
-                .SingleOrDefaultAsync(candidate => candidate.Id == connectionId, cancellationToken)
-                ?? throw new InvalidOperationException(
-                    $"Connection {connectionId} does not exist, so it has no item types to map. Ask for the mapping of a stored connection; "
-                    + "the connections are listed under Settings, Connections.");
-
-            var defaults = ConnectionMapping.WithCreateDefaults(connection);
+            var defaults = await CreateDefaultsOf(connectionId, cancellationToken);
             Stage(defaults, null);
             return defaults;
         }
+
+        public async Task<ConnectionMapping> Peek(int connectionId, CancellationToken cancellationToken)
+        {
+            var stored = context.ConnectionMappings.Local.FirstOrDefault(mapping => mapping.ConnectionId == connectionId)
+                ?? await context.ConnectionMappings.AsNoTracking()
+                    .Include(mapping => mapping.Levels)
+                    .SingleOrDefaultAsync(mapping => mapping.ConnectionId == connectionId, cancellationToken);
+
+            return stored is null ? await CreateDefaultsOf(connectionId, cancellationToken) : ToMapping(stored);
+        }
+
+        public async Task Stage(ConnectionMapping mapping, CancellationToken cancellationToken)
+            => Stage(mapping, await Tracked(mapping.ConnectionId, cancellationToken));
 
         public async Task<IReadOnlyList<ConnectionMapping>> All(CancellationToken cancellationToken)
         {
@@ -43,6 +50,17 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
 
             Stage(mapping, stored);
             await context.SaveChangesAsync(cancellationToken);
+        }
+
+        private async Task<ConnectionMapping> CreateDefaultsOf(int connectionId, CancellationToken cancellationToken)
+        {
+            var connection = await context.WorkTrackingSystemConnections.AsNoTracking()
+                .SingleOrDefaultAsync(candidate => candidate.Id == connectionId, cancellationToken)
+                ?? throw new InvalidOperationException(
+                    $"Connection {connectionId} does not exist, so it has no item types to map. Ask for the mapping of a stored connection; "
+                    + "the connections are listed under Settings, Connections.");
+
+            return ConnectionMapping.WithCreateDefaults(connection);
         }
 
         // A row staged earlier in this unit of work, such as the create defaults a first need added, is not in the
@@ -72,13 +90,26 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
                     stored.Levels.Add(record);
                 }
 
+                var origin = mapping.OriginOf(level).ToString();
+                if (record.ItemTypes.SequenceEqual(mapping.TypesOn(level), StringComparer.Ordinal) && record.Origin == origin)
+                {
+                    continue;
+                }
+
                 record.ItemTypes = [.. mapping.TypesOn(level)];
+                record.Origin = origin;
+                record.ConcurrencyToken = Guid.NewGuid();
             }
         }
 
         private static ConnectionMapping ToMapping(ConnectionMappingRecord stored)
-            => ConnectionMapping.From(stored.ConnectionId, stored.Levels.ToDictionary(
-                level => new LevelId(level.LevelKey),
-                level => (IReadOnlyList<string>)level.ItemTypes));
+            => ConnectionMapping.From(
+                stored.ConnectionId,
+                stored.Levels.ToDictionary(level => new LevelId(level.LevelKey), level => (IReadOnlyList<string>)level.ItemTypes),
+                stored.Levels.ToDictionary(level => new LevelId(level.LevelKey), level => OriginOf(level)));
+
+        // A row whose origin cannot be read is held to its list in full, which refuses rather than widens.
+        private static MappingOrigin OriginOf(ConnectionLevelMappingRecord level)
+            => Enum.TryParse<MappingOrigin>(level.Origin, out var origin) && Enum.IsDefined(origin) ? origin : MappingOrigin.FilledFromUnits;
     }
 }

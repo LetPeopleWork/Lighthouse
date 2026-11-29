@@ -15,7 +15,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129093805_AddUnitItemTypeSubsets";
+    public override string LastMigrationId => "20261129114737_AddConnectionLevelMappingOrigin";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1988,9 +1988,19 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Property<string>("LevelKey")
                     .HasColumnType("TEXT");
 
+                b.Property<Guid>("ConcurrencyToken")
+                    .IsConcurrencyToken()
+                    .HasColumnType("TEXT");
+
                 b.PrimitiveCollection<string>("ItemTypes")
                     .IsRequired()
                     .HasColumnType("TEXT");
+
+                b.Property<string>("Origin")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("TEXT")
+                    .HasDefaultValue("FilledFromUnits");
 
                 b.HasKey("ConnectionId", "LevelKey");
 

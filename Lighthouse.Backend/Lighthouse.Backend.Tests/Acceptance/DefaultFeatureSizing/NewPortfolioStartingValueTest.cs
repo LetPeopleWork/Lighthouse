@@ -225,6 +225,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                     Mock.Of<IRbacAdministrationService>(),
                     FeatureOrderingTestHelper.FollowingTheTracker(),
                     new UnitLifecycleService(teams, portfolios, Mock.Of<IUpdateQueueService>(), Mock.Of<IDomainEventDispatcher>(), Mock.Of<IUnitItemTypes>()),
+                    Mock.Of<IUnitItemTypes>(),
                     new FakeLighthouseClock(TestToday.FrozenNow),
                     new OwnerSettingRefusals(connections, Mock.Of<ITerminologyService>()));
 
