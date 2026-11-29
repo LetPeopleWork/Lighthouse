@@ -212,10 +212,10 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var throughput = new RunChartData(RunChartDataGenerator.GenerateRunChartData(OneItemThenNothing));
             var teamMetrics = new Mock<ITeamMetricsService>();
             teamMetrics
-                .Setup(metrics => metrics.GetForecastThroughputStatus(It.IsAny<Team>(), It.IsAny<ThroughputFilterMode>()))
+                .Setup(metrics => metrics.GetForecastThroughputStatus(It.IsAny<Team>(), It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(throughput, false, null));
 
-            return new ForecastService(
+            return new ForecastService(global::Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam, 
                 new NotSoRandomNumberService(),
                 NullLogger<ForecastService>.Instance,
                 teamMetrics.Object,

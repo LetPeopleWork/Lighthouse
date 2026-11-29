@@ -7,6 +7,16 @@ namespace Lighthouse.Backend.API.Helpers
 {
     public static class TeamExtensions
     {
+        extension(TeamSettingDto teamSetting)
+        {
+            /// <summary>The capacity a settings request asks for, with the same values the Team's own columns take from it.</summary>
+            public LeafCapacityValues RequestedCapacity()
+                => new(teamSetting.FeatureWIP, teamSetting.AutomaticallyAdjustFeatureWIP, teamSetting.UseFixedDatesForThroughput, teamSetting.ThroughputHistory,
+                    AsUtc(teamSetting.ThroughputHistoryStartDate), AsUtc(teamSetting.ThroughputHistoryEndDate), teamSetting.ForecastFilterRuleSetJson);
+        }
+
+        private static DateTime? AsUtc(DateTime? day) => day.HasValue ? DateTime.SpecifyKind(day.Value, DateTimeKind.Utc) : null;
+
         extension(Team team)
         {
             public TeamDto CreateTeamDto(List<Portfolio> allPortfolios, DateOnly today, ISet<int>? readablePortfolioIds = null)
@@ -33,8 +43,19 @@ namespace Lighthouse.Backend.API.Helpers
 
             public TeamSettingDto ToTeamSettingDto(LeafCapacityView capacity, DateOnly today)
             {
-                _ = capacity;
-                return new TeamSettingDto(team, today);
+                var window = ThroughputSettings.For(today, capacity.ThroughputHistoryDays, capacity.UseFixedDatesForThroughput,
+                    capacity.ThroughputHistoryStartDate, capacity.ThroughputHistoryEndDate);
+
+                return new TeamSettingDto(team, today)
+                {
+                    ThroughputHistory = capacity.ThroughputHistoryDays,
+                    UseFixedDatesForThroughput = capacity.UseFixedDatesForThroughput,
+                    ThroughputHistoryStartDate = window.StartDate,
+                    ThroughputHistoryEndDate = window.EndDate,
+                    FeatureWIP = capacity.FeatureWip,
+                    AutomaticallyAdjustFeatureWIP = capacity.AutomaticallyAdjustFeatureWip,
+                    ForecastFilterRuleSetJson = capacity.ForecastFilterRuleSetJson,
+                };
             }
 
             public void SyncTeamWithTeamSettings(TeamSettingDto teamSetting)
@@ -47,8 +68,8 @@ namespace Lighthouse.Backend.API.Helpers
                 team.FeatureWIP = teamSetting.FeatureWIP;
                 team.UseFixedDatesForThroughput = teamSetting.UseFixedDatesForThroughput;
                 team.ThroughputHistory = teamSetting.ThroughputHistory;
-                team.ThroughputHistoryStartDate = teamSetting.ThroughputHistoryStartDate.HasValue ? DateTime.SpecifyKind(teamSetting.ThroughputHistoryStartDate.Value, DateTimeKind.Utc) : null;
-                team.ThroughputHistoryEndDate = teamSetting.ThroughputHistoryEndDate.HasValue ? DateTime.SpecifyKind(teamSetting.ThroughputHistoryEndDate.Value, DateTimeKind.Utc) : null;
+                team.ThroughputHistoryStartDate = AsUtc(teamSetting.ThroughputHistoryStartDate);
+                team.ThroughputHistoryEndDate = AsUtc(teamSetting.ThroughputHistoryEndDate);
                 team.WorkItemTypes = teamSetting.WorkItemTypes;
                 team.WorkTrackingSystemConnectionId = teamSetting.WorkTrackingSystemConnectionId;
                 team.AutomaticallyAdjustFeatureWIP = teamSetting.AutomaticallyAdjustFeatureWIP;

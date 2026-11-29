@@ -164,6 +164,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
 
         private ForecastService AForecastService()
             => new(
+                global::Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam,
                 new RandomNumberService(),
                 logger.Object,
                 teamMetricsServiceMock.Object,
@@ -213,7 +214,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
         }
 
         private RunChartData ThroughputOf(Team team)
-            => teamMetricsServiceMock.Object.GetForecastThroughputStatus(team, ThroughputFilterMode.RespectTeamSetting).Throughput;
+            => teamMetricsServiceMock.Object.GetForecastThroughputStatus(team, team.GetThroughputSettings, ThroughputFilterMode.RespectTeamSetting).Throughput;
 
         private async Task<(Feature TheSlowOne, Feature TheOrdinaryOne)> TheForecastOfAPortfolioOneTeamCannotGetThrough()
         {
@@ -249,7 +250,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
 
             var runChart = new RunChartData(RunChartDataGenerator.GenerateRunChartData(throughput));
             teamMetricsServiceMock
-                .Setup(service => service.GetForecastThroughputStatus(team, ThroughputFilterMode.RespectTeamSetting))
+                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), ThroughputFilterMode.RespectTeamSetting))
                 .Returns(new ForecastThroughputStatus(runChart, false, null));
 
             return team;

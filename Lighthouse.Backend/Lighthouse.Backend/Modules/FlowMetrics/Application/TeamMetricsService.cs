@@ -109,29 +109,21 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         }
 
         public ForecastThroughputStatus GetForecastThroughputStatus(Team team, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting)
+            => GetForecastThroughputStatus(team, team.GetThroughputSettings, mode);
+
+        public ForecastThroughputStatus GetForecastThroughputStatus(Team team, Func<DateOnly, ThroughputSettings> windowOn, ThroughputFilterMode mode)
         {
             logger.LogDebug("Getting Forecast Throughput Status for Team {TeamName} (mode: {Mode})", team.Name, mode);
 
-            return GetFromCacheIfExists(team, $"{ForecastStatusMetricIdentifier}_{mode}", () =>
+            var window = windowOn(Clock.Today);
+
+            // The window is part of the key: a Team whose window changed must not be served the status of its old one.
+            return GetFromCacheIfExists(team, $"{ForecastStatusMetricIdentifier}_{mode}_{window.StartDate:yyyy-MM-dd}_{window.EndDate:yyyy-MM-dd}", () =>
             {
-                var unfiltered = ComputeBlackoutAwareThroughput(team);
+                var unfiltered = GetBlackoutAwareThroughputForTeam(team, window.StartDate, window.EndDate, ThroughputFilterMode.SkipFilter);
                 var status = ApplyForecastFilter(team, unfiltered, mode);
                 return status with { HasSufficientData = forecastDataSufficiency.HasEnoughData(status.Throughput) };
             }, logger);
-        }
-
-        private RunChartData ComputeBlackoutAwareThroughput(Team team)
-        {
-            if (team.UseFixedDatesForThroughput)
-            {
-                var endDate = Clock.TodayAsUtcMidnight;
-                var startDate = team.ThroughputHistoryStartDate ?? endDate.AddDays(-(team.ThroughputHistory - 1));
-                var fixedEndDate = team.ThroughputHistoryEndDate ?? endDate;
-
-                return GetBlackoutAwareThroughputForTeam(team, startDate, fixedEndDate, ThroughputFilterMode.SkipFilter);
-            }
-
-            return GetBlackoutAwareThroughputForTeam(team, team.ThroughputHistory);
         }
 
         public RunChartData GetThroughputForTeam(Team team, DateTime startDate, DateTime endDate)
@@ -890,14 +882,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             var closedItemsOfTeam = workItemRepository.DoneItemsOfTeam(team.Id);
 
             return ClosedInDateRange(closedItemsOfTeam, startDate, endDate);
-        }
-
-        private RunChartData GetBlackoutAwareThroughputForTeam(Team team, int historyInCalendarDays)
-        {
-            var endDate = Clock.TodayAsUtcMidnight;
-            var startDate = endDate.AddDays(-(historyInCalendarDays - 1));
-
-            return GetBlackoutAwareThroughputForTeam(team, startDate, endDate, ThroughputFilterMode.SkipFilter);
         }
 
         private ForecastThroughputStatus ApplyForecastFilter(Team team, RunChartData unfiltered, ThroughputFilterMode mode)

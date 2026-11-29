@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
@@ -101,6 +102,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
         protected override void ConfigureAdditionalServices(IServiceCollection services)
         {
             services.RemoveAll<IForecastService>();
+            services.AddLeafCapacity();
             services.AddScoped<IForecastService, ForecastService>();
 
             services.RemoveAll<IDrawStreamFactory>();

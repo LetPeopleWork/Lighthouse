@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Cache;
@@ -278,6 +279,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
         private static void Register(IServiceCollection services, FakeLighthouseClock clock, ScriptedForecasts forecasts)
         {
             services.AddSingleton<ILighthouseClock>(clock);
+            services.AddLeafCapacity();
             services.AddScoped(_ => PortDoubles.PremiumLicence());
             services.AddScoped(_ => PortDoubles.SettingsAsSeeded());
             services.AddScoped(_ => PortDoubles.SignInOff());

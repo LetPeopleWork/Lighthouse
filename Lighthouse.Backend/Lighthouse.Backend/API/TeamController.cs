@@ -45,7 +45,8 @@ namespace Lighthouse.Backend.API
         IBlockedItemService blockedItemService,
         ILicenseService licenseService,
         ILighthouseClock clock,
-        OwnerSettingRefusals ownerSettingRefusals)
+        OwnerSettingRefusals ownerSettingRefusals,
+        ILeafCapacityStore leafCapacityStore)
         : ControllerBase
     {
         internal const int MinStalenessThresholdDays = 0;
@@ -120,12 +121,17 @@ namespace Lighthouse.Backend.API
                 return refusal;
             }
 
+            var cancellationToken = HttpContext?.RequestAborted ?? default;
+
+            // Staged first so the Team's save commits the capacity together with the columns the previous release reads.
+            await leafCapacityStore.Stage(UnitId.ForTeam(teamId), teamSetting.RequestedCapacity(), cancellationToken);
+
             Team? savedTeam = null;
             var outcome = await unitSettings.SaveTeam(teamId, team =>
             {
                 ApplyRequestedSettings(team, teamSetting, canUsePremiumFeatures);
                 savedTeam = team;
-            }, HttpContext?.RequestAborted ?? default);
+            }, cancellationToken);
 
             return AnswerTo(outcome, savedTeam);
         }
@@ -164,22 +170,23 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "teamId")]
         public async Task<ActionResult<TeamSettingDto>> GetTeamSettings(int teamId)
         {
-            var view = await unitSettings.ReadTeamSettings(teamId, HttpContext?.RequestAborted ?? default);
+            var cancellationToken = HttpContext?.RequestAborted ?? default;
+            var view = await unitSettings.ReadTeamSettings(teamId, cancellationToken);
 
-            return view switch
+            if (view is not TeamSettingsView.Found found)
             {
-                TeamSettingsView.Found found => Ok(SettingsOf(found.Team)),
-                _ => NotFound(),
-            };
+                return NotFound();
+            }
+
+            var capacity = await leafCapacityStore.ForTeam(UnitId.ForTeam(found.Team.Id), cancellationToken);
+            return Ok(SettingsOf(found.Team, capacity));
         }
 
-        private TeamSettingDto SettingsOf(Team team)
+        private TeamSettingDto SettingsOf(Team team, LeafCapacityView capacity)
         {
-            var teamSettingDto = new TeamSettingDto(team, clock.Today)
-            {
-                BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(team),
-                ForecastFilterRuleSetJson = forecastFilterRuleService.GetStoredRuleSetJsonForEditing(team),
-            };
+            var teamSettingDto = team.ToTeamSettingDto(capacity, clock.Today);
+            teamSettingDto.BlockedRuleSetJson = blockedItemService.GetEffectiveRuleSetJson(team);
+            teamSettingDto.ForecastFilterRuleSetJson = forecastFilterRuleService.GetStoredRuleSetJsonForEditing(team);
 
             // A stage rule naming a field that went away would come back on the next save and fail its
             // validation, rejecting every later settings save; reading it without that field clears it.

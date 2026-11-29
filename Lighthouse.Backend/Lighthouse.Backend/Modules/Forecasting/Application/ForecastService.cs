@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using Lighthouse.Backend.Models;
@@ -15,6 +16,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
 {
 #pragma warning disable S107 // The run marks the Portfolio's recorded inputs right beside saving its forecasts, so the Portfolio repository joins. Every other collaborator is used on its own, and grouping any of them would invent a concept.
     public class ForecastService(
+        ILeafCapacityStore leafCapacityStore,
         IRandomNumberService randomNumberService,
         ILogger<ForecastService> logger,
         ITeamMetricsService teamMetricsService,
@@ -69,7 +71,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             logger.LogDebug("Running Monte Carlo Forecast When for Team {TeamName} and {RemainingItems} items (mode {Mode}).", team.Name, remainingItems, mode);
 
             var fakeFeature = new Feature(team, remainingItems);
-            await Simulate(Gather([fakeFeature], mode), CancellationToken.None);
+            await Simulate(await Gather([fakeFeature], mode, CancellationToken.None), CancellationToken.None);
 
             logger.LogDebug("Finished running Monte Carlo Forecast When for Team {TeamName} and {RemainingItems} items.", team.Name, remainingItems);
 
@@ -100,7 +102,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
 
             logger.LogDebug("Features that are being forecasted: {Features}", string.Join(",", features.Select(f => f.Name)));
 
-            var gathered = Gather(features, ThroughputFilterMode.RespectTeamSetting);
+            var gathered = await Gather(features, ThroughputFilterMode.RespectTeamSetting, cancellationToken);
             var fresh = FingerprintOf(gathered, instanceDay, portfolio);
             var gatherMs = MillisecondsSince(gatherStart);
 
@@ -153,9 +155,9 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             }
         }
 
-        private GatheredInputs Gather(List<Feature> features, ThroughputFilterMode mode)
+        private async Task<GatheredInputs> Gather(List<Feature> features, ThroughputFilterMode mode, CancellationToken cancellationToken)
         {
-            var throughputByTeam = InitializeThroughputPerTeam(features, mode, out var chipStatusByTeam);
+            var (throughputByTeam, chipStatusByTeam) = await InitializeThroughputPerTeam(features, mode, cancellationToken);
 
             return new GatheredInputs(features, throughputByTeam, chipStatusByTeam, whatTheForecastWaitsFor.Of(features));
         }
@@ -176,21 +178,30 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             UpdateFeatureForecasts(gathered.Features, simulationResults, gathered.ChipStatusByTeam, startForecasts, CreationInstant());
         }
 
+        private async Task<LeafCapacity> CapacityOf(Team team, CancellationToken cancellationToken)
+        {
+            var held = await leafCapacityStore.ForTeam(UnitId.ForTeam(team.Id), cancellationToken);
+            return LeafCapacity.Create(team.Id, held.FeatureWip, held.AutomaticallyAdjustFeatureWip, held.UseFixedDatesForThroughput, held.ThroughputHistoryDays,
+                held.ThroughputHistoryStartDate, held.ThroughputHistoryEndDate, held.ForecastFilterRuleSetJson);
+        }
+
         private sealed record GatheredInputs(
             List<Feature> Features,
             Dictionary<int, RunChartData> ThroughputByTeam,
             Dictionary<int, ForecastThroughputStatus> ChipStatusByTeam,
             ForecastWaits Waits);
 
-        private Dictionary<int, RunChartData> InitializeThroughputPerTeam(IEnumerable<Feature> features, ThroughputFilterMode mode, out Dictionary<int, ForecastThroughputStatus> chipStatusByTeam)
+        private async Task<(Dictionary<int, RunChartData> ThroughputByTeam, Dictionary<int, ForecastThroughputStatus> ChipStatusByTeam)> InitializeThroughputPerTeam(
+            IEnumerable<Feature> features, ThroughputFilterMode mode, CancellationToken cancellationToken)
         {
             var teams = features.SelectMany(f => f.Teams).Distinct().ToList();
             var throughputByTeam = new Dictionary<int, RunChartData>();
-            chipStatusByTeam = new Dictionary<int, ForecastThroughputStatus>();
+            var chipStatusByTeam = new Dictionary<int, ForecastThroughputStatus>();
 
             foreach (var team in teams)
             {
-                var status = teamMetricsService.GetForecastThroughputStatus(team, mode);
+                var capacity = await CapacityOf(team, cancellationToken);
+                var status = teamMetricsService.GetForecastThroughputStatus(team, capacity.ThroughputSettings, mode);
                 chipStatusByTeam[team.Id] = status;
 
                 if (status.Throughput.Total > 0)
@@ -199,7 +210,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
                 }
             }
 
-            return throughputByTeam;
+            return (throughputByTeam, chipStatusByTeam);
         }
 
         /// <summary>

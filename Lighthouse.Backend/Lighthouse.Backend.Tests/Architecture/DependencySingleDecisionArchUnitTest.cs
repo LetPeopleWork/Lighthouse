@@ -903,7 +903,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             var teamMetricsService = new Mock<ITeamMetricsService>();
             teamMetricsService
-                .Setup(service => service.GetForecastThroughputStatus(team, ThroughputFilterMode.RespectTeamSetting))
+                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), ThroughputFilterMode.RespectTeamSetting))
                 .Returns(new ForecastThroughputStatus(throughput, false, null));
 
             var features = TheFixturePortfolio(team, storeDependencies);
@@ -914,7 +914,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             var portfolio = new Portfolio { Id = 1, Name = "Portfolio" };
             portfolio.UpdateFeatures(features);
 
-            var forecastService = new ForecastService(
+            var forecastService = new ForecastService(global::Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam, 
                 new Lighthouse.Backend.Tests.TestDoubles.SeededRandomNumberService(TheSeedBothRunsShare),
                 Mock.Of<ILogger<ForecastService>>(),
                 teamMetricsService.Object,

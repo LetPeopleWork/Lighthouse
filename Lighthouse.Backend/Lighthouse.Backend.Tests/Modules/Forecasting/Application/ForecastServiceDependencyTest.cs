@@ -205,7 +205,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var throughput = new RunChartData(RunChartDataGenerator.GenerateRunChartData(TheThroughputEveryRunForecastsFrom));
 
             teamMetricsServiceMock
-                .Setup(service => service.GetForecastThroughputStatus(team, ThroughputFilterMode.RespectTeamSetting))
+                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), ThroughputFilterMode.RespectTeamSetting))
                 .Returns(new ForecastThroughputStatus(throughput, false, null));
 
             var features = theFeatures(team);
@@ -214,7 +214,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var portfolio = new Portfolio { Id = 1, Name = "Portfolio" };
             portfolio.UpdateFeatures(features);
 
-            var forecastService = new ForecastService(
+            var forecastService = new ForecastService(global::Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam, 
                 new SeededRandomNumberService(TheSeedEveryComparisonShares),
                 logger.Object,
                 teamMetricsServiceMock.Object,

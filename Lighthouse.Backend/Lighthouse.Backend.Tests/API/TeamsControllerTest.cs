@@ -692,7 +692,8 @@ namespace Lighthouse.Backend.Tests.API
                 unitLifecycleMock.Object,
                 Mock.Of<IUnitItemTypes>(),
                 new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow),
-                new OwnerSettingRefusals(workTrackingSystemConnectionRepositoryMock.Object, terminologyServiceMock.Object));
+                new OwnerSettingRefusals(workTrackingSystemConnectionRepositoryMock.Object, terminologyServiceMock.Object),
+                Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam);
         }
     }
 }

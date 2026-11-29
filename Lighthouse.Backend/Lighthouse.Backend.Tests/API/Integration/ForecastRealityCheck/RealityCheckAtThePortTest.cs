@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.Cache;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
@@ -129,6 +130,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
             var forecasts = Forecasts;
 
             services.AddSingleton<ILighthouseClock>(new FakeLighthouseClock(Today));
+            services.AddLeafCapacity();
             services.AddScoped(_ => PortDoubles.PremiumLicence());
             services.AddScoped(_ => PortDoubles.SettingsAsSeeded());
             services.AddSingleton<Cache<string, object>>();

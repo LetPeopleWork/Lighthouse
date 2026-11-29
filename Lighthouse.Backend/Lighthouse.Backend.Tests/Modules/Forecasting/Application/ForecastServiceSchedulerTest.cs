@@ -85,7 +85,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private ForecastService CreateSubject(ThreadsAForecastRoundRanOn round, ForecastSimulationLimits limits)
         {
-            return new ForecastService(
+            return new ForecastService(global::Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam, 
                 new NotSoRandomNumberService(),
                 Mock.Of<ILogger<ForecastService>>(),
                 teamMetricsServiceMock.Object,
@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var team = new Team { Name = "Team", FeatureWIP = 1, Id = 1 };
 
             var runChart = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1]));
-            teamMetricsServiceMock.Setup(x => x.GetForecastThroughputStatus(team, ThroughputFilterMode.RespectTeamSetting)).Returns(new ForecastThroughputStatus(runChart, false, null));
+            teamMetricsServiceMock.Setup(x => x.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), ThroughputFilterMode.RespectTeamSetting)).Returns(new ForecastThroughputStatus(runChart, false, null));
 
             return team;
         }

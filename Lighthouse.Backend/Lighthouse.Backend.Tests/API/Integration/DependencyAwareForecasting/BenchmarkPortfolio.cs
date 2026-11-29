@@ -106,7 +106,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
             var runChart = new RunChartData(RunChartDataGenerator.GenerateRunChartData(history));
 
             teamMetrics
-                .Setup(service => service.GetForecastThroughputStatus(team, ThroughputFilterMode.RespectTeamSetting))
+                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), ThroughputFilterMode.RespectTeamSetting))
                 .Returns(new ForecastThroughputStatus(runChart, false, null));
 
             return team;

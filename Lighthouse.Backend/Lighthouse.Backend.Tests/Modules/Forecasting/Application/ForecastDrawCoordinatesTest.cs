@@ -108,7 +108,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var portfolio = new Portfolio { Id = 1, Name = "Portfolio" };
             portfolio.UpdateFeatures(features);
 
-            var forecastService = new ForecastService(
+            var forecastService = new ForecastService(global::Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam, 
                 new RandomNumberService(),
                 Mock.Of<ILogger<ForecastService>>(),
                 teamMetricsServiceMock.Object,
@@ -129,7 +129,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             var runChart = new RunChartData(RunChartDataGenerator.GenerateRunChartData(throughput));
             teamMetricsServiceMock
-                .Setup(service => service.GetForecastThroughputStatus(team, ThroughputFilterMode.RespectTeamSetting))
+                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), ThroughputFilterMode.RespectTeamSetting))
                 .Returns(new ForecastThroughputStatus(runChart, false, null));
 
             return team;

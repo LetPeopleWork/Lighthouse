@@ -75,7 +75,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private ForecastService CreateSubject(IDrawStreamFactory draws)
         {
-            return new ForecastService(new RandomNumberService(), Mock.Of<ILogger<ForecastService>>(), teamMetricsServiceMock.Object, featureRepositoryMock.Object, Mock.Of<IPortfolioRepository>(), new NothingWaitsForAnything(), new ForecastSimulation(draws, ForecastSimulationLimits.Default), TimeProvider.System);
+            return new ForecastService(global::Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam, new RandomNumberService(), Mock.Of<ILogger<ForecastService>>(), teamMetricsServiceMock.Object, featureRepositoryMock.Object, Mock.Of<IPortfolioRepository>(), new NothingWaitsForAnything(), new ForecastSimulation(draws, ForecastSimulationLimits.Default), TimeProvider.System);
         }
 
         private Team CreateTeam(int[] throughput)
@@ -89,7 +89,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             var runChart = new RunChartData(RunChartDataGenerator.GenerateRunChartData(throughput));
             teamMetricsServiceMock.Setup(x => x.GetCurrentThroughputForTeamForecast(team, ThroughputFilterMode.RespectTeamSetting)).Returns(runChart);
-            teamMetricsServiceMock.Setup(x => x.GetForecastThroughputStatus(team, ThroughputFilterMode.RespectTeamSetting)).Returns(new ForecastThroughputStatus(runChart, false, null));
+            teamMetricsServiceMock.Setup(x => x.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), ThroughputFilterMode.RespectTeamSetting)).Returns(new ForecastThroughputStatus(runChart, false, null));
 
             return team;
         }

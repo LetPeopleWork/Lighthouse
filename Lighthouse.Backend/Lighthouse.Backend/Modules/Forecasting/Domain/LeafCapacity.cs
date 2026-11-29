@@ -45,6 +45,48 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
         }
 #pragma warning restore S107
 
+        /// <summary>The capacity a Team of the previous release held in its own columns.</summary>
+        public static LeafCapacity CopiedFrom(Team team)
+            => Create(team.Id, team.FeatureWIP, team.AutomaticallyAdjustFeatureWIP, team.UseFixedDatesForThroughput, team.ThroughputHistory,
+                team.ThroughputHistoryStartDate, team.ThroughputHistoryEndDate, team.ForecastFilterRuleSetJson);
+
+        /// <param name="today">The instance's calendar day; the record gets no clock because EF builds it.</param>
+        public ThroughputSettings ThroughputSettings(DateOnly today)
+            => Models.ThroughputSettings.For(today, ThroughputHistoryDays, UseFixedDatesForThroughput, ThroughputHistoryStartDate, ThroughputHistoryEndDate);
+
+        public void Take(int featureWip, bool automaticallyAdjustFeatureWip, bool useFixedDatesForThroughput, int throughputHistoryDays, DateTime? throughputHistoryStartDate, DateTime? throughputHistoryEndDate, string? forecastFilterRuleSetJson)
+        {
+            FeatureWip = featureWip;
+            AutomaticallyAdjustFeatureWip = automaticallyAdjustFeatureWip;
+            UseFixedDatesForThroughput = useFixedDatesForThroughput;
+            ThroughputHistoryDays = throughputHistoryDays;
+            ThroughputHistoryStartDate = throughputHistoryStartDate;
+            ThroughputHistoryEndDate = throughputHistoryEndDate;
+            ForecastFilterRuleSetJson = forecastFilterRuleSetJson;
+        }
+
+        /// <summary>
+        /// A rolled-back release saved the Team's columns without this record, so on the next start the columns are
+        /// the newer values and the record takes them.
+        /// </summary>
+        public void TakeTheColumnsOf(Team team)
+        {
+            if (!HoldsTheColumnsOf(team))
+            {
+                Take(team.FeatureWIP, team.AutomaticallyAdjustFeatureWIP, team.UseFixedDatesForThroughput, team.ThroughputHistory,
+                    team.ThroughputHistoryStartDate, team.ThroughputHistoryEndDate, team.ForecastFilterRuleSetJson);
+            }
+        }
+
+        private bool HoldsTheColumnsOf(Team team)
+            => FeatureWip == team.FeatureWIP
+               && AutomaticallyAdjustFeatureWip == team.AutomaticallyAdjustFeatureWIP
+               && UseFixedDatesForThroughput == team.UseFixedDatesForThroughput
+               && ThroughputHistoryDays == team.ThroughputHistory
+               && ThroughputHistoryStartDate == team.ThroughputHistoryStartDate
+               && ThroughputHistoryEndDate == team.ThroughputHistoryEndDate
+               && ForecastFilterRuleSetJson == team.ForecastFilterRuleSetJson;
+
         private static LeafCapacity WithValues(int featureWip, bool automaticallyAdjustFeatureWip, bool useFixedDatesForThroughput, int throughputHistoryDays, DateTime? throughputHistoryStartDate, DateTime? throughputHistoryEndDate, string? forecastFilterRuleSetJson)
             => new()
             {

@@ -53,20 +53,6 @@ namespace Lighthouse.Backend.Models
         /// instance's calendar day arrives as a parameter rather than from an injected clock.
         /// </param>
         public ThroughputSettings GetThroughputSettings(DateOnly today)
-        {
-            var todayAtMidnightUtc = InstanceCalendar.AsUtcMidnight(today);
-            var startDate = todayAtMidnightUtc.AddDays(-(ThroughputHistory - 1));
-            var endDate = todayAtMidnightUtc;
-            var numberOfDays = ThroughputHistory;
-
-            if (UseFixedDatesForThroughput)
-            {
-                startDate = ThroughputHistoryStartDate ?? startDate;
-                endDate = ThroughputHistoryEndDate ?? endDate;
-                numberOfDays = (endDate - startDate).Days + 1;
-            }
-
-            return new ThroughputSettings(DateTime.SpecifyKind(startDate, DateTimeKind.Utc), DateTime.SpecifyKind(endDate, DateTimeKind.Utc), numberOfDays);
-        }
+            => ThroughputSettings.For(today, ThroughputHistory, UseFixedDatesForThroughput, ThroughputHistoryStartDate, ThroughputHistoryEndDate);
     }
 }

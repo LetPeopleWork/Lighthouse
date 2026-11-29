@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using System.Diagnostics;
 using Lighthouse.Backend.Models.Forecast;
@@ -53,7 +54,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
         {
             var benchmark = new BenchmarkPortfolio().Build();
 
-            var forecastService = new ForecastService(
+            var forecastService = new ForecastService(global::Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam, 
                 new RandomNumberService(),
                 Mock.Of<ILogger<ForecastService>>(),
                 benchmark.TeamMetrics,

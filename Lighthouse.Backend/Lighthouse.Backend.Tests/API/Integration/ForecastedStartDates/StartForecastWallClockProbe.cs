@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
             var portfolio = new Portfolio { Id = 1, Name = "Probe Portfolio" };
             portfolio.UpdateFeatures(features);
 
-            var forecastService = new ForecastService(
+            var forecastService = new ForecastService(global::Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam, 
                 new RandomNumberService(),
                 Mock.Of<ILogger<ForecastService>>(),
                 teamMetrics.Object,
@@ -120,7 +120,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
             var throughput = new RunChartData(RunChartDataGenerator.GenerateRunChartData(history));
 
             teamMetrics
-                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<ThroughputFilterMode>()))
+                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(throughput, false, null));
 
             return team;

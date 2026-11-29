@@ -100,6 +100,8 @@ namespace Lighthouse.Backend.Tests.Architecture
         // The outside types that reach Forecasting's Domain. The list only shrinks.
         private static readonly string[] OutsideTypesReachingTheDomain =
         [
+            // The database context maps Forecasting's own leaf-capacity record to its table.
+            "Lighthouse.Backend.Data.LighthouseAppContext",
         ];
 
         // The outside types, besides the API, the composition root and Refinement, that reach Forecasting's Application.

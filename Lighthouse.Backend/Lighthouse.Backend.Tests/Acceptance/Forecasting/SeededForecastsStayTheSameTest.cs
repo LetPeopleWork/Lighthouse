@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.Cache;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
@@ -237,6 +238,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
                 CoresSeen = CoresTheInstanceIsGiven,
             });
             services.AddSingleton<ForecastSimulation>();
+            services.AddLeafCapacity();
             services.AddScoped<IForecastService, ForecastService>();
         }
     }

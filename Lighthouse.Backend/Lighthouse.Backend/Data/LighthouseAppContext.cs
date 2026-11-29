@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Lighthouse.Backend.Modules.Forecasting.Domain;
+using Microsoft.EntityFrameworkCore;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models.Encryption;
@@ -35,6 +36,8 @@ namespace Lighthouse.Backend.Data
         private static readonly JsonSerializerOptions RefreshFindingsJson = new(JsonSerializerDefaults.Web) { PropertyNameCaseInsensitive = true };
 
         public DbSet<Team> Teams { get; set; } = null!;
+
+        public DbSet<LeafCapacity> LeafCapacities { get; set; } = null!;
 
         public DbSet<Feature> Features { get; set; } = null!;
 
@@ -327,6 +330,13 @@ namespace Lighthouse.Backend.Data
                 entity.Property(r => r.Source);
 
                 entity.HasIndex(r => new { r.FeatureId, r.ReferenceId }).IsUnique();
+            });
+
+            modelBuilder.Entity<LeafCapacity>(capacity =>
+            {
+                capacity.HasKey(c => c.TeamId);
+                capacity.Property(c => c.TeamId).ValueGeneratedNever();
+                capacity.HasOne(c => c.Team).WithOne().HasForeignKey<LeafCapacity>(c => c.TeamId).OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Entity<Team>()

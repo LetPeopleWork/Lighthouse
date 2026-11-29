@@ -1,3 +1,6 @@
+using Lighthouse.Backend.Platform.Seeding;
+using Lighthouse.Backend.Modules.Forecasting.Adapters.Startup;
+using Lighthouse.Backend.Modules.Forecasting;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Lighthouse.Backend.Cache;
@@ -134,10 +137,18 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             {
                 var demoData = scope.ServiceProvider.GetRequiredService<IDemoDataService>();
                 await demoData.LoadScenarios([.. demoData.GetAllScenarios()]);
-                return;
+            }
+            else
+            {
+                UpgradeFixture.WriteTheInstallation(scope.ServiceProvider, Today);
             }
 
-            UpgradeFixture.WriteTheInstallation(scope.ServiceProvider, Today);
+            // As this release starts on the installation: every Team's forecasting inputs are copied to Forecasting.
+            using var start = harness.NewScope();
+            foreach (var seeder in start.ServiceProvider.GetServices<ISeeder>().OfType<LeafCapacitySeeder>())
+            {
+                await seeder.Seed();
+            }
         }
 
         private static async Task RefreshEveryUnit(ServicePortHarness harness)
@@ -304,6 +315,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 CoresSeen = 4,
             });
             services.AddSingleton<ForecastSimulation>();
+            services.AddLeafCapacity();
             services.AddScoped<IForecastService, ForecastService>();
         }
 

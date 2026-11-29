@@ -286,7 +286,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var team = new Team { Id = id, Name = $"Team {id}", FeatureWIP = featureWip };
 
             teamMetrics
-                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<ThroughputFilterMode>()))
+                .Setup(service => service.GetForecastThroughputStatus(team, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(new RunChartData(RunChartDataGenerator.GenerateRunChartData(history)), false, null));
 
             return team;
@@ -307,7 +307,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var portfolio = new Portfolio { Id = 1, Name = "Portfolio" };
             portfolio.UpdateFeatures(features);
 
-            var forecastService = new ForecastService(
+            var forecastService = new ForecastService(global::Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam, 
                 new RandomNumberService(),
                 Mock.Of<ILogger<ForecastService>>(),
                 teamMetrics.Object,
@@ -334,7 +334,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             return ForecastRunPlan.For(rows, throughput, ForecastWaits.Nothing);
         }
 
-        private RunChartData TheThroughputOf(Team team) => teamMetrics.Object.GetForecastThroughputStatus(team).Throughput;
+        private RunChartData TheThroughputOf(Team team) => teamMetrics.Object.GetForecastThroughputStatus(team, team.GetThroughputSettings, ThroughputFilterMode.RespectTeamSetting).Throughput;
 
         private static StartForecast TheStartOf(Feature feature, Team? team = null)
             => feature.StartForecasts.Single(forecast => forecast.TeamId == team?.Id);

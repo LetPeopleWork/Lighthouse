@@ -37,7 +37,8 @@ namespace Lighthouse.Backend.API
         IUnitLifecycle unitLifecycle,
         IUnitItemTypes unitItemTypes,
         ILighthouseClock clock,
-        OwnerSettingRefusals ownerSettingRefusals)
+        OwnerSettingRefusals ownerSettingRefusals,
+        ILeafCapacityStore leafCapacityStore)
         : ControllerBase
     {
         [CheckedInHandler("Returns only the Teams, and the Portfolios they work for, that the caller may read.")]
@@ -162,6 +163,9 @@ namespace Lighthouse.Backend.API
                     });
                 }
             }
+
+            // Keyed through the new Team, so the create's own save gives the capacity the Team's id.
+            await leafCapacityStore.StageForNewTeam(newTeam, teamSetting.RequestedCapacity(), cancellationToken);
 
             if (await unitLifecycle.CreateTeam(newTeam, cancellationToken) is UnitSaveOutcome.ItemTypeNotMapped refused)
             {

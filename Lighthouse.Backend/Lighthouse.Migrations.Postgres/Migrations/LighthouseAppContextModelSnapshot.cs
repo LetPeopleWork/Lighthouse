@@ -17,7 +17,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129114746_AddConnectionLevelMappingOrigin";
+    public override string LastMigrationId => "20261129130640_AddLeafCapacities";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2068,6 +2068,37 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.ToTable("WriteBackMappingDefinition");
             });
 
+        modelBuilder.Entity("Lighthouse.Backend.Modules.Forecasting.Domain.LeafCapacity", b =>
+            {
+                b.Property<int>("TeamId")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("AutomaticallyAdjustFeatureWip")
+                    .HasColumnType("boolean");
+
+                b.Property<int>("FeatureWip")
+                    .HasColumnType("integer");
+
+                b.Property<string>("ForecastFilterRuleSetJson")
+                    .HasColumnType("text");
+
+                b.Property<int>("ThroughputHistoryDays")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("ThroughputHistoryEndDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime?>("ThroughputHistoryStartDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("UseFixedDatesForThroughput")
+                    .HasColumnType("boolean");
+
+                b.HasKey("TeamId");
+
+                b.ToTable("LeafCapacities");
+            });
+
         modelBuilder.Entity("Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.ConnectionLevelMappingRecord", b =>
             {
                 b.Property<int>("ConnectionId")
@@ -2553,6 +2584,17 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.Navigation("AdditionalFieldDefinition");
 
                 b.Navigation("WorkTrackingSystemConnection");
+            });
+
+        modelBuilder.Entity("Lighthouse.Backend.Modules.Forecasting.Domain.LeafCapacity", b =>
+            {
+                b.HasOne("Lighthouse.Backend.Models.Team", "Team")
+                    .WithOne()
+                    .HasForeignKey("Lighthouse.Backend.Modules.Forecasting.Domain.LeafCapacity", "TeamId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Team");
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.ConnectionLevelMappingRecord", b =>

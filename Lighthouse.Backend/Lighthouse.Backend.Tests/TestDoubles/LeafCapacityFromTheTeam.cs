@@ -1,0 +1,38 @@
+using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+
+namespace Lighthouse.Backend.Tests.TestDoubles
+{
+    /// <summary>
+    /// Answers every Team's capacity with the values of its own columns, as the upgrade copies them, and keeps what is
+    /// staged so a test can read it back. A Team it cannot find holds today's defaults.
+    /// </summary>
+    public sealed class LeafCapacityFromTheTeam(Func<int, Task<Team?>> teamOf) : ILeafCapacityStore
+    {
+        public static LeafCapacityFromTheTeam OfNoTeam => new(_ => Task.FromResult<Team?>(null));
+
+        public List<(UnitId Team, LeafCapacityValues Capacity)> Staged { get; } = [];
+
+        public Task<IReadOnlyList<LeafCapacityView>> All(CancellationToken cancellationToken)
+            => Task.FromResult<IReadOnlyList<LeafCapacityView>>([]);
+
+        public async Task<LeafCapacityView> ForTeam(UnitId team, CancellationToken cancellationToken)
+            => await teamOf(team.Number) is { } stored
+                ? new LeafCapacityView(team, stored.FeatureWIP, stored.AutomaticallyAdjustFeatureWIP, stored.UseFixedDatesForThroughput, stored.ThroughputHistory,
+                    stored.ThroughputHistoryStartDate, stored.ThroughputHistoryEndDate, stored.ForecastFilterRuleSetJson)
+                : new LeafCapacityView(team, 0, false, false, Team.DefaultThroughputHistoryDays, null, null, null);
+
+        public Task Stage(UnitId team, LeafCapacityValues capacity, CancellationToken cancellationToken)
+        {
+            Staged.Add((team, capacity));
+            return Task.CompletedTask;
+        }
+
+        public Task StageForNewTeam(Team team, LeafCapacityValues capacity, CancellationToken cancellationToken)
+        {
+            Staged.Add((UnitId.ForTeam(team.Id), capacity));
+            return Task.CompletedTask;
+        }
+    }
+}

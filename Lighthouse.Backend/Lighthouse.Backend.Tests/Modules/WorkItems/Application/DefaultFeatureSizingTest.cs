@@ -234,14 +234,14 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 {
                     var theTeam = team;
                     teamMetrics
-                        .Setup(metrics => metrics.GetForecastThroughputStatus(theTeam, It.IsAny<ThroughputFilterMode>()))
+                        .Setup(metrics => metrics.GetForecastThroughputStatus(theTeam, It.IsAny<Func<DateOnly, ThroughputSettings>>(), It.IsAny<ThroughputFilterMode>()))
                         .Returns(new ForecastThroughputStatus(new RunChartData(RunChartDataGenerator.GenerateRunChartData([3, 3, 3])), false, null));
                     theTeam.FeatureWIP = 1;
                 }
 
                 featureRepository.Holds(portfolio.Features);
 
-                var forecastService = new ForecastService(
+                var forecastService = new ForecastService(global::Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam, 
                     new RandomNumberService(),
                     Mock.Of<ILogger<ForecastService>>(),
                     teamMetrics.Object,
