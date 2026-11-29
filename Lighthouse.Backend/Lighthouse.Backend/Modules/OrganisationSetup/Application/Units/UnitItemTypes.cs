@@ -23,7 +23,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             var level = LevelId.Of(unit);
             var mapping = await mappingStore.ForConnection(connection.Id, cancellationToken);
 
-            switch (mapping.Resolve(level, unit.WorkItemTypes))
+            var resolved = mapping.Resolve(level, unit.WorkItemTypes);
+            switch (resolved)
             {
                 case ResolveOutcome.TypeNotMapped refused:
                     return new UnitSaveOutcome.ItemTypeNotMapped(refused.Type, await UnitWordOf(level, cancellationToken), connection.Name);
@@ -31,7 +32,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
                     unit.ReadOnly(subset.Types, ConnectionMapping.NeedsItemTypes(connection.WorkTrackingSystem, subset.Types));
                     return null;
                 default:
-                    throw new InvalidOperationException($"Resolving the item types of {level.Key} {unit.Id} answered {mapping.Resolve(level, unit.WorkItemTypes)}, which no save knows how to take.");
+                    throw new InvalidOperationException($"Resolving the item types of {level.Key} {unit.Id} answered {resolved}, which no save knows how to take.");
             }
         }
 
