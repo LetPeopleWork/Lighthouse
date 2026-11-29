@@ -1,0 +1,35 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingStore.cs",
+      "**/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs",
+      "**/Modules/OrganisationSetup/Domain/UnitTypeLossNotice.cs",
+      "**/API/Helpers/UnitRefusals.cs",
+      "**/Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs",
+      "**/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs",
+      "**/Modules/OrganisationSetup/Application/TerminologyService.cs",
+      "**/Modules/Forecasting/Adapters/Startup/LeafCapacitySeeder.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Lighthouse.Backend.Tests.Acceptance.OneStructure|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup|FullyQualifiedName~TerminologyServiceTest|FullyQualifiedName~LeafCapacityStoreTest|FullyQualifiedName~Lighthouse.Backend.Tests.API.Helpers.UnitRefusalsTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers&FullyQualifiedName!~IntegrationTest&FullyQualifiedName!~Tests.Contracts&FullyQualifiedName!~Tests.Architecture&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

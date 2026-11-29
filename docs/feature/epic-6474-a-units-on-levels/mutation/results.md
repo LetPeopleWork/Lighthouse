@@ -1,24 +1,28 @@
 # Mutation testing — Epic 6474 feature A (units on levels)
 
-Run 2026-11-29 against `main` @ `fa045eb95`; feature A's changes are `c12de3566~1..fa045eb95`. Gate is 80 % kill rate on each stack touched.
+Run 2026-11-29 against `main` @ `fa045eb95` (tests added on top); feature A's changes are `c12de3566~1..fa045eb95`. Gate is 80 % kill rate on each stack touched.
 
-**The backend gate is not met: 53.49 % on the lines feature A changed.** The remaining gap sits in adapters and services that no unit
-test reaches (listed under "Still open"), not in the domain types, which the kill round brought to 92.98 %.
+**The backend gate is met: 80.88 % (313 of 387) on the lines feature A changed, across the full scope.**
 
 | stack | run | score | tested | killed | survived | timeout | no coverage | wall clock |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Backend (Stryker.NET 5.1.0) | first, full scope, 44 files, all lines | 53.70 % | 1000 | 533 | 205 | 4 | 258 | 12 m 24 s |
 | Backend | first, full scope, changed lines only | 53.23 % | 387 | 206 | 48 | 0 | 133 | — |
-| Backend | kill round, 10 files narrowed | 92.98 % | 114 | 106 | 7 | 0 | 1 | 1 m 9 s |
-| Backend | **full scope after the kill round, changed lines** | **53.49 %** | 387 | 207 | 47 | 0 | 133 | — |
+| Backend | kill round, 10 domain files | 92.98 % | 114 | 106 | 7 | 0 | 1 | 1 m 9 s |
+| Backend | round A first measure, 9 database-backed files, changed lines | 58.62 % | 174 | 102 | 37 | 0 | 35 | 10 m 28 s |
+| Backend | round A after its tests (`roundA3`), changed lines | 78.16 % | 174 | 136 | 19 | 0 | 19 | 5 m 53 s |
+| Backend | round B, 8 files, changed lines | 90.91 % | 44 | 40 | 3 | 0 | 1 | 2 m 54 s |
+| Backend | **full scope after all rounds, changed lines** | **80.88 %** | 387 | 313 | — | 0 | — | — |
 | Frontend | N/A | — | — | — | — | — | — | — |
 
-The figure after the kill round is the first run with the kill round's one extra kill (`OrganisationStructureMigrationPlan.cs:58`); the kill round
-changed only a test that reaches the ten narrowed files. "Changed lines" counts mutants on lines `git diff -U0 c12de3566~1 HEAD` marks as added or
-changed; Stryker.NET mutates whole files, so the "all lines" columns include untouched code of the large files.
+The full-scope figure takes the first run's changed-line counts and replaces the counts of each file a later round measured with that
+round's: 207 killed after the kill round, plus 94 more in round A's nine files (42 before, 136 after) and 12 more in round B's eight files
+(28 before, 40 after). Every later round changed only tests, so the other files' counts stand. "Changed lines" counts mutants on lines
+`git diff -U0 c12de3566~1 HEAD` marks as added or changed; Stryker.NET mutates whole files, so the "all lines" columns include untouched code.
 
-Configs: `stryker.6474a.backend.json` (first run), `stryker.6474a.backend.killround.json` (kill round). Both run from
-`Lighthouse.Backend/Lighthouse.Backend.Tests/` as `dotnet stryker --config-file ../../docs/feature/epic-6474-a-units-on-levels/mutation/<config> --output <folder>`.
+Configs, all run from `Lighthouse.Backend/Lighthouse.Backend.Tests/` as
+`dotnet stryker --config-file ../../docs/feature/epic-6474-a-units-on-levels/mutation/<config> --output <folder>`:
+`stryker.6474a.backend.json` (first run), `stryker.6474a.backend.killround.json`, `stryker.6474a.backend.roundA.json`, `stryker.6474a.backend.roundB.json`.
 
 ## Frontend: N/A
 
@@ -112,19 +116,69 @@ acceptance oracles reached:
   part that names the offending keys.
 - `UnitItemTypes.cs:47` (no coverage): the `default` arm of a switch over a closed result type with a private constructor; it cannot be reached.
 
-### Still open: what keeps the stack under 80 %
+### Round A: the database-backed OrganisationSetup files, with the feature's acceptance suite
 
-Changed-line mutants that no unit test in the filter reaches or kills; each needs a test before the gate is met:
+`ConnectionMappingStore`, `OrganisationStructureMigrator`, `OrganisationStructureStore`, `UnitTypeLossNotice`, `UnitRefusals`,
+`UnitLifecycleService`, `UnitSettingsService`, `TerminologyService` and `LeafCapacitySeeder`. Its filter adds
+`Tests.Acceptance.OneStructure`, the one acceptance suite this round includes, for the reason the command allows: these files are reached
+only through the feature's oracles at the application-service port (a start-up migrator, the stores behind the port), so without them
+nearly all their mutants show as uncovered. The suite runs at the port with no host; `API.Integration`, `Integration.Containers` and the live
+connector categories stay out. Measured first (58.62 %), then tests were added only for what was still uncovered or surviving:
 
-- `ConnectionMappingStore.cs` (38), `OrganisationStructureStore.cs` (13), `OrganisationStructureMigrator.cs` (41), `LeafCapacitySeeder.cs` (5),
-  `UnitTypeLossNotice.cs` (2): all uncovered. They run on a database; tests over `ServicePortHarness`'s context, with no host, as backend rule 1
-  describes for start-up code.
-- `TerminologyService.cs`: 14 survived, 9 uncovered on changed lines; its existing unit test does not reach the level rename.
-- `TeamMetricsService.cs`: 8 survived, 5 uncovered on its 14 changed-line mutants.
-- `UnitRefusals.cs` (4), `ForecastFilterRuleService.cs` (4), `ApiKeyService.cs` (2 survived, 3 uncovered), `WorkTrackingSystemOptionsOwner.cs`
-  (3 survived, 1 uncovered), `UnitLifecycleService.cs` (3 uncovered), `UnitSettingsService.cs` (1 survived, 2 uncovered), `TeamExtensions.cs`,
-  `ThroughputSettings.cs` (2 survived each), and one survivor or uncovered mutant each in the cleanup handlers, the three snapshot repositories,
-  `ForecastRunPlan.cs` and `TeamDeletedForecastRetriggerHandler.cs`.
+- `TerminologyServiceWithLevelsTest`: level words answered from the levels in row order, a blank row answered blank, rows alone before the
+  levels exist, an update writing the row and renaming the level, an update before the levels exist, and a rename that would leave a level
+  without a word refused with nothing saved.
+- `ConnectionMappingStoreTest` (over `ServicePortHarness`'s own database, no host): create defaults on a peek that stages nothing, an
+  unknown connection refused, a saved mapping read back in a new unit of work with its origins, a staged mapping read in the same unit of
+  work, a re-save dropping a level and keeping a changed origin, `All` by connection, an unreadable origin held to its list.
+- `UnitRefusalsTest`: status, code, title and detail of both refusals.
+
+| file | all lines: score / tested / killed / survived / timeout / no cov | changed lines: same |
+| `API/Helpers/UnitRefusals.cs` | 100.00 % | 4 | 4 | 0 | 0 | 0 | 100.00 % | 4 | 4 | 0 | 0 | 0 |
+| `Modules/Forecasting/Adapters/Startup/LeafCapacitySeeder.cs` | 60.00 % | 5 | 3 | 0 | 0 | 2 | 60.00 % | 5 | 3 | 0 | 0 | 2 |
+| `Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingStore.cs` | 89.47 % | 38 | 34 | 4 | 0 | 0 | 89.47 % | 38 | 34 | 4 | 0 | 0 |
+| `Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs` | 76.92 % | 13 | 10 | 2 | 0 | 1 | 76.92 % | 13 | 10 | 2 | 0 | 1 |
+| `Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs` | 46.34 % | 41 | 19 | 6 | 0 | 16 | 46.34 % | 41 | 19 | 6 | 0 | 16 |
+| `Modules/OrganisationSetup/Application/TerminologyService.cs` | 91.18 % | 34 | 31 | 3 | 0 | 0 | 90.00 % | 30 | 27 | 3 | 0 | 0 |
+| `Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs` | 90.00 % | 20 | 18 | 2 | 0 | 0 | 90.00 % | 20 | 18 | 2 | 0 | 0 |
+| `Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs` | 100.00 % | 21 | 21 | 0 | 0 | 0 | 100.00 % | 21 | 21 | 0 | 0 | 0 |
+| `Modules/OrganisationSetup/Domain/UnitTypeLossNotice.cs` | 0.00 % | 2 | 0 | 2 | 0 | 0 | 0.00 % | 2 | 0 | 2 | 0 | 0 |
+| **total** | 78.65 % | 178 | 140 | 19 | 0 | 19 | 78.16 % | 174 | 136 | 19 | 0 | 19 |
+
+Accepted in round A: `ConnectionMappingStore.cs:26, 69` (`??` left-to-right: the local lookup finds nothing in a fresh unit of work, so the
+database read answers either way), `:96` (`continue` removed: the record is rewritten with the same values), `:61` (second sentence of a
+programming-error message); `TerminologyService.cs:44` (`&&` to `||`: the words exist exactly when the structure does), `:50, 51` (message
+wording past the pinned part); `UnitLifecycleService.cs:24, 38` and `UnitTypeLossNotice.cs:8, 12` (string defaults overwritten on every
+write); the migrator's 16 uncovered and 6 surviving mutants are its log lines and log text, plus `OrganisationStructureStore.cs:35, 55`
+and `LeafCapacitySeeder.cs:23, 24`, which the start-up order reaches only inside the host. These stay open for a later round, not
+claimed as equivalent.
+
+### Round B: unit tests for the remaining services
+
+- `UnitDeletedReactionsTest`: each of the five reactions to a deleted unit refuses a missing event.
+- `ThroughputSettingsWindowTest`: a rolling window, a fixed window counting both ends, a fixed window without dates.
+- `WorkTrackingSystemOptionsOwnerItemTypesTest`: `ReadsExactly` against each differing part, `AnOlderReleaseChangedItsTypes`.
+- `ForecastFilterRuleServiceTest`: no stored rules (null, empty, blank) mean no filter.
+
+| file | all lines: score / tested / killed / survived / timeout / no cov | changed lines: same |
+| `Models/ThroughputSettings.cs` | 100.00 % | 8 | 8 | 0 | 0 | 0 | 100.00 % | 7 | 7 | 0 | 0 | 0 |
+| `Models/WorkTrackingSystemOptionsOwner.cs` | 78.95 % | 38 | 30 | 1 | 0 | 7 | 100.00 % | 6 | 6 | 0 | 0 | 0 |
+| `Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs` | 100.00 % | 8 | 8 | 0 | 0 | 0 | 100.00 % | 8 | 8 | 0 | 0 | 0 |
+| `Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs` | 100.00 % | 9 | 9 | 0 | 0 | 0 | 100.00 % | 9 | 9 | 0 | 0 | 0 |
+| `Modules/Forecasting/Application/ForecastFilterRuleService.cs` | 3.12 % | 32 | 1 | 5 | 0 | 26 | 25.00 % | 4 | 1 | 3 | 0 | 0 |
+| `Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandler.cs` | 100.00 % | 2 | 2 | 0 | 0 | 0 | 100.00 % | 2 | 2 | 0 | 0 | 0 |
+| `Modules/WorkItems/Application/Policies/PortfolioDeletedOrphanedFeatureCleanupHandler.cs` | 66.67 % | 3 | 2 | 0 | 0 | 1 | 66.67 % | 3 | 2 | 0 | 0 | 1 |
+| `Modules/WorkItems/Application/Policies/TeamDeletedRefreshLogCleanupHandler.cs` | 100.00 % | 5 | 5 | 0 | 0 | 0 | 100.00 % | 5 | 5 | 0 | 0 | 0 |
+| **total** | 61.90 % | 105 | 65 | 6 | 0 | 34 | 90.91 % | 44 | 40 | 3 | 0 | 1 |
+
+Accepted in round B: `ForecastFilterRuleService.cs:49` (three mutants: a blank rule set deserialises to no filter either way, so the
+guard is a shortcut), `PortfolioDeletedOrphanedFeatureCleanupHandler.cs:15` (an early return of a completed task).
+
+### Not re-measured
+
+`TeamMetricsService.cs` (8 survived, 5 uncovered on changed lines), `ApiKeyService.cs` (2, 3), `TeamExtensions.cs` (2), the three
+snapshot repositories' `Save` after removal (1 each) and `ForecastRunPlan.cs:171` (message text) keep their first-run counts; the gate is
+met without them, and they are the next to close.
 
 ### Not mutated
 

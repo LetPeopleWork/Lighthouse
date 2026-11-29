@@ -1,0 +1,24 @@
+using Lighthouse.Backend.Modules.Forecasting.Application;
+using Lighthouse.Backend.Modules.Licensing.Contracts;
+using Lighthouse.Backend.Modules.WorkItems.Application;
+using Lighthouse.Backend.Models;
+using Moq;
+
+namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
+{
+    /// <summary>The forecast filter a Team's stored rules give, on an instance that may use premium features.</summary>
+    [TestFixture]
+    public class ForecastFilterRuleServiceTest
+    {
+        private static ForecastFilterRuleService Subject()
+            => new(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider(), Mock.Of<ILicenseService>(license => license.CanUsePremiumFeatures()));
+
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("   ")]
+        public void No_stored_rules_mean_no_filter(string? storedRuleSetJson)
+        {
+            Assert.That(Subject().GetEffectiveRuleSet(storedRuleSetJson), Is.Null);
+        }
+    }
+}

@@ -1,0 +1,34 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Models/WorkTrackingSystemOptionsOwner.cs",
+      "**/Models/ThroughputSettings.cs",
+      "**/Modules/Forecasting/Application/ForecastFilterRuleService.cs",
+      "**/Modules/Access/Application/UnitDeletedMembershipCleanupHandler.cs",
+      "**/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs",
+      "**/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandler.cs",
+      "**/Modules/WorkItems/Application/Policies/PortfolioDeletedOrphanedFeatureCleanupHandler.cs",
+      "**/Modules/WorkItems/Application/Policies/TeamDeletedRefreshLogCleanupHandler.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Lighthouse.Backend.Tests.Modules.UnitDeletedReactionsTest|FullyQualifiedName~Lighthouse.Backend.Tests.Models.ThroughputSettingsWindowTest|FullyQualifiedName~Lighthouse.Backend.Tests.Models.WorkTrackingSystemOptionsOwnerItemTypesTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Forecasting.Application.ForecastFilterRuleServiceTest|FullyQualifiedName~Lighthouse.Backend.Tests.Models.WorkTrackingSystemOptionsOwnerTest|FullyQualifiedName~UnitDeletedMembershipCleanupHandlerTest|FullyQualifiedName~UnitDeletedSnapshotCleanupHandlerTest|FullyQualifiedName~TeamDeletedForecastRetriggerHandlerTest|FullyQualifiedName~PortfolioDeletedOrphanedFeatureCleanupHandlerTest|FullyQualifiedName~TeamDeletedRefreshLogCleanupHandlerTest|FullyQualifiedName~RefinementViewQueryTest)&FullyQualifiedName!~IntegrationTest&FullyQualifiedName!~Tests.Acceptance&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Tests.Contracts&FullyQualifiedName!~Tests.Architecture&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
