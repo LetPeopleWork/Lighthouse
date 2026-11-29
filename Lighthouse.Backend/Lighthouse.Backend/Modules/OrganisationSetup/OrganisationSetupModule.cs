@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
@@ -16,7 +17,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
             serviceCollection.AddScoped<IWorkTrackingSystemConnectionUsage, WorkTrackingSystemConnectionUsage>();
             serviceCollection.AddScoped<IAppSettingService, AppSettingService>();
             serviceCollection.AddScoped<IOptionalFeatureReader, OptionalFeatureReader>();
-            serviceCollection.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures.IOptionalFeatureStore, OptionalFeatureStore>();
+            serviceCollection.AddScoped<IOptionalFeatureStore, OptionalFeatureStore>();
             serviceCollection.AddScoped<IFeatureOrderingPolicyProvider, FeatureOrderingPolicyProvider>();
             serviceCollection.AddScoped<IFeatureOrdering, FeatureOrdering>();
             serviceCollection.AddScoped<IFeatureRankSeeder, FeatureRankSeeder>();

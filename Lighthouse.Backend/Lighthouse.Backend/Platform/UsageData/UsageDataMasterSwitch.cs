@@ -1,4 +1,3 @@
-using Lighthouse.Backend.Models.OptionalFeatures;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 
