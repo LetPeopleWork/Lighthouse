@@ -22,9 +22,13 @@ namespace Lighthouse.Backend.Tests.TestDoubles
 
         public async Task<LeafCapacityView> ForTeam(UnitId team, CancellationToken cancellationToken)
             => await teamOf(team.Number) is { } stored
-                ? new LeafCapacityView(team, stored.FeatureWIP, stored.UseFixedDatesForThroughput, stored.ThroughputHistory,
-                    stored.ThroughputHistoryStartDate, stored.ThroughputHistoryEndDate, stored.ForecastFilterRuleSetJson)
+                ? CapacityOf(team, stored)
                 : new LeafCapacityView(team, 0, false, Team.DefaultThroughputHistoryDays, null, null, null);
+
+        /// <summary>The capacity the upgrade copies from the Team's own columns.</summary>
+        public static LeafCapacityView CapacityOf(UnitId team, Team stored)
+            => new(team, stored.FeatureWIP, stored.UseFixedDatesForThroughput, stored.ThroughputHistory,
+                stored.ThroughputHistoryStartDate, stored.ThroughputHistoryEndDate, stored.ForecastFilterRuleSetJson);
 
         public Task<CapacityStaging> Stage(UnitId team, LeafCapacityValues capacity, CancellationToken cancellationToken)
         {
