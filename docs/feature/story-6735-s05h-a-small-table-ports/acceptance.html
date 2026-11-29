@@ -408,6 +408,63 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A maintainer adds a caller that asks for the generic repository of blackout periods or of recurring blackout rules, and the blackout architecture rule is run
+</code></pre>
+
+<pre><code>No production type outside the composition root and the persistence adapters depends on either generic repository; the rule names every type that does
+</code></pre>
+
+<pre><code>Blackout settings stay reachable only through named stores, so a new caller cannot read or change every member of those tables
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/BlackoutPortsArchUnitTest.cs</p>
+
+<p>No_caller_outside_the_composition_root_and_the_persistence_adapters_asks_for_a_blackout_repository</p>
+
+<pre><code>The rule checks only the period repository, or ignores a repository named in a method body, or reports a caller of another table
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Each blackout store is asked, on SQLite and Postgres, to read all rows, find a row by id, check an id, remove a present and an absent id, and add then save a row
+</code></pre>
+
+<pre><code>Reads return the rows the table holds; an absent id finds nothing and does not exist; id conditions reach the database; removing an absent id leaves the table unchanged and removing a present id removes only that row; an added row is read back with its generated id in a second scope
+</code></pre>
+
+<pre><code>Blackout periods and recurring rules show, change and delete exactly as before on both databases
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BlackoutStoresParityOnBothProvidersTests.cs</p>
+
+<p>Removing_an_id_nobody_holds_leaves_the_table_unchanged</p>
+
+<pre><code>A remove of an absent id deletes a neighbour row, a lookup reads the whole table and filters in memory, or an added row comes back without its generated id
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

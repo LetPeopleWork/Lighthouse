@@ -290,6 +290,71 @@ Save writes only the settings table
 
 None.
 
+### S3
+
+##### Covers
+
+P1
+
+```text
+A maintainer adds a caller that asks for the generic repository of blackout periods or of recurring blackout rules, and the blackout architecture rule is run
+```
+
+```text
+No production type outside the composition root and the persistence adapters depends on either generic repository; the rule names every type that does
+```
+
+```text
+Blackout settings stay reachable only through named stores, so a new caller cannot read or change every member of those tables
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/SmallTablePorts\/BlackoutPortsArchUnitTest\.cs
+
+No\_caller\_outside\_the\_composition\_root\_and\_the\_persistence\_adapters\_asks\_for\_a\_blackout\_repository
+
+```text
+The rule checks only the period repository, or ignores a repository named in a method body, or reports a caller of another table
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Each blackout store is asked, on SQLite and Postgres, to read all rows, find a row by id, check an id, remove a present and an absent id, and add then save a row
+```
+
+```text
+Reads return the rows the table holds; an absent id finds nothing and does not exist; id conditions reach the database; removing an absent id leaves the table unchanged and removing a present id removes only that row; an added row is read back with its generated id in a second scope
+```
+
+```text
+Blackout periods and recurring rules show, change and delete exactly as before on both databases
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/BlackoutStoresParityOnBothProvidersTests\.cs
+
+Removing\_an\_id\_nobody\_holds\_leaves\_the\_table\_unchanged
+
+```text
+A remove of an absent id deletes a neighbour row, a lookup reads the whole table and filters in memory, or an added row comes back without its generated id
+```
+
+###### Obligations
+
+
+
 ## Expectations
 
 ### Rows

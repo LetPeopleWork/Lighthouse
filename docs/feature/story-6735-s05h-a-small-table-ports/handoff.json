@@ -141,6 +141,43 @@
 "stimulus": "F327",
 "user_result": "F329"
 }
+],
+"S3": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F334",
+"test": "No_caller_outside_the_composition_root_and_the_persistence_adapters_asks_for_a_blackout_repository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/BlackoutPortsArchUnitTest.cs"
+},
+"expected": "F332",
+"stimulus": "F331",
+"user_result": "F333"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L3"
+],
+"still_passes_if": "F338",
+"test": "Removing_an_id_nobody_holds_leaves_the_table_unchanged",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BlackoutStoresParityOnBothProvidersTests.cs"
+},
+"expected": "F336",
+"stimulus": "F335",
+"user_result": "F337"
+}
 ]
 },
 "counters": {
@@ -148,7 +185,7 @@
 "C": 2,
 "D": 10,
 "E": 6,
-"F": 330,
+"F": 338,
 "K": 5,
 "L": 4,
 "P": 3,
@@ -2226,6 +2263,14 @@
 "F329": "A change spanning settings and another table is saved together as before",
 "F33": "Callers depend inward on Contracts and Application ports; adapters in Adapters/Persistence depend on the context; no production type outside the composition root and the persistence adapters depends on IRepository<X> for the slice tables",
 "F330": "Save writes only the settings table",
+"F331": "A maintainer adds a caller that asks for the generic repository of blackout periods or of recurring blackout rules, and the blackout architecture rule is run",
+"F332": "No production type outside the composition root and the persistence adapters depends on either generic repository; the rule names every type that does",
+"F333": "Blackout settings stay reachable only through named stores, so a new caller cannot read or change every member of those tables",
+"F334": "The rule checks only the period repository, or ignores a repository named in a method body, or reports a caller of another table",
+"F335": "Each blackout store is asked, on SQLite and Postgres, to read all rows, find a row by id, check an id, remove a present and an absent id, and add then save a row",
+"F336": "Reads return the rows the table holds; an absent id finds nothing and does not exist; id conditions reach the database; removing an absent id leaves the table unchanged and removing a present id removes only that row; an added row is read back with its generated id in a second scope",
+"F337": "Blackout periods and recurring rules show, change and delete exactly as before on both databases",
+"F338": "A remove of an absent id deletes a neighbour row, a lookup reads the whole table and filters in memory, or an added row comes back without its generated id",
 "F34": "A new production type injects IRepository<X> for a slice table",
 "F35": "The slice ArchUnit class fails and names the full type name",
 "F36": "A provider cannot translate a named read",
