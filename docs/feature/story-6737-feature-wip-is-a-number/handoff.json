@@ -348,7 +348,7 @@
 "B": 1,
 "C": 1,
 "E": 8,
-"F": 324,
+"F": 330,
 "K": 1,
 "L": 6,
 "N": 4,
@@ -1611,40 +1611,94 @@
 },
 "examination": {
 "E1": {
-"reason": "F324",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F327"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F306",
+"coverage": "F309",
+"reason": "F308",
+"waived_at": "F307"
+}
 },
 "E2": {
 "observations": [
-"F322"
+"F325"
 ],
 "verdict": "met"
 },
 "E3": {
-"reason": "F324",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F328"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F306",
+"coverage": "F311",
+"reason": "F310",
+"waived_at": "F307"
+}
 },
 "E4": {
 "observations": [
-"F323"
+"F326"
 ],
 "verdict": "met"
 },
 "E5": {
-"reason": "F324",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F329"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F306",
+"coverage": "F314",
+"reason": "F313",
+"waived_at": "F312"
+}
 },
 "E6": {
-"reason": "F324",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F329"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F306",
+"coverage": "F316",
+"reason": "F315",
+"waived_at": "F312"
+}
 },
 "E7": {
-"reason": "F324",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F330"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F306",
+"coverage": "F318",
+"reason": "F317",
+"waived_at": "F312"
+}
 },
 "E8": {
-"reason": "F324",
-"verdict": "not_examined"
+"class": "observation_gap",
+"observations": [
+"F330"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F306",
+"coverage": "F321",
+"reason": "F320",
+"waived_at": "F319"
+}
 }
 },
 "expectations": {
@@ -1994,10 +2048,13 @@
 "F32": "No type owns the least Feature WIP: LeafCapacity holds a raw int and SimulatedRun repeats the 0-as-1 rule inline; a Forecasting domain value gives it one owner.",
 "F320": "The Team metrics view text across states is not reachable through the declared probes.",
 "F321": "TeamMetricsView.test.tsx shows a Team's Feature WIP whatever the stored flag says; the whole-candidate review checked docs/teams/edit.md, portfolios/detail.md and concepts/howlighthouseforecasts.md carry no auto-adjust text, and the examiner saw no such wording in docs/teams/edit.md.",
-"F322": "Own live backend on 2670dca87 (SQLite, Csv connection): POST and PUT with featureWIP 0 and -1 -> 400 'The Feature WIP cannot be saved' (detail names the value, ends 'Nothing was ...'); Team list empty after refused creates (0); Team kept featureWIP 1 after refused PUTs. Create with wip 1 -> 200.",
-"F323": "Own live backend on 2670dca87: PUT featureWIP 3 with automaticallyAdjustFeatureWIP true -> 200 reads (3,false); with false -> 200 (3,false); field omitted with wip 2 -> 200 (2,false); create sending the flag true -> 200, reads false. Field still returned by GET, no effect.",
-"F324": "Not reachable by examiner through declared probes or live API (new-team default/UI, refresh under load, upgrade data, forecast comparison, wizard/metrics UI); maintainer waived this row, recorded by the host in 2670dca87.",
+"F325": "Own live backend on b5eb28704 (SQLite, Csv connection): POST and PUT with featureWIP 0 and -1 -> 400 'The Feature WIP cannot be saved'; Team list empty after refused creates; Team kept featureWIP 1 after refused PUTs; create with wip 1 -> 200.",
+"F326": "Own live backend on b5eb28704: PUT featureWIP 3 with automaticallyAdjustFeatureWIP true -> 200 reads (3,false); with false -> 200 (3,false); field omitted wip 2 -> 200 (2,false); create sending flag true -> 200 reads false. Field still returned, no effect.",
+"F327": "E1: no UI rendered and no Team created without stating a Feature WIP (featureWIP is a required wire field, create without it is a 400 deserialisation error); the fresh-Team default of 1 and the absence of an off-switch in the UI were not seen. Declared frontend-tests probe reports test names only.",
+"F328": "E3: restart refresh on my own backend ran, but my Csv fixture loaded 0 items (scanned=0), so no refresh under real Features-in-progress load was observed; POST /Teams/update-all answered 403. backend-tests probe reports test names, not stored values.",
+"F329": "E5/E6: no pre-upgrade stored data (Teams with 0 or an auto-adjusted value) and no before/after forecast comparison was reachable; backend-tests probe prints upgrade test names (SQLite/Postgres) but not stored values or forecast results; forecast-answers-compare needs a base revision.",
 "F33": "No outcome type expresses a refused staging; the capacity port returned Task only.",
+"F330": "E7/E8: frontend-tests probe printed passing test names for the settings component, wizard area and TeamMetricsView (594 tests) but no rendered text, wizard with renamed terms or metrics view states; docs/teams/edit.md read earlier has no auto-adjust wording but the metrics view text was not seen.",
 "F34": "Owner of a Team's capacity; the column copy is the one path a rolled-back 0 re-enters, so it carries over through FeatureWip; Take drops the flag.",
 "F35": "Semantic duplicate of the carry-over rule; calls FeatureWip.CarriedOverFrom.",
 "F36": "Save and create already stage before writing; a named outcome there refuses before any write without a new port.",

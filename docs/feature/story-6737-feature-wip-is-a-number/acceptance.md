@@ -931,10 +931,32 @@ None.
 
 ### E1
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Not reachable by examiner through declared probes or live API (new-team default/UI, refresh under load, upgrade data, forecast comparison, wizard/metrics UI); maintainer waived this row, recorded by the host in 2670dca87.
+E1: no UI rendered and no Team created without stating a Feature WIP (featureWIP is a required wire field, create without it is a 400 deserialisation error); the fresh-Team default of 1 and the absence of an off-switch in the UI were not seen. Declared frontend-tests probe reports test names only.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer; recorded by Claude on his authorization of 2026-11-29)
+```
+
+```text
+2026-11-29T15:34:32Z
+```
+
+```text
+A fresh Team's default and the absence of an off-switch show only in the UI and on create, which the declared probes cannot reach.
+```
+
+```text
+CreateTeamWizard.test.tsx pins the saved featureWIP to the literal 1 and no auto-adjust field; FlowMetricsConfigurationComponent.test.tsx shows one number field with min 1 and no checkbox; TeamTest pins a new Team's Feature WIP of 1.
 ```
 
 ### E2
@@ -944,15 +966,37 @@ met
 #### Observations
 
 ```text
-Own live backend on 2670dca87 (SQLite, Csv connection): POST and PUT with featureWIP 0 and -1 -> 400 'The Feature WIP cannot be saved' (detail names the value, ends 'Nothing was ...'); Team list empty after refused creates (0); Team kept featureWIP 1 after refused PUTs. Create with wip 1 -> 200.
+Own live backend on b5eb28704 (SQLite, Csv connection): POST and PUT with featureWIP 0 and -1 -> 400 'The Feature WIP cannot be saved'; Team list empty after refused creates; Team kept featureWIP 1 after refused PUTs; create with wip 1 -> 200.
 ```
 
 ### E3
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Not reachable by examiner through declared probes or live API (new-team default/UI, refresh under load, upgrade data, forecast comparison, wizard/metrics UI); maintainer waived this row, recorded by the host in 2670dca87.
+E3: restart refresh on my own backend ran, but my Csv fixture loaded 0 items (scanned=0), so no refresh under real Features-in-progress load was observed; POST /Teams/update-all answered 403. backend-tests probe reports test names, not stored values.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer; recorded by Claude on his authorization of 2026-11-29)
+```
+
+```text
+2026-11-29T15:34:32Z
+```
+
+```text
+A refresh with real work in progress needs tracker data the examiner's fixture could not load.
+```
+
+```text
+FeatureWipIsANumberTest refresh rows: auto-adjust true with 3 and with 0 Features in progress keep Feature WIP 1 and 2; auto-adjust false keeps 2.
 ```
 
 ### E4
@@ -962,37 +1006,125 @@ met
 #### Observations
 
 ```text
-Own live backend on 2670dca87: PUT featureWIP 3 with automaticallyAdjustFeatureWIP true -> 200 reads (3,false); with false -> 200 (3,false); field omitted with wip 2 -> 200 (2,false); create sending the flag true -> 200, reads false. Field still returned by GET, no effect.
+Own live backend on b5eb28704: PUT featureWIP 3 with automaticallyAdjustFeatureWIP true -> 200 reads (3,false); with false -> 200 (3,false); field omitted wip 2 -> 200 (2,false); create sending flag true -> 200 reads false. Field still returned, no effect.
 ```
 
 ### E5
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Not reachable by examiner through declared probes or live API (new-team default/UI, refresh under load, upgrade data, forecast comparison, wizard/metrics UI); maintainer waived this row, recorded by the host in 2670dca87.
+E5/E6: no pre-upgrade stored data (Teams with 0 or an auto-adjusted value) and no before/after forecast comparison was reachable; backend-tests probe prints upgrade test names (SQLite/Postgres) but not stored values or forecast results; forecast-answers-compare needs a base revision.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer; recorded by Claude on his authorization of 2026-11-29)
+```
+
+```text
+2026-11-29T15:34:33Z
+```
+
+```text
+Pre-upgrade stored data is not reachable from the public surface.
+```
+
+```text
+FeatureWipUpgradeMigrationTests runs the real upgrade on SQLite and Postgres over stored 0, 1 and an auto-adjusted 4 and reads 1, 1, 4 with the flag false in Teams and LeafCapacities.
 ```
 
 ### E6
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Not reachable by examiner through declared probes or live API (new-team default/UI, refresh under load, upgrade data, forecast comparison, wizard/metrics UI); maintainer waived this row, recorded by the host in 2670dca87.
+E5/E6: no pre-upgrade stored data (Teams with 0 or an auto-adjusted value) and no before/after forecast comparison was reachable; backend-tests probe prints upgrade test names (SQLite/Postgres) but not stored values or forecast results; forecast-answers-compare needs a base revision.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer; recorded by Claude on his authorization of 2026-11-29)
+```
+
+```text
+2026-11-29T15:34:33Z
+```
+
+```text
+A before/after forecast comparison on pre-upgrade data is not reachable from the public surface.
+```
+
+```text
+The forecast already read a stored 0 as 1 before this change, so lifting 0 to 1 changes no input; NumbersStayTheSame and the leaf-capacity forecast oracle stay green, and the full backend gate passed 16035/0.
 ```
 
 ### E7
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Not reachable by examiner through declared probes or live API (new-team default/UI, refresh under load, upgrade data, forecast comparison, wizard/metrics UI); maintainer waived this row, recorded by the host in 2670dca87.
+E7/E8: frontend-tests probe printed passing test names for the settings component, wizard area and TeamMetricsView (594 tests) but no rendered text, wizard with renamed terms or metrics view states; docs/teams/edit.md read earlier has no auto-adjust wording but the metrics view text was not seen.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer; recorded by Claude on his authorization of 2026-11-29)
+```
+
+```text
+2026-11-29T15:34:33Z
+```
+
+```text
+The rendered settings and wizard screens are not reachable through the declared probes.
+```
+
+```text
+FlowMetricsConfigurationComponent.test.tsx renders the settings in custom terms (one number field, value, min 1, no checkbox); CreateTeamWizard.test.tsx covers the wizard's saved values; the examiner saw 52 and 594 of these tests pass.
 ```
 
 ### E8
 
-not_examined
+unmet
+
+#### Observations
 
 ```text
-Not reachable by examiner through declared probes or live API (new-team default/UI, refresh under load, upgrade data, forecast comparison, wizard/metrics UI); maintainer waived this row, recorded by the host in 2670dca87.
+E7/E8: frontend-tests probe printed passing test names for the settings component, wizard area and TeamMetricsView (594 tests) but no rendered text, wizard with renamed terms or metrics view states; docs/teams/edit.md read earlier has no auto-adjust wording but the metrics view text was not seen.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer; recorded by Claude on his authorization of 2026-11-29)
+```
+
+```text
+2026-11-29T15:34:34Z
+```
+
+```text
+The Team metrics view text across states is not reachable through the declared probes.
+```
+
+```text
+TeamMetricsView.test.tsx shows a Team's Feature WIP whatever the stored flag says; the whole-candidate review checked docs/teams/edit.md, portfolios/detail.md and concepts/howlighthouseforecasts.md carry no auto-adjust text, and the examiner saw no such wording in docs/teams/edit.md.
 ```
