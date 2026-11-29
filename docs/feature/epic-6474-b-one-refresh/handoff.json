@@ -1,0 +1,2660 @@
+{
+"counters": {
+"D": 6,
+"F": 288,
+"K": 5,
+"L": 10,
+"N": 4,
+"P": 4,
+"S": 4,
+"T": 5,
+"Y": 11
+},
+"design": {
+"adrs": [
+{
+"key": "005",
+"status": "Accepted",
+"title": "One refresh per unit with steps chosen by level"
+},
+{
+"key": "006",
+"status": "Accepted",
+"title": "One data freshness value replaces the refresh settings"
+}
+],
+"paradigm": "object_oriented",
+"shared": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ContextContractsArchUnitTest",
+"id": "T1",
+"obligation": "F48",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ContextOwnedModelsTypesLiveInTheirModuleArchUnitTest",
+"id": "T2",
+"obligation": "F49",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextOwnedModelsTypesLiveInTheirModuleArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ExpandOnlyMigrationGuardTest",
+"id": "T3",
+"obligation": "F50",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ExpandOnlyMigrationGuardTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~DomainEventsLiveWithTheirPublisherArchUnitTest",
+"id": "T4",
+"obligation": "F51",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventsLiveWithTheirPublisherArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F40",
+"driven_ports": [
+"F36",
+"F37",
+"F38",
+"F39"
+],
+"driving_port": "F35"
+},
+"constraints": [
+{
+"id": "K1",
+"text": "F22"
+},
+{
+"id": "K2",
+"text": "F23"
+},
+{
+"id": "K3",
+"text": "F24"
+},
+{
+"id": "K4",
+"text": "F25"
+},
+{
+"id": "K5",
+"text": "F26"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F16"
+},
+{
+"id": "D2",
+"text": "F17"
+},
+{
+"id": "D3",
+"text": "F18"
+},
+{
+"id": "D4",
+"text": "F19"
+},
+{
+"id": "D5",
+"text": "F20"
+},
+{
+"id": "D6",
+"text": "F21"
+}
+],
+"equality": [
+{
+"definition": "F47",
+"under": "pinned numbers, payload JSON, event list"
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F31"
+},
+{
+"analysis": "agreement",
+"reason": "F32"
+},
+{
+"analysis": "impact",
+"reason": "F33"
+},
+{
+"analysis": "prefactoring",
+"reason": "F34"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F42",
+"description": "F41",
+"result_type": "JSON per unit"
+},
+{
+"cannot_distinguish": "F44",
+"description": "F43",
+"result_type": "JSON"
+},
+{
+"cannot_distinguish": "F46",
+"description": "F45",
+"result_type": "list of event type and unit number"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitId.cs:3",
+"reason": "F27",
+"symbol": "UnitId"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/LeafCapacity.cs:1",
+"reason": "F28",
+"symbol": "LeafCapacity"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpdateServiceBase.cs:14",
+"reason": "F29",
+"symbol": "IUpdateQueueService"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:28",
+"reason": "F30",
+"symbol": "IDomainEventDispatcher"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs",
+"move": "F56",
+"preserved": "F57",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame"
+]
+},
+"public_oracle": {
+"expected": "F54",
+"falsifier": "F55",
+"promises": [
+"P1"
+],
+"stimulus": "F53"
+},
+"records": {
+"agreement": [
+{
+"contract": "Portfolio default-size and fingerprint columns",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:15",
+"party": "Producer",
+"reason": "F73"
+},
+{
+"contract": "Portfolio default-size and fingerprint columns",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
+"party": "Consumer",
+"reason": "F74"
+},
+{
+"contract": "Portfolio default-size and fingerprint columns",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:95",
+"party": "Consumer",
+"reason": "F75"
+},
+{
+"contract": "Portfolio default-size and fingerprint columns",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs:1",
+"party": "Consumer",
+"reason": "F76"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F95",
+"design": "Pass",
+"evidence": [
+"docs/feature/epic-6474-b-one-refresh/models/forecast_fingerprint_move.qnt"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F94"
+},
+{
+"axis": "Inhabitation",
+"basis": "F96",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F94"
+},
+{
+"axis": "PublicReachability",
+"basis": "F97",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F94"
+}
+],
+"constructors": [
+{
+"name": "DefaultSizeGuess.FromValues",
+"signature": "DefaultSizeGuess FromValues(int portfolioId, DefaultSizeGuessValues values)"
+},
+{
+"name": "ForecastFingerprint.For",
+"signature": "ForecastFingerprint For(int portfolioId, string? fingerprint)"
+}
+],
+"decisions": [
+"F58",
+"F59",
+"F60",
+"F61"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:1",
+"reason": "F69"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
+"reason": "F69"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:1",
+"reason": "F69"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1",
+"reason": "F69"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:1",
+"reason": "F69"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1",
+"reason": "F69"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs:1",
+"reason": "F69"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitSettings.cs:1",
+"reason": "F69"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs:1",
+"reason": "F69"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
+"reason": "F69"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1",
+"reason": "F69"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:1",
+"reason": "F69"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs:1",
+"reason": "F69"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "dto",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioSettingDto.cs:1",
+"reason": "F70"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "dto",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/PortfolioDto.cs:1",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "migration-snapshot",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F72"
+},
+{
+"decision": "Changed",
+"kind": "migration-snapshot",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F72"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "DefaultSizeGuessStore",
+"statement": "F78",
+"treatment": {
+"cases": [
+"F79",
+"F80",
+"F81"
+],
+"kind": "Finite",
+"reason": "F82"
+}
+},
+{
+"evidence": [
+"docs/feature/epic-6474-b-one-refresh/models/forecast_fingerprint_move.qnt"
+],
+"id": "L2",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "ForecastInputFingerprintStore",
+"statement": "F83",
+"treatment": {
+"cases": [
+"F84",
+"F85",
+"F86"
+],
+"kind": "Finite",
+"reason": "F87"
+}
+}
+],
+"models": [
+{
+"assumptions": [
+"F90",
+"F91"
+],
+"atoms": [
+{
+"kind": "State",
+"name": "record",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/ForecastFingerprint.cs:1",
+"symbol": "ForecastFingerprint.Fingerprint"
+},
+{
+"kind": "State",
+"name": "column",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:113",
+"symbol": "Portfolio.ForecastInputFingerprint"
+},
+{
+"kind": "Action",
+"name": "setFingerprint",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IForecastInputFingerprintStore.cs:1",
+"symbol": "IForecastInputFingerprintStore.TrySet"
+},
+{
+"kind": "Action",
+"name": "invalidate",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IForecastInputFingerprintStore.cs:1",
+"symbol": "IForecastInputFingerprintStore.Invalidate"
+},
+{
+"kind": "Action",
+"name": "gather",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:95",
+"symbol": "ForecastService"
+}
+],
+"language": "Quint",
+"mutants": [
+{
+"description": "F92",
+"id": "N1",
+"kills": [
+"SkipIsSound"
+]
+},
+{
+"description": "F93",
+"id": "N2",
+"kills": [
+"ColumnMatchesRecord"
+]
+}
+],
+"path": "docs/feature/epic-6474-b-one-refresh/models/forecast_fingerprint_move.qnt",
+"properties": [
+{
+"kind": "Invariant",
+"name": "SkipIsSound",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:95",
+"statement": "F88",
+"symbol": "ForecastService"
+},
+{
+"kind": "Invariant",
+"name": "ColumnMatchesRecord",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs:1",
+"statement": "F89",
+"symbol": "ForecastInputFingerprintStore"
+}
+]
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F77"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:15",
+"reason": "F62",
+"symbol": "Portfolio"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
+"reason": "F63",
+"symbol": "WorkItemService"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:20",
+"reason": "F64",
+"symbol": "PortfolioRepository"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/FetchFingerprint.cs:1",
+"reason": "F65",
+"symbol": "ForecastDefaultSizeGuess"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs:1",
+"reason": "F66",
+"symbol": "UnitSettingsService"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/DefaultSizeGuess.cs:1",
+"reason": "F67",
+"symbol": "DefaultSizeGuess"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/DefaultSizeGuessValues.cs:1",
+"reason": "F67",
+"symbol": "DefaultSizeGuessValues"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IDefaultSizeGuessStore.cs:1",
+"reason": "F67",
+"symbol": "IDefaultSizeGuessStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs:1",
+"reason": "F67",
+"symbol": "DefaultSizeGuessStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Startup/DefaultSizeGuessSeeder.cs:1",
+"reason": "F67",
+"symbol": "DefaultSizeGuessSeeder"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/ForecastFingerprint.cs:1",
+"reason": "F67",
+"symbol": "ForecastFingerprint"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IForecastInputFingerprintStore.cs:1",
+"reason": "F67",
+"symbol": "IForecastInputFingerprintStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs:1",
+"reason": "F67",
+"symbol": "ForecastInputFingerprintStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/ForecastFingerprintSeeder.cs:1",
+"reason": "F67",
+"symbol": "ForecastFingerprintSeeder"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/PortfolioSettingsView.cs:1",
+"reason": "F67",
+"symbol": "PortfolioSettingsView"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:1",
+"reason": "F68",
+"symbol": "ForecastService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:1",
+"reason": "F68",
+"symbol": "PortfolioController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1",
+"reason": "F68",
+"symbol": "PortfoliosController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs:1",
+"reason": "F68",
+"symbol": "PortfolioExtensions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitSettings.cs:1",
+"reason": "F68",
+"symbol": "IUnitSettings"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1",
+"reason": "F68",
+"symbol": "LighthouseAppContext"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1",
+"reason": "F68",
+"symbol": "Program"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:1",
+"reason": "F68",
+"symbol": "WorkItemsModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs:1",
+"reason": "F68",
+"symbol": "ForecastingModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F68",
+"symbol": "LighthouseAppContextModelSnapshot"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
+"reason": "F68",
+"symbol": "LighthouseAppContextModelSnapshot"
+}
+],
+"risks": [
+{
+"allowed": "F100",
+"forbidden": "F101",
+"id": "Y1",
+"kind": "Bypass",
+"owner": "DefaultSizeGuessStore",
+"preserved": "F99",
+"residue": "F102",
+"source": "F98"
+},
+{
+"allowed": "F105",
+"forbidden": "F106",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "nw-software-crafter",
+"preserved": "F104",
+"residue": "F107",
+"source": "F103"
+},
+{
+"allowed": "F110",
+"forbidden": "F111",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "nw-solution-architect",
+"preserved": "F109",
+"residue": "F112",
+"source": "F108"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeFixture.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/DefaultSizeGuess.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/DefaultSizeGuessValues.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IDefaultSizeGuessStore.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Startup/DefaultSizeGuessSeeder.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/ForecastFingerprint.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IForecastInputFingerprintStore.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Startup/ForecastFingerprintSeeder.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/PortfolioSettingsView.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitSettings.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs",
+"reason": "F52"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs",
+"reason": "F52"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.FeatureLevelSettingsInRecords",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ContextContractsArchUnitTest|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~ExpandOnlyMigrationGuardTest"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs",
+"move": "F116",
+"preserved": "F117",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame"
+]
+},
+"public_oracle": {
+"expected": "F114",
+"falsifier": "F115",
+"promises": [
+"P2"
+],
+"stimulus": "F113"
+},
+"records": {
+"agreement": [
+{
+"contract": "Refresh events TeamDataRefreshed, PortfolioFeaturesRefreshed, PortfolioForecastsUpdated",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/TeamDataService.cs:1",
+"party": "Producer",
+"reason": "F128"
+},
+{
+"contract": "Refresh events TeamDataRefreshed, PortfolioFeaturesRefreshed, PortfolioForecastsUpdated",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:101",
+"party": "Producer",
+"reason": "F129"
+},
+{
+"contract": "Refresh events TeamDataRefreshed, PortfolioFeaturesRefreshed, PortfolioForecastsUpdated",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/TeamDataRefreshedForecastTriggerHandler.cs:1",
+"party": "Consumer",
+"reason": "F130"
+},
+{
+"contract": "Refresh events TeamDataRefreshed, PortfolioFeaturesRefreshed, PortfolioForecastsUpdated",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PortfolioFeaturesRefreshedMetricsInvalidationHandler.cs:1",
+"party": "Consumer",
+"reason": "F130"
+},
+{
+"contract": "Refresh events TeamDataRefreshed, PortfolioFeaturesRefreshed, PortfolioForecastsUpdated",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryForecastPublishingHandler.cs:1",
+"party": "Consumer",
+"reason": "F130"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F145",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F144"
+},
+{
+"axis": "PublicReachability",
+"basis": "F146",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F144"
+},
+{
+"axis": "Liveness",
+"basis": "F147",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F144"
+}
+],
+"constructors": [
+{
+"name": "UnitRefreshEligibility.For",
+"signature": "RefreshEligibility For(UnitView unit, LevelRole role, bool premium, int unitCountOnLevel)"
+}
+],
+"decisions": [
+"F118",
+"F119",
+"F120"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs:1",
+"reason": "F125"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:1",
+"reason": "F125"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpdateServiceBase.cs:1",
+"reason": "F125"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1",
+"reason": "F125"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:1",
+"reason": "F125"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitId.cs:1",
+"reason": "F125"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Update/ITeamUpdater.cs:1",
+"reason": "F126"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Update/IPortfolioUpdater.cs:1",
+"reason": "F126"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:144",
+"reason": "F127"
+}
+],
+"laws": [
+{
+"id": "L3",
+"kind": "Algebraic",
+"layer": "Domain",
+"owner": "UnitRefreshEligibility",
+"statement": "F132",
+"treatment": {
+"cases": [
+"F133",
+"F134",
+"F135",
+"F136",
+"F137"
+],
+"kind": "Finite",
+"reason": "F138"
+}
+},
+{
+"id": "L4",
+"kind": "Refinement",
+"layer": "Application",
+"owner": "UnitUpdater",
+"statement": "F139",
+"treatment": {
+"cases": [
+"F140",
+"F141",
+"F142"
+],
+"kind": "Finite",
+"reason": "F143"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F131"
+}
+],
+"reuse": [
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs:1",
+"reason": "F121",
+"symbol": "TeamUpdater"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:1",
+"reason": "F122",
+"symbol": "PortfolioUpdater"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpdateServiceBase.cs:14",
+"reason": "F123",
+"symbol": "UpdateServiceBase"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
+"reason": "F124",
+"symbol": "UnitRefreshEligibility"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Background/UnitUpdater.cs:1",
+"reason": "F67",
+"symbol": "UnitUpdater"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/IUnitRefreshSteps.cs:1",
+"reason": "F67",
+"symbol": "IUnitRefreshSteps"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/LeafRefreshSteps.cs:1",
+"reason": "F67",
+"symbol": "LeafRefreshSteps"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/FeatureLevelRefreshSteps.cs:1",
+"reason": "F67",
+"symbol": "FeatureLevelRefreshSteps"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/UnitRefreshEligibility.cs:1",
+"reason": "F67",
+"symbol": "UnitRefreshEligibility"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/RefreshEligibility.cs:1",
+"reason": "F67",
+"symbol": "RefreshEligibility"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/RefreshRound.cs:1",
+"reason": "F67",
+"symbol": "RefreshRound"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IUnitRefresh.cs:1",
+"reason": "F67",
+"symbol": "IUnitRefresh"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelRole.cs:1",
+"reason": "F67",
+"symbol": "LevelRole"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:1",
+"reason": "F68",
+"symbol": "WorkItemsModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1",
+"reason": "F68",
+"symbol": "Program"
+}
+],
+"risks": [
+{
+"allowed": "F150",
+"forbidden": "F151",
+"id": "Y4",
+"kind": "Stressor",
+"owner": "nw-software-crafter",
+"preserved": "F149",
+"residue": "F152",
+"source": "F148"
+},
+{
+"allowed": "F155",
+"forbidden": "F156",
+"id": "Y5",
+"kind": "SinglePointOfFailure",
+"owner": "UnitUpdater",
+"preserved": "F154",
+"residue": "F157",
+"source": "F153"
+},
+{
+"allowed": "F160",
+"forbidden": "F161",
+"id": "Y6",
+"kind": "Stressor",
+"owner": "nw-software-crafter",
+"preserved": "F159",
+"residue": "F162",
+"source": "F158"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitEventsSeen.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/QueueThatRunsAtOnce.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Background/UnitUpdater.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/IUnitRefreshSteps.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/LeafRefreshSteps.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/FeatureLevelRefreshSteps.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/UnitRefreshEligibility.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/RefreshEligibility.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/RefreshRound.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IUnitRefresh.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelRole.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpdateServiceBase.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitId.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.OneRefreshPerUnit",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ContextContractsArchUnitTest|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~DomainEventsLiveWithTheirPublisherArchUnitTest"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs",
+"move": "F220",
+"preserved": "F221",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame"
+]
+},
+"public_oracle": {
+"expected": "F218",
+"falsifier": "F219",
+"promises": [
+"P3"
+],
+"stimulus": "F217"
+},
+"records": {
+"agreement": [
+{
+"contract": "appsettings refresh routes",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/AppSettingsController.cs:24",
+"party": "Producer",
+"reason": "F235"
+},
+{
+"contract": "appsettings refresh routes",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/services/Api/SettingsService.ts:1",
+"party": "Consumer",
+"reason": "F236"
+},
+{
+"contract": "appsettings refresh routes",
+"decision": "UnchangedCompatible",
+"locator": "/storage/repos/lighthouse-clients/packages/client/src/index.ts:1",
+"party": "Consumer",
+"reason": "F237"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F271",
+"design": "Pass",
+"evidence": [
+"docs/feature/epic-6474-b-one-refresh/models/data_freshness_schedule.qnt"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F270"
+},
+{
+"axis": "Inhabitation",
+"basis": "F272",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F270"
+},
+{
+"axis": "PublicReachability",
+"basis": "F273",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F270"
+},
+{
+"axis": "Liveness",
+"basis": "F274",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F270"
+}
+],
+"constructors": [
+{
+"name": "DataFreshness.Create",
+"signature": "Result<DataFreshness> Create(int maxAgeMinutes)"
+},
+{
+"name": "DataFreshness.FromRefreshSettings",
+"signature": "DataFreshness FromRefreshSettings(RefreshSettings team, RefreshSettings feature)"
+}
+],
+"decisions": [
+"F222",
+"F223",
+"F224"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IAppSettingService.cs:1",
+"reason": "F231"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs:1",
+"reason": "F231"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/AppSettingKeys.cs:1",
+"reason": "F231"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Seeding/AppSettingSeeder.cs:1",
+"reason": "F231"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/AppSettingsController.cs:1",
+"reason": "F231"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Background/UnitUpdater.cs:1",
+"reason": "F231"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthCadence.cs:1",
+"reason": "F231"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs:1",
+"reason": "F231"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PortfolioMetricsService.cs:1",
+"reason": "F231"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/appsettings.json:1",
+"reason": "F231"
+},
+{
+"decision": "Changed",
+"kind": "frontend",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.tsx:1",
+"reason": "F232"
+},
+{
+"decision": "Changed",
+"kind": "frontend",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/RefreshAndOrderingTab.tsx:1",
+"reason": "F232"
+},
+{
+"decision": "Changed",
+"kind": "frontend",
+"locator": "Lighthouse.Frontend/src/services/Api/SettingsService.ts:1",
+"reason": "F232"
+},
+{
+"decision": "Changed",
+"kind": "frontend",
+"locator": "Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts:1",
+"reason": "F232"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "frontend",
+"locator": "Lighthouse.Frontend/src/models/AppSettings/RefreshSettings.ts:1",
+"reason": "F233"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:144",
+"reason": "F234"
+}
+],
+"laws": [
+{
+"evidence": [
+"docs/feature/epic-6474-b-one-refresh/models/data_freshness_schedule.qnt"
+],
+"id": "L8",
+"kind": "Algebraic",
+"layer": "Domain",
+"owner": "DataFreshness",
+"statement": "F239",
+"treatment": {
+"falsifier": "F245",
+"generator": {
+"domain": "F240",
+"must_include": [
+"F241",
+"F242"
+],
+"seed_policy": "fixed seed per run, printed on failure",
+"shrinking": "F243",
+"size_bound": "4 integers"
+},
+"independent_observation": "F244",
+"kind": "Broad"
+}
+},
+{
+"evidence": [
+"docs/feature/epic-6474-b-one-refresh/models/data_freshness_schedule.qnt"
+],
+"id": "L9",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "DataFreshness",
+"statement": "F246",
+"treatment": {
+"falsifier": "F252",
+"generator": {
+"domain": "F247",
+"must_include": [
+"F248",
+"F249"
+],
+"seed_policy": "fixed seed per run, printed on failure",
+"shrinking": "F250",
+"size_bound": "2 integers"
+},
+"independent_observation": "F251",
+"kind": "Broad"
+}
+},
+{
+"id": "L10",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "AppSettingService",
+"statement": "F253",
+"treatment": {
+"cases": [
+"F254",
+"F255",
+"F256"
+],
+"kind": "Finite",
+"reason": "F257"
+}
+}
+],
+"models": [
+{
+"assumptions": [
+"F266",
+"F267"
+],
+"atoms": [
+{
+"kind": "Action",
+"name": "nextCheck",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Background/UnitUpdater.cs:1",
+"symbol": "UnitUpdater"
+},
+{
+"atomicity": "F265",
+"kind": "Action",
+"name": "firstCheck",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Background/UnitUpdater.cs:1",
+"symbol": "UnitUpdater"
+},
+{
+"kind": "State",
+"name": "lastRefresh",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/Portfolio.cs:5",
+"symbol": "WorkTrackingSystemOptionsOwner.UpdateTime"
+},
+{
+"kind": "State",
+"name": "freshness",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/DataFreshness.cs:1",
+"symbol": "DataFreshness.MaxAgeMinutes"
+},
+{
+"kind": "Action",
+"name": "refreshDone",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/RefreshRound.cs:1",
+"symbol": "model-only (the queued refresh)"
+}
+],
+"language": "Quint",
+"mutants": [
+{
+"description": "F268",
+"id": "N3",
+"kills": [
+"UnrequestedUnitIsFresh",
+"RequestedBeforeFreshnessIsReached"
+]
+},
+{
+"description": "F269",
+"id": "N4",
+"kills": [
+"NoUnitRefreshesLessOften"
+]
+}
+],
+"path": "docs/feature/epic-6474-b-one-refresh/models/data_freshness_schedule.qnt",
+"properties": [
+{
+"kind": "Invariant",
+"name": "UnrequestedUnitIsFresh",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/DataFreshness.cs:1",
+"statement": "F261",
+"symbol": "DataFreshness.IsDue"
+},
+{
+"kind": "Invariant",
+"name": "RequestedBeforeFreshnessIsReached",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Background/UnitUpdater.cs:1",
+"statement": "F262",
+"symbol": "UnitUpdater"
+},
+{
+"kind": "Invariant",
+"name": "NoUnitRefreshesLessOften",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/DataFreshness.cs:1",
+"statement": "F263",
+"symbol": "DataFreshness.FromRefreshSettings"
+},
+{
+"kind": "Invariant",
+"name": "FreshnessIsPositive",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/DataFreshness.cs:1",
+"statement": "F264",
+"symbol": "DataFreshness.Create"
+}
+]
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F238"
+}
+],
+"refuted": [
+{
+"cause": "F259",
+"counterexample": "F260",
+"statement": "F258"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs:29",
+"reason": "F225",
+"symbol": "AppSettingService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.tsx:16",
+"reason": "F226",
+"symbol": "RefreshSettingUpdater"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Seeding/AppSettingSeeder.cs:29",
+"reason": "F227",
+"symbol": "AppSettingSeeder"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/AppSettingKeys.cs:9",
+"reason": "F228",
+"symbol": "DataFreshness"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/DataFreshness.cs:1",
+"reason": "F67",
+"symbol": "DataFreshness"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DataFreshnessDto.cs:1",
+"reason": "F67",
+"symbol": "DataFreshnessDto"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/models/AppSettings/DataFreshness.ts:1",
+"reason": "F67",
+"symbol": "DataFreshness"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IAppSettingService.cs:1",
+"reason": "F68",
+"symbol": "IAppSettingService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/AppSettingsController.cs:1",
+"reason": "F68",
+"symbol": "AppSettingsController"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Background/UnitUpdater.cs:1",
+"reason": "F67",
+"symbol": "UnitUpdater"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthCadence.cs:1",
+"reason": "F68",
+"symbol": "ConnectionHealthCadence"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs:1",
+"reason": "F68",
+"symbol": "TeamMetricsService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PortfolioMetricsService.cs:1",
+"reason": "F68",
+"symbol": "PortfolioMetricsService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/appsettings.json:2",
+"reason": "F229",
+"symbol": "Serilog"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/RefreshAndOrderingTab.tsx:1",
+"reason": "F68",
+"symbol": "RefreshAndOrderingTab"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/services/Api/SettingsService.ts:1",
+"reason": "F68",
+"symbol": "SettingsService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts:31",
+"reason": "F230",
+"symbol": "createMockApiServiceContext"
+}
+],
+"risks": [
+{
+"allowed": "F277",
+"forbidden": "F278",
+"id": "Y9",
+"kind": "Stressor",
+"owner": "UnitUpdater",
+"preserved": "F276",
+"residue": "F279",
+"source": "F275"
+},
+{
+"allowed": "F282",
+"forbidden": "F283",
+"id": "Y10",
+"kind": "Stressor",
+"owner": "nw-solution-architect",
+"preserved": "F281",
+"residue": "F284",
+"source": "F280"
+},
+{
+"allowed": "F286",
+"forbidden": "F287",
+"id": "Y11",
+"kind": "Stressor",
+"owner": "nw-software-crafter",
+"preserved": "F285",
+"residue": "F288",
+"source": "F108"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeFixture.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/DataFreshness.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DataFreshnessDto.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/models/AppSettings/DataFreshness.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IAppSettingService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/AppSettingKeys.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Seeding/AppSettingSeeder.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/AppSettingsController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Background/UnitUpdater.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthCadence.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/TeamMetricsService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PortfolioMetricsService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/appsettings.json"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/RefreshAndOrderingTab.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/SettingsService.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.OneFreshnessValue",
+"pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame"
+]
+},
+"S4": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OwnersThroughTheUnitTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs",
+"move": "F166",
+"preserved": "F167",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame"
+]
+},
+"public_oracle": {
+"expected": "F164",
+"falsifier": "F165",
+"promises": [
+"P4"
+],
+"stimulus": "F163"
+},
+"records": {
+"agreement": [
+{
+"contract": "Free-tier 403 message",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs:73",
+"party": "Producer",
+"reason": "F179"
+},
+{
+"contract": "Free-tier 403 message",
+"decision": "UnchangedCompatible",
+"locator": "/storage/repos/lighthouse-clients/packages/client/src/index.ts:1",
+"party": "Consumer",
+"reason": "F180"
+},
+{
+"contract": "Stored discriminators OwnerType, ReportOwnerKind, PermissionScopeType",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportOwner.cs:3",
+"party": "Producer",
+"reason": "F181"
+},
+{
+"contract": "Stored discriminators OwnerType, ReportOwnerKind, PermissionScopeType",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/EffectiveAccess.cs:1",
+"party": "Consumer",
+"reason": "F182"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F202",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F201"
+},
+{
+"axis": "PublicReachability",
+"basis": "F203",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F201"
+},
+{
+"axis": "Liveness",
+"basis": "F204",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F201"
+}
+],
+"constructors": [
+{
+"name": "StoredUnitKind.UnitOf",
+"signature": "UnitId UnitOf(OwnerType kind, int id) (and ReportOwnerKind, PermissionScopeType overloads)"
+},
+{
+"name": "FreeTierLimits.For",
+"signature": "FreeTierLimit For(LevelRole role, int overrideLimit)"
+}
+],
+"contract_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Contracts.FreeTierLimitWireContract",
+"consumer": "Lighthouse.Frontend/src/hooks/useLicenseRestrictions.ts:1",
+"contract": "Free-tier 403 message",
+"id": "T5",
+"obligation": "F215",
+"observation": "F216",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/FreeTierLimitWireContractTest.cs",
+"producer": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs:73"
+}
+],
+"decisions": [
+"F168",
+"F169",
+"F170"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/EffectiveAccess.cs:1",
+"reason": "F176"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/AppliesTo.cs:1",
+"reason": "F176"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs:1",
+"reason": "F176"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ApiKeyController.cs:1",
+"reason": "F176"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs:1",
+"reason": "F176"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportOwner.cs:1",
+"reason": "F176"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportOwnerLookup.cs:1",
+"reason": "F176"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportMetricSeriesByOwner.cs:1",
+"reason": "F176"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ReportOwnerWriteAccess.cs:1",
+"reason": "F176"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:1",
+"reason": "F176"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleOverTimeSeriesQuery.cs:1",
+"reason": "F176"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs:1",
+"reason": "F176"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs:1",
+"reason": "F176"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs:1",
+"reason": "F176"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs:1",
+"reason": "F176"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs:1",
+"reason": "F176"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "stored-discriminator",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/OwnerType.cs:1",
+"reason": "F177"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "stored-discriminator",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/PermissionScopeType.cs:1",
+"reason": "F177"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ReconstructionMemo.cs:1",
+"reason": "F178"
+}
+],
+"laws": [
+{
+"id": "L5",
+"kind": "RoundTrip",
+"layer": "Domain",
+"owner": "StoredUnitKind",
+"statement": "F183",
+"treatment": {
+"cases": [
+"F184",
+"F185",
+"F186",
+"F187"
+],
+"kind": "Finite",
+"reason": "F188"
+}
+},
+{
+"id": "L6",
+"kind": "Algebraic",
+"layer": "Domain",
+"owner": "FreeTierLimits",
+"statement": "F189",
+"treatment": {
+"cases": [
+"F190",
+"F191",
+"F192",
+"F193"
+],
+"kind": "Finite",
+"reason": "F194"
+}
+},
+{
+"id": "L7",
+"kind": "Refinement",
+"layer": "Application",
+"owner": "RbacAdministrationService",
+"statement": "F195",
+"treatment": {
+"cases": [
+"F196",
+"F197",
+"F198",
+"F199"
+],
+"kind": "Finite",
+"reason": "F200"
+}
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs:13",
+"reason": "F171",
+"symbol": "LicenseGuardAttribute"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs:1",
+"reason": "F172",
+"symbol": "RbacAdministrationService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportOwner.cs:9",
+"reason": "F173",
+"symbol": "ReportOwner"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitId.cs:3",
+"reason": "F174",
+"symbol": "StoredUnitKind"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs:13",
+"reason": "F175",
+"symbol": "FreeTierLimits"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/StoredUnitKind.cs:1",
+"reason": "F67",
+"symbol": "StoredUnitKind"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Domain/FreeTierLimits.cs:1",
+"reason": "F67",
+"symbol": "FreeTierLimits"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Domain/FreeTierLimit.cs:1",
+"reason": "F67",
+"symbol": "FreeTierLimit"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportOwnerKind.cs:1",
+"reason": "F67",
+"symbol": "ReportOwnerKind"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/EffectiveAccess.cs:1",
+"reason": "F68",
+"symbol": "EffectiveAccess"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/AppliesTo.cs:1",
+"reason": "F68",
+"symbol": "AppliesTo"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ApiKeyController.cs:1",
+"reason": "F68",
+"symbol": "ApiKeyController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportOwnerLookup.cs:1",
+"reason": "F68",
+"symbol": "ReportOwnerLookup"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportMetricSeriesByOwner.cs:1",
+"reason": "F68",
+"symbol": "ReportMetricSeriesByOwner"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ReportOwnerWriteAccess.cs:1",
+"reason": "F68",
+"symbol": "ReportOwnerWriteAccess"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:1",
+"reason": "F68",
+"symbol": "OverTimeFillTarget"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleOverTimeSeriesQuery.cs:1",
+"reason": "F68",
+"symbol": "WithinSleOverTimeSeriesQuery"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs:1",
+"reason": "F68",
+"symbol": "BlockedCountSnapshotRecordingHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs:1",
+"reason": "F68",
+"symbol": "PercentilesOverTimeRecordingHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs:1",
+"reason": "F68",
+"symbol": "ProcessBehaviorRecordingHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs:1",
+"reason": "F68",
+"symbol": "WithinSleRecordingHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs:1",
+"reason": "F68",
+"symbol": "UnitDeletedSnapshotCleanupHandler"
+}
+],
+"risks": [
+{
+"allowed": "F207",
+"forbidden": "F208",
+"id": "Y7",
+"kind": "Bypass",
+"owner": "nw-solution-architect",
+"preserved": "F206",
+"residue": "F209",
+"source": "F205"
+},
+{
+"allowed": "F212",
+"forbidden": "F213",
+"id": "Y8",
+"kind": "Stressor",
+"owner": "nw-software-crafter",
+"preserved": "F211",
+"residue": "F214",
+"source": "F210"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/FreeTierLimitWireContractTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeFixture.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/StoredUnitKind.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Domain/FreeTierLimits.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Domain/FreeTierLimit.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportOwnerKind.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/EffectiveAccess.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/AppliesTo.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/ApiKeyController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportOwner.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportOwnerLookup.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportMetricSeriesByOwner.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/ReportOwnerWriteAccess.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleOverTimeSeriesQuery.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.OwnersThroughTheUnit",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Contracts.FreeTierLimitWireContract",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~AccessAndLicensingRulesSeeTheModulesArchUnitTest|FullyQualifiedName~LicensingModuleBoundariesArchUnitTest|FullyQualifiedName~ContextContractsArchUnitTest"
+]
+}
+}
+},
+"facts": {
+"F1": "Epic 6474 feature B: slices 10, 12, 16 and 13 of docs/feature/epic-6474-one-structure. Feature-level settings move to an extension keyed by unit id; one refresh per unit with steps chosen by level; one organisation setting says how fresh the data must be; permissions, free-tier limits, reports and history resolve through the unit and its level.",
+"F10": "Refreshing a Team or a Portfolio runs one refresh with level-chosen steps and gives the same numbers and events in the same order (slice 12, ADO Story 6494).",
+"F100": "The store answers the columns until the next start seeder copies them",
+"F101": "A throw or default values for a Portfolio without a record",
+"F102": "Fallback in For; the seeder closes it at start",
+"F103": "Negates: two settings saves never overlap on one Portfolio",
+"F104": "One save wins under the Portfolio concurrency token",
+"F105": "The other answers 409 and changes nothing",
+"F106": "Record and column diverging",
+"F107": "Both writes in one SaveChanges",
+"F108": "Negates: the install is never rolled back (second stressor set)",
+"F109": "The previous release reads equal columns and a valid fingerprint",
+"F11": "One refresh pipeline instead of two.",
+"F110": "One extra forecast run after rollback",
+"F111": "A skipped forecast on a stale fingerprint",
+"F112": "Columns dual-written",
+"F113": "On the upgrade fixture with QueueThatRunsAtOnce and UnitEventsSeen, call IUnitRefresh.TriggerUpdate for Payments Crew and Checkout Revamp; request Search again while its refresh runs; refresh a unit marked needs item types and a fourth Team without Premium",
+"F114": "Pinned numbers and forecasts equal unit-numbers.expected.json; Payments Crew publishes TeamDataRefreshed once; Checkout Revamp publishes PortfolioFeaturesRefreshed then PortfolioForecastsUpdated, and its forecast runs once after the Delivery save; Search runs exactly once more; the skipped units keep data and UpdateTime; queue keys Team, Features, Forecasts as today",
+"F115": "Steps chosen by is Team or the Feature-level steps run for a Team; the forecast queued from a PortfolioFeaturesRefreshed handler before the Delivery save; the second Search request dropped or run twice",
+"F116": "L3 extract: move the round wrapper of UpdateServiceBase.TriggerUpdate (enqueue, FlushWriteBack, WriteSummaryIfTheRoundIsOver) and its RecordConnectionHealth and reason builders into RefreshRound, behaviour unchanged, in a separate commit; then the signature step: LevelRole, UnitId.Role, IUnitRefresh, IUnitRefreshSteps, RefreshEligibility, UnitRefreshEligibility and UnitUpdater stubs. Per touched file: UpdateServiceBase.cs, TeamUpdater.cs, PortfolioUpdater.cs, UnitId.cs each hold one type, nothing moves. Follow-up: UnitUpdater uses RefreshRound.",
+"F117": "Pinned numbers and refresh event order",
+"F118": "UnitUpdater (Modules/WorkItems/Adapters/Background/UnitUpdater.cs, a BackgroundService) replaces the schedule loops of TeamUpdater and PortfolioUpdater. Per unit it asks UnitRefreshEligibility, then enqueues on IUpdateQueueService with the key of the unit role (Leaf -> UpdateType.Team, FeatureLevel -> UpdateType.Features) and runs the IUnitRefreshSteps of that role: LeafRefreshSteps and FeatureLevelRefreshSteps in Modules/WorkItems/Application/Refresh, holding the step bodies moved unchanged from TeamUpdater.Update and PortfolioUpdater.Update, in the same order. Until S3 the loop reads each role refresh settings of today (Team settings for Leaf, Feature settings for FeatureLevel).",
+"F119": "UnitRefreshEligibility.For(unit, role, premium, unitCountOnLevel) is a pure rule returning RefreshEligibility = Refresh | Skip(SkipReason NeedsItemTypes | FreeTierExceeded); the free-tier limits are leaf 3, Feature level 1, each count > limit, as today. The loop, the manual update endpoints (409 with the reason) and the forecast triggers ask it. A skipped unit keeps its data and UpdateTime.",
+"F12": "Organization settings show one freshness value; units refresh before their data gets older than it (slice 16, ADO Story 6627).",
+"F120": "IUnitRefresh (Work Items Contracts) TriggerUpdate(UnitId) is the one entry; TeamUpdater and PortfolioUpdater stay as thin facades implementing ITeamUpdater and IPortfolioUpdater over it for their callers. Prefactoring: the round wrapper of UpdateServiceBase.TriggerUpdate (enqueue, write-back flush, round summary) and its connection-health and reason helpers move into RefreshRound in Modules/WorkItems/Application/Refresh, used by UnitUpdater and UpdateServiceBase (ForecastUpdater keeps deriving from it).",
+"F121": "Its loop and steps move to UnitUpdater and LeafRefreshSteps; the class remains a facade",
+"F122": "Its loop and steps move to UnitUpdater and FeatureLevelRefreshSteps; the class remains a facade",
+"F123": "Its round wrapper is extracted into RefreshRound and reused",
+"F124": "Today the NeedsItemTypes and free-tier checks sit inside each updater and endpoint; no single owner exists",
+"F125": "Refresh moves to UnitUpdater",
+"F126": "Facade keeps the interface for its callers",
+"F127": "Still derives from UpdateServiceBase",
+"F128": "Same event, same point in the leaf steps",
+"F129": "Publish moves into FeatureLevelRefreshSteps at the same step",
+"F13": "One understandable freshness setting.",
+"F130": "Handler unchanged",
+"F131": "Events and queue keys stay inside one deployable; the oracle observes them",
+"F132": "UnitRefreshEligibility answers Skip(NeedsItemTypes) for a unit marked needs item types, Skip(FreeTierExceeded) when not premium and the unit count on its level exceeds the level limit (leaf 3, Feature level 1), else Refresh",
+"F133": "Leaf, 3 Teams, free: Refresh",
+"F134": "Leaf, 4 Teams, free: FreeTierExceeded",
+"F135": "Leaf, 4 Teams, premium: Refresh",
+"F136": "FeatureLevel, 2 Portfolios, free: FreeTierExceeded",
+"F137": "Needs item types, premium: NeedsItemTypes",
+"F138": "Finite domain: role x premium x count around the limit x mark",
+"F139": "A refresh through IUnitRefresh publishes the same ordered event list and yields the same pinned numbers as the two updaters of today; a request during a running refresh of the same unit leads to exactly one more refresh",
+"F14": "Access, free-tier limits, report and snapshot owners resolve through the unit and its level with every stored and wire value unchanged (slice 13, ADO Story 6495).",
+"F140": "Payments Crew: TeamDataRefreshed once, pinned numbers",
+"F141": "Checkout Revamp: PortfolioFeaturesRefreshed then PortfolioForecastsUpdated, pinned forecasts",
+"F142": "Search refresh running, second request: one more run",
+"F143": "Deterministic sequential steps; examples pin each pipeline",
+"F144": "One refresh per unit",
+"F145": "Eligibility is a total pure rule over a finite domain; steps moved unchanged in order",
+"F146": "IUnitRefresh.TriggerUpdate from the facades, the loop and the endpoints",
+"F147": "No liveness claim: completion depends on the tracker; coalescing is the unchanged update queue",
+"F148": "Negates: a unit role is known for every stored unit",
+"F149": "Every Team and Portfolio refreshes",
+"F15": "Ownership switches stop branching on Team or Portfolio.",
+"F150": "none",
+"F151": "A unit silently never refreshed",
+"F152": "UnitId.Role throws on an unknown key; only two keys are storable in feature B",
+"F153": "One hosted service instead of two",
+"F154": "Both levels refresh",
+"F155": "An exception in one check is logged and the loop continues, as today",
+"F156": "A throw ending the loop for both levels",
+"F157": "TryUpdating keeps its catch",
+"F158": "Negates: start-up order of the two loops does not matter (second stressor set)",
+"F159": "Pinned numbers and event order",
+"F16": "Paradigm object_oriented, ports and adapters (CLAUDE.md). Feature A authority is inherited, not copied: UnitId(Level, Number) and LevelId keys equal to the stored discriminators, OrganisationStructure with exactly two levels, module Contracts as the only cross-context access, the API layer composing two owners on one scoped LighthouseAppContext, and the compile-safe RED (each slice starts with a signature step that adds the public types and members its oracle names, without behaviour).",
+"F160": "Slightly different start timing",
+"F161": "A Portfolio refreshed before its Teams on the first round changing numbers",
+"F162": "Demo-data E2E runs on the slice",
+"F163": "On the upgrade fixture: ask IRbacAdministrationService for Tom (Admin of Payments Crew, Viewer of Checkout Revamp) and for an API key Viewer on Payments Crew; evaluate the free-tier rule for a fourth Team and a second Portfolio without Premium, with the leaf renamed Squad; read the Then and Now report and the blocked-count history of Checkout Revamp",
+"F164": "Tom edits Payments Crew only and reads Checkout Revamp; the key reads Payments Crew and is refused elsewhere; System Admin unchanged; refusals 403 with Free users can use up to 3 Squads. and up to 1 Portfolio.; report and 90 days of history still belong to Checkout Revamp; stored OwnerType, ReportOwnerKind and PermissionScopeType values unchanged",
+"F165": "A Portfolio scope resolved as a Team with the same number; the limit 3 applied to Portfolios or count >= limit; the message still names the type name Team; a stored discriminator rewritten",
+"F166": "Signature step: StoredUnitKind, FreeTierLimits and FreeTierLimit stubs, ReportOwner.Unit. Per touched file: EffectiveAccess.cs, AppliesTo.cs, RbacAdministrationService.cs, ApiKeyController.cs, LicenseGuardAttribute.cs, ReportOwnerLookup.cs, ReportMetricSeriesByOwner.cs, ReportOwnerWriteAccess.cs, OverTimeFillTarget.cs, WithinSleOverTimeSeriesQuery.cs and the five snapshot handlers each hold one type, nothing moves; ReportOwner.cs holds the enum ReportOwnerKind and the record ReportOwner, not variants of one sum type: split-now, ReportOwnerKind moves to Models/Reports/ReportOwnerKind.cs in a separate commit before the change. Follow-up: the switches read the unit.",
+"F167": "Access decisions, reports and snapshots per unit",
+"F168": "StoredUnitKind (Organisation set-up Contracts) is the one translation between UnitId and the stored discriminators: UnitOf(OwnerType, id), UnitOf(ReportOwnerKind, id), UnitOf(PermissionScopeType, id) and back, by the level key equal to the enum name (LevelId keys Team and Portfolio). PermissionScopeType.System and AllUnits are not units and stay where they are decided. Stored values are never rewritten.",
+"F169": "Access: EffectiveAccess, AppliesTo and RbacAdministrationService resolve a Team or Portfolio scope as a UnitId and grant by membership per unit; System Admin and AllUnits unchanged; all logic stays in IRbacAdministrationService; useRbac and my-summary shapes unchanged. Reports and snapshots: ReportOwner exposes Unit; ReportOwnerLookup, ReportMetricSeriesByOwner, ReportOwnerWriteAccess and the snapshot recording, reading and clean-up code address the unit and choose the series by LevelRole, not by OwnerType switches.",
+"F17": "LevelRole (Leaf | FeatureLevel) is the one answer to which steps, limits and scopes a unit gets. It is a closed enum in Modules/OrganisationSetup/Contracts/LevelRole.cs, read as UnitId.Role (Team key -> Leaf, Portfolio key -> FeatureLevel; an unknown key throws, because only those two keys can be stored in feature B). Created by S2, reused by S4. Code outside Organisation set-up never tests IsTeam, IsPortfolio or is Team for a decision that depends on the level; it switches on LevelRole.",
+"F170": "Licensing: FreeTierLimits (Licensing Domain) holds the limit per LevelRole (Leaf 3, FeatureLevel 1), Exceeded(count) = count > limit, and the message. LicenseGuardAttribute keeps its CheckTeamConstraint, CheckPortfolioConstraint and per-route overrides, maps each to a LevelRole and reads the unit name of that level through IOrganisationStructureQuery. Message per MA5: Free users can use up to 3 Teams. (configured plural; singular for a limit of 1: up to 1 Portfolio.), status 403 unchanged. This is the visible change MA5 decided; P4 wording \"messages stay as today\" is read as \"status, limits and counting stay\" (host to confirm).",
+"F171": "Keeps routes and overrides; limits and words come from FreeTierLimits and the level",
+"F172": "Sole owner of RBAC logic",
+"F173": "Gains Unit; Kind stays stored",
+"F174": "Each of the three enums is translated in its own switch today; one translator owns it",
+"F175": "The limits are private constants of an HTTP filter; the rule needs a Domain owner",
+"F176": "Resolves the owner or scope through the unit",
+"F177": "Values kept",
+"F178": "Keys by OwnerType value, unchanged",
+"F179": "MA5 wording in the configured unit word",
+"F18": "Formal verification, claim to checker, Quint 0.33.1 (quint run, then quint verify with the bundled Apalache): S1 fingerprint move (compare-and-set, invalidation, dual-written column) in docs/feature/epic-6474-b-one-refresh/models/forecast_fingerprint_move.qnt; S3 schedule and upgrade rule in docs/feature/epic-6474-b-one-refresh/models/data_freshness_schedule.qnt. The S1 default-size dual write is the protocol of docs/feature/epic-6474-one-structure/design/models/leaf_capacity_dual_write.qnt (one SaveChanges under the unit concurrency token), reused, not remodelled. No model for S2 event order: the steps run sequentially inside one queue execution and the change adds no shared state, actor or crash window; coalescing stays the update queue unchanged, pinned by an example. No model for S4: pure total mappings over a finite domain (two level keys, three enums), checked exhaustively by example tables. No liveness claim: refresh completion depends on the tracker; S3 claims only that a request is made before the data reaches the freshness value, a safety property over the check clock.",
+"F180": "grep over packages finds no Free users text; listed in the clients note of slice 14",
+"F181": "Values and columns unchanged",
+"F182": "Reads the same values through StoredUnitKind",
+"F183": "StoredUnitKind round trips: for every stored value and id, translating to UnitId and back returns the same value and id; System and AllUnits never become a unit",
+"F184": "OwnerType Team 7 <-> UnitId(Team, 7)",
+"F185": "OwnerType Portfolio 5",
+"F186": "ReportOwnerKind Team and Portfolio",
+"F187": "PermissionScopeType Team, Portfolio; System and AllUnits refused",
+"F188": "Finite domain: every enum member, exhaustively",
+"F189": "The free tier refuses exactly when count > limit of the level (leaf 3, Feature level 1, or the route override) without Premium, with 403 and the level unit word, singular for 1",
+"F19": "Domain events: the names stay TeamDataRefreshed, PortfolioFeaturesRefreshed and PortfolioForecastsUpdated with their handlers unchanged; no UnitDataRefreshed (ADR-276 alternative, six handlers would move for no behaviour gain; Epic 6455 takes it when a level-3 refresh needs it). The forecast after a Feature-level refresh stays a direct IForecastUpdater.TriggerUpdate call after the Deliveries are saved: PortfolioFeaturesRefreshed is published before the Delivery recompute and save, so a handler would queue the forecast earlier than today and change the order. Recorded as left; ADR-270 ratchet candidate 4 stays open for Epic 6455.",
+"F190": "3 Teams: allowed; 4: refused, Free users can use up to 3 Teams.",
+"F191": "leaf renamed Squad: up to 3 Squads.",
+"F192": "2 Portfolios: refused, up to 1 Portfolio.",
+"F193": "Premium, 10 Teams: allowed",
+"F194": "Boundary values per level",
+"F195": "Every user and API key can do exactly what they could before: for each membership and scope, the access decision per unit and action is unchanged",
+"F196": "Tom Admin of Payments Crew: edit it, not others",
+"F197": "Tom Viewer of Checkout Revamp: read only",
+"F198": "API key Viewer on Payments Crew: read it, other Teams refused",
+"F199": "System Admin: everything",
+"F2": "Every remaining 'is it a Team or a Portfolio' branch in settings, refresh and ownership resolves through the unit and its level, so Epic 6455 can add a third level without a third copy; users see one freshness setting instead of six numbers.",
+"F20": "Usage data: no event in feature B. S1, S2 and S4 are invisible. S3 is a setting an admin sets once; counting its saves measures tinkering, and no outcome KPI of this Epic reads it.",
+"F200": "Finite role x scope x action table",
+"F201": "Owners through the unit",
+"F202": "Total translations over finite enums, exhaustive tables",
+"F203": "IRbacAdministrationService, report and snapshot reads, the license guard on the create routes",
+"F204": "No liveness claim: no protocol or waiting; pure resolution",
+"F205": "Negates: every reader of the stored discriminators goes through StoredUnitKind (raw SQL, ReconstructionMemo keys, EF value converters)",
+"F206": "Stored values unchanged, so a direct reader still reads the same values",
+"F207": "Readers outside the changed files keep their switch",
+"F208": "A rewritten stored value",
+"F209": "A ratchet in the architecture tests may count remaining switches later",
+"F21": "Slices are not split: S2 (slice 12) and S4 (slice 13) stay whole as the maintainer decided (MA6), flagged as over one day each; feature B keeps 4 slices.",
+"F210": "Negates: the organisation structure is readable when a create is guarded (second stressor set)",
+"F211": "The limit and 403 decision",
+"F212": "The message falls back to the seeded default words",
+"F213": "Allowing a create beyond the limit or a 500",
+"F214": "Fallback words from TerminologySeeder defaults",
+"F215": "The free-tier refusal reaches the wire as 403 with the configured unit word",
+"F216": "POST a fourth Team without Premium answers 403 Free users can use up to 3 Teams.",
+"F217": "Run AppSettingSeeder on an install whose six rows hold Team 60/180/10 and Feature 30/120/15, read IAppSettingService.GetDataFreshness; save 0 and 90 through UpdateDataFreshness; run one UnitUpdater check with FakeLighthouseClock over units aged 66, 67 and 89 minutes; render the Refresh and ordering tab with the settings service answering, pending and failing",
+"F218": "Freshness 150 after the upgrade; 0 refused with the bound and 150 kept; 90 stored; with 90 (check period 22) the units aged 67 and 89 are requested and 66 is not; Start Delay read from configuration; the tab shows one field Refresh data that is older than with 90, the spinner while loading and the could-not-load look on failure",
+"F219": "Upgrade takes the larger sum or Refresh After alone (240 or 180); IsDue at age >= freshness so the unit aged 67 waits; the page still shows Interval, Refresh After or Start Delay",
+"F22": "Expand-only EF migrations generated by Lighthouse.Backend/Create-Migration.ps1 for SQLite and Postgres; no column renamed, dropped or rewritten. The Portfolio default-size columns and ForecastInputFingerprint column stay and are dual-written; the six PeriodicRefresh AppSetting rows stay and are no longer written after S3.",
+"F220": "Signature step: DataFreshness, DataFreshnessDto, IAppSettingService.GetDataFreshness and UpdateDataFreshness answering from the Team settings, and the DataFreshness routes. Per touched file: AppSettingService.cs, IAppSettingService.cs, AppSettingKeys.cs, AppSettingSeeder.cs, AppSettingsController.cs, UnitUpdater.cs, ConnectionHealthCadence.cs, TeamMetricsService.cs, PortfolioMetricsService.cs, RefreshSettingUpdater.tsx, RefreshAndOrderingTab.tsx, SettingsService.ts each hold one type or component, nothing moves; MockApiServiceProvider.ts is a test helper, nothing moves. Follow-up: the loop and the page read the one value.",
+"F221": "Slice 01 numbers",
+"F222": "DataFreshness (Organisation set-up Domain, value object) holds MaxAgeMinutes (at least 1) and owns the schedule rule: CheckPeriod = max(1, MaxAgeMinutes / 4); IsDue(age) = age >= MaxAgeMinutes - CheckPeriod; FromRefreshSettings(team, feature) = the smaller of the two sums Interval + Refresh After. Its constructor Create(int) returns the value or a refusal naming the bound. IAppSettingService gains GetDataFreshness and UpdateDataFreshness (key PeriodicRefresh:DataFreshness:MaxAgeMinutes); AppSettingSeeder writes the key from the six old rows when it is absent (upgrade) or from the defaults on a fresh install (240). GetTeamDataRefreshSettings, GetFeatureRefreshSettings and their updates leave the interface once their readers moved.",
+"F223": "UnitUpdater waits Start Delay once (IConfiguration PeriodicRefresh:StartDelayMinutes, default 10, at least 0, in appsettings.json; no screen), then loops every CheckPeriod and triggers every unit whose minutes since UpdateTime satisfy IsDue, both levels alike. TeamMetricsService and PortfolioMetricsService take CheckPeriod as their cache interval; ConnectionHealthCadence takes CheckPeriod instead of the two Intervals. The wire: GET/PUT api/latest/appsettings/DataFreshness with { maxAgeMinutes }, 400 below 1; TeamRefresh and FeatureRefresh routes are removed. CLI and MCP: lighthouse-clients packages name none of these routes, so nothing changes there.",
+"F224": "UI: RefreshSettingUpdater becomes one number field in one box on Settings, Organization, Refresh and ordering, titled Keep data fresh, label Refresh data that is older than (minutes), helper Every Team and Portfolio is refreshed before its data gets older than this (Team and Portfolio rendered in the configured words). It keeps LoadingAnimation for its loading and could-not-load looks; Save stays the existing ActionButton. Sketch reviewed by the maintainer at the start of DELIVER before the oracle.",
+"F225": "Owns the organisation settings; gains the one value",
+"F226": "Existing control with loading and failure looks; reduced to one field",
+"F227": "Seeds settings at start; gains the upgrade rule",
+"F228": "RefreshSettings is a wire bag of three numbers with no rule; the schedule rule needs one owner",
+"F229": "Server configuration file; gains PeriodicRefresh:StartDelayMinutes",
+"F23": "No id, route, payload field, stored discriminator (OwnerType, ReportOwnerKind, PermissionScopeType, RefreshType, UpdateType) or update queue key changes. Two deliberate exceptions: S3 replaces GET/PUT appsettings/TeamRefresh and appsettings/FeatureRefresh with GET/PUT appsettings/DataFreshness (the frontend in the same deployable is the only reader; lighthouse-clients packages name neither route), and S4 changes the free-tier 403 text to the configured unit word (maintainer decision MA5).",
+"F230": "Test helper mocking the settings service; gains the freshness calls",
+"F231": "Reads or serves the one freshness value",
+"F232": "One value instead of two refresh types",
+"F233": "Left unused; removed with the old routes reader gone",
+"F234": "Throws for periodic refresh as today",
+"F235": "TeamRefresh and FeatureRefresh replaced by DataFreshness",
+"F236": "Same deployable, moves with the producer",
+"F237": "grep over packages finds no refresh-settings route",
+"F238": "Route and reader ship in one deployable; the clients name no refresh route",
+"F239": "Upgrade: the freshness value equals the smaller of Interval + Refresh After over the two old types, so it is never longer than either old longest gap",
+"F24": "Input bounds: the freshness value is a whole number of minutes, at least 1, no upper bound. Deviation, narrower: today Interval and Refresh After have no server bound; a value below 1 is refused with 400 because the check period would be 0 and the loop would spin. Default-size guess values keep exactly their bounds of today (none added). Start Delay is a whole number of minutes, at least 0, read from configuration; a missing key means 10.",
+"F240": "Interval and Refresh After each 1..100000 minutes for both types",
+"F241": "defaults 60/180 and 60/180 (240)",
+"F242": "one type sum smaller than the other",
+"F243": "native integer shrinking toward 1",
+"F244": "min of the two sums written out",
+"F245": "max instead of min, or Refresh After alone",
+"F246": "While the server runs after its first check, a unit not waiting for its refresh is no older than the freshness value at the next check, and every request is made before the data reaches it",
+"F247": "freshness 1..100000 minutes; ages 0..3 x freshness",
+"F248": "freshness 1, 3, 4, 240",
+"F249": "age exactly freshness - check period",
+"F25": "Tests: backend acceptance scenarios drive the application-service port through ServicePortHarness under Lighthouse.Backend.Tests/Acceptance/OneStructure/; a host only for a wire contract in Tests/Contracts. The Lighthouse test-writing skill wins over nWave timing and property density. No nWave scenario tags in code. Each slice owns its oracle files and never edits an earlier slice oracle or support files.",
+"F250": "native integer shrinking",
+"F251": "age + check period compared with freshness when IsDue is false",
+"F252": "IsDue at age >= freshness, or a check period of 0",
+"F253": "A freshness value below 1 is refused with its bound and the stored value is unchanged",
+"F254": "0: refused, 400, stored 240 kept",
+"F255": "-5: refused",
+"F256": "1: stored",
+"F257": "Boundary values",
+"F258": "FreshnessIsPositive is falsified by a check period of 0",
+"F259": "Law scope: the model takes F from old settings that are at least 1, so F >= 1 holds by construction and a zero check period stalls the clock instead of breaking a state invariant",
+"F26": "Ownership: Work Items owns DefaultSizeGuess, the refresh (UnitUpdater, steps, UnitRefreshEligibility); Forecasting owns the forecast input fingerprint record and only the forecast run writes it; Organisation set-up owns LevelRole, DataFreshness and the mapping fields that stay on the Portfolio row; Access keeps all RBAC logic in IRbacAdministrationService; Licensing owns the free-tier limits. Cross-context access only through Contracts.",
+"F260": "Mutant checkPeriod = F / 4 with F = 3: no violation in 20000 samples; the spin is excluded by DataFreshness.Create and the max(1, F / 4) rule, pinned by example",
+"F261": "After the first check, a unit not waiting for its refresh is no older than F at the next check",
+"F262": "Every request after the first check is made at an age below F",
+"F263": "F is at most each old Interval + Refresh After",
+"F264": "F is at least 1",
+"F265": "after Start Delay",
+"F266": "Time reaches the scheduler only at its checks; a refresh finishes between two checks or never",
+"F267": "Data may already be older than the value when the server starts",
+"F268": "IsDue triggers at age >= F (Refresh After semantics)",
+"F269": "Upgrade takes the larger sum",
+"F27": "The unit identity of feature A; gains Role. No second identity.",
+"F270": "One freshness value",
+"F271": "Quint run 20000 samples x 25 steps per invariant and verify 10 steps found no violation; the two mutants killed",
+"F272": "Seeder builds it from the six rows or the defaults; PUT builds it from the form",
+"F273": "IAppSettingService.GetDataFreshness and UpdateDataFreshness; UnitUpdater check",
+"F274": "No liveness claim: a refresh can fail at the tracker; the claim is a request before F, a safety property over the check clock",
+"F275": "Negates: data is fresh when the server starts",
+"F276": "Every unit older than F is requested at the first check",
+"F277": "Data older than F during Start Delay and the first refresh",
+"F278": "A unit left unrequested after the first check",
+"F279": "P3 holds from the first check on",
+"F28": "Pattern precedent for S1: record keyed by unit id, store in Contracts, startup seeder copying the columns, dual write in one SaveChanges.",
+"F280": "Negates: a requested refresh succeeds",
+"F281": "The unit is requested again at every check",
+"F282": "Data older than F while the tracker fails",
+"F283": "A failed refresh resetting UpdateTime",
+"F284": "Guarantee ceiling: the request, not the fetch",
+"F285": "The previous release reads its six rows unchanged",
+"F286": "A value changed after the upgrade is lost on rollback",
+"F287": "Old rows rewritten or dropped",
+"F288": "Old rows kept, unwritten",
+"F29": "The queue owns keys and coalescing; S2 and S3 call it with the same UpdateType keys.",
+"F3": "A Portfolio's Feature-level settings (default-size guess settings, the Size Estimate, Feature Owner and Dependency fields with their follows-the-default sources, IgnoreDependencies, the owning Team and the forecast input fingerprint) are held in one record per level-2 unit keyed by unit id; every Portfolio settings payload and every forecast answer stays as today.",
+"F30": "Publishes the three refresh events as today.",
+"F31": "No shared contract crosses parties that change apart: the refresh-settings routes are read only by the frontend of the same deployable and release; lighthouse-clients names neither route; stored discriminators keep their values. Slice oracles cover the in-deployable callers.",
+"F32": "Each slice records the producers and consumers of the contract it changes; no contract is changed by the feature as a whole.",
+"F33": "Shared records change no file; every target and consumer is closed per slice.",
+"F34": "Prefactoring is decided per slice.",
+"F35": "Application-service ports: IUnitSettings (settings read and save), IUnitRefresh (refresh a unit), IAppSettingService (freshness), IRbacAdministrationService (access), the free-tier limit rule and report and snapshot owner lookups; HTTP controllers only translate.",
+"F36": "LighthouseAppContext (EF, both providers)",
+"F37": "IUpdateQueueService",
+"F38": "IWorkTrackingConnector via IWorkItemService and ITeamDataService",
+"F39": "IConfiguration for Start Delay",
+"F4": "Every Team and Portfolio refreshes through one refresh per unit whose steps are chosen by its level; the pinned numbers of every unit, the published refresh events and their order, and the update queue keys stay as today.",
+"F40": "API -> Application -> Domain; Work Items, Forecasting, Access, Licensing, Reports and Flow metrics reach Organisation set-up only through its Contracts; Organisation set-up never reaches them.",
+"F41": "Pinned numbers per unit (slice 01 unit-numbers.expected.json) after a refresh or upgrade",
+"F42": "Which table a value was read from; dual-written copies",
+"F43": "Settings payload of a unit as serialized JSON",
+"F44": "Storage location of a field",
+"F45": "Ordered list of refresh domain events published per unit",
+"F46": "Which class ran a step",
+"F47": "Two builds are equal when every unit answers the same pinned numbers, the same settings JSON byte for byte and the same ordered event list",
+"F48": "Other modules reach Organisation set-up, Work Items and Forecasting only through their Contracts, including LevelRole, IUnitRefresh, IDefaultSizeGuessStore and IForecastInputFingerprintStore",
+"F49": "New domain types live in their module Domain folder, not in Models (DefaultSizeGuess, ForecastFingerprint, DataFreshness, FreeTierLimits)",
+"F5": "Settings, Organization, Refresh and ordering holds one value, the oldest any unit's data may be in minutes, instead of two refresh types with three numbers each; after the upgrade no Team or Portfolio refreshes less often than before, no unit's data gets older than the value while the server runs, and Start Delay is no longer an organisation setting while the server still waits before its first refresh.",
+"F50": "Migrations stay expand-only",
+"F51": "Each domain event lives with its publisher: the three refresh events stay in Work Items and Forecasting Contracts",
+"F52": "Create-Migration.ps1 generates the migration and its designer file for both providers",
+"F53": "Run the seeders on the upgrade fixture; read and save Portfolio settings the way PortfolioController does (IUnitSettings.ReadPortfolioSettings, IDefaultSizeGuessStore.Stage then IUnitSettings.SavePortfolio); stage a record alone whose default size differs from the column; refresh Checkout Revamp twice with unchanged inputs through IForecastService",
+"F54": "One DefaultSizeGuess and one ForecastFingerprint per Portfolio with today values; payload JSON byte-identical before and after; a following Portfolio keeps following the connection Dependency field; a save changes record and columns together; Features without children follow the record (25, then 30 when staged alone); the second unchanged refresh skips the forecast; slice 01 numbers unchanged",
+"F55": "WorkItemService or ToPortfolioSettingDto read the Portfolio columns, so a record staged alone changes nothing; a Portfolio created after the seeder has no record and its settings read throws; the fingerprint set without compare-and-set",
+"F56": "Signature step before the oracle: DefaultSizeGuess, DefaultSizeGuessValues, IDefaultSizeGuessStore, ForecastFingerprint, IForecastInputFingerprintStore, the two stores and seeders as stubs, AddDefaultSizeGuess, AddForecastFingerprint, PortfolioSettingsView and IUnitSettings.ReadPortfolioSettings answering from the Portfolio. Per touched file: Portfolio.cs, WorkItemService.cs, ForecastService.cs, PortfolioRepository.cs, PortfolioController.cs, PortfoliosController.cs, PortfolioExtensions.cs, UnitSettingsService.cs each hold one type, nothing moves; IUnitSettings.cs one interface, nothing moves. Follow-up: the reads and writes switch to the records.",
+"F57": "Portfolio settings payload JSON and slice 01 numbers",
+"F58": "DefaultSizeGuess (Work Items Domain, table DefaultSizeGuesses keyed by Portfolio id with a cascading FK, so keyed by the level-2 unit id) holds DefaultAmountOfWorkItemsPerFeature, UsePercentileToCalculateDefaultAmountOfWorkItems, PercentileHistoryInDays, DefaultWorkItemPercentile and OverrideRealChildCountStates, and owns the default-size decision WorkItemService asks today of the Portfolio. The Portfolio columns are a dual-written copy for the previous release: the settings save and the create stage the record and write the columns in one SaveChanges under the Portfolio concurrency token, as LeafCapacity does. IDefaultSizeGuessStore (Work Items Contracts: For(portfolioId), Stage(portfolioId, DefaultSizeGuessValues)) answers the columns for a Portfolio without a record until the seeder runs.",
+"F59": "ForecastFingerprint (Forecasting Domain, table ForecastFingerprints keyed by Portfolio id) holds the forecast input fingerprint. IForecastInputFingerprintStore (Forecasting Contracts: Read, TrySet(readAtGather, fresh), Invalidate) replaces the two ExecuteUpdateAsync methods of PortfolioRepository; each writes the record by compare-and-set and the old column in the same transaction. No settings save writes it (the SetAfterSaveBehavior(Ignore) meaning is kept by having no other writer). Deviation from the slice note \"old columns unwritten\": dual-written like LeafCapacity so a rollback never skips a forecast on a stale fingerprint.",
+"F6": "Permissions, free-tier limits, report owners and snapshot owners resolve through the unit and its level; every stored value, wire value, message in the configured words and API answer stays as today, and System Admin is unchanged.",
+"F60": "Deviation from P1 wording \"one record\", following the DESIGN correction in feature-delta (ADR-270 Mapping is not Translation): the Size Estimate, Feature Owner and Dependency fields with their sources, IgnoreDependencies and OwningTeamId stay on the Portfolio row, which is already the one record of the level-2 unit keyed by its id; a FeatureLevelMapping value object is not built because no consumer reads the grouping now. The two Feature-level extensions are DefaultSizeGuess and ForecastFingerprint, each with its owner. Host to confirm with the product owner.",
+"F61": "Composition: PortfolioController and PortfoliosController stage IDefaultSizeGuessStore and call IUnitSettings.SavePortfolio on the request scoped LighthouseAppContext; IUnitSettings gains ReadPortfolioSettings returning PortfolioSettingsView; PortfolioExtensions.ToPortfolioSettingDto reads the record. Startup: DefaultSizeGuessSeeder and ForecastFingerprintSeeder implement ISeeder, registered after OrganisationStructureMigrator, copying the columns for every Portfolio without a record. Registered by WorkItemsModule.AddDefaultSizeGuess and ForecastingModule.AddForecastFingerprint, called by Program.cs and the tests.",
+"F62": "Keeps the columns as the dual-written copy and the mapping fields.",
+"F63": "Its default-size guess reads DefaultSizeGuess instead of the Portfolio.",
+"F64": "Its fingerprint compare-and-set moves to ForecastInputFingerprintStore, the Forecasting owner.",
+"F65": "No Work Items type owns the default-size settings; DefaultSizeGuess is new. ForecastFingerprint is new in Forecasting; ForecastInputFingerprint.cs computes the digest and stays.",
+"F66": "Gains ReadPortfolioSettings, mirroring ReadTeamSettings.",
+"F67": "No existing type owns this part; see the slice decisions for why it is new",
+"F68": "Existing owner of this part, extended in place for the slice",
+"F69": "Reads or writes the Feature-level records",
+"F7": "Level 3 and beyond (Epic 6455); a freshness value per level; the Organisation shell and the visible level slices (features C and D).",
+"F70": "Same fields, now filled from the record",
+"F71": "Reads the dual-written columns, equal to the record",
+"F72": "Two new tables; Create-Migration.ps1 generates the migration files",
+"F73": "Dual-written with DefaultSizeGuess and ForecastFingerprint",
+"F74": "Reads DefaultSizeGuess",
+"F75": "Reads and sets the fingerprint through the store",
+"F76": "Reads the dual-written copy until the column-removal release",
+"F77": "Payload and tables change inside one deployable; the oracle compares the payload JSON.",
+"F78": "After every committed settings save or create, a Portfolio DefaultSizeGuess and its default-size columns hold equal values, and the payload and the default-sized Features answer from the record",
+"F79": "Save 25 Work Items per Feature: record 25, column 25, Features without children sized 25",
+"F8": "A Portfolio's Feature-level settings are read from and written to the level-2 unit's record; its settings payload and forecasts are unchanged (slice 10, ADO Story 6492).",
+"F80": "Record staged alone with 30 while the column holds 25: Features without children sized 30",
+"F81": "Refused save (stale token): neither record nor column changed",
+"F82": "Finite writer set; the dual-write protocol is the leaf_capacity_dual_write model",
+"F83": "A forecast is skipped only when the recorded fingerprint equals the digest of the current inputs and the stored forecast was computed from them; the column equals the record after every run",
+"F84": "Unchanged inputs: second refresh skips the forecast",
+"F85": "Changed default size between gather and set: fingerprint not set, next refresh recomputes",
+"F86": "Team refresh invalidates: next forecast recomputes",
+"F87": "Interleavings are covered by the Quint model; examples pin the projection",
+"F88": "A fingerprint equal to the current digest means the stored forecast was built from the current inputs",
+"F89": "The old column equals the record",
+"F9": "Upper levels stop carrying Portfolio-only settings.",
+"F90": "The update queue runs one forecast per Portfolio at a time",
+"F91": "A change the digest cannot see invalidates the fingerprint with a fresh token",
+"F92": "setFingerprint writes without the compare-and-set",
+"F93": "setFingerprint leaves the column unwritten",
+"F94": "Feature-level records",
+"F95": "Quint run 20000 samples and verify 8 steps found no violation of SkipIsSound and ColumnMatchesRecord; both mutants killed",
+"F96": "Seeder builds a record for every Portfolio from its columns; create builds one from the request",
+"F97": "IUnitSettings.ReadPortfolioSettings and SavePortfolio, the forecast through IForecastService",
+"F98": "Negates: every Portfolio has a record (demo data and import write Portfolios without the settings path)",
+"F99": "Settings and forecasts answer the Portfolio values"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+}
+],
+"scope_out": [
+"F7"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F8",
+"promises": [
+"P1"
+],
+"work": {
+"size": "M",
+"value": "F9"
+}
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F10",
+"promises": [
+"P2"
+],
+"work": {
+"size": "L",
+"value": "F11"
+}
+},
+{
+"depends_on": [
+"S2"
+],
+"id": "S3",
+"observation": "F12",
+"promises": [
+"P3"
+],
+"work": {
+"size": "M",
+"value": "F13"
+}
+},
+{
+"depends_on": [
+"S2"
+],
+"id": "S4",
+"observation": "F14",
+"promises": [
+"P4"
+],
+"work": {
+"size": "M",
+"value": "F15"
+}
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "epic-6474-b-one-refresh",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "L",
+"value": "F2"
+}
+}
