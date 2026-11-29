@@ -38,7 +38,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
             => FeatureWip.Requested(capacity.FeatureWip) switch
             {
                 FeatureWipRequest.Accepted accepted => await StageFor(team, accepted.FeatureWip, capacity, cancellationToken),
-                FeatureWipRequest.Refused refused => new CapacityStaging.FeatureWipRefused(refused.Reason),
+                FeatureWipRequest.Refused refused => new CapacityStaging.FeatureWipRefused(refused.Reason, FeatureWip.Least),
                 _ => throw UnknownAnswerTo(capacity),
             };
 
@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
             => Task.FromResult<CapacityStaging>(FeatureWip.Requested(capacity.FeatureWip) switch
             {
                 FeatureWipRequest.Accepted accepted => StageForNewTeam(team, accepted.FeatureWip, capacity),
-                FeatureWipRequest.Refused refused => new CapacityStaging.FeatureWipRefused(refused.Reason),
+                FeatureWipRequest.Refused refused => new CapacityStaging.FeatureWipRefused(refused.Reason, FeatureWip.Least),
                 _ => throw UnknownAnswerTo(capacity),
             });
 

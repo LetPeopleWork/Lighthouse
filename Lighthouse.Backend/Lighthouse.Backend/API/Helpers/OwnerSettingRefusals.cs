@@ -140,7 +140,7 @@ namespace Lighthouse.Backend.API.Helpers
                 StatusCodes.Status400BadRequest,
                 TeamFeatureWipRefused,
                 title: $"The {featureWip} cannot be saved.",
-                detail: $"{featureWip} {refused.Reason}. Enter a whole number of 1 or more and save again. {NothingWasSaved}");
+                detail: $"{featureWip} {refused.Reason}. Enter a whole number of {refused.Least} or more and save again. {NothingWasSaved}");
         }
 
         private string NounFor(SettingsOwnerKind kind) => kind.NounIn(TheTermsThisInstanceUses());

@@ -9,6 +9,6 @@ namespace Lighthouse.Backend.Modules.Forecasting.Contracts
 
         public sealed record Staged : CapacityStaging;
 
-        public sealed record FeatureWipRefused(string Reason) : CapacityStaging;
+        public sealed record FeatureWipRefused(string Reason, int Least) : CapacityStaging;
     }
 }
