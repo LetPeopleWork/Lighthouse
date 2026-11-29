@@ -107,9 +107,9 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
             var team = await GivenATeam("Platform");
             var earlier = await GivenAKeyLimitedTo(team);
 
-            var late = await WhenAKeyIsSavedForTheTeamWhileItIsDeleted(team);
+            await WhenAKeyIsSavedForTheTeamWhileItIsDeleted(team);
 
-            ThenNoKeyIsLeftWithoutAUnit(team, earlier, late);
+            ThenNoKeyIsLeftWithoutAUnit(team, earlier);
         }
 
         private async Task<UnitId> GivenATeam(string name)
@@ -154,26 +154,23 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
         private async Task WhenTheseUnitsAreDeletedAtTheSameTime(params UnitId[] units)
             => await Task.WhenAll(units.Select(unit => Task.Run(() => Delete(unit))));
 
-        /// <summary>The key's id, or null when the save was refused because the Team was already gone, which is safe.</summary>
-        private async Task<int?> WhenAKeyIsSavedForTheTeamWhileItIsDeleted(UnitId team)
+        /// <summary>The database may refuse the save while the Team goes; any other failure fails the scenario.</summary>
+        private async Task WhenAKeyIsSavedForTheTeamWhileItIsDeleted(UnitId team)
         {
             var deletion = Task.Run(() => Delete(team));
-            var saving = Task.Run(() => SaveAKeyOrHearItRefused(team));
+            var saving = Task.Run(() => SaveAKeyOrHearTheDatabaseRefuseIt(team));
             await Task.WhenAll(deletion, saving);
-            return await saving;
         }
 
-        private async Task<int?> SaveAKeyOrHearItRefused(UnitId team)
+        private async Task SaveAKeyOrHearTheDatabaseRefuseIt(UnitId team)
         {
             try
             {
-                return await GivenAKeyLimitedTo(team);
+                await GivenAKeyLimitedTo(team);
             }
-#pragma warning disable CA1031 // a save refused for any reason leaves no key at all, which is one of the safe ends this scenario allows
-            catch (Exception)
-#pragma warning restore CA1031
+            catch (DbUpdateException)
             {
-                return null;
+                // A refused save can still have stored the key before its row, so the Then looks for it by name.
             }
         }
 
@@ -191,19 +188,28 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
                 $"The key {what} is still there: {state}. A key whose units are all deleted is deleted with the last of them, however the deletions overlap; left with no unit it would read with its owner's full access.");
         }
 
-        private void ThenNoKeyIsLeftWithoutAUnit(UnitId team, int earlierKey, int? lateKey)
+        private void ThenNoKeyIsLeftWithoutAUnit(UnitId team, int earlierKey)
         {
             var earlier = KeyState(earlierKey);
-            var late = lateKey is { } saved ? KeyState(saved) : null;
-            var lateStillLimitedToTheTeam = $"key for {team.Level} {team.Number} limited to [{team.Level} {team.Number}]";
+            var keysForTheTeam = KeysNamedFor(team);
+            var stillLimitedToTheTeam = $"key for {team.Level} {team.Number} limited to [{team.Level} {team.Number}]";
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(earlier, Is.Null,
                     $"The key that was limited to {team} before the deletion is still there: {earlier}. Its only unit was deleted, so the key is deleted with it.");
-                Assert.That(late, Is.Null.Or.EqualTo(lateStillLimitedToTheTeam),
-                    $"The key saved for {team} while it was being deleted ended as: {late}. Its save may be refused, it may be deleted with the Team, or it may keep its row on the deleted Team, which grants nothing; it may never be left with no unit, which reads as its owner's full access.");
+                Assert.That(keysForTheTeam, Is.All.EqualTo(stillLimitedToTheTeam),
+                    $"The keys saved for {team} ended as: [{string.Join("; ", keysForTheTeam)}]. A key saved while the Team was being deleted may be refused, deleted with the Team, or keep its row on the deleted Team, which grants nothing; it may never be left with no unit, which reads as its owner's full access.");
             }
+        }
+
+        private List<string> KeysNamedFor(UnitId team)
+        {
+            using var scope = services.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var name = $"for {team.Level} {team.Number}";
+            return [.. dbContext.ApiKeys.AsNoTracking().Where(key => key.Name == name).Select(key => key.Id).ToList()
+                .Select(id => UnitKeyedRows.KeyState(dbContext, id)!)];
         }
 
         private string? KeyState(int keyId)
