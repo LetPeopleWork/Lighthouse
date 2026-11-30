@@ -383,6 +383,57 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             }
         }
 
+        [Test]
+        public async Task A_first_record_is_kept_in_the_fingerprint_record_and_not_only_in_the_Portfolio()
+        {
+            var portfolioId = await APortfolio("Payments Platform");
+
+            await Record(portfolioId, null, WhatTheTenOClockRunRead);
+
+            using var context = AContext();
+            var kept = await context.ForecastFingerprints.Where(held => held.PortfolioId == portfolioId).Select(held => held.Fingerprint).ToListAsync();
+            Assert.That(kept, Is.EqualTo(new[] { WhatTheTenOClockRunRead }), "The first record wrote only the Portfolio's column, so the fingerprint record the store reads first was never created.");
+        }
+
+        [Test]
+        public async Task Each_Portfolio_reads_back_its_own_recorded_inputs()
+        {
+            var paymentsId = await APortfolio("Payments Platform");
+            var checkoutId = await APortfolio("Checkout");
+            await Record(paymentsId, null, WhatTheTenOClockRunRead);
+            await Record(checkoutId, null, WhatTheTenFifteenRunRead);
+
+            using var context = AContext();
+            var store = new ForecastInputFingerprintStore(context);
+            var payments = await store.Read(UnitId.ForPortfolio(paymentsId), CancellationToken.None);
+            var checkout = await store.Read(UnitId.ForPortfolio(checkoutId), CancellationToken.None);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(payments, Is.EqualTo(WhatTheTenOClockRunRead), "Payments Platform read back a value it did not record.");
+                Assert.That(checkout, Is.EqualTo(WhatTheTenFifteenRunRead), "Checkout read back a value it did not record.");
+            }
+        }
+
+        [Test]
+        public async Task A_record_written_inside_a_callers_transaction_is_undone_with_that_transaction()
+        {
+            var portfolioId = await APortfolio("Payments Platform");
+
+            using (var context = AContext())
+            {
+                await using var transaction = await context.Database.BeginTransactionAsync();
+                var recorded = await new ForecastInputFingerprintStore(context)
+                    .TrySet(UnitId.ForPortfolio(portfolioId), null, WhatTheTenOClockRunRead, CancellationToken.None);
+                Assert.That(recorded, Is.True, "Inside the caller's transaction the first record could not be written.");
+                await transaction.RollbackAsync();
+            }
+
+            using var reader = AContext();
+            var readBack = await new ForecastInputFingerprintStore(reader).Read(UnitId.ForPortfolio(portfolioId), CancellationToken.None);
+            Assert.That(readBack, Is.Null, "The caller rolled its transaction back, yet the recorded inputs stayed: the store wrote outside the caller's transaction.");
+        }
+
         // --- Each step on its own context, as each request and each round has its own ---
 
         private LighthouseAppContext AContext() => new(options, crypto.Object, Mock.Of<ILogger<LighthouseAppContext>>());
