@@ -17,6 +17,8 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string AdaptersHttpNamespace = "Lighthouse.Backend.Modules.Licensing.Adapters.Http";
 
+        private const string AdaptersPersistenceNamespace = "Lighthouse.Backend.Modules.Licensing.Adapters.Persistence";
+
         private const string WhereLicensingLivedBefore = @"^Lighthouse\.Backend\.Services\.(Implementation|Interfaces)\.Licensing(\.|$)";
 
         private const string TheKeyFileName = "public_key.pem";
@@ -42,6 +44,12 @@ namespace Lighthouse.Backend.Tests.Architecture
         public void TheLicenseGuard_LivesInTheLicensingHttpAdapters_AndIsNotLeftUnderServices()
         {
             ModuleRules.TypesLiveInTheirLayer(ProductionModule.Value, AdaptersHttpNamespace, AccessAndLicensingMembership.LicensingAdaptersHttp, WhereLicensingLivedBefore).Check();
+        }
+
+        [Test]
+        public void TheLicenseStore_LivesInTheLicensingPersistenceAdapters_AndIsNotLeftUnderServices()
+        {
+            ModuleRules.TypesLiveInTheirLayer(ProductionModule.Value, AdaptersPersistenceNamespace, AccessAndLicensingMembership.LicensingAdaptersPersistence, WhereLicensingLivedBefore).Check();
         }
 
         [Test]

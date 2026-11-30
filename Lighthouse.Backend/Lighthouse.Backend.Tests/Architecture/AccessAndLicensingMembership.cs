@@ -64,6 +64,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         public static IReadOnlyList<string> LicensingApplication { get; } =
         [
+            "ILicenseStore",
             "ILicenseVerifier",
             "LicenseService",
             "LicenseVerifier",
@@ -72,6 +73,11 @@ namespace Lighthouse.Backend.Tests.Architecture
         public static IReadOnlyList<string> LicensingContracts { get; } =
         [
             "ILicenseService",
+        ];
+
+        public static IReadOnlyList<string> LicensingAdaptersPersistence { get; } =
+        [
+            "LicenseStore",
         ];
 
         public static IReadOnlyList<string> LicensingAdaptersHttp { get; } =

@@ -365,6 +365,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 (AccessAndLicensingMembership.LicensingApplication, $"{LicensingFolder}/Application"),
                 (AccessAndLicensingMembership.LicensingContracts, $"{LicensingFolder}/Contracts"),
                 (AccessAndLicensingMembership.LicensingAdaptersHttp, $"{LicensingFolder}/Adapters/Http"),
+                (AccessAndLicensingMembership.LicensingAdaptersPersistence, $"{LicensingFolder}/Adapters/Persistence"),
             ];
 
             return layers

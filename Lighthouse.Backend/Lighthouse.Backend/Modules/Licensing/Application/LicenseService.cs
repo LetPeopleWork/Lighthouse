@@ -1,7 +1,6 @@
 ﻿using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using System.Text.Json;
 using Lighthouse.Backend.Platform.Host;
 
@@ -9,7 +8,7 @@ namespace Lighthouse.Backend.Modules.Licensing.Application
 {
     public class LicenseService(
         ILogger<LicenseService> logger,
-        IRepository<LicenseInformation> licenseRepository,
+        ILicenseStore licenseStore,
         ILicenseVerifier licenseVerifier,
         ILighthouseClock clock)
         : ILicenseService
@@ -24,8 +23,8 @@ namespace Lighthouse.Backend.Modules.Licensing.Application
 
                 if (verifyLicense)
                 {
-                    licenseRepository.Add(licenseInformation);
-                    await licenseRepository.Save();
+                    StoreAsTheOnlyLicense(licenseInformation);
+                    await licenseStore.Save();
                     return licenseInformation;
                 }
 
@@ -40,7 +39,7 @@ namespace Lighthouse.Backend.Modules.Licensing.Application
 
         public (LicenseInformation? licenseInfo, bool isValid) GetLicenseData()
         {
-            var licenseInfo = licenseRepository.GetAll().FirstOrDefault();
+            var licenseInfo = licenseStore.Current();
 
             var isValid = licenseInfo != null && licenseVerifier.VerifyLicense(licenseInfo);
 
@@ -64,12 +63,31 @@ namespace Lighthouse.Backend.Modules.Licensing.Application
 
         public async Task ClearLicense()
         {
-            var licenseInfo = licenseRepository.GetAll().FirstOrDefault();
+            var licenseInfo = licenseStore.Current();
             if (licenseInfo != null)
             {
-                licenseRepository.Remove(licenseInfo.Id);
-                await licenseRepository.Save();
+                licenseStore.Remove(licenseInfo.Id);
+                await licenseStore.Save();
             }
+        }
+
+        private void StoreAsTheOnlyLicense(LicenseInformation imported)
+        {
+            var stored = licenseStore.Current();
+
+            if (stored == null)
+            {
+                licenseStore.Add(imported);
+                return;
+            }
+
+            stored.Name = imported.Name;
+            stored.Email = imported.Email;
+            stored.LicenseNumber = imported.LicenseNumber;
+            stored.Organization = imported.Organization;
+            stored.ExpiryDate = imported.ExpiryDate;
+            stored.ValidFrom = imported.ValidFrom;
+            stored.Signature = imported.Signature;
         }
 
         private LicenseInformation ExtractLicenseInformation(string license)

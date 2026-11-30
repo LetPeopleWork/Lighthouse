@@ -1,7 +1,6 @@
 ﻿using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Tests.Modules.Licensing;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -12,12 +11,12 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Application
     [TestFixture]
     public class LicenseServiceTest
     {
-        private Mock<IRepository<LicenseInformation>> licenseRepoMock;
+        private Mock<ILicenseStore> licenseStoreMock;
 
         [SetUp]
         public void SetUp()
         {
-            licenseRepoMock = new Mock<IRepository<LicenseInformation>>();
+            licenseStoreMock = new Mock<ILicenseStore>();
         }
 
         [Test]
@@ -68,15 +67,60 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Application
             
             await licenseService.ImportLicense(TestLicenseData.ValidExpiredLicense);
 
-            licenseRepoMock.Verify(repo => repo.Add(It.IsAny<LicenseInformation>()), Times.Once);
-            licenseRepoMock.Verify(repo => repo.Save(), Times.Once);
+            licenseStoreMock.Verify(store => store.Add(It.IsAny<LicenseInformation>()), Times.Once);
+            licenseStoreMock.Verify(store => store.Save(), Times.Once);
+        }
+
+        [Test]
+        public async Task ImportLicense_NoLicenseYet_AddsTheImportedLicense()
+        {
+            var licenseService = CreateSubject();
+            LicenseInformation? added = null;
+            licenseStoreMock.Setup(store => store.Add(It.IsAny<LicenseInformation>())).Callback<LicenseInformation>(license => added = license);
+
+            var imported = await licenseService.ImportLicense(TestLicenseData.ValidExpiredLicense);
+
+            Assert.That(added, Is.SameAs(imported));
+        }
+
+        [Test]
+        public async Task ImportLicense_LicenseAlreadyStored_OverwritesTheStoredLicenseInsteadOfAddingASecond()
+        {
+            var licenseService = CreateSubject();
+            var stored = new LicenseInformation
+            {
+                Name = "Old Name",
+                Email = "old@mail.com",
+                LicenseNumber = "1",
+                Organization = "Old Org",
+                ExpiryDate = TestToday.FrozenNow.UtcDateTime.AddYears(-3),
+                ValidFrom = TestToday.FrozenNow.UtcDateTime.AddYears(-4),
+                Signature = "old-signature",
+            };
+            licenseStoreMock.Setup(store => store.Current()).Returns(stored);
+
+            var imported = await licenseService.ImportLicense(TestLicenseData.ValidExpiredLicense);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(imported, Is.Not.Null);
+                Assert.That(stored.Name, Is.EqualTo(imported!.Name));
+                Assert.That(stored.Email, Is.EqualTo(imported.Email));
+                Assert.That(stored.LicenseNumber, Is.EqualTo(imported.LicenseNumber));
+                Assert.That(stored.Organization, Is.EqualTo(imported.Organization));
+                Assert.That(stored.ExpiryDate, Is.EqualTo(imported.ExpiryDate));
+                Assert.That(stored.ValidFrom, Is.EqualTo(imported.ValidFrom));
+                Assert.That(stored.Signature, Is.EqualTo(imported.Signature));
+                licenseStoreMock.Verify(store => store.Add(It.IsAny<LicenseInformation>()), Times.Never);
+                licenseStoreMock.Verify(store => store.Save(), Times.Once);
+            }
         }
 
         [Test]
         public void GetLicenseData_NoLicense_ReturnsNullAndFalse()
         {
             var licenseService = CreateSubject();
-            licenseRepoMock.Setup(repo => repo.GetAll()).Returns(new List<LicenseInformation>());
+            licenseStoreMock.Setup(store => store.Current()).Returns((LicenseInformation?)null);
 
             var (licenseInfo, isValid) = licenseService.GetLicenseData();
 
@@ -93,7 +137,7 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Application
             var licenseService = CreateSubject();
             
             var licenseInfo = await licenseService.ImportLicense(TestLicenseData.ValidExpiredLicense) ?? throw new ArgumentNullException("LicenseInfo cannot be null");
-            licenseRepoMock.Setup(repo => repo.GetAll()).Returns(new List<LicenseInformation> { licenseInfo });
+            licenseStoreMock.Setup(store => store.Current()).Returns(licenseInfo);
 
             var (result, isValid) = licenseService.GetLicenseData();
 
@@ -109,7 +153,7 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Application
         {
             var licenseService = CreateSubject();
 
-            licenseRepoMock.Setup(repo => repo.GetAll()).Returns(new List<LicenseInformation> {
+            licenseStoreMock.Setup(store => store.Current()).Returns(
                 new LicenseInformation
                 {
                     Name = "Invalid License",
@@ -117,8 +161,7 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Application
                     Email = "invalid@mail.com",
                     ExpiryDate = TestToday.FrozenNow.UtcDateTime.AddDays(10),
                     Signature = "invalid_signature"
-                }
-            });
+                });
 
             var (result, isValid) = licenseService.GetLicenseData();
 
@@ -167,7 +210,7 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Application
                 .Setup(verifier => verifier.VerifyLicense(licenseInfo))
                 .Returns(true);
 
-            licenseRepoMock.Setup(repo => repo.GetAll()).Returns(new List<LicenseInformation> { licenseInfo });
+            licenseStoreMock.Setup(store => store.Current()).Returns(licenseInfo);
 
             var licenseService = CreateSubject(licenseVerifierMock.Object);
 
@@ -192,7 +235,7 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Application
                 .Setup(verifier => verifier.VerifyLicense(licenseInfo))
                 .Returns(true);
 
-            licenseRepoMock.Setup(repo => repo.GetAll()).Returns(new List<LicenseInformation> { licenseInfo });
+            licenseStoreMock.Setup(store => store.Current()).Returns(licenseInfo);
 
             var licenseService = CreateSubject(licenseVerifierMock.Object);
 
@@ -218,7 +261,7 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Application
                 .Setup(verifier => verifier.VerifyLicense(licenseInfo))
                 .Returns(true);
 
-            licenseRepoMock.Setup(repo => repo.GetAll()).Returns(new List<LicenseInformation> { licenseInfo });
+            licenseStoreMock.Setup(store => store.Current()).Returns(licenseInfo);
 
             var licenseService = CreateSubject(licenseVerifierMock.Object);
 
@@ -244,7 +287,7 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Application
                 .Setup(verifier => verifier.VerifyLicense(licenseInfo))
                 .Returns(true);
 
-            licenseRepoMock.Setup(repo => repo.GetAll()).Returns(new List<LicenseInformation> { licenseInfo });
+            licenseStoreMock.Setup(store => store.Current()).Returns(licenseInfo);
 
             var licenseService = CreateSubject(licenseVerifierMock.Object);
 
@@ -270,7 +313,7 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Application
                 .Setup(verifier => verifier.VerifyLicense(licenseInfo))
                 .Returns(true);
 
-            licenseRepoMock.Setup(repo => repo.GetAll()).Returns(new List<LicenseInformation> { licenseInfo });
+            licenseStoreMock.Setup(store => store.Current()).Returns(licenseInfo);
 
             var licenseService = CreateSubject(licenseVerifierMock.Object);
 
@@ -296,7 +339,7 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Application
                 .Setup(verifier => verifier.VerifyLicense(licenseInfo))
                 .Returns(true);
 
-            licenseRepoMock.Setup(repo => repo.GetAll()).Returns(new List<LicenseInformation> { licenseInfo });
+            licenseStoreMock.Setup(store => store.Current()).Returns(licenseInfo);
 
             var licenseService = CreateSubject(licenseVerifierMock.Object);
 
@@ -321,16 +364,16 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Application
         public async Task ClearLicense_NoLicense_DoesNotThrow()
         {
             var licenseService = CreateSubject();
-            licenseRepoMock.Setup(repo => repo.GetAll()).Returns(new List<LicenseInformation>());
+            licenseStoreMock.Setup(store => store.Current()).Returns((LicenseInformation?)null);
 
             await Assert.DoesNotThrowAsync(async () => await licenseService.ClearLicense());
 
-            licenseRepoMock.Verify(repo => repo.Remove(It.IsAny<int>()), Times.Never);
-            licenseRepoMock.Verify(repo => repo.Save(), Times.Never);
+            licenseStoreMock.Verify(store => store.Remove(It.IsAny<int>()), Times.Never);
+            licenseStoreMock.Verify(store => store.Save(), Times.Never);
         }
 
         [Test]
-        public async Task ClearLicense_WithLicense_RemovesLicenseFromRepository()
+        public async Task ClearLicense_WithLicense_RemovesLicenseFromStore()
         {
             var licenseService = CreateSubject();
             var licenseInfo = new LicenseInformation
@@ -343,12 +386,12 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Application
                 Signature = "test_signature"
             };
 
-            licenseRepoMock.Setup(repo => repo.GetAll()).Returns(new List<LicenseInformation> { licenseInfo });
+            licenseStoreMock.Setup(store => store.Current()).Returns(licenseInfo);
 
             await licenseService.ClearLicense();
 
-            licenseRepoMock.Verify(repo => repo.Remove(licenseInfo.Id), Times.Once);
-            licenseRepoMock.Verify(repo => repo.Save(), Times.Once);
+            licenseStoreMock.Verify(store => store.Remove(licenseInfo.Id), Times.Once);
+            licenseStoreMock.Verify(store => store.Save(), Times.Once);
         }
 
         [Test]
@@ -358,7 +401,7 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Application
             var licenseInfo = await licenseService.ImportLicense(TestLicenseData.ValidExpiredLicense);
 
             // Setup: Initially has license
-            licenseRepoMock.Setup(repo => repo.GetAll()).Returns(new List<LicenseInformation> { licenseInfo! });
+            licenseStoreMock.Setup(store => store.Current()).Returns(licenseInfo!);
 
             var (initialLicense, initialIsValid) = licenseService.GetLicenseData();
             Assert.That(initialLicense, Is.Not.Null);
@@ -367,7 +410,7 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Application
             await licenseService.ClearLicense();
 
             // Setup: After clearing, no license
-            licenseRepoMock.Setup(repo => repo.GetAll()).Returns(new List<LicenseInformation>());
+            licenseStoreMock.Setup(store => store.Current()).Returns((LicenseInformation?)null);
 
             var (clearedLicense, clearedIsValid) = licenseService.GetLicenseData();
             
@@ -395,7 +438,7 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Application
 
             var licenseVerifierMock = new Mock<ILicenseVerifier>();
             licenseVerifierMock.Setup(verifier => verifier.VerifyLicense(licenseInfo)).Returns(true);
-            licenseRepoMock.Setup(repo => repo.GetAll()).Returns(new List<LicenseInformation> { licenseInfo });
+            licenseStoreMock.Setup(store => store.Current()).Returns(licenseInfo);
 
             var clock = new FakeLighthouseClock(
                 new DateTimeOffset(2026, 3, 11, 2, 0, 0, TimeSpan.Zero),
@@ -410,7 +453,7 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Application
         {
             var licenseVerifier = licenseVerifierOverride ?? new LicenseVerifier();
 
-            return new LicenseService(Mock.Of<ILogger<LicenseService>>(), licenseRepoMock.Object, licenseVerifier, clock ?? TestToday.Clock);
+            return new LicenseService(Mock.Of<ILogger<LicenseService>>(), licenseStoreMock.Object, licenseVerifier, clock ?? TestToday.Clock);
         }
     }
 }
