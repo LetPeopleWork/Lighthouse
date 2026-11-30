@@ -4,7 +4,8 @@ Run 2026-11-30 against branch `wip/epic-6474-feature-b-s1` @ `322284317` (S1 at 
 `289ecc1d9..HEAD`. Gate is 80 % kill rate on each stack touched.
 
 **Run A meets the gate after its kill round:** 90.91 % (30 of 33) on the lines S1 changed in its eight files, up from 78.79 % (26 of
-33); the three survivors left are equivalent. Run B is still open.
+33); the three survivors left are equivalent. Run B was started and stopped at 25 minutes without a score, so S1's
+full-scope figure is still open.
 
 | stack | run | score | tested | killed | survived | timeout | no coverage | wall clock |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -14,7 +15,7 @@ Run 2026-11-30 against branch `wip/epic-6474-feature-b-s1` @ `322284317` (S1 at 
 | Backend | run A kill round, 3 files, all lines (`stryker.6474b.S1.backend.killA.json`) | 73.08 % | 78 | 57 | 17 | 0 | 4 | 2 m 18 s |
 | Backend | run A kill round, changed lines only | 75.00 % | 12 | 9 | 3 | 0 | 0 | — |
 | Backend | **run A combined, changed lines** (run A's 33, with the kill round's results for its 3 files) | **90.91 %** | 33 | 30 | 3 | 0 | 0 | — |
-| Backend | run B, 12 files (Forecasting, context, Portfolio, Teams, unit settings) | pending | | | | | | |
+| Backend | run B, 12 files (Forecasting, context, Portfolio, Teams, unit settings), `stryker.6474b.S1.backend.runB.json` | — | 585 to test | — | — | — | — | stopped at 25 min, no score |
 | Frontend | N/A: S1 changed no frontend file | — | — | — | — | — | — | — |
 
 "Changed lines" counts mutants on lines `git diff -U0 289ecc1d9 HEAD` marks as added or changed; Stryker.NET mutates whole files, so the
@@ -103,7 +104,17 @@ it pins and the line put back (`git diff` of production empty afterwards):
 
 ## Run B
 
-Pending. Files: `API/ForecastController.cs`, `API/TeamsController.cs`, `Data/LighthouseAppContext.cs`, `Models/Portfolio.cs`, and in
+**Stopped without a score.** Started 2026-11-30 09:51 @ `eb3977426` with `stryker.6474b.S1.backend.runB.json`: the twelve files below,
+against 19 unit-test classes (the remaining classes of `stryker.6474b.S1.backend.json` that cover them, plus `ForecastFingerprintTest`,
+`ForecastFingerprintSeederTest`, `UnitRefreshRequestedForecastInputsInvalidationHandlerTest` and `UnitSettingsServiceTest`), run A's
+exclusion tail (no acceptance suite), `coverage-analysis: perTest`. Stryker built and reported 585 mutants to test at 09:57; it was
+stopped at 10:16, 25 minutes in, with no report written. The machine's load average was about 20 during the run (Stryker's own four
+test hosts). No `.stryker-tmp-*` folder was left behind, and no production file changed.
+
+A next attempt can split it again: the Forecasting files with their own tests, and the controllers, context, `Portfolio` and
+`UnitSettingsService` with theirs.
+
+Files: `API/ForecastController.cs`, `API/TeamsController.cs`, `Data/LighthouseAppContext.cs`, `Models/Portfolio.cs`, and in
 `Modules/Forecasting/` `Adapters/Background/ForecastInputsForgottenAtStartSeeder.cs`, `Adapters/Background/ForecastUpdater.cs`,
 `Adapters/Persistence/ForecastInputFingerprintStore.cs`, `Adapters/Startup/ForecastFingerprintSeeder.cs`, `Application/ForecastService.cs`,
 `Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandler.cs`, `Domain/ForecastFingerprint.cs`, plus
