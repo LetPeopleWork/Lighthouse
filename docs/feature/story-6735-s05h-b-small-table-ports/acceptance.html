@@ -156,6 +156,413 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The refresh-log architecture rule runs over the compiled production code
+</code></pre>
+
+<pre><code>No production type outside the composition root and the persistence adapters asks for the generic repository of the refresh log
+</code></pre>
+
+<pre><code>A new caller that reads or writes the refresh log through the whole-table repository is refused at build time, so every caller uses the narrow named store
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/RefreshLogPortsArchUnitTest.cs</p>
+
+<p>No_caller_outside_the_composition_root_and_the_persistence_adapters_asks_for_the_refresh_log_repository</p>
+
+<pre><code>A rule that skips the constructor parameter, or lets one allowed exception through, would still accept the refresh log service keeping the generic repository; the empty allow-list over the whole production assembly closes that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The same rule is asked about the refresh log over made-up callers that hold the repository of another table
+</code></pre>
+
+<pre><code>The rule names none of them
+</code></pre>
+
+<pre><code>Callers of other tables are never wrongly refused when the refresh log rule runs
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/RefreshLogPortsArchUnitTest.cs</p>
+
+<p>The_rule_asked_about_the_refresh_log_leaves_callers_of_other_tables_alone</p>
+
+<pre><code>A rule that names every repository mention regardless of its table would accept the real refresh-log caller list yet wrongly refuse bystanders; the bystander closes that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The rule is asked about a made-up table over made-up callers that take it by constructor parameter, by field and inside a method body
+</code></pre>
+
+<pre><code>The rule names each of the three callers
+</code></pre>
+
+<pre><code>A caller cannot slip past the refresh-log rule by the way it asks for the repository
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/RefreshLogPortsArchUnitTest.cs</p>
+
+<p>The_rule_names_a_caller_that_takes_holds_or_resolves_the_repository_of_a_table_it_is_asked_about</p>
+
+<pre><code>A rule that scans only constructors would pass the production check yet miss a field or a method-body resolution; the three made-up callers close that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The list of files outside the repositories folder that call the predicate read is compared with the code
+</code></pre>
+
+<pre><code>The refresh log service is no longer on the list and no file calls the predicate read beyond the list
+</code></pre>
+
+<pre><code>The count of callers of the whole-table predicate read shrinks by one and cannot grow
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs</p>
+
+<p>GetAllByPredicate_IsCalledOnlyFromTheFilesOnTheList</p>
+
+<pre><code>A service that still reads its history through the predicate read would stay on the list unnoticed; with its entry removed it is named
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Rows of two entities and two types with equal times are stored; the history and the unordered read of one entity are requested on both databases
+</code></pre>
+
+<pre><code>The history lists only that entity&#x27;s rows newest first with the later-written of equal times first; the unordered read gives the same rows as a set
+</code></pre>
+
+<pre><code>Refresh history shows the same rows in the same order as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs</p>
+
+<p>The_history_of_one_entity_lists_its_rows_newest_first_and_the_unordered_read_gives_the_same_rows</p>
+
+<pre><code>A history ordered by time only, by id only or by the wrong direction, or one without the type or entity filter, would still pass a single-entity example; the noise rows and the tie close those
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The history and the unordered read are requested for a type and entity nobody holds, while other rows exist
+</code></pre>
+
+<pre><code>Both reads give an empty list
+</code></pre>
+
+<pre><code>A refresh of a new entity prunes nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs</p>
+
+<p>A_type_and_entity_nobody_holds_has_an_empty_history_and_an_empty_unordered_read</p>
+
+<pre><code>A read that falls back to another entity&#x27;s rows or to null would still pass the filled-table examples; the empty answer next to stored rows closes that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The history and then the unordered read of one entity are requested and the statements sent to each database are recorded
+</code></pre>
+
+<pre><code>One statement per read; each carries a WHERE on entity id and type and the history also ORDER BY time descending then id descending
+</code></pre>
+
+<pre><code>Reading one entity&#x27;s refresh history does not read the whole table
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs</p>
+
+<p>Each_read_of_one_entity_sends_its_type_and_entity_condition_and_the_history_its_order_to_the_database</p>
+
+<pre><code>A read that loads the whole table and filters in memory returns the same rows and would pass every row test; only the recorded statement shows the missing condition
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Rows of several entities and types are stored and everything is read
+</code></pre>
+
+<pre><code>Every stored row comes back, as a set
+</code></pre>
+
+<pre><code>The refresh log listing and the orphan removal see every row as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs</p>
+
+<p>Reading_everything_gives_the_rows_of_every_entity_and_type</p>
+
+<pre><code>A whole-table read limited to one type or entity would pass the single-entity cases; six rows over two types and entities close that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A change to another table is pending in the same scope and the store saves
+</code></pre>
+
+<pre><code>The other table&#x27;s change is written too
+</code></pre>
+
+<pre><code>A caller that changes two tables still has both written by one save
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs</p>
+
+<p>One_save_also_saves_the_pending_change_of_another_table_in_the_same_unit_of_work</p>
+
+<pre><code>A save that writes only refresh-log rows would pass every refresh-log row test and leave the other change unsaved; the pending feature row shows it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An entry with every field and findings is added and saved, then read in a second scope
+</code></pre>
+
+<pre><code>The second reader sees the entry equal in every field including its findings
+</code></pre>
+
+<pre><code>A logged refresh is shown with everything it recorded
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs</p>
+
+<p>An_added_entry_with_findings_is_read_back_equal_by_the_next_reader_once_saved</p>
+
+<pre><code>A store that saved the entry without its findings or with a field left at default would pass a name-only check; the full-field comparison closes that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>One entry is taken from the store, removed and saved while others are stored
+</code></pre>
+
+<pre><code>A new reader sees every row except the removed one
+</code></pre>
+
+<pre><code>Removing one refresh-log entry leaves its neighbours
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs</p>
+
+<p>A_removed_entry_is_gone_for_the_next_reader_once_saved_and_its_neighbours_remain</p>
+
+<pre><code>A remove that deleted the whole entity, or nothing, would pass a check on the removed row alone; the five remaining rows close that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A refresh is logged through the refresh log service on both databases with a retention of two while two stored rows share one time
+</code></pre>
+
+<pre><code>The new entry and the later-written of the two equal rows remain
+</code></pre>
+
+<pre><code>Pruning keeps the newest refreshes by the same order as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs</p>
+
+<p>Logging_a_refresh_keeps_the_later_written_of_two_rows_with_equal_times_as_the_newer</p>
+
+<pre><code>A history without the id tie-break could keep the older of two equal rows and would pass every case without a tie; the tie case closes that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A refresh is logged with a retention of two while an old row with findings lies beyond the window
+</code></pre>
+
+<pre><code>The two newest rows and the old row with findings remain; the other old rows are removed
+</code></pre>
+
+<pre><code>Refresh history keeps showing the last refresh that judged the settings
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs</p>
+
+<p>Logging_a_refresh_keeps_the_newest_row_with_findings_even_beyond_the_retention</p>
+
+<pre><code>A service that prunes strictly by the retention would pass the tie and isolation cases and drop the findings row; this case closes that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A refresh is logged for one entity with a retention of one while other entities and another type hold more rows than that
+</code></pre>
+
+<pre><code>Only that entity and type is pruned to the new entry; every other row remains
+</code></pre>
+
+<pre><code>A refresh of one team never removes another team&#x27;s or a portfolio&#x27;s history
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs</p>
+
+<p>Logging_a_refresh_prunes_only_that_entity_and_type</p>
+
+<pre><code>A prune over the whole table or over the type alone would pass the single-entity cases; rows of another entity and of another type close that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The refresh log service is exercised through its existing unit tests after its dependency changes
+</code></pre>
+
+<pre><code>The existing refresh-log service cases stay green
+</code></pre>
+
+<pre><code>No user sees any change in logging, listing or removing refresh logs
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RefreshLogServiceTest.cs</p>
+
+<p>RefreshLogServiceTest</p>
+
+<pre><code>A service that changed its answers would still pass the store cases on its own; the unchanged unit cases carry the preserved behaviour
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
 
 <h2>Expectations</h2>

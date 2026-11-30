@@ -1,10 +1,267 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F175",
+"T1"
+],
+"still_passes_if": "F264",
+"test": "No_caller_outside_the_composition_root_and_the_persistence_adapters_asks_for_the_refresh_log_repository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/RefreshLogPortsArchUnitTest.cs"
+},
+"expected": "F262",
+"stimulus": "F261",
+"user_result": "F263"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F176"
+],
+"still_passes_if": "F268",
+"test": "The_rule_asked_about_the_refresh_log_leaves_callers_of_other_tables_alone",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/RefreshLogPortsArchUnitTest.cs"
+},
+"expected": "F266",
+"stimulus": "F265",
+"user_result": "F267"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F177"
+],
+"still_passes_if": "F272",
+"test": "The_rule_names_a_caller_that_takes_holds_or_resolves_the_repository_of_a_table_it_is_asked_about",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/RefreshLogPortsArchUnitTest.cs"
+},
+"expected": "F270",
+"stimulus": "F269",
+"user_result": "F271"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F276",
+"test": "GetAllByPredicate_IsCalledOnlyFromTheFilesOnTheList",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs"
+},
+"expected": "F274",
+"stimulus": "F273",
+"user_result": "F275"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F154"
+],
+"still_passes_if": "F280",
+"test": "The_history_of_one_entity_lists_its_rows_newest_first_and_the_unordered_read_gives_the_same_rows",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs"
+},
+"expected": "F278",
+"stimulus": "F277",
+"user_result": "F279"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F155"
+],
+"still_passes_if": "F284",
+"test": "A_type_and_entity_nobody_holds_has_an_empty_history_and_an_empty_unordered_read",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs"
+},
+"expected": "F282",
+"stimulus": "F281",
+"user_result": "F283"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F158"
+],
+"still_passes_if": "F288",
+"test": "Each_read_of_one_entity_sends_its_type_and_entity_condition_and_the_history_its_order_to_the_database",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs"
+},
+"expected": "F286",
+"stimulus": "F285",
+"user_result": "F287"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F161"
+],
+"still_passes_if": "F292",
+"test": "Reading_everything_gives_the_rows_of_every_entity_and_type",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs"
+},
+"expected": "F290",
+"stimulus": "F289",
+"user_result": "F291"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F164"
+],
+"still_passes_if": "F296",
+"test": "One_save_also_saves_the_pending_change_of_another_table_in_the_same_unit_of_work",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs"
+},
+"expected": "F294",
+"stimulus": "F293",
+"user_result": "F295"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F167"
+],
+"still_passes_if": "F300",
+"test": "An_added_entry_with_findings_is_read_back_equal_by_the_next_reader_once_saved",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs"
+},
+"expected": "F298",
+"stimulus": "F297",
+"user_result": "F299"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F168"
+],
+"still_passes_if": "F304",
+"test": "A_removed_entry_is_gone_for_the_next_reader_once_saved_and_its_neighbours_remain",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs"
+},
+"expected": "F302",
+"stimulus": "F301",
+"user_result": "F303"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F170"
+],
+"still_passes_if": "F308",
+"test": "Logging_a_refresh_keeps_the_later_written_of_two_rows_with_equal_times_as_the_newer",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs"
+},
+"expected": "F306",
+"stimulus": "F305",
+"user_result": "F307"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F171"
+],
+"still_passes_if": "F312",
+"test": "Logging_a_refresh_keeps_the_newest_row_with_findings_even_beyond_the_retention",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs"
+},
+"expected": "F310",
+"stimulus": "F309",
+"user_result": "F311"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F172"
+],
+"still_passes_if": "F316",
+"test": "Logging_a_refresh_prunes_only_that_entity_and_type",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs"
+},
+"expected": "F314",
+"stimulus": "F313",
+"user_result": "F315"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F320",
+"test": "RefreshLogServiceTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RefreshLogServiceTest.cs"
+},
+"expected": "F318",
+"stimulus": "F317",
+"user_result": "F319"
+}
+]
+},
 "counters": {
 "B": 3,
 "C": 3,
 "D": 10,
 "E": 5,
-"F": 260,
+"F": 320,
 "K": 11,
 "L": 12,
 "P": 3,
@@ -1384,13 +1641,73 @@
 "F259": "The screens, API routes and response shapes a user sees are unchanged, and no new usage-data event appears after using these flows.",
 "F26": "All-or-nothing creation of a restricted API key stays as it is. ApiKeyService keeps the transaction, the execution strategy and the forget-what-failed step on its own LighthouseAppContext; the permission store is registered scoped over the same LighthouseAppContext instance, so its Save joins that transaction and the Entry(permission) detach still reaches the rows the store tracked. The store has no transaction and no rule. The slice proves it by running the real failure on SQLite and on Postgres (the retrying strategy of Postgres is where a second context would break it).",
 "F260": "Only the sampled screens, routes and events are captured. A usage-data event that is emitted on an unsampled path is not seen, and one sample cannot show machine-wide absence.",
+"F261": "The refresh-log architecture rule runs over the compiled production code",
+"F262": "No production type outside the composition root and the persistence adapters asks for the generic repository of the refresh log",
+"F263": "A new caller that reads or writes the refresh log through the whole-table repository is refused at build time, so every caller uses the narrow named store",
+"F264": "A rule that skips the constructor parameter, or lets one allowed exception through, would still accept the refresh log service keeping the generic repository; the empty allow-list over the whole production assembly closes that",
+"F265": "The same rule is asked about the refresh log over made-up callers that hold the repository of another table",
+"F266": "The rule names none of them",
+"F267": "Callers of other tables are never wrongly refused when the refresh log rule runs",
+"F268": "A rule that names every repository mention regardless of its table would accept the real refresh-log caller list yet wrongly refuse bystanders; the bystander closes that",
+"F269": "The rule is asked about a made-up table over made-up callers that take it by constructor parameter, by field and inside a method body",
 "F27": "IUserProfileLookup (FindBySubjectAsync, one row, AsNoTracking) is a different question and stays; it is not extended, because the reader answers a tracked whole-table read. ICurrentUserProfileService owns creating and updating profiles and is not a caller of the generic repository. IApiKeyRepository (which inherits IRepository<ApiKey>) stays in ApiKeyService and the seeder; narrowing it belongs to the later role-interface Story. The old RefreshLogRepository, UserProfileRepository and ApiKeyPermissionRepository classes and their IRepository<X> registrations are deleted, each in a move commit separate from the edit commit of its slice.",
+"F270": "The rule names each of the three callers",
+"F271": "A caller cannot slip past the refresh-log rule by the way it asks for the repository",
+"F272": "A rule that scans only constructors would pass the production check yet miss a field or a method-body resolution; the three made-up callers close that",
+"F273": "The list of files outside the repositories folder that call the predicate read is compared with the code",
+"F274": "The refresh log service is no longer on the list and no file calls the predicate read beyond the list",
+"F275": "The count of callers of the whole-table predicate read shrinks by one and cannot grow",
+"F276": "A service that still reads its history through the predicate read would stay on the list unnoticed; with its entry removed it is named",
+"F277": "Rows of two entities and two types with equal times are stored; the history and the unordered read of one entity are requested on both databases",
+"F278": "The history lists only that entity's rows newest first with the later-written of equal times first; the unordered read gives the same rows as a set",
+"F279": "Refresh history shows the same rows in the same order as before",
 "F28": "Ratchet: one rule class per slice under Lighthouse.Backend.Tests/Architecture/SmallTablePorts, each with an EMPTY allow-list from its own slice on, one rule test per table. Rule: no production type outside the composition root (Program) and Services.Implementation.Repositories depends on IRepository<X> for the slice table, through a constructor parameter, a field or a generic argument of a call in a method body. The shared engine SmallTablePortsRule and SmallTablePortsFixtures from feature A are reused unchanged. The only existing list that shrinks is RepositoryLeakRatchetArchUnitTest.FilesThatCallGetAllByPredicate (S1: 13 to 12). After S2 the three tables are guarded; TerminologyEntry stays outside until its own later feature.",
+"F280": "A history ordered by time only, by id only or by the wrong direction, or one without the type or entity filter, would still pass a single-entity example; the noise rows and the tie close those",
+"F281": "The history and the unordered read are requested for a type and entity nobody holds, while other rows exist",
+"F282": "Both reads give an empty list",
+"F283": "A refresh of a new entity prunes nothing",
+"F284": "A read that falls back to another entity's rows or to null would still pass the filled-table examples; the empty answer next to stored rows closes that",
+"F285": "The history and then the unordered read of one entity are requested and the statements sent to each database are recorded",
+"F286": "One statement per read; each carries a WHERE on entity id and type and the history also ORDER BY time descending then id descending",
+"F287": "Reading one entity's refresh history does not read the whole table",
+"F288": "A read that loads the whole table and filters in memory returns the same rows and would pass every row test; only the recorded statement shows the missing condition",
+"F289": "Rows of several entities and types are stored and everything is read",
 "F29": "Layer algebra. Domain: RefreshLog (generated Id, Type, EntityId, ExecutedAt, Findings), UserProfile, ApiKeyPermission (generated Id, ApiKeyId): unchanged, no new state or transition. Application: a port call returns a list or completes (Save); no new refusal or retry outcome; refusals from the database still surface as the exception they surface as today. Adapter: a filtering read sends WHERE on type and entity id (and ORDER BY for HistoryOf) to SQLite and Postgres and returns the rows a filter over GetAll gives; GetAll returns every stored row; Save is one SaveChangesAsync unit of work. Infrastructure: no new timeout, partial-failure or recovery path; the one failure window (permission rows refused after the key is saved) is the existing transaction in ApiKeyService.",
+"F290": "Every stored row comes back, as a set",
+"F291": "The refresh log listing and the orphan removal see every row as before",
+"F292": "A whole-table read limited to one type or entity would pass the single-entity cases; six rows over two types and entities close that",
+"F293": "A change to another table is pending in the same scope and the store saves",
+"F294": "The other table's change is written too",
+"F295": "A caller that changes two tables still has both written by one save",
+"F296": "A save that writes only refresh-log rows would pass every refresh-log row test and leave the other change unsaved; the pending feature row shows it",
+"F297": "An entry with every field and findings is added and saved, then read in a second scope",
+"F298": "The second reader sees the entry equal in every field including its findings",
+"F299": "A logged refresh is shown with everything it recorded",
 "F3": "The refresh-log caller (RefreshLogService), the user-profile callers (ApiKeyService, ApiKeyOwnerReconciliationSeeder) and the API-key-permission caller (ApiKeyService) each depend on a named, role-specific port with only the members they use, and a rule refuses any new production dependency on IRepository<X> for these tables outside the composition root and the persistence adapters",
 "F30": "Claim-to-checker. No formal model (Quint 0.33.1 and java are present; TLC is not installed and none is needed). No model for the moved reads and writes: no shared state between actors, no multi-step protocol and no crash window is added by the move. No model for the all-or-nothing create: the transaction protocol is unchanged and sits in ApiKeyService; the move adds one hop whose only obligation is to use the same context instance, a wiring fact that an executable run of the real failure on both providers falsifies. Each claim is checked by an executable test: filter, order and Save by the provider parity class per slice, the dependency law by the per-slice ArchUnit class, the create by the existing all-or-nothing test plus its Postgres twin. Liveness: not applicable, synchronous bounded request code. Nothing is claimed as model-checked.",
+"F300": "A store that saved the entry without its findings or with a field left at default would pass a name-only check; the full-field comparison closes that",
+"F301": "One entry is taken from the store, removed and saved while others are stored",
+"F302": "A new reader sees every row except the removed one",
+"F303": "Removing one refresh-log entry leaves its neighbours",
+"F304": "A remove that deleted the whole entity, or nothing, would pass a check on the removed row alone; the five remaining rows close that",
+"F305": "A refresh is logged through the refresh log service on both databases with a retention of two while two stored rows share one time",
+"F306": "The new entry and the later-written of the two equal rows remain",
+"F307": "Pruning keeps the newest refreshes by the same order as before",
+"F308": "A history without the id tie-break could keep the older of two equal rows and would pass every case without a tie; the tie case closes that",
+"F309": "A refresh is logged with a retention of two while an old row with findings lies beyond the window",
 "F31": "Types. Strength is the C# compiler plus ArchUnit IL rules, no proof assistant. Construction safety: a caller can only be built with the port, whose members cannot express a whole-table predicate. Representable but not excluded by type: a caller that injects the concrete adapter (adapters are not registered under their class and the rule counts any type outside Adapters/Persistence), and a raw LighthouseAppContext in a caller (ApiKeyService still holds one for its transaction, unchanged and out of scope). Property-based testing: not applicable; every read is on a finite domain of written-out rows, and a generator would add no case the examples lack.",
+"F310": "The two newest rows and the old row with findings remain; the other old rows are removed",
+"F311": "Refresh history keeps showing the last refresh that judged the settings",
+"F312": "A service that prunes strictly by the retention would pass the tie and isolation cases and drop the findings row; this case closes that",
+"F313": "A refresh is logged for one entity with a retention of one while other entities and another type hold more rows than that",
+"F314": "Only that entity and type is pruned to the new entry; every other row remains",
+"F315": "A refresh of one team never removes another team's or a portfolio's history",
+"F316": "A prune over the whole table or over the type alone would pass the single-entity cases; rows of another entity and of another type close that",
+"F317": "The refresh log service is exercised through its existing unit tests after its dependency changes",
+"F318": "The existing refresh-log service cases stay green",
+"F319": "No user sees any change in logging, listing or removing refresh logs",
 "F32": "Behaviour-free: same answers, same rows written, same refresh-log order, same API responses; routes, DTOs, UI, schema, migrations and usage-data events unchanged. Existing tests keep their assertions; only lines that name the old repository type (a mock, a registration) change. A test that cannot keep its assertion signals a behaviour change: stop and report.",
+"F320": "A service that changed its answers would still pass the store cases on its own; the unchanged unit cases carry the preserved behaviour",
 "F33": "Scope out: TerminologyEntry and TerminologyService (later feature, after Epic 6474 feature C); everything feature A moved; Team, Portfolio and connection repositories (RefreshLogService keeps IRepository<Team> and IRepository<Portfolio>); IApiKeyRepository and other role interfaces that inherit IRepository<T>; changing GetByPredicate or Exists; compare-and-set; any API, DTO, UI or usage-data change.",
 "F34": "Input bounds: no key bound is added or narrowed. RefreshLog lookups take a RefreshType and an entity id (int) with no declared range beyond the column types; entity ids of removed entities are legal and match no row. GetAll and AllOf promise no order; HistoryOf promises ExecutedAt descending then Id descending. UserProfile and ApiKeyPermission are read whole as today. No input is generated: every case is a written-out row set.",
 "F35": "Test time: default budgets, no derogation. Each slice adds one ArchUnit class (IL read, run with env DOTNET_GCHeapHardLimit=0x300000000, never two heavy architecture runs at once, dotnet build-server shutdown afterwards) and one provider parity class (SQLite plus SharedPostgresContainer, Docker needed). Fast loop inside a slice: Test-Fast.ps1 plus the slice oracle by name. No scenario tags. A scenario at an application-service port uses ServicePortHarness; a host starts only as a named skeleton or wire contract. Every law case an oracle must discharge has a positive observable case in the slice that lists it; no case is listed that the port has no path for.",
