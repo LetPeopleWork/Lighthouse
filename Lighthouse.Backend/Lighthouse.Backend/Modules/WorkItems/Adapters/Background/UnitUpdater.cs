@@ -33,17 +33,37 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Background
         {
             logger.LogInformation("Start Executing Background Service for {LevelRole}", role);
 
-            await Task.Delay(TimeSpan.FromMinutes(SettingsOf(role).StartDelay), stoppingToken);
+            var settings = SettingsOf(role);
+            var interval = settings.Interval;
 
-            while (!stoppingToken.IsCancellationRequested)
+            if (await WaitFor(TimeSpan.FromMinutes(settings.StartDelay), stoppingToken))
             {
-                await RefreshDueUnits(role, stoppingToken);
+                while (!stoppingToken.IsCancellationRequested)
+                {
+                    interval = RefreshDueUnits(role) ?? interval;
+                    await WaitFor(TimeSpan.FromMinutes(interval), stoppingToken);
+                }
             }
 
             logger.LogInformation("Stopping Executing Background Service for {LevelRole}", role);
         }
 
-        private async Task RefreshDueUnits(LevelRole role, CancellationToken stoppingToken)
+        // A failed round waits the level's interval too: retrying at once would never yield, and the other level's schedule shares this service.
+        private async Task<bool> WaitFor(TimeSpan pause, CancellationToken stoppingToken)
+        {
+            try
+            {
+                await Task.Delay(pause, timeProvider, stoppingToken);
+                return true;
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                return false;
+            }
+        }
+
+        // Returns the interval to wait before the next round, or null when the round failed and the last known interval stands.
+        private int? RefreshDueUnits(LevelRole role)
         {
             try
             {
@@ -56,17 +76,14 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Background
 
                 var interval = SettingsOf(role).Interval;
                 logger.LogInformation("Done Updating {LevelRole} - Waiting {Interval} Minutes till next execution", role, interval);
-                await Task.Delay(TimeSpan.FromMinutes(interval), stoppingToken);
-            }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
-            {
-                // The host is stopping; the loop ends on its next check.
+                return interval;
             }
 #pragma warning disable CA1031 // one failed round must not end the schedule; the next round tries again
             catch (Exception exception)
 #pragma warning restore CA1031
             {
                 logger.LogError(exception, "An exception occured: {Exception}.", exception);
+                return null;
             }
         }
 

@@ -134,10 +134,47 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Background
             var subject = CreateSubject(leafSteps, featureLevelSteps);
 
             await subject.StartAsync(CancellationToken.None);
-            await WaitUntilVerified(() => teams.Verify(x => x.GetAll(), Times.AtLeast(2)));
+            await WaitUntilVerified(() => teams.Verify(x => x.GetAll(), Times.AtLeastOnce));
+            await AdvanceTimeUntil(() => teams.Invocations.Count(i => i.Method.Name == nameof(IRepository<Team>.GetAll)) >= 2);
             await subject.StopAsync(CancellationToken.None);
 
-            Assert.That(Logged(LogLevel.Error), Has.Some.StartsWith("An exception occured: System.InvalidOperationException: the database is away"));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(Logged(LogLevel.Error), Has.Some.StartsWith("An exception occured: System.InvalidOperationException: the database is away"));
+                Assert.That(subject.ExecuteTask?.Status, Is.EqualTo(TaskStatus.RanToCompletion));
+                Assert.That(Logged(LogLevel.Information), Does.Contain("Stopping Executing Background Service for Leaf"));
+            }
+        }
+
+        [Test]
+        public async Task Schedule_ALeafRoundThatFails_TheFeatureLevelStillRunsItsRound()
+        {
+            teams.Setup(x => x.GetAll()).Throws(new InvalidOperationException("the database is away"));
+            var duePortfolio = PortfolioUpdated(Now.AddMinutes(-PortfoliosRefreshAfterMinutes), id: 3);
+            portfolios.Setup(x => x.GetAll()).Returns([duePortfolio]);
+            var subject = CreateSubject(leafSteps, featureLevelSteps);
+
+            await subject.StartAsync(CancellationToken.None);
+            await WaitUntilVerified(() => featureLevelSteps.Verify(x => x.TriggerUpdate(duePortfolio.Id), Times.Once));
+            await subject.StopAsync(CancellationToken.None);
+
+            leafSteps.Verify(x => x.TriggerUpdate(It.IsAny<int>()), Times.Never);
+        }
+
+        [Test]
+        public async Task Schedule_ARoundThatFails_IsNotTriedAgainBeforeTheLevelsIntervalHasPassed()
+        {
+            teams.Setup(x => x.GetAll()).Throws(new InvalidOperationException("the database is away"));
+            var subject = CreateSubject(leafSteps, featureLevelSteps);
+
+            await subject.StartAsync(CancellationToken.None);
+            await WaitUntilVerified(() => teams.Verify(x => x.GetAll(), Times.AtLeastOnce));
+            var firstAttempt = time.GetUtcNow();
+            await AdvanceTimeUntil(() => teams.Invocations.Count(i => i.Method.Name == nameof(IRepository<Team>.GetAll)) >= 2);
+            var secondAttempt = time.GetUtcNow();
+            await subject.StopAsync(CancellationToken.None);
+
+            Assert.That(secondAttempt - firstAttempt, Is.GreaterThanOrEqualTo(TimeSpan.FromMinutes(60)));
         }
 
         private UnitUpdater CreateSubject(params Mock<IUnitRefreshSteps>[] steps)
@@ -156,6 +193,17 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Background
         private static Team TeamUpdated(DateTime updateTime, int id) => new() { Id = id, Name = $"Team {id}", UpdateTime = updateTime };
 
         private static Portfolio PortfolioUpdated(DateTime updateTime, int id) => new() { Id = id, Name = $"Portfolio {id}", UpdateTime = updateTime };
+
+        private async Task AdvanceTimeUntil(Func<bool> condition)
+        {
+            var deadline = DateTime.UtcNow.AddSeconds(10);
+            while (!condition())
+            {
+                Assert.That(DateTime.UtcNow, Is.LessThan(deadline), "The condition did not hold within 10 seconds of moving the fake clock on.");
+                time.Advance(TimeSpan.FromMinutes(1));
+                await Task.Delay(5);
+            }
+        }
 
         private static async Task WaitUntilVerified(Action verification)
         {
