@@ -4,7 +4,7 @@ import Typography from "@mui/material/Typography";
 import type React from "react";
 import { useState } from "react";
 
-export const AT_LEAST_ONE_MINUTE = "At least 1 minute";
+const AT_LEAST_ONE_MINUTE = "At least 1 minute";
 
 interface LevelFreshnessRowProps {
 	levelId: string;
@@ -24,7 +24,7 @@ const LevelFreshnessRow: React.FC<LevelFreshnessRowProps> = ({
 }) => {
 	const [draft, setDraft] = useState<string>(String(savedMinutes));
 	const minutes = Number(draft);
-	const refused = draft.trim() === "" || !isValidFreshness(minutes);
+	const refused = !isValidFreshness(minutes);
 
 	const saveOnLeave = async () => {
 		if (refused || minutes === savedMinutes) {
