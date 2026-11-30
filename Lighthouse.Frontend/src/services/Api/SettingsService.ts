@@ -1,4 +1,8 @@
 import {
+	type ILevelDataFreshness,
+	LevelDataFreshnessListSchema,
+} from "../../models/AppSettings/DataFreshness";
+import {
 	type IRefreshSettings,
 	RefreshSettingsSchema,
 } from "../../models/AppSettings/RefreshSettings";
@@ -14,6 +18,8 @@ export interface ISettingsService {
 		settingName: string,
 		refreshSettings: IRefreshSettings,
 	): Promise<void>;
+	getDataFreshness(): Promise<ILevelDataFreshness[]>;
+	updateDataFreshness(freshness: ILevelDataFreshness): Promise<void>;
 	getFeatureOrdering(): Promise<FeatureOrderingPolicy>;
 	updateFeatureOrdering(policy: FeatureOrderingPolicy): Promise<void>;
 }
@@ -45,6 +51,25 @@ export class SettingsService
 			console.error("Error updating refresh settings:", error);
 		});
 		return Promise.resolve();
+	}
+
+	getDataFreshness(): Promise<ILevelDataFreshness[]> {
+		return this.withErrorHandling(async () => {
+			const response = await this.apiService.get<unknown>(
+				"/appsettings/DataFreshness",
+			);
+
+			return BaseApiService.parse(LevelDataFreshnessListSchema, response.data);
+		});
+	}
+
+	updateDataFreshness(freshness: ILevelDataFreshness): Promise<void> {
+		return this.withErrorHandling(async () => {
+			await this.apiService.put<ILevelDataFreshness>(
+				"/appsettings/DataFreshness",
+				freshness,
+			);
+		});
 	}
 
 	getFeatureOrdering(): Promise<FeatureOrderingPolicy> {

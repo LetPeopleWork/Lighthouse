@@ -9,13 +9,13 @@ import type { IRefreshSettings } from "../../../models/AppSettings/RefreshSettin
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 
 interface RefreshSettingUpdaterProps {
-	title: string;
-	settingName: string;
+	title?: string;
+	settingName?: string;
 }
 
 const RefreshSettingUpdater: React.FC<RefreshSettingUpdaterProps> = ({
-	title,
-	settingName,
+	title = "Team",
+	settingName = "Team",
 }) => {
 	const [refreshSettings, setRefreshSettings] =
 		useState<IRefreshSettings | null>(null);
