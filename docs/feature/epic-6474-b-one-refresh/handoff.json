@@ -369,13 +369,13 @@
 "counters": {
 "D": 6,
 "E": 9,
-"F": 515,
+"F": 533,
 "K": 6,
 "L": 13,
-"N": 12,
+"N": 21,
 "P": 4,
 "S": 4,
-"T": 6,
+"T": 7,
 "Y": 13
 },
 "design": {
@@ -392,13 +392,18 @@
 },
 {
 "key": "007",
-"status": "Accepted",
+"status": "Superseded by 009",
 "title": "One refresh per unit with steps chosen by level (numbering note)"
 },
 {
 "key": "008",
 "status": "Accepted",
 "title": "One data freshness value per level replaces the refresh settings"
+},
+{
+"key": "009",
+"status": "Accepted",
+"title": "One refresh per unit, level steps in the update pipelines"
 }
 ],
 "paradigm": "object_oriented",
@@ -1360,14 +1365,6 @@
 },
 "S2": {
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs",
-"prefactoring": {
-"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs",
-"move": "F116",
-"preserved": "F117",
-"verification": [
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame"
-]
-},
 "public_oracle": {
 "expected": "F114",
 "falsifier": "F115",
@@ -1414,6 +1411,14 @@
 "reason": "F130"
 }
 ],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ContextContractsArchUnitTest|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~ForecastingModuleBoundariesArchUnitTest|FullyQualifiedName~TrackerIntegrationModuleBoundariesArchUnitTest|FullyQualifiedName~LicensingModuleBoundariesArchUnitTest|FullyQualifiedName~PlatformUpdateQueueLayoutArchUnitTest",
+"id": "T7",
+"obligation": "F532",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs"
+}
+],
 "closure": [
 {
 "axis": "Safety",
@@ -1437,6 +1442,9 @@
 "subject": "F144"
 }
 ],
+"constraints": [
+"F518"
+],
 "constructors": [
 {
 "name": "UnitRefreshEligibility.For",
@@ -1444,40 +1452,40 @@
 }
 ],
 "decisions": [
-"F118",
+"F516",
 "F119",
-"F120"
+"F517"
 ],
 "impact": [
 {
 "decision": "Changed",
 "kind": "implementation",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs:1",
-"reason": "F125"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs:19",
+"reason": "F523"
 },
 {
 "decision": "Changed",
 "kind": "implementation",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:1",
-"reason": "F125"
+"reason": "F524"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpdateServiceBase.cs:39",
+"reason": "F525"
 },
 {
 "decision": "Changed",
-"kind": "implementation",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpdateServiceBase.cs:1",
-"reason": "F125"
+"kind": "composition-root",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1343",
+"reason": "F526"
 },
 {
 "decision": "Changed",
-"kind": "implementation",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1",
-"reason": "F125"
-},
-{
-"decision": "Changed",
-"kind": "implementation",
+"kind": "composition-root",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:1",
-"reason": "F125"
+"reason": "F527"
 },
 {
 "decision": "Changed",
@@ -1502,6 +1510,24 @@
 "kind": "consumer",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:144",
 "reason": "F127"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "architecture-rule",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs:141",
+"reason": "F528"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "architecture-rule",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs:50",
+"reason": "F529"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "architecture-rule",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneMembership.cs:297",
+"reason": "F530"
 }
 ],
 "laws": [
@@ -1544,25 +1570,29 @@
 {
 "analysis": "contract_tests",
 "reason": "F131"
+},
+{
+"analysis": "prefactoring",
+"reason": "F531"
 }
 ],
 "reuse": [
 {
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs:1",
-"reason": "F121",
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs:19",
+"reason": "F519",
 "symbol": "TeamUpdater"
 },
 {
-"decision": "Replace",
+"decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:1",
-"reason": "F122",
+"reason": "F520",
 "symbol": "PortfolioUpdater"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpdateServiceBase.cs:14",
-"reason": "F123",
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpdateServiceBase.cs:39",
+"reason": "F521",
 "symbol": "UpdateServiceBase"
 },
 {
@@ -1580,20 +1610,8 @@
 {
 "decision": "CreateNew",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/IUnitRefreshSteps.cs:1",
-"reason": "F67",
+"reason": "F522",
 "symbol": "IUnitRefreshSteps"
-},
-{
-"decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/LeafRefreshSteps.cs:1",
-"reason": "F67",
-"symbol": "LeafRefreshSteps"
-},
-{
-"decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/FeatureLevelRefreshSteps.cs:1",
-"reason": "F67",
-"symbol": "FeatureLevelRefreshSteps"
 },
 {
 "decision": "CreateNew",
@@ -1606,12 +1624,6 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/RefreshEligibility.cs:1",
 "reason": "F67",
 "symbol": "RefreshEligibility"
-},
-{
-"decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/RefreshRound.cs:1",
-"reason": "F67",
-"symbol": "RefreshRound"
 },
 {
 "decision": "CreateNew",
@@ -1686,23 +1698,11 @@
 },
 {
 "change": "Create",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/LeafRefreshSteps.cs"
-},
-{
-"change": "Create",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/FeatureLevelRefreshSteps.cs"
-},
-{
-"change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/UnitRefreshEligibility.cs"
 },
 {
 "change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/RefreshEligibility.cs"
-},
-{
-"change": "Create",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/RefreshRound.cs"
 },
 {
 "change": "Create",
@@ -1722,10 +1722,6 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpdateServiceBase.cs"
-},
-{
-"change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitId.cs"
 },
 {
@@ -1740,7 +1736,7 @@
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.OneRefreshPerUnit",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame",
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ContextContractsArchUnitTest|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~DomainEventsLiveWithTheirPublisherArchUnitTest"
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ContextContractsArchUnitTest|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~DomainEventsLiveWithTheirPublisherArchUnitTest|FullyQualifiedName~ForecastingModuleBoundariesArchUnitTest|FullyQualifiedName~TrackerIntegrationModuleBoundariesArchUnitTest|FullyQualifiedName~LicensingModuleBoundariesArchUnitTest|FullyQualifiedName~PlatformUpdateQueueLayoutArchUnitTest|FullyQualifiedName~CompositionRootNames"
 ]
 },
 "S3": {
@@ -2106,15 +2102,15 @@
 {
 "kind": "Action",
 "name": "refreshDone",
-"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/RefreshRound.cs:1",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpdateServiceBase.cs:39",
 "symbol": "model-only (the queued refresh)"
 }
 ],
 "language": "Quint",
 "mutants": [
 {
-"description": "F365",
-"id": "N8",
+"description": "F533",
+"id": "N17",
 "kills": [
 "UnrequestedUnitIsFresh",
 "RequestedBeforeFreshnessIsReached"
@@ -2122,28 +2118,28 @@
 },
 {
 "description": "F366",
-"id": "N9",
+"id": "N18",
 "kills": [
 "NoUnitRefreshesLessOften"
 ]
 },
 {
 "description": "F367",
-"id": "N10",
+"id": "N19",
 "kills": [
 "UnrequestedUnitIsFresh"
 ]
 },
 {
 "description": "F368",
-"id": "N11",
+"id": "N20",
 "kills": [
 "FreshnessIsPositive"
 ]
 },
 {
 "description": "F369",
-"id": "N12",
+"id": "N21",
 "kills": [
 "UnrequestedUnitIsFresh"
 ]
@@ -3242,15 +3238,8 @@
 "F113": "On the upgrade fixture with QueueThatRunsAtOnce and UnitEventsSeen, call IUnitRefresh.TriggerUpdate for Payments Crew and Checkout Revamp; request Search again while its refresh runs; refresh a unit marked needs item types and a fourth Team without Premium",
 "F114": "Pinned numbers and forecasts equal unit-numbers.expected.json; Payments Crew publishes TeamDataRefreshed once; Checkout Revamp publishes PortfolioFeaturesRefreshed then PortfolioForecastsUpdated, and its forecast runs once after the Delivery save; Search runs exactly once more; the skipped units keep data and UpdateTime; queue keys Team, Features, Forecasts as today",
 "F115": "Steps chosen by is Team or the Feature-level steps run for a Team; the forecast queued from a PortfolioFeaturesRefreshed handler before the Delivery save; the second Search request dropped or run twice",
-"F116": "L3 extract: move the round wrapper of UpdateServiceBase.TriggerUpdate (enqueue, FlushWriteBack, WriteSummaryIfTheRoundIsOver) and its RecordConnectionHealth and reason builders into RefreshRound, behaviour unchanged, in a separate commit; then the signature step: LevelRole, UnitId.Role, IUnitRefresh, IUnitRefreshSteps, RefreshEligibility, UnitRefreshEligibility and UnitUpdater stubs. Per touched file: UpdateServiceBase.cs, TeamUpdater.cs, PortfolioUpdater.cs, UnitId.cs each hold one type, nothing moves. Follow-up: UnitUpdater uses RefreshRound.",
-"F117": "Pinned numbers and refresh event order",
-"F118": "UnitUpdater (Modules/WorkItems/Adapters/Background/UnitUpdater.cs, a BackgroundService) replaces the schedule loops of TeamUpdater and PortfolioUpdater. Per unit it asks UnitRefreshEligibility, then enqueues on IUpdateQueueService with the key of the unit role (Leaf -> UpdateType.Team, FeatureLevel -> UpdateType.Features) and runs the IUnitRefreshSteps of that role: LeafRefreshSteps and FeatureLevelRefreshSteps in Modules/WorkItems/Application/Refresh, holding the step bodies moved unchanged from TeamUpdater.Update and PortfolioUpdater.Update, in the same order. Until S3 the loop reads each role refresh settings of today (Team settings for Leaf, Feature settings for FeatureLevel).",
 "F119": "UnitRefreshEligibility.For(unit, role, premium, unitCountOnLevel) is a pure rule returning RefreshEligibility = Refresh | Skip(SkipReason NeedsItemTypes | FreeTierExceeded); the free-tier limits are leaf 3, Feature level 1, each count > limit, as today. The loop, the manual update endpoints (409 with the reason) and the forecast triggers ask it. A skipped unit keeps its data and UpdateTime.",
 "F12": "Organization settings show one freshness value; units refresh before their data gets older than it (slice 16, ADO Story 6627).",
-"F120": "IUnitRefresh (Work Items Contracts) TriggerUpdate(UnitId) is the one entry; TeamUpdater and PortfolioUpdater stay as thin facades implementing ITeamUpdater and IPortfolioUpdater over it for their callers. Prefactoring: the round wrapper of UpdateServiceBase.TriggerUpdate (enqueue, write-back flush, round summary) and its connection-health and reason helpers move into RefreshRound in Modules/WorkItems/Application/Refresh, used by UnitUpdater and UpdateServiceBase (ForecastUpdater keeps deriving from it).",
-"F121": "Its loop and steps move to UnitUpdater and LeafRefreshSteps; the class remains a facade",
-"F122": "Its loop and steps move to UnitUpdater and FeatureLevelRefreshSteps; the class remains a facade",
-"F123": "Its round wrapper is extracted into RefreshRound and reused",
 "F124": "Today the NeedsItemTypes and free-tier checks sit inside each updater and endpoint; no single owner exists",
 "F125": "Refresh moves to UnitUpdater",
 "F126": "Facade keeps the interface for its callers",
@@ -3471,7 +3460,6 @@
 "F362": "commit, then LevelFreshnessChanged wakes the loop",
 "F363": "Data may already be older than the value when the server starts or when a value is lowered",
 "F364": "Unit 1 sits on the leaf level, unit 2 on the Feature level",
-"F365": "IsDue triggers at age >= F (models/mutants/ds_due_at_freshness.qnt)",
 "F366": "Upgrade adds one more Interval (models/mutants/ds_upgrade_adds_an_interval.qnt)",
 "F367": "A save does not wake the loop, the old value applies until the next sleep ends (models/mutants/ds_save_does_not_wake.qnt)",
 "F368": "Create admits 0 (models/mutants/ds_create_admits_zero.qnt)",
@@ -3629,7 +3617,25 @@
 "F513": "a second handler registered for the event outside the pin",
 "F514": "The composition root names the invalidation handler in its ordered block and names nothing below a module otherwise",
 "F515": "the handler registered only by the test harness and never by the product",
+"F516": "UnitUpdater (Modules/WorkItems/Adapters/Background/UnitUpdater.cs, a BackgroundService implementing IUnitRefresh) replaces the schedule loops of TeamUpdater and PortfolioUpdater, which stop being hosted services. Per unit it asks UnitRefreshEligibility and, on Refresh, calls TriggerUpdate(id) on the IUnitRefreshSteps whose Role is the unit LevelRole: TeamUpdater for Leaf, PortfolioUpdater for FeatureLevel. Their Update bodies stay in place with the same step order, and the inherited UpdateServiceBase.TriggerUpdate keeps enqueuing with the queue key of today (Leaf -> UpdateType.Team, FeatureLevel -> UpdateType.Features), flushing write-back and writing the round summary. Until S3 the loop reads each role refresh settings of today (Team settings for Leaf, Feature settings for FeatureLevel).",
+"F517": "Placement follows the architecture rules. The step bodies and the round wrapper reach Forecasting write-back (IWriteBackCollector, IWriteBackTriggerService, WriteBackRoundContext, WriteBackRound), Tracker integration (IConnectionHealthService, WorkTrackingRefusedException, WorkTrackingReadException), the encryption and the update queue; the rules allow those edges only from TeamUpdater, PortfolioUpdater and UpdateServiceBase`1, and their lists only shrink. So no RefreshRound, LeafRefreshSteps or FeatureLevelRefreshSteps type exists: TeamUpdater and PortfolioUpdater are the level steps and implement IUnitRefreshSteps (Modules/WorkItems/Application/Refresh: LevelRole Role, void TriggerUpdate(int id)) through their inherited public TriggerUpdate. UpdateServiceBase is not changed and names no Work Items type. IUnitRefresh (Work Items Contracts) TriggerUpdate(UnitId) is the one entry for the loop and for new callers; ITeamUpdater and IPortfolioUpdater stay as the level entries of their existing callers. Inside Update, TeamUpdater and PortfolioUpdater ask UnitRefreshEligibility instead of their inline free-tier and item-type checks, so a manual or event trigger is skipped by the same rule. WorkItemsModule registers UnitUpdater (hosted and as IUnitRefresh) and the two IUnitRefreshSteps over the existing ITeamUpdater and IPortfolioUpdater singletons; Program.cs only drops AddHostedService<TeamUpdater> and AddHostedService<PortfolioUpdater>.",
+"F518": "S2 adds no entry to a list that only shrinks: OtherOutsideTypesReachingTheApplication of Work Items, Forecasting, Tracker integration and Licensing, CrossContextEdgesOutsideContracts, EdgesOfTheApplicationIntoAccessLicensingOrganisationSetUpAndTheUpdateQueue, and the update pipelines that PlatformLaneMembership keeps in Services.Implementation.BackgroundServices.Update (exactly PortfolioUpdater, TeamUpdater, UpdateServiceBase`1). New types reach other contexts only through their Contracts.",
+"F519": "Holds the leaf steps and their listed edges into write-back, connection health and the licence; it becomes the Leaf IUnitRefreshSteps and asks UnitRefreshEligibility; its schedule loop is no longer hosted",
 "F52": "Create-Migration.ps1 generates the migration and its designer file for both providers",
+"F520": "Holds the Feature-level steps, including the forecast after the Delivery save, with listed edges; it becomes the FeatureLevel IUnitRefreshSteps and asks UnitRefreshEligibility; its schedule loop is no longer hosted",
+"F521": "Its TriggerUpdate already owns enqueue, write-back flush and the round summary, and is the only listed source of those edges; both levels reuse it unchanged, so no RefreshRound copy is made",
+"F522": "No type says which steps run for a level; ITeamUpdater and IPortfolioUpdater live in Services.Interfaces.Update, which the Work Items loop must not depend on, and they cannot extend a Work Items interface without a new listed edge",
+"F523": "Implements IUnitRefreshSteps for Leaf and asks UnitRefreshEligibility; no longer a hosted service",
+"F524": "Implements IUnitRefreshSteps for FeatureLevel and asks UnitRefreshEligibility; no longer a hosted service",
+"F525": "Round wrapper reused as is by both level steps and ForecastUpdater",
+"F526": "Drops the two AddHostedService lines of TeamUpdater and PortfolioUpdater; keeps their ITeamUpdater and IPortfolioUpdater singletons",
+"F527": "Registers UnitUpdater as hosted service and IUnitRefresh, and the two IUnitRefreshSteps over the existing updater singletons",
+"F528": "TeamUpdater and PortfolioUpdater are already listed callers of the Work Items Application; UnitUpdater is inside the module",
+"F529": "New Work Items types reach other contexts only through OrganisationSetup and Licensing Contracts",
+"F530": "No type is added to or removed from the update pipelines namespace",
+"F531": "No preserving move is needed: the round wrapper stays in UpdateServiceBase and the step bodies stay in TeamUpdater and PortfolioUpdater. Per touched file: UpdateServiceBase.cs, TeamUpdater.cs, PortfolioUpdater.cs, UnitId.cs, WorkItemsModule.cs and Program.cs each hold one type, nothing to split; the new files are one type each",
+"F532": "One refresh per unit adds no edge or caller to a list that only shrinks; the level steps stay the listed update pipelines and new Work Items types reach other contexts only through Contracts",
+"F533": "IsDue triggers at age >= F (models/mutants/ds_due_at_freshness.qnt)",
 "F57": "Portfolio settings payload JSON and slice 01 numbers",
 "F58": "DefaultSizeGuess (Work Items Domain, table DefaultSizeGuesses keyed by Portfolio id with a cascading FK, so keyed by the level-2 unit id) holds DefaultAmountOfWorkItemsPerFeature, UsePercentileToCalculateDefaultAmountOfWorkItems, PercentileHistoryInDays, DefaultWorkItemPercentile and OverrideRealChildCountStates, and owns the default-size decision WorkItemService asks today of the Portfolio. The Portfolio columns are a dual-written copy for the previous release: the settings save and the create stage the record and write the columns in one SaveChanges under the Portfolio concurrency token, as LeafCapacity does. IDefaultSizeGuessStore (Work Items Contracts: For(portfolioId), Stage(portfolioId, DefaultSizeGuessValues)) answers the columns for a Portfolio without a record until the seeder runs.",
 "F59": "ForecastFingerprint (Forecasting Domain, table ForecastFingerprints keyed by Portfolio id) holds the forecast input fingerprint. IForecastInputFingerprintStore (Forecasting Contracts: Read, TrySet(readAtGather, fresh), Invalidate) replaces the two ExecuteUpdateAsync methods of PortfolioRepository; each writes the record by compare-and-set and the old column in the same transaction. No settings save writes it (the SetAfterSaveBehavior(Ignore) meaning is kept by having no other writer). Deviation from the slice note \"old columns unwritten\": dual-written like LeafCapacity so a rollback never skips a forecast on a stale fingerprint.",

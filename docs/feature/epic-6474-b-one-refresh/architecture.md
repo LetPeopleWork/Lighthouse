@@ -1757,18 +1757,6 @@ Create
 
 None.
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Refresh\/LeafRefreshSteps\.cs
-
-Create
-
-None.
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Refresh\/FeatureLevelRefreshSteps\.cs
-
-Create
-
-None.
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Refresh\/UnitRefreshEligibility\.cs
 
 Create
@@ -1776,12 +1764,6 @@ Create
 None.
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Refresh\/RefreshEligibility\.cs
-
-Create
-
-None.
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Refresh\/RefreshRound\.cs
 
 Create
 
@@ -1806,12 +1788,6 @@ Extend
 None.
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/PortfolioUpdater\.cs
-
-Extend
-
-None.
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/UpdateServiceBase\.cs
 
 Extend
 
@@ -1842,7 +1818,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneRe
 ```text
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.OneRefreshPerUnit
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame
-dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ContextContractsArchUnitTest|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~DomainEventsLiveWithTheirPublisherArchUnitTest
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ContextContractsArchUnitTest|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~DomainEventsLiveWithTheirPublisherArchUnitTest|FullyQualifiedName~ForecastingModuleBoundariesArchUnitTest|FullyQualifiedName~TrackerIntegrationModuleBoundariesArchUnitTest|FullyQualifiedName~LicensingModuleBoundariesArchUnitTest|FullyQualifiedName~PlatformUpdateQueueLayoutArchUnitTest|FullyQualifiedName~CompositionRootNames
 ```
 
 #### Supports
@@ -1875,28 +1851,14 @@ P2
 
 #### Prefactoring
 
-```text
-L3 extract: move the round wrapper of UpdateServiceBase.TriggerUpdate (enqueue, FlushWriteBack, WriteSummaryIfTheRoundIsOver) and its RecordConnectionHealth and reason builders into RefreshRound, behaviour unchanged, in a separate commit; then the signature step: LevelRole, UnitId.Role, IUnitRefresh, IUnitRefreshSteps, RefreshEligibility, UnitRefreshEligibility and UnitUpdater stubs. Per touched file: UpdateServiceBase.cs, TeamUpdater.cs, PortfolioUpdater.cs, UnitId.cs each hold one type, nothing moves. Follow-up: UnitUpdater uses RefreshRound.
-```
-
-```text
-Pinned numbers and refresh event order
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/NumbersStayTheSameTest\.cs
-
-##### Verification
-
-```text
-dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame
-```
+None.
 
 #### Records
 
 ##### Decisions
 
 ```text
-UnitUpdater (Modules/WorkItems/Adapters/Background/UnitUpdater.cs, a BackgroundService) replaces the schedule loops of TeamUpdater and PortfolioUpdater. Per unit it asks UnitRefreshEligibility, then enqueues on IUpdateQueueService with the key of the unit role (Leaf -> UpdateType.Team, FeatureLevel -> UpdateType.Features) and runs the IUnitRefreshSteps of that role: LeafRefreshSteps and FeatureLevelRefreshSteps in Modules/WorkItems/Application/Refresh, holding the step bodies moved unchanged from TeamUpdater.Update and PortfolioUpdater.Update, in the same order. Until S3 the loop reads each role refresh settings of today (Team settings for Leaf, Feature settings for FeatureLevel).
+UnitUpdater (Modules/WorkItems/Adapters/Background/UnitUpdater.cs, a BackgroundService implementing IUnitRefresh) replaces the schedule loops of TeamUpdater and PortfolioUpdater, which stop being hosted services. Per unit it asks UnitRefreshEligibility and, on Refresh, calls TriggerUpdate(id) on the IUnitRefreshSteps whose Role is the unit LevelRole: TeamUpdater for Leaf, PortfolioUpdater for FeatureLevel. Their Update bodies stay in place with the same step order, and the inherited UpdateServiceBase.TriggerUpdate keeps enqueuing with the queue key of today (Leaf -> UpdateType.Team, FeatureLevel -> UpdateType.Features), flushing write-back and writing the round summary. Until S3 the loop reads each role refresh settings of today (Team settings for Leaf, Feature settings for FeatureLevel).
 ```
 
 ```text
@@ -1904,43 +1866,45 @@ UnitRefreshEligibility.For(unit, role, premium, unitCountOnLevel) is a pure rule
 ```
 
 ```text
-IUnitRefresh (Work Items Contracts) TriggerUpdate(UnitId) is the one entry; TeamUpdater and PortfolioUpdater stay as thin facades implementing ITeamUpdater and IPortfolioUpdater over it for their callers. Prefactoring: the round wrapper of UpdateServiceBase.TriggerUpdate (enqueue, write-back flush, round summary) and its connection-health and reason helpers move into RefreshRound in Modules/WorkItems/Application/Refresh, used by UnitUpdater and UpdateServiceBase (ForecastUpdater keeps deriving from it).
+Placement follows the architecture rules. The step bodies and the round wrapper reach Forecasting write-back (IWriteBackCollector, IWriteBackTriggerService, WriteBackRoundContext, WriteBackRound), Tracker integration (IConnectionHealthService, WorkTrackingRefusedException, WorkTrackingReadException), the encryption and the update queue; the rules allow those edges only from TeamUpdater, PortfolioUpdater and UpdateServiceBase`1, and their lists only shrink. So no RefreshRound, LeafRefreshSteps or FeatureLevelRefreshSteps type exists: TeamUpdater and PortfolioUpdater are the level steps and implement IUnitRefreshSteps (Modules/WorkItems/Application/Refresh: LevelRole Role, void TriggerUpdate(int id)) through their inherited public TriggerUpdate. UpdateServiceBase is not changed and names no Work Items type. IUnitRefresh (Work Items Contracts) TriggerUpdate(UnitId) is the one entry for the loop and for new callers; ITeamUpdater and IPortfolioUpdater stay as the level entries of their existing callers. Inside Update, TeamUpdater and PortfolioUpdater ask UnitRefreshEligibility instead of their inline free-tier and item-type checks, so a manual or event trigger is skipped by the same rule. WorkItemsModule registers UnitUpdater (hosted and as IUnitRefresh) and the two IUnitRefreshSteps over the existing ITeamUpdater and IPortfolioUpdater singletons; Program.cs only drops AddHostedService<TeamUpdater> and AddHostedService<PortfolioUpdater>.
 ```
 
 ##### Constraints
 
-None.
+```text
+S2 adds no entry to a list that only shrinks: OtherOutsideTypesReachingTheApplication of Work Items, Forecasting, Tracker integration and Licensing, CrossContextEdgesOutsideContracts, EdgesOfTheApplicationIntoAccessLicensingOrganisationSetUpAndTheUpdateQueue, and the update pipelines that PlatformLaneMembership keeps in Services.Implementation.BackgroundServices.Update (exactly PortfolioUpdater, TeamUpdater, UpdateServiceBase`1). New types reach other contexts only through their Contracts.
+```
 
 ##### Reuse
 
 TeamUpdater
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/TeamUpdater\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/TeamUpdater\.cs\:19
 
-Replace
+Extend
 
 ```text
-Its loop and steps move to UnitUpdater and LeafRefreshSteps; the class remains a facade
+Holds the leaf steps and their listed edges into write-back, connection health and the licence; it becomes the Leaf IUnitRefreshSteps and asks UnitRefreshEligibility; its schedule loop is no longer hosted
 ```
 
 PortfolioUpdater
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/PortfolioUpdater\.cs\:1
 
-Replace
+Extend
 
 ```text
-Its loop and steps move to UnitUpdater and FeatureLevelRefreshSteps; the class remains a facade
+Holds the Feature-level steps, including the forecast after the Delivery save, with listed edges; it becomes the FeatureLevel IUnitRefreshSteps and asks UnitRefreshEligibility; its schedule loop is no longer hosted
 ```
 
 UpdateServiceBase
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/UpdateServiceBase\.cs\:14
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/UpdateServiceBase\.cs\:39
 
-Extend
+Reuse
 
 ```text
-Its round wrapper is extracted into RefreshRound and reused
+Its TriggerUpdate already owns enqueue, write-back flush and the round summary, and is the only listed source of those edges; both levels reuse it unchanged, so no RefreshRound copy is made
 ```
 
 UnitRefreshEligibility
@@ -1970,27 +1934,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Refre
 CreateNew
 
 ```text
-No existing type owns this part; see the slice decisions for why it is new
-```
-
-LeafRefreshSteps
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Refresh\/LeafRefreshSteps\.cs\:1
-
-CreateNew
-
-```text
-No existing type owns this part; see the slice decisions for why it is new
-```
-
-FeatureLevelRefreshSteps
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Refresh\/FeatureLevelRefreshSteps\.cs\:1
-
-CreateNew
-
-```text
-No existing type owns this part; see the slice decisions for why it is new
+No type says which steps run for a level; ITeamUpdater and IPortfolioUpdater live in Services.Interfaces.Update, which the Work Items loop must not depend on, and they cannot extend a Work Items interface without a new listed edge
 ```
 
 UnitRefreshEligibility
@@ -2006,16 +1950,6 @@ No existing type owns this part; see the slice decisions for why it is new
 RefreshEligibility
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Refresh\/RefreshEligibility\.cs\:1
-
-CreateNew
-
-```text
-No existing type owns this part; see the slice decisions for why it is new
-```
-
-RefreshRound
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Refresh\/RefreshRound\.cs\:1
 
 CreateNew
 
@@ -2067,12 +2001,12 @@ Existing owner of this part, extended in place for the slice
 
 implementation
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/TeamUpdater\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/TeamUpdater\.cs\:19
 
 Changed
 
 ```text
-Refresh moves to UnitUpdater
+Implements IUnitRefreshSteps for Leaf and asks UnitRefreshEligibility; no longer a hosted service
 ```
 
 implementation
@@ -2082,37 +2016,37 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundSe
 Changed
 
 ```text
-Refresh moves to UnitUpdater
+Implements IUnitRefreshSteps for FeatureLevel and asks UnitRefreshEligibility; no longer a hosted service
 ```
 
 implementation
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/UpdateServiceBase\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/UpdateServiceBase\.cs\:39
+
+UnchangedCompatible
+
+```text
+Round wrapper reused as is by both level steps and ForecastUpdater
+```
+
+composition\-root
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Program\.cs\:1343
 
 Changed
 
 ```text
-Refresh moves to UnitUpdater
+Drops the two AddHostedService lines of TeamUpdater and PortfolioUpdater; keeps their ITeamUpdater and IPortfolioUpdater singletons
 ```
 
-implementation
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Program\.cs\:1
-
-Changed
-
-```text
-Refresh moves to UnitUpdater
-```
-
-implementation
+composition\-root
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/WorkItemsModule\.cs\:1
 
 Changed
 
 ```text
-Refresh moves to UnitUpdater
+Registers UnitUpdater as hosted service and IUnitRefresh, and the two IUnitRefreshSteps over the existing updater singletons
 ```
 
 implementation
@@ -2153,6 +2087,36 @@ UnchangedCompatible
 
 ```text
 Still derives from UpdateServiceBase
+```
+
+architecture\-rule
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemsModuleBoundariesArchUnitTest\.cs\:141
+
+UnchangedCompatible
+
+```text
+TeamUpdater and PortfolioUpdater are already listed callers of the Work Items Application; UnitUpdater is inside the module
+```
+
+architecture\-rule
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsArchUnitTest\.cs\:50
+
+UnchangedCompatible
+
+```text
+New Work Items types reach other contexts only through OrganisationSetup and Licensing Contracts
+```
+
+architecture\-rule
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PlatformLaneMembership\.cs\:297
+
+UnchangedCompatible
+
+```text
+No type is added to or removed from the update pipelines namespace
 ```
 
 ##### Agreement
@@ -2223,6 +2187,12 @@ contract_tests
 
 ```text
 Events and queue keys stay inside one deployable; the oracle observes them
+```
+
+prefactoring
+
+```text
+No preserving move is needed: the round wrapper stays in UpdateServiceBase and the step bodies stay in TeamUpdater and PortfolioUpdater. Per touched file: UpdateServiceBase.cs, TeamUpdater.cs, PortfolioUpdater.cs, UnitId.cs, WorkItemsModule.cs and Program.cs each hold one type, nothing to split; the new files are one type each
 ```
 
 ##### Boundaries
@@ -2483,7 +2453,17 @@ nw\-software\-crafter
 
 ##### Architectural tests
 
-None.
+###### T7
+
+```text
+One refresh per unit adds no edge or caller to a list that only shrinks; the level steps stay the listed update pipelines and new Work Items types reach other contexts only through Contracts
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemsModuleBoundariesArchUnitTest\.cs
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ContextContractsArchUnitTest|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~ForecastingModuleBoundariesArchUnitTest|FullyQualifiedName~TrackerIntegrationModuleBoundariesArchUnitTest|FullyQualifiedName~LicensingModuleBoundariesArchUnitTest|FullyQualifiedName~PlatformUpdateQueueLayoutArchUnitTest
+```
 
 ##### Contract tests
 
@@ -3813,7 +3793,7 @@ refreshDone
 
 model\-only \(the queued refresh\)
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Refresh\/RefreshRound\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/UpdateServiceBase\.cs\:39
 
 None.
 
@@ -3833,7 +3813,7 @@ Unit 1 sits on the leaf level, unit 2 on the Feature level
 
 ###### Mutants
 
-######## N8
+######## N17
 
 ```text
 IsDue triggers at age >= F (models/mutants/ds_due_at_freshness.qnt)
@@ -3845,7 +3825,7 @@ UnrequestedUnitIsFresh
 
 RequestedBeforeFreshnessIsReached
 
-######## N9
+######## N18
 
 ```text
 Upgrade adds one more Interval (models/mutants/ds_upgrade_adds_an_interval.qnt)
@@ -3855,7 +3835,7 @@ Upgrade adds one more Interval (models/mutants/ds_upgrade_adds_an_interval.qnt)
 
 NoUnitRefreshesLessOften
 
-######## N10
+######## N19
 
 ```text
 A save does not wake the loop, the old value applies until the next sleep ends (models/mutants/ds_save_does_not_wake.qnt)
@@ -3865,7 +3845,7 @@ A save does not wake the loop, the old value applies until the next sleep ends (
 
 UnrequestedUnitIsFresh
 
-######## N11
+######## N20
 
 ```text
 Create admits 0 (models/mutants/ds_create_admits_zero.qnt)
@@ -3875,7 +3855,7 @@ Create admits 0 (models/mutants/ds_create_admits_zero.qnt)
 
 FreshnessIsPositive
 
-######## N12
+######## N21
 
 ```text
 One value used for every level (models/mutants/ds_one_value_for_every_level.qnt)
@@ -5053,5 +5033,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 - 005 One refresh per unit with steps chosen by level — Superseded by 007
 - 006 One data freshness value replaces the refresh settings — Superseded by 008
-- 007 One refresh per unit with steps chosen by level \(numbering note\) — Accepted
+- 007 One refresh per unit with steps chosen by level \(numbering note\) — Superseded by 009
 - 008 One data freshness value per level replaces the refresh settings — Accepted
+- 009 One refresh per unit\, level steps in the update pipelines — Accepted
