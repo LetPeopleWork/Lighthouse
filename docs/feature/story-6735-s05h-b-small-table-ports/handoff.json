@@ -445,7 +445,7 @@
 "C": 3,
 "D": 10,
 "E": 5,
-"F": 369,
+"F": 373,
 "K": 11,
 "L": 12,
 "P": 3,
@@ -565,7 +565,7 @@
 },
 {
 "id": "K6",
-"text": "F37"
+"text": "F370"
 },
 {
 "id": "K7",
@@ -1051,9 +1051,9 @@
 },
 {
 "decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RefreshLogRepository.cs:6",
-"reason": "F125",
-"symbol": "RefreshLogRepository"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/RefreshLogStore.cs:8",
+"reason": "F371",
+"symbol": "RefreshLogStore"
 },
 {
 "decision": "Extend",
@@ -1461,15 +1461,15 @@
 },
 {
 "decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/UserProfileRepository.cs:6",
-"reason": "F197",
-"symbol": "UserProfileRepository"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Persistence/UserProfileReader.cs:7",
+"reason": "F372",
+"symbol": "UserProfileReader"
 },
 {
 "decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/ApiKeyPermissionRepository.cs:6",
-"reason": "F198",
-"symbol": "ApiKeyPermissionRepository"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Persistence/ApiKeyPermissionStore.cs:7",
+"reason": "F373",
+"symbol": "ApiKeyPermissionStore"
 },
 {
 "decision": "Extend",
@@ -1674,7 +1674,6 @@
 "F122": "Stays the public driving port and the single owner of what the refresh log means; the store is a persistence role with no rules",
 "F123": "No existing owner of refresh-log persistence beyond the generic repository, which exposes Func and IQueryable members the caller must not have",
 "F124": "DefaultSizeGuessStore is the sibling persistence adapter of the module but owns another table; a new adapter next to it follows its shape",
-"F125": "The generic repository for this table is replaced by the store and deleted whole in the move commit",
 "F126": "Existing owner of the refresh-log rules (retention, orphan removal); changed in place to take the store, no second owner",
 "F127": "Existing registration owner of the module; registers the store",
 "F128": "Composition root loses the old registration line",
@@ -1753,8 +1752,6 @@
 "F194": "No existing owner of permission-row persistence beyond the generic repository; RbacAdministrationService owns UserPermission, a different table and meaning",
 "F195": "UserProfileLookup is the sibling adapter over the same table; a second adapter answers the whole-table tracked read so the lookup stays untracked and single-row",
 "F196": "New adapter in the Access persistence folder; the generic repository is replaced, not extended",
-"F197": "Replaced by the reader and deleted whole in the move commit",
-"F198": "Replaced by the store and deleted whole in the move commit",
 "F199": "Existing owner of key creation, owner resolution and deletion; changed in place to take the ports, no second owner",
 "F2": "Two more small tables reach their callers only through named ports, each guarded by a rule that refuses a new generic-repository caller, so the ratchet towards a protected GetAllByPredicate moves on without waiting for 6474",
 "F20": "User profiles are read and API-key permissions are read and written through named ports, ApiKeyService and ApiKeyOwnerReconciliationSeeder no longer inject IRepository<UserProfile> or IRepository<ApiKeyPermission>, creating a key with its permissions stays all-or-nothing, and the ratchet list is empty",
@@ -1940,7 +1937,10 @@
 "F367": "The refresh log service is exercised through its existing unit tests after its dependency changed from the repository to the named store",
 "F368": "The existing refresh-log service cases stay green; the craft swapped the repository mock for the store mock and kept every assertion",
 "F369": "A service that changed its answers would still pass the store cases on its own; the unit cases with unchanged assertions carry the preserved behaviour",
-"F37": "Consequential edits outside the oracle and its supports, made by the crafter in the same commit and checked by the candidate review (the host decisions of feature A apply): set-up lines of existing tests that name the old repository (RefreshLogServiceTest, ApiKeyServiceTest, ApiKeyOwnerReconciliationSeederTests, ApiKeyServiceCreatesAllOrNothingTest harness, UnitServicesAsTheProductBuildsThem, TeamMetricsFollowTheTeamRefreshTest, ForecastRoundsKeepTheirRefreshLogEntryTest including its read through GetRequiredService<IRepository<RefreshLog>>); the deleted repository lines in PlatformLaneUnitTestPlacementTest; the new port and adapter type names in the membership maps (WorkItemsMembershipArchUnitTest, AccessAndLicensingMembership with a persistence list for Access, and the Access layout and published-contract tests that fail on an unlisted type); PortGivensGuardTest finds every I*Store port by name; and, in S2 only if the architecture class reports it stale, the ApiKeyService edge to IRepository`1 in AccessModuleBoundariesArchUnitTest (calls on IApiKeyRepository may keep that edge alive).",
+"F370": "Consequential edits outside the oracle and its supports, made by the crafter in the same commit and checked by the candidate review (the host decisions of feature A apply): set-up lines of existing tests that name the old repository (RefreshLogServiceTest, ApiKeyServiceTest, ApiKeyOwnerReconciliationSeederTests, ApiKeyServiceCreatesAllOrNothingTest harness, UnitServicesAsTheProductBuildsThem, TeamMetricsFollowTheTeamRefreshTest, ForecastRoundsKeepTheirRefreshLogEntryTest including its read through GetRequiredService<IRepository<RefreshLog>>); the deleted repository lines in PlatformLaneUnitTestPlacementTest; the new port and adapter type names in the membership maps (WorkItemsMembershipArchUnitTest, AccessAndLicensingMembership with a persistence list for Access, and the Access layout and published-contract tests that fail on an unlisted type); PortGivensGuardTest finds every I*Store port by name; and, in S2 only if the architecture class reports it stale, the ApiKeyService edge to IRepository`1 in AccessModuleBoundariesArchUnitTest (calls on IApiKeyRepository may keep that edge alive). Ruling on the seeder: S2 adds Lighthouse.Backend.Services.Implementation.Seeding.ApiKeyOwnerReconciliationSeeder to OtherOutsideTypesReachingTheApplication in AccessModuleBoundariesArchUnitTest, with an inline plain-language reason (the start-up seeder reads user profiles through Access until it moves into Access itself). Why: the seeder lives outside Access and needs the new IUserProfileReader; moving the reader to Access Contracts does not avoid the edge, because the Access boundary rule covers both Application and Contracts. This follows the existing entries FeatureListService and VoterIdentityResolver. The list grows by one for this reason only; remove the entry when the seeder moves into Access itself, which is outside this Story.",
+"F371": "The generic repository for this table is replaced by the store and deleted whole in the move commit (moved here from the deleted RefreshLogRepository)",
+"F372": "Replaced by the reader and deleted whole in the move commit (moved here from the deleted UserProfileRepository)",
+"F373": "Replaced by the store and deleted whole in the move commit (moved here from the deleted ApiKeyPermissionRepository)",
 "F38": "Before S2 starts, re-check origin/main for Epic 6474 changes to ApiKeyService, ApiKeyServiceCreatesAllOrNothingTest, the seeder and Program.cs registration lines, and re-read them; S2 changes constructor parameters and the registration lines only.",
 "F39": "Producers and consumers of the new ports sit in one deployable and change in the same commit as their callers; no wire format, schema, persisted data or release schedule changes, so the primary oracle covers them.",
 "F4": "Behaviour is unchanged: the same answers, the same rows written, the same refresh-log order and the same API responses, and every lookup that filters sends its condition to the database on SQLite and Postgres",

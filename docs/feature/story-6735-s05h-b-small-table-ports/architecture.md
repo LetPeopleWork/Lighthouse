@@ -103,7 +103,7 @@ Commit shape: moves (registrations, harness lines, deleting the old repository c
 #### K6
 
 ```text
-Consequential edits outside the oracle and its supports, made by the crafter in the same commit and checked by the candidate review (the host decisions of feature A apply): set-up lines of existing tests that name the old repository (RefreshLogServiceTest, ApiKeyServiceTest, ApiKeyOwnerReconciliationSeederTests, ApiKeyServiceCreatesAllOrNothingTest harness, UnitServicesAsTheProductBuildsThem, TeamMetricsFollowTheTeamRefreshTest, ForecastRoundsKeepTheirRefreshLogEntryTest including its read through GetRequiredService<IRepository<RefreshLog>>); the deleted repository lines in PlatformLaneUnitTestPlacementTest; the new port and adapter type names in the membership maps (WorkItemsMembershipArchUnitTest, AccessAndLicensingMembership with a persistence list for Access, and the Access layout and published-contract tests that fail on an unlisted type); PortGivensGuardTest finds every I*Store port by name; and, in S2 only if the architecture class reports it stale, the ApiKeyService edge to IRepository`1 in AccessModuleBoundariesArchUnitTest (calls on IApiKeyRepository may keep that edge alive).
+Consequential edits outside the oracle and its supports, made by the crafter in the same commit and checked by the candidate review (the host decisions of feature A apply): set-up lines of existing tests that name the old repository (RefreshLogServiceTest, ApiKeyServiceTest, ApiKeyOwnerReconciliationSeederTests, ApiKeyServiceCreatesAllOrNothingTest harness, UnitServicesAsTheProductBuildsThem, TeamMetricsFollowTheTeamRefreshTest, ForecastRoundsKeepTheirRefreshLogEntryTest including its read through GetRequiredService<IRepository<RefreshLog>>); the deleted repository lines in PlatformLaneUnitTestPlacementTest; the new port and adapter type names in the membership maps (WorkItemsMembershipArchUnitTest, AccessAndLicensingMembership with a persistence list for Access, and the Access layout and published-contract tests that fail on an unlisted type); PortGivensGuardTest finds every I*Store port by name; and, in S2 only if the architecture class reports it stale, the ApiKeyService edge to IRepository`1 in AccessModuleBoundariesArchUnitTest (calls on IApiKeyRepository may keep that edge alive). Ruling on the seeder: S2 adds Lighthouse.Backend.Services.Implementation.Seeding.ApiKeyOwnerReconciliationSeeder to OtherOutsideTypesReachingTheApplication in AccessModuleBoundariesArchUnitTest, with an inline plain-language reason (the start-up seeder reads user profiles through Access until it moves into Access itself). Why: the seeder lives outside Access and needs the new IUserProfileReader; moving the reader to Access Contracts does not avoid the edge, because the Access boundary rule covers both Application and Contracts. This follows the existing entries FeatureListService and VoterIdentityResolver. The list grows by one for this reason only; remove the entry when the seeder moves into Access itself, which is outside this Story.
 ```
 
 #### K7
@@ -752,14 +752,14 @@ CreateNew
 DefaultSizeGuessStore is the sibling persistence adapter of the module but owns another table; a new adapter next to it follows its shape
 ```
 
-RefreshLogRepository
+RefreshLogStore
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/RefreshLogRepository\.cs\:6
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Adapters\/Persistence\/RefreshLogStore\.cs\:8
 
 Replace
 
 ```text
-The generic repository for this table is replaced by the store and deleted whole in the move commit
+The generic repository for this table is replaced by the store and deleted whole in the move commit (moved here from the deleted RefreshLogRepository)
 ```
 
 RefreshLogService
@@ -1501,24 +1501,24 @@ CreateNew
 New adapter in the Access persistence folder; the generic repository is replaced, not extended
 ```
 
-UserProfileRepository
+UserProfileReader
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/UserProfileRepository\.cs\:6
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Adapters\/Persistence\/UserProfileReader\.cs\:7
 
 Replace
 
 ```text
-Replaced by the reader and deleted whole in the move commit
+Replaced by the reader and deleted whole in the move commit (moved here from the deleted UserProfileRepository)
 ```
 
-ApiKeyPermissionRepository
+ApiKeyPermissionStore
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/ApiKeyPermissionRepository\.cs\:6
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Access\/Adapters\/Persistence\/ApiKeyPermissionStore\.cs\:7
 
 Replace
 
 ```text
-Replaced by the store and deleted whole in the move commit
+Replaced by the store and deleted whole in the move commit (moved here from the deleted ApiKeyPermissionRepository)
 ```
 
 ApiKeyService
