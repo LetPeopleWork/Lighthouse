@@ -55,16 +55,16 @@ namespace Lighthouse.Backend.Modules.Access.Domain
 
         public bool AdministersAnyUnit => unitRoles.Value.AdministersAny;
 
-        public bool CanRead(PermissionScopeType unitType, int unitId)
+        public bool CanRead(UnitId unit)
         {
-            var role = RoleOn(new UnitKey(unitType, unitId));
-            return role == UserRole.Viewer || (role is not null && role == AdminRoleOn(unitType));
+            var role = RoleOn(unit);
+            return role == UserRole.Viewer || (role is not null && role == AdminRoleOn(unit));
         }
 
-        public bool CanWrite(PermissionScopeType unitType, int unitId)
+        public bool CanWrite(UnitId unit)
         {
-            var role = RoleOn(new UnitKey(unitType, unitId));
-            return role is not null && role == AdminRoleOn(unitType);
+            var role = RoleOn(unit);
+            return role is not null && role == AdminRoleOn(unit);
         }
 
         /// <param name="unitType">Team or Portfolio.</param>
@@ -75,7 +75,7 @@ namespace Lighthouse.Backend.Modules.Access.Domain
         {
             return unitRoles.Value.HeldUnitIds(unitType)
                 .Union(storedUnitIds)
-                .Where(unitId => CanWrite(unitType, unitId))
+                .Where(unitId => CanWrite(StoredUnitKind.UnitOf(unitType, unitId)))
                 .ToList();
         }
 
@@ -95,16 +95,16 @@ namespace Lighthouse.Backend.Modules.Access.Domain
                 return true;
             }
 
-            if (!UnitKey.TryFrom(keyRow, out var unit))
+            if (!TryUnitOf(keyRow, out var unit))
             {
                 return false;
             }
 
-            var ownerGives = RoleOn(unit) is { } ownerRole ? PriorityOn(unit.ScopeType, ownerRole) : 0;
-            return ownerGives > 0 && ownerGives >= PriorityOn(unit.ScopeType, keyRow.Role);
+            var ownerGives = RoleOn(unit) is { } ownerRole ? PriorityOn(unit, ownerRole) : 0;
+            return ownerGives > 0 && ownerGives >= PriorityOn(unit, keyRow.Role);
         }
 
-        private UserRole? RoleOn(UnitKey unit)
+        private UserRole? RoleOn(UnitId unit)
         {
             return unitRoles.Value.RoleOn(unit);
         }
@@ -115,14 +115,9 @@ namespace Lighthouse.Backend.Modules.Access.Domain
             return everyoneSignedInCanView() ? ruleRows.Append(EveryoneSignedInViewer) : ruleRows;
         }
 
-        private static UserRole? AdminRoleOn(PermissionScopeType unitType)
+        private static UserRole AdminRoleOn(UnitId unit)
         {
-            return unitType switch
-            {
-                PermissionScopeType.Team => UserRole.TeamAdmin,
-                PermissionScopeType.Portfolio => UserRole.PortfolioAdmin,
-                _ => null,
-            };
+            return unit.Role == LevelRole.Leaf ? UserRole.TeamAdmin : UserRole.PortfolioAdmin;
         }
 
         private static UserRole Higher(UserRole? current, UserRole candidate)
@@ -143,52 +138,50 @@ namespace Lighthouse.Backend.Modules.Access.Domain
         }
 
         // On a unit, only Viewer and the admin role of that kind of unit give anything there.
-        private static int PriorityOn(PermissionScopeType unitType, UserRole role)
+        private static int PriorityOn(UnitId unit, UserRole role)
         {
-            return role == UserRole.Viewer || role == AdminRoleOn(unitType) ? Priority(role) : 0;
+            return role == UserRole.Viewer || role == AdminRoleOn(unit) ? Priority(role) : 0;
         }
 
-        private readonly record struct UnitKey(PermissionScopeType ScopeType, int UnitId)
+        // A row on the System or on all units names no unit; only a Team or Portfolio row with a number does.
+        private static bool TryUnitOf(PermissionRule row, out UnitId unit)
         {
-            public static bool TryFrom(PermissionRule row, out UnitKey unit)
+            unit = default;
+            if (row.ScopeType is not (PermissionScopeType.Team or PermissionScopeType.Portfolio) || row.ScopeId is not { } unitId)
             {
-                unit = default;
-                if (row.ScopeType is not (PermissionScopeType.Team or PermissionScopeType.Portfolio) || row.ScopeId is not { } unitId)
-                {
-                    return false;
-                }
-
-                unit = new UnitKey(row.ScopeType, unitId);
-                return true;
+                return false;
             }
+
+            unit = StoredUnitKind.UnitOf(row.ScopeType, unitId);
+            return true;
         }
 
         private sealed record Reach(AppliesTo AppliesTo, UserRole Role)
         {
-            public bool Administers => AdministersOn(PermissionScopeType.Team) || AdministersOn(PermissionScopeType.Portfolio);
+            public bool Administers => AdministersOn(UnitId.ForTeam(0)) || AdministersOn(UnitId.ForPortfolio(0));
 
-            public UserRole? GivesOn(PermissionScopeType unitType)
+            public UserRole? GivesOn(UnitId unit)
             {
-                if (!AppliesTo.Reaches(unitType))
+                if (!AppliesTo.Reaches(unit))
                 {
                     return null;
                 }
 
-                return Role == UserRole.UnitAdmin ? AdminRoleOn(unitType) : Role;
+                return Role == UserRole.UnitAdmin ? AdminRoleOn(unit) : Role;
             }
 
-            private bool AdministersOn(PermissionScopeType unitType)
+            private bool AdministersOn(UnitId unit)
             {
-                return GivesOn(unitType) is { } given && given == AdminRoleOn(unitType);
+                return GivesOn(unit) is { } given && given == AdminRoleOn(unit);
             }
         }
 
         private sealed class UnitRoles
         {
-            private readonly Dictionary<UnitKey, UserRole> heldOnUnits;
+            private readonly Dictionary<UnitId, UserRole> heldOnUnits;
             private readonly List<Reach> reaches;
 
-            private UnitRoles(Dictionary<UnitKey, UserRole> heldOnUnits, List<Reach> reaches)
+            private UnitRoles(Dictionary<UnitId, UserRole> heldOnUnits, List<Reach> reaches)
             {
                 this.heldOnUnits = heldOnUnits;
                 this.reaches = reaches;
@@ -196,12 +189,12 @@ namespace Lighthouse.Backend.Modules.Access.Domain
 
             public static UnitRoles From(IEnumerable<PermissionRule> ownerRows, IEnumerable<PermissionRule> ruleRows)
             {
-                var heldOnUnits = new Dictionary<UnitKey, UserRole>();
+                var heldOnUnits = new Dictionary<UnitId, UserRole>();
                 foreach (var row in ownerRows)
                 {
-                    if (UnitKey.TryFrom(row, out var unit))
+                    if (TryUnitOf(row, out var unit))
                     {
-                        heldOnUnits[unit] = HigherOn(unit.ScopeType, heldOnUnits.TryGetValue(unit, out var existing) ? existing : null, row.Role);
+                        heldOnUnits[unit] = HigherOn(unit, heldOnUnits.TryGetValue(unit, out var existing) ? existing : null, row.Role);
                     }
                 }
 
@@ -217,30 +210,31 @@ namespace Lighthouse.Backend.Modules.Access.Domain
                 return new UnitRoles(heldOnUnits, reaches);
             }
 
-            public bool AdministersAny => heldOnUnits.Any(entry => entry.Value == AdminRoleOn(entry.Key.ScopeType))
+            public bool AdministersAny => heldOnUnits.Any(entry => entry.Value == AdminRoleOn(entry.Key))
                 || reaches.Any(reach => reach.Administers);
 
-            public UserRole? RoleOn(UnitKey unit)
+            public UserRole? RoleOn(UnitId unit)
             {
                 UserRole? held = heldOnUnits.TryGetValue(unit, out var role) ? role : null;
                 return reaches
-                    .Select(reach => reach.GivesOn(unit.ScopeType))
+                    .Select(reach => reach.GivesOn(unit))
                     .OfType<UserRole>()
-                    .Aggregate(held, (highest, given) => HigherOn(unit.ScopeType, highest, given));
+                    .Aggregate(held, (highest, given) => HigherOn(unit, highest, given));
             }
 
             public IEnumerable<int> HeldUnitIds(PermissionScopeType unitType)
             {
+                var level = StoredUnitKind.UnitOf(unitType, 0).Level;
                 return heldOnUnits.Keys
-                    .Where(unit => unit.ScopeType == unitType)
-                    .Select(unit => unit.UnitId);
+                    .Where(unit => unit.Level == level)
+                    .Select(unit => unit.Number);
             }
 
             // On a unit, a role that does not belong to that unit type, such as Portfolio Admin on a Team, gives
             // nothing there, so it must not hide a Viewer rule that reaches the unit.
-            private static UserRole HigherOn(PermissionScopeType unitType, UserRole? current, UserRole candidate)
+            private static UserRole HigherOn(UnitId unit, UserRole? current, UserRole candidate)
             {
-                return current is null || PriorityOn(unitType, candidate) > PriorityOn(unitType, current.Value) ? candidate : current.Value;
+                return current is null || PriorityOn(unit, candidate) > PriorityOn(unit, current.Value) ? candidate : current.Value;
             }
         }
     }

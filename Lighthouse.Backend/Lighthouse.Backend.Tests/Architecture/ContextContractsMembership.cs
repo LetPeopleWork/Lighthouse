@@ -91,6 +91,11 @@ namespace Lighthouse.Backend.Tests.Architecture
             Event("UnitDeleted", "OrganisationSetup"),
             Event("UnitRefreshRequested", "OrganisationSetup"),
             Seed("IDataFreshnessPolicy", "OrganisationSetup", "Application"),
+            Seed("IOrganisationStructureQuery", "OrganisationSetup", "Application.Structure"),
+            Closure("ConnectionMappingView", "OrganisationSetup", "Application.Structure"),
+            Seed("LevelView", "OrganisationSetup", "Application.Structure"),
+            Seed("OrganisationStructureView", "OrganisationSetup", "Application.Structure"),
+            Seed("StructureRead", "OrganisationSetup", "Application.Structure"),
             Seed("UnitView", "OrganisationSetup", "Application.Units"),
         ];
 

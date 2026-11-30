@@ -127,6 +127,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ["LicensingModuleBoundariesArchUnitTest.LicensingApplicationNamespace"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),
             ["ModuleRules.FlowMetricsDomain"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),
             ["ModuleRules.FlowMetricsDomainNamespace"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),
+            ["OrganisationStructurePlanPurityArchUnitTest.StructureApplication"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),
             ["TrackerIntegrationApplicationLayoutArchUnitTest.ApplicationNamespace"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),
             ["TrackerIntegrationApplicationLayoutArchUnitTest.WhereTheBoardPortLives"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),
             ["TrackerIntegrationDomainLayoutArchUnitTest.ApplicationNamespace"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),

@@ -30,10 +30,11 @@ namespace Lighthouse.Backend.Models.Authorization
             return appliesTo is not null;
         }
 
-        public bool Reaches(PermissionScopeType unitType)
+        /// <summary>Every unit is on a level, so a rule for all units reaches each of them, whatever its level.</summary>
+        public bool Reaches(UnitId unit)
         {
-            return storedScope == PermissionScopeType.AllUnits
-                && unitType is PermissionScopeType.Team or PermissionScopeType.Portfolio;
+            _ = unit;
+            return storedScope == PermissionScopeType.AllUnits;
         }
     }
 }

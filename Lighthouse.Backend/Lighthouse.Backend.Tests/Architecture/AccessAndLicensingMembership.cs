@@ -70,6 +70,12 @@ namespace Lighthouse.Backend.Tests.Architecture
             "AccessModule",
         ];
 
+        public static IReadOnlyList<string> LicensingDomain { get; } =
+        [
+            "FreeTierLimit",
+            "FreeTierLimits",
+        ];
+
         public static IReadOnlyList<string> LicensingApplication { get; } =
         [
             "ILicenseStore",

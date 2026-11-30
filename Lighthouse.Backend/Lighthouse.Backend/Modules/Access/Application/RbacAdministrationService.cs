@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models.Authorization;
@@ -119,7 +120,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             var effectiveAccess = await GetEffectiveAccessAsync(principal, currentUser, cancellationToken);
 
             return distinctTeamIds
-                .Where(teamId => effectiveAccess.CanRead(PermissionScopeType.Team, teamId))
+                .Where(teamId => effectiveAccess.CanRead(UnitId.ForTeam(teamId)))
                 .ToList();
         }
 
@@ -154,7 +155,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             var effectiveAccess = await GetEffectiveAccessAsync(principal, currentUser, cancellationToken);
 
             return distinctPortfolioIds
-                .Where(portfolioId => effectiveAccess.CanRead(PermissionScopeType.Portfolio, portfolioId))
+                .Where(portfolioId => effectiveAccess.CanRead(UnitId.ForPortfolio(portfolioId)))
                 .ToList();
         }
 
@@ -193,7 +194,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             var effectiveAccess = await GetEffectiveAccessAsync(principal, currentUser, cancellationToken);
 
             return distinctPortfolioIds
-                .Where(portfolioId => effectiveAccess.CanWrite(PermissionScopeType.Portfolio, portfolioId))
+                .Where(portfolioId => effectiveAccess.CanWrite(UnitId.ForPortfolio(portfolioId)))
                 .ToList();
         }
 
@@ -222,7 +223,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             }
 
             var effectiveAccess = await GetEffectiveAccessAsync(principal, currentUser, cancellationToken);
-            return effectiveAccess.CanRead(PermissionScopeType.Team, teamId);
+            return effectiveAccess.CanRead(UnitId.ForTeam(teamId));
         }
 
         public async Task<bool> CanWriteTeamAsync(ClaimsPrincipal principal, int teamId, CancellationToken cancellationToken = default)
@@ -249,7 +250,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             }
 
             var effectiveAccess = await GetEffectiveAccessAsync(principal, currentUser, cancellationToken);
-            return effectiveAccess.CanWrite(PermissionScopeType.Team, teamId);
+            return effectiveAccess.CanWrite(UnitId.ForTeam(teamId));
         }
 
         public async Task<bool> CanReadPortfolioAsync(ClaimsPrincipal principal, int portfolioId, CancellationToken cancellationToken = default)
@@ -276,7 +277,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             }
 
             var effectiveAccess = await GetEffectiveAccessAsync(principal, currentUser, cancellationToken);
-            return effectiveAccess.CanRead(PermissionScopeType.Portfolio, portfolioId);
+            return effectiveAccess.CanRead(UnitId.ForPortfolio(portfolioId));
         }
 
         public async Task<bool> CanWritePortfolioAsync(ClaimsPrincipal principal, int portfolioId, CancellationToken cancellationToken = default)
@@ -303,7 +304,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             }
 
             var effectiveAccess = await GetEffectiveAccessAsync(principal, currentUser, cancellationToken);
-            return effectiveAccess.CanWrite(PermissionScopeType.Portfolio, portfolioId);
+            return effectiveAccess.CanWrite(UnitId.ForPortfolio(portfolioId));
         }
 
         public async Task<bool> CanCreateTeamAsync(ClaimsPrincipal principal, CancellationToken cancellationToken = default)
@@ -639,7 +640,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
             var effectiveAccess = await GetEffectiveAccessAsync(principal, currentUser, cancellationToken);
 
-            return effectiveAccess.CanWrite(PermissionScopeType.Team, teamId);
+            return effectiveAccess.CanWrite(UnitId.ForTeam(teamId));
         }
 
         public async Task<bool> CanManagePortfolioMembershipAsync(ClaimsPrincipal principal, int portfolioId, CancellationToken cancellationToken = default)
@@ -657,7 +658,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
             var effectiveAccess = await GetEffectiveAccessAsync(principal, currentUser, cancellationToken);
 
-            return effectiveAccess.CanWrite(PermissionScopeType.Portfolio, portfolioId);
+            return effectiveAccess.CanWrite(UnitId.ForPortfolio(portfolioId));
         }
 
         public async Task<IReadOnlyList<RbacScopedMemberSummary>> GetTeamMembersAsync(int teamId, CancellationToken cancellationToken = default)
@@ -992,15 +993,15 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
         public async Task<IReadOnlyList<SystemWideRule>> GetTeamSystemWideRulesAsync(int teamId, CancellationToken cancellationToken = default)
         {
-            return await ReadSystemWideRulesReaching(PermissionScopeType.Team, cancellationToken);
+            return await ReadSystemWideRulesReaching(UnitId.ForTeam(teamId), cancellationToken);
         }
 
         public async Task<IReadOnlyList<SystemWideRule>> GetPortfolioSystemWideRulesAsync(int portfolioId, CancellationToken cancellationToken = default)
         {
-            return await ReadSystemWideRulesReaching(PermissionScopeType.Portfolio, cancellationToken);
+            return await ReadSystemWideRulesReaching(UnitId.ForPortfolio(portfolioId), cancellationToken);
         }
 
-        private async Task<IReadOnlyList<SystemWideRule>> ReadSystemWideRulesReaching(PermissionScopeType unitType, CancellationToken cancellationToken)
+        private async Task<IReadOnlyList<SystemWideRule>> ReadSystemWideRulesReaching(UnitId unit, CancellationToken cancellationToken)
         {
             var storedRows = await context.RbacGroupMappings
                 .Where(x => x.ScopeType == PermissionScopeType.AllUnits && x.ScopeId == null)
@@ -1014,7 +1015,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
             return everyoneSignedIn
                 .Concat(storedRows
-                    .Select(row => SystemWideRule.TryReading(row, unitType, out var rule) ? rule : null)
+                    .Select(row => SystemWideRule.TryReading(row, unit, out var rule) ? rule : null)
                     .OfType<SystemWideRule>())
                 .Distinct()
                 .ToList();

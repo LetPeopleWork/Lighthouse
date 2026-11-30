@@ -1,6 +1,7 @@
-﻿using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Modules.Licensing.Application;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
+using Lighthouse.Backend.Modules.Licensing.Domain;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -10,74 +11,82 @@ namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
     [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, AllowMultiple = false)]
     public class LicenseGuardAttribute : Attribute, IAsyncAuthorizationFilter
     {
-        private const int MaxAllowedTeams = 3;
-
-        private const int MaxAllowedPortfolios = 1;
-
         public bool RequirePremium { get; set; } = false;
 
         public bool CheckTeamConstraint { get; set; } = false;
 
-        public int TeamLimitOverride { get; set; } = MaxAllowedTeams;
+        public int TeamLimitOverride { get; set; } = FreeTierLimits.DefaultFor(LevelRole.Leaf);
 
-        public int PortfolioLimitOverride { get; set; } = MaxAllowedPortfolios;
+        public int PortfolioLimitOverride { get; set; } = FreeTierLimits.DefaultFor(LevelRole.FeatureLevel);
 
         public bool CheckPortfolioConstraint { get; set; } = false;
 
-        public Task OnAuthorizationAsync(AuthorizationFilterContext context)
+        public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
         {
             var licenseService = context.HttpContext.RequestServices.GetService<ILicenseService>();
             if (licenseService == null)
             {
                 context.Result = new StatusCodeResult(500);
-                return Task.CompletedTask;
+                return;
             }
 
-            if (!licenseService.CanUsePremiumFeatures())
+            if (licenseService.CanUsePremiumFeatures())
             {
-                if (RequirePremium)
-                {
-                    context.Result = new ObjectResult("Access Denied: Premium Features Required")
-                    {
-                        StatusCode = StatusCodes.Status403Forbidden,
-                    };
-
-                    return Task.CompletedTask;
-                }
-
-                if (CheckTeamConstraint)
-                {
-                    EntityLimitExceeded<Team>(context, TeamLimitOverride);
-                }
-
-                if (CheckPortfolioConstraint)
-                {
-                    EntityLimitExceeded<Portfolio>(context, PortfolioLimitOverride);
-                }
+                return;
             }
 
-            return Task.CompletedTask;
+            if (RequirePremium)
+            {
+                context.Result = new ObjectResult("Access Denied: Premium Features Required")
+                {
+                    StatusCode = StatusCodes.Status403Forbidden,
+                };
+
+                return;
+            }
+
+            if (CheckTeamConstraint)
+            {
+                await RefuseAboveTheLimit<Team>(context, UnitId.TeamLevel, TeamLimitOverride);
+            }
+
+            if (CheckPortfolioConstraint)
+            {
+                await RefuseAboveTheLimit<Portfolio>(context, UnitId.PortfolioLevel, PortfolioLimitOverride);
+            }
         }
 
-        private void EntityLimitExceeded<TEntity>(AuthorizationFilterContext context, int maxAllowed)
+        private static async Task RefuseAboveTheLimit<TEntity>(AuthorizationFilterContext context, string level, int routeLimit)
             where TEntity : class, IEntity
         {
-            var repository = context.HttpContext.RequestServices.GetService<IRepository<TEntity>>();
-            if (repository == null)
+            var services = context.HttpContext.RequestServices;
+            var repository = services.GetService<IRepository<TEntity>>();
+            var structure = services.GetService<IOrganisationStructureQuery>();
+            if (repository == null || structure == null)
             {
                 context.Result = new StatusCodeResult(500);
                 return;
             }
 
-            var count = repository.GetAll().Count();
-            if (count > maxAllowed)
+            var role = new UnitId(level, 0).Role;
+            if (!FreeTierLimits.For(role, routeLimit).Exceeded(repository.GetAll().Count()))
             {
-                context.Result = new ObjectResult(
-                    $"Free users can only use up to {maxAllowed} {typeof(TEntity).Name}.")
-                {
-                    StatusCode = StatusCodes.Status403Forbidden
-                };
+                return;
             }
+
+            // A route that counts before its create holds one less than the level, yet the reader is told the level's limit.
+            var (word, plural) = await UnitWordsOf(structure, level, context.HttpContext.RequestAborted);
+            context.Result = new ObjectResult(FreeTierLimits.For(role, FreeTierLimits.DefaultFor(role)).Message(word, plural))
+            {
+                StatusCode = StatusCodes.Status403Forbidden,
+            };
         }
+
+        private static async Task<(string Word, string Plural)> UnitWordsOf(IOrganisationStructureQuery structure, string level, CancellationToken cancellationToken)
+            => await structure.Structure(cancellationToken) switch
+            {
+                StructureRead.Migrated migrated when migrated.Structure.Levels.FirstOrDefault(view => view.Level == level) is { } view => (view.UnitSingular, view.UnitPlural),
+                _ => (level, $"{level}s"),
+            };
     }
 }

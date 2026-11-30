@@ -8,7 +8,8 @@ namespace Lighthouse.Backend.Modules.Reports.Application
     {
         public ReportOwnerFacts? Find(ReportOwner owner)
         {
-            WorkTrackingSystemOptionsOwner? found = owner.Kind == ReportOwnerKind.Team ? teams.GetById(owner.Id) : portfolios.GetById(owner.Id);
+            var unit = owner.Unit;
+            WorkTrackingSystemOptionsOwner? found = unit.Role == LevelRole.Leaf ? teams.GetById(unit.Number) : portfolios.GetById(unit.Number);
             return found is null ? null : new ReportOwnerFacts(found.Name, found.DoneItemsCutoffDays);
         }
 

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Domain;
 
@@ -28,7 +29,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(access.CanRead(PermissionScopeType.Team, TeamA), Is.False, "WHAT: a person with no row reads a Team. WHY: access is opt-in. HOW: answer none without a row.");
+                Assert.That(access.CanRead(UnitId.ForTeam(TeamA)), Is.False, "WHAT: a person with no row reads a Team. WHY: access is opt-in. HOW: answer none without a row.");
                 Assert.That(access.IsSystemAdmin, Is.False, "WHAT: a person with no row is a System Admin. WHY: access is opt-in. HOW: answer none without a row.");
             }
         }
@@ -40,9 +41,9 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(access.CanRead(PermissionScopeType.Team, TeamA), Is.True, "WHAT: Viewer on all does not read Team A. WHY: the rule reaches every Team. HOW: answer RoleOn from the rules that reach the unit.");
-                Assert.That(access.CanRead(PermissionScopeType.Portfolio, PortfolioP), Is.True, "WHAT: Viewer on all does not read the Portfolio. WHY: the rule reaches every Portfolio. HOW: as above.");
-                Assert.That(access.CanWrite(PermissionScopeType.Team, TeamA), Is.False, "WHAT: Viewer on all writes a Team. WHY: Viewer is below Team Admin. HOW: a Viewer reach never writes.");
+                Assert.That(access.CanRead(UnitId.ForTeam(TeamA)), Is.True, "WHAT: Viewer on all does not read Team A. WHY: the rule reaches every Team. HOW: answer RoleOn from the rules that reach the unit.");
+                Assert.That(access.CanRead(UnitId.ForPortfolio(PortfolioP)), Is.True, "WHAT: Viewer on all does not read the Portfolio. WHY: the rule reaches every Portfolio. HOW: as above.");
+                Assert.That(access.CanWrite(UnitId.ForTeam(TeamA)), Is.False, "WHAT: Viewer on all writes a Team. WHY: Viewer is below Team Admin. HOW: a Viewer reach never writes.");
                 Assert.That(access.IsSystemAdmin, Is.False, "WHAT: a rule-only person is a System Admin. WHY: rules never change the System role. HOW: resolve the System role from the System row only.");
             }
         }
@@ -54,9 +55,9 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(access.CanWrite(PermissionScopeType.Team, TeamA), Is.True, "WHAT: a Team Admin of Team A lost the write once a Viewer rule reached them. WHY: a rule only adds. HOW: take the higher of the unit role and the rule.");
-                Assert.That(access.CanRead(PermissionScopeType.Team, TeamB), Is.True, "WHAT: Team B is not readable. WHY: the Viewer rule reaches it. HOW: as above.");
-                Assert.That(access.CanWrite(PermissionScopeType.Team, TeamB), Is.False, "WHAT: Team B is writable. WHY: only Team A has an admin role. HOW: as above.");
+                Assert.That(access.CanWrite(UnitId.ForTeam(TeamA)), Is.True, "WHAT: a Team Admin of Team A lost the write once a Viewer rule reached them. WHY: a rule only adds. HOW: take the higher of the unit role and the rule.");
+                Assert.That(access.CanRead(UnitId.ForTeam(TeamB)), Is.True, "WHAT: Team B is not readable. WHY: the Viewer rule reaches it. HOW: as above.");
+                Assert.That(access.CanWrite(UnitId.ForTeam(TeamB)), Is.False, "WHAT: Team B is writable. WHY: only Team A has an admin role. HOW: as above.");
             }
         }
 
@@ -67,8 +68,8 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(access.CanRead(PermissionScopeType.Team, TeamA), Is.True, "WHAT: Viewer on Team A plus the rule cannot read Team A. WHY: both give Viewer. HOW: take the higher of both.");
-                Assert.That(access.CanWrite(PermissionScopeType.Team, TeamA), Is.False, "WHAT: two Viewer grants became a write. WHY: the higher of two Viewers is Viewer. HOW: compare by role priority, never add.");
+                Assert.That(access.CanRead(UnitId.ForTeam(TeamA)), Is.True, "WHAT: Viewer on Team A plus the rule cannot read Team A. WHY: both give Viewer. HOW: take the higher of both.");
+                Assert.That(access.CanWrite(UnitId.ForTeam(TeamA)), Is.False, "WHAT: two Viewer grants became a write. WHY: the higher of two Viewers is Viewer. HOW: compare by role priority, never add.");
             }
         }
 
@@ -80,8 +81,8 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(with.CanRead(unit, TeamA), Is.GreaterThanOrEqualTo(without.CanRead(unit, TeamA)).And.True, $"WHAT: {role} on a {unit} reads less once a Viewer rule is added. WHY: a rule only adds, and Viewer on all reads every unit. HOW: take the higher role.");
-                Assert.That(with.CanWrite(unit, TeamA), Is.EqualTo(without.CanWrite(unit, TeamA)), $"WHAT: the write answer of {role} on a {unit} changed when a Viewer rule was added. WHY: Viewer neither adds nor removes a write. HOW: take the higher role.");
+                Assert.That(with.CanRead(StoredUnitKind.UnitOf(unit, TeamA)), Is.GreaterThanOrEqualTo(without.CanRead(StoredUnitKind.UnitOf(unit, TeamA))).And.True, $"WHAT: {role} on a {unit} reads less once a Viewer rule is added. WHY: a rule only adds, and Viewer on all reads every unit. HOW: take the higher role.");
+                Assert.That(with.CanWrite(StoredUnitKind.UnitOf(unit, TeamA)), Is.EqualTo(without.CanWrite(StoredUnitKind.UnitOf(unit, TeamA))), $"WHAT: the write answer of {role} on a {unit} changed when a Viewer rule was added. WHY: Viewer neither adds nor removes a write. HOW: take the higher role.");
             }
         }
 
@@ -90,7 +91,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
         {
             var access = EffectiveAccess.Resolve([new PermissionRule(PermissionScopeType.Team, TeamA, UserRole.PortfolioAdmin)], []);
 
-            Assert.That(access.CanRead(PermissionScopeType.Team, TeamA), Is.False, "WHAT: Portfolio Admin held on a Team reads that Team. WHY: only Viewer or the admin role of that unit type reads a unit. HOW: read only with Viewer or the unit type's admin role.");
+            Assert.That(access.CanRead(UnitId.ForTeam(TeamA)), Is.False, "WHAT: Portfolio Admin held on a Team reads that Team. WHY: only Viewer or the admin role of that unit type reads a unit. HOW: read only with Viewer or the unit type's admin role.");
         }
 
         [Test]
@@ -100,7 +101,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
 
             var access = EffectiveAccess.Resolve([aRowOnNoUnit], [ViewerOnAll]);
 
-            Assert.That(access.CanRead(PermissionScopeType.System, 0), Is.False, "WHAT: a row naming no unit, or a rule for every Team and Portfolio, reads the System scope. WHY: a rule reaches Teams and Portfolios only, and a row without a unit is no unit role. HOW: give a rule's role on Teams and Portfolios only, and skip rows that name no unit.");
+            Assert.That(access.IsSystemAdmin, Is.False, "WHAT: a row naming no unit, or a rule for every Team and Portfolio, gives the System role. WHY: a rule reaches Teams and Portfolios only, and a row without a unit is no unit role. HOW: give a rule's role on Teams and Portfolios only, and skip rows that name no unit.");
         }
 
         [Test]
@@ -130,7 +131,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
         {
             var key = EffectiveAccess.Resolve([SystemAdminRow], []).LimitedTo([new PermissionRule(PermissionScopeType.Team, TeamA, UserRole.Viewer)]);
 
-            Assert.That(key.CanRead(PermissionScopeType.Team, TeamA), Is.True, "WHAT: a System Admin's key limited to Viewer on Team A cannot read it. WHY: a System Admin covers every row a key can be limited to. HOW: keep every key row for a System Admin owner.");
+            Assert.That(key.CanRead(UnitId.ForTeam(TeamA)), Is.True, "WHAT: a System Admin's key limited to Viewer on Team A cannot read it. WHY: a System Admin covers every row a key can be limited to. HOW: keep every key row for a System Admin owner.");
         }
 
         [Test]
@@ -147,8 +148,8 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(key.CanWrite(PermissionScopeType.Team, TeamA), Is.True, "WHAT: the key lost the Team Admin row its owner holds. WHY: a key keeps what its owner covers. HOW: keep a key row the owner's role on that unit covers.");
-                Assert.That(key.CanRead(PermissionScopeType.Team, TeamB), Is.False, "WHAT: the key reads a Team its owner cannot. WHY: a key never reaches beyond its owner. HOW: drop a key row on a unit the owner holds nothing on.");
+                Assert.That(key.CanWrite(UnitId.ForTeam(TeamA)), Is.True, "WHAT: the key lost the Team Admin row its owner holds. WHY: a key keeps what its owner covers. HOW: keep a key row the owner's role on that unit covers.");
+                Assert.That(key.CanRead(UnitId.ForTeam(TeamB)), Is.False, "WHAT: the key reads a Team its owner cannot. WHY: a key never reaches beyond its owner. HOW: drop a key row on a unit the owner holds nothing on.");
                 Assert.That(key.IsSystemAdmin, Is.False, "WHAT: the key of a Team Admin became System Admin. WHY: a row on no unit is covered only by a System Admin owner. HOW: drop a key row that names no unit unless the owner is System Admin.");
             }
         }
@@ -173,8 +174,8 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(key.CanRead(unit, TeamA), Is.EqualTo(keyReads), $"WHAT: a key limited to {keyRole} on a {unit}, whose owner holds {ownerRole} there, answers read={!keyReads}. WHY: a key reaches a unit only at a role its owner's role on that unit gives there, and {ownerRole} on a {unit} gives {(keyReads ? "at least" : "nothing toward")} {keyRole}. HOW: judge the owner's role on the unit by what it gives on that kind of unit, as the owner's own read is judged, not by its general rank.");
-                Assert.That(key.CanWrite(unit, TeamA), Is.EqualTo(keyWrites), $"WHAT: a key limited to {keyRole} on a {unit}, whose owner holds {ownerRole} there, answers write={!keyWrites}. WHY: a key never administers a unit its owner does not administer, and never loses what its owner covers. HOW: as above.");
+                Assert.That(key.CanRead(StoredUnitKind.UnitOf(unit, TeamA)), Is.EqualTo(keyReads), $"WHAT: a key limited to {keyRole} on a {unit}, whose owner holds {ownerRole} there, answers read={!keyReads}. WHY: a key reaches a unit only at a role its owner's role on that unit gives there, and {ownerRole} on a {unit} gives {(keyReads ? "at least" : "nothing toward")} {keyRole}. HOW: judge the owner's role on the unit by what it gives on that kind of unit, as the owner's own read is judged, not by its general rank.");
+                Assert.That(key.CanWrite(StoredUnitKind.UnitOf(unit, TeamA)), Is.EqualTo(keyWrites), $"WHAT: a key limited to {keyRole} on a {unit}, whose owner holds {ownerRole} there, answers write={!keyWrites}. WHY: a key never administers a unit its owner does not administer, and never loses what its owner covers. HOW: as above.");
             }
         }
 
@@ -189,9 +190,9 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(whileOwnerAdministers.CanWrite(PermissionScopeType.Team, TeamA), Is.True, "WHAT: a Team Admin key of a Team Admin owner cannot write the Team. WHY: the owner's role covers the key. HOW: keep a key row the owner's role on that unit gives.");
-                Assert.That(afterOwnerIsLoweredToViewer.CanWrite(PermissionScopeType.Team, TeamA), Is.False, "WHAT: a Team Admin key still writes after its owner was lowered to Viewer. WHY: a key never acts above its owner's current role on the unit. HOW: judge the key against the owner's role as it is now.");
-                Assert.That(afterOwnerLosesTheTeam.CanRead(PermissionScopeType.Team, TeamA), Is.False, "WHAT: a key still reads a Team its owner no longer holds. WHY: a key reaches nothing its owner does not. HOW: drop a key row on a unit the owner holds nothing on.");
+                Assert.That(whileOwnerAdministers.CanWrite(UnitId.ForTeam(TeamA)), Is.True, "WHAT: a Team Admin key of a Team Admin owner cannot write the Team. WHY: the owner's role covers the key. HOW: keep a key row the owner's role on that unit gives.");
+                Assert.That(afterOwnerIsLoweredToViewer.CanWrite(UnitId.ForTeam(TeamA)), Is.False, "WHAT: a Team Admin key still writes after its owner was lowered to Viewer. WHY: a key never acts above its owner's current role on the unit. HOW: judge the key against the owner's role as it is now.");
+                Assert.That(afterOwnerLosesTheTeam.CanRead(UnitId.ForTeam(TeamA)), Is.False, "WHAT: a key still reads a Team its owner no longer holds. WHY: a key reaches nothing its owner does not. HOW: drop a key row on a unit the owner holds nothing on.");
             }
         }
 
@@ -205,8 +206,8 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Domain
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(!key.CanRead(unit, TeamA) || owner.CanRead(unit, TeamA), Is.True, $"WHAT: a key limited to {keyRole} on a {unit} reads it while its owner, holding {ownerRole?.ToString() ?? "nothing"} there, cannot. WHY: a key never reaches beyond its owner. HOW: judge the owner's role on the unit by what it gives on that kind of unit.");
-                Assert.That(!key.CanWrite(unit, TeamA) || owner.CanWrite(unit, TeamA), Is.True, $"WHAT: a key limited to {keyRole} on a {unit} writes it while its owner, holding {ownerRole?.ToString() ?? "nothing"} there, cannot. WHY: a key never reaches beyond its owner. HOW: as above.");
+                Assert.That(!key.CanRead(StoredUnitKind.UnitOf(unit, TeamA)) || owner.CanRead(StoredUnitKind.UnitOf(unit, TeamA)), Is.True, $"WHAT: a key limited to {keyRole} on a {unit} reads it while its owner, holding {ownerRole?.ToString() ?? "nothing"} there, cannot. WHY: a key never reaches beyond its owner. HOW: judge the owner's role on the unit by what it gives on that kind of unit.");
+                Assert.That(!key.CanWrite(StoredUnitKind.UnitOf(unit, TeamA)) || owner.CanWrite(StoredUnitKind.UnitOf(unit, TeamA)), Is.True, $"WHAT: a key limited to {keyRole} on a {unit} writes it while its owner, holding {ownerRole?.ToString() ?? "nothing"} there, cannot. WHY: a key never reaches beyond its owner. HOW: as above.");
             }
         }
 

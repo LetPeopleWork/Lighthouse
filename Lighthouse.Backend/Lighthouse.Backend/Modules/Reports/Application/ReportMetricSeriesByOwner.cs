@@ -1,8 +1,9 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
 
 namespace Lighthouse.Backend.Modules.Reports.Application
 {
-    /// <summary>Reads each owner's series from the series of its kind: a Team's over its Work Items, a Portfolio's over its Features.</summary>
+    /// <summary>Reads each owner's series from the series of its level: a Team's over its Work Items, a Portfolio's over its Features.</summary>
     public class ReportMetricSeriesByOwner(TeamReportMetricSeries teamSeries, PortfolioReportMetricSeries portfolioSeries) : IReportMetricSeries
     {
         public CycleTimePercentiles CycleTimePercentiles(ReportOwner owner, ReportWindow window) => SeriesOf(owner).CycleTimePercentiles(owner, window);
@@ -16,6 +17,6 @@ namespace Lighthouse.Backend.Modules.Reports.Application
         public IReadOnlyList<int> DailyTotalWorkItemAge(ReportOwner owner, ReportWindow window) => SeriesOf(owner).DailyTotalWorkItemAge(owner, window);
 
         private IReportMetricSeries SeriesOf(ReportOwner owner)
-            => owner.Kind == ReportOwnerKind.Portfolio ? portfolioSeries : teamSeries;
+            => owner.Unit.Role == LevelRole.FeatureLevel ? portfolioSeries : teamSeries;
     }
 }

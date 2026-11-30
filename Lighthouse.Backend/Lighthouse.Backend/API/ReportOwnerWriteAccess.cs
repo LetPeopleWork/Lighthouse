@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using System.Security.Claims;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Access.Application;
@@ -13,11 +14,8 @@ namespace Lighthouse.Backend.API
     public sealed class ReportOwnerWriteAccess(IRbacAdministrationService rbacAdministrationService, ClaimsPrincipal caller) : IReportOwnerWriteAccess
     {
         public Task<bool> MayWriteAsync(ReportOwner owner)
-            => owner.Kind switch
-            {
-                ReportOwnerKind.Team => rbacAdministrationService.CanWriteTeamAsync(caller, owner.Id),
-                ReportOwnerKind.Portfolio => rbacAdministrationService.CanWritePortfolioAsync(caller, owner.Id),
-                _ => throw new ArgumentOutOfRangeException(nameof(owner), owner.Kind, "A report owner is a Team or a Portfolio."),
-            };
+            => owner.Unit.Role == LevelRole.Leaf
+                ? rbacAdministrationService.CanWriteTeamAsync(caller, owner.Unit.Number)
+                : rbacAdministrationService.CanWritePortfolioAsync(caller, owner.Unit.Number);
     }
 }
