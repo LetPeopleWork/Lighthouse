@@ -3,15 +3,17 @@
 Run 2026-11-30 against branch `wip/epic-6474-feature-b-s1` @ `322284317` (S1 at `919346e82` plus the tests below); S1's changes are
 `289ecc1d9..HEAD`. Gate is 80 % kill rate on each stack touched.
 
-**The backend gate is not yet met.** Run A measured 78.79 % (26 of 33) on the lines S1 changed in its eight files; its kill round and
-run B are still open.
+**Run A meets the gate after its kill round:** 90.91 % (30 of 33) on the lines S1 changed in its eight files, up from 78.79 % (26 of
+33); the three survivors left are equivalent. Run B is still open.
 
 | stack | run | score | tested | killed | survived | timeout | no coverage | wall clock |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Backend (Stryker.NET) | first attempt, 20 files, `stryker.6474b.S1.backend.json` | — | — | — | — | — | — | stopped at 27 min, no score |
 | Backend | run A, 8 files (Work Items + Portfolio API), all lines | 75.34 % | 511 | 385 | 98 | 0 | 28 | 6 m 31 s |
 | Backend | run A, changed lines only | **78.79 %** | 33 | 26 | 7 | 0 | 0 | — |
-| Backend | run A kill round | pending | | | | | | |
+| Backend | run A kill round, 3 files, all lines (`stryker.6474b.S1.backend.killA.json`) | 73.08 % | 78 | 57 | 17 | 0 | 4 | 2 m 18 s |
+| Backend | run A kill round, changed lines only | 75.00 % | 12 | 9 | 3 | 0 | 0 | — |
+| Backend | **run A combined, changed lines** (run A's 33, with the kill round's results for its 3 files) | **90.91 %** | 33 | 30 | 3 | 0 | 0 | — |
 | Backend | run B, 12 files (Forecasting, context, Portfolio, Teams, unit settings) | pending | | | | | | |
 | Frontend | N/A: S1 changed no frontend file | — | — | — | — | — | — | — |
 
@@ -21,7 +23,7 @@ which is the 511 less the 28 without coverage.
 
 Configs, run from `Lighthouse.Backend/Lighthouse.Backend.Tests/` as
 `dotnet stryker --config-file ../../docs/feature/epic-6474-b-one-refresh/mutation/<config> --output <folder>`:
-`stryker.6474b.S1.backend.json` (the stopped 20-file attempt), `stryker.6474b.S1.backend.runA.json`.
+`stryker.6474b.S1.backend.json` (the stopped 20-file attempt), `stryker.6474b.S1.backend.runA.json`, `stryker.6474b.S1.backend.killA.json`.
 
 ## Backend
 
@@ -62,21 +64,42 @@ host), `ForecastFingerprintSeederTest`, `UnitRefreshRequestedForecastInputsInval
 
 | location | mutation | verdict |
 | --- | --- | --- |
-| `PortfolioController.cs:148` | `portfolioForValidation != null` → `== null` | missing test: an update of a stored Portfolio must stage its guess through `IDefaultSizeGuessStore`, an unknown one must not |
-| `PortfolioController.cs:150` | the `Stage` call removed | missing test, the same one |
-| `PortfoliosController.cs:126` | the `StageForNewPortfolio` call removed | missing test: creating a Portfolio must stage its guess for the new Portfolio |
-| `DefaultSizeGuessConfiguration.cs:15` | `ToTable("DefaultSizeGuesses")` removed | missing test: a check of the context model's table name for `DefaultSizeGuess` (the test databases follow the same model, so a renamed table goes unseen) |
-| `DefaultSizeGuessConfiguration.cs:17` | `ValueGeneratedNever()` removed | believed equivalent, not verified: the key is also the foreign key to the Portfolio, and EF generates no value for such a key |
+| `PortfolioController.cs:148` | `portfolioForValidation != null` → `== null` | killed in kill round A |
+| `PortfolioController.cs:150` | the `Stage` call removed | killed in kill round A |
+| `PortfoliosController.cs:126` | the `StageForNewPortfolio` call removed | killed in kill round A |
+| `DefaultSizeGuessConfiguration.cs:15` | `ToTable("DefaultSizeGuesses")` removed | killed in kill round A |
+| `DefaultSizeGuessConfiguration.cs:17` | `ValueGeneratedNever()` removed | equivalent, verified in kill round A: the key is also the foreign key to the Portfolio, and EF's convention gives such a key `ValueGenerated.Never` on its own |
 | `PortfolioController.cs:150` | `HttpContext?.RequestAborted ?? default` → `default` | equivalent for every test: it changes only whether a client's abort cancels the call; no result differs |
 | `PortfolioController.cs:231` | the same on the read path | equivalent, the same reason |
 
-Closing the four missing tests would give 31 of 33 (93.94 %) on run A's changed lines.
+Kill round A closed the four missing tests: 30 of 33 (90.91 %) on run A's changed lines.
 
 ### Kill round A
 
-Pending. Survivors to close: the four "missing test" rows above. Re-run only `PortfolioController.cs`, `PortfoliosController.cs` and
-`DefaultSizeGuessConfiguration.cs`, with `PortfolioControllerTest`, `PortfoliosControllerTest` and `DefaultSizeGuessStoreTest` (or the class
-the model check goes in) in the filter.
+Run 2026-11-30 @ `d617b7609` with `stryker.6474b.S1.backend.killA.json`: only `PortfolioController.cs`, `PortfoliosController.cs` and
+`DefaultSizeGuessConfiguration.cs`, against `PortfolioControllerTest`, `PortfoliosControllerTest`, `DefaultSizeGuessStoreTest` and the new
+`DefaultSizeGuessConfigurationTest`; 74 mutants tested, 2 m 18 s. Per changed line: `PortfolioController.cs` 3 of 5 (was 1), `PortfoliosController.cs`
+2 of 2 (was 1), `DefaultSizeGuessConfiguration.cs` 4 of 5 (was 3).
+
+Tests added in commit `d617b7609`, each at controller-unit or model level, no host, each seen red on one compiling break of the production line
+it pins and the line put back (`git diff` of production empty afterwards):
+
+| test | pins | break that turned it red |
+| --- | --- | --- |
+| `PortfolioControllerTest.UpdatePortfolio_OfAStoredPortfolio_StagesTheRequestedSizeGuessForThatPortfolio` | an update of a stored Portfolio stages the requested guess for that Portfolio through `IDefaultSizeGuessStore` | line 148 `!= null` → `== null`; line 150 the `Stage` call replaced by `_ = sizeGuess;` |
+| `PortfolioControllerTest.UpdatePortfolio_PortfolioNotFound_StagesNoSizeGuess` | an unknown Portfolio stages nothing | line 148 `!= null` → `== null` |
+| `PortfoliosControllerTest.CreatePortfolio_StagesTheRequestedSizeGuessForThePortfolioItCreates` | creating a Portfolio stages the requested guess for the Portfolio handed to the lifecycle | line 126 the `StageForNewPortfolio` call replaced by `_ = defaultSizeGuessStore;` |
+| `DefaultSizeGuessConfigurationTest.TheGuessIsMappedToTheTableTheMigrationsCreate` | the model maps `DefaultSizeGuess` to the table the SQLite migrations' snapshot names, `DefaultSizeGuesses` | line 15 `ToTable` removed (the model then says `DefaultSizeGuess`) |
+
+**Survivors left, all equivalent:**
+
+- `DefaultSizeGuessConfiguration.cs:17`, `ValueGeneratedNever()` removed. A probe test asserting the key's `ValueGenerated` is `Never`
+  stayed green with the line removed: EF's convention generates no value for a primary key that is also a foreign key, so the model is the
+  same with or without the call (the migrations' snapshot carries no value-generation annotation for it either). The probe was dropped,
+  since it cannot fail on this line. The call stays as a statement of intent.
+- `PortfolioController.cs:150` and `:231`, `HttpContext?.RequestAborted ?? default` → `default`. Only the cancellation token differs: the
+  store calls are not cancelled when the client aborts. No result, status or stored value differs, and a unit test has no client to abort.
+  A test could only pin it by asserting which token the store double received, which pins plumbing rather than behaviour.
 
 ## Run B
 
