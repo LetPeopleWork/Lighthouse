@@ -1,0 +1,34 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/Helpers/PortfolioExtensions.cs",
+      "**/API/PortfolioController.cs",
+      "**/API/PortfoliosController.cs",
+      "**/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessConfiguration.cs",
+      "**/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs",
+      "**/Modules/WorkItems/Adapters/Startup/DefaultSizeGuessSeeder.cs",
+      "**/Modules/WorkItems/Application/WorkItemService.cs",
+      "**/Modules/WorkItems/Domain/DefaultSizeGuess.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Lighthouse.Backend.Tests.API.Helpers.PortfolioExtensionsTest|FullyQualifiedName~Lighthouse.Backend.Tests.API.PortfolioControllerTest|FullyQualifiedName~Lighthouse.Backend.Tests.API.PortfoliosControllerTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Persistence.DefaultSizeGuessStoreTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.WorkItems.Domain.DefaultSizeGuessTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.WorkItems.Application.DefaultFeatureSizingOverrideStatesTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.WorkItems.Application.DefaultFeatureSizingTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.WorkItems.Application.WorkItemServiceFetchDecisionTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.WorkItems.Application.WorkItemServiceTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.WorkItems.Application.ZeroDefaultFeatureSizeTest|FullyQualifiedName~Lighthouse.Backend.Tests.Services.Implementation.DomainEvents.WorkItemDomainEventsGoldTest)&FullyQualifiedName!~IntegrationTest&FullyQualifiedName!~Tests.Acceptance&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Tests.Contracts&FullyQualifiedName!~Tests.Architecture&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
