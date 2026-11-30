@@ -27,6 +27,7 @@ holds what feature B's DELIVER needs on top.
   below: "Each is refreshed before its data gets older than this." No extra hint about the check period. Below 1:
   "At least 1 minute". Loading and failure: the page's existing looks.
 - Waivers of EXAMINE observation gaps may be recorded in the maintainer's name only when he says so for this Request.
+- S3 save (2026-11-30): the freshness rows save when the admin leaves the field; no save button for them.
 
 ## Rigor profile
 
