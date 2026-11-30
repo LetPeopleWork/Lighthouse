@@ -7,6 +7,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 using Lighthouse.Backend.Modules.WorkItems;
 using Lighthouse.Backend.Modules.WorkItems.Adapters.Background;
+using Lighthouse.Backend.Modules.WorkItems.Application.Policies;
 using Lighthouse.Backend.Modules.WorkItems.Application.Refresh;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Platform.Host;
@@ -357,6 +358,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 services.AddSingleton<ITeamUpdater>(teams);
                 services.AddSingleton<IPortfolioUpdater>(portfolios);
                 services.AddWorkItems();
+
+                // The server registers its event handlers in one ordered block of its own, not in the module, so the
+                // harness registers the wake-up handler the same way.
+                services.AddScoped<IDomainEventHandler<LevelFreshnessChanged>, LevelFreshnessChangedWakeUpHandler>();
             }
         }
 
