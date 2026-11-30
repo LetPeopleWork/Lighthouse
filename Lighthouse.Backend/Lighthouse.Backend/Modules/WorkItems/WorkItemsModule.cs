@@ -33,6 +33,7 @@ namespace Lighthouse.Backend.Modules.WorkItems
             serviceCollection.AddSingleton(services => (IUnitRefreshSteps)services.GetRequiredService<IPortfolioUpdater>());
             serviceCollection.AddSingleton<RefreshLoopWakeUp>();
             serviceCollection.AddSingleton<IRefreshLoopWakeUp>(services => services.GetRequiredService<RefreshLoopWakeUp>());
+            serviceCollection.AddSingleton(services => RefreshStartDelay.From(services.GetService<IConfiguration>()));
             serviceCollection.AddSingleton<UnitUpdater>();
             serviceCollection.AddSingleton<IUnitRefresh>(services => services.GetRequiredService<UnitUpdater>());
             serviceCollection.AddHostedService(services => services.GetRequiredService<UnitUpdater>());

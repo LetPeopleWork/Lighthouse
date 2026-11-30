@@ -16,13 +16,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Background
         RefreshLoopWakeUp wakeUp,
         TimeProvider timeProvider,
         ILogger<UnitUpdater> logger,
-        IConfiguration? configuration = null)
+        RefreshStartDelay startDelay)
         : BackgroundService, IUnitRefresh
     {
-        public const string StartDelayKey = "PeriodicRefresh:StartDelayMinutes";
-
-        private const int DefaultStartDelayMinutes = 10;
-
         // A failed check cannot read the check period, and retrying at once would never yield.
         private static readonly TimeSpan AfterAFailedCheck = TimeSpan.FromMinutes(5);
 
@@ -37,7 +33,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Background
             logger.LogInformation("Start Executing the refresh loop");
 
             // The trackers are not asked while the server is still starting.
-            var keepRunning = await Sleep(TimeSpan.FromMinutes(StartDelayMinutes()), NeverWakes, stoppingToken);
+            var keepRunning = await Sleep(startDelay.Value, NeverWakes, stoppingToken);
             while (keepRunning)
             {
                 var wokenBy = wakeUp.Next;
@@ -47,8 +43,6 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Background
 
             logger.LogInformation("Stopping the refresh loop");
         }
-
-        private int StartDelayMinutes() => Math.Max(0, configuration?.GetValue(StartDelayKey, DefaultStartDelayMinutes) ?? DefaultStartDelayMinutes);
 
         private IUnitRefreshSteps StepsOf(LevelRole role)
             => steps.SingleOrDefault(candidate => candidate.Role == role)

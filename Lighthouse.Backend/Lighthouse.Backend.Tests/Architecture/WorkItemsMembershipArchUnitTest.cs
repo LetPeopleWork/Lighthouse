@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "DefaultSizeGuessValues", "IDefaultSizeGuessStore", "DefaultSizeGuessStore", "DefaultSizeGuessSeeder",
             "DefaultSizeGuess", "DefaultSizeGuessConfiguration",
             "UnitUpdater", "IUnitRefresh", "IUnitRefreshSteps", "UnitRefreshEligibility", "RefreshEligibility", "SkipReason",
-            "RefreshLoopWakeUp", "IRefreshLoopWakeUp", "LevelFreshnessChangedWakeUpHandler",
+            "RefreshLoopWakeUp", "RefreshStartDelay", "IRefreshLoopWakeUp", "LevelFreshnessChangedWakeUpHandler",
         ];
 
         private static readonly Dictionary<string, string> Stays = new(StringComparer.Ordinal)

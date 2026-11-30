@@ -4,7 +4,6 @@ using Lighthouse.Backend.Modules.WorkItems.Adapters.Background;
 using Lighthouse.Backend.Modules.WorkItems.Application.Refresh;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
@@ -181,9 +180,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Background
         private UnitUpdater CreateSubject(RefreshLoopWakeUp wakeUp, params Mock<IUnitRefreshSteps>[] steps)
             => new([.. steps.Select(step => step.Object)], scopeFactory.Object, wakeUp, time, logger.Object, NoStartDelay);
 
-        private static readonly IConfiguration NoStartDelay = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { [UnitUpdater.StartDelayKey] = "0" })
-            .Build();
+        private static readonly RefreshStartDelay NoStartDelay = new(TimeSpan.Zero);
 
         private List<string> Logged(LogLevel level)
             => [.. logger.Invocations.Where(i => i.Arguments[0] is LogLevel actual && actual == level).Select(i => i.Arguments[2]?.ToString() ?? string.Empty)];
