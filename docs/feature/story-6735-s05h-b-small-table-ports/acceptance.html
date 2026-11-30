@@ -566,6 +566,302 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The Access architecture rule runs over the compiled production code, asking about user profiles
+</code></pre>
+
+<pre><code>No production type outside the composition root and the persistence adapters asks for the generic repository of user profiles
+</code></pre>
+
+<pre><code>A new caller that reads user profiles through the whole-table repository is refused at build time, so every caller uses the named reader
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/AccessTablePortsArchUnitTest.cs</p>
+
+<p>No_caller_outside_the_composition_root_and_the_persistence_adapters_asks_for_the_user_profile_repository</p>
+
+<pre><code>A rule that skips the constructor parameter, or lets the API key service or the owner reconciliation keep the repository through an allow-list entry, would still accept; the empty allow-list over the whole production assembly closes that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The Access architecture rule runs over the compiled production code, asking about API key permissions
+</code></pre>
+
+<pre><code>No production type outside the composition root and the persistence adapters asks for the generic repository of API key permissions
+</code></pre>
+
+<pre><code>A new caller that reads or writes API key permission rows through the whole-table repository is refused at build time, so every caller uses the named store
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/AccessTablePortsArchUnitTest.cs</p>
+
+<p>No_caller_outside_the_composition_root_and_the_persistence_adapters_asks_for_the_api_key_permission_repository</p>
+
+<pre><code>A rule that checks only user profiles, or allows the API key service as an exception, would still accept; the separate empty allow-list for the permission table closes that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The same rule is asked about user profiles and then about API key permissions, over made-up callers that hold the repository of another table
+</code></pre>
+
+<pre><code>The rule names none of the bystanders that hold another table&#x27;s repository
+</code></pre>
+
+<pre><code>A caller of an unrelated table is never wrongly refused, so the rule&#x27;s refusals can be trusted
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/AccessTablePortsArchUnitTest.cs</p>
+
+<p>The_rule_asked_about_an_access_table_leaves_callers_of_other_tables_alone</p>
+
+<pre><code>A rule that names any caller of any generic repository would still be refused only here; a rule that pairs the wrong table would pass the production checks wrongly, and this pairing case closes that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Three user profiles are stored; the whole-table read of the user profile reader is called on SQLite and on Postgres
+</code></pre>
+
+<pre><code>All three stored profiles come back as a set, each tracked by the scoped context
+</code></pre>
+
+<pre><code>Keys are still linked to the same owners as before, on both databases
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AccessTableStoresParityOnBothProvidersTests.cs</p>
+
+<p>Reading_every_user_profile_gives_all_stored_profiles_each_tracked_by_the_context</p>
+
+<pre><code>A read that drops a profile, or returns detached copies (no tracking), would still be accepted by a count-only check; the written-out subjects and their tracked state close that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Permission rows of two stored keys are read through the whole-table read of the permission store on SQLite and on Postgres
+</code></pre>
+
+<pre><code>All three stored rows come back as a set, each with its key, role, scope type and scope id
+</code></pre>
+
+<pre><code>The key list shows every key with all of its scopes, so no restriction is hidden
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AccessTableStoresParityOnBothProvidersTests.cs</p>
+
+<p>Reading_every_permission_row_gives_the_rows_of_all_keys</p>
+
+<pre><code>A read that returns only the rows of one key, or drops a row, would still pass a non-empty check; the written-out rows of two keys close that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Two permission rows are added for one stored key through the store and saved, then read in a second scope on SQLite and on Postgres
+</code></pre>
+
+<pre><code>The second scope reads exactly the two rows with their key and fields, each with a generated distinct id
+</code></pre>
+
+<pre><code>A restricted key keeps exactly the scopes it was given after a restart
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AccessTableStoresParityOnBothProvidersTests.cs</p>
+
+<p>Permission_rows_added_for_one_key_are_read_back_with_their_key_once_saved</p>
+
+<pre><code>A store whose Save writes nothing, or a row saved without its key, would still pass a check in the same scope; the read in a second scope with the key and distinct ids closes that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A new API key is added through the key repository without saving, then the permission store saves, on SQLite and on Postgres
+</code></pre>
+
+<pre><code>The pending key is stored once the permission store has saved
+</code></pre>
+
+<pre><code>Creating a restricted key still writes the key and its rows in one save of one unit of work
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AccessTableStoresParityOnBothProvidersTests.cs</p>
+
+<p>One_save_also_saves_the_pending_key_of_another_table_in_the_same_unit_of_work</p>
+
+<pre><code>A store that saves only its own table, or runs on its own context, would still save the permission rows but leave the pending key unsaved; the key read back in a new scope closes that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Ada creates an API key restricted to Team 3 and Portfolio 2 through the API-key service, on SQLite and on Postgres with its retrying strategy
+</code></pre>
+
+<pre><code>The key is stored linked to Ada with exactly the two rows, Viewer on Team 3 and PortfolioAdmin on Portfolio 2
+</code></pre>
+
+<pre><code>A restricted API key is created with all of its scopes and its owner, as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AccessTableStoresParityOnBothProvidersTests.cs</p>
+
+<p>A_key_for_two_units_is_stored_with_exactly_those_two_permission_rows</p>
+
+<pre><code>A service that stores the key with one row only, or without its owner, would still return a key; the stored rows and owner read back in a new scope close that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Ada creates a key restricted to Team 3 while the database refuses the permission rows, on SQLite and on Postgres
+</code></pre>
+
+<pre><code>The create fails with the save&#x27;s error and neither the key nor any permission row is stored
+</code></pre>
+
+<pre><code>A key that could not get its restrictions is never left behind with its owner&#x27;s full access
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AccessTableStoresParityOnBothProvidersTests.cs</p>
+
+<p>A_key_whose_permission_rows_are_refused_leaves_neither_the_key_nor_any_row</p>
+
+<pre><code>A store on its own context or with a save of its own table only would keep the key after the refused row save; the empty key table read back in a new scope closes that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>In one request scope, a create is refused on its permission rows, then Ada creates a key restricted to Portfolio 2, on SQLite and on Postgres
+</code></pre>
+
+<pre><code>Only the second key is stored, with its own row
+</code></pre>
+
+<pre><code>A failed create never leaks its key or rows into the next create of the same request
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AccessTableStoresParityOnBothProvidersTests.cs</p>
+
+<p>The_next_key_created_in_the_same_request_after_a_refusal_is_stored_with_its_own_rows</p>
+
+<pre><code>A service that forgets nothing of the refused key would write the refused key and its row again with the next save; the stored keys with their rows closes that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Not observed here: the slice changes no screen, API route, DTO or usage-data event
+</code></pre>
+
+<pre><code>No change visible to a user
+</code></pre>
+
+<pre><code>No user sees any change
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>The slice adds and edits no UI, route, DTO or usage-data event; behaviour sameness is observed by P2 rows and the unchanged existing tests, so no separate observation exists at a declared locator
+</code></pre>
+
+<p>crafter</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

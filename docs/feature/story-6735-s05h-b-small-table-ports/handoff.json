@@ -251,6 +251,193 @@
 "stimulus": "F317",
 "user_result": "F319"
 }
+],
+"S2": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12/F246",
+"T2"
+],
+"still_passes_if": "F326",
+"test": "No_caller_outside_the_composition_root_and_the_persistence_adapters_asks_for_the_user_profile_repository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/AccessTablePortsArchUnitTest.cs"
+},
+"expected": "F324",
+"stimulus": "F323",
+"user_result": "F325"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12/F247",
+"T2"
+],
+"still_passes_if": "F330",
+"test": "No_caller_outside_the_composition_root_and_the_persistence_adapters_asks_for_the_api_key_permission_repository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/AccessTablePortsArchUnitTest.cs"
+},
+"expected": "F328",
+"stimulus": "F327",
+"user_result": "F329"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12/F248"
+],
+"still_passes_if": "F334",
+"test": "The_rule_asked_about_an_access_table_leaves_callers_of_other_tables_alone",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/AccessTablePortsArchUnitTest.cs"
+},
+"expected": "F332",
+"stimulus": "F331",
+"user_result": "F333"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F235"
+],
+"still_passes_if": "F338",
+"test": "Reading_every_user_profile_gives_all_stored_profiles_each_tracked_by_the_context",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AccessTableStoresParityOnBothProvidersTests.cs"
+},
+"expected": "F336",
+"stimulus": "F335",
+"user_result": "F337"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F236"
+],
+"still_passes_if": "F342",
+"test": "Reading_every_permission_row_gives_the_rows_of_all_keys",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AccessTableStoresParityOnBothProvidersTests.cs"
+},
+"expected": "F340",
+"stimulus": "F339",
+"user_result": "F341"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9/F238"
+],
+"still_passes_if": "F346",
+"test": "Permission_rows_added_for_one_key_are_read_back_with_their_key_once_saved",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AccessTableStoresParityOnBothProvidersTests.cs"
+},
+"expected": "F344",
+"stimulus": "F343",
+"user_result": "F345"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L10/F239"
+],
+"still_passes_if": "F350",
+"test": "One_save_also_saves_the_pending_key_of_another_table_in_the_same_unit_of_work",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AccessTableStoresParityOnBothProvidersTests.cs"
+},
+"expected": "F348",
+"stimulus": "F347",
+"user_result": "F349"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L11/F241"
+],
+"still_passes_if": "F354",
+"test": "A_key_for_two_units_is_stored_with_exactly_those_two_permission_rows",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AccessTableStoresParityOnBothProvidersTests.cs"
+},
+"expected": "F352",
+"stimulus": "F351",
+"user_result": "F353"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L11/F242"
+],
+"still_passes_if": "F358",
+"test": "A_key_whose_permission_rows_are_refused_leaves_neither_the_key_nor_any_row",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AccessTableStoresParityOnBothProvidersTests.cs"
+},
+"expected": "F356",
+"stimulus": "F355",
+"user_result": "F357"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L11/F243"
+],
+"still_passes_if": "F362",
+"test": "The_next_key_created_in_the_same_request_after_a_refusal_is_stored_with_its_own_rows",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AccessTableStoresParityOnBothProvidersTests.cs"
+},
+"expected": "F360",
+"stimulus": "F359",
+"user_result": "F361"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "crafter",
+"reason": "F366"
+},
+"expected": "F364",
+"stimulus": "F363",
+"user_result": "F365"
+}
 ]
 },
 "counters": {
@@ -258,7 +445,7 @@
 "C": 3,
 "D": 10,
 "E": 5,
-"F": 322,
+"F": 366,
 "K": 11,
 "L": 12,
 "P": 3,
@@ -1705,10 +1892,54 @@
 "F320": "A service that changed its answers would still pass the store cases on its own; the unchanged unit cases carry the preserved behaviour",
 "F321": "The refresh log service is no longer on the list, the list holds twelve files, and a listed file that no longer calls is named",
 "F322": "A service that still reads its history through the predicate read would stay unnoticed; with its entry removed and the count at twelve it is named until the move",
+"F323": "The Access architecture rule runs over the compiled production code, asking about user profiles",
+"F324": "No production type outside the composition root and the persistence adapters asks for the generic repository of user profiles",
+"F325": "A new caller that reads user profiles through the whole-table repository is refused at build time, so every caller uses the named reader",
+"F326": "A rule that skips the constructor parameter, or lets the API key service or the owner reconciliation keep the repository through an allow-list entry, would still accept; the empty allow-list over the whole production assembly closes that",
+"F327": "The Access architecture rule runs over the compiled production code, asking about API key permissions",
+"F328": "No production type outside the composition root and the persistence adapters asks for the generic repository of API key permissions",
+"F329": "A new caller that reads or writes API key permission rows through the whole-table repository is refused at build time, so every caller uses the named store",
 "F33": "Scope out: TerminologyEntry and TerminologyService (later feature, after Epic 6474 feature C); everything feature A moved; Team, Portfolio and connection repositories (RefreshLogService keeps IRepository<Team> and IRepository<Portfolio>); IApiKeyRepository and other role interfaces that inherit IRepository<T>; changing GetByPredicate or Exists; compare-and-set; any API, DTO, UI or usage-data change.",
+"F330": "A rule that checks only user profiles, or allows the API key service as an exception, would still accept; the separate empty allow-list for the permission table closes that",
+"F331": "The same rule is asked about user profiles and then about API key permissions, over made-up callers that hold the repository of another table",
+"F332": "The rule names none of the bystanders that hold another table's repository",
+"F333": "A caller of an unrelated table is never wrongly refused, so the rule's refusals can be trusted",
+"F334": "A rule that names any caller of any generic repository would still be refused only here; a rule that pairs the wrong table would pass the production checks wrongly, and this pairing case closes that",
+"F335": "Three user profiles are stored; the whole-table read of the user profile reader is called on SQLite and on Postgres",
+"F336": "All three stored profiles come back as a set, each tracked by the scoped context",
+"F337": "Keys are still linked to the same owners as before, on both databases",
+"F338": "A read that drops a profile, or returns detached copies (no tracking), would still be accepted by a count-only check; the written-out subjects and their tracked state close that",
+"F339": "Permission rows of two stored keys are read through the whole-table read of the permission store on SQLite and on Postgres",
 "F34": "Input bounds: no key bound is added or narrowed. RefreshLog lookups take a RefreshType and an entity id (int) with no declared range beyond the column types; entity ids of removed entities are legal and match no row. GetAll and AllOf promise no order; HistoryOf promises ExecutedAt descending then Id descending. UserProfile and ApiKeyPermission are read whole as today. No input is generated: every case is a written-out row set.",
+"F340": "All three stored rows come back as a set, each with its key, role, scope type and scope id",
+"F341": "The key list shows every key with all of its scopes, so no restriction is hidden",
+"F342": "A read that returns only the rows of one key, or drops a row, would still pass a non-empty check; the written-out rows of two keys close that",
+"F343": "Two permission rows are added for one stored key through the store and saved, then read in a second scope on SQLite and on Postgres",
+"F344": "The second scope reads exactly the two rows with their key and fields, each with a generated distinct id",
+"F345": "A restricted key keeps exactly the scopes it was given after a restart",
+"F346": "A store whose Save writes nothing, or a row saved without its key, would still pass a check in the same scope; the read in a second scope with the key and distinct ids closes that",
+"F347": "A new API key is added through the key repository without saving, then the permission store saves, on SQLite and on Postgres",
+"F348": "The pending key is stored once the permission store has saved",
+"F349": "Creating a restricted key still writes the key and its rows in one save of one unit of work",
 "F35": "Test time: default budgets, no derogation. Each slice adds one ArchUnit class (IL read, run with env DOTNET_GCHeapHardLimit=0x300000000, never two heavy architecture runs at once, dotnet build-server shutdown afterwards) and one provider parity class (SQLite plus SharedPostgresContainer, Docker needed). Fast loop inside a slice: Test-Fast.ps1 plus the slice oracle by name. No scenario tags. A scenario at an application-service port uses ServicePortHarness; a host starts only as a named skeleton or wire contract. Every law case an oracle must discharge has a positive observable case in the slice that lists it; no case is listed that the port has no path for.",
+"F350": "A store that saves only its own table, or runs on its own context, would still save the permission rows but leave the pending key unsaved; the key read back in a new scope closes that",
+"F351": "Ada creates an API key restricted to Team 3 and Portfolio 2 through the API-key service, on SQLite and on Postgres with its retrying strategy",
+"F352": "The key is stored linked to Ada with exactly the two rows, Viewer on Team 3 and PortfolioAdmin on Portfolio 2",
+"F353": "A restricted API key is created with all of its scopes and its owner, as before",
+"F354": "A service that stores the key with one row only, or without its owner, would still return a key; the stored rows and owner read back in a new scope close that",
+"F355": "Ada creates a key restricted to Team 3 while the database refuses the permission rows, on SQLite and on Postgres",
+"F356": "The create fails with the save's error and neither the key nor any permission row is stored",
+"F357": "A key that could not get its restrictions is never left behind with its owner's full access",
+"F358": "A store on its own context or with a save of its own table only would keep the key after the refused row save; the empty key table read back in a new scope closes that",
+"F359": "In one request scope, a create is refused on its permission rows, then Ada creates a key restricted to Portfolio 2, on SQLite and on Postgres",
 "F36": "Commit shape: moves (registrations, harness lines, deleting the old repository class) separate from edits (port, adapter, caller). Comments are rare and say the reason in plain words.",
+"F360": "Only the second key is stored, with its own row",
+"F361": "A failed create never leaks its key or rows into the next create of the same request",
+"F362": "A service that forgets nothing of the refused key would write the refused key and its row again with the next save; the stored keys with their rows closes that",
+"F363": "Not observed here: the slice changes no screen, API route, DTO or usage-data event",
+"F364": "No change visible to a user",
+"F365": "No user sees any change",
+"F366": "The slice adds and edits no UI, route, DTO or usage-data event; behaviour sameness is observed by P2 rows and the unchanged existing tests, so no separate observation exists at a declared locator",
 "F37": "Consequential edits outside the oracle and its supports, made by the crafter in the same commit and checked by the candidate review (the host decisions of feature A apply): set-up lines of existing tests that name the old repository (RefreshLogServiceTest, ApiKeyServiceTest, ApiKeyOwnerReconciliationSeederTests, ApiKeyServiceCreatesAllOrNothingTest harness, UnitServicesAsTheProductBuildsThem, TeamMetricsFollowTheTeamRefreshTest, ForecastRoundsKeepTheirRefreshLogEntryTest including its read through GetRequiredService<IRepository<RefreshLog>>); the deleted repository lines in PlatformLaneUnitTestPlacementTest; the new port and adapter type names in the membership maps (WorkItemsMembershipArchUnitTest, AccessAndLicensingMembership with a persistence list for Access, and the Access layout and published-contract tests that fail on an unlisted type); PortGivensGuardTest finds every I*Store port by name; and, in S2 only if the architecture class reports it stale, the ApiKeyService edge to IRepository`1 in AccessModuleBoundariesArchUnitTest (calls on IApiKeyRepository may keep that edge alive).",
 "F38": "Before S2 starts, re-check origin/main for Epic 6474 changes to ApiKeyService, ApiKeyServiceCreatesAllOrNothingTest, the seeder and Program.cs registration lines, and re-read them; S2 changes constructor parameters and the registration lines only.",
 "F39": "Producers and consumers of the new ports sit in one deployable and change in the same commit as their callers; no wire format, schema, persisted data or release schedule changes, so the primary oracle covers them.",
