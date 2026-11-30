@@ -3027,7 +3027,7 @@
 },
 "supports": [
 "Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx",
-"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeFixture.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/PreviousReleaseRefreshSettings.cs",
 "Lighthouse.Backend/Lighthouse.Backend.Tests/API/AppSettingsControllerTest.cs"
 ],
 "targets": [
@@ -4311,8 +4311,7 @@
 ]
 },
 "supports": [
-"Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/FreeTierLimitWireContractTest.cs",
-"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeFixture.cs"
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/FreeTierLimitWireContractTest.cs"
 ],
 "targets": [
 {

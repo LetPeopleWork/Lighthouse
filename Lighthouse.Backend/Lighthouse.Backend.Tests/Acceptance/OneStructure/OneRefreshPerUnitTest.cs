@@ -130,7 +130,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         }
 
         /// <summary>
-        /// L3: without Premium a unit is skipped when its level holds more units than the free tier allows (three
+        /// Without Premium a unit is skipped when its level holds more units than the free tier allows (three
         /// Teams, one Portfolio); with Premium, or within the limit, it refreshes. The whole finite domain of the two
         /// levels, both licences and the counts at and just above each limit.
         /// </summary>
