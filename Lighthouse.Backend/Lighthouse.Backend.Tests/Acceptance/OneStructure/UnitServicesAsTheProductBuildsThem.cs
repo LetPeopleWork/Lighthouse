@@ -18,6 +18,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
 using Lighthouse.Backend.Modules.WorkItems.Application;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
@@ -54,7 +55,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped<IPortfolioRepository, PortfolioRepository>();
             services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<IPortfolioRepository>());
             services.AddScoped<IRepository<TerminologyEntry>, TerminologyRepository>();
-            services.AddScoped<IRepository<RefreshLog>, RefreshLogRepository>();
+            services.AddScoped<IRefreshLogStore, RefreshLogStore>();
             services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
             services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
             services.AddScoped<IRepository<UserProfile>, UserProfileRepository>();

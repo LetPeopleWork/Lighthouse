@@ -4,6 +4,7 @@ using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.OptionalFeatures;
 using Lighthouse.Backend.Models.WriteBack;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Background;
+using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
 using Lighthouse.Backend.Modules.WorkItems.Application;
 using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Modules.Forecasting.Application;
@@ -293,7 +294,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
         {
             using var scope = harness.NewScope();
 
-            return [.. scope.ServiceProvider.GetRequiredService<IRepository<RefreshLog>>().GetAll().Where(entry => entry.Type == RefreshType.Forecast)];
+            return [.. scope.ServiceProvider.GetRequiredService<IRefreshLogStore>().GetAll().Where(entry => entry.Type == RefreshType.Forecast)];
         }
 
         // --- The round as the product composes it ---
@@ -322,7 +323,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             services.AddScoped<IOptionalFeatureReader, OptionalFeatureReader>();
             services.AddScoped<IOptionalFeatureStore, OptionalFeatureStore>();
             services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
-            services.AddScoped<IRepository<RefreshLog>, RefreshLogRepository>();
+            services.AddScoped<IRefreshLogStore, RefreshLogStore>();
 
             services.AddScoped<RefreshLogService>();
             services.AddScoped<IRefreshLogService>(provider => theRefreshLogWriteThrows

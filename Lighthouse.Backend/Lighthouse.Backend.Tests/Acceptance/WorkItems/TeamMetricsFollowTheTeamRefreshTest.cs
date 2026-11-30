@@ -17,6 +17,7 @@ using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHealth;
+using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
 using Lighthouse.Backend.Modules.WorkItems.Application;
 using Lighthouse.Backend.Modules.WorkItems.Application.Dependencies;
 using Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies;
@@ -443,7 +444,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             services.AddScoped<IOptionalFeatureStore, OptionalFeatureStore>();
             services.AddScoped<IBlackoutPeriodStore, BlackoutPeriodStore>();
             services.AddScoped<IRecurringBlackoutRuleStore, RecurringBlackoutRuleStore>();
-            services.AddScoped<IRepository<RefreshLog>, RefreshLogRepository>();
+            services.AddScoped<IRefreshLogStore, RefreshLogStore>();
 
             services.AddScoped<IWorkTrackingConnectorFactory, WorkTrackingConnectorFactory>();
             services.AddScoped<CsvWorkTrackingConnector>();

@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 namespace Lighthouse.Backend.Modules.WorkItems.Application
 {
     public class RefreshLogService(
-        IRepository<RefreshLog> repository,
+        IRefreshLogStore store,
         IAppSettingService appSettingService,
         IRepository<Team> teamRepository,
         IRepository<Portfolio> portfolioRepository,
@@ -16,20 +16,16 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
     {
         public async Task LogRefreshAsync(RefreshLog entry)
         {
-            repository.Add(entry);
-            await repository.Save();
+            store.Add(entry);
+            await store.Save();
 
             var retentionCount = appSettingService.GetRefreshLogRetentionRuns();
 
-            var history = repository
-                .GetAllByPredicate(r => r.EntityId == entry.EntityId && r.Type == entry.Type)
-                .OrderByDescending(r => r.ExecutedAt)
-                .ThenByDescending(r => r.Id)
-                .ToList();
+            var history = store.HistoryOf(entry.Type, entry.EntityId);
 
             // Only a full download records findings, and cheap refreshes can follow it for longer than the
             // history is kept. Refresh History shows the newest row that recorded findings, so that row stays.
-            var newestWithFindings = history.Find(r => r.Findings != null);
+            var newestWithFindings = history.FirstOrDefault(r => r.Findings != null);
 
             var excess = history
                 .Skip(retentionCount)
@@ -38,25 +34,23 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             foreach (var old in excess)
             {
-                repository.Remove(old);
+                store.Remove(old);
             }
 
             if (excess.Count > 0)
             {
-                await repository.Save();
+                await store.Save();
             }
         }
 
         public IEnumerable<RefreshLog> GetRefreshLogs()
         {
-            return repository.GetAll().OrderByDescending(r => r.ExecutedAt);
+            return store.GetAll().OrderByDescending(r => r.ExecutedAt);
         }
 
         public async Task RemoveRefreshLogsForEntity(RefreshType type, int entityId)
         {
-            var logsToRemove = repository
-                .GetAllByPredicate(r => r.Type == type && r.EntityId == entityId)
-                .ToList();
+            var logsToRemove = store.AllOf(type, entityId);
 
             if (logsToRemove.Count == 0)
             {
@@ -66,17 +60,17 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             foreach (var log in logsToRemove)
             {
-                repository.Remove(log);
+                store.Remove(log);
             }
 
-            await repository.Save();
+            await store.Save();
 
             logger.LogInformation("Removed {Count} refresh logs for {EntityType} {EntityId}", logsToRemove.Count, type, entityId);
         }
 
         public async Task RemoveOrphanedRefreshLogs()
         {
-            var allLogs = repository.GetAll().ToList();
+            var allLogs = store.GetAll();
             var existingTeamIds = new HashSet<int>(teamRepository.GetAll().Select(t => t.Id));
             var existingPortfolioIds = new HashSet<int>(portfolioRepository.GetAll().Select(p => p.Id));
 
@@ -96,10 +90,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             foreach (var orphan in orphans)
             {
-                repository.Remove(orphan);
+                store.Remove(orphan);
             }
 
-            await repository.Save();
+            await store.Save();
 
             logger.LogInformation("Startup reconciliation removed {Count} orphaned refresh logs", orphans.Count);
         }

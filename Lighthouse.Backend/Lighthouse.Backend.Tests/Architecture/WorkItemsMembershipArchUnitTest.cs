@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "FeatureBlockedTransitionCaptureHandler", "FeatureBlockedTransitionCloseHandler",
             "TeamDeletedRefreshLogCleanupHandler", "ConnectionFetchShapeChangedUpdateTriggerHandler",
             "PortfolioDeletedOrphanedFeatureCleanupHandler", "ForecastRoundFinishedRefreshLogHandler",
-            "RefreshLogService", "IRefreshLogService",
+            "RefreshLogService", "IRefreshLogService", "RefreshLogStore", "IRefreshLogStore",
             "WorkItemTransitioned", "WorkItemBlocked", "WorkItemUnblocked", "WorkItemBecameStale",
             "FeatureBlocked", "FeatureUnblocked", "TeamDataRefreshed", "PortfolioFeaturesRefreshed",
             "DefaultSizeGuessValues", "IDefaultSizeGuessStore", "DefaultSizeGuessStore", "DefaultSizeGuessSeeder",
@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         };
 
         private static readonly string[] RefreshLogCandidates =
-            ["RefreshLogService", "IRefreshLogService", "OrphanedFeatureCleanupService", "IOrphanedFeatureCleanupService"];
+            ["RefreshLogService", "IRefreshLogService", "RefreshLogStore", "IRefreshLogStore", "OrphanedFeatureCleanupService", "IOrphanedFeatureCleanupService"];
 
         // Found by name because they live outside the Work Items namespaces today.
         private static readonly string[] MembersOutsideTheWorkItemsNamespaces =

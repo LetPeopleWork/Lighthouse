@@ -11,7 +11,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 {
     public class RefreshLogServiceTest
     {
-        private Mock<IRepository<RefreshLog>> repositoryMock;
+        private Mock<IRefreshLogStore> storeMock;
         private Mock<IAppSettingService> appSettingServiceMock;
         private Mock<IRepository<Team>> teamRepositoryMock;
         private Mock<IRepository<Portfolio>> portfolioRepositoryMock;
@@ -20,7 +20,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         [SetUp]
         public void Setup()
         {
-            repositoryMock = new Mock<IRepository<RefreshLog>>();
+            storeMock = new Mock<IRefreshLogStore>();
             appSettingServiceMock = new Mock<IAppSettingService>();
             appSettingServiceMock.Setup(x => x.GetRefreshLogRetentionRuns()).Returns(30);
             teamRepositoryMock = new Mock<IRepository<Team>>();
@@ -31,16 +31,16 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         [Test]
         public async Task LogRefreshAsync_AddsEntryAndSaves()
         {
-            repositoryMock.Setup(r => r.GetAllByPredicate(It.IsAny<System.Linq.Expressions.Expression<Func<RefreshLog, bool>>>()))
-                .Returns(new List<RefreshLog>().AsQueryable());
+            storeMock.Setup(r => r.HistoryOf(RefreshType.Team, 1))
+                .Returns([]);
 
             var service = CreateSubject();
             var entry = CreateEntry(1, RefreshType.Team, 1);
 
             await service.LogRefreshAsync(entry);
 
-            repositoryMock.Verify(r => r.Add(entry), Times.Once);
-            repositoryMock.Verify(r => r.Save(), Times.Once);
+            storeMock.Verify(r => r.Add(entry), Times.Once);
+            storeMock.Verify(r => r.Save(), Times.Once);
         }
 
         [Test]
@@ -53,29 +53,29 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .Select(i => CreateEntry(i, RefreshType.Team, 1, DateTime.UtcNow.AddMinutes(-i)))
                 .ToList();
 
-            repositoryMock.Setup(r => r.GetAllByPredicate(It.IsAny<System.Linq.Expressions.Expression<Func<RefreshLog, bool>>>()))
-                .Returns(existing.AsQueryable());
+            storeMock.Setup(r => r.HistoryOf(RefreshType.Team, 1))
+                .Returns(existing);
 
             var service = CreateSubject();
             var newEntry = CreateEntry(0, RefreshType.Team, 1);
 
             await service.LogRefreshAsync(newEntry);
 
-            repositoryMock.Verify(r => r.Remove(It.IsAny<RefreshLog>()), Times.Exactly(2));
+            storeMock.Verify(r => r.Remove(It.IsAny<RefreshLog>()), Times.Exactly(2));
         }
 
         [Test]
         public async Task LogRefreshAsync_NoExcess_DoesNotRemoveAnything()
         {
-            repositoryMock.Setup(r => r.GetAllByPredicate(It.IsAny<System.Linq.Expressions.Expression<Func<RefreshLog, bool>>>()))
-                .Returns(new List<RefreshLog>().AsQueryable());
+            storeMock.Setup(r => r.HistoryOf(RefreshType.Team, 1))
+                .Returns([]);
 
             var service = CreateSubject();
             var entry = CreateEntry(1, RefreshType.Team, 1);
 
             await service.LogRefreshAsync(entry);
 
-            repositoryMock.Verify(r => r.Remove(It.IsAny<RefreshLog>()), Times.Never);
+            storeMock.Verify(r => r.Remove(It.IsAny<RefreshLog>()), Times.Never);
         }
 
         [Test]
@@ -88,15 +88,15 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .Select(i => CreateEntry(i, RefreshType.Team, entityId: 99, DateTime.UtcNow.AddMinutes(-i)))
                 .ToList();
 
-            repositoryMock.Setup(r => r.GetAllByPredicate(It.IsAny<System.Linq.Expressions.Expression<Func<RefreshLog, bool>>>()))
-                .Returns(new List<RefreshLog>().AsQueryable());
+            storeMock.Setup(r => r.HistoryOf(RefreshType.Team, 1))
+                .Returns([]);
 
             var service = CreateSubject();
             var entry = CreateEntry(0, RefreshType.Team, entityId: 1);
 
             await service.LogRefreshAsync(entry);
 
-            repositoryMock.Verify(r => r.Remove(It.IsAny<RefreshLog>()), Times.Never);
+            storeMock.Verify(r => r.Remove(It.IsAny<RefreshLog>()), Times.Never);
         }
 
         [Test]
@@ -110,15 +110,15 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var cheapRuns = CheapRunsAfter(fullRun, retention + 2);
             var history = cheapRuns.Prepend(fullRun).ToList();
 
-            repositoryMock.Setup(r => r.GetAllByPredicate(It.IsAny<System.Linq.Expressions.Expression<Func<RefreshLog, bool>>>()))
-                .Returns(history.AsQueryable());
+            storeMock.Setup(r => r.HistoryOf(RefreshType.Portfolio, 1))
+                .Returns([.. history.AsEnumerable().Reverse()]);
 
             var service = CreateSubject();
 
             await service.LogRefreshAsync(cheapRuns[^1]);
 
-            repositoryMock.Verify(r => r.Remove(fullRun), Times.Never);
-            repositoryMock.Verify(r => r.Remove(It.IsAny<RefreshLog>()), Times.Exactly(2));
+            storeMock.Verify(r => r.Remove(fullRun), Times.Never);
+            storeMock.Verify(r => r.Remove(It.IsAny<RefreshLog>()), Times.Exactly(2));
         }
 
         [Test]
@@ -134,16 +134,16 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var cheapRuns = CheapRunsAfter(newerFullRun, retention + 1);
             var history = cheapRuns.Prepend(newerFullRun).Prepend(olderFullRun).ToList();
 
-            repositoryMock.Setup(r => r.GetAllByPredicate(It.IsAny<System.Linq.Expressions.Expression<Func<RefreshLog, bool>>>()))
-                .Returns(history.AsQueryable());
+            storeMock.Setup(r => r.HistoryOf(RefreshType.Portfolio, 1))
+                .Returns([.. history.AsEnumerable().Reverse()]);
 
             var service = CreateSubject();
 
             await service.LogRefreshAsync(cheapRuns[^1]);
 
-            repositoryMock.Verify(r => r.Remove(newerFullRun), Times.Never);
-            repositoryMock.Verify(r => r.Remove(olderFullRun), Times.Once);
-            repositoryMock.Verify(r => r.Remove(It.IsAny<RefreshLog>()), Times.Exactly(2));
+            storeMock.Verify(r => r.Remove(newerFullRun), Times.Never);
+            storeMock.Verify(r => r.Remove(olderFullRun), Times.Once);
+            storeMock.Verify(r => r.Remove(It.IsAny<RefreshLog>()), Times.Exactly(2));
         }
 
         [Test]
@@ -157,15 +157,15 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var writtenSecond = CreateEntry(2, RefreshType.Portfolio, 1, sameInstant);
             var writtenLast = CreateEntry(3, RefreshType.Portfolio, 1, sameInstant);
 
-            repositoryMock.Setup(r => r.GetAllByPredicate(It.IsAny<System.Linq.Expressions.Expression<Func<RefreshLog, bool>>>()))
-                .Returns(new List<RefreshLog> { writtenLast, writtenFirst, writtenSecond }.AsQueryable());
+            storeMock.Setup(r => r.HistoryOf(RefreshType.Portfolio, 1))
+                .Returns([writtenLast, writtenSecond, writtenFirst]);
 
             var service = CreateSubject();
 
             await service.LogRefreshAsync(writtenLast);
 
-            repositoryMock.Verify(r => r.Remove(writtenFirst), Times.Once);
-            repositoryMock.Verify(r => r.Remove(It.IsAny<RefreshLog>()), Times.Once);
+            storeMock.Verify(r => r.Remove(writtenFirst), Times.Once);
+            storeMock.Verify(r => r.Remove(It.IsAny<RefreshLog>()), Times.Once);
         }
 
         [Test]
@@ -173,7 +173,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         {
             var older = CreateEntry(1, RefreshType.Team, 1, DateTime.UtcNow.AddMinutes(-60));
             var newer = CreateEntry(2, RefreshType.Portfolio, 2, DateTime.UtcNow.AddMinutes(-5));
-            repositoryMock.Setup(r => r.GetAll()).Returns(new List<RefreshLog> { older, newer });
+            storeMock.Setup(r => r.GetAll()).Returns(new List<RefreshLog> { older, newer });
 
             var service = CreateSubject();
 
@@ -188,7 +188,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
         private RefreshLogService CreateSubject()
         {
-            return new RefreshLogService(repositoryMock.Object, appSettingServiceMock.Object, teamRepositoryMock.Object, portfolioRepositoryMock.Object, loggerMock.Object);
+            return new RefreshLogService(storeMock.Object, appSettingServiceMock.Object, teamRepositoryMock.Object, portfolioRepositoryMock.Object, loggerMock.Object);
         }
 
         [Test]
@@ -198,18 +198,18 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var teamLog2 = CreateEntry(2, RefreshType.Team, 5);
             var otherLog = CreateEntry(3, RefreshType.Portfolio, 5);
 
-            repositoryMock.Setup(r => r.GetAllByPredicate(It.IsAny<System.Linq.Expressions.Expression<Func<RefreshLog, bool>>>()))
-                .Returns((System.Linq.Expressions.Expression<Func<RefreshLog, bool>> pred) =>
-                    new List<RefreshLog> { teamLog1, teamLog2, otherLog }.AsQueryable().Where(pred));
+            storeMock.Setup(r => r.AllOf(It.IsAny<RefreshType>(), It.IsAny<int>()))
+                .Returns((RefreshType type, int entityId) =>
+                    new List<RefreshLog> { teamLog1, teamLog2, otherLog }.Where(entry => entry.Type == type && entry.EntityId == entityId).ToList());
 
             var service = CreateSubject();
 
             await service.RemoveRefreshLogsForEntity(RefreshType.Team, 5);
 
-            repositoryMock.Verify(r => r.Remove(teamLog1), Times.Once);
-            repositoryMock.Verify(r => r.Remove(teamLog2), Times.Once);
-            repositoryMock.Verify(r => r.Remove(otherLog), Times.Never);
-            repositoryMock.Verify(r => r.Save(), Times.Once);
+            storeMock.Verify(r => r.Remove(teamLog1), Times.Once);
+            storeMock.Verify(r => r.Remove(teamLog2), Times.Once);
+            storeMock.Verify(r => r.Remove(otherLog), Times.Never);
+            storeMock.Verify(r => r.Save(), Times.Once);
         }
 
         [Test]
@@ -218,17 +218,17 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var portfolioLog = CreateEntry(1, RefreshType.Portfolio, 7);
             var teamLog = CreateEntry(2, RefreshType.Team, 7);
 
-            repositoryMock.Setup(r => r.GetAllByPredicate(It.IsAny<System.Linq.Expressions.Expression<Func<RefreshLog, bool>>>()))
-                .Returns((System.Linq.Expressions.Expression<Func<RefreshLog, bool>> pred) =>
-                    new List<RefreshLog> { portfolioLog, teamLog }.AsQueryable().Where(pred));
+            storeMock.Setup(r => r.AllOf(It.IsAny<RefreshType>(), It.IsAny<int>()))
+                .Returns((RefreshType type, int entityId) =>
+                    new List<RefreshLog> { portfolioLog, teamLog }.Where(entry => entry.Type == type && entry.EntityId == entityId).ToList());
 
             var service = CreateSubject();
 
             await service.RemoveRefreshLogsForEntity(RefreshType.Portfolio, 7);
 
-            repositoryMock.Verify(r => r.Remove(portfolioLog), Times.Once);
-            repositoryMock.Verify(r => r.Remove(teamLog), Times.Never);
-            repositoryMock.Verify(r => r.Save(), Times.Once);
+            storeMock.Verify(r => r.Remove(portfolioLog), Times.Once);
+            storeMock.Verify(r => r.Remove(teamLog), Times.Never);
+            storeMock.Verify(r => r.Save(), Times.Once);
         }
 
         [Test]
@@ -237,30 +237,30 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var teamLog = CreateEntry(1, RefreshType.Team, 10);
             var portfolioLog = CreateEntry(2, RefreshType.Portfolio, 10);
 
-            repositoryMock.Setup(r => r.GetAllByPredicate(It.IsAny<System.Linq.Expressions.Expression<Func<RefreshLog, bool>>>()))
-                .Returns((System.Linq.Expressions.Expression<Func<RefreshLog, bool>> pred) =>
-                    new List<RefreshLog> { teamLog, portfolioLog }.AsQueryable().Where(pred));
+            storeMock.Setup(r => r.AllOf(It.IsAny<RefreshType>(), It.IsAny<int>()))
+                .Returns((RefreshType type, int entityId) =>
+                    new List<RefreshLog> { teamLog, portfolioLog }.Where(entry => entry.Type == type && entry.EntityId == entityId).ToList());
 
             var service = CreateSubject();
 
             await service.RemoveRefreshLogsForEntity(RefreshType.Team, 10);
 
-            repositoryMock.Verify(r => r.Remove(teamLog), Times.Once);
-            repositoryMock.Verify(r => r.Remove(portfolioLog), Times.Never);
+            storeMock.Verify(r => r.Remove(teamLog), Times.Once);
+            storeMock.Verify(r => r.Remove(portfolioLog), Times.Never);
         }
 
         [Test]
         public async Task RemoveRefreshLogsForEntity_NoMatchingLogs_DoesNotSave()
         {
-            repositoryMock.Setup(r => r.GetAllByPredicate(It.IsAny<System.Linq.Expressions.Expression<Func<RefreshLog, bool>>>()))
-                .Returns(new List<RefreshLog>().AsQueryable());
+            storeMock.Setup(r => r.AllOf(RefreshType.Team, 99))
+                .Returns([]);
 
             var service = CreateSubject();
 
             await service.RemoveRefreshLogsForEntity(RefreshType.Team, 99);
 
-            repositoryMock.Verify(r => r.Remove(It.IsAny<RefreshLog>()), Times.Never);
-            repositoryMock.Verify(r => r.Save(), Times.Never);
+            storeMock.Verify(r => r.Remove(It.IsAny<RefreshLog>()), Times.Never);
+            storeMock.Verify(r => r.Save(), Times.Never);
         }
 
         [Test]
@@ -273,15 +273,15 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var validLog = CreateEntry(1, RefreshType.Team, 1);
             var orphanLog = CreateEntry(2, RefreshType.Team, 99);
 
-            repositoryMock.Setup(r => r.GetAll()).Returns(new List<RefreshLog> { validLog, orphanLog });
+            storeMock.Setup(r => r.GetAll()).Returns(new List<RefreshLog> { validLog, orphanLog });
 
             var service = CreateSubject();
 
             await service.RemoveOrphanedRefreshLogs();
 
-            repositoryMock.Verify(r => r.Remove(orphanLog), Times.Once);
-            repositoryMock.Verify(r => r.Remove(validLog), Times.Never);
-            repositoryMock.Verify(r => r.Save(), Times.Once);
+            storeMock.Verify(r => r.Remove(orphanLog), Times.Once);
+            storeMock.Verify(r => r.Remove(validLog), Times.Never);
+            storeMock.Verify(r => r.Save(), Times.Once);
         }
 
         [Test]
@@ -294,15 +294,15 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var validLog = CreateEntry(1, RefreshType.Portfolio, 2);
             var orphanLog = CreateEntry(2, RefreshType.Portfolio, 88);
 
-            repositoryMock.Setup(r => r.GetAll()).Returns(new List<RefreshLog> { validLog, orphanLog });
+            storeMock.Setup(r => r.GetAll()).Returns(new List<RefreshLog> { validLog, orphanLog });
 
             var service = CreateSubject();
 
             await service.RemoveOrphanedRefreshLogs();
 
-            repositoryMock.Verify(r => r.Remove(orphanLog), Times.Once);
-            repositoryMock.Verify(r => r.Remove(validLog), Times.Never);
-            repositoryMock.Verify(r => r.Save(), Times.Once);
+            storeMock.Verify(r => r.Remove(orphanLog), Times.Once);
+            storeMock.Verify(r => r.Remove(validLog), Times.Never);
+            storeMock.Verify(r => r.Save(), Times.Once);
         }
 
         [Test]
@@ -315,15 +315,15 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var teamLog = CreateEntry(1, RefreshType.Team, 5);
             var portfolioLog = CreateEntry(2, RefreshType.Portfolio, 5);
 
-            repositoryMock.Setup(r => r.GetAll()).Returns(new List<RefreshLog> { teamLog, portfolioLog });
+            storeMock.Setup(r => r.GetAll()).Returns(new List<RefreshLog> { teamLog, portfolioLog });
 
             var service = CreateSubject();
 
             await service.RemoveOrphanedRefreshLogs();
 
-            repositoryMock.Verify(r => r.Remove(teamLog), Times.Never);
-            repositoryMock.Verify(r => r.Remove(portfolioLog), Times.Once);
-            repositoryMock.Verify(r => r.Save(), Times.Once);
+            storeMock.Verify(r => r.Remove(teamLog), Times.Never);
+            storeMock.Verify(r => r.Remove(portfolioLog), Times.Once);
+            storeMock.Verify(r => r.Save(), Times.Once);
         }
 
         [Test]
@@ -334,14 +334,14 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             portfolioRepositoryMock.Setup(r => r.GetAll()).Returns(Array.Empty<Portfolio>());
 
             var validLog = CreateEntry(1, RefreshType.Team, 1);
-            repositoryMock.Setup(r => r.GetAll()).Returns(new List<RefreshLog> { validLog });
+            storeMock.Setup(r => r.GetAll()).Returns(new List<RefreshLog> { validLog });
 
             var service = CreateSubject();
 
             await service.RemoveOrphanedRefreshLogs();
 
-            repositoryMock.Verify(r => r.Remove(It.IsAny<RefreshLog>()), Times.Never);
-            repositoryMock.Verify(r => r.Save(), Times.Never);
+            storeMock.Verify(r => r.Remove(It.IsAny<RefreshLog>()), Times.Never);
+            storeMock.Verify(r => r.Save(), Times.Never);
         }
 
         [Test]
@@ -351,21 +351,21 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             portfolioRepositoryMock.Setup(r => r.GetAll()).Returns(Array.Empty<Portfolio>());
 
             var orphanLog = CreateEntry(1, RefreshType.Team, 1);
-            repositoryMock.Setup(r => r.GetAll()).Returns(new List<RefreshLog> { orphanLog });
+            storeMock.Setup(r => r.GetAll()).Returns(new List<RefreshLog> { orphanLog });
 
             var service = CreateSubject();
 
             await service.RemoveOrphanedRefreshLogs();
 
-            repositoryMock.Verify(r => r.Remove(orphanLog), Times.Once);
+            storeMock.Verify(r => r.Remove(orphanLog), Times.Once);
 
             // Simulate second run where no logs remain
-            repositoryMock.Setup(r => r.GetAll()).Returns(new List<RefreshLog>());
+            storeMock.Setup(r => r.GetAll()).Returns([]);
 
             await service.RemoveOrphanedRefreshLogs();
 
             // Still only one removal total from the first run
-            repositoryMock.Verify(r => r.Remove(It.IsAny<RefreshLog>()), Times.Once);
+            storeMock.Verify(r => r.Remove(It.IsAny<RefreshLog>()), Times.Once);
         }
 
         private static RefreshFinding ANamedLinkMatchedNothingFinding()

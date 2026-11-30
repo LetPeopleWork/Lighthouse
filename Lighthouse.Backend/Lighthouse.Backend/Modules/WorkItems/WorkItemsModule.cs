@@ -21,6 +21,7 @@ namespace Lighthouse.Backend.Modules.WorkItems
             serviceCollection.AddScoped<FeatureDependencyRendering>();
             serviceCollection.AddScoped<ITeamDataService, TeamDataService>();
             serviceCollection.AddScoped<IWorkItemService, WorkItemService>();
+            serviceCollection.AddScoped<IRefreshLogStore, RefreshLogStore>();
             serviceCollection.AddScoped<IRefreshLogService, RefreshLogService>();
             serviceCollection.AddScoped<IRuleEvaluator<WorkItem>, RuleEvaluator<WorkItem>>();
             serviceCollection.AddScoped<IRuleFieldProvider<WorkItem>, WorkItemFieldProvider>();
