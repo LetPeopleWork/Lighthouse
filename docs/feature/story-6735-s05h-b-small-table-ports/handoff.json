@@ -1,31 +1,1402 @@
 {
 "counters": {
-"F": 21,
+"B": 3,
+"C": 3,
+"D": 10,
+"F": 249,
+"K": 11,
+"L": 12,
 "P": 3,
-"S": 2
+"S": 2,
+"T": 2,
+"Y": 4
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"boundaries": {
+"dependency_direction": "F42",
+"driven_ports": [
+"F41"
+],
+"driving_port": "F40",
+"failures": [
+{
+"condition": "F43",
+"id": "B1",
+"observation": "F44",
+"outcome": "Refusal"
+},
+{
+"condition": "F45",
+"id": "B2",
+"observation": "F46",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F69",
+"bypass": "F71",
+"constructor": "Port members with type and entity id parameters or none",
+"consumer": "Callers listed in the slice targets",
+"harm": "F68",
+"id": "C1",
+"owner": "Architecture/SmallTablePorts rule classes",
+"proposition": "F67",
+"public_observation": "F70"
+},
+{
+"admitted_input": "F74",
+"bypass": "F76",
+"constructor": "Adapter classes over LighthouseAppContext",
+"consumer": "RefreshLogService, ApiKeyService, ApiKeyOwnerReconciliationSeeder",
+"harm": "F73",
+"id": "C2",
+"owner": "Modules/<Context>/Adapters/Persistence adapters",
+"proposition": "F72",
+"public_observation": "F75"
+},
+{
+"admitted_input": "F79",
+"bypass": "F81",
+"constructor": "AddAccess registers the store scoped over the one LighthouseAppContext",
+"consumer": "IApiKeyService.CreateApiKeyAsync",
+"harm": "F78",
+"id": "C3",
+"owner": "ApiKeyService with IApiKeyPermissionStore on the same scoped context",
+"proposition": "F77",
+"public_observation": "F80"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F86",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F85"
+},
+{
+"axis": "Inhabitation",
+"basis": "F88",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F87"
+},
+{
+"axis": "PublicReachability",
+"basis": "F90",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F89"
+},
+{
+"axis": "Liveness",
+"basis": "F92",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F91"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"text": "F32"
+},
+{
+"id": "K2",
+"text": "F33"
+},
+{
+"id": "K3",
+"text": "F34"
+},
+{
+"id": "K4",
+"text": "F35"
+},
+{
+"id": "K5",
+"text": "F36"
+},
+{
+"id": "K6",
+"text": "F37"
+},
+{
+"id": "K7",
+"text": "F38"
+},
+{
+"id": "K8",
+"text": "F11"
+},
+{
+"id": "K9",
+"text": "F12"
+},
+{
+"id": "K10",
+"text": "F13"
+},
+{
+"id": "K11",
+"text": "F14"
+}
+],
+"constructors": [
+{
+"name": "PortAdapterOverContext",
+"signature": "Adapter(LighthouseAppContext context) : Port"
+},
+{
+"name": "RuleEngineForTables",
+"signature": "TypesDependingOnRepository(ModuleDefinition production, params Type[] tableTypes) : IReadOnlyList<string>"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F22"
+},
+{
+"id": "D2",
+"text": "F23"
+},
+{
+"id": "D3",
+"text": "F24"
+},
+{
+"id": "D4",
+"text": "F25"
+},
+{
+"id": "D5",
+"text": "F26"
+},
+{
+"id": "D6",
+"text": "F27"
+},
+{
+"id": "D7",
+"text": "F28"
+},
+{
+"id": "D8",
+"text": "F29"
+},
+{
+"id": "D9",
+"text": "F30"
+},
+{
+"id": "D10",
+"text": "F31"
+}
+],
+"equality": [
+{
+"definition": "F53",
+"under": "named-port-read"
+},
+{
+"definition": "F54",
+"under": "ratchet-rule"
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F39"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F48",
+"description": "F47",
+"result_type": "list-of-rows"
+},
+{
+"cannot_distinguish": "F50",
+"description": "F49",
+"result_type": "list-of-full-type-names"
+},
+{
+"cannot_distinguish": "F52",
+"description": "F51",
+"result_type": "list-of-rows"
+}
+],
+"refuted": [
+{
+"cause": "F56",
+"counterexample": "F57",
+"statement": "F55"
+},
+{
+"cause": "F59",
+"counterexample": "F60",
+"statement": "F58"
+},
+{
+"cause": "F62",
+"counterexample": "F63",
+"statement": "F61"
+},
+{
+"cause": "F65",
+"counterexample": "F66",
+"statement": "F64"
+}
+],
+"risks": [
+{
+"allowed": "F95",
+"forbidden": "F96",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "Crafter of each slice",
+"preserved": "F94",
+"residue": "F97",
+"source": "F93"
+},
+{
+"allowed": "F100",
+"forbidden": "F101",
+"id": "Y2",
+"kind": "Bypass",
+"owner": "Architecture suite",
+"preserved": "F99",
+"residue": "F102",
+"source": "F98"
+},
+{
+"allowed": "F105",
+"forbidden": "F106",
+"id": "Y3",
+"kind": "SinglePointOfFailure",
+"owner": "Persistence adapters",
+"preserved": "F104",
+"residue": "F107",
+"source": "F103"
+},
+{
+"allowed": "F110",
+"forbidden": "F111",
+"id": "Y4",
+"kind": "Stressor",
+"owner": "Host",
+"preserved": "F109",
+"residue": "F112",
+"source": "F108"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "Persistence adapters",
+"state": "F82"
+},
+{
+"kind": "Excluded",
+"owner": "Port interfaces",
+"state": "F83"
+},
+{
+"kind": "Unknown",
+"owner": "Crafter of S2, reported to the design owner",
+"state": "F84"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/RefreshLogPortsArchUnitTest.cs",
+"public_oracle": {
+"expected": "F119",
+"falsifier": "F120",
+"promises": [
+"P1",
+"P2",
+"P3"
+],
+"stimulus": "F118"
+},
+"records": {
+"agreement": [
+{
+"contract": "IRepository<RefreshLog> consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshLogService.cs:11",
+"party": "Consumer",
+"reason": "F145"
+},
+{
+"contract": "IRefreshLogStore",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/RefreshLogStore.cs:1",
+"party": "Producer",
+"reason": "F146"
+}
+],
+"architectural_tests": [
+{
+"command": "env DOTNET_GCHeapHardLimit=0x300000000 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RefreshLogPortsArchUnitTest\"",
+"id": "T1",
+"obligation": "F179",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/RefreshLogPortsArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F152",
+"driven_ports": [
+"F151"
+],
+"driving_port": "F150"
+},
+"decisions": [
+"F121"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/IRefreshLogStore.cs:1",
+"reason": "F132"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/RefreshLogStore.cs:1",
+"reason": "F133"
+},
+{
+"decision": "Migrated",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshLogService.cs:11",
+"reason": "F134"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:24",
+"reason": "F135"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1290",
+"reason": "F136"
+},
+{
+"decision": "Changed",
+"kind": "repository",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RefreshLogRepository.cs:6",
+"reason": "F137"
+},
+{
+"decision": "Changed",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:43",
+"reason": "F138"
+},
+{
+"decision": "Changed",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneUnitTestPlacementTest.cs:62",
+"reason": "F139"
+},
+{
+"decision": "Changed",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs:37",
+"reason": "F140"
+},
+{
+"decision": "Migrated",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RefreshLogServiceTest.cs:23",
+"reason": "F141"
+},
+{
+"decision": "Migrated",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitServicesAsTheProductBuildsThem.cs:57",
+"reason": "F142"
+},
+{
+"decision": "Migrated",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs:446",
+"reason": "F142"
+},
+{
+"decision": "Migrated",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/ForecastRoundsKeepTheirRefreshLogEntryTest.cs:296",
+"reason": "F143"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "build-metadata",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj:1",
+"reason": "F144"
+}
+],
+"laws": [
+{
+"evidence": [
+"Integration/Containers/RefreshLogStoreParityOnBothProvidersTests"
+],
+"id": "L1",
+"kind": "Refinement",
+"layer": "Adapter",
+"owner": "Modules/WorkItems/Adapters/Persistence/RefreshLogStore",
+"statement": "F153",
+"treatment": {
+"cases": [
+"F154",
+"F155"
+],
+"kind": "Finite",
+"reason": "F156"
+}
+},
+{
+"evidence": [
+"Integration/Containers/RefreshLogStoreParityOnBothProvidersTests"
+],
+"id": "L2",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "Modules/WorkItems/Adapters/Persistence/RefreshLogStore",
+"statement": "F157",
+"treatment": {
+"cases": [
+"F158"
+],
+"kind": "Finite",
+"reason": "F159"
+}
+},
+{
+"evidence": [
+"Integration/Containers/RefreshLogStoreParityOnBothProvidersTests"
+],
+"id": "L3",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "Modules/WorkItems/Adapters/Persistence/RefreshLogStore",
+"statement": "F160",
+"treatment": {
+"cases": [
+"F161"
+],
+"kind": "Finite",
+"reason": "F162"
+}
+},
+{
+"evidence": [
+"Integration/Containers/RefreshLogStoreParityOnBothProvidersTests"
+],
+"id": "L4",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "Modules/WorkItems/Adapters/Persistence/RefreshLogStore",
+"statement": "F163",
+"treatment": {
+"cases": [
+"F164"
+],
+"kind": "Finite",
+"reason": "F165"
+}
+},
+{
+"evidence": [
+"Integration/Containers/RefreshLogStoreParityOnBothProvidersTests"
+],
+"id": "L5",
+"kind": "RoundTrip",
+"layer": "Adapter",
+"owner": "Modules/WorkItems/Adapters/Persistence/RefreshLogStore",
+"statement": "F166",
+"treatment": {
+"cases": [
+"F167",
+"F168"
+],
+"kind": "Finite",
+"reason": "F162"
+}
+},
+{
+"evidence": [
+"Integration/Containers/RefreshLogStoreParityOnBothProvidersTests"
+],
+"id": "L6",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "Modules/WorkItems/Application/RefreshLogService",
+"statement": "F169",
+"treatment": {
+"cases": [
+"F170",
+"F171",
+"F172"
+],
+"kind": "Finite",
+"reason": "F173"
+}
+},
+{
+"evidence": [
+"Architecture/SmallTablePorts"
+],
+"id": "L7",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "Architecture/SmallTablePorts/RefreshLogPortsArchUnitTest",
+"statement": "F174",
+"treatment": {
+"cases": [
+"F175",
+"F176",
+"F177"
+],
+"kind": "Finite",
+"reason": "F178"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F147"
+},
+{
+"analysis": "prefactoring",
+"reason": "F148"
+},
+{
+"analysis": "prefactoring",
+"reason": "F149"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IRefreshLogService.cs:5",
+"reason": "F122",
+"symbol": "IRefreshLogService"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshLogService.cs:11",
+"reason": "F123",
+"symbol": "IRefreshLogStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs:1",
+"reason": "F124",
+"symbol": "RefreshLogStore"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RefreshLogRepository.cs:6",
+"reason": "F125",
+"symbol": "RefreshLogRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshLogService.cs:10",
+"reason": "F126",
+"symbol": "RefreshLogService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:15",
+"reason": "F127",
+"symbol": "WorkItemsModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1290",
+"reason": "F128",
+"symbol": "Program"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs:26",
+"reason": "F129",
+"symbol": "SmallTablePortsRule"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/IRefreshLogStore.cs:1",
+"reason": "F130",
+"symbol": "IRefreshLogStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/RefreshLogStore.cs:1",
+"reason": "F131",
+"symbol": "RefreshLogStore"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsFixtures.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/IRefreshLogStore.cs",
+"reason": "F113"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/RefreshLogStore.cs",
+"reason": "F114"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshLogService.cs",
+"reason": "F115"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs",
+"reason": "F116"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"reason": "F117"
+}
+],
+"verification": [
+"env DOTNET_GCHeapHardLimit=0x300000000 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RefreshLogPortsArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RefreshLogStoreParityOnBothProvidersTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RefreshLogServiceTest\""
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/AccessTablePortsArchUnitTest.cs",
+"public_oracle": {
+"expected": "F189",
+"falsifier": "F190",
+"promises": [
+"P1",
+"P2",
+"P3"
+],
+"stimulus": "F188"
+},
+"records": {
+"agreement": [
+{
+"contract": "IRepository<UserProfile> consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:14",
+"party": "Consumer",
+"reason": "F221"
+},
+{
+"contract": "IRepository<UserProfile> consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Seeding/ApiKeyOwnerReconciliationSeeder.cs:9",
+"party": "Consumer",
+"reason": "F222"
+},
+{
+"contract": "IRepository<ApiKeyPermission> consumers",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:15",
+"party": "Consumer",
+"reason": "F145"
+},
+{
+"contract": "IUserProfileReader",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Persistence/UserProfileReader.cs:1",
+"party": "Producer",
+"reason": "F223"
+},
+{
+"contract": "IApiKeyPermissionStore",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Persistence/ApiKeyPermissionStore.cs:1",
+"party": "Producer",
+"reason": "F224"
+}
+],
+"architectural_tests": [
+{
+"command": "env DOTNET_GCHeapHardLimit=0x300000000 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~AccessTablePortsArchUnitTest\"",
+"id": "T2",
+"obligation": "F249",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/AccessTablePortsArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F231",
+"driven_ports": [
+"F230"
+],
+"driving_port": "F229",
+"failures": [
+{
+"condition": "F232",
+"id": "B3",
+"observation": "F233",
+"outcome": "Refusal"
+}
+]
+},
+"decisions": [
+"F191"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IUserProfileReader.cs:1",
+"reason": "F132"
+},
+{
+"decision": "Changed",
+"kind": "port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IApiKeyPermissionStore.cs:1",
+"reason": "F132"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Persistence/UserProfileReader.cs:1",
+"reason": "F209"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Persistence/ApiKeyPermissionStore.cs:1",
+"reason": "F209"
+},
+{
+"decision": "Migrated",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:14",
+"reason": "F210"
+},
+{
+"decision": "Migrated",
+"kind": "caller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Seeding/ApiKeyOwnerReconciliationSeeder.cs:9",
+"reason": "F211"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs:10",
+"reason": "F212"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1293",
+"reason": "F213"
+},
+{
+"decision": "Changed",
+"kind": "repository",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/UserProfileRepository.cs:6",
+"reason": "F137"
+},
+{
+"decision": "Changed",
+"kind": "repository",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/ApiKeyPermissionRepository.cs:6",
+"reason": "F137"
+},
+{
+"decision": "Changed",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneUnitTestPlacementTest.cs:52",
+"reason": "F214"
+},
+{
+"decision": "Changed",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:23",
+"reason": "F215"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs:129",
+"reason": "F216"
+},
+{
+"decision": "Migrated",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceTest.cs:20",
+"reason": "F217"
+},
+{
+"decision": "Migrated",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Seeding/ApiKeyOwnerReconciliationSeederTests.cs:12",
+"reason": "F218"
+},
+{
+"decision": "Migrated",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceCreatesAllOrNothingTest.cs:136",
+"reason": "F219"
+},
+{
+"decision": "Migrated",
+"kind": "test-harness",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitServicesAsTheProductBuildsThem.cs:60",
+"reason": "F220"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "build-metadata",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj:1",
+"reason": "F144"
+}
+],
+"laws": [
+{
+"evidence": [
+"Integration/Containers/AccessTableStoresParityOnBothProvidersTests"
+],
+"id": "L8",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "Modules/Access/Adapters/Persistence",
+"statement": "F234",
+"treatment": {
+"cases": [
+"F235",
+"F236"
+],
+"kind": "Finite",
+"reason": "F162"
+}
+},
+{
+"evidence": [
+"Integration/Containers/AccessTableStoresParityOnBothProvidersTests"
+],
+"id": "L9",
+"kind": "RoundTrip",
+"layer": "Adapter",
+"owner": "Modules/Access/Adapters/Persistence/ApiKeyPermissionStore",
+"statement": "F237",
+"treatment": {
+"cases": [
+"F238"
+],
+"kind": "Finite",
+"reason": "F162"
+}
+},
+{
+"evidence": [
+"Integration/Containers/AccessTableStoresParityOnBothProvidersTests"
+],
+"id": "L10",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "Modules/Access/Adapters/Persistence/ApiKeyPermissionStore",
+"statement": "F163",
+"treatment": {
+"cases": [
+"F239"
+],
+"kind": "Finite",
+"reason": "F165"
+}
+},
+{
+"evidence": [
+"Integration/Containers/AccessTableStoresParityOnBothProvidersTests"
+],
+"id": "L11",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "Modules/Access/Application/ApiKeyService",
+"statement": "F240",
+"treatment": {
+"cases": [
+"F241",
+"F242",
+"F243"
+],
+"kind": "Finite",
+"reason": "F244"
+}
+},
+{
+"evidence": [
+"Architecture/SmallTablePorts"
+],
+"id": "L12",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "Architecture/SmallTablePorts/AccessTablePortsArchUnitTest",
+"statement": "F245",
+"treatment": {
+"cases": [
+"F246",
+"F247",
+"F248"
+],
+"kind": "Finite",
+"reason": "F178"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F225"
+},
+{
+"analysis": "prefactoring",
+"reason": "F226"
+},
+{
+"analysis": "prefactoring",
+"reason": "F227"
+},
+{
+"analysis": "prefactoring",
+"reason": "F228"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IApiKeyService.cs:1",
+"reason": "F192",
+"symbol": "IApiKeyService"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:14",
+"reason": "F193",
+"symbol": "IUserProfileReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:15",
+"reason": "F194",
+"symbol": "IApiKeyPermissionStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/UserProfileLookup.cs:7",
+"reason": "F195",
+"symbol": "UserProfileReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/ApiKeyPermissionRepository.cs:6",
+"reason": "F196",
+"symbol": "ApiKeyPermissionStore"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/UserProfileRepository.cs:6",
+"reason": "F197",
+"symbol": "UserProfileRepository"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/ApiKeyPermissionRepository.cs:6",
+"reason": "F198",
+"symbol": "ApiKeyPermissionRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs:12",
+"reason": "F199",
+"symbol": "ApiKeyService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Seeding/ApiKeyOwnerReconciliationSeeder.cs:7",
+"reason": "F200",
+"symbol": "ApiKeyOwnerReconciliationSeeder"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs:10",
+"reason": "F201",
+"symbol": "AccessModule"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IApiKeyRepository.cs:1",
+"reason": "F202",
+"symbol": "IApiKeyRepository"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs:26",
+"reason": "F203",
+"symbol": "SmallTablePortsRule"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IUserProfileReader.cs:1",
+"reason": "F204",
+"symbol": "IUserProfileReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IApiKeyPermissionStore.cs:1",
+"reason": "F205",
+"symbol": "IApiKeyPermissionStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Persistence/UserProfileReader.cs:1",
+"reason": "F206",
+"symbol": "UserProfileReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Persistence/ApiKeyPermissionStore.cs:1",
+"reason": "F207",
+"symbol": "ApiKeyPermissionStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1293",
+"reason": "F208",
+"symbol": "Program"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsFixtures.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AccessTableStoresParityOnBothProvidersTests.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IUserProfileReader.cs",
+"reason": "F180"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/IApiKeyPermissionStore.cs",
+"reason": "F181"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Persistence/UserProfileReader.cs",
+"reason": "F182"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/Persistence/ApiKeyPermissionStore.cs",
+"reason": "F183"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs",
+"reason": "F184"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Seeding/ApiKeyOwnerReconciliationSeeder.cs",
+"reason": "F185"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs",
+"reason": "F186"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"reason": "F187"
+}
+],
+"verification": [
+"env DOTNET_GCHeapHardLimit=0x300000000 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~AccessTablePortsArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~AccessTableStoresParityOnBothProvidersTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ApiKeyServiceCreatesAllOrNothingTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ApiKeyOwnerReconciliationSeederTests\""
+]
+}
+}
 },
 "facts": {
 "F1": "S05h #6735 feature B, first part: callers of the refresh log (RefreshLogService), the user profiles and the API-key permissions (ApiKeyService, ApiKeyOwnerReconciliationSeeder) stop injecting IRepository<X> and depend on named, role-specific ports; behaviour unchanged. The terminology store (B2) is a later feature, after Epic 6474 feature C.",
 "F10": "Any behaviour change, any UI, API route or DTO change, and any usage-data event (usage data: N/A because the work is behaviour-free)",
+"F100": "None outside Adapters/Persistence",
+"F101": "A whole-table read in a caller",
+"F102": "The rule counts any type outside the adapters; ApiKeyService keeps its raw LighthouseAppContext for the transaction (existing, unchanged, out of scope); the existing DbContext-from-a-scope guard covers other raw use",
+"F103": "Assumption: one scoped LighthouseAppContext per request makes Save one unit of work and puts the store inside the service transaction",
+"F104": "One SaveChangesAsync persists all pending tables; the key and its rows stay all-or-nothing",
+"F105": "None",
+"F106": "A per-table save, or a store on another context, splitting the unit of work",
+"F107": "Pinned by the Save parity law and the real-failure create on both providers; a future change of context lifetime would amend this design",
+"F108": "Second set: Epic 6474 pushes first and edits ApiKeyService, its tests or Program.cs registration lines; a store resolved in a different scope than its service",
+"F109": "Behaviour and the ratchet rules",
 "F11": "Two slices only, by maintainer decision on 2026-11-30: S1 is the design's B1 (refresh log, Work items context), S2 is the design's B3 (user-profile reader and API-key-permission store, Access context)",
+"F110": "Small registration merge conflicts; a rebase onto origin/main",
+"F111": "Taking terminology or any feature A table in this feature",
+"F112": "Re-check origin/main before S2; scoped registration gives each scope its own context and store",
+"F113": "Persistence role: Add, Remove, Save, GetAll, HistoryOf (newest first), AllOf",
+"F114": "Tracked reads over LighthouseAppContext; filters and order sent to the database; Save is SaveChangesAsync on the scoped context",
+"F115": "Inject IRefreshLogStore instead of IRepository<RefreshLog>; the history comes from HistoryOf and is no longer sorted here; the two GetAllByPredicate sites become HistoryOf and AllOf",
+"F116": "Register the store in AddWorkItems",
+"F117": "Remove the IRepository<RefreshLog> registration; the RefreshLogRepository class is deleted in the move commit",
+"F118": "Run the refresh-log ArchUnit class; run RefreshLogStoreParityOnBothProvidersTests on SQLite and SharedPostgresContainer: store several rows of two entities and two types with a tie of ExecutedAt, read HistoryOf, AllOf and GetAll, Add then Save and Remove then Save read back in a second scope, and drive IRefreshLogService.LogRefreshAsync with a retention that prunes",
+"F119": "No production type depends on IRepository<RefreshLog>; HistoryOf returns the rows of one type and entity id newest first with ties told apart by Id descending; AllOf returns the same rows as a set; the recorded statement carries the type and entity-id condition; GetAll returns every row; the service keeps the newest rows plus the newest row with findings and removes the rest of that entity only",
 "F12": "Ports are named after what the caller does; a port that only reads is a Reader, one that also writes is a Store. Reads stay tracked and run in the database",
+"F120": "Re-adding IRepository<RefreshLog> to RefreshLogService turns the rule red; a HistoryOf that drops the Id tiebreak or the WHERE, or an AllOf over the whole table, fails the parity class on a provider; a service that stops keeping the newest row with findings fails the service case",
+"F121": "S1 delta: IRefreshLogStore and RefreshLogStore; RefreshLogService (the only caller; RefreshLogSeeder reaches the table through IRefreshLogService) drops IRepository<RefreshLog> and keeps IRepository<Team> and IRepository<Portfolio>; HistoryOf owns the order; RefreshLogService leaves FilesThatCallGetAllByPredicate (13 to 12); RefreshLogRepository, its registration and its PlatformLaneUnitTestPlacementTest line are deleted in a move commit. Walk of both Add-Save-read paths: LogRefreshAsync saves the new entry first, then reads HistoryOf, so the entry is part of the history it prunes, as today.",
+"F122": "Stays the public driving port and the single owner of what the refresh log means; the store is a persistence role with no rules",
+"F123": "No existing owner of refresh-log persistence beyond the generic repository, which exposes Func and IQueryable members the caller must not have",
+"F124": "DefaultSizeGuessStore is the sibling persistence adapter of the module but owns another table; a new adapter next to it follows its shape",
+"F125": "The generic repository for this table is replaced by the store and deleted whole in the move commit",
+"F126": "Existing owner of the refresh-log rules (retention, orphan removal); changed in place to take the store, no second owner",
+"F127": "Existing registration owner of the module; registers the store",
+"F128": "Composition root loses the old registration line",
+"F129": "The shared rule engine takes the table type as a parameter; used unchanged, so no second engine decides the same dependency law",
 "F13": "Context map: Work items (RefreshLog) and Access (UserProfile, ApiKeyPermission); no new term, concept, edge or domain event; no UI surface; ADR-270 unchanged, ARCHITECTURE.md section 4 and 8 change at finalize",
+"F130": "New port file; no existing owner of refresh-log persistence beyond the generic repository",
+"F131": "New adapter file next to DefaultSizeGuessStore, which owns another table",
+"F132": "New port",
+"F133": "New adapter",
+"F134": "Ctor takes IRefreshLogStore; history ordering moves to the store",
+"F135": "Registers IRefreshLogStore",
+"F136": "IRepository<RefreshLog> registration removed in the move commit",
+"F137": "Deleted whole in the move commit; no other production reference",
+"F138": "RefreshLogService leaves FilesThatCallGetAllByPredicate; a stale entry fails",
+"F139": "Line of the deleted repository file leaves the list",
 "F14": "DEVOPS: no material platform risk; usage-data event N/A because behaviour-free; rollback is a revert of the slice commits",
+"F140": "IRefreshLogStore and RefreshLogStore join the module membership map",
+"F141": "Set-up mocks the store instead of the repository; assertions unchanged",
+"F142": "Registration line names the store",
+"F143": "Reads the rows through the store instead of the repository; assertion unchanged",
+"F144": "No project metadata change; new test files are discovered by the existing globs",
+"F145": "Only production caller; same commit as the store",
+"F146": "New producer registered in AddWorkItems",
+"F147": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshLogService.cs holds one top-level type, so nothing splits and no move precedes the behaviour change; changed in the edit commit only",
+"F148": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs holds one top-level type, so nothing splits and no move precedes the behaviour change; changed in the edit commit only",
+"F149": "Lighthouse.Backend/Lighthouse.Backend/Program.cs holds one top-level type (Program), so nothing splits and no move precedes the behaviour change; one registration line leaves in the move commit",
 "F15": "The maintainer reads a caller of the refresh log, user profiles or API-key permissions and sees a named port with only the members it uses",
+"F150": "IRefreshLogService (existing owner of what the refresh log means); IRefreshLogStore for the provider test",
+"F151": "IRefreshLogStore (RefreshLogStore over LighthouseAppContext)",
+"F152": "RefreshLogService depends on IRefreshLogStore in Application; the adapter in Adapters/Persistence depends on the context",
+"F153": "For every stored row set, HistoryOf(type, entityId) equals the rows of GetAll() with that type and entity id ordered by ExecutedAt descending then Id descending, and AllOf(type, entityId) equals the same rows as a set, on SQLite and Postgres",
+"F154": "several entities and two types stored, one pair asked: its rows only, newest first, two rows with equal ExecutedAt told apart by Id descending",
+"F155": "an entity id and type nobody holds returns an empty list from both reads",
+"F156": "finite key domain of a type and an entity id, written-out example rows",
+"F157": "HistoryOf and AllOf send the type and entity-id condition to the database, and HistoryOf its order, instead of reading the whole table, on SQLite and Postgres",
+"F158": "the statement recorded for each read carries a WHERE on EntityId and Type, and the one for HistoryOf an ORDER BY ExecutedAt DESC, Id DESC",
+"F159": "one recorded statement per read per provider",
 "F16": "not supplied",
+"F160": "GetAll returns every stored refresh-log row, on SQLite and Postgres",
+"F161": "rows of several entities and types are all returned, as a set",
+"F162": "finite, written-out rows",
+"F163": "A store Save persists every pending change of the scoped context, including changes to other tables",
+"F164": "one pending change of another table is saved by the store Save",
+"F165": "finite, one example",
+"F166": "Add then Save shows the row, with its findings, in a second scope; Remove of a row then Save removes exactly that row and no neighbour",
+"F167": "an added entry with findings is read back equal in a second scope",
+"F168": "a removed entry is gone after Save and the rows beside it remain",
+"F169": "Through IRefreshLogService.LogRefreshAsync on a real database, a retention of N keeps the newest N rows of that entity and type by ExecutedAt then Id plus the newest row that recorded findings, and removes only the rest of that entity and type",
 "F17": "A developer adds a new IRepository<X> caller for one of these tables and the architecture rule refuses it, naming the port to use",
+"F170": "two rows with equal ExecutedAt: the one with the higher Id is kept as the newer",
+"F171": "a findings row older than the window is kept while the other rows beyond it are removed",
+"F172": "rows of another entity are untouched",
+"F173": "finite, written-out rows on both providers; the order authority moved from the service into the store, so the service case runs on a real database",
+"F174": "No production type outside the composition root and the persistence adapters depends on IRepository<RefreshLog>, with an empty allow-list",
+"F175": "the production assembly names no dependent type",
+"F176": "asked about the refresh log, the rule leaves a bystander that holds another tables repository alone",
+"F177": "constructor parameter, field and GetRequiredService generic argument each name a made-up dependent of a control table",
+"F178": "finite IL scan of one assembly and of the made-up fixture types",
+"F179": "No production type outside the composition root and Services.Implementation.Repositories depends on IRepository<RefreshLog>; empty allow-list; the rule finds the made-up dependents of a control table and leaves other tables alone",
 "F18": "The refresh log is read and written through a named store, RefreshLogService no longer injects IRepository<RefreshLog>, history keeps its order (ExecutedAt descending, then Id descending) on both providers, and a rule refuses new IRepository<RefreshLog> callers",
+"F180": "Persistence role: GetAll",
+"F181": "Persistence role: GetAll, Add, Save",
+"F182": "Tracked whole-table read over LighthouseAppContext",
+"F183": "Tracked read, Add, and Save as SaveChangesAsync on the scoped context, so it joins the service transaction",
+"F184": "Inject IUserProfileReader and IApiKeyPermissionStore instead of the two repositories; transaction, execution strategy and forget step stay as they are",
+"F185": "Inject IUserProfileReader instead of IRepository<UserProfile>",
+"F186": "Register the reader and the store in AddAccess",
+"F187": "Remove the IRepository<UserProfile> and IRepository<ApiKeyPermission> registrations; the two repository classes are deleted in the move commit",
+"F188": "Run the Access-table ArchUnit class; run AccessTableStoresParityOnBothProvidersTests on SQLite and SharedPostgresContainer: read GetAll of both ports, Add permission rows then Save read back in a second scope, Save with a pending key of another table, and drive IApiKeyService.CreateApiKeyAsync for a key restricted to two units, once with the permission rows saving and once with the permission save refused",
+"F189": "No production type depends on IRepository<UserProfile> or IRepository<ApiKeyPermission>; both GetAll reads return every stored row, the profile read tracked; added permission rows are read back with their key id; one Save writes the pending key too; a successful create stores the key with exactly its two rows and a refused permission save stores neither key nor rows and leaves the next create in the same scope clean, on both providers",
 "F19": "Refresh-log callers reach the table only through a named port, and the ratchet shrinks by one",
+"F190": "Re-adding either repository to ApiKeyService or the seeder turns the rule red; a permission store on its own context or a Save of its own table only leaves a key without rows after a refused save and fails the create case on Postgres or SQLite; a GetAll that drops rows fails the parity class",
+"F191": "S2 delta: IUserProfileReader (GetAll) and IApiKeyPermissionStore (GetAll, Add, Save) with their adapters in a new Modules/Access/Adapters/Persistence; ApiKeyService (four GetAll sites on profiles today: create, list, delete, validate; one GetAll, the permission Add loop and one Save on permissions) and the seeder drop IRepository<UserProfile> and IRepository<ApiKeyPermission>; UserProfileRepository, ApiKeyPermissionRepository, their registrations and their PlatformLaneUnitTestPlacementTest lines are deleted in a move commit; the all-or-nothing create is kept by registering the store scoped over the one context the service already uses, and proven by its real failure on both providers.",
+"F192": "Stays the public driving port and the single owner of what an API key means and of the create transaction",
+"F193": "IUserProfileLookup (Services/Interfaces/Repositories/IUserProfileLookup.cs, FindBySubjectAsync, AsNoTracking, one row) answers a different question and has no whole-table read; ICurrentUserProfileService creates and updates profiles; neither safely owns a tracked whole-table read",
+"F194": "No existing owner of permission-row persistence beyond the generic repository; RbacAdministrationService owns UserPermission, a different table and meaning",
+"F195": "UserProfileLookup is the sibling adapter over the same table; a second adapter answers the whole-table tracked read so the lookup stays untracked and single-row",
+"F196": "New adapter in the Access persistence folder; the generic repository is replaced, not extended",
+"F197": "Replaced by the reader and deleted whole in the move commit",
+"F198": "Replaced by the store and deleted whole in the move commit",
+"F199": "Existing owner of key creation, owner resolution and deletion; changed in place to take the ports, no second owner",
 "F2": "Two more small tables reach their callers only through named ports, each guarded by a rule that refuses a new generic-repository caller, so the ratchet towards a protected GetAllByPredicate moves on without waiting for 6474",
 "F20": "User profiles are read and API-key permissions are read and written through named ports, ApiKeyService and ApiKeyOwnerReconciliationSeeder no longer inject IRepository<UserProfile> or IRepository<ApiKeyPermission>, creating a key with its permissions stays all-or-nothing, and the ratchet list is empty",
+"F200": "Existing owner of the owner reconciliation; changed in place to take the reader",
+"F201": "Existing registration owner; registers the reader and the store, which the all-or-nothing test harness also resolves through AddAccess",
+"F202": "Unchanged; still injected by ApiKeyService and the seeder; narrowing a role interface that inherits IRepository<T> is out of scope",
+"F203": "The shared rule engine takes table types as parameters; used unchanged for two tables",
+"F204": "New port file; IUserProfileLookup answers a different question (one row by subject, untracked)",
+"F205": "New port file; no existing owner of permission-row persistence beyond the generic repository",
+"F206": "New adapter file in a new Access persistence folder; UserProfileLookup stays untracked and single-row",
+"F207": "New adapter file in the Access persistence folder; the generic repository is replaced, not extended",
+"F208": "Composition root loses the two old registration lines",
+"F209": "New adapter in a new folder",
 "F21": "Access callers reach their tables only through named ports and the ratchet reaches empty",
+"F210": "Ctor takes the reader and the store; LighthouseAppContext, IApiKeyRepository and the transaction stay",
+"F211": "Ctor takes the reader",
+"F212": "Registers IUserProfileReader and IApiKeyPermissionStore",
+"F213": "IRepository<UserProfile> and IRepository<ApiKeyPermission> registrations removed in the move commit",
+"F214": "Lines of the two deleted repository files leave the list",
+"F215": "The two ports and the two adapters join the Access membership map, with a new persistence list",
+"F216": "The ApiKeyService edge to IRepository`1 may stay because calls on IApiKeyRepository resolve to IRepository`1 members; the crafter removes the entry only if the architecture class reports it stale",
+"F217": "Set-up mocks the reader and the store; assertions unchanged",
+"F218": "Set-up mocks the reader; assertions unchanged",
+"F219": "The two repository registration lines leave; AddAccess supplies the reader and the store over the same context; the failing-save interceptor and every assertion stay",
+"F22": "Paradigm object_oriented, unchanged: ports-and-adapters with classes. Each table gets one persistence role named after what its callers do: a Reader when callers only read, a Store when a caller also writes. A port holds exactly the members its callers use today: no IQueryable, Expression, Func, no GetAllByPredicate, no GetById, no Exists. Context map: Work items (RefreshLog) and Access (UserProfile, ApiKeyPermission); no new context, edge, term or domain event; ADR-270 unchanged.",
+"F220": "Registration lines name the reader and the store",
+"F221": "ApiKeyService and the seeder; same commit as the reader",
+"F222": "Second caller; same commit as the reader",
+"F223": "New producer registered in AddAccess",
+"F224": "New producer registered in AddAccess over the one scoped context",
+"F225": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/ApiKeyService.cs holds one top-level type, so nothing splits and no move precedes the behaviour change; changed in the edit commit only",
+"F226": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Seeding/ApiKeyOwnerReconciliationSeeder.cs holds one top-level type, so nothing splits and no move precedes the behaviour change; changed in the edit commit only",
+"F227": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/AccessModule.cs holds one top-level type, so nothing splits and no move precedes the behaviour change; changed in the edit commit only",
+"F228": "Lighthouse.Backend/Lighthouse.Backend/Program.cs holds one top-level type (Program), so nothing splits and no move precedes the behaviour change; two registration lines leave in the move commit",
+"F229": "IApiKeyService and ISeeder.Seed of ApiKeyOwnerReconciliationSeeder (existing owners); the two new ports for the provider test",
+"F23": "Ports. S1: IRefreshLogStore in Modules/WorkItems/Application with Add(RefreshLog), Remove(RefreshLog), Task Save(), IReadOnlyList<RefreshLog> GetAll(), IReadOnlyList<RefreshLog> HistoryOf(RefreshType type, int entityId) newest first (ExecutedAt descending, then Id descending), IReadOnlyList<RefreshLog> AllOf(RefreshType type, int entityId); caller RefreshLogService only. S2: IUserProfileReader in Modules/Access/Application with IReadOnlyList<UserProfile> GetAll(); callers ApiKeyService and ApiKeyOwnerReconciliationSeeder. IApiKeyPermissionStore in Modules/Access/Application with IReadOnlyList<ApiKeyPermission> GetAll(), void Add(ApiKeyPermission), Task Save(); caller ApiKeyService only. RefreshLogSeeder is not a caller: it reaches the table only through IRefreshLogService.",
+"F230": "IUserProfileReader (UserProfileReader) and IApiKeyPermissionStore (ApiKeyPermissionStore), both over LighthouseAppContext",
+"F231": "ApiKeyService and the seeder depend on Access Application ports; the adapters in Modules/Access/Adapters/Persistence depend on the context; the store shares the one scoped context of the service",
+"F232": "The permission rows of a restricted key cannot be saved after the key is saved",
+"F233": "CreateApiKeyAsync throws as today and no key and no permission row is stored; the next create in the same scope is clean",
+"F234": "GetAll of the user-profile reader and of the permission store returns every stored row, on SQLite and Postgres, and the profiles come back tracked by the scoped context as the old read returned them",
+"F235": "several profiles stored: all returned as a set and each tracked by the context",
+"F236": "permission rows of two keys stored: all returned as a set",
+"F237": "Add of permission rows for a stored key then Save shows the rows, with generated ids and that key id, in a second scope",
+"F238": "two permission rows added for one key are read back equal in a second scope",
+"F239": "a pending API key added through the key repository is saved by the permission store Save",
+"F24": "Adapters are plain sealed classes over LighthouseAppContext, in Modules/WorkItems/Adapters/Persistence (RefreshLogStore, next to DefaultSizeGuessStore) and in a new Modules/Access/Adapters/Persistence (UserProfileReader, ApiKeyPermissionStore). They do not inherit RepositoryBase, so GetByPredicate(Func) does not return on the adapter. Reads stay tracked (no AsNoTracking) because RefreshLogService removes the rows it read and ApiKeyService reads profiles tracked today. Each Save is SaveChangesAsync on the request scoped LighthouseAppContext, never a per-table save. Registration moves into AddWorkItems and AddAccess; Program.cs loses the three IRepository<X> lines, one per table, in the slice that moves the table.",
+"F240": "Through IApiKeyService.CreateApiKeyAsync on a real database, a key restricted to some units is stored with exactly its permission rows, and when the permission save is refused neither the key nor any row remains and the next create in the same scope stores cleanly, on SQLite and Postgres",
+"F241": "a key for two units is stored with exactly those two rows",
+"F242": "a refused permission save leaves no key and no row",
+"F243": "the next key created in the same request scope after a refused save is stored with its own rows",
+"F244": "finite, written-out scenarios; the second provider is where the retrying execution strategy applies, so the failure is run on both",
+"F245": "No production type outside the composition root and the persistence adapters depends on IRepository<UserProfile> or IRepository<ApiKeyPermission>, with empty allow-lists",
+"F246": "the production assembly names no dependent type of the user-profile repository",
+"F247": "the production assembly names no dependent type of the permission repository",
+"F248": "asked about one of the two tables, the rule leaves a bystander that holds another tables repository alone",
+"F249": "No production type outside the composition root and Services.Implementation.Repositories depends on IRepository<UserProfile> or on IRepository<ApiKeyPermission>; one rule test per table; empty allow-lists",
+"F25": "Order has one owner. The old RefreshLogService ordered the history itself (ExecutedAt descending, then Id descending) and relied on that order to keep the newest row that recorded findings. That order moves into IRefreshLogStore.HistoryOf and the service stops ordering the history, so no second decider exists. GetRefreshLogs keeps its own OrderByDescending(ExecutedAt) over GetAll as today. GetAll and AllOf promise no order.",
+"F26": "All-or-nothing creation of a restricted API key stays as it is. ApiKeyService keeps the transaction, the execution strategy and the forget-what-failed step on its own LighthouseAppContext; the permission store is registered scoped over the same LighthouseAppContext instance, so its Save joins that transaction and the Entry(permission) detach still reaches the rows the store tracked. The store has no transaction and no rule. The slice proves it by running the real failure on SQLite and on Postgres (the retrying strategy of Postgres is where a second context would break it).",
+"F27": "IUserProfileLookup (FindBySubjectAsync, one row, AsNoTracking) is a different question and stays; it is not extended, because the reader answers a tracked whole-table read. ICurrentUserProfileService owns creating and updating profiles and is not a caller of the generic repository. IApiKeyRepository (which inherits IRepository<ApiKey>) stays in ApiKeyService and the seeder; narrowing it belongs to the later role-interface Story. The old RefreshLogRepository, UserProfileRepository and ApiKeyPermissionRepository classes and their IRepository<X> registrations are deleted, each in a move commit separate from the edit commit of its slice.",
+"F28": "Ratchet: one rule class per slice under Lighthouse.Backend.Tests/Architecture/SmallTablePorts, each with an EMPTY allow-list from its own slice on, one rule test per table. Rule: no production type outside the composition root (Program) and Services.Implementation.Repositories depends on IRepository<X> for the slice table, through a constructor parameter, a field or a generic argument of a call in a method body. The shared engine SmallTablePortsRule and SmallTablePortsFixtures from feature A are reused unchanged. The only existing list that shrinks is RepositoryLeakRatchetArchUnitTest.FilesThatCallGetAllByPredicate (S1: 13 to 12). After S2 the three tables are guarded; TerminologyEntry stays outside until its own later feature.",
+"F29": "Layer algebra. Domain: RefreshLog (generated Id, Type, EntityId, ExecutedAt, Findings), UserProfile, ApiKeyPermission (generated Id, ApiKeyId): unchanged, no new state or transition. Application: a port call returns a list or completes (Save); no new refusal or retry outcome; refusals from the database still surface as the exception they surface as today. Adapter: a filtering read sends WHERE on type and entity id (and ORDER BY for HistoryOf) to SQLite and Postgres and returns the rows a filter over GetAll gives; GetAll returns every stored row; Save is one SaveChangesAsync unit of work. Infrastructure: no new timeout, partial-failure or recovery path; the one failure window (permission rows refused after the key is saved) is the existing transaction in ApiKeyService.",
 "F3": "The refresh-log caller (RefreshLogService), the user-profile callers (ApiKeyService, ApiKeyOwnerReconciliationSeeder) and the API-key-permission caller (ApiKeyService) each depend on a named, role-specific port with only the members they use, and a rule refuses any new production dependency on IRepository<X> for these tables outside the composition root and the persistence adapters",
+"F30": "Claim-to-checker. No formal model (Quint 0.33.1 and java are present; TLC is not installed and none is needed). No model for the moved reads and writes: no shared state between actors, no multi-step protocol and no crash window is added by the move. No model for the all-or-nothing create: the transaction protocol is unchanged and sits in ApiKeyService; the move adds one hop whose only obligation is to use the same context instance, a wiring fact that an executable run of the real failure on both providers falsifies. Each claim is checked by an executable test: filter, order and Save by the provider parity class per slice, the dependency law by the per-slice ArchUnit class, the create by the existing all-or-nothing test plus its Postgres twin. Liveness: not applicable, synchronous bounded request code. Nothing is claimed as model-checked.",
+"F31": "Types. Strength is the C# compiler plus ArchUnit IL rules, no proof assistant. Construction safety: a caller can only be built with the port, whose members cannot express a whole-table predicate. Representable but not excluded by type: a caller that injects the concrete adapter (adapters are not registered under their class and the rule counts any type outside Adapters/Persistence), and a raw LighthouseAppContext in a caller (ApiKeyService still holds one for its transaction, unchanged and out of scope). Property-based testing: not applicable; every read is on a finite domain of written-out rows, and a generator would add no case the examples lack.",
+"F32": "Behaviour-free: same answers, same rows written, same refresh-log order, same API responses; routes, DTOs, UI, schema, migrations and usage-data events unchanged. Existing tests keep their assertions; only lines that name the old repository type (a mock, a registration) change. A test that cannot keep its assertion signals a behaviour change: stop and report.",
+"F33": "Scope out: TerminologyEntry and TerminologyService (later feature, after Epic 6474 feature C); everything feature A moved; Team, Portfolio and connection repositories (RefreshLogService keeps IRepository<Team> and IRepository<Portfolio>); IApiKeyRepository and other role interfaces that inherit IRepository<T>; changing GetByPredicate or Exists; compare-and-set; any API, DTO, UI or usage-data change.",
+"F34": "Input bounds: no key bound is added or narrowed. RefreshLog lookups take a RefreshType and an entity id (int) with no declared range beyond the column types; entity ids of removed entities are legal and match no row. GetAll and AllOf promise no order; HistoryOf promises ExecutedAt descending then Id descending. UserProfile and ApiKeyPermission are read whole as today. No input is generated: every case is a written-out row set.",
+"F35": "Test time: default budgets, no derogation. Each slice adds one ArchUnit class (IL read, run with env DOTNET_GCHeapHardLimit=0x300000000, never two heavy architecture runs at once, dotnet build-server shutdown afterwards) and one provider parity class (SQLite plus SharedPostgresContainer, Docker needed). Fast loop inside a slice: Test-Fast.ps1 plus the slice oracle by name. No scenario tags. A scenario at an application-service port uses ServicePortHarness; a host starts only as a named skeleton or wire contract. Every law case an oracle must discharge has a positive observable case in the slice that lists it; no case is listed that the port has no path for.",
+"F36": "Commit shape: moves (registrations, harness lines, deleting the old repository class) separate from edits (port, adapter, caller). Comments are rare and say the reason in plain words.",
+"F37": "Consequential edits outside the oracle and its supports, made by the crafter in the same commit and checked by the candidate review (the host decisions of feature A apply): set-up lines of existing tests that name the old repository (RefreshLogServiceTest, ApiKeyServiceTest, ApiKeyOwnerReconciliationSeederTests, ApiKeyServiceCreatesAllOrNothingTest harness, UnitServicesAsTheProductBuildsThem, TeamMetricsFollowTheTeamRefreshTest, ForecastRoundsKeepTheirRefreshLogEntryTest including its read through GetRequiredService<IRepository<RefreshLog>>); the deleted repository lines in PlatformLaneUnitTestPlacementTest; the new port and adapter type names in the membership maps (WorkItemsMembershipArchUnitTest, AccessAndLicensingMembership with a persistence list for Access, and the Access layout and published-contract tests that fail on an unlisted type); PortGivensGuardTest finds every I*Store port by name; and, in S2 only if the architecture class reports it stale, the ApiKeyService edge to IRepository`1 in AccessModuleBoundariesArchUnitTest (calls on IApiKeyRepository may keep that edge alive).",
+"F38": "Before S2 starts, re-check origin/main for Epic 6474 changes to ApiKeyService, ApiKeyServiceCreatesAllOrNothingTest, the seeder and Program.cs registration lines, and re-read them; S2 changes constructor parameters and the registration lines only.",
+"F39": "Producers and consumers of the new ports sit in one deployable and change in the same commit as their callers; no wire format, schema, persisted data or release schedule changes, so the primary oracle covers them.",
 "F4": "Behaviour is unchanged: the same answers, the same rows written, the same refresh-log order and the same API responses, and every lookup that filters sends its condition to the database on SQLite and Postgres",
+"F40": "Existing public ports: IRefreshLogService (S1), IApiKeyService and the seeder Seed (S2); the new ports for the provider tests",
+"F41": "IRefreshLogStore (RefreshLogStore), IUserProfileReader (UserProfileReader), IApiKeyPermissionStore (ApiKeyPermissionStore), each a plain adapter over LighthouseAppContext",
+"F42": "Callers depend inward on Application ports; adapters in Adapters/Persistence depend on the context; no production type outside the composition root and the persistence adapters depends on IRepository<X> for the slice tables",
+"F43": "A new production type injects IRepository<X> for a slice table",
+"F44": "The slice ArchUnit class fails and names the full type name",
+"F45": "A provider cannot translate a named read",
+"F46": "The parity class fails on that provider with the recorded statement",
+"F47": "Rows a named port read returns, in order where the port promises one, on SQLite and on Postgres, and the statement recorded for a filtering read",
+"F48": "Which SQL text produced it unless the recorded statement is read; the order of an unordered read",
+"F49": "Which production types depend on IRepository<X> for the slice tables, read from IL of the production assembly",
 "F5": "No user sees any change: no screen, no API route or DTO, and no usage-data event is added or changed",
+"F50": "A repository obtained through a variable of another type or by reflection",
+"F51": "Rows present after Save in a second scope, including pending changes of other tables",
+"F52": "Whether one or several SQL statements were issued",
+"F53": "A named read equals the old generic read when it returns the same rows (same key and field values) for the same stored data; GetAll and AllOf compare as sets, HistoryOf compares as the sequence ExecutedAt descending then Id descending",
+"F54": "Two production type sets are equal when they contain the same full type names; nested types count under their declaring type",
+"F55": "A named read may use AsNoTracking",
+"F56": "RefreshLogService removes the rows it read and ApiKeyService relies on the tracked profile entities; a detached copy changes which entity the change tracker deletes or links",
+"F57": "LogRefreshAsync reads the history, removes the excess rows and saves: with detached rows Remove would attach and delete by key, a different path from today",
+"F58": "A rule that reads only constructors finds every dependent",
+"F59": "A repository can be taken through GetRequiredService<IRepository<X>>(), a generic argument in a method body",
 "F6": "RefreshLog, UserProfile and ApiKeyPermission; their callers RefreshLogService, ApiKeyService and ApiKeyOwnerReconciliationSeeder, the ports, EF adapters, registrations, the rule that refuses new generic-repository callers, and the tests that name the old repositories",
+"F60": "ForecastRoundsKeepTheirRefreshLogEntryTest does this in test code today; the engine of feature A counts method-body generic arguments and its control fixture is named by the rule",
+"F61": "A permission store may hold its own context instance",
+"F62": "The transaction of ApiKeyService is on its own context; a second context saves outside it",
+"F63": "Permission rows refused after the key is saved: the key stays stored with no rows and answers with full owner access",
+"F64": "HistoryOf may leave the order to the caller because the service sorts anyway",
+"F65": "Two deciders of one fact; a store without an order lets the service pick the newest row with findings from an arbitrary first row",
+"F66": "Two rows of one entity with equal ExecutedAt: only Id descending tells which is newer",
+"F67": "Callers of the refresh log, user profiles and API-key permissions cannot read a whole table by accident or hold the generic repository",
+"F68": "A whole-table Func read or a wide repository hides in a new caller and scales with the table",
+"F69": "Any production type in the assembly",
 "F7": "The terminology store (design slice B2, TerminologyService): it waits for Epic 6474 feature C and becomes its own later feature",
+"F70": "Empty list of dependent types per slice rule",
+"F71": "Reflection or a variable of another type; a raw LighthouseAppContext in a caller",
+"F72": "Behaviour is unchanged per table: same rows, same order, same unit of work",
+"F73": "A different row, a different history order, a split unit of work or a different SQL shape reaches users",
+"F74": "Stored rows of the three tables",
+"F75": "Parity classes plus unmodified existing tests",
+"F76": "A harness that still registers only the old repository fails at resolve time, loudly",
+"F77": "A restricted API key is created with all its permission rows or not at all, through the store",
+"F78": "A key stored without its rows answers with its owner full access",
+"F79": "A create with zero, one or several scope entries, and a permission save that fails once",
 "F8": "Everything feature A already moved (optional features, app settings, blackout periods, recurring blackout rules, OAuth credentials, the licence, the generic Feature uses)",
-"F9": "Team, Portfolio and connection repositories (S05c, S05e), role interfaces that inherit IRepository<T> (S05g), changing GetByPredicate or Exists themselves (S05b)"
+"F80": "Stored keys and their rows after a successful and a failed create, on SQLite and Postgres",
+"F81": "A store built over another context instance, or a caller of the store outside the service transaction",
+"F82": "Port call over an existing entity id, an entity id nobody holds (empty list), an empty table (empty list); ties of ExecutedAt told apart by Id",
+"F83": "A port member taking a predicate or exposing IQueryable; a store with its own context or its own transaction",
+"F84": "Whether a boundary rule rejects Access Application as the home of IUserProfileReader for the seeder, which sits in Services.Implementation.Seeding but is classed Access; decided by running the module and lane rule classes in S2, home moves to Access Contracts if refused",
+"F85": "Dependency law per slice",
+"F86": "ArchUnit IL rule per slice with an empty allow-list, positive-control fixtures of feature A reused; runs in the architecture suite",
+"F87": "Named reads and writes per slice",
+"F88": "Each port member is built from stored rows by its adapter and used by a listed caller; the provider parity class builds each from stored rows",
+"F89": "Callers reach ports in production",
+"F9": "Team, Portfolio and connection repositories (S05c, S05e), role interfaces that inherit IRepository<T> (S05g), changing GetByPredicate or Exists themselves (S05b)",
+"F90": "AddWorkItems and AddAccess register adapter and port; IRefreshLogService, IApiKeyService and the seeder Seed resolve the port from the same scope; existing service and API tests drive them",
+"F91": "Moved code progress",
+"F92": "Not applicable: synchronous bounded request code with no waiting, retry or background progress; no temporal claim is made",
+"F93": "Assumption: harnesses register the new adapter for every consumer they resolve",
+"F94": "Existing tests keep their assertions",
+"F95": "A harness line changes",
+"F96": "A silent missing registration passing",
+"F97": "Resolve-time error in a harness the slice did not touch; caught by the full filtered backend suite before the push",
+"F98": "A caller injecting the concrete adapter class or LighthouseAppContext",
+"F99": "Same rows and answers"
 },
 "product": {
 "decisions": [
