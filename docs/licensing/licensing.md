@@ -125,6 +125,8 @@ If you have more than the maximum amount of teams or portfolios, the continuous 
 {: .note}
 Lighthouse checks your license and your current number of Teams and Portfolios once per page and shares the answer with every button that creates a Team or a Portfolio: the *Add Team* and *Add Portfolio* buttons, the Get Started steps, the create wizards and *Create*/*Save* on a new or copied Team or Portfolio. While the check is still loading, these stay disabled. If it could not be done, they stay disabled and say *Couldn't check your license. Reload the page to try again.* (on a copied Team or Portfolio, the save indicator at the top reads *Not saved: Couldn't check your license. Reload the page to try again.*). At the free limit they are disabled with a note that free users can only create up to the limit. Changing the settings of an existing Team or Portfolio is never blocked by the check.
 
+A create that does not come through these buttons, for example from a script, the [API](../aiintegration.html) or a client, is checked too. At the free limit Lighthouse refuses it with `403 Forbidden` and the answer *Free users can use up to 3 Teams.* or *Free users can use up to 1 Portfolio.* The answer uses your own words: if you renamed *Team* or *Portfolio* under [Terminology](../settings/terminology.html), it says your word, singular for a limit of 1 and plural otherwise.
+
 On top of those permanent constraints on the free version, there will be some features that become available to premium users first, and eventually will make their way to the free tier.
 
 {: .note}

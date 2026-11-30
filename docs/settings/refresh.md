@@ -9,30 +9,39 @@ nav_order: 3
 # Refresh & ordering
 Found on **Settings → Organization → Refresh & ordering**. Only System Administrators open it. It holds how often Teams and Portfolios refresh, and who owns the order of your Features. *Never send usage data* is on [Usage Data](usagedata.html), under **Settings → System**.
 
-## Periodic Refresh Settings
-One of the main advantages of Lighthouse is the fact that it's not only offering to run the forecasts on demand, but also **continuously**. To fine-tune this, you can adjust the several settings:
+## Data Freshness
+Lighthouse does not only forecast when you ask it to. It also refreshes your data **continuously** in the background, so the forecasts stay current. *Data Freshness* sets how old the data may get before Lighthouse refreshes it.
 
-![Team Refresh Settings](../assets/settings/teamrefreshsettings.png)
+![Data Freshness](../assets/settings/datafreshnesssettings.png)
 
-### Refresh Types
-There are two types of refreshes:
-- Team
-- Feature
+There is one row for each level, named in your own words: by default one for your Teams and one for your Portfolios. Each row reads *Refresh data that is older than [N] minutes*. Lighthouse refreshes every Team or Portfolio on that level before its data gets older than this.
 
-The Team refresh fetches all items related to your team, and is equivalent to clicking the update icon on the Team page, while the Feature refresh updates portfolio data and is equivalent to using the refresh icon on the Portfolio page.
+- **A Team refresh** fetches all the Work Items of the Team, the same as the update icon on the Team page.
+- **A Portfolio refresh** fetches the Features of the Portfolio and the Work Items under them, the same as the refresh icon on the Portfolio page.
 
-Each refresh is followed by a forecast of the Portfolios it touched. When a background refresh changed nothing that forecast reads, Lighthouse confirms the existing forecast instead of recalculating it, so a short interval costs little while your data is quiet. A refresh you start yourself recalculates, with one exception described under [Forecasts that were confirmed, not recalculated](refreshhistory.html#forecasts-that-were-confirmed-not-recalculated).
+A change is saved when you leave the field. There is no save button. The value must be at least 1 minute; a lower value shows *At least 1 minute* and is not saved.
 
-![Feature Refresh Settings](../assets/settings/featurerefreshsettings.png)
+Lighthouse checks for data that is due a few times within each value, so a refresh starts before the data reaches it, not after. Two things can still let data get older than the value: a refresh that fails or takes a long time, and the first check after Lighthouse starts (see [Start Delay](#start-delay)).
 
-### Setting Details
-Each refresh type contains three different settings. All settings are specified in minutes. After adjusting the setting, the *Update Settings* button must be pressed for the changes to become effective.
+Each refresh is followed by a forecast of the Portfolios it touched. When a background refresh changed nothing that forecast reads, Lighthouse confirms the existing forecast instead of recalculating it, so a short value costs little while your data is quiet. A refresh you start yourself recalculates, with one exception described under [Forecasts that were confirmed, not recalculated](refreshhistory.html#forecasts-that-were-confirmed-not-recalculated).
 
-| Name | Description |
-|------|-------------|
-| Interval (Minutes) | The time between checks if the data should be updated. This means, after *x minutes* Lighthouse will check if the last update was older than what was defined in *Refresh After*. |
-| Refresh After (Minutes) | The time after which a refresh will be triggered if the last one was more than this time ago. |
-| Start Delay (Minutes) | The delay before the background task is started when the application starts. This can be useful as you may not want to trigger updates just after startup. |
+{: .note}
+Before this version, each of Team and Portfolio had three settings: *Interval*, *Refresh After* and *Start Delay*. When you upgrade, each level gets the sum of its old *Interval* and *Refresh After*, which is the oldest its data could get before. Your data is refreshed at least as often as it was. A new instance starts at 240 minutes on each level.
+
+A script can read and change the values through `GET` and `PUT` on `/api/latest/appsettings/DataFreshness`. The old `/api/latest/appsettings/TeamRefresh` and `/api/latest/appsettings/FeatureRefresh` are gone.
+
+### Start Delay
+When Lighthouse starts, it waits before its first background refresh, so that a restart does not immediately put load on your work tracking system. This wait is no longer in the UI. It is part of the configuration of the instance, in minutes, with the key `PeriodicRefresh:StartDelayMinutes` and a default of 10:
+
+```json
+{
+  "PeriodicRefresh": {
+    "StartDelayMinutes": 10
+  }
+}
+```
+
+Like every other key, you can set it in `appsettings.json` or as the environment variable `PeriodicRefresh__StartDelayMinutes`. An instance that had changed *Start Delay* in the UI goes back to the default of 10 minutes when it upgrades, unless you set the key.
 
 ## Behaviour Settings
 Some behaviour does not make sense to have on in every situation. And occasionally some new features will be deployed with the latest version of Lighthouse that we deem not ready for general use. Both are *Behaviour Settings*: instance-wide switches, each with its own row, that you can selectively enable or disable.

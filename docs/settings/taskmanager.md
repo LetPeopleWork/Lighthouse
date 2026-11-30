@@ -77,7 +77,7 @@ A running forecast stops between two of its simulated runs, which usually takes 
 {: .note}
 A removal cannot be stopped, so its row has no ✖️ button. Whoever asked for the removal is waiting on an answer, and a half-removed Team or Portfolio is not a state worth leaving behind.
 
-Nothing is lost by stopping a refresh or a forecast. The data and forecasts Lighthouse already had stay as they were, and the next periodic refresh picks the Team or Portfolio up again. How often that happens is set under [Periodic Refresh Settings](refresh.html#periodic-refresh-settings).
+Nothing is lost by stopping a refresh or a forecast. The data and forecasts Lighthouse already had stay as they were, and the next periodic refresh picks the Team or Portfolio up again. How often that happens is set under [Data Freshness](refresh.html#data-freshness).
 
 ## Cancel all
 When the instance is busy with more than you want it to be, **Cancel all**, at the right of the *Activity* heading, stops everything at once: the work that is running and everything queued behind it. Hovering it says what it does: *Stops everything running or queued, except removals. Scheduled updates carry on as usual.*
@@ -112,7 +112,7 @@ Every successful refresh records the connection it used as healthy, so a connect
 
 A connection that nothing refreshes — one you configured but have not attached to a Team or Portfolio yet — would otherwise sit at *Not checked yet* forever. Lighthouse therefore checks connections whose answer is missing or has gone stale, and leaves the rest alone.
 
-An answer is considered stale after **twice the longer of your two refresh intervals**, and Lighthouse looks for stale ones about four times within that window. Both numbers follow the intervals under [Periodic Refresh Settings](refresh.html#periodic-refresh-settings) — there is nothing to configure here, and shortening your refresh intervals tightens this automatically.
+An answer is considered stale after **half the largest of your [Data Freshness](refresh.html#data-freshness) values**, and Lighthouse looks for stale ones about four times within that window. Both numbers follow those values — there is nothing to configure here, and lowering your Data Freshness values tightens this automatically.
 
 {: .note}
 This costs no extra calls to your Work Tracking System in the normal case. A connection that something refreshes is never stale, so it is never asked twice.

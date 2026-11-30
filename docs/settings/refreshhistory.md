@@ -30,7 +30,7 @@ Only background updates confirm a forecast this way. Whatever you start yourself
 - A refresh you start, on a Team or a Portfolio or with one of the refresh-all buttons, recalculates the forecasts it leads to, unless another forecast of that Portfolio ran in between. That one recalculates instead, and the refresh's own forecast then recalculates only if the refresh changed something the forecast reads.
 - The first forecast of each Portfolio after Lighthouse starts is always recalculated.
 
-See [Periodic Refresh Settings](refresh.html#periodic-refresh-settings) for when background updates run.
+See [Data Freshness](refresh.html#data-freshness) for when background updates run.
 
 On a Jira connection whose Parent sources name an issue link type, two more figures can appear: the most Work Items or Features a single refresh placed although their links named more than one parent, and the most it could not place. Each figure shows only when it is above zero. They are the highest count in any one refresh, not a total, because every refresh reads the same untidy records again. How such a record is placed is described for [Teams](../teams/edit.html#when-a-work-items-links-name-more-than-one-issue) and [Portfolios](../portfolios/edit.html#when-a-features-links-name-more-than-one-issue).
 

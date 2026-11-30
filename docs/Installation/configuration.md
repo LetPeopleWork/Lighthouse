@@ -492,3 +492,26 @@ docker run -p 80:80 \
   -e "ResponseCompression__Enabled=false" \
   ghcr.io/letpeoplework/lighthouse:latest
 ```
+
+## Refresh Start Delay
+
+When Lighthouse starts, it waits before its first background refresh of your Teams and Portfolios, so that a restart does not immediately put load on your work tracking system. How often each level is refreshed after that is set in the UI, under [Data Freshness](../settings/refresh.html#data-freshness).
+
+**`PeriodicRefresh:StartDelayMinutes`** — the wait, in whole minutes. The setting is read at start-up, so restart Lighthouse after you change it.
+
+**Default Value:** `10`
+
+**Override Options:**
+- Command Line: `--PeriodicRefresh:StartDelayMinutes`
+- Environment Variable: `PeriodicRefresh__StartDelayMinutes`
+
+**Example:**
+
+```bash
+docker run -p 80:80 \
+  -e "PeriodicRefresh__StartDelayMinutes=2" \
+  ghcr.io/letpeoplework/lighthouse:latest
+```
+
+{: .note}
+Earlier versions had a *Start Delay* for each of Team and Portfolio under **Settings → Organization → Refresh & ordering**. That setting is gone, and a value set there is not carried over: after the upgrade Lighthouse waits for this key's value.

@@ -88,7 +88,7 @@ Update completed | Team 'Zenith' | mode=Full | scanned=4013 | fetched=4013 | dur
 | `success` | Whether it completed. A failed update still writes this line, followed by the error |
 | `forecast` | Only when the update led to a forecast: how long it took, in milliseconds. `skipped after 850ms (inputs unchanged)` means nothing the forecast reads had changed, so the existing forecast was confirmed rather than recalculated. `cancelled after` and `failed after` say how a forecast that did not finish ended |
 
-This is the line to read if you want to know whether your refresh interval is affordable, or which Team or Portfolio is the expensive one.
+This is the line to read if you want to know whether your [Data Freshness](refresh.html#data-freshness) values are affordable, or which Team or Portfolio is the expensive one.
 
 {: .note}
 The detail of *what* an update touched — every Work Item added, updated or removed, every Feature it extrapolated — is written at *Debug*, not *Information*. Nothing was removed; if you are chasing a specific Work Item through an update, switch to *Debug* and you will find it. An update that is skipped because it is not due yet writes nothing at *Information* at all.
