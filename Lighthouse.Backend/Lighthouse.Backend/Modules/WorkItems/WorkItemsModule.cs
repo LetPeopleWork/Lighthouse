@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.WorkItems.Adapters.Background;
 using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
 using Lighthouse.Backend.Modules.WorkItems.Adapters.Startup;
 using Lighthouse.Backend.Modules.WorkItems.Application.Dependencies;
@@ -26,6 +27,7 @@ namespace Lighthouse.Backend.Modules.WorkItems
             serviceCollection.AddScoped<IRuleEvaluator<WorkItem>, RuleEvaluator<WorkItem>>();
             serviceCollection.AddScoped<IRuleFieldProvider<WorkItem>, WorkItemFieldProvider>();
             serviceCollection.AddScoped<IBlockedItemService, BlockedItemService>();
+            serviceCollection.AddSingleton<IUnitRefresh, UnitUpdater>();
 
             return serviceCollection;
         }
