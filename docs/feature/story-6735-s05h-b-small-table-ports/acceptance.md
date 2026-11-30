@@ -107,7 +107,7 @@ The list of files outside the repositories folder that call the predicate read i
 ```
 
 ```text
-The refresh log service is no longer on the list and no file calls the predicate read beyond the list
+The refresh log service is no longer on the list, the list holds twelve files, and a listed file that no longer calls is named
 ```
 
 ```text
@@ -123,11 +123,12 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RepositoryLeakRat
 GetAllByPredicate\_IsCalledOnlyFromTheFilesOnTheList
 
 ```text
-A service that still reads its history through the predicate read would stay on the list unnoticed; with its entry removed it is named
+A service that still reads its history through the predicate read would stay unnoticed; with its entry removed and the count at twelve it is named until the move
 ```
 
 ###### Obligations
 
+None.
 
 ##### Covers
 

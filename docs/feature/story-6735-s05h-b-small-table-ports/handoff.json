@@ -59,14 +59,11 @@
 ],
 "disposition": {
 "kind": "Tested",
-"obligations": [
-"T1"
-],
-"still_passes_if": "F276",
+"still_passes_if": "F322",
 "test": "GetAllByPredicate_IsCalledOnlyFromTheFilesOnTheList",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs"
 },
-"expected": "F274",
+"expected": "F321",
 "stimulus": "F273",
 "user_result": "F275"
 },
@@ -261,7 +258,7 @@
 "C": 3,
 "D": 10,
 "E": 5,
-"F": 320,
+"F": 322,
 "K": 11,
 "L": 12,
 "P": 3,
@@ -1655,9 +1652,7 @@
 "F271": "A caller cannot slip past the refresh-log rule by the way it asks for the repository",
 "F272": "A rule that scans only constructors would pass the production check yet miss a field or a method-body resolution; the three made-up callers close that",
 "F273": "The list of files outside the repositories folder that call the predicate read is compared with the code",
-"F274": "The refresh log service is no longer on the list and no file calls the predicate read beyond the list",
 "F275": "The count of callers of the whole-table predicate read shrinks by one and cannot grow",
-"F276": "A service that still reads its history through the predicate read would stay on the list unnoticed; with its entry removed it is named",
 "F277": "Rows of two entities and two types with equal times are stored; the history and the unordered read of one entity are requested on both databases",
 "F278": "The history lists only that entity's rows newest first with the later-written of equal times first; the unordered read gives the same rows as a set",
 "F279": "Refresh history shows the same rows in the same order as before",
@@ -1708,6 +1703,8 @@
 "F319": "No user sees any change in logging, listing or removing refresh logs",
 "F32": "Behaviour-free: same answers, same rows written, same refresh-log order, same API responses; routes, DTOs, UI, schema, migrations and usage-data events unchanged. Existing tests keep their assertions; only lines that name the old repository type (a mock, a registration) change. A test that cannot keep its assertion signals a behaviour change: stop and report.",
 "F320": "A service that changed its answers would still pass the store cases on its own; the unchanged unit cases carry the preserved behaviour",
+"F321": "The refresh log service is no longer on the list, the list holds twelve files, and a listed file that no longer calls is named",
+"F322": "A service that still reads its history through the predicate read would stay unnoticed; with its entry removed and the count at twelve it is named until the move",
 "F33": "Scope out: TerminologyEntry and TerminologyService (later feature, after Epic 6474 feature C); everything feature A moved; Team, Portfolio and connection repositories (RefreshLogService keeps IRepository<Team> and IRepository<Portfolio>); IApiKeyRepository and other role interfaces that inherit IRepository<T>; changing GetByPredicate or Exists; compare-and-set; any API, DTO, UI or usage-data change.",
 "F34": "Input bounds: no key bound is added or narrowed. RefreshLog lookups take a RefreshType and an entity id (int) with no declared range beyond the column types; entity ids of removed entities are legal and match no row. GetAll and AllOf promise no order; HistoryOf promises ExecutedAt descending then Id descending. UserProfile and ApiKeyPermission are read whole as today. No input is generated: every case is a written-out row set.",
 "F35": "Test time: default budgets, no derogation. Each slice adds one ArchUnit class (IL read, run with env DOTNET_GCHeapHardLimit=0x300000000, never two heavy architecture runs at once, dotnet build-server shutdown afterwards) and one provider parity class (SQLite plus SharedPostgresContainer, Docker needed). Fast loop inside a slice: Test-Fast.ps1 plus the slice oracle by name. No scenario tags. A scenario at an application-service port uses ServicePortHarness; a host starts only as a named skeleton or wire contract. Every law case an oracle must discharge has a positive observable case in the slice that lists it; no case is listed that the port has no path for.",

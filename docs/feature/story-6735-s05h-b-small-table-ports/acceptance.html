@@ -247,7 +247,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>The list of files outside the repositories folder that call the predicate read is compared with the code
 </code></pre>
 
-<pre><code>The refresh log service is no longer on the list and no file calls the predicate read beyond the list
+<pre><code>The refresh log service is no longer on the list, the list holds twelve files, and a listed file that no longer calls is named
 </code></pre>
 
 <pre><code>The count of callers of the whole-table predicate read shrinks by one and cannot grow
@@ -261,11 +261,12 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>GetAllByPredicate_IsCalledOnlyFromTheFilesOnTheList</p>
 
-<pre><code>A service that still reads its history through the predicate read would stay on the list unnoticed; with its entry removed it is named
+<pre><code>A service that still reads its history through the predicate read would stay unnoticed; with its entry removed and the count at twelve it is named until the move
 </code></pre>
 
 <h6>Obligations</h6>
 
+<p>None.</p>
 
 <h5>Covers</h5>
 
