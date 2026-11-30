@@ -911,14 +911,14 @@
 "counters": {
 "D": 6,
 "E": 9,
-"F": 676,
+"F": 704,
 "K": 6,
 "L": 13,
 "N": 21,
 "P": 4,
 "S": 4,
-"T": 7,
-"Y": 13
+"T": 8,
+"Y": 14
 },
 "design": {
 "adrs": [
@@ -3177,10 +3177,11 @@
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OwnersThroughTheUnitTest.cs",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs",
-"move": "F166",
-"preserved": "F167",
+"move": "F683",
+"preserved": "F684",
 "verification": [
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame"
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Architecture"
 ]
 },
 "public_oracle": {
@@ -3220,6 +3221,14 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Domain/EffectiveAccess.cs:1",
 "party": "Consumer",
 "reason": "F182"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Architecture.ModuleBoundariesArchUnitTest|FullyQualifiedName~Architecture.KernelCatalogueArchUnitTest|FullyQualifiedName~Architecture.AccessModuleBoundariesArchUnitTest|FullyQualifiedName~Architecture.AccessApplicationLayoutArchUnitTest|FullyQualifiedName~Architecture.AccessAndLicensingMembershipArchUnitTest|FullyQualifiedName~Architecture.ContextContractsMembershipArchUnitTest|FullyQualifiedName~Architecture.OrganisationSetupPublishesItsContractsArchUnitTest|FullyQualifiedName~Architecture.LicensingModuleBoundariesArchUnitTest",
+"id": "T8",
+"obligation": "F704",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
 }
 ],
 "closure": [
@@ -3268,9 +3277,12 @@
 }
 ],
 "decisions": [
-"F168",
+"F685",
 "F169",
-"F170"
+"F170",
+"F686",
+"F687",
+"F688"
 ],
 "impact": [
 {
@@ -3289,12 +3301,6 @@
 "decision": "Changed",
 "kind": "implementation",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs:1",
-"reason": "F176"
-},
-{
-"decision": "Changed",
-"kind": "implementation",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ApiKeyController.cs:1",
 "reason": "F176"
 },
 {
@@ -3328,48 +3334,6 @@
 "reason": "F176"
 },
 {
-"decision": "Changed",
-"kind": "implementation",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:1",
-"reason": "F176"
-},
-{
-"decision": "Changed",
-"kind": "implementation",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleOverTimeSeriesQuery.cs:1",
-"reason": "F176"
-},
-{
-"decision": "Changed",
-"kind": "implementation",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs:1",
-"reason": "F176"
-},
-{
-"decision": "Changed",
-"kind": "implementation",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs:1",
-"reason": "F176"
-},
-{
-"decision": "Changed",
-"kind": "implementation",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs:1",
-"reason": "F176"
-},
-{
-"decision": "Changed",
-"kind": "implementation",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs:1",
-"reason": "F176"
-},
-{
-"decision": "Changed",
-"kind": "implementation",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs:1",
-"reason": "F176"
-},
-{
 "decision": "UnchangedCompatible",
 "kind": "stored-discriminator",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Models/OwnerType.cs:1",
@@ -3386,6 +3350,396 @@
 "kind": "consumer",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ReconstructionMemo.cs:1",
 "reason": "F178"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/UnitId.cs:1",
+"reason": "F695"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/LevelRole.cs:1",
+"reason": "F695"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs:1",
+"reason": "F695"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/UnitIdTest.cs:1",
+"reason": "F695"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitId.cs:1",
+"reason": "F696"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelRole.cs:1",
+"reason": "F696"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/StoredUnitKind.cs:1",
+"reason": "F696"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Contracts/UnitIdTest.cs:1",
+"reason": "F696"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/SystemWideRule.cs:1",
+"reason": "F697"
+},
+{
+"decision": "Changed",
+"kind": "architecture-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:1",
+"reason": "F698"
+},
+{
+"decision": "Changed",
+"kind": "architecture-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:1",
+"reason": "F698"
+},
+{
+"decision": "Changed",
+"kind": "architecture-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembershipArchUnitTest.cs:1",
+"reason": "F698"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/ForecastWhileItUpdatesAcceptanceTest.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioControllerTest.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Authorization/SystemWideRuleTest.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/LeafCapacityFromTheTeam.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/SizeGuessFromTheColumns.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/FeatureWipOfTheTeams.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Changed",
+"kind": "architecture-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:1",
+"reason": "F682"
+},
+{
+"decision": "Changed",
+"kind": "architecture-list",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs:1",
+"reason": "F682"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputsCompareAndSetOnPostgresTests.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandlerTest.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandlerTest.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/LeafCapacityStoreTest.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Refresh/UnitRefreshEligibilityTest.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStoreTest.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/WorkItemsModuleTest.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/UnitDeletedMembershipCleanupHandlerTest.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/EffectiveAccessTest.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Licensing/Adapters/Http/LicenseGuardAttributeTest.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/OrganisationStructureMigrationPlanTest.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelFreshnessServiceTest.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/AppSettingServiceTest.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandler.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ILeafCapacityStore.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/LeafCapacityView.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IForecastInputFingerprintStore.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/IUnitRefreshSteps.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/UnitRefreshEligibility.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IDefaultSizeGuessStore.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IUnitRefresh.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/PlannedSubset.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelFreshnessService.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/DeletionOutcome.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitLifecycle.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSaveOutcome.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/RefreshRequest.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitSettings.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitCreated.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitDeleted.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitView.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitRefreshRequested.cs:1",
+"reason": "F681"
+},
+{
+"decision": "Migrated",
+"kind": "namespace-move",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IDataFreshnessPolicy.cs:1",
+"reason": "F681"
 }
 ],
 "laws": [
@@ -3474,8 +3828,8 @@
 },
 {
 "decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/StoredUnitKind.cs:1",
-"reason": "F67",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs:1",
+"reason": "F689",
 "symbol": "StoredUnitKind"
 },
 {
@@ -3510,12 +3864,6 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ApiKeyController.cs:1",
-"reason": "F68",
-"symbol": "ApiKeyController"
-},
-{
-"decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportOwnerLookup.cs:1",
 "reason": "F68",
 "symbol": "ReportOwnerLookup"
@@ -3533,46 +3881,400 @@
 "symbol": "ReportOwnerWriteAccess"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:1",
-"reason": "F68",
-"symbol": "OverTimeFillTarget"
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitId.cs:3",
+"reason": "F690",
+"symbol": "UnitId"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelRole.cs:3",
+"reason": "F691",
+"symbol": "LevelRole"
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleOverTimeSeriesQuery.cs:1",
-"reason": "F68",
-"symbol": "WithinSleOverTimeSeriesQuery"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/SystemWideRule.cs:1",
+"reason": "F692",
+"symbol": "SystemWideRule"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs:1",
-"reason": "F68",
-"symbol": "BlockedCountSnapshotRecordingHandler"
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitId.cs:1",
+"reason": "F693",
+"symbol": "namespace"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs:1",
-"reason": "F68",
-"symbol": "PercentilesOverTimeRecordingHandler"
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelRole.cs:1",
+"reason": "F693",
+"symbol": "namespace"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs:1",
-"reason": "F68",
-"symbol": "ProcessBehaviorRecordingHandler"
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Contracts/UnitIdTest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs:1",
-"reason": "F68",
-"symbol": "WithinSleRecordingHandler"
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/StoredUnitKind.cs:1",
+"reason": "F693",
+"symbol": "namespace"
 },
 {
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs:1",
-"reason": "F68",
-"symbol": "UnitDeletedSnapshotCleanupHandler"
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembershipArchUnitTest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/ForecastWhileItUpdatesAcceptanceTest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioControllerTest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Authorization/SystemWideRuleTest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/LeafCapacityFromTheTeam.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/SizeGuessFromTheColumns.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/FeatureWipOfTheTeams.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputsCompareAndSetOnPostgresTests.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandlerTest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandlerTest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/LeafCapacityStoreTest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Refresh/UnitRefreshEligibilityTest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStoreTest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/WorkItemsModuleTest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/UnitDeletedMembershipCleanupHandlerTest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/EffectiveAccessTest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Licensing/Adapters/Http/LicenseGuardAttributeTest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/OrganisationStructureMigrationPlanTest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelFreshnessServiceTest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/AppSettingServiceTest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandler.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ILeafCapacityStore.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/LeafCapacityView.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IForecastInputFingerprintStore.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/IUnitRefreshSteps.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/UnitRefreshEligibility.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IDefaultSizeGuessStore.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IUnitRefresh.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/PlannedSubset.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelFreshnessService.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/DeletionOutcome.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitLifecycle.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSaveOutcome.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/RefreshRequest.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitSettings.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitCreated.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitDeleted.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitView.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitRefreshRequested.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IDataFreshnessPolicy.cs:1",
+"reason": "F693",
+"symbol": "namespace"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/UnitId.cs:1",
+"reason": "F694",
+"symbol": "UnitId"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/LevelRole.cs:1",
+"reason": "F694",
+"symbol": "LevelRole"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/UnitIdTest.cs:1",
+"reason": "F694",
+"symbol": "UnitIdTest"
 }
 ],
 "risks": [
@@ -3595,6 +4297,16 @@
 "preserved": "F211",
 "residue": "F214",
 "source": "F210"
+},
+{
+"allowed": "F701",
+"forbidden": "F702",
+"id": "Y14",
+"kind": "Stressor",
+"owner": "nw-solution-architect",
+"preserved": "F700",
+"residue": "F703",
+"source": "F699"
 }
 ]
 },
@@ -3603,10 +4315,6 @@
 "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeFixture.cs"
 ],
 "targets": [
-{
-"change": "Create",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/StoredUnitKind.cs"
-},
 {
 "change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Domain/FreeTierLimits.cs"
@@ -3633,10 +4341,6 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/API/ApiKeyController.cs"
-},
-{
-"change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs"
 },
 {
@@ -3656,38 +4360,336 @@
 "path": "Lighthouse.Backend/Lighthouse.Backend/API/ReportOwnerWriteAccess.cs"
 },
 {
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs"
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/UnitId.cs",
+"reason": "F677"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/LevelRole.cs",
+"reason": "F677"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs",
+"reason": "F677"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/UnitIdTest.cs",
+"reason": "F677"
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleOverTimeSeriesQuery.cs"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitId.cs",
+"reason": "F678"
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelRole.cs",
+"reason": "F678"
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/StoredUnitKind.cs",
+"reason": "F678"
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs"
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Contracts/UnitIdTest.cs",
+"reason": "F678"
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/SystemWideRule.cs",
+"reason": "F679"
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs"
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs",
+"reason": "F680"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs",
+"reason": "F680"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembershipArchUnitTest.cs",
+"reason": "F680"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/ForecastWhileItUpdatesAcceptanceTest.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioControllerTest.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Authorization/SystemWideRuleTest.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/LeafCapacityFromTheTeam.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/SizeGuessFromTheColumns.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/FeatureWipOfTheTeams.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs",
+"reason": "F682"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs",
+"reason": "F682"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputsCompareAndSetOnPostgresTests.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandlerTest.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandlerTest.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/LeafCapacityStoreTest.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Refresh/UnitRefreshEligibilityTest.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStoreTest.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/WorkItemsModuleTest.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/UnitDeletedMembershipCleanupHandlerTest.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/EffectiveAccessTest.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Licensing/Adapters/Http/LicenseGuardAttributeTest.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/OrganisationStructureMigrationPlanTest.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelFreshnessServiceTest.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/AppSettingServiceTest.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandler.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ILeafCapacityStore.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/LeafCapacityView.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IForecastInputFingerprintStore.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/IUnitRefreshSteps.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/UnitRefreshEligibility.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IDefaultSizeGuessStore.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IUnitRefresh.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/PlannedSubset.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelFreshnessService.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/DeletionOutcome.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitLifecycle.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSaveOutcome.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/RefreshRequest.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitSettings.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitCreated.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitDeleted.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitView.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitRefreshRequested.cs",
+"reason": "F681"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IDataFreshnessPolicy.cs",
+"reason": "F681"
 }
 ],
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.OwnersThroughTheUnit",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Contracts.FreeTierLimitWireContract",
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~AccessAndLicensingRulesSeeTheModulesArchUnitTest|FullyQualifiedName~LicensingModuleBoundariesArchUnitTest|FullyQualifiedName~ContextContractsArchUnitTest"
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~AccessAndLicensingRulesSeeTheModulesArchUnitTest|FullyQualifiedName~LicensingModuleBoundariesArchUnitTest|FullyQualifiedName~ContextContractsArchUnitTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Architecture"
 ]
 }
 }
@@ -3832,9 +4834,6 @@
 "F163": "On the upgrade fixture: ask IRbacAdministrationService for Tom (Admin of Payments Crew, Viewer of Checkout Revamp) and for an API key Viewer on Payments Crew; evaluate the free-tier rule for a fourth Team and a second Portfolio without Premium, with the leaf renamed Squad; read the Then and Now report and the blocked-count history of Checkout Revamp",
 "F164": "Tom edits Payments Crew only and reads Checkout Revamp; the key reads Payments Crew and is refused elsewhere; System Admin unchanged; refusals 403 with Free users can use up to 3 Squads. and up to 1 Portfolio.; report and 90 days of history still belong to Checkout Revamp; stored OwnerType, ReportOwnerKind and PermissionScopeType values unchanged",
 "F165": "A Portfolio scope resolved as a Team with the same number; the limit 3 applied to Portfolios or count >= limit; the message still names the type name Team; a stored discriminator rewritten",
-"F166": "Signature step: StoredUnitKind, FreeTierLimits and FreeTierLimit stubs, ReportOwner.Unit. Per touched file: EffectiveAccess.cs, AppliesTo.cs, RbacAdministrationService.cs, ApiKeyController.cs, LicenseGuardAttribute.cs, ReportOwnerLookup.cs, ReportMetricSeriesByOwner.cs, ReportOwnerWriteAccess.cs, OverTimeFillTarget.cs, WithinSleOverTimeSeriesQuery.cs and the five snapshot handlers each hold one type, nothing moves; ReportOwner.cs holds the enum ReportOwnerKind and the record ReportOwner, not variants of one sum type: split-now, ReportOwnerKind moves to Models/Reports/ReportOwnerKind.cs in a separate commit before the change. Follow-up: the switches read the unit.",
-"F167": "Access decisions, reports and snapshots per unit",
-"F168": "StoredUnitKind (Organisation set-up Contracts) is the one translation between UnitId and the stored discriminators: UnitOf(OwnerType, id), UnitOf(ReportOwnerKind, id), UnitOf(PermissionScopeType, id) and back, by the level key equal to the enum name (LevelId keys Team and Portfolio). PermissionScopeType.System and AllUnits are not units and stay where they are decided. Stored values are never rewritten.",
 "F169": "Access: EffectiveAccess, AppliesTo and RbacAdministrationService resolve a Team or Portfolio scope as a UnitId and grant by membership per unit; System Admin and AllUnits unchanged; all logic stays in IRbacAdministrationService; useRbac and my-summary shapes unchanged. Reports and snapshots: ReportOwner exposes Unit; ReportOwnerLookup, ReportMetricSeriesByOwner, ReportOwnerWriteAccess and the snapshot recording, reading and clean-up code address the unit and choose the series by LevelRole, not by OwnerType switches.",
 "F17": "LevelRole (Leaf | FeatureLevel) is the one answer to which steps, limits and scopes a unit gets. It is a closed enum in Modules/OrganisationSetup/Contracts/LevelRole.cs, read as UnitId.Role (Team key -> Leaf, Portfolio key -> FeatureLevel; an unknown key throws, because only those two keys can be stored in feature B). Created by S2, reused by S4. Code outside Organisation set-up never tests IsTeam, IsPortfolio or is Team for a decision that depends on the level; it switches on LevelRole.",
 "F170": "Licensing: FreeTierLimits (Licensing Domain) holds the limit per LevelRole (Leaf 3, FeatureLevel 1), Exceeded(count) = count > limit, and the message. LicenseGuardAttribute keeps its CheckTeamConstraint, CheckPortfolioConstraint and per-route overrides, maps each to a LevelRole and reads the unit name of that level through IOrganisationStructureQuery. Message per MA5: Free users can use up to 3 Teams. (configured plural; singular for a limit of 1: up to 1 Portfolio.), status 403 unchanged. This is the visible change MA5 decided; P4 wording \"messages stay as today\" is read as \"status, limits and counting stay\" (host to confirm).",
@@ -4319,9 +5318,37 @@
 "F674": "Read the Then and Now report owner and 90 days of blocked-count history of the Portfolio Checkout Revamp through their read services, where the Team Payments Crew has the same number and its own blocked count",
 "F675": "The report belongs to Checkout Revamp and every one of the 90 days reads the Portfolio's blocked count 4, never the Team's 9",
 "F676": "A reader that looks up the owner by kind and number without the unit still passes; the test guards the outcome, not the route through the unit",
+"F677": "Moved into the shared kernel (namespace Lighthouse.Backend.Models), body unchanged",
+"F678": "Deleted by the move into the shared kernel",
+"F679": "TryReading takes the UnitId it hands to AppliesTo.Reaches",
 "F68": "Existing owner of this part, extended in place for the slice",
+"F680": "Architecture list update named in the S4 decisions",
+"F681": "Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused",
+"F682": "Architecture list update named in the S4 decisions, plus the using for the moved types",
+"F683": "Two moves, each its own refactor commit before the behaviour. (1) Namespace move: UnitId, LevelRole and StoredUnitKind from Modules/OrganisationSetup/Contracts to Models/UnitId.cs, Models/LevelRole.cs, Models/StoredUnitKind.cs (namespace Lighthouse.Backend.Models), UnitIdTest to Tests/Models/UnitIdTest.cs, using lines only elsewhere, kernel catalogue and contract lists updated in the same commit. (2) ReportOwner.cs holds the enum ReportOwnerKind and the record ReportOwner, not variants of one sum type: split-now, ReportOwnerKind moves to Models/Reports/ReportOwnerKind.cs. Every other touched file holds one type: not-applicable. Follow-up: Access, Reports and Licensing read the unit and its level without reaching Modules.",
+"F684": "Access decisions, reports and snapshots per unit; every architecture rule unchanged",
+"F685": "StoredUnitKind is the one translation between UnitId and the stored discriminators: UnitOf(OwnerType, id), UnitOf(ReportOwnerKind, id), UnitOf(PermissionScopeType, id) and back, by the level key equal to the enum name (Team, Portfolio). PermissionScopeType.System and AllUnits are not units and stay where they are decided. Stored values are never rewritten. It lives in the shared kernel beside UnitId.\n",
+"F686": "Shared kernel: UnitId, LevelRole and StoredUnitKind move from Modules/OrganisationSetup/Contracts to Models/UnitId.cs, Models/LevelRole.cs and Models/StoredUnitKind.cs, namespace Lighthouse.Backend.Models, bodies unchanged; UnitIdTest moves to Lighthouse.Backend.Tests/Models/UnitIdTest.cs. Why: ADR-270 Decision 7 lets the kernel hold identifiers used across contexts; a context's Domain may reach only the kernel (EffectiveAccess keys scopes by UnitId); the kernel may not reach Modules (ReportOwner.Unit, AppliesTo.Reaches(UnitId), SystemWideRule.TryReading(mapping, UnitId)). StoredUnitKind moves with the id because the Access Domain and ReportOwner both translate stored kinds. No architecture rule changes. ADR-270 (Organisation set-up row, open-host edge, glossary Unit, Decision 7 status) and ARCHITECTURE.md section 4 record the move. The move is a separate refactor commit before the behaviour; every other file changes only its using lines (add Lighthouse.Backend.Models where missing, drop the OrganisationSetup.Contracts using where dotnet build reports it unused). If the build reports that using unused in Acceptance/OneStructure/OwnersThroughTheUnitTest.cs or UnitKeyedRows.cs, the acceptance designer removes that one line and the S4 oracle approval is re-recorded.\n",
+"F687": "Architecture list updates in Lighthouse.Backend.Tests/Architecture, no rule weakened: KernelCatalogue.TheKernelTypes gains UnitId, LevelRole and StoredUnitKind, and Rows gains CatalogueRow.Kernel for each; the PermissionScopeType, OwnerType and ReportOwnerKind rows claim exactly the blockers the catalogue test measures after the move (Shared where it names it). AccessAndLicensingMembership gains LicensingDomain = [FreeTierLimit, FreeTierLimits]; AccessAndLicensingMembershipArchUnitTest adds it to LicensingLists and names it in LicensingFixHint, which also clears ATypeAlreadyInItsNewNamespace_IsStillFoundOnItsList. ContextContractsMembership.Entries drops Seed UnitId and Seed LevelRole and gains IOrganisationStructureQuery and ConnectionMappingView as the published-set measurement names them (LicenseGuardAttribute reads the level's unit words through the structure query); OrganisationSetupPublishesItsContractsArchUnitTest.WhatTheOtherContextsReach drops OrganisationSetup:LevelRole and OrganisationSetup:UnitId and gains OrganisationSetup:IOrganisationStructureQuery and OrganisationSetup:ConnectionMappingView. Any other listed Access or Licensing entry follows the measurement both ways.\n",
+"F688": "S4 converts only the branches that decide access, a free-tier limit or a report owner. These OwnerType or scope branches stay unchanged and are not S4 targets: OverTimeFillTarget.cs:34 and WithinSleOverTimeSeriesQuery.cs:37 pick the Team or Portfolio repository, two entities until the repository Stories (S05c to S05e); BlockedCountSnapshotRecordingHandler.cs:62,80, PercentilesOverTimeRecordingHandler.cs:56,71, ProcessBehaviorRecordingHandler.cs:53,68 and WithinSleRecordingHandler.cs:36,51 write the stored OwnerType named by the Team or Portfolio event they react to, which must not change; UnitDeletedSnapshotCleanupHandler.cs:22-29 already reads UnitId.IsTeam and IsPortfolio and ignores any other level, correct because only those levels hold snapshots, while StoredUnitKind.OwnerTypeOf would throw there; ApiKeyController.cs:93-99 maps a stored scope and role to per-kind RbacGuardRequirement values, and the grant decision stays in IRbacAdministrationService. A third level needs a third stored OwnerType value, which Epic 6455 owns.\n",
+"F689": "One translator for the three stored kinds; lives in the shared kernel with UnitId",
 "F69": "Reads or writes the Feature-level records",
+"F690": "The existing unit id, moved unchanged into the shared kernel as a cross-context identifier",
+"F691": "UnitId.Role returns it; moves with the id, unchanged",
+"F692": "TryReading passes the UnitId to AppliesTo.Reaches",
+"F693": "Existing type kept; only its using lines, list entries or home change with the kernel move",
+"F694": "New home of the existing type in the shared kernel; body unchanged",
+"F695": "New home of the moved type in the shared kernel; same members, same behaviour",
+"F696": "Old home, deleted; every user names the type through Lighthouse.Backend.Models",
+"F697": "TryReading(mapping, UnitId) replaces TryReading(mapping, PermissionScopeType); stays in the kernel, reaches only the kernel",
+"F698": "Lists follow the kernel move and the new Licensing Domain; no rule is weakened",
+"F699": "Assumption negated: only two levels exist. A third level reaches the kept OwnerType branches and StoredUnitKind",
 "F70": "Same fields, now filled from the record",
+"F700": "Every stored OwnerType, ReportOwnerKind and PermissionScopeType value and every Team and Portfolio answer",
+"F701": "StoredUnitKind refuses a level with no stored kind, naming the level",
+"F702": "A third-level unit recorded, granted or reported as a Team or Portfolio",
+"F703": "The kept branches (repository choice, recording handlers, API key guard mapping) need a third stored kind; Epic 6455 owns it",
+"F704": "The shared kernel reaches no Modules type; Access's and Licensing's Domain reach only the kernel and the base library; the kernel catalogue, the Access and Licensing lists and every context's published set equal what the compiled code holds, both ways",
 "F71": "Reads the dual-written columns, equal to the record",
 "F72": "Two new tables; Create-Migration.ps1 generates the migration files",
 "F73": "Dual-written with DefaultSizeGuess and ForecastFingerprint",

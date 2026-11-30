@@ -3825,12 +3825,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h4>Targets</h4>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/StoredUnitKind.cs</p>
-
-<p>Create</p>
-
-<p>None.</p>
-
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Domain/FreeTierLimits.cs</p>
 
 <p>Create</p>
@@ -3867,12 +3861,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>None.</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/API/ApiKeyController.cs</p>
-
-<p>Extend</p>
-
-<p>None.</p>
-
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs</p>
 
 <p>Extend</p>
@@ -3903,47 +3891,460 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>None.</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UnitId.cs</p>
+
+<p>Create</p>
+
+<pre><code>Moved into the shared kernel (namespace Lighthouse.Backend.Models), body unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/LevelRole.cs</p>
+
+<p>Create</p>
+
+<pre><code>Moved into the shared kernel (namespace Lighthouse.Backend.Models), body unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs</p>
+
+<p>Create</p>
+
+<pre><code>Moved into the shared kernel (namespace Lighthouse.Backend.Models), body unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/UnitIdTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>Moved into the shared kernel (namespace Lighthouse.Backend.Models), body unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitId.cs</p>
 
 <p>Extend</p>
 
-<p>None.</p>
+<pre><code>Deleted by the move into the shared kernel
+</code></pre>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleOverTimeSeriesQuery.cs</p>
-
-<p>Extend</p>
-
-<p>None.</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelRole.cs</p>
 
 <p>Extend</p>
 
-<p>None.</p>
+<pre><code>Deleted by the move into the shared kernel
+</code></pre>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs</p>
-
-<p>Extend</p>
-
-<p>None.</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/StoredUnitKind.cs</p>
 
 <p>Extend</p>
 
-<p>None.</p>
+<pre><code>Deleted by the move into the shared kernel
+</code></pre>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs</p>
-
-<p>Extend</p>
-
-<p>None.</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs</p>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Contracts/UnitIdTest.cs</p>
 
 <p>Extend</p>
 
-<p>None.</p>
+<pre><code>Deleted by the move into the shared kernel
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/SystemWideRule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>TryReading takes the UnitId it hands to AppliesTo.Reaches
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Architecture list update named in the S4 decisions
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Architecture list update named in the S4 decisions
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembershipArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Architecture list update named in the S4 decisions
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/ForecastWhileItUpdatesAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Authorization/SystemWideRuleTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/LeafCapacityFromTheTeam.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/SizeGuessFromTheColumns.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/FeatureWipOfTheTeams.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Architecture list update named in the S4 decisions, plus the using for the moved types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Architecture list update named in the S4 decisions, plus the using for the moved types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputsCompareAndSetOnPostgresTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandlerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandlerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/LeafCapacityStoreTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Refresh/UnitRefreshEligibilityTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStoreTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/WorkItemsModuleTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/UnitDeletedMembershipCleanupHandlerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/EffectiveAccessTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Licensing/Adapters/Http/LicenseGuardAttributeTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/OrganisationStructureMigrationPlanTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelFreshnessServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/AppSettingServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandler.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ILeafCapacityStore.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/LeafCapacityView.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IForecastInputFingerprintStore.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/IUnitRefreshSteps.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/UnitRefreshEligibility.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IDefaultSizeGuessStore.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IUnitRefresh.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/PlannedSubset.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelFreshnessService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/DeletionOutcome.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitLifecycle.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSaveOutcome.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/RefreshRequest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitSettings.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitCreated.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitDeleted.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitView.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitRefreshRequested.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IDataFreshnessPolicy.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OwnersThroughTheUnitTest.cs</p>
 
@@ -3952,6 +4353,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.OwnersThroughTheUnit
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Contracts.FreeTierLimitWireContract
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~AccessAndLicensingRulesSeeTheModulesArchUnitTest|FullyQualifiedName~LicensingModuleBoundariesArchUnitTest|FullyQualifiedName~ContextContractsArchUnitTest
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Architecture
 </code></pre>
 
 <h4>Supports</h4>
@@ -3981,10 +4383,10 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <h4>Prefactoring</h4>
 
-<pre><code>Signature step: StoredUnitKind, FreeTierLimits and FreeTierLimit stubs, ReportOwner.Unit. Per touched file: EffectiveAccess.cs, AppliesTo.cs, RbacAdministrationService.cs, ApiKeyController.cs, LicenseGuardAttribute.cs, ReportOwnerLookup.cs, ReportMetricSeriesByOwner.cs, ReportOwnerWriteAccess.cs, OverTimeFillTarget.cs, WithinSleOverTimeSeriesQuery.cs and the five snapshot handlers each hold one type, nothing moves; ReportOwner.cs holds the enum ReportOwnerKind and the record ReportOwner, not variants of one sum type: split-now, ReportOwnerKind moves to Models/Reports/ReportOwnerKind.cs in a separate commit before the change. Follow-up: the switches read the unit.
+<pre><code>Two moves, each its own refactor commit before the behaviour. (1) Namespace move: UnitId, LevelRole and StoredUnitKind from Modules/OrganisationSetup/Contracts to Models/UnitId.cs, Models/LevelRole.cs, Models/StoredUnitKind.cs (namespace Lighthouse.Backend.Models), UnitIdTest to Tests/Models/UnitIdTest.cs, using lines only elsewhere, kernel catalogue and contract lists updated in the same commit. (2) ReportOwner.cs holds the enum ReportOwnerKind and the record ReportOwner, not variants of one sum type: split-now, ReportOwnerKind moves to Models/Reports/ReportOwnerKind.cs. Every other touched file holds one type: not-applicable. Follow-up: Access, Reports and Licensing read the unit and its level without reaching Modules.
 </code></pre>
 
-<pre><code>Access decisions, reports and snapshots per unit
+<pre><code>Access decisions, reports and snapshots per unit; every architecture rule unchanged
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs</p>
@@ -3992,19 +4394,29 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <h5>Verification</h5>
 
 <pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Architecture
 </code></pre>
 
 <h4>Records</h4>
 
 <h5>Decisions</h5>
 
-<pre><code>StoredUnitKind (Organisation set-up Contracts) is the one translation between UnitId and the stored discriminators: UnitOf(OwnerType, id), UnitOf(ReportOwnerKind, id), UnitOf(PermissionScopeType, id) and back, by the level key equal to the enum name (LevelId keys Team and Portfolio). PermissionScopeType.System and AllUnits are not units and stay where they are decided. Stored values are never rewritten.
+<pre><code>StoredUnitKind is the one translation between UnitId and the stored discriminators: UnitOf(OwnerType, id), UnitOf(ReportOwnerKind, id), UnitOf(PermissionScopeType, id) and back, by the level key equal to the enum name (Team, Portfolio). PermissionScopeType.System and AllUnits are not units and stay where they are decided. Stored values are never rewritten. It lives in the shared kernel beside UnitId.
 </code></pre>
 
 <pre><code>Access: EffectiveAccess, AppliesTo and RbacAdministrationService resolve a Team or Portfolio scope as a UnitId and grant by membership per unit; System Admin and AllUnits unchanged; all logic stays in IRbacAdministrationService; useRbac and my-summary shapes unchanged. Reports and snapshots: ReportOwner exposes Unit; ReportOwnerLookup, ReportMetricSeriesByOwner, ReportOwnerWriteAccess and the snapshot recording, reading and clean-up code address the unit and choose the series by LevelRole, not by OwnerType switches.
 </code></pre>
 
 <pre><code>Licensing: FreeTierLimits (Licensing Domain) holds the limit per LevelRole (Leaf 3, FeatureLevel 1), Exceeded(count) = count &gt; limit, and the message. LicenseGuardAttribute keeps its CheckTeamConstraint, CheckPortfolioConstraint and per-route overrides, maps each to a LevelRole and reads the unit name of that level through IOrganisationStructureQuery. Message per MA5: Free users can use up to 3 Teams. (configured plural; singular for a limit of 1: up to 1 Portfolio.), status 403 unchanged. This is the visible change MA5 decided; P4 wording &quot;messages stay as today&quot; is read as &quot;status, limits and counting stay&quot; (host to confirm).
+</code></pre>
+
+<pre><code>Shared kernel: UnitId, LevelRole and StoredUnitKind move from Modules/OrganisationSetup/Contracts to Models/UnitId.cs, Models/LevelRole.cs and Models/StoredUnitKind.cs, namespace Lighthouse.Backend.Models, bodies unchanged; UnitIdTest moves to Lighthouse.Backend.Tests/Models/UnitIdTest.cs. Why: ADR-270 Decision 7 lets the kernel hold identifiers used across contexts; a context&#x27;s Domain may reach only the kernel (EffectiveAccess keys scopes by UnitId); the kernel may not reach Modules (ReportOwner.Unit, AppliesTo.Reaches(UnitId), SystemWideRule.TryReading(mapping, UnitId)). StoredUnitKind moves with the id because the Access Domain and ReportOwner both translate stored kinds. No architecture rule changes. ADR-270 (Organisation set-up row, open-host edge, glossary Unit, Decision 7 status) and ARCHITECTURE.md section 4 record the move. The move is a separate refactor commit before the behaviour; every other file changes only its using lines (add Lighthouse.Backend.Models where missing, drop the OrganisationSetup.Contracts using where dotnet build reports it unused). If the build reports that using unused in Acceptance/OneStructure/OwnersThroughTheUnitTest.cs or UnitKeyedRows.cs, the acceptance designer removes that one line and the S4 oracle approval is re-recorded.
+</code></pre>
+
+<pre><code>Architecture list updates in Lighthouse.Backend.Tests/Architecture, no rule weakened: KernelCatalogue.TheKernelTypes gains UnitId, LevelRole and StoredUnitKind, and Rows gains CatalogueRow.Kernel for each; the PermissionScopeType, OwnerType and ReportOwnerKind rows claim exactly the blockers the catalogue test measures after the move (Shared where it names it). AccessAndLicensingMembership gains LicensingDomain = [FreeTierLimit, FreeTierLimits]; AccessAndLicensingMembershipArchUnitTest adds it to LicensingLists and names it in LicensingFixHint, which also clears ATypeAlreadyInItsNewNamespace_IsStillFoundOnItsList. ContextContractsMembership.Entries drops Seed UnitId and Seed LevelRole and gains IOrganisationStructureQuery and ConnectionMappingView as the published-set measurement names them (LicenseGuardAttribute reads the level&#x27;s unit words through the structure query); OrganisationSetupPublishesItsContractsArchUnitTest.WhatTheOtherContextsReach drops OrganisationSetup:LevelRole and OrganisationSetup:UnitId and gains OrganisationSetup:IOrganisationStructureQuery and OrganisationSetup:ConnectionMappingView. Any other listed Access or Licensing entry follows the measurement both ways.
+</code></pre>
+
+<pre><code>S4 converts only the branches that decide access, a free-tier limit or a report owner. These OwnerType or scope branches stay unchanged and are not S4 targets: OverTimeFillTarget.cs:34 and WithinSleOverTimeSeriesQuery.cs:37 pick the Team or Portfolio repository, two entities until the repository Stories (S05c to S05e); BlockedCountSnapshotRecordingHandler.cs:62,80, PercentilesOverTimeRecordingHandler.cs:56,71, ProcessBehaviorRecordingHandler.cs:53,68 and WithinSleRecordingHandler.cs:36,51 write the stored OwnerType named by the Team or Portfolio event they react to, which must not change; UnitDeletedSnapshotCleanupHandler.cs:22-29 already reads UnitId.IsTeam and IsPortfolio and ignores any other level, correct because only those levels hold snapshots, while StoredUnitKind.OwnerTypeOf would throw there; ApiKeyController.cs:93-99 maps a stored scope and role to per-kind RbacGuardRequirement values, and the grant decision stays in IRbacAdministrationService. A third level needs a third stored OwnerType value, which Epic 6455 owns.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -4060,11 +4472,11 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>StoredUnitKind</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/StoredUnitKind.cs:1</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs:1</p>
 
 <p>CreateNew</p>
 
-<pre><code>No existing type owns this part; see the slice decisions for why it is new
+<pre><code>One translator for the three stored kinds; lives in the shared kernel with UnitId
 </code></pre>
 
 <p>FreeTierLimits</p>
@@ -4112,15 +4524,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>Existing owner of this part, extended in place for the slice
 </code></pre>
 
-<p>ApiKeyController</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/API/ApiKeyController.cs:1</p>
-
-<p>Extend</p>
-
-<pre><code>Existing owner of this part, extended in place for the slice
-</code></pre>
-
 <p>ReportOwnerLookup</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportOwnerLookup.cs:1</p>
@@ -4148,67 +4551,598 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>Existing owner of this part, extended in place for the slice
 </code></pre>
 
-<p>OverTimeFillTarget</p>
+<p>UnitId</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:1</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitId.cs:3</p>
 
-<p>Extend</p>
+<p>Reuse</p>
 
-<pre><code>Existing owner of this part, extended in place for the slice
+<pre><code>The existing unit id, moved unchanged into the shared kernel as a cross-context identifier
 </code></pre>
 
-<p>WithinSleOverTimeSeriesQuery</p>
+<p>LevelRole</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleOverTimeSeriesQuery.cs:1</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelRole.cs:3</p>
 
-<p>Extend</p>
+<p>Reuse</p>
 
-<pre><code>Existing owner of this part, extended in place for the slice
+<pre><code>UnitId.Role returns it; moves with the id, unchanged
 </code></pre>
 
-<p>BlockedCountSnapshotRecordingHandler</p>
+<p>SystemWideRule</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs:1</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/SystemWideRule.cs:1</p>
 
 <p>Extend</p>
 
-<pre><code>Existing owner of this part, extended in place for the slice
+<pre><code>TryReading passes the UnitId to AppliesTo.Reaches
 </code></pre>
 
-<p>PercentilesOverTimeRecordingHandler</p>
+<p>namespace</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs:1</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitId.cs:1</p>
 
-<p>Extend</p>
+<p>Reuse</p>
 
-<pre><code>Existing owner of this part, extended in place for the slice
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
 </code></pre>
 
-<p>ProcessBehaviorRecordingHandler</p>
+<p>namespace</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs:1</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelRole.cs:1</p>
 
-<p>Extend</p>
+<p>Reuse</p>
 
-<pre><code>Existing owner of this part, extended in place for the slice
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
 </code></pre>
 
-<p>WithinSleRecordingHandler</p>
+<p>namespace</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs:1</p>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Contracts/UnitIdTest.cs:1</p>
 
-<p>Extend</p>
+<p>Reuse</p>
 
-<pre><code>Existing owner of this part, extended in place for the slice
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
 </code></pre>
 
-<p>UnitDeletedSnapshotCleanupHandler</p>
+<p>namespace</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs:1</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/StoredUnitKind.cs:1</p>
 
-<p>Extend</p>
+<p>Reuse</p>
 
-<pre><code>Existing owner of this part, extended in place for the slice
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembershipArchUnitTest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/ForecastWhileItUpdatesAcceptanceTest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioControllerTest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Authorization/SystemWideRuleTest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/LeafCapacityFromTheTeam.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/SizeGuessFromTheColumns.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/FeatureWipOfTheTeams.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputsCompareAndSetOnPostgresTests.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandlerTest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandlerTest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/LeafCapacityStoreTest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Refresh/UnitRefreshEligibilityTest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStoreTest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/WorkItemsModuleTest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/UnitDeletedMembershipCleanupHandlerTest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/EffectiveAccessTest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Licensing/Adapters/Http/LicenseGuardAttributeTest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/OrganisationStructureMigrationPlanTest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelFreshnessServiceTest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/AppSettingServiceTest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandler.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ILeafCapacityStore.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/LeafCapacityView.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IForecastInputFingerprintStore.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/IUnitRefreshSteps.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/UnitRefreshEligibility.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IDefaultSizeGuessStore.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IUnitRefresh.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/PlannedSubset.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelFreshnessService.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/DeletionOutcome.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitLifecycle.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSaveOutcome.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/RefreshRequest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitSettings.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitCreated.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitDeleted.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitView.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitRefreshRequested.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>namespace</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IDataFreshnessPolicy.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Existing type kept; only its using lines, list entries or home change with the kernel move
+</code></pre>
+
+<p>UnitId</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UnitId.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New home of the existing type in the shared kernel; body unchanged
+</code></pre>
+
+<p>LevelRole</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/LevelRole.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New home of the existing type in the shared kernel; body unchanged
+</code></pre>
+
+<p>UnitIdTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/UnitIdTest.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New home of the existing type in the shared kernel; body unchanged
 </code></pre>
 
 <h5>Impact</h5>
@@ -4234,15 +5168,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <p>implementation</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Application/RbacAdministrationService.cs:1</p>
-
-<p>Changed</p>
-
-<pre><code>Resolves the owner or scope through the unit
-</code></pre>
-
-<p>implementation</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/API/ApiKeyController.cs:1</p>
 
 <p>Changed</p>
 
@@ -4294,69 +5219,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>Resolves the owner or scope through the unit
 </code></pre>
 
-<p>implementation</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:1</p>
-
-<p>Changed</p>
-
-<pre><code>Resolves the owner or scope through the unit
-</code></pre>
-
-<p>implementation</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleOverTimeSeriesQuery.cs:1</p>
-
-<p>Changed</p>
-
-<pre><code>Resolves the owner or scope through the unit
-</code></pre>
-
-<p>implementation</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs:1</p>
-
-<p>Changed</p>
-
-<pre><code>Resolves the owner or scope through the unit
-</code></pre>
-
-<p>implementation</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs:1</p>
-
-<p>Changed</p>
-
-<pre><code>Resolves the owner or scope through the unit
-</code></pre>
-
-<p>implementation</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs:1</p>
-
-<p>Changed</p>
-
-<pre><code>Resolves the owner or scope through the unit
-</code></pre>
-
-<p>implementation</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs:1</p>
-
-<p>Changed</p>
-
-<pre><code>Resolves the owner or scope through the unit
-</code></pre>
-
-<p>implementation</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/UnitDeletedSnapshotCleanupHandler.cs:1</p>
-
-<p>Changed</p>
-
-<pre><code>Resolves the owner or scope through the unit
-</code></pre>
-
 <p>stored-discriminator</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Models/OwnerType.cs:1</p>
@@ -4382,6 +5244,591 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <p>UnchangedCompatible</p>
 
 <pre><code>Keys by OwnerType value, unchanged
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UnitId.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>New home of the moved type in the shared kernel; same members, same behaviour
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/LevelRole.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>New home of the moved type in the shared kernel; same members, same behaviour
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/StoredUnitKind.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>New home of the moved type in the shared kernel; same members, same behaviour
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/UnitIdTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>New home of the moved type in the shared kernel; same members, same behaviour
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitId.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Old home, deleted; every user names the type through Lighthouse.Backend.Models
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelRole.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Old home, deleted; every user names the type through Lighthouse.Backend.Models
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/StoredUnitKind.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Old home, deleted; every user names the type through Lighthouse.Backend.Models
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Contracts/UnitIdTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Old home, deleted; every user names the type through Lighthouse.Backend.Models
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Authorization/SystemWideRule.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>TryReading(mapping, UnitId) replaces TryReading(mapping, PermissionScopeType); stays in the kernel, reaches only the kernel
+</code></pre>
+
+<p>architecture-list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Lists follow the kernel move and the new Licensing Domain; no rule is weakened
+</code></pre>
+
+<p>architecture-list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembership.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Lists follow the kernel move and the new Licensing Domain; no rule is weakened
+</code></pre>
+
+<p>architecture-list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessAndLicensingMembershipArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Lists follow the kernel move and the new Licensing Domain; no rule is weakened
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/ForecastWhileItUpdatesAcceptanceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioControllerTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfoliosControllerTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Authorization/SystemWideRuleTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/LeafCapacityFromTheTeam.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/SizeGuessFromTheColumns.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/FeatureWipOfTheTeams.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>architecture-list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Architecture list update named in the S4 decisions, plus the using for the moved types
+</code></pre>
+
+<p>architecture-list</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Architecture list update named in the S4 decisions, plus the using for the moved types
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputsCompareAndSetOnPostgresTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandlerTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandlerTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/LeafCapacityStoreTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Refresh/UnitRefreshEligibilityTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStoreTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/WorkItemsModuleTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/UnitDeletedMembershipCleanupHandlerTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Domain/EffectiveAccessTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Licensing/Adapters/Http/LicenseGuardAttributeTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/OrganisationStructureMigrationPlanTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelFreshnessServiceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/AppSettingServiceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandler.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ILeafCapacityStore.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/LeafCapacityView.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IForecastInputFingerprintStore.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/IUnitRefreshSteps.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Refresh/UnitRefreshEligibility.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IDefaultSizeGuessStore.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IUnitRefresh.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/DefaultSizeGuessStore.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/PlannedSubset.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelFreshnessService.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/DeletionOutcome.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitLifecycle.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSaveOutcome.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/RefreshRequest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/IUnitSettings.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitCreated.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitDeleted.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitView.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitRefreshRequested.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
+</code></pre>
+
+<p>namespace-move</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IDataFreshnessPolicy.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Using lines only: add Lighthouse.Backend.Models where it is missing, drop the OrganisationSetup.Contracts using where the build reports it unused
 </code></pre>
 
 <h5>Agreement</h5>
@@ -4676,9 +6123,38 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>nw-software-crafter</p>
 
+<h6>Y14</h6>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: only two levels exist. A third level reaches the kept OwnerType branches and StoredUnitKind
+</code></pre>
+
+<pre><code>Every stored OwnerType, ReportOwnerKind and PermissionScopeType value and every Team and Portfolio answer
+</code></pre>
+
+<pre><code>StoredUnitKind refuses a level with no stored kind, naming the level
+</code></pre>
+
+<pre><code>A third-level unit recorded, granted or reported as a Team or Portfolio
+</code></pre>
+
+<pre><code>The kept branches (repository choice, recording handlers, API key guard mapping) need a third stored kind; Epic 6455 owns it
+</code></pre>
+
+<p>nw-solution-architect</p>
+
 <h5>Architectural tests</h5>
 
-<p>None.</p>
+<h6>T8</h6>
+
+<pre><code>The shared kernel reaches no Modules type; Access&#x27;s and Licensing&#x27;s Domain reach only the kernel and the base library; the kernel catalogue, the Access and Licensing lists and every context&#x27;s published set equal what the compiled code holds, both ways
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Architecture.ModuleBoundariesArchUnitTest|FullyQualifiedName~Architecture.KernelCatalogueArchUnitTest|FullyQualifiedName~Architecture.AccessModuleBoundariesArchUnitTest|FullyQualifiedName~Architecture.AccessApplicationLayoutArchUnitTest|FullyQualifiedName~Architecture.AccessAndLicensingMembershipArchUnitTest|FullyQualifiedName~Architecture.ContextContractsMembershipArchUnitTest|FullyQualifiedName~Architecture.OrganisationSetupPublishesItsContractsArchUnitTest|FullyQualifiedName~Architecture.LicensingModuleBoundariesArchUnitTest
+</code></pre>
 
 <h5>Contract tests</h5>
 
