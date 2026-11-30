@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             await installation.ThenTheFreshnessValuesAre(300, 300);
         }
 
-        /// <summary>L13: a level value below 1 is refused with At least 1 minute and every stored value is unchanged.</summary>
+        /// <summary>A level value below 1 is refused with At least 1 minute and every stored value is unchanged.</summary>
         [TestCase(0)]
         [TestCase(-5)]
         public async Task A_value_below_one_minute_is_refused_and_every_stored_value_is_kept(int minutes)
@@ -87,7 +87,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             await installation.ThenTheFreshnessValuesAre(240, 150);
         }
 
-        /// <summary>L13: a value of at least 1 minute is stored for its level, and the other level keeps its value.</summary>
+        /// <summary>A value of at least 1 minute is stored for its level, and the other level keeps its value.</summary>
         [TestCase(1)]
         [TestCase(90)]
         public async Task A_value_of_at_least_one_minute_is_stored_for_its_level_only(int minutes)
@@ -127,7 +127,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         }
 
         /// <summary>
-        /// L11: an upgraded level value is exactly that level's own Interval plus Refresh After, so no level
+        /// An upgraded level value is exactly that level's own Interval plus Refresh After, so no level
         /// refreshes less often than before. Intervals and Refresh Afters from 1 to 100000 minutes.
         /// </summary>
         [Test]
@@ -151,7 +151,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         }
 
         /// <summary>
-        /// L12: a unit that is not due at a check is no older than its level value at the next check, and a unit
+        /// A unit that is not due at a check is no older than its level value at the next check, and a unit
         /// whose data has reached the value minus one check period is due. Values from 1 to 100000 minutes, ages
         /// up to three times the value.
         /// </summary>
@@ -226,8 +226,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             public void GivenThePreviousReleaseStoredTheRefreshSettings(RefreshSettings teamSettings, RefreshSettings featureSettings)
             {
                 using var scope = harness.NewScope();
-                UpgradeFixture.WriteTheRefreshSettingsOfThePreviousRelease(scope.ServiceProvider, teamSettings, featureSettings);
-                UpgradeFixture.WriteOneTeamAndOnePortfolio(scope.ServiceProvider);
+                PreviousReleaseRefreshSettings.WriteTheRefreshSettingsOfThePreviousRelease(scope.ServiceProvider, teamSettings, featureSettings);
+                PreviousReleaseRefreshSettings.WriteOneTeamAndOnePortfolio(scope.ServiceProvider);
             }
 
             public async Task WhenTheApplicationStarts()
