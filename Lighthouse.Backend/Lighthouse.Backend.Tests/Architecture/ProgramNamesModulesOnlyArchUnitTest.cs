@@ -72,6 +72,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Of("Forecasting", HandlerCategory, "Application.Policies.FeatureRankChangedForecastTriggerHandler"),
             Of("Forecasting", HandlerCategory, "Application.Policies.TeamDataRefreshedForecastTriggerHandler"),
             Of("Forecasting", HandlerCategory, "Application.Policies.TeamDeletedForecastRetriggerHandler"),
+            Of("Forecasting", HandlerCategory, "Application.Policies.UnitRefreshRequestedForecastInputsInvalidationHandler"),
             Of("Promises", HandlerCategory, "Application.Policies.DeliveryForecastPublishingHandler"),
             Of("Promises", HandlerCategory, "Application.Policies.DeliveryMetricSnapshotRecordingHandler"),
             Of("WorkItems", HandlerCategory, "Application.Policies.ConnectionFetchShapeChangedUpdateTriggerHandler"),

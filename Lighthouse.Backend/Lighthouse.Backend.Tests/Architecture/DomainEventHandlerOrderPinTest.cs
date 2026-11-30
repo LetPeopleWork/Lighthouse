@@ -55,6 +55,11 @@ namespace Lighthouse.Backend.Tests.Architecture
             "FeatureRankChangedForecastTriggerHandler",
         ];
 
+        private static readonly string[] UnitRefreshRequestedOrder =
+        [
+            "UnitRefreshRequestedForecastInputsInvalidationHandler",
+        ];
+
         private static readonly string[] UnitDeletedOrder =
         [
             "TeamDeletedRefreshLogCleanupHandler",
@@ -87,6 +92,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 typeof(PortfolioFeaturesRefreshed),
                 typeof(FeatureOrderingPolicyChanged),
                 typeof(FeatureRankChanged),
+                typeof(UnitRefreshRequested),
                 typeof(UnitDeleted),
                 typeof(PortfolioForecastsUpdated));
         }
@@ -135,6 +141,17 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "The handlers of a feature rank change are no longer the forecast trigger alone, as the start-up code registers them today. " +
                 "Without that registration, ranking a feature no longer retriggers the forecasts. " +
                 "Put the registration back, or, if the change is intended, change the list in this test in the same commit and say why.");
+        }
+
+        [Test]
+        public void HandlersOfARefreshRequest_AreTheForecastInputsInvalidationAlone()
+        {
+            var handedOut = HandlersInTheOrderTheContainerHandsThemOut<UnitRefreshRequested>();
+
+            Assert.That(handedOut, Is.EqualTo(UnitRefreshRequestedOrder),
+                "The handlers of a refresh request are not the forecast inputs invalidation alone. " +
+                "Without that registration, a refresh someone asked for confirms the forecasts against old data instead of computing them again. " +
+                "Register the handler in the ordered block of the start-up code, or, if the change is intended, change the list in this test in the same commit and say why.");
         }
 
         [Test]
