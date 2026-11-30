@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             ORDER BY table_name
             """;
 
-        private static readonly string[] TablesARoundMayWrite = ["ForecastBase", "IndividualSimulationResult", "RefreshLogs", "Portfolios"];
+        private static readonly string[] TablesARoundMayWrite = ["ForecastBase", "ForecastFingerprints", "IndividualSimulationResult", "RefreshLogs", "Portfolios"];
 
         private CapturedMaterialisations materialised = null!;
 
