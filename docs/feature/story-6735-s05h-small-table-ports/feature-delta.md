@@ -510,3 +510,30 @@ Rigor stays `standard`: builders on `sonnet`, reviewers and the examiner on `hai
 - When a craft is blocked by its oracle, park the craft on a local WIP branch with hooks on. Revise and re-approve the
   oracle on a clean tree, then bring the craft back with `git cherry-pick --no-commit`.
 - In a worktree, exactly 2 Licensing tests fail because of the gitignored licence fixture.
+
+## Resume here (updated 2026-11-30, after feature A)
+
+**Feature A is done and pushed** (`f7e7cda0e`): S1–S5 crafted and reviewed, final refactor, whole-candidate review
+accepted, EXAMINE accepted under the maintainer's waivers of E1–E6 (observation gaps), mutation 89.5 % over the
+backend, finalize record in `docs/evolution/story-6735-s05h-a-small-table-ports/evolution.md`. Story #6735 stays
+**Active** for feature B.
+
+**Next, in order (feature B is on hold at the maintainer's word, 2026-11-30):**
+1. Feature B (`story-6735-s05h-small-table-ports-b`), on the maintainer's go: B1 the refresh log and B3 the user
+   profile and API-key permission; B2 terminology only once Epic 6474 feature C is on `origin/main`.
+2. Then the rest of Epic 6507: S05b #6370 and S05c #6371 (both unblocked), S05e #6373 (after 6474 feature D),
+   S05g #6375 last. Then Epic 6511, before production Epic 6455.
+
+**Follow-ups found in feature A:** the S4 Feature-walk gap and the connection-condition law (deferred by the
+maintainer); the four parity test classes run over the 34 s CI time budget (blackout 122 s).
+
+**Lessons from feature A, for the agents:**
+- A reviewer that runs the full suite itself may write an OR (`|`) filter, which selects the live tracker tests.
+  Give every reviewer the host's full-gate result and forbid `|` filters.
+- For an oracle case added after the craft, its RED is a falsifier probe: break the production line by hand, see
+  the case fail on both providers, restore the file exactly, and keep the log.
+- nwdes discharges a shared law case only through a Tested row that binds its exact key (`L1/F47`, not `L1`).
+  Bind each case in the slice whose test observes it; the design cannot mark it not owed.
+- EXAMINE in a fresh worktree needs `Scripts/examine/build-examine-commands` first. The examiner's test probes take
+  minutes: tell it to run them from the checkout as background jobs. A behaviour-free move ends in observation gaps
+  that only the maintainer can waive.
