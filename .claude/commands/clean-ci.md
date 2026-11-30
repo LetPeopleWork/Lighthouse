@@ -65,25 +65,29 @@ Do NOT sit on a long blocking `sleep`, and do NOT wait on `gh run watch`. On `ma
 packaging jobs park at a release-approval gate (`status: waiting`), so the run never completes and the
 watcher never exits. An agent waiting on its exit waits forever, even once everything else is green.
 
-Instead, poll in **rounds**. lean-ctx kills any shell after 120 s, and that includes a Bash
-`run_in_background` job and a `Monitor`. One loop that waits for the whole run is killed after 2 minutes
-(exit 137), silently, and nothing wakes you. So run one round at a time with `.claude/scripts/ci-poll-round.sh`.
-Each round polls for about 90 s, prints one line and exits.
+Instead, check the run **once every 5 minutes** from a recurring cron. lean-ctx kills any shell after
+120 s, and that includes a Bash `run_in_background` job and a `Monitor`, so a loop that waits for the
+whole run dies silently. Back-to-back `Monitor` rounds survive that limit, but each round puts a block and
+a "still running" line in the chat every two minutes. The maintainer called that spam, so do not watch
+CI with `Monitor` rounds.
 
-Start each round with `Monitor`, with `timeout_ms: 115000`. You are woken when the round ends:
+When the watch starts, create one recurring `CronCreate` that fires every 5 minutes, off the :00 and :30
+marks (for example `2-57/5 * * * *`). Its prompt checks every watched run once:
 
 ```bash
-bash .claude/scripts/ci-poll-round.sh <id>
+bash .claude/scripts/ci-poll-round.sh <id> --once
 ```
 
-- `still-running pending=N`: no answer yet. Start the next round right away. Never put a guessed wait
-  between rounds.
-- `exit 137` or an expiry notice: the round was killed. Start the next round; it is not a CI result.
+Each check is **silent** unless something changed. No "still running" line, no status block: the
+interactive session or the AFK heartbeat reports progress on its own schedule. Act on the answer:
+
+- `still-running pending=N`: no answer yet. Say nothing; the next check comes in 5 minutes.
 - `failed>0`: a job failed. Go to Step 4 right away; do not wait for the rest.
 - `failed=0 pending=0`: everything except the release gates is done. Re-run Step 2. It lands on GREEN,
   or on WAITING ON RELEASE GATE when only `waiting` jobs remain.
 
-Give the user a one-line progress note when state meaningfully changes ("backend build done, frontend running"). Don't narrate every tick.
+Delete the cron (`CronDelete`) once every watched run has an answer. Report a result in one line when it
+lands ("CI green for b50137bff", or the failing job). Don't narrate the ticks in between.
 
 ## Step 3b — green is not the end: read the warnings
 

@@ -106,9 +106,9 @@ are reviewed is complete.
       2. `git fetch` and check `origin/main`. If it moved and the push would need a rebase or merge,
          that is a stop ("Trunk moved"): never rebase or merge on your own.
       3. Push, move the slice's Story to Resolved (`/ado-sync`), and start watching the CI run in the
-         background by invoking `/clean-ci` and following its Step 3: rounds of
-         `.claude/scripts/ci-poll-round.sh` under `Monitor`, re-armed until there is an answer. Never use a
-         home-made watcher, and never a guessed `CronCreate` check time. **Never use
+         background by invoking `/clean-ci` and following its Step 3: a silent 5-minute cron check
+         (`ci-poll-round.sh <id> --once`) that speaks only when the run has an answer. Never
+         `Monitor` rounds for CI (they spam the chat), never a home-made watcher. **Never use
          `gh run watch`**: on `main` the Standalone packaging jobs park at the release-approval gate
          (`waiting`), so the watch never exits and the Story stays Resolved for hours. Carry on with
          the next slice meanwhile; do not wait for CI.
@@ -196,8 +196,11 @@ under the scratchpad and appends `exit=$?` when it ends. Watch the job, never th
 - A job with several steps appends one `exit=` line per step. Watch for the last step's marker, or pass
   the pattern as the second argument.
 
-CI runs are watched by invoking `/clean-ci` and following its Step 3 (rounds of
-`.claude/scripts/ci-poll-round.sh`). Check every running job on each heartbeat as well. When a cron fires
+CI runs are watched by invoking `/clean-ci` and following its Step 3: one silent 5-minute cron check
+(`ci-poll-round.sh <id> --once`). It is separate from the 15-minute heartbeat: the check posts nothing
+unless a run has an answer, and the heartbeat stays the only regular status update. Fold the CI state into
+the heartbeat as one line. The same holds for `Monitor` rounds on long local jobs: re-arming one is not
+worth a chat line; say something only when the job ends. When a cron fires
 for a window that is already settled, ignore it.
 
 **Watching is never the work.** A CI watch, or a wait for a long local job, runs *beside* the next real
