@@ -87,9 +87,9 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                 projectCount,
                 project.NeedsItemTypes);
 
-            if (eligibility is RefreshEligibility.Skip skipped)
+            if (eligibility is RefreshEligibility.Skip { Reason: SkipReason.FreeTierExceeded })
             {
-                LogSkipped(skipped.Reason, project, projectCount);
+                Logger.LogError("Skipped Refreshing project {TeamId} because the no Premium License was found and there are already {TeamCount} projects", project.Id, projectCount);
                 return;
             }
 
@@ -104,6 +104,14 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
             {
                 try
                 {
+                    if (eligibility is RefreshEligibility.Skip)
+                    {
+                        outcome = KeptBecauseItNeedsItemTypes(project.Name);
+                        itemCount = project.Features.Count;
+                        success = true;
+                        return;
+                    }
+
                     var workItemService = serviceProvider.GetRequiredService<IWorkItemService>();
                     var deliveryRepository = serviceProvider.GetRequiredService<IDeliveryRepository>();
                     var deliveryRuleService = serviceProvider.GetRequiredService<IDeliveryRuleService>();
@@ -203,17 +211,6 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
             {
                 await CleanUpOrphanedFeatures();
             }
-        }
-
-        private void LogSkipped(SkipReason reason, Portfolio project, int projectCount)
-        {
-            if (reason == SkipReason.FreeTierExceeded)
-            {
-                Logger.LogError("Skipped Refreshing project {TeamId} because the no Premium License was found and there are already {TeamCount} projects", project.Id, projectCount);
-                return;
-            }
-
-            LogKeptBecauseItNeedsItemTypes(project.Name);
         }
 
         private void WarnWhenTheUpdateLeavesTheLargePortfolio(Portfolio project, PortfolioSize size)

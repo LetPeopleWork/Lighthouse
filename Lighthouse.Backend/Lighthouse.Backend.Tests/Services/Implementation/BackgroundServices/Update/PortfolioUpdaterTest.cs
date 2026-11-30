@@ -664,6 +664,34 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
         }
 
         [Test]
+        public void TriggerUpdate_PortfolioNeedsItemTypes_LeavesItsRefreshLogRowSayingSoWithoutRefreshingIt()
+        {
+            var project = CreateProject(Now.AddDays(-1));
+            project.NeedsItemTypes = true;
+            SetupProjects(project);
+
+            CreateSubject().TriggerUpdate(project.Id);
+
+            using (Assert.EnterMultipleScope())
+            {
+                refreshLogServiceMock.Verify(x => x.LogRefreshAsync(It.IsAny<RefreshLog>()), Times.Once);
+                Assert.That(recordedRefresh?.Type, Is.EqualTo(RefreshType.Portfolio));
+                Assert.That(recordedRefresh?.EntityId, Is.EqualTo(project.Id));
+                Assert.That(recordedRefresh?.EntityName, Is.EqualTo(project.Name));
+                Assert.That(recordedRefresh?.ItemCount, Is.EqualTo(project.Features.Count));
+                Assert.That(recordedRefresh?.Mode, Is.EqualTo(SyncMode.Delta));
+                Assert.That(recordedRefresh?.RecordsScanned, Is.Zero);
+                Assert.That(recordedRefresh?.RecordsFetched, Is.Zero);
+                Assert.That(recordedRefresh?.Success, Is.True);
+                Assert.That(recordedRefresh?.Cancelled, Is.False);
+                Assert.That(recordedRefresh?.Findings, Is.Null);
+                Assert.That(ReadReason(loggerMock), Is.EqualTo("needs item types"));
+                domainEventDispatcherMock.Verify(
+                    x => x.PublishAsync(It.IsAny<PortfolioFeaturesRefreshed>(), It.IsAny<CancellationToken>()), Times.Never);
+            }
+        }
+
+        [Test]
         public void TriggerUpdate_RecordsTheRefreshAtTheClocksInstant()
         {
             var project = CreateProject(Now.AddDays(-1));

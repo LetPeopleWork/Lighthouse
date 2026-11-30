@@ -305,6 +305,32 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             }
         }
 
+        [Test]
+        public void TriggerUpdate_TeamNeedsItemTypes_LeavesItsRefreshLogRowSayingSoWithoutReadingTheTracker()
+        {
+            var team = CreateTeam(Now.AddDays(-1));
+            team.NeedsItemTypes = true;
+            SetupTeams([team]);
+
+            CreateSubject().TriggerUpdate(team.Id);
+
+            using (Assert.EnterMultipleScope())
+            {
+                refreshLogServiceMock.Verify(x => x.LogRefreshAsync(It.IsAny<RefreshLog>()), Times.Once);
+                Assert.That(recordedRefresh?.Type, Is.EqualTo(RefreshType.Team));
+                Assert.That(recordedRefresh?.EntityId, Is.EqualTo(team.Id));
+                Assert.That(recordedRefresh?.EntityName, Is.EqualTo(team.Name));
+                Assert.That(recordedRefresh?.Mode, Is.EqualTo(SyncMode.Delta));
+                Assert.That(recordedRefresh?.RecordsScanned, Is.Zero);
+                Assert.That(recordedRefresh?.RecordsFetched, Is.Zero);
+                Assert.That(recordedRefresh?.Success, Is.True);
+                Assert.That(recordedRefresh?.Cancelled, Is.False);
+                Assert.That(recordedRefresh?.Findings, Is.Null);
+                Assert.That(ReadReason(), Is.EqualTo("needs item types"));
+                teamDataServiceMock.Verify(x => x.UpdateTeamData(It.IsAny<Team>()), Times.Never);
+            }
+        }
+
         private Mock<IConnectionHealthService> RegisterConnectionHealth()
         {
             var health = new Mock<IConnectionHealthService>();

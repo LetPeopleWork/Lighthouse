@@ -52,9 +52,9 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                 teamCount,
                 team.NeedsItemTypes);
 
-            if (eligibility is RefreshEligibility.Skip skipped)
+            if (eligibility is RefreshEligibility.Skip { Reason: SkipReason.FreeTierExceeded })
             {
-                LogSkipped(skipped.Reason, team, teamCount);
+                Logger.LogError("Skipped Refreshing team {TeamId} because the no Premium License was found and there are already {TeamCount} teams", team.Id, teamCount);
                 return;
             }
 
@@ -67,6 +67,14 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
 
             try
             {
+                if (eligibility is RefreshEligibility.Skip)
+                {
+                    outcome = KeptBecauseItNeedsItemTypes(team.Name);
+                    itemCount = team.WorkItems.Count;
+                    success = true;
+                    return;
+                }
+
                 var teamDataService = serviceProvider.GetRequiredService<ITeamDataService>();
                 outcome = await teamDataService.UpdateTeamData(team);
 
@@ -132,17 +140,6 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
 
                 await RecordConnectionHealth(team.WorkTrackingSystemConnection, success, cancelled);
             }
-        }
-
-        private void LogSkipped(SkipReason reason, Team team, int teamCount)
-        {
-            if (reason == SkipReason.FreeTierExceeded)
-            {
-                Logger.LogError("Skipped Refreshing team {TeamId} because the no Premium License was found and there are already {TeamCount} teams", team.Id, teamCount);
-                return;
-            }
-
-            LogKeptBecauseItNeedsItemTypes(team.Name);
         }
 
         protected override bool ShouldUpdateEntity(Team entity, RefreshSettings refreshSettings)

@@ -250,8 +250,13 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
             }
         }
 
-        protected void LogKeptBecauseItNeedsItemTypes(string unitName)
-            => Logger.LogInformation("Not refreshing {UnitName}: it reads no item types, so its data is kept until one is ticked", unitName);
+        // The unit is not fetched, but it still leaves its row in refresh history and on the round's line,
+        // so an administrator can see why its data did not move.
+        protected SyncOutcome KeptBecauseItNeedsItemTypes(string unitName)
+        {
+            Logger.LogInformation("Not refreshing {UnitName}: it reads no item types, so its data is kept until one is ticked", unitName);
+            return new SyncOutcome(SyncMode.Delta, 0, 0) { Reason = "needs item types" };
+        }
 
         protected static T GetServiceFromServiceScope<T>(IServiceScope scope) where T : notnull
         {
