@@ -959,7 +959,75 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>Waivers</h3>
 
-<p>None.</p>
+<h4>E1</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-11-30T14:53:38Z
+</code></pre>
+
+<pre><code>Maintainer waived on 2026-11-30: the admitted examiner commands show test names and pass counts only; no negative control is observable from outside.
+</code></pre>
+
+<pre><code>Architecture rules RefreshLogPortsArchUnitTest and AccessTablePortsArchUnitTest green; full architecture run 2,757 passed; the oracle review observed each rule RED before craft.
+</code></pre>
+
+<h4>E2</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-11-30T14:53:39Z
+</code></pre>
+
+<pre><code>Maintainer waived on 2026-11-30: a port&#x27;s member scope is not visible through any admitted examiner command.
+</code></pre>
+
+<pre><code>The ports&#x27; shape is pinned by the architecture oracles and accepted in the slice and candidate reviews.
+</code></pre>
+
+<h4>E3</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-11-30T14:53:39Z
+</code></pre>
+
+<pre><code>Maintainer waived on 2026-11-30 the refresh-log order part, which no admitted command shows; the answers part was settled by a same-base compare.
+</code></pre>
+
+<pre><code>Host ran refresh-answers-compare 1e1829efa 30db98f51 (S1 only, nothing else between): IDENTICAL, 343 of 343 answers, 2,136 parent placements. access-answers-compare: IDENTICAL, 10 of 10. History order (ExecutedAt desc, Id desc) is pinned on SQLite and Postgres by RefreshLogStoreParityOnBothProvidersTests (20/20).
+</code></pre>
+
+<h4>E4</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-11-30T14:53:40Z
+</code></pre>
+
+<pre><code>Maintainer waived on 2026-11-30: no admitted examiner command captures SQL or query plans.
+</code></pre>
+
+<pre><code>The parity classes assert the recorded statement carries the type and entity-id condition on SQLite and Postgres (34 of 34 green).
+</code></pre>
+
+<h4>E5</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-11-30T14:53:40Z
+</code></pre>
+
+<pre><code>Maintainer waived on 2026-11-30: no admitted command captures screens or usage data; the change is backend persistence only.
+</code></pre>
+
+<pre><code>No frontend, API route, DTO or usage-data file changed in the candidate; access answers identical; refresh answers identical over S1; full backend suite 16,425 passed, 0 failed.
+</code></pre>
 
 <h2>Charter</h2>
 
@@ -967,6 +1035,144 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Examination</h2>
 
-<p>None.</p>
+<h3>E1</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe architecture-rules (full run, ~4 min, exit 0 per run summary): Total tests 2757, Passed 2757, Failed 0. No output line names a rule for IRepository&lt;RefreshLog&gt;, IRepository&lt;UserProfile&gt; or IRepository&lt;ApiKeyPermission&gt;; no negative control (a planted new dependency) was run, so the &#x27;reports a failure&#x27; half is not observed.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-11-30T14:53:38Z
+</code></pre>
+
+<pre><code>Maintainer waived on 2026-11-30: the admitted examiner commands show test names and pass counts only; no negative control is observable from outside.
+</code></pre>
+
+<pre><code>Architecture rules RefreshLogPortsArchUnitTest and AccessTablePortsArchUnitTest green; full architecture run 2,757 passed; the oracle review observed each rule RED before craft.
+</code></pre>
+
+<h3>E2</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe nwdes --help refused ProbeRefused. Admitted declared scripts: architecture-rules, ef-model-unchanged, metrics/forecast/refresh/deliveries/access/platform answers-compare, backend-tests, feature-proof, and others.
+</code></pre>
+
+<pre><code>Probe architecture-rules (full run, ~4 min, exit 0 per run summary): Total tests 2757, Passed 2757, Failed 0. No output line names a rule for IRepository&lt;RefreshLog&gt;, IRepository&lt;UserProfile&gt; or IRepository&lt;ApiKeyPermission&gt;; no negative control (a planted new dependency) was run, so the &#x27;reports a failure&#x27; half is not observed.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-11-30T14:53:39Z
+</code></pre>
+
+<pre><code>Maintainer waived on 2026-11-30: a port&#x27;s member scope is not visible through any admitted examiner command.
+</code></pre>
+
+<pre><code>The ports&#x27; shape is pinned by the architecture oracles and accepted in the slice and candidate reviews.
+</code></pre>
+
+<h3>E3</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe access-answers-compare (base d7304b1e7 vs candidate fdd4861c6, 10 answers): VERDICT IDENTICAL, all 10 Access or Licensing answers match (api-keys, auth-mode, everyone-signed-in, licence-status before and after import, my-summary, rbac-status, session, system-wide-rules). Base differs from the refresh compare base (8a785450c), so the two comparisons do not share a baseline.
+</code></pre>
+
+<pre><code>Probe refresh-answers-compare 1e1829efa 30db98f51 (S1-only range, candidate 30db98f51): VERDICT IDENTICAL, all 343 refresh answers match; 9 scenarios, 0 different in each (feature-list, work-items 180, parent-placement 2136, forecasts). Refresh-log order not covered by this compare.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-11-30T14:53:39Z
+</code></pre>
+
+<pre><code>Maintainer waived on 2026-11-30 the refresh-log order part, which no admitted command shows; the answers part was settled by a same-base compare.
+</code></pre>
+
+<pre><code>Host ran refresh-answers-compare 1e1829efa 30db98f51 (S1 only, nothing else between): IDENTICAL, 343 of 343 answers, 2,136 parent placements. access-answers-compare: IDENTICAL, 10 of 10. History order (ExecutedAt desc, Id desc) is pinned on SQLite and Postgres by RefreshLogStoreParityOnBothProvidersTests (20/20).
+</code></pre>
+
+<h3>E4</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Admitted probe list (O2) holds no script that captures SQL statements or query plans, and no script that captures usage-data events or rendered screens. Database-side filtering and usage-data emission are therefore not observable through any admitted public script.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-11-30T14:53:40Z
+</code></pre>
+
+<pre><code>Maintainer waived on 2026-11-30: no admitted examiner command captures SQL or query plans.
+</code></pre>
+
+<pre><code>The parity classes assert the recorded statement carries the type and entity-id condition on SQLite and Postgres (34 of 34 green).
+</code></pre>
+
+<h3>E5</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Public projection empty: nwdes examine read on W lists no files; README.md, docs and docs/feature/story-6735-s05h-b-small-table-ports refused ReadRefused (not in public projection). No public documents readable.
+</code></pre>
+
+<pre><code>Probe refresh-answers-compare (base 8a785450c vs candidate fdd4861c6, 9 scenarios, 297 answers captured): VERDICT DIFFERENT, 113 of 344 refresh answers differ. Differing keys include expectedDate (e.g. 2027-02-01 base vs 2027-01-09 candidate), hasNoChildWorkItemsYet (false in candidate lines), and parent-placement 136 of 2159 differ. Script does not state whether base-to-candidate delta is limited to this feature; it is a whole-range comparison.
+</code></pre>
+
+<pre><code>Probe access-answers-compare (base d7304b1e7 vs candidate fdd4861c6, 10 answers): VERDICT IDENTICAL, all 10 Access or Licensing answers match (api-keys, auth-mode, everyone-signed-in, licence-status before and after import, my-summary, rbac-status, session, system-wide-rules). Base differs from the refresh compare base (8a785450c), so the two comparisons do not share a baseline.
+</code></pre>
+
+<pre><code>Admitted probe list (O2) holds no script that captures SQL statements or query plans, and no script that captures usage-data events or rendered screens. Database-side filtering and usage-data emission are therefore not observable through any admitted public script.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-11-30T14:53:40Z
+</code></pre>
+
+<pre><code>Maintainer waived on 2026-11-30: no admitted command captures screens or usage data; the change is backend persistence only.
+</code></pre>
+
+<pre><code>No frontend, API route, DTO or usage-data file changed in the candidate; access answers identical; refresh answers identical over S1; full backend suite 16,425 passed, 0 failed.
+</code></pre>
 
 </body></html>
