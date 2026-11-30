@@ -36,6 +36,7 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<IBlockedItemService> blockedItemServiceMock;
         private Mock<IRepository<WorkTrackingSystemConnection>> connectionRepositoryMock;
         private Mock<ITerminologyService> terminologyServiceMock;
+        private IDefaultSizeGuessStore defaultSizeGuessStore = null!;
 
         [SetUp]
         public void Setup()
@@ -66,6 +67,7 @@ namespace Lighthouse.Backend.Tests.API
             rbacAdministrationServiceMock
                 .Setup(x => x.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.Distinct().ToArray());
+            defaultSizeGuessStore = new Lighthouse.Backend.Tests.TestDoubles.SizeGuessFromTheColumns(id => portfolioRepoMock.Object.GetById(id) ?? portfolioRepoMock.Object.OneWithoutForecasts(id));
         }
 
         [Test]
@@ -518,6 +520,46 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public async Task UpdatePortfolio_OfAStoredPortfolio_StagesTheRequestedSizeGuessForThatPortfolio()
+        {
+            portfolioRepoMock.Setup(x => x.GetById(132)).Returns(new Portfolio { Id = 132 });
+            var storeMock = new Mock<IDefaultSizeGuessStore>();
+            defaultSizeGuessStore = storeMock.Object;
+            var request = new PortfolioSettingDto
+            {
+                Id = 132,
+                Name = "Updated Portfolio",
+                DefaultAmountOfWorkItemsPerFeature = 9,
+                UsePercentileToCalculateDefaultAmountOfWorkItems = true,
+                PercentileHistoryInDays = 40,
+                DefaultWorkItemPercentile = 80,
+                OverrideRealChildCountStates = ["Analysis"],
+            };
+
+            await CreateSubject().UpdatePortfolio(132, request);
+
+            storeMock.Verify(x => x.Stage(
+                UnitId.ForPortfolio(132),
+                It.Is<DefaultSizeGuessValues>(guess => guess.DefaultAmountOfWorkItemsPerFeature == 9
+                    && guess.UsePercentileToCalculateDefaultAmountOfWorkItems
+                    && guess.PercentileHistoryInDays == 40
+                    && guess.DefaultWorkItemPercentile == 80
+                    && guess.OverrideRealChildCountStates.Count == 1 && guess.OverrideRealChildCountStates[0] == "Analysis"),
+                It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Test]
+        public async Task UpdatePortfolio_PortfolioNotFound_StagesNoSizeGuess()
+        {
+            var storeMock = new Mock<IDefaultSizeGuessStore>();
+            defaultSizeGuessStore = storeMock.Object;
+
+            await CreateSubject().UpdatePortfolio(1, new PortfolioSettingDto());
+
+            storeMock.Verify(x => x.Stage(It.IsAny<UnitId>(), It.IsAny<DefaultSizeGuessValues>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Test]
         public async Task UpdatePortfolio_BlockedRuleSetFailsValidation_ReturnsBadRequest()
         {
             var portfolio = new Portfolio { Id = 1 };
@@ -964,7 +1006,7 @@ namespace Lighthouse.Backend.Tests.API
                 unitLifecycleMock.Object,
                 TestToday.Clock,
                 new OwnerSettingRefusals(connectionRepositoryMock.Object, terminologyServiceMock.Object),
-                new Lighthouse.Backend.Tests.TestDoubles.SizeGuessFromTheColumns(id => portfolioRepoMock.Object.GetById(id) ?? portfolioRepoMock.Object.OneWithoutForecasts(id))
+                defaultSizeGuessStore
             );
         }
 

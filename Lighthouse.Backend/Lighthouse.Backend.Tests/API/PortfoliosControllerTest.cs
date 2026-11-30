@@ -37,12 +37,14 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<IRbacAdministrationService> rbacAdministrationServiceMock;
         private Mock<IUnitLifecycle> unitLifecycleMock;
         private Mock<IForecastInputFingerprintStore> fingerprintStoreMock = null!;
+        private Mock<IDefaultSizeGuessStore> defaultSizeGuessStoreMock = null!;
 
 
         [SetUp]
         public void Setup()
         {
             fingerprintStoreMock = new Mock<IForecastInputFingerprintStore>();
+            defaultSizeGuessStoreMock = new Mock<IDefaultSizeGuessStore>();
             portfolioRepoMock = new Mock<IPortfolioRepository>();
             teamRepoMock = new Mock<IRepository<Team>>();
             portfolioUpdaterMock = new Mock<IPortfolioUpdater>();
@@ -161,6 +163,37 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(portfolioSettingDto.BlockedRuleSetJson, Does.Contain("Waiting"));
                 Assert.That(portfolioSettingDto.BlockedRuleSetJson, Does.Contain("Customer Input"));
             }
+        }
+
+        [Test]
+        public async Task CreatePortfolio_StagesTheRequestedSizeGuessForThePortfolioItCreates()
+        {
+            var request = new PortfolioSettingDto
+            {
+                Name = "New Portfolio",
+                WorkTrackingSystemConnectionId = 101,
+                DefaultAmountOfWorkItemsPerFeature = 6,
+                UsePercentileToCalculateDefaultAmountOfWorkItems = true,
+                PercentileHistoryInDays = 50,
+                DefaultWorkItemPercentile = 85,
+                OverrideRealChildCountStates = ["Ready"],
+            };
+            Portfolio? created = null;
+            unitLifecycleMock
+                .Setup(x => x.CreatePortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>()))
+                .Callback((Portfolio portfolio, CancellationToken _) => created = portfolio)
+                .ReturnsAsync((Portfolio portfolio, CancellationToken _) => new UnitSaveOutcome.UnitSaved(UnitId.ForPortfolio(portfolio.Id)));
+
+            await CreateSubject().CreatePortfolio(request);
+
+            defaultSizeGuessStoreMock.Verify(x => x.StageForNewPortfolio(
+                It.Is<Portfolio>(portfolio => portfolio == created),
+                It.Is<DefaultSizeGuessValues>(guess => guess.DefaultAmountOfWorkItemsPerFeature == 6
+                    && guess.UsePercentileToCalculateDefaultAmountOfWorkItems
+                    && guess.PercentileHistoryInDays == 50
+                    && guess.DefaultWorkItemPercentile == 85
+                    && guess.OverrideRealChildCountStates.Count == 1 && guess.OverrideRealChildCountStates[0] == "Ready"),
+                It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Test]
@@ -469,7 +502,7 @@ namespace Lighthouse.Backend.Tests.API
                 TestToday.Clock,
                 new OwnerSettingRefusals(workTrackingSystemConnectionRepoMock.Object, terminologyServiceMock.Object),
                 fingerprintStoreMock.Object,
-                Mock.Of<IDefaultSizeGuessStore>()
+                defaultSizeGuessStoreMock.Object
             );
         }
 
