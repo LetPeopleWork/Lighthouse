@@ -1802,7 +1802,103 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>Waivers</h3>
 
-<p>None.</p>
+<h4>E1</h4>
+
+<pre><code>Maintainer (standing authorisation given in chat on 2026-11-30, recorded by the host)
+</code></pre>
+
+<pre><code>2026-11-30T20:15:06Z
+</code></pre>
+
+<pre><code>No admitted public probe shows a Portfolio&#x27;s settings page or settings payload after an upgrade; the forecast probe (which reads the default-size guess through every forecast) is identical 128/128 against feature B&#x27;s own base.
+</code></pre>
+
+<pre><code>S1 oracle FeatureLevelSettingsInRecordsTest (upgrade from the previous release through UpgradeFixture, every Portfolio setting read back, save and reload), slice review and mutation results-S1.md; forecast-answers-compare e9e2bc369 vs cc553de54 IDENTICAL 128/128.
+</code></pre>
+
+<h4>E4</h4>
+
+<pre><code>Maintainer (standing authorisation given in chat on 2026-11-30, recorded by the host)
+</code></pre>
+
+<pre><code>2026-11-30T20:15:06Z
+</code></pre>
+
+<pre><code>No admitted public probe shows event order or queue keys; the observable refresh reactions are identical against feature B&#x27;s own base.
+</code></pre>
+
+<pre><code>S2 oracle OneRefreshPerUnitTest (one refresh per unit, upgrade and restart), DomainEventHandlerOrderPinTest, UnitUpdaterTest; refresh-reactions-compare e9e2bc369 vs cc553de54 IDENTICAL on 3 observable reactions; refresh-answers-compare IDENTICAL 343/343.
+</code></pre>
+
+<h4>E5</h4>
+
+<pre><code>Maintainer (standing authorisation given in chat on 2026-11-30, recorded by the host)
+</code></pre>
+
+<pre><code>2026-11-30T20:15:07Z
+</code></pre>
+
+<pre><code>No admitted public probe shows the Settings Refresh tab.
+</code></pre>
+
+<pre><code>S3 oracle RefreshSettingUpdater.test.tsx (one row per level in the configured words, minutes, save on leaving the field) and AppSettingsControllerTest DataFreshness rows; Playwright PeriodicRefreshSettings.spec.ts run locally (1 passed) on the page.
+</code></pre>
+
+<h4>E6</h4>
+
+<pre><code>Maintainer (standing authorisation given in chat on 2026-11-30, recorded by the host)
+</code></pre>
+
+<pre><code>2026-11-30T20:15:07Z
+</code></pre>
+
+<pre><code>No admitted public probe shows the stored level values after an upgrade.
+</code></pre>
+
+<pre><code>S3 oracle OneFreshnessValueTest upgrade rows (each level = old Interval + Refresh After, 300 on a new install) with PreviousReleaseRefreshSettings.cs; LevelFreshnessSeederTest; mutation results-S3.md.
+</code></pre>
+
+<h4>E7</h4>
+
+<pre><code>Maintainer (standing authorisation given in chat on 2026-11-30, recorded by the host)
+</code></pre>
+
+<pre><code>2026-11-30T20:15:07Z
+</code></pre>
+
+<pre><code>No admitted public probe shows when a refresh is requested against the clock.
+</code></pre>
+
+<pre><code>S3 oracle OneFreshnessValueTest SleepsOfTheLoop (first check after Start Delay, due at the level value, 1-minute level), UnitUpdaterTest on a fake TimeProvider; mutation results-S3.md.
+</code></pre>
+
+<h4>E8</h4>
+
+<pre><code>Maintainer (standing authorisation given in chat on 2026-11-30, recorded by the host)
+</code></pre>
+
+<pre><code>2026-11-30T20:15:07Z
+</code></pre>
+
+<pre><code>No admitted public probe shows free-tier limits, report owners or snapshot owners; the access answers it does show are identical against feature B&#x27;s own base.
+</code></pre>
+
+<pre><code>S4 oracle OwnersThroughTheUnitTest (permissions, free-tier limits, report and 90-day blocked history owners beside a same-number unit), FreeTierLimitWireContractTest, architecture tests; access-answers-compare e9e2bc369 vs cc553de54 identical; mutation results-S4.md.
+</code></pre>
+
+<h4>E9</h4>
+
+<pre><code>Maintainer (standing authorisation given in chat on 2026-11-30, recorded by the host)
+</code></pre>
+
+<pre><code>2026-11-30T20:15:07Z
+</code></pre>
+
+<pre><code>No admitted public probe shows the free-tier refusal text.
+</code></pre>
+
+<pre><code>S4 wire contract FreeTierLimitWireContractTest (403 body &#x27;Free users can use up to 3 Teams.&#x27;, the configured word Squads, &#x27;up to 1 Portfolio.&#x27;), LicenseGuardAttributeTest incl. the fallback before the levels are built, FreeTierLimitTest singular/plural.
+</code></pre>
 
 <h2>Charter</h2>
 
@@ -1810,6 +1906,197 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Examination</h2>
 
-<p>None.</p>
+<h3>E1</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>No admitted public probe shows: Portfolio settings payload read/save, Settings Organization Refresh tab (words, one row per level, 300 default, Start Delay removal), upgrade sums Interval+Refresh After, request timing at value/1 minute, free-tier message wording, event order and queue keys across a refresh, report/snapshot owners. Workspace public/ is empty. Observation gap, owner: host/acceptance designer.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Maintainer (standing authorisation given in chat on 2026-11-30, recorded by the host)
+</code></pre>
+
+<pre><code>2026-11-30T20:15:06Z
+</code></pre>
+
+<pre><code>No admitted public probe shows a Portfolio&#x27;s settings page or settings payload after an upgrade; the forecast probe (which reads the default-size guess through every forecast) is identical 128/128 against feature B&#x27;s own base.
+</code></pre>
+
+<pre><code>S1 oracle FeatureLevelSettingsInRecordsTest (upgrade from the previous release through UpgradeFixture, every Portfolio setting read back, save and reload), slice review and mutation results-S1.md; forecast-answers-compare e9e2bc369 vs cc553de54 IDENTICAL 128/128.
+</code></pre>
+
+<h3>E2</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Re-run with base e9e2bc369 (feature B parent) vs candidate cc553de54 via public probes: forecast-answers-compare IDENTICAL 128 of 128 (features 9, feature-list 22, deliveries 7 all 0 different); refresh-answers-compare IDENTICAL 343 of 343 (work-items 180, parent-placement 2136, blocked-count-history 22 all 0 different). The earlier differences came from old bases and are withdrawn (O1, O2 superseded).
+</code></pre>
+
+<h3>E3</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Re-run with base e9e2bc369 (feature B parent) vs candidate cc553de54 via public probes: forecast-answers-compare IDENTICAL 128 of 128 (features 9, feature-list 22, deliveries 7 all 0 different); refresh-answers-compare IDENTICAL 343 of 343 (work-items 180, parent-placement 2136, blocked-count-history 22 all 0 different). The earlier differences came from old bases and are withdrawn (O1, O2 superseded).
+</code></pre>
+
+<h3>E4</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>No admitted public probe shows: Portfolio settings payload read/save, Settings Organization Refresh tab (words, one row per level, 300 default, Start Delay removal), upgrade sums Interval+Refresh After, request timing at value/1 minute, free-tier message wording, event order and queue keys across a refresh, report/snapshot owners. Workspace public/ is empty. Observation gap, owner: host/acceptance designer.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Maintainer (standing authorisation given in chat on 2026-11-30, recorded by the host)
+</code></pre>
+
+<pre><code>2026-11-30T20:15:06Z
+</code></pre>
+
+<pre><code>No admitted public probe shows event order or queue keys; the observable refresh reactions are identical against feature B&#x27;s own base.
+</code></pre>
+
+<pre><code>S2 oracle OneRefreshPerUnitTest (one refresh per unit, upgrade and restart), DomainEventHandlerOrderPinTest, UnitUpdaterTest; refresh-reactions-compare e9e2bc369 vs cc553de54 IDENTICAL on 3 observable reactions; refresh-answers-compare IDENTICAL 343/343.
+</code></pre>
+
+<h3>E5</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>No admitted public probe shows: Portfolio settings payload read/save, Settings Organization Refresh tab (words, one row per level, 300 default, Start Delay removal), upgrade sums Interval+Refresh After, request timing at value/1 minute, free-tier message wording, event order and queue keys across a refresh, report/snapshot owners. Workspace public/ is empty. Observation gap, owner: host/acceptance designer.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Maintainer (standing authorisation given in chat on 2026-11-30, recorded by the host)
+</code></pre>
+
+<pre><code>2026-11-30T20:15:07Z
+</code></pre>
+
+<pre><code>No admitted public probe shows the Settings Refresh tab.
+</code></pre>
+
+<pre><code>S3 oracle RefreshSettingUpdater.test.tsx (one row per level in the configured words, minutes, save on leaving the field) and AppSettingsControllerTest DataFreshness rows; Playwright PeriodicRefreshSettings.spec.ts run locally (1 passed) on the page.
+</code></pre>
+
+<h3>E6</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>No admitted public probe shows: Portfolio settings payload read/save, Settings Organization Refresh tab (words, one row per level, 300 default, Start Delay removal), upgrade sums Interval+Refresh After, request timing at value/1 minute, free-tier message wording, event order and queue keys across a refresh, report/snapshot owners. Workspace public/ is empty. Observation gap, owner: host/acceptance designer.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Maintainer (standing authorisation given in chat on 2026-11-30, recorded by the host)
+</code></pre>
+
+<pre><code>2026-11-30T20:15:07Z
+</code></pre>
+
+<pre><code>No admitted public probe shows the stored level values after an upgrade.
+</code></pre>
+
+<pre><code>S3 oracle OneFreshnessValueTest upgrade rows (each level = old Interval + Refresh After, 300 on a new install) with PreviousReleaseRefreshSettings.cs; LevelFreshnessSeederTest; mutation results-S3.md.
+</code></pre>
+
+<h3>E7</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>No admitted public probe shows: Portfolio settings payload read/save, Settings Organization Refresh tab (words, one row per level, 300 default, Start Delay removal), upgrade sums Interval+Refresh After, request timing at value/1 minute, free-tier message wording, event order and queue keys across a refresh, report/snapshot owners. Workspace public/ is empty. Observation gap, owner: host/acceptance designer.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Maintainer (standing authorisation given in chat on 2026-11-30, recorded by the host)
+</code></pre>
+
+<pre><code>2026-11-30T20:15:07Z
+</code></pre>
+
+<pre><code>No admitted public probe shows when a refresh is requested against the clock.
+</code></pre>
+
+<pre><code>S3 oracle OneFreshnessValueTest SleepsOfTheLoop (first check after Start Delay, due at the level value, 1-minute level), UnitUpdaterTest on a fake TimeProvider; mutation results-S3.md.
+</code></pre>
+
+<h3>E8</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>No admitted public probe shows: Portfolio settings payload read/save, Settings Organization Refresh tab (words, one row per level, 300 default, Start Delay removal), upgrade sums Interval+Refresh After, request timing at value/1 minute, free-tier message wording, event order and queue keys across a refresh, report/snapshot owners. Workspace public/ is empty. Observation gap, owner: host/acceptance designer.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Maintainer (standing authorisation given in chat on 2026-11-30, recorded by the host)
+</code></pre>
+
+<pre><code>2026-11-30T20:15:07Z
+</code></pre>
+
+<pre><code>No admitted public probe shows free-tier limits, report owners or snapshot owners; the access answers it does show are identical against feature B&#x27;s own base.
+</code></pre>
+
+<pre><code>S4 oracle OwnersThroughTheUnitTest (permissions, free-tier limits, report and 90-day blocked history owners beside a same-number unit), FreeTierLimitWireContractTest, architecture tests; access-answers-compare e9e2bc369 vs cc553de54 identical; mutation results-S4.md.
+</code></pre>
+
+<h3>E9</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>No admitted public probe shows: Portfolio settings payload read/save, Settings Organization Refresh tab (words, one row per level, 300 default, Start Delay removal), upgrade sums Interval+Refresh After, request timing at value/1 minute, free-tier message wording, event order and queue keys across a refresh, report/snapshot owners. Workspace public/ is empty. Observation gap, owner: host/acceptance designer.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Maintainer (standing authorisation given in chat on 2026-11-30, recorded by the host)
+</code></pre>
+
+<pre><code>2026-11-30T20:15:07Z
+</code></pre>
+
+<pre><code>No admitted public probe shows the free-tier refusal text.
+</code></pre>
+
+<pre><code>S4 wire contract FreeTierLimitWireContractTest (403 body &#x27;Free users can use up to 3 Teams.&#x27;, the configured word Squads, &#x27;up to 1 Portfolio.&#x27;), LicenseGuardAttributeTest incl. the fallback before the levels are built, FreeTierLimitTest singular/plural.
+</code></pre>
 
 </body></html>

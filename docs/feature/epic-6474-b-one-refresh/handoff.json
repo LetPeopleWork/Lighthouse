@@ -928,7 +928,7 @@
 "counters": {
 "D": 6,
 "E": 9,
-"F": 715,
+"F": 734,
 "K": 6,
 "L": 13,
 "N": 21,
@@ -4710,6 +4710,111 @@
 }
 }
 },
+"examination": {
+"E1": {
+"class": "observation_gap",
+"observations": [
+"F734"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F716",
+"coverage": "F719",
+"reason": "F718",
+"waived_at": "F717"
+}
+},
+"E2": {
+"observations": [
+"F733"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F733"
+],
+"verdict": "met"
+},
+"E4": {
+"class": "observation_gap",
+"observations": [
+"F734"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F716",
+"coverage": "F721",
+"reason": "F720",
+"waived_at": "F717"
+}
+},
+"E5": {
+"class": "observation_gap",
+"observations": [
+"F734"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F716",
+"coverage": "F724",
+"reason": "F723",
+"waived_at": "F722"
+}
+},
+"E6": {
+"class": "observation_gap",
+"observations": [
+"F734"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F716",
+"coverage": "F726",
+"reason": "F725",
+"waived_at": "F722"
+}
+},
+"E7": {
+"class": "observation_gap",
+"observations": [
+"F734"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F716",
+"coverage": "F728",
+"reason": "F727",
+"waived_at": "F722"
+}
+},
+"E8": {
+"class": "observation_gap",
+"observations": [
+"F734"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F716",
+"coverage": "F730",
+"reason": "F729",
+"waived_at": "F722"
+}
+},
+"E9": {
+"class": "observation_gap",
+"observations": [
+"F734"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F716",
+"coverage": "F732",
+"reason": "F731",
+"waived_at": "F722"
+}
+}
+},
 "expectations": {
 "rows": [
 {
@@ -4784,7 +4889,51 @@
 ],
 "text": "F404"
 }
-]
+],
+"waivers": {
+"E1": {
+"by": "F716",
+"coverage": "F719",
+"reason": "F718",
+"waived_at": "F717"
+},
+"E4": {
+"by": "F716",
+"coverage": "F721",
+"reason": "F720",
+"waived_at": "F717"
+},
+"E5": {
+"by": "F716",
+"coverage": "F724",
+"reason": "F723",
+"waived_at": "F722"
+},
+"E6": {
+"by": "F716",
+"coverage": "F726",
+"reason": "F725",
+"waived_at": "F722"
+},
+"E7": {
+"by": "F716",
+"coverage": "F728",
+"reason": "F727",
+"waived_at": "F722"
+},
+"E8": {
+"by": "F716",
+"coverage": "F730",
+"reason": "F729",
+"waived_at": "F722"
+},
+"E9": {
+"by": "F716",
+"coverage": "F732",
+"reason": "F731",
+"waived_at": "F722"
+}
+}
 },
 "facts": {
 "F1": "Epic 6474 feature B: slices 10, 12, 16 and 13 of docs/feature/epic-6474-one-structure. Feature-level settings move to an extension keyed by unit id; one refresh per unit with steps chosen by level; one organisation setting says how fresh the data must be; permissions, free-tier limits, reports and history resolve through the unit and its level.",
@@ -5370,8 +5519,27 @@
 "F713": "The shared kernel reaches no feature module; the access and licensing rules reach only the shared kernel and the base library; the kernel catalogue, the access and licensing lists and every published set match the compiled code both ways, and each check names a planted type that breaks it",
 "F714": "Access, free-tier limits and reports keep resolving owners through one shared unit id that no feature module can reach around",
 "F715": "A kernel type that reaches a feature module through a generic argument or an attribute the type scan does not read",
+"F716": "Maintainer (standing authorisation given in chat on 2026-11-30, recorded by the host)",
+"F717": "2026-11-30T20:15:06Z",
+"F718": "No admitted public probe shows a Portfolio's settings page or settings payload after an upgrade; the forecast probe (which reads the default-size guess through every forecast) is identical 128/128 against feature B's own base.",
+"F719": "S1 oracle FeatureLevelSettingsInRecordsTest (upgrade from the previous release through UpgradeFixture, every Portfolio setting read back, save and reload), slice review and mutation results-S1.md; forecast-answers-compare e9e2bc369 vs cc553de54 IDENTICAL 128/128.",
 "F72": "Two new tables; Create-Migration.ps1 generates the migration files",
+"F720": "No admitted public probe shows event order or queue keys; the observable refresh reactions are identical against feature B's own base.",
+"F721": "S2 oracle OneRefreshPerUnitTest (one refresh per unit, upgrade and restart), DomainEventHandlerOrderPinTest, UnitUpdaterTest; refresh-reactions-compare e9e2bc369 vs cc553de54 IDENTICAL on 3 observable reactions; refresh-answers-compare IDENTICAL 343/343.",
+"F722": "2026-11-30T20:15:07Z",
+"F723": "No admitted public probe shows the Settings Refresh tab.",
+"F724": "S3 oracle RefreshSettingUpdater.test.tsx (one row per level in the configured words, minutes, save on leaving the field) and AppSettingsControllerTest DataFreshness rows; Playwright PeriodicRefreshSettings.spec.ts run locally (1 passed) on the page.",
+"F725": "No admitted public probe shows the stored level values after an upgrade.",
+"F726": "S3 oracle OneFreshnessValueTest upgrade rows (each level = old Interval + Refresh After, 300 on a new install) with PreviousReleaseRefreshSettings.cs; LevelFreshnessSeederTest; mutation results-S3.md.",
+"F727": "No admitted public probe shows when a refresh is requested against the clock.",
+"F728": "S3 oracle OneFreshnessValueTest SleepsOfTheLoop (first check after Start Delay, due at the level value, 1-minute level), UnitUpdaterTest on a fake TimeProvider; mutation results-S3.md.",
+"F729": "No admitted public probe shows free-tier limits, report owners or snapshot owners; the access answers it does show are identical against feature B's own base.",
 "F73": "Dual-written with DefaultSizeGuess and ForecastFingerprint",
+"F730": "S4 oracle OwnersThroughTheUnitTest (permissions, free-tier limits, report and 90-day blocked history owners beside a same-number unit), FreeTierLimitWireContractTest, architecture tests; access-answers-compare e9e2bc369 vs cc553de54 identical; mutation results-S4.md.",
+"F731": "No admitted public probe shows the free-tier refusal text.",
+"F732": "S4 wire contract FreeTierLimitWireContractTest (403 body 'Free users can use up to 3 Teams.', the configured word Squads, 'up to 1 Portfolio.'), LicenseGuardAttributeTest incl. the fallback before the levels are built, FreeTierLimitTest singular/plural.",
+"F733": "Re-run with base e9e2bc369 (feature B parent) vs candidate cc553de54 via public probes: forecast-answers-compare IDENTICAL 128 of 128 (features 9, feature-list 22, deliveries 7 all 0 different); refresh-answers-compare IDENTICAL 343 of 343 (work-items 180, parent-placement 2136, blocked-count-history 22 all 0 different). The earlier differences came from old bases and are withdrawn (O1, O2 superseded).",
+"F734": "No admitted public probe shows: Portfolio settings payload read/save, Settings Organization Refresh tab (words, one row per level, 300 default, Start Delay removal), upgrade sums Interval+Refresh After, request timing at value/1 minute, free-tier message wording, event order and queue keys across a refresh, report/snapshot owners. Workspace public/ is empty. Observation gap, owner: host/acceptance designer.",
 "F74": "Reads DefaultSizeGuess",
 "F75": "Reads and sets the fingerprint through the store",
 "F76": "Reads the dual-written copy until the column-removal release",
