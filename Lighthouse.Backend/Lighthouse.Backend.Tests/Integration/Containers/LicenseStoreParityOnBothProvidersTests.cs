@@ -82,6 +82,19 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         }
 
         [Test]
+        public async Task A_changed_current_licence_is_read_back_by_the_next_reader_once_saved([Values] Database database)
+        {
+            await using var instance = await GivenTheStoredLicence(database);
+
+            instance.OverwriteCurrentAndSave(AnotherImportedLicence());
+
+            Assert.That(
+                instance.LicencesAsRead(),
+                Is.EqualTo(new[] { Describe(AnotherImportedLicence()) }),
+                $"On {database}, a third reader did not see exactly one licence carrying the new fields after the current licence was overwritten and saved. Importing over a stored licence would then keep the old licence or add a second row. Current must return the tracked row, so that Save writes its changed fields.");
+        }
+
+        [Test]
         public async Task A_removed_licence_is_gone_for_the_next_reader_once_saved([Values] Database database)
         {
             await using var instance = await GivenTheStoredLicence(database);
@@ -113,6 +126,17 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             ValidFrom = new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc),
             LicenseNumber = "LH-0042",
             Signature = "c2lnbmF0dXJl",
+        };
+
+        private static LicenseInformation AnotherImportedLicence() => new()
+        {
+            Name = "Grace Hopper",
+            Email = "grace@example.com",
+            Organization = "Compiler Works Inc",
+            ExpiryDate = new DateTime(2028, 1, 31, 0, 0, 0, DateTimeKind.Utc),
+            ValidFrom = new DateTime(2027, 2, 1, 0, 0, 0, DateTimeKind.Utc),
+            LicenseNumber = "LH-0099",
+            Signature = "b3RoZXJzaWc=",
         };
 
         private static string Describe(LicenseInformation licence)
@@ -190,6 +214,23 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 var store = new Store(PortOf(scope));
 
                 store.Add(licence);
+                store.Save();
+            }
+
+            public void OverwriteCurrentAndSave(LicenseInformation imported)
+            {
+                using var scope = provider.CreateScope();
+                var store = new Store(PortOf(scope));
+
+                var current = (LicenseInformation)store.Current()!;
+                current.Name = imported.Name;
+                current.Email = imported.Email;
+                current.LicenseNumber = imported.LicenseNumber;
+                current.Organization = imported.Organization;
+                current.ExpiryDate = imported.ExpiryDate;
+                current.ValidFrom = imported.ValidFrom;
+                current.Signature = imported.Signature;
+
                 store.Save();
             }
 

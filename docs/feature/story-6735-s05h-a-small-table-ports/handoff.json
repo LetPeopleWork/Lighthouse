@@ -300,13 +300,13 @@
 "L3/F55",
 "L3/F56"
 ],
-"still_passes_if": "F366",
+"still_passes_if": "F374",
 "test": "LicenseStoreParityOnBothProvidersTests",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/LicenseStoreParityOnBothProvidersTests.cs"
 },
-"expected": "F364",
-"stimulus": "F363",
-"user_result": "F365"
+"expected": "F372",
+"stimulus": "F371",
+"user_result": "F373"
 },
 {
 "covers": [
@@ -332,7 +332,7 @@
 "C": 2,
 "D": 10,
 "E": 6,
-"F": 370,
+"F": 374,
 "K": 5,
 "L": 4,
 "P": 3,
@@ -2445,15 +2445,15 @@
 "F360": "No production type outside the composition root and the persistence adapters asks for the generic repository of the licence; a caller of another table is never named",
 "F361": "The licence is kept through a named store, and a new dependency on the generic licence repository is refused",
 "F362": "A rule that names every type holding any repository, or none at all, with the licence service still holding the generic repository",
-"F363": "On SQLite and Postgres: read the current licence over one stored row and over none, add then save, remove by id then save, save with another table pending, read back in a second scope",
-"F364": "Current gives the same row as the first of all rows and nothing for an empty table; an added licence is read back with every field; a removed licence is gone after save; one save writes the other pending change",
-"F365": "Licence answers and stored rows are the same as before the move on both providers",
-"F366": "A store whose Current throws on an empty table, orders the rows, or whose Save writes only the licence table",
 "F367": "Run the Licensing boundary rule after the licence service stops depending on the generic repository",
 "F368": "The list of Application edges below it no longer names the generic repository, and the compiled code agrees",
 "F369": "Licensing's module boundary stays exact after the move",
 "F37": "The parity class fails on that provider with the recorded statement",
 "F370": "A list that keeps the generic repository edge while the code no longer reaches it",
+"F371": "On SQLite and Postgres: read the current licence over one stored row and over none, add then save, remove by id then save, save with another table pending, import a second licence over the stored one then save, read back in a second or third scope",
+"F372": "Current gives the same row as the first of all rows and nothing for an empty table; an added licence is read back with every field; a removed licence is gone after save; one save writes the other pending change; a licence overwritten with a second import is read back as exactly one row carrying the new fields",
+"F373": "Licence answers and stored rows are the same as before the move on both providers, including a licence imported over an existing one",
+"F374": "A store whose Current throws on an empty table, orders the rows, returns an untracked row so that a changed licence is never saved, or whose Save writes only the licence table",
 "F38": "Rows a named port read returns for a key or for all rows, on SQLite and on Postgres",
 "F39": "Which SQL text produced it unless the recorded statement is read; the order of an unordered read",
 "F4": "The three callers that inject the generic IRepository<Feature> use IFeatureRepository instead",

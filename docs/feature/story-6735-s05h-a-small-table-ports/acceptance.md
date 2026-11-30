@@ -553,15 +553,15 @@ A rule that names every type holding any repository, or none at all, with the li
 P3
 
 ```text
-On SQLite and Postgres: read the current licence over one stored row and over none, add then save, remove by id then save, save with another table pending, read back in a second scope
+On SQLite and Postgres: read the current licence over one stored row and over none, add then save, remove by id then save, save with another table pending, import a second licence over the stored one then save, read back in a second or third scope
 ```
 
 ```text
-Current gives the same row as the first of all rows and nothing for an empty table; an added licence is read back with every field; a removed licence is gone after save; one save writes the other pending change
+Current gives the same row as the first of all rows and nothing for an empty table; an added licence is read back with every field; a removed licence is gone after save; one save writes the other pending change; a licence overwritten with a second import is read back as exactly one row carrying the new fields
 ```
 
 ```text
-Licence answers and stored rows are the same as before the move on both providers
+Licence answers and stored rows are the same as before the move on both providers, including a licence imported over an existing one
 ```
 
 ##### Disposition
@@ -573,7 +573,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/Licens
 LicenseStoreParityOnBothProvidersTests
 
 ```text
-A store whose Current throws on an empty table, orders the rows, or whose Save writes only the licence table
+A store whose Current throws on an empty table, orders the rows, returns an untracked row so that a changed licence is never saved, or whose Save writes only the licence table
 ```
 
 ###### Obligations
