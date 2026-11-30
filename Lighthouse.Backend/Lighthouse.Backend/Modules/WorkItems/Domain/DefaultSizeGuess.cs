@@ -40,8 +40,11 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain
 
         /// <summary>The guess a Portfolio of the previous release held in its own columns.</summary>
         public static DefaultSizeGuess CopiedFrom(Portfolio portfolio)
-            => FromValues(portfolio.Id, portfolio.DefaultAmountOfWorkItemsPerFeature, portfolio.UsePercentileToCalculateDefaultAmountOfWorkItems,
-                portfolio.PercentileHistoryInDays, portfolio.DefaultWorkItemPercentile, portfolio.OverrideRealChildCountStates);
+        {
+            var guess = new DefaultSizeGuess { PortfolioId = portfolio.Id };
+            guess.TakeTheColumnsOf(portfolio);
+            return guess;
+        }
 
         public void Take(int defaultAmountOfWorkItemsPerFeature, bool usePercentile, int? percentileHistoryInDays, int defaultWorkItemPercentile, IReadOnlyList<string> overrideRealChildCountStates)
         {
