@@ -1287,7 +1287,6 @@ namespace Lighthouse.Backend
             builder.Services.AddScoped<IRepository<TerminologyEntry>, TerminologyRepository>();
             builder.Services.AddScoped<IDeliveryRepository, DeliveryRepository>();
             builder.Services.AddScoped<IDeliveryMetricSnapshotRepository, DeliveryMetricSnapshotRepository>();
-            builder.Services.AddScoped<IRepository<RefreshLog>, RefreshLogRepository>();
             builder.Services.AddScoped<ConnectionHealthVerdictRepository>();
             builder.Services.AddScoped<IRepository<ConnectionHealthVerdict>>(services => services.GetRequiredService<ConnectionHealthVerdictRepository>());
             builder.Services.AddScoped<IRepository<UserProfile>, UserProfileRepository>();
