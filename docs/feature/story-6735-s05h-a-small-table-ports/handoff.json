@@ -362,7 +362,7 @@
 "C": 2,
 "D": 10,
 "E": 6,
-"F": 388,
+"F": 391,
 "K": 6,
 "L": 6,
 "P": 3,
@@ -2131,6 +2131,56 @@
 }
 }
 },
+"examination": {
+"E1": {
+"class": "observation_gap",
+"observations": [
+"F389",
+"F390"
+],
+"verdict": "unmet"
+},
+"E2": {
+"class": "observation_gap",
+"observations": [
+"F389",
+"F391"
+],
+"verdict": "unmet"
+},
+"E3": {
+"class": "observation_gap",
+"observations": [
+"F389",
+"F391"
+],
+"verdict": "unmet"
+},
+"E4": {
+"class": "observation_gap",
+"observations": [
+"F390",
+"F391"
+],
+"verdict": "unmet"
+},
+"E5": {
+"class": "observation_gap",
+"observations": [
+"F390",
+"F391"
+],
+"verdict": "unmet"
+},
+"E6": {
+"class": "observation_gap",
+"observations": [
+"F390",
+"F391"
+],
+"verdict": "unmet"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -2507,7 +2557,10 @@
 "F386": "The table holds exactly one licence and it carries every field of the imported licence, the stored licence's fields are gone",
 "F387": "Importing a new licence over an existing one replaces it, on both providers, as before the move",
 "F388": "A service that always adds the imported licence instead of overwriting the stored one: the import fails on the duplicate and the table keeps the old licence or holds two rows",
+"F389": "Probe architecture-rules (full run, no fragment) on candidate: Total tests 2743, Passed 2743, Failed 0. Output names rule Only_the_composition_root_and_the_persistence_adapters_may_hold_a_repository with 6 fixture rows (OptionalFeatureRepository True; UsageDataGate, DefaultOptionalFeatureApplier, OptionalFeaturesController False; Program True; OptionalFeatureReader in persistence adapters). Rule The_guard_knows_each_store_port_of_the_small_tables passed for IBlackoutPeriodStore, IRecurringBlackoutRuleStore, IAppSettingStore, IOptionalFeatureStore, IOAuthCredentialStore, ILicenseStore. Output shows test names and fixture args only; no assertion text. No failure rows. Three-Feature-caller and IRepository<LicenseInformation> rows are not named in the output.",
 "F39": "Which SQL text produced it unless the recorded statement is read; the order of an unordered read",
+"F390": "Probe backend-tests ParityOnBothProviders on candidate: Total tests 92, Passed 92, Failed 0, exit 0. Passed row names cover Sqlite and Postgres for BlackoutPeriods and RecurringBlackoutRules (lookup by id, removing an absent id leaves table unchanged), lookup by key sends its key condition to the database, lookup for a connection sends its connection condition to the database (Sqlite), lookup by key gives the single row that filtering all rows gives, saving a changed credential keeps stored token strings byte for byte (Sqlite, Postgres), a changed current licence and a removed licence are read back by the next reader once saved (Sqlite, Postgres). Output shows test names and pass status only: no SQL text, row values, API response bodies or before-change capture. No OptionalFeature or AppSetting rows named in output.",
+"F391": "Workspace public folder is empty; nwdes examine read returned no document for the root. Declared runners are the only probe surfaces: architecture-rules and backend-tests. No declared runner captures HTTP API responses, live SQL statements, caller constructor declarations or pre-change data. Feature charter is None.",
 "F4": "The three callers that inject the generic IRepository<Feature> use IFeatureRepository instead",
 "F40": "Which production types depend on IRepository<X> for the slice tables, read from IL of the production assembly",
 "F41": "A repository obtained through a variable of another type or by reflection",

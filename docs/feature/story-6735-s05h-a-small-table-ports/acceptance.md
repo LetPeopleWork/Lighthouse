@@ -810,4 +810,122 @@ None.
 
 ## Examination
 
+### E1
+
+unmet
+
+#### Observations
+
+```text
+Probe architecture-rules (full run, no fragment) on candidate: Total tests 2743, Passed 2743, Failed 0. Output names rule Only_the_composition_root_and_the_persistence_adapters_may_hold_a_repository with 6 fixture rows (OptionalFeatureRepository True; UsageDataGate, DefaultOptionalFeatureApplier, OptionalFeaturesController False; Program True; OptionalFeatureReader in persistence adapters). Rule The_guard_knows_each_store_port_of_the_small_tables passed for IBlackoutPeriodStore, IRecurringBlackoutRuleStore, IAppSettingStore, IOptionalFeatureStore, IOAuthCredentialStore, ILicenseStore. Output shows test names and fixture args only; no assertion text. No failure rows. Three-Feature-caller and IRepository<LicenseInformation> rows are not named in the output.
+```
+
+```text
+Probe backend-tests ParityOnBothProviders on candidate: Total tests 92, Passed 92, Failed 0, exit 0. Passed row names cover Sqlite and Postgres for BlackoutPeriods and RecurringBlackoutRules (lookup by id, removing an absent id leaves table unchanged), lookup by key sends its key condition to the database, lookup for a connection sends its connection condition to the database (Sqlite), lookup by key gives the single row that filtering all rows gives, saving a changed credential keeps stored token strings byte for byte (Sqlite, Postgres), a changed current licence and a removed licence are read back by the next reader once saved (Sqlite, Postgres). Output shows test names and pass status only: no SQL text, row values, API response bodies or before-change capture. No OptionalFeature or AppSetting rows named in output.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E2
+
+unmet
+
+#### Observations
+
+```text
+Probe architecture-rules (full run, no fragment) on candidate: Total tests 2743, Passed 2743, Failed 0. Output names rule Only_the_composition_root_and_the_persistence_adapters_may_hold_a_repository with 6 fixture rows (OptionalFeatureRepository True; UsageDataGate, DefaultOptionalFeatureApplier, OptionalFeaturesController False; Program True; OptionalFeatureReader in persistence adapters). Rule The_guard_knows_each_store_port_of_the_small_tables passed for IBlackoutPeriodStore, IRecurringBlackoutRuleStore, IAppSettingStore, IOptionalFeatureStore, IOAuthCredentialStore, ILicenseStore. Output shows test names and fixture args only; no assertion text. No failure rows. Three-Feature-caller and IRepository<LicenseInformation> rows are not named in the output.
+```
+
+```text
+Workspace public folder is empty; nwdes examine read returned no document for the root. Declared runners are the only probe surfaces: architecture-rules and backend-tests. No declared runner captures HTTP API responses, live SQL statements, caller constructor declarations or pre-change data. Feature charter is None.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E3
+
+unmet
+
+#### Observations
+
+```text
+Probe architecture-rules (full run, no fragment) on candidate: Total tests 2743, Passed 2743, Failed 0. Output names rule Only_the_composition_root_and_the_persistence_adapters_may_hold_a_repository with 6 fixture rows (OptionalFeatureRepository True; UsageDataGate, DefaultOptionalFeatureApplier, OptionalFeaturesController False; Program True; OptionalFeatureReader in persistence adapters). Rule The_guard_knows_each_store_port_of_the_small_tables passed for IBlackoutPeriodStore, IRecurringBlackoutRuleStore, IAppSettingStore, IOptionalFeatureStore, IOAuthCredentialStore, ILicenseStore. Output shows test names and fixture args only; no assertion text. No failure rows. Three-Feature-caller and IRepository<LicenseInformation> rows are not named in the output.
+```
+
+```text
+Workspace public folder is empty; nwdes examine read returned no document for the root. Declared runners are the only probe surfaces: architecture-rules and backend-tests. No declared runner captures HTTP API responses, live SQL statements, caller constructor declarations or pre-change data. Feature charter is None.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E4
+
+unmet
+
+#### Observations
+
+```text
+Probe backend-tests ParityOnBothProviders on candidate: Total tests 92, Passed 92, Failed 0, exit 0. Passed row names cover Sqlite and Postgres for BlackoutPeriods and RecurringBlackoutRules (lookup by id, removing an absent id leaves table unchanged), lookup by key sends its key condition to the database, lookup for a connection sends its connection condition to the database (Sqlite), lookup by key gives the single row that filtering all rows gives, saving a changed credential keeps stored token strings byte for byte (Sqlite, Postgres), a changed current licence and a removed licence are read back by the next reader once saved (Sqlite, Postgres). Output shows test names and pass status only: no SQL text, row values, API response bodies or before-change capture. No OptionalFeature or AppSetting rows named in output.
+```
+
+```text
+Workspace public folder is empty; nwdes examine read returned no document for the root. Declared runners are the only probe surfaces: architecture-rules and backend-tests. No declared runner captures HTTP API responses, live SQL statements, caller constructor declarations or pre-change data. Feature charter is None.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E5
+
+unmet
+
+#### Observations
+
+```text
+Probe backend-tests ParityOnBothProviders on candidate: Total tests 92, Passed 92, Failed 0, exit 0. Passed row names cover Sqlite and Postgres for BlackoutPeriods and RecurringBlackoutRules (lookup by id, removing an absent id leaves table unchanged), lookup by key sends its key condition to the database, lookup for a connection sends its connection condition to the database (Sqlite), lookup by key gives the single row that filtering all rows gives, saving a changed credential keeps stored token strings byte for byte (Sqlite, Postgres), a changed current licence and a removed licence are read back by the next reader once saved (Sqlite, Postgres). Output shows test names and pass status only: no SQL text, row values, API response bodies or before-change capture. No OptionalFeature or AppSetting rows named in output.
+```
+
+```text
+Workspace public folder is empty; nwdes examine read returned no document for the root. Declared runners are the only probe surfaces: architecture-rules and backend-tests. No declared runner captures HTTP API responses, live SQL statements, caller constructor declarations or pre-change data. Feature charter is None.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E6
+
+unmet
+
+#### Observations
+
+```text
+Probe backend-tests ParityOnBothProviders on candidate: Total tests 92, Passed 92, Failed 0, exit 0. Passed row names cover Sqlite and Postgres for BlackoutPeriods and RecurringBlackoutRules (lookup by id, removing an absent id leaves table unchanged), lookup by key sends its key condition to the database, lookup for a connection sends its connection condition to the database (Sqlite), lookup by key gives the single row that filtering all rows gives, saving a changed credential keeps stored token strings byte for byte (Sqlite, Postgres), a changed current licence and a removed licence are read back by the next reader once saved (Sqlite, Postgres). Output shows test names and pass status only: no SQL text, row values, API response bodies or before-change capture. No OptionalFeature or AppSetting rows named in output.
+```
+
+```text
+Workspace public folder is empty; nwdes examine read returned no document for the root. Declared runners are the only probe surfaces: architecture-rules and backend-tests. No declared runner captures HTTP API responses, live SQL statements, caller constructor declarations or pre-change data. Feature charter is None.
+```
+
+observation_gap
+
+#### Waiver
+
 None.
