@@ -537,3 +537,15 @@ maintainer); the four parity test classes run over the 34 s CI time budget (blac
 - EXAMINE in a fresh worktree needs `Scripts/examine/build-examine-commands` first. The examiner's test probes take
   minutes: tell it to run them from the checkout as background jobs. A behaviour-free move ends in observation gaps
   that only the maintainer can waive.
+
+## Feature B start of DELIVER (2026-11-30)
+
+Maintainer decision (2026-11-30): option 1. nwdes feature `story-6735-s05h-b-small-table-ports` runs now with two
+slices, S1 = B1 (refresh-log store) and S2 = B3 (user-profile reader and API-key-permission store). B2 (terminology)
+becomes its own one-slice feature once Epic 6474 feature C is on `origin/main`; the AFK run holds there.
+
+- Rigor profile: `standard` for S1 and S2 (crafter, acceptance designer and architect on sonnet; reviewers and
+  examiner on haiku), as agreed for the Story.
+- UI sketch review: N/A, because neither slice changes anything a user sees (no screen, route, DTO or event).
+- Re-check against Epic 6474 before S2: `ApiKeyService` and `ApiKeyServiceCreatesAllOrNothingTest` changed on
+  2026-11-29; the S2 design keeps the all-or-nothing create by registering the store over the service's own context.
