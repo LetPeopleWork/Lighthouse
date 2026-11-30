@@ -990,15 +990,15 @@ A save that stores the value but publishes no change event
 P3
 
 ```text
-The loop runs with Start Delay 3 minutes from the server configuration; at the first check the Team data is 68 minutes old (Teams 240) and the Portfolio data 120 minutes old (Portfolios 150)
+The loop runs with Start Delay 3 minutes from the server configuration; at the first check the Team data is 68 minutes old (Teams 240) and the Portfolio data 120 minutes old (Portfolios 150); the clock moves past the delay and the loop goes to sleep again
 ```
 
 ```text
-The Portfolio is requested at that check (due from 113); the Team is not
+Nothing is requested before the loop first sleeps, and that first sleep lasts at least the 3 minutes; once the first check has ended the Portfolio is requested (due from 113) and the Team is not
 ```
 
 ```text
-A Portfolio is refreshed before its data gets older than its value, starting after the configured delay
+A Portfolio is refreshed before its data gets older than its value, starting after the configured delay and not before it
 ```
 
 ##### Disposition
@@ -1010,7 +1010,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneFr
 A\_Portfolio\_is\_requested\_at\_the\_first\_check\_after\_the\_configured\_start\_delay\_before\_its\_data\_reaches\_its\_level\_value
 
 ```text
-A Team requested in the same check after the Portfolio, as the no-Team check is read once the Portfolio is seen
+A loop that sleeps the Start Delay in several shorter sleeps without checking in between
 ```
 
 ###### Obligations
@@ -1021,11 +1021,11 @@ A Team requested in the same check after the Portfolio, as the no-Team check is 
 P3
 
 ```text
-After the first check the admin lowers Teams to 90 while the clock stands still; the Team data is 68 minutes old
+After the first check has ended the admin lowers Teams to 90 while the clock stands still; the Team data is 68 minutes old
 ```
 
 ```text
-The Team is requested at the check the save wakes (90 - 22 = 68)
+The Team was not requested before the save, and is requested at the check the save wakes (90 - 22 = 68)
 ```
 
 ```text
@@ -1245,11 +1245,11 @@ None.
 P3
 
 ```text
-PUT of 0 minutes on the DataFreshness route
+The settings route is asked to store 0 minutes for Teams, which the level refuses with At least 1 minute
 ```
 
 ```text
-Status 400 with At least 1 minute
+Status 400 with the body At least 1 minute
 ```
 
 ```text
@@ -1258,13 +1258,81 @@ A client sending an impossible value gets a clear refusal
 
 ##### Disposition
 
-NotTested
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/AppSettingsControllerTest\.cs
+
+A\_freshness\_value\_the\_level\_refuses\_is\_answered\_with\_400\_and\_the\_reason
 
 ```text
-No wire-contract locator is declared for this slice; the refusal itself is observed at the application-service port
+A route that answers 400 with the right reason but whose wire JSON names differ, which no host row here observes
 ```
 
-nw\-solution\-architect
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+The settings route is asked to store 90 minutes for Teams, which the level stores
+```
+
+```text
+Status 200 with no body
+```
+
+```text
+A valid value sent by a client is confirmed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/AppSettingsControllerTest\.cs
+
+A\_freshness\_value\_the\_level\_stores\_is\_answered\_with\_200
+
+```text
+A route that answers 200 also for a refusal, which the 400 row catches
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The admin changes the Squads value from 240 to 90 and leaves the field
+```
+
+```text
+90 minutes is saved for the Team level and nothing is saved for the Portfolio level
+```
+
+```text
+A changed value is kept for its level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Refresh\/RefreshSettingUpdater\.test\.tsx
+
+saves a valid value for its level once the admin has changed it
+
+```text
+A page that saves a value on every keystroke, including the digits typed on the way to 90
+```
+
+###### Obligations
+
 
 ## Expectations
 

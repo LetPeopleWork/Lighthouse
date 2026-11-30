@@ -106,10 +106,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             installation.GivenTheDataIsThisOldAtTheFirstCheck(teamMinutes: 68, portfolioMinutes: 120);
             await installation.GivenTheRefreshLoopRuns();
 
-            installation.WhenTheConfiguredStartDelayPasses();
+            await installation.WhenTheConfiguredStartDelayPasses();
 
-            await installation.ThenThePortfolioIsRequested(Checkout);
-            installation.ThenTheTeamIsNotRequested(Payments);
+            installation.ThenNothingIsRequestedBeforeTheStartDelayPasses();
+            installation.ThenThePortfolioIsRequestedAndTheTeamIsNot(Checkout, Payments);
         }
 
         [Test]
@@ -118,11 +118,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             using var installation = await TheUpgradedInstallation();
             installation.GivenTheDataIsThisOldAtTheFirstCheck(teamMinutes: 68, portfolioMinutes: 120);
             await installation.GivenTheRefreshLoopRuns();
-            await installation.GivenTheFirstCheckRan(Checkout);
+            await installation.GivenTheFirstCheckRan();
 
             await installation.WhenTheAdminSaves(Teams, 90);
 
-            await installation.ThenTheTeamIsRequested(Payments);
+            await installation.ThenTheTeamIsRequestedOnlyAfterTheSave(Payments);
         }
 
         /// <summary>
@@ -200,6 +200,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             private readonly FakeTimeProvider time = new(Now);
 
+            private readonly SleepsOfTheLoop sleeps;
+
+            private IReadOnlyCollection<int> askedBeforeTheFirstSleep = [];
+
+            private IReadOnlyCollection<int> teamsAskedBeforeTheLastSave = [];
+
+            private TimeSpan firstSleep;
+
             private readonly RefreshesAskedFor teams = new(LevelRole.Leaf);
 
             private readonly RefreshesAskedFor portfolios = new(LevelRole.FeatureLevel);
@@ -210,6 +218,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             public Installation()
             {
+                sleeps = new SleepsOfTheLoop(time);
                 harness = new ServicePortHarness(Register);
             }
 
@@ -231,6 +240,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             public async Task<string?> WhenTheAdminSaves(string level, int minutes)
             {
+                teamsAskedBeforeTheLastSave = teams.Asked;
                 using var scope = harness.NewScope();
                 return await scope.ServiceProvider.GetRequiredService<ILevelFreshnessSettings>().Save(level, minutes, CancellationToken.None);
             }
@@ -247,17 +257,25 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             public async Task GivenTheRefreshLoopRuns()
             {
+                var sleepsSoFar = sleeps.Count;
                 loop = harness.NewScope().ServiceProvider.GetRequiredService<UnitUpdater>();
                 await loop.StartAsync(CancellationToken.None);
+                await sleeps.WaitForTheSleepAfter(sleepsSoFar, LongestWaitForTheLoop,
+                    "The refresh loop never went to sleep on the clock after it started. It must wait the Start Delay on the clock it is given, so a scenario can move time.");
+                askedBeforeTheFirstSleep = [.. teams.Asked, .. portfolios.Asked];
+                firstSleep = sleeps.All.ElementAt(sleepsSoFar);
             }
 
-            public void WhenTheConfiguredStartDelayPasses() => time.Advance(TimeSpan.FromMinutes(StartDelayInTheServerConfiguration));
-
-            public async Task GivenTheFirstCheckRan(int portfolio)
+            public async Task WhenTheConfiguredStartDelayPasses()
             {
-                WhenTheConfiguredStartDelayPasses();
-                await ThenThePortfolioIsRequested(portfolio);
+                var sleepsSoFar = sleeps.Count;
+                time.Advance(TimeSpan.FromMinutes(StartDelayInTheServerConfiguration));
+                await sleeps.WaitForTheSleepAfter(sleepsSoFar, LongestWaitForTheLoop,
+                    $"The refresh loop did not run its first check and sleep again once the Start Delay of {StartDelayInTheServerConfiguration} minutes from the server configuration had passed. "
+                    + "Wait that delay, check every unit once, then sleep the smallest check period of the levels.");
             }
+
+            public Task GivenTheFirstCheckRan() => WhenTheConfiguredStartDelayPasses();
 
             public async Task ThenTheFreshnessValuesAre(int teamsMinutes, int portfoliosMinutes)
             {
@@ -277,19 +295,40 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 => Assert.That(refusal, Is.Null,
                     $"Saving the value was refused with '{refusal}'. A value of at least 1 minute is valid. Store it on its level.");
 
-            public async Task ThenThePortfolioIsRequested(int portfolio)
-                => await portfolios.WasAskedFor(portfolio, LongestWaitForTheLoop,
-                    $"Portfolio {portfolio}, its data 120 minutes old under its level value of 150 minutes, was not requested at the first check {StartDelayInTheServerConfiguration} minutes after start. "
-                    + "Its data would get older than its value before the next check. Wait the Start Delay of the server configuration, then request every unit whose age reaches its level value minus the check period.");
+            public void ThenNothingIsRequestedBeforeTheStartDelayPasses()
+            {
+                using (Assert.EnterMultipleScope())
+                {
+                    Assert.That(askedBeforeTheFirstSleep, Is.Empty,
+                        $"Units [{string.Join(", ", askedBeforeTheFirstSleep)}] were requested as soon as the server started. "
+                        + "The trackers would be asked for every unit while the server is still starting. Wait the Start Delay of the server configuration before the first check.");
+                    Assert.That(firstSleep, Is.GreaterThanOrEqualTo(TimeSpan.FromMinutes(StartDelayInTheServerConfiguration)),
+                        $"The refresh loop first slept {firstSleep} after it started, expected the Start Delay of {StartDelayInTheServerConfiguration} minutes from the server configuration. "
+                        + "A shorter first sleep checks the units before the delay has passed. Read PeriodicRefresh:StartDelayMinutes and wait that long once.");
+                }
+            }
 
-            public void ThenTheTeamIsNotRequested(int team)
-                => Assert.That(teams.Asked, Does.Not.Contain(team),
-                    $"Team {team}, its data 68 minutes old under its level value of 240 minutes, was requested at the first check. A unit far from its level value has no refresh due. Request a unit only once its age reaches its level value minus the check period.");
+            public void ThenThePortfolioIsRequestedAndTheTeamIsNot(int portfolio, int team)
+            {
+                using (Assert.EnterMultipleScope())
+                {
+                    Assert.That(portfolios.Asked, Does.Contain(portfolio),
+                        $"Portfolio {portfolio}, its data 120 minutes old under its level value of 150 minutes, was not requested at the first check {StartDelayInTheServerConfiguration} minutes after start. "
+                        + "Its data would get older than its value before the next check. Request every unit whose age reaches its level value minus the check period.");
+                    Assert.That(teams.Asked, Does.Not.Contain(team),
+                        $"Team {team}, its data 68 minutes old under its level value of 240 minutes, was requested at the first check. A unit far from its level value has no refresh due. Request a unit only once its age reaches its level value minus the check period.");
+                }
+            }
 
-            public async Task ThenTheTeamIsRequested(int team)
-                => await teams.WasAskedFor(team, LongestWaitForTheLoop,
+            public async Task ThenTheTeamIsRequestedOnlyAfterTheSave(int team)
+            {
+                Assert.That(teamsAskedBeforeTheLastSave, Does.Not.Contain(team),
+                    $"Team {team}, its data 68 minutes old under its level value of 240 minutes, was already requested at the first check, before the lower value was saved. "
+                    + "A request before the save says nothing about the save waking the loop. Request a unit only once its age reaches its level value minus the check period.");
+                await teams.WasAskedFor(team, LongestWaitForTheLoop,
                     $"Team {team}, its data 68 minutes old, was not requested after its level value was lowered to 90 minutes, while the clock stood still. "
                     + "Waiting for the next check would let its data get older than 90 minutes. Saving a level value wakes the loop, which checks every unit at once against the new value.");
+            }
 
             public void Dispose()
             {
@@ -300,8 +339,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             private void Register(IServiceCollection services)
             {
                 services.AddOptions();
-                services.AddSingleton<TimeProvider>(time);
-                services.AddSingleton<ILighthouseClock>(new LighthouseClock(TimeZoneInfo.Utc, time));
+                services.AddSingleton<TimeProvider>(sleeps);
+                services.AddSingleton<ILighthouseClock>(new LighthouseClock(TimeZoneInfo.Utc, sleeps));
                 services.AddSingleton<IConfiguration>(new ConfigurationBuilder()
                     .AddInMemoryCollection(new Dictionary<string, string?> { ["PeriodicRefresh:StartDelayMinutes"] = $"{StartDelayInTheServerConfiguration}" })
                     .Build());
@@ -319,6 +358,54 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 services.AddSingleton<IPortfolioUpdater>(portfolios);
                 services.AddWorkItems();
             }
+        }
+
+        /// <summary>
+        /// The fake clock as the loop sees it, noting every sleep the loop starts on it. A new sleep after the clock
+        /// moved means the check that move woke has ended, so a scenario can read what it requested without racing it.
+        /// </summary>
+        private sealed class SleepsOfTheLoop(FakeTimeProvider time) : TimeProvider
+        {
+            private readonly ConcurrentQueue<TimeSpan> started = new();
+
+            private readonly ConcurrentDictionary<int, TaskCompletionSource> nth = new();
+
+            private int count;
+
+            public int Count => Volatile.Read(ref count);
+
+            public IReadOnlyCollection<TimeSpan> All => [.. started];
+
+            public override DateTimeOffset GetUtcNow() => time.GetUtcNow();
+
+            public override TimeZoneInfo LocalTimeZone => time.LocalTimeZone;
+
+            public override long TimestampFrequency => time.TimestampFrequency;
+
+            public override long GetTimestamp() => time.GetTimestamp();
+
+            public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+            {
+                var timer = time.CreateTimer(callback, state, dueTime, period);
+                started.Enqueue(dueTime);
+                Nth(Interlocked.Increment(ref count)).TrySetResult();
+                return timer;
+            }
+
+            public async Task WaitForTheSleepAfter(int sleepsSoFar, TimeSpan longestWait, string failure)
+            {
+                try
+                {
+                    await Nth(sleepsSoFar + 1).Task.WaitAsync(longestWait);
+                }
+                catch (TimeoutException)
+                {
+                    Assert.Fail(failure);
+                }
+            }
+
+            private TaskCompletionSource Nth(int number)
+                => nth.GetOrAdd(number, _ => new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously));
         }
 
         /// <summary>The refreshes the loop asks one level's steps for; the refresh itself never runs, as a slow tracker would leave it.</summary>

@@ -1019,13 +1019,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P3</p>
 
-<pre><code>The loop runs with Start Delay 3 minutes from the server configuration; at the first check the Team data is 68 minutes old (Teams 240) and the Portfolio data 120 minutes old (Portfolios 150)
+<pre><code>The loop runs with Start Delay 3 minutes from the server configuration; at the first check the Team data is 68 minutes old (Teams 240) and the Portfolio data 120 minutes old (Portfolios 150); the clock moves past the delay and the loop goes to sleep again
 </code></pre>
 
-<pre><code>The Portfolio is requested at that check (due from 113); the Team is not
+<pre><code>Nothing is requested before the loop first sleeps, and that first sleep lasts at least the 3 minutes; once the first check has ended the Portfolio is requested (due from 113) and the Team is not
 </code></pre>
 
-<pre><code>A Portfolio is refreshed before its data gets older than its value, starting after the configured delay
+<pre><code>A Portfolio is refreshed before its data gets older than its value, starting after the configured delay and not before it
 </code></pre>
 
 <h5>Disposition</h5>
@@ -1036,7 +1036,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>A_Portfolio_is_requested_at_the_first_check_after_the_configured_start_delay_before_its_data_reaches_its_level_value</p>
 
-<pre><code>A Team requested in the same check after the Portfolio, as the no-Team check is read once the Portfolio is seen
+<pre><code>A loop that sleeps the Start Delay in several shorter sleeps without checking in between
 </code></pre>
 
 <h6>Obligations</h6>
@@ -1046,10 +1046,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P3</p>
 
-<pre><code>After the first check the admin lowers Teams to 90 while the clock stands still; the Team data is 68 minutes old
+<pre><code>After the first check has ended the admin lowers Teams to 90 while the clock stands still; the Team data is 68 minutes old
 </code></pre>
 
-<pre><code>The Team is requested at the check the save wakes (90 - 22 = 68)
+<pre><code>The Team was not requested before the save, and is requested at the check the save wakes (90 - 22 = 68)
 </code></pre>
 
 <pre><code>A lowered value takes effect at once
@@ -1242,10 +1242,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P3</p>
 
-<pre><code>PUT of 0 minutes on the DataFreshness route
+<pre><code>The settings route is asked to store 0 minutes for Teams, which the level refuses with At least 1 minute
 </code></pre>
 
-<pre><code>Status 400 with At least 1 minute
+<pre><code>Status 400 with the body At least 1 minute
 </code></pre>
 
 <pre><code>A client sending an impossible value gets a clear refusal
@@ -1253,12 +1253,72 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Disposition</h5>
 
-<p>NotTested</p>
+<p>Tested</p>
 
-<pre><code>No wire-contract locator is declared for this slice; the refusal itself is observed at the application-service port
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/AppSettingsControllerTest.cs</p>
+
+<p>A_freshness_value_the_level_refuses_is_answered_with_400_and_the_reason</p>
+
+<pre><code>A route that answers 400 with the right reason but whose wire JSON names differ, which no host row here observes
 </code></pre>
 
-<p>nw-solution-architect</p>
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The settings route is asked to store 90 minutes for Teams, which the level stores
+</code></pre>
+
+<pre><code>Status 200 with no body
+</code></pre>
+
+<pre><code>A valid value sent by a client is confirmed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/AppSettingsControllerTest.cs</p>
+
+<p>A_freshness_value_the_level_stores_is_answered_with_200</p>
+
+<pre><code>A route that answers 200 also for a refusal, which the 400 row catches
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The admin changes the Squads value from 240 to 90 and leaves the field
+</code></pre>
+
+<pre><code>90 minutes is saved for the Team level and nothing is saved for the Portfolio level
+</code></pre>
+
+<pre><code>A changed value is kept for its level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx</p>
+
+<p>saves a valid value for its level once the admin has changed it</p>
+
+<pre><code>A page that saves a value on every keystroke, including the digits typed on the way to 90
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

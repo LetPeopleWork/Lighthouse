@@ -26,75 +26,39 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task GetFeatureRefreshSettings_ReturnsSettings()
+        public async Task A_freshness_value_the_level_refuses_is_answered_with_400_and_the_reason()
         {
-            var settings = new RefreshSettings();
-            appSettingServiceMock.Setup(x => x.GetFeatureRefreshSettings()).Returns(settings);
-
+            levelFreshnessSettingsMock
+                .Setup(x => x.Save("Team", 0, It.IsAny<CancellationToken>()))
+                .ReturnsAsync("At least 1 minute");
             var subject = CreateSubject();
 
-            var result = await subject.GetFeatureRefreshSettings(CancellationToken.None);
+            var result = await subject.UpdateDataFreshness(new DataFreshnessDto { LevelId = "Team", MaxAgeMinutes = 0 }, CancellationToken.None);
 
+            var refusal = result as BadRequestObjectResult;
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
-
-                var okResult = result.Result as OkObjectResult;
-                Assert.That(okResult.StatusCode, Is.EqualTo(200));
-                Assert.That(okResult.Value, Is.EqualTo(settings));
+                Assert.That(refusal, Is.Not.Null,
+                    $"Saving 0 minutes for Teams answered {result.GetType().Name}, expected 400 Bad Request. A client told its impossible value was stored reads the old value back with no reason. Answer a refused save with 400.");
+                Assert.That(refusal?.StatusCode, Is.EqualTo(400),
+                    $"Saving 0 minutes for Teams answered status {refusal?.StatusCode}, expected 400. Answer a refused save with 400.");
+                Assert.That(refusal?.Value, Is.EqualTo("At least 1 minute"),
+                    $"The refusal carried '{refusal?.Value}', expected 'At least 1 minute'. The client shows this reason to the admin. Pass the reason the level gave on unchanged.");
             }
         }
 
         [Test]
-        public async Task UpdateFeatureRefreshSettings_UpdatesSettings()
+        public async Task A_freshness_value_the_level_stores_is_answered_with_200()
         {
-            var refreshSettings = new RefreshSettings();
-
+            levelFreshnessSettingsMock
+                .Setup(x => x.Save("Team", 90, It.IsAny<CancellationToken>()))
+                .ReturnsAsync((string?)null);
             var subject = CreateSubject();
 
-            var result = await subject.UpdateFeatureRefreshSettings(refreshSettings, CancellationToken.None);
+            var result = await subject.UpdateDataFreshness(new DataFreshnessDto { LevelId = "Team", MaxAgeMinutes = 90 }, CancellationToken.None);
 
-            using (Assert.EnterMultipleScope())
-            {
-                appSettingServiceMock.Verify(x => x.UpdateFeatureRefreshSettings(refreshSettings), Times.Once);
-                Assert.That(result, Is.InstanceOf<OkResult>());
-            }
-        }
-
-        [Test]
-        public async Task GetTeamDataRefreshSettings_ReturnsSettings()
-        {
-            var settings = new RefreshSettings();
-            appSettingServiceMock.Setup(x => x.GetTeamDataRefreshSettings()).Returns(settings);
-
-            var subject = CreateSubject();
-
-            var result = await subject.GetTeamDataRefreshSettings(CancellationToken.None);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
-
-                var okResult = result.Result as OkObjectResult;
-                Assert.That(okResult.StatusCode, Is.EqualTo(200));
-                Assert.That(okResult.Value, Is.EqualTo(settings));
-            }
-        }
-
-        [Test]
-        public async Task UpdateTeamDataRefreshSettings_UpdatesSettings()
-        {
-            var refreshSettings = new RefreshSettings();
-
-            var subject = CreateSubject();
-
-            var result = await subject.UpdateTeamDataRefreshSettings(refreshSettings, CancellationToken.None);
-
-            using (Assert.EnterMultipleScope())
-            {
-                appSettingServiceMock.Verify(x => x.UpdateTeamDataRefreshSettings(refreshSettings), Times.Once);
-                Assert.That(result, Is.InstanceOf<OkResult>());
-            }
+            Assert.That(result, Is.InstanceOf<OkResult>(),
+                $"Saving 90 minutes for Teams answered {result.GetType().Name}, expected 200 with no body. A stored value reported as refused leaves the admin retrying a save that worked. Answer a stored value with 200.");
         }
 
         [Test]

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { vi } from "vitest";
 import type { ILevelDataFreshness } from "../../../models/AppSettings/DataFreshness";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -53,6 +53,7 @@ const comesBefore = (first: Node, second: Node) =>
 
 describe("The refresh settings of the organisation", () => {
 	afterEach(() => {
+		vi.useRealTimers();
 		vi.restoreAllMocks();
 	});
 
@@ -96,6 +97,28 @@ describe("The refresh settings of the organisation", () => {
 
 		expect(screen.getByText("At least 1 minute")).toBeInTheDocument();
 		expect(settingsService.updateDataFreshness).not.toHaveBeenCalled();
+	});
+
+	it("saves a valid value for its level once the admin has changed it", async () => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		const settingsService = givenTheSettingsServiceAnswers(
+			Promise.resolve(freshnessOfEachLevel),
+		);
+		whenTheRefreshSettingsAreShown(settingsService);
+		const teamsValue = await screen.findByDisplayValue("240");
+
+		fireEvent.change(teamsValue, { target: { value: "90" } });
+		fireEvent.blur(teamsValue);
+		await act(() => vi.advanceTimersByTimeAsync(2000));
+
+		expect(settingsService.updateDataFreshness).toHaveBeenCalledWith({
+			levelId: "Team",
+			maxAgeMinutes: 90,
+		});
+		expect(settingsService.updateDataFreshness).not.toHaveBeenCalledWith(
+			expect.objectContaining({ levelId: "Portfolio" }),
+		);
+		vi.useRealTimers();
 	});
 
 	it("shows the spinner while the values are on their way", async () => {

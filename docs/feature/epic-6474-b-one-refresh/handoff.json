@@ -557,13 +557,13 @@
 "obligations": [
 "L12"
 ],
-"still_passes_if": "F577",
+"still_passes_if": "F614",
 "test": "A_Portfolio_is_requested_at_the_first_check_after_the_configured_start_delay_before_its_data_reaches_its_level_value",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs"
 },
-"expected": "F575",
-"stimulus": "F574",
-"user_result": "F576"
+"expected": "F612",
+"stimulus": "F611",
+"user_result": "F613"
 },
 {
 "covers": [
@@ -580,8 +580,8 @@
 "test": "A_Team_is_requested_at_the_check_that_saving_a_lower_value_wakes_without_waiting_for_the_next_check",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs"
 },
-"expected": "F579",
-"stimulus": "F578",
+"expected": "F616",
+"stimulus": "F615",
 "user_result": "F580"
 },
 {
@@ -684,20 +684,59 @@
 "P3"
 ],
 "disposition": {
-"kind": "NotTested",
-"owner": "nw-solution-architect",
-"reason": "F609"
+"kind": "Tested",
+"obligations": [
+"L13",
+"L13/F351"
+],
+"still_passes_if": "F619",
+"test": "A_freshness_value_the_level_refuses_is_answered_with_400_and_the_reason",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/AppSettingsControllerTest.cs"
 },
-"expected": "F607",
-"stimulus": "F606",
+"expected": "F618",
+"stimulus": "F617",
 "user_result": "F608"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L13"
+],
+"still_passes_if": "F623",
+"test": "A_freshness_value_the_level_stores_is_answered_with_200",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/AppSettingsControllerTest.cs"
+},
+"expected": "F621",
+"stimulus": "F620",
+"user_result": "F622"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L13"
+],
+"still_passes_if": "F627",
+"test": "saves a valid value for its level once the admin has changed it",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx"
+},
+"expected": "F625",
+"stimulus": "F624",
+"user_result": "F626"
 }
 ]
 },
 "counters": {
 "D": 6,
 "E": 9,
-"F": 610,
+"F": 627,
 "K": 6,
 "L": 13,
 "N": 21,
@@ -4008,12 +4047,6 @@
 "F571": "Teams holds the saved value, Portfolios keeps 150",
 "F572": "The saved value is what the page shows next time",
 "F573": "A save that stores the value but publishes no change event",
-"F574": "The loop runs with Start Delay 3 minutes from the server configuration; at the first check the Team data is 68 minutes old (Teams 240) and the Portfolio data 120 minutes old (Portfolios 150)",
-"F575": "The Portfolio is requested at that check (due from 113); the Team is not",
-"F576": "A Portfolio is refreshed before its data gets older than its value, starting after the configured delay",
-"F577": "A Team requested in the same check after the Portfolio, as the no-Team check is read once the Portfolio is seen",
-"F578": "After the first check the admin lowers Teams to 90 while the clock stands still; the Team data is 68 minutes old",
-"F579": "The Team is requested at the check the save wakes (90 - 22 = 68)",
 "F58": "DefaultSizeGuess (Work Items Domain, table DefaultSizeGuesses keyed by Portfolio id with a cascading FK, so keyed by the level-2 unit id) holds DefaultAmountOfWorkItemsPerFeature, UsePercentileToCalculateDefaultAmountOfWorkItems, PercentileHistoryInDays, DefaultWorkItemPercentile and OverrideRealChildCountStates, and owns the default-size decision WorkItemService asks today of the Portfolio. The Portfolio columns are a dual-written copy for the previous release: the settings save and the create stage the record and write the columns in one SaveChanges under the Portfolio concurrency token, as LeafCapacity does. IDefaultSizeGuessStore (Work Items Contracts: For(portfolioId), Stage(portfolioId, DefaultSizeGuessValues)) answers the columns for a Portfolio without a record until the seeder runs.",
 "F580": "A lowered value takes effect at once",
 "F581": "A loop that wakes on any event, not only a freshness change",
@@ -4043,13 +4076,27 @@
 "F603": "Error loading data. Please try again later., no rows",
 "F604": "A failed load is not mistaken for missing settings",
 "F605": "Any error text in the same look",
-"F606": "PUT of 0 minutes on the DataFreshness route",
-"F607": "Status 400 with At least 1 minute",
 "F608": "A client sending an impossible value gets a clear refusal",
-"F609": "No wire-contract locator is declared for this slice; the refusal itself is observed at the application-service port",
 "F61": "Composition: PortfolioController and PortfoliosController stage IDefaultSizeGuessStore and call IUnitSettings.SavePortfolio on the request scoped LighthouseAppContext; IUnitSettings gains ReadPortfolioSettings returning PortfolioSettingsView; PortfolioExtensions.ToPortfolioSettingDto reads the record. Startup: DefaultSizeGuessSeeder and ForecastFingerprintSeeder implement ISeeder, registered after OrganisationStructureMigrator, copying the columns for every Portfolio without a record. Registered by WorkItemsModule.AddDefaultSizeGuess and ForecastingModule.AddForecastFingerprint, called by Program.cs and the tests.",
 "F610": "The wire refusal of PUT api/latest/appsettings/DataFreshness is observed at AppSettingsController, built with new and its collaborators (IAppSettingService and ILevelFreshnessSettings mocks), no host, in Lighthouse.Backend.Tests/API/AppSettingsControllerTest.cs, an acceptance support the acceptance designer writes. Stimulus: the PUT action called with { levelId Team, maxAgeMinutes 0 } while ILevelFreshnessSettings.Save answers the refusal At least 1 minute. Expected: BadRequestObjectResult, status 400, body At least 1 minute. A second row calls it with 90 while Save answers null and expects status 200 with no body. Falsifier: an action mapping the refusal to 200, to 500 or to an exception, or dropping the reason text, fails the first row; an action answering 400 for every value fails the second. The rule itself (below 1 is refused, stored values unchanged) stays pinned at the port by OneFreshnessValueTest; this locator pins only the controller's mapping of Save's answer to the status and body. For its RED to reach the assertion the controller needs the DataFreshness GET and PUT actions, DataFreshnessDto and the ILevelFreshnessSettings constructor parameter as signature stubs (the PUT answering 200 whatever Save says), the part of the S3 signature step not yet on the branch; the crafter adds them before the acceptance designer's RED.",
+"F611": "The loop runs with Start Delay 3 minutes from the server configuration; at the first check the Team data is 68 minutes old (Teams 240) and the Portfolio data 120 minutes old (Portfolios 150); the clock moves past the delay and the loop goes to sleep again",
+"F612": "Nothing is requested before the loop first sleeps, and that first sleep lasts at least the 3 minutes; once the first check has ended the Portfolio is requested (due from 113) and the Team is not",
+"F613": "A Portfolio is refreshed before its data gets older than its value, starting after the configured delay and not before it",
+"F614": "A loop that sleeps the Start Delay in several shorter sleeps without checking in between",
+"F615": "After the first check has ended the admin lowers Teams to 90 while the clock stands still; the Team data is 68 minutes old",
+"F616": "The Team was not requested before the save, and is requested at the check the save wakes (90 - 22 = 68)",
+"F617": "The settings route is asked to store 0 minutes for Teams, which the level refuses with At least 1 minute",
+"F618": "Status 400 with the body At least 1 minute",
+"F619": "A route that answers 400 with the right reason but whose wire JSON names differ, which no host row here observes",
 "F62": "Keeps the columns as the dual-written copy and the mapping fields.",
+"F620": "The settings route is asked to store 90 minutes for Teams, which the level stores",
+"F621": "Status 200 with no body",
+"F622": "A valid value sent by a client is confirmed",
+"F623": "A route that answers 200 also for a refusal, which the 400 row catches",
+"F624": "The admin changes the Squads value from 240 to 90 and leaves the field",
+"F625": "90 minutes is saved for the Team level and nothing is saved for the Portfolio level",
+"F626": "A changed value is kept for its level",
+"F627": "A page that saves a value on every keystroke, including the digits typed on the way to 90",
 "F63": "Its default-size guess reads DefaultSizeGuess instead of the Portfolio.",
 "F64": "Its fingerprint compare-and-set moves to ForecastInputFingerprintStore, the Forecasting owner.",
 "F65": "No Work Items type owns the default-size settings; DefaultSizeGuess is new. ForecastFingerprint is new in Forecasting; ForecastInputFingerprint.cs computes the digest and stays.",
