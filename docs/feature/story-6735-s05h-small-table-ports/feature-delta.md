@@ -481,6 +481,12 @@ Rigor stays `standard`: builders on `sonnet`, reviewers and the examiner on `hai
 - **S4 embedded review (2026-11-30), owner oracle, non-blocking:** F1 is the local Feature walk above (reuse the shared
   `SmallTablePortsRule.TypesInOperand`/`TypesInMethod` and add typeof and local-variable controls); F2 maps L3 to the
   round-trip stimulus F351 instead of the connection-condition test.
+- **Done 2026-11-30 (feature A final refactor, maintainer option A):** the harness registrations, the store
+  renames, `PortGivensGuardTest` (now finds every `I*Store` port by name), ADR-045, two licence-service tests for the
+  mutation gaps, and every record item below: design 2c49682e0 (laws L5 and L6, constraint K6), acceptance re-binds
+  1d6eb3c30 and 1936a8b7a (each shared case is cited by the slice whose test observes it). **Deferred to a follow-up,
+  by the maintainer's choice:** S4 F1, the local Feature walk in `OAuthCredentialAndFeaturePortsArchUnitTest`
+  (changing it reopens S4's approved oracle), and the connection-condition test having no law of its own.
 - **S5 oracle review (2026-11-30), close before the candidate review:** F1 (design) L1/F47 claims several rows, but
   the licence parity test only ever stores one: drop F47 for the licence with its reason, or add an order-free
   membership check. F3 (design) L3/F55 (a field change) has no path on a store with only Add/Remove/Save: mark it
