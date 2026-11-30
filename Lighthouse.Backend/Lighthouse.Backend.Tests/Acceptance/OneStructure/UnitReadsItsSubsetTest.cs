@@ -10,6 +10,7 @@ using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Application;
+using Lighthouse.Backend.Modules.Forecasting.Application.Policies;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
@@ -29,6 +30,7 @@ using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Domain;
 using Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies;
 using Lighthouse.Backend.Platform.DemoData;
+using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Platform.UpdateQueue;
@@ -1066,6 +1068,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             UnitServicesAsTheProductBuildsThem.Register(services, [], queue, seen, forecastsAskedFor);
             services.AddDefaultSizeGuess();
             services.AddForecastFingerprint();
+            services.AddScoped<IDomainEventHandler<UnitRefreshRequested>, UnitRefreshRequestedForecastInputsInvalidationHandler>();
 
             var refreshSettings = new Mock<IAppSettingService>();
             refreshSettings.Setup(service => service.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 60, RefreshAfter = 180, StartDelay = 10 });

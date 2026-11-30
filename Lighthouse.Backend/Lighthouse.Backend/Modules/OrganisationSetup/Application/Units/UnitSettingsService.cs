@@ -1,6 +1,6 @@
-using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Update;
 
@@ -13,7 +13,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
         ITeamUpdater teamUpdater,
         IPortfolioUpdater portfolioUpdater,
         IUnitItemTypes unitItemTypes,
-        IForecastInputFingerprintStore fingerprintStore) : IUnitSettings
+        IDomainEventDispatcher domainEventDispatcher) : IUnitSettings
     {
         public Task<UnitSaveOutcome> SaveTeam(int teamId, Action<Team> applyRequestedSettings, CancellationToken cancellationToken)
             => Saved(teamRepository, UnitId.ForTeam(teamId), applyRequestedSettings, cancellationToken);
@@ -77,8 +77,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             return new UnitSaveOutcome.UnitSaved(unit);
         }
 
-        // The forecasts of every Portfolio the Team works for were confirmed against its old data, so they are
-        // forgotten before the new fetch is queued.
+        // The request is published before the fetch is queued: the reactions run, awaited, one after the other, so a
+        // forecast confirmed against the old data is forgotten before the new fetch can start.
         private async Task<RefreshRequest> RefreshTeam(UnitId unit, CancellationToken cancellationToken)
         {
             var team = teamRepository.GetById(unit.Number);
@@ -92,7 +92,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
                 return new RefreshRequest.UnitNeedsItemTypes(unit);
             }
 
-            await fingerprintStore.Invalidate([.. portfolioRepository.GetPortfolioIdsForTeam(team.Id).Select(UnitId.ForPortfolio)], cancellationToken);
+            await domainEventDispatcher.PublishAsync(new UnitRefreshRequested(unit), cancellationToken);
             teamUpdater.TriggerUpdate(team.Id);
 
             return new RefreshRequest.RefreshQueued(unit);
@@ -105,7 +105,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
                 return new RefreshRequest.UnitNeedsItemTypes(unit);
             }
 
-            await fingerprintStore.Invalidate([unit], cancellationToken);
+            await domainEventDispatcher.PublishAsync(new UnitRefreshRequested(unit), cancellationToken);
             portfolioUpdater.TriggerUpdate(unit.Number);
 
             return new RefreshRequest.RefreshQueued(unit);
