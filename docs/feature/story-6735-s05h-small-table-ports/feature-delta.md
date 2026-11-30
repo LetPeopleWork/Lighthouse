@@ -549,3 +549,13 @@ becomes its own one-slice feature once Epic 6474 feature C is on `origin/main`; 
 - UI sketch review: N/A, because neither slice changes anything a user sees (no screen, route, DTO or event).
 - Re-check against Epic 6474 before S2: `ApiKeyService` and `ApiKeyServiceCreatesAllOrNothingTest` changed on
   2026-11-29; the S2 design keeps the all-or-nothing create by registering the store over the service's own context.
+
+### Host decision during feature B S2 (2026-11-30): the seeder reads profiles through Access
+
+`ApiKeyOwnerReconciliationSeeder` (in `Services.Implementation.Seeding`) asks for the new `IUserProfileReader`.
+Moving the reader to Access `Contracts` does not avoid it, because the Access boundary rule covers both
+`Application` and `Contracts`. The seeder is listed in `AccessModuleBoundariesArchUnitTest`'s
+`OtherOutsideTypesReachingTheApplication`, with its reason, in the S2 craft commit. This follows the existing
+entries for `FeatureListService` and `VoterIdentityResolver`. The list grows by one until the seeder moves into
+Access itself, which is outside this Story. The P3 promise ("no user sees a change") stays a completion obligation,
+observed at EXAMINE (E5), as the oracle review proposed.
