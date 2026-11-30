@@ -1,0 +1,33 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/OrganisationSetup/Contracts/UnitId.cs",
+      "**/Modules/WorkItems/Adapters/Background/UnitUpdater.cs",
+      "**/Modules/WorkItems/Application/Refresh/UnitRefreshEligibility.cs",
+      "**/Modules/WorkItems/WorkItemsModule.cs",
+      "**/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs",
+      "**/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs",
+      "**/Services/Implementation/BackgroundServices/Update/UpdateServiceBase.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Update.PortfolioUpdaterTest|FullyQualifiedName~Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Update.RefreshLogKeepsTheSyncModeTest|FullyQualifiedName~Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Update.Slice01SkippedEntityLogTest|FullyQualifiedName~Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Update.TeamUpdaterTest|FullyQualifiedName~Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Update.UpdateServiceBaseTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Background.UnitUpdaterTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.WorkItems.WorkItemsModuleTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Contracts.UnitIdTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.WorkItems.Application.Refresh.UnitRefreshEligibilityTest)&FullyQualifiedName!~IntegrationTest&FullyQualifiedName!~Tests.Acceptance&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Tests.Contracts&FullyQualifiedName!~Tests.Architecture&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
