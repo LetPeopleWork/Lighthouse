@@ -1,0 +1,20 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": ["Lighthouse.Backend.Tests.csproj"],
+    "mutate": [
+      "**/Modules/Access/Adapters/Persistence/UserProfileReader.cs",
+      "**/Modules/Access/Adapters/Persistence/ApiKeyPermissionStore.cs",
+      "**/Modules/Access/Application/ApiKeyService.cs",
+      "**/Services/Implementation/Seeding/ApiKeyOwnerReconciliationSeeder.cs"
+    ],
+    "thresholds": { "high": 80, "low": 70, "break": 0 },
+    "coverage-analysis": "perTestInIsolation",
+    "test-case-filter": "(FullyQualifiedName~ApiKeyServiceTest|FullyQualifiedName~ApiKeyServiceCreatesAllOrNothingTest|FullyQualifiedName~ApiKeyOwnerReconciliationSeederTests|FullyQualifiedName~AccessTableStoresParityOnBothProvidersTests)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": ["progress", "json", "cleartext"],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
