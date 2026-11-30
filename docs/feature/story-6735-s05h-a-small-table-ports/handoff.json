@@ -332,9 +332,9 @@
 "C": 2,
 "D": 10,
 "E": 6,
-"F": 374,
-"K": 5,
-"L": 4,
+"F": 383,
+"K": 6,
+"L": 6,
 "P": 3,
 "S": 5,
 "T": 6,
@@ -446,6 +446,13 @@
 {
 "id": "K5",
 "text": "F29"
+},
+{
+"id": "K6",
+"slices": [
+"S5"
+],
+"text": "F375"
 }
 ],
 "constructors": [
@@ -581,6 +588,23 @@
 ],
 "kind": "Finite",
 "reason": "F61"
+}
+},
+{
+"evidence": [
+"Integration/Containers parity classes"
+],
+"id": "L5",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "Modules/<Context>/Adapters/Persistence adapters",
+"statement": "F376",
+"treatment": {
+"cases": [
+"F377"
+],
+"kind": "Finite",
+"reason": "F378"
 }
 }
 ],
@@ -918,12 +942,6 @@
 ],
 "reuse": [
 {
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/OptionalFeatureRepository.cs:6",
-"reason": "F126",
-"symbol": "OptionalFeatureRepository"
-},
-{
 "decision": "CreateNew",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/OptionalFeaturesController.cs:15",
 "reason": "F127",
@@ -943,7 +961,7 @@
 },
 {
 "decision": "Reuse",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs:14",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/OptionalFeatures/OptionalFeature.cs:3",
 "reason": "F130",
 "symbol": "OptionalFeature"
 },
@@ -1006,6 +1024,12 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1",
 "reason": "F132",
 "symbol": "Program"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AppSettingService.cs:12",
+"reason": "F383",
+"symbol": "AppSettingService"
 }
 ]
 },
@@ -1187,12 +1211,6 @@
 }
 ],
 "reuse": [
-{
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/AppSettingRepository.cs:6",
-"reason": "F173",
-"symbol": "AppSettingRepository"
-},
 {
 "decision": "Reuse",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IAppSettingService.cs:6",
@@ -1402,18 +1420,6 @@
 }
 ],
 "reuse": [
-{
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/BlackoutPeriodRepository.cs:6",
-"reason": "F197",
-"symbol": "BlackoutPeriodRepository"
-},
-{
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RecurringBlackoutRuleRepository.cs:6",
-"reason": "F198",
-"symbol": "RecurringBlackoutRuleRepository"
-},
 {
 "decision": "CreateNew",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/BlackoutPeriodService.cs:10",
@@ -1698,6 +1704,26 @@
 "reason": "F245"
 }
 ],
+"laws": [
+{
+"evidence": [
+"Integration/Containers parity classes"
+],
+"id": "L6",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "Modules/<Context>/Adapters/Persistence adapters",
+"statement": "F379",
+"treatment": {
+"cases": [
+"F380",
+"F381"
+],
+"kind": "Finite",
+"reason": "F382"
+}
+}
+],
 "not_applicable": [
 {
 "analysis": "prefactoring",
@@ -1733,12 +1759,6 @@
 }
 ],
 "reuse": [
-{
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/OAuthCredentialRepository.cs:6",
-"reason": "F231",
-"symbol": "OAuthCredentialRepository"
-},
 {
 "decision": "Reuse",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:5",
@@ -2004,12 +2024,6 @@
 ],
 "reuse": [
 {
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/LicenseInformationRepository.cs:6",
-"reason": "F269",
-"symbol": "LicenseInformationRepository"
-},
-{
 "decision": "Reuse",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Application/LicenseService.cs:10",
 "reason": "F270",
@@ -2182,7 +2196,6 @@
 "F123": "The rule names no production type depending on IRepository<OptionalFeature> (it names each positive-control fixture); FindByKey returns the same single row as a filter over GetAll, null for a missing key, rows with Id 0 told apart by key, the recorded statement carries a WHERE on Key, and a changed field is read back after Save",
 "F124": "Re-adding IRepository<OptionalFeature> to any caller (constructor, field or GetRequiredService) turns the rule red naming that type; a FindByKey that reads the whole table drops the WHERE and fails the statement check",
 "F125": "S1 delta: IOptionalFeatureReader and IOptionalFeatureStore with plain adapters over LighthouseAppContext; six callers (two appliers, policy provider, OptionalFeaturesController, UsageDataMasterSwitch, UsageDataGate) and the optional-feature read of AppSettingService move off IRepository<OptionalFeature>; the shared rule engine and positive-control fixtures are created here; OptionalFeaturesController leaves ApiTypesThatDependOnARepository (23 to 22), UsageDataGate and UsageDataMasterSwitch leave the platform-lane boundary list; the old OptionalFeatureRepository, its registration and its test are deleted in a move commit after the callers have moved.",
-"F126": "Generic repository whose only used members are GetAll, GetByPredicate by Key, Update and Save; replaced by the two named ports and deleted once no caller remains",
 "F127": "No existing owner offers a key lookup on OptionalFeature; Contracts folder because the API, the platform lane and two Application services all read it",
 "F128": "Two appliers write one changed row; no existing owner has a one-member write port",
 "F129": "Pattern reused: plain adapter class over LighthouseAppContext, not RepositoryBase",
@@ -2234,7 +2247,6 @@
 "F170": "No production type depends on IRepository<AppSetting>; FindByKey returns the same row as a filter over GetAll and null for an absent key; the recorded statement carries a WHERE on Key; the written value is read back; the other table pending change is saved too",
 "F171": "Re-adding IRepository<AppSetting> to AppSettingService turns the rule red; a Save that saves only its own table leaves the other change unsaved and fails; a FindByKey over the whole table drops the WHERE and fails",
 "F172": "S2 delta: IAppSettingStore (FindByKey, Add, Update, Save) and its adapter; AppSettingService, the only caller, drops IRepository<AppSetting>; its 7 key lookups become FindByKey; read, then Add or Update, then Save is kept (no compare-and-set); the old AppSettingRepository and registration are deleted in a move commit. Engine and fixtures from S1 are reused unchanged.",
-"F173": "Generic repository whose callers use GetByPredicate by Key, Add, Update and Save only; replaced by the store and deleted",
 "F174": "Stays the single owner of what a setting means; a second service would duplicate it, so the new port is a persistence role with no rules",
 "F175": "No existing owner offers a keyed read and write of AppSetting without the generic repository",
 "F176": "Ctor takes IAppSettingStore; AppSettingService leaves the repository dependency entirely",
@@ -2260,8 +2272,6 @@
 "F194": "No production type depends on the two generic repositories; each read returns the same rows as the old generic read; Remove of an absent id leaves the table unchanged and Exists answers false; an added row is read back with its generated id in a second scope",
 "F195": "Re-adding either generic repository to a service turns the rule red; a Remove that deletes a neighbour row on an absent id fails the unchanged-table check",
 "F196": "S3 delta: IBlackoutPeriodStore and IRecurringBlackoutRuleStore (GetAll, FindById, Add, Exists(id), Remove(id), Save) with adapters; BlackoutPeriodService (periods, and GetAll of rules) and RecurringBlackoutRuleService move over; ids are generated and real, so id lookup stays; old repositories and registrations deleted in a move commit; the seam test BlackoutForecastShiftSeamArchUnitTest is a support because its text names IRepository<BlackoutPeriod>: the crafter checks the rule still reads true and corrects the wording.",
-"F197": "Used members are GetAll, GetById, Add, Exists(id), Remove(id), Save; replaced by the store and deleted",
-"F198": "Same member set; one store serves both callers; deleted",
 "F199": "No existing owner of blackout persistence beyond the generic repository",
 "F2": "The small tables that Epic 6474 does not touch are read and written through named ports that filter in the database, so no caller can read a whole table by accident and a ratchet stops new generic-repository callers",
 "F20": "UsageDataMasterSwitch and UsageDataGate read one optional feature through IOptionalFeatureReader from OrganisationSetup Contracts; the platform lane already reads that Contracts folder, so no new kind of edge. UsageDataGate resolves the reader from its scope instead of a repository.",
@@ -2299,7 +2309,6 @@
 "F229": "Re-adding IRepository<Feature> to OverTimeFillTarget through GetRequiredService turns the rule red naming it; a store that re-encodes a token string fails the byte comparison; an AllByConnection that drops a credential fails the parity check",
 "F23": "Claim-to-checker: no formal model. Quint, TLA+ and Agda are not used because the moved code has no shared state between actors, no multi-step protocol, no concurrency and no crash window: it is the same tracked read then save inside one request scope. Each claim is checked by an executable test instead: filter parity and Save unit-of-work by the provider parity class per slice (SQLite and SharedPostgresContainer), the dependency law by the per-slice ArchUnit class. Liveness is not applicable: every call is a synchronous bounded request with no waiting or retry. Nothing is claimed as model-checked; runtime is DESIGNED_NOT_BUILT.",
 "F230": "S4 delta: IOAuthCredentialReader (TrackerIntegration Contracts: FindForConnection, AllByConnection built in the adapter) and IOAuthCredentialStore (Application/OAuth: FindForConnection, Add, Update, Save); ConnectionHealthService, OAuthService, WorkTrackingSystemConnectionsController and WriteBackService move over, and the three generic Feature callers (FeatureRankChangedForecastTriggerHandler, OverTimeFillTarget, WriteBackService) inject the existing IFeatureRepository, a type swap only: it still inherits IRepository<Feature>, and narrowing it is a later Story. SecretCustodyService is untouched. The unique index on WorkTrackingSystemConnectionId is confirmed in the model and noted in the parity class; SingleOrDefault is kept. ConnectionHealthService and OAuthService edges leave the TrackerIntegration boundary list; the Forecasting boundary list may need the new Contracts edge to the reader, found by running the architecture classes.",
-"F231": "Used members are GetAll, GetByPredicate by connection id, Add, Update, Save; replaced by reader and store and deleted",
 "F232": "Already registered as the same instance as IRepository<Feature> (Program.cs 1277); the three generic Feature callers use it, which is a type swap that clears the rule and not a narrowing",
 "F233": "No existing owner: IWriteBackTarget serves write-back targets, not credential reads; Contracts because Forecasting and the API read it",
 "F234": "OAuthService is the only writer; SecretCustodyService re-keys on the context directly and stays untouched",
@@ -2340,7 +2349,6 @@
 "F266": "No production type depends on IRepository<LicenseInformation>; Current returns the same row as GetAll().FirstOrDefault() (no order promised, one row in the test) and null for an empty table; a removed row is gone after Save",
 "F267": "Re-adding IRepository<LicenseInformation> to LicenseService turns the rule red; a Current that returns a different row than the first or throws on an empty table fails",
 "F268": "S5 delta: ILicenseStore (Current, Add, Remove(id), Save) and its adapter; LicenseService, the only caller, drops IRepository<LicenseInformation>; Current() is the first row exactly as GetAll().FirstOrDefault() does, with no ordering added; the LicenseService edge leaves the Licensing boundary list; old LicenseInformationRepository, its registration and its test are deleted or moved in a move commit.",
-"F269": "Used members are Add, Save, GetAll().FirstOrDefault() and Remove(id); replaced by the store and deleted",
 "F27": "Input bounds: the lookup keys are stored values with no declared upper bound beyond the column type (Key string, connection id int, blackout id int); no bound is added or narrowed. AppSetting and OptionalFeature are keyed on Key (primary key, so at most one row per key); OAuthCredential lookups are by WorkTrackingSystemConnectionId and the crafter confirms its uniqueness in the model, keeping SingleOrDefault either way. LicenseInformation has no key promise and no order promise.",
 "F270": "Stays the single owner of what the licence means; the store is a persistence role with no rules",
 "F271": "No existing owner of licence persistence beyond the generic repository",
@@ -2454,7 +2462,16 @@
 "F372": "Current gives the same row as the first of all rows and nothing for an empty table; an added licence is read back with every field; a removed licence is gone after save; one save writes the other pending change; a licence overwritten with a second import is read back as exactly one row carrying the new fields",
 "F373": "Licence answers and stored rows are the same as before the move on both providers, including a licence imported over an existing one",
 "F374": "A store whose Current throws on an empty table, orders the rows, returns an untracked row so that a changed licence is never saved, or whose Save writes only the licence table",
+"F375": "LicenseInformation has no key promise and no order promise and only one row is ever stored, so the licence store discharges no several-row Current observation: the L1 case of a key present among several rows is not applicable to it. The licence store has Add, Remove and Save only and no change path, so the L3 case of a field changed after a tracked read is not applicable to it.",
+"F376": "Remove(id) of an id that no stored row holds changes no stored row and fails nothing, so the table read afterwards equals the table read before, on SQLite and Postgres",
+"F377": "table with neighbour rows, Remove of an id nobody holds, rows read afterwards equal rows read before (blackout period store and recurring blackout rule store)",
+"F378": "finite, one absent id per store",
+"F379": "An OAuth credential added through the store is stored with its tokens protected exactly once and the reader returns the same tokens that were added; saving a changed credential leaves the stored token strings byte for byte as they were",
 "F38": "Rows a named port read returns for a key or for all rows, on SQLite and on Postgres",
+"F380": "credential added on SQLite and on Postgres, read back in a second scope, stored text protected once",
+"F381": "changed credential saved, stored token strings equal the seed",
+"F382": "finite, written-out credential rows",
+"F383": "The service stays the caller of the optional-feature reader for the ordering key; only its constructor dependency changes",
 "F39": "Which SQL text produced it unless the recorded statement is read; the order of an unordered read",
 "F4": "The three callers that inject the generic IRepository<Feature> use IFeatureRepository instead",
 "F40": "Which production types depend on IRepository<X> for the slice tables, read from IL of the production assembly",

@@ -100,6 +100,13 @@ Test time: default budgets apply, no derogation. Each slice adds one ArchUnit cl
 Commit shape: moves (registrations, harness lines, deleting the old repository class and its test) separate from edits (port, adapter, caller). Comments are rare and say the reason in plain words.
 ```
 
+#### K6
+
+```text
+LicenseInformation has no key promise and no order promise and only one row is ever stored, so the licence store discharges no several-row Current observation: the L1 case of a key present among several rows is not applicable to it. The licence store has Add, Remove and Save only and no change path, so the L3 case of a field changed after a tracked read is not applicable to it.
+```
+Governed slices: S5
+
 ### Reuse
 
 None.
@@ -355,6 +362,36 @@ finite IL scan of one assembly
 ##### Evidence
 
 Architecture\/SmallTablePorts
+
+#### L5
+
+```text
+Remove(id) of an id that no stored row holds changes no stored row and fails nothing, so the table read afterwards equals the table read before, on SQLite and Postgres
+```
+
+Invariant
+
+Adapter
+
+Modules\/\<Context\>\/Adapters\/Persistence adapters
+
+##### Treatment
+
+Finite
+
+###### Cases
+
+```text
+table with neighbour rows, Remove of an id nobody holds, rows read afterwards equal rows read before (blackout period store and recurring blackout rule store)
+```
+
+```text
+finite, one absent id per store
+```
+
+##### Evidence
+
+Integration\/Containers parity classes
 
 ### Refuted
 
@@ -853,16 +890,6 @@ None.
 
 ##### Reuse
 
-OptionalFeatureRepository
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/OptionalFeatureRepository\.cs\:6
-
-Replace
-
-```text
-Generic repository whose only used members are GetAll, GetByPredicate by Key, Update and Save; replaced by the two named ports and deleted once no caller remains
-```
-
 IOptionalFeatureReader
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/API\/OptionalFeaturesController\.cs\:15
@@ -895,7 +922,7 @@ Pattern reused: plain adapter class over LighthouseAppContext, not RepositoryBas
 
 OptionalFeature
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/AppSettingService\.cs\:14
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/OptionalFeatures\/OptionalFeature\.cs\:3
 
 Reuse
 
@@ -1001,6 +1028,16 @@ Extend
 
 ```text
 Existing owner of this responsibility; changed in place to take the named port, no second owner is created
+```
+
+AppSettingService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/AppSettingService\.cs\:12
+
+Extend
+
+```text
+The service stays the caller of the optional-feature reader for the ordering key; only its constructor dependency changes
 ```
 
 ##### Impact
@@ -1512,16 +1549,6 @@ None.
 
 ##### Reuse
 
-AppSettingRepository
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/AppSettingRepository\.cs\:6
-
-Replace
-
-```text
-Generic repository whose callers use GetByPredicate by Key, Add, Update and Save only; replaced by the store and deleted
-```
-
 IAppSettingService
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Contracts\/IAppSettingService\.cs\:6
@@ -1896,26 +1923,6 @@ S3 delta: IBlackoutPeriodStore and IRecurringBlackoutRuleStore (GetAll, FindById
 None.
 
 ##### Reuse
-
-BlackoutPeriodRepository
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/BlackoutPeriodRepository\.cs\:6
-
-Replace
-
-```text
-Used members are GetAll, GetById, Add, Exists(id), Remove(id), Save; replaced by the store and deleted
-```
-
-RecurringBlackoutRuleRepository
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/RecurringBlackoutRuleRepository\.cs\:6
-
-Replace
-
-```text
-Same member set; one store serves both callers; deleted
-```
 
 IBlackoutPeriodStore
 
@@ -2404,16 +2411,6 @@ None.
 
 ##### Reuse
 
-OAuthCredentialRepository
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/OAuthCredentialRepository\.cs\:6
-
-Replace
-
-```text
-Used members are GetAll, GetByPredicate by connection id, Add, Update, Save; replaced by reader and store and deleted
-```
-
 IFeatureRepository
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IFeatureRepository\.cs\:5
@@ -2888,7 +2885,39 @@ None.
 
 ##### Laws
 
-None.
+###### L6
+
+```text
+An OAuth credential added through the store is stored with its tokens protected exactly once and the reader returns the same tokens that were added; saving a changed credential leaves the stored token strings byte for byte as they were
+```
+
+Invariant
+
+Adapter
+
+Modules\/\<Context\>\/Adapters\/Persistence adapters
+
+###### Treatment
+
+Finite
+
+###### Cases
+
+```text
+credential added on SQLite and on Postgres, read back in a second scope, stored text protected once
+```
+
+```text
+changed credential saved, stored token strings equal the seed
+```
+
+```text
+finite, written-out credential rows
+```
+
+###### Evidence
+
+Integration\/Containers parity classes
 
 ##### Refuted
 
@@ -3036,16 +3065,6 @@ S5 delta: ILicenseStore (Current, Add, Remove(id), Save) and its adapter; Licens
 None.
 
 ##### Reuse
-
-LicenseInformationRepository
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/LicenseInformationRepository\.cs\:6
-
-Replace
-
-```text
-Used members are Add, Save, GetAll().FirstOrDefault() and Remove(id); replaced by the store and deleted
-```
 
 ILicenseService
 
