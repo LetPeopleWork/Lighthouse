@@ -2,11 +2,15 @@ using System.Reflection;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.OptionalFeatures;
+using Lighthouse.Backend.Modules.Licensing.Adapters.Persistence;
+using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 using NUnit.Framework;
 
 namespace Lighthouse.Backend.Tests.Integration.Containers
@@ -95,6 +99,23 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         }
 
         [Test]
+        public async Task Importing_a_second_licence_over_the_stored_one_leaves_one_row_with_the_imported_fields([Values] Database database)
+        {
+            await using var instance = await GivenTheStoredLicence(database);
+
+            var imported = await instance.ImportThroughTheLicenseService(AnotherLicenceFile());
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(imported, Is.Not.Null, $"On {database}, importing a verified second licence was refused. The licence service must accept a verified licence even when another one is stored.");
+                Assert.That(
+                    instance.LicencesAsRead(),
+                    Is.EqualTo(new[] { Describe(AnotherImportedLicence()) }),
+                    $"On {database}, a new reader did not see exactly one licence carrying the imported fields after importing over a stored licence. The import would then keep the old licence or add a second row. Overwrite the stored licence and save once.");
+            }
+        }
+
+        [Test]
         public async Task A_removed_licence_is_gone_for_the_next_reader_once_saved([Values] Database database)
         {
             await using var instance = await GivenTheStoredLicence(database);
@@ -138,6 +159,20 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             LicenseNumber = "LH-0099",
             Signature = "b3RoZXJzaWc=",
         };
+
+        private static string AnotherLicenceFile() => """
+            {
+              "license": {
+                "name": "Grace Hopper",
+                "email": "grace@example.com",
+                "organization": "Compiler Works Inc",
+                "expiry": "2028-01-31T00:00:00Z",
+                "valid_from": "2027-02-01T00:00:00Z",
+                "license_number": "LH-0099"
+              },
+              "signature": "b3RoZXJzaWc="
+            }
+            """;
 
         private static string Describe(LicenseInformation licence)
             => $"{licence.Name}|{licence.Email}|{licence.Organization}|{licence.ExpiryDate:yyyy-MM-dd}|{licence.ValidFrom:yyyy-MM-dd}|{licence.LicenseNumber}|{licence.Signature}";
@@ -232,6 +267,21 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 current.Signature = imported.Signature;
 
                 store.Save();
+            }
+
+            public async Task<LicenseInformation?> ImportThroughTheLicenseService(string licenceFile)
+            {
+                using var scope = provider.CreateScope();
+                var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+                var verifier = new Mock<ILicenseVerifier>();
+                verifier.Setup(v => v.VerifyLicense(It.IsAny<LicenseInformation>())).Returns(true);
+                var service = new LicenseService(
+                    NullLogger<LicenseService>.Instance,
+                    new LicenseStore(context),
+                    verifier.Object,
+                    new FakeLighthouseClock(new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero)));
+
+                return await service.ImportLicense(licenceFile);
             }
 
             public void RemoveAndSave(int id)

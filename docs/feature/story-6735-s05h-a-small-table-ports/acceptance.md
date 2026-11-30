@@ -644,6 +644,38 @@ A list that keeps the generic repository edge while the code no longer reaches i
 ###### Obligations
 
 
+##### Covers
+
+P3
+
+```text
+On SQLite and Postgres: with one licence stored, import a second verified licence through the licence service, then read the table in a new scope
+```
+
+```text
+The table holds exactly one licence and it carries every field of the imported licence, the stored licence's fields are gone
+```
+
+```text
+Importing a new licence over an existing one replaces it, on both providers, as before the move
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/LicenseStoreParityOnBothProvidersTests\.cs
+
+Importing\_a\_second\_licence\_over\_the\_stored\_one\_leaves\_one\_row\_with\_the\_imported\_fields
+
+```text
+A service that always adds the imported licence instead of overwriting the stored one: the import fails on the duplicate and the table keeps the old licence or holds two rows
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

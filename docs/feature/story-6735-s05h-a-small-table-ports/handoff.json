@@ -340,6 +340,20 @@
 "expected": "F368",
 "stimulus": "F367",
 "user_result": "F369"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F388",
+"test": "Importing_a_second_licence_over_the_stored_one_leaves_one_row_with_the_imported_fields",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/LicenseStoreParityOnBothProvidersTests.cs"
+},
+"expected": "F386",
+"stimulus": "F385",
+"user_result": "F387"
 }
 ]
 },
@@ -348,7 +362,7 @@
 "C": 2,
 "D": 10,
 "E": 6,
-"F": 384,
+"F": 388,
 "K": 6,
 "L": 6,
 "P": 3,
@@ -2489,6 +2503,10 @@
 "F382": "finite, written-out credential rows",
 "F383": "The service stays the caller of the optional-feature reader for the ordering key; only its constructor dependency changes",
 "F384": "A store that protects the token strings of an added credential twice, or not at all, would pass if the added credential were not read back through the reader in a second scope",
+"F385": "On SQLite and Postgres: with one licence stored, import a second verified licence through the licence service, then read the table in a new scope",
+"F386": "The table holds exactly one licence and it carries every field of the imported licence, the stored licence's fields are gone",
+"F387": "Importing a new licence over an existing one replaces it, on both providers, as before the move",
+"F388": "A service that always adds the imported licence instead of overwriting the stored one: the import fails on the duplicate and the table keeps the old licence or holds two rows",
 "F39": "Which SQL text produced it unless the recorded statement is read; the order of an unordered read",
 "F4": "The three callers that inject the generic IRepository<Feature> use IFeatureRepository instead",
 "F40": "Which production types depend on IRepository<X> for the slice tables, read from IL of the production assembly",

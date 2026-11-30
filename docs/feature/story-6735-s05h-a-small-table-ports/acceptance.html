@@ -718,6 +718,34 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>On SQLite and Postgres: with one licence stored, import a second verified licence through the licence service, then read the table in a new scope
+</code></pre>
+
+<pre><code>The table holds exactly one licence and it carries every field of the imported licence, the stored licence&#x27;s fields are gone
+</code></pre>
+
+<pre><code>Importing a new licence over an existing one replaces it, on both providers, as before the move
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/LicenseStoreParityOnBothProvidersTests.cs</p>
+
+<p>Importing_a_second_licence_over_the_stored_one_leaves_one_row_with_the_imported_fields</p>
+
+<pre><code>A service that always adds the imported licence instead of overwriting the stored one: the import fails on the duplicate and the table keeps the old licence or holds two rows
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
