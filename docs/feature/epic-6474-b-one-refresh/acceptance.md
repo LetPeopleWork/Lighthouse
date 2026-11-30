@@ -1461,6 +1461,201 @@ A page that shows the last saved value again without any sign that the save fail
 
 None.
 
+### S4
+
+##### Covers
+
+P4
+
+```text
+Ask the access service whether a person who is Team Admin of one Team and Viewer of the Portfolio with the same number, a key limited to Viewer on that Team, and a System Admin may read and edit Teams and that Portfolio
+```
+
+```text
+The Team Admin edits her Team only and reads the Portfolio without editing it; the key reads its Team and is refused on another Team and on the Portfolio with the same number; the System Admin reads and edits everything and manages access
+```
+
+```text
+Every person and key can do exactly what they could before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OwnersThroughTheUnitTest\.cs
+
+OwnersThroughTheUnitTest\.An\_Admin\_of\_one\_Team\_edits\_it\_only\_and\_reads\_the\_Portfolio\_they\_view\_without\_editing\_it\; A\_key\_limited\_to\_viewing\_one\_Team\_reads\_that\_Team\_and\_is\_refused\_elsewhere\; A\_System\_Admin\_still\_reads\_and\_edits\_every\_unit
+
+```text
+A change to group-mapping or every-unit rules is not observed here
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P4
+
+```text
+Evaluate the free-tier limit of the leaf level for 3 and 4 Teams, of the Feature level for 1 and 2 Portfolios, a route limit of 2 for 2 and 3 Teams, and the refusal message with the words Squad/Squads and Portfolio/Portfolios
+```
+
+```text
+3 Teams allowed, 4 refused; 1 Portfolio allowed, 2 refused; the route limit refuses only above 2; Free users can use up to 3 Squads. and Free users can use up to 1 Portfolio.
+```
+
+```text
+A free licence still holds three Teams and one Portfolio, and its refusal names the units in the organisation's word
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OwnersThroughTheUnitTest\.cs
+
+OwnersThroughTheUnitTest\.A\_free\_licence\_holds\_three\_Teams\_and\_refuses\_a\_fourth\; A\_free\_licence\_holds\_one\_Portfolio\_and\_refuses\_a\_second\; A\_route\_that\_counts\_before\_the\_create\_refuses\_only\_above\_its\_own\_limit\; The\_refusal\_for\_the\_leaf\_level\_names\_the\_organisations\_plural\_word\; The\_refusal\_for\_a\_limit\_of\_one\_names\_the\_level\_in\_the\_singular\_word
+
+```text
+A plural chosen by another rule than the limit being 1, for example a limit below 2, is accepted
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P4
+
+```text
+Translate every stored owner kind, report owner kind and Team or Portfolio permission scope with a number to its unit and back, ask for the unit of the System and AllUnits scopes, and read the stored numbers of all three kinds
+```
+
+```text
+Each names the unit on the level of its own name with the same number and reads back unchanged; System and AllUnits are refused; Team 0 Portfolio 1 for owners and reports, System 0 Team 1 Portfolio 2 AllUnits 3 for scopes
+```
+
+```text
+Everything an installation already stored keeps its meaning and number
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OwnersThroughTheUnitTest\.cs
+
+OwnersThroughTheUnitTest\.A\_stored\_owner\_kind\_names\_the\_unit\_on\_its\_level\_and\_reads\_back\_unchanged\; A\_stored\_report\_owner\_kind\_names\_the\_unit\_on\_its\_level\_and\_reads\_back\_unchanged\; A\_stored\_unit\_permission\_scope\_names\_the\_unit\_on\_its\_level\_and\_reads\_back\_unchanged\; A\_permission\_scope\_that\_is\_not\_a\_unit\_is\_refused\_as\_a\_unit\; The\_stored\_owner\_report\_and\_permission\_kinds\_keep\_their\_numbers
+
+```text
+A refusal by any exception type is accepted
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P4
+
+```text
+Ask the report owners Team 5 and Portfolio 5 for their unit
+```
+
+```text
+Team 5 names the Team unit 5 and Portfolio 5 names the Portfolio unit 5, never the Team with the same number
+```
+
+```text
+A report and its history stay with the unit they were made for
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OwnersThroughTheUnitTest\.cs
+
+OwnersThroughTheUnitTest\.A\_report\_owner\_names\_its\_own\_unit\_and\_a\_Portfolio\_is\_never\_the\_Team\_with\_the\_same\_number
+
+```text
+A report or snapshot reader that keeps its own owner switch instead of the unit is not observed here
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Without Premium, add a Team with 3 stored, add a Team with 3 stored where Teams are called Squads, add a Portfolio with 1 stored, add a Team with 2 stored; with Premium add a Team with 4 stored
+```
+
+```text
+403 Free users can use up to 3 Teams.; 403 Free users can use up to 3 Squads.; 403 Free users can use up to 1 Portfolio.; the third Team and the Premium fifth Team are not refused with 403
+```
+
+```text
+The create pages show the refusal in the organisation's word, with the same status and limits as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/FreeTierLimitWireContractTest\.cs
+
+FreeTierLimitWireContractTest\, all five rows
+
+```text
+Another status than 403 on the two allowed rows is accepted
+```
+
+###### Obligations
+
+
+
+
+
+
+##### Covers
+
+P4
+
+```text
+Read the Then and Now report and 90 days of blocked-count history of a Portfolio through their read services
+```
+
+```text
+Both still belong to that Portfolio
+```
+
+```text
+Saved reports and history stay where they were
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Not authored in this dispatch for lack of turns; the read services are observable at the port, so a revision adds one scenario there
+```
+
+nw\-acceptance\-designer
+
 ## Expectations
 
 ### Rows
