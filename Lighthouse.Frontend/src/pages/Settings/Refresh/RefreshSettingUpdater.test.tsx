@@ -29,12 +29,21 @@ const freshnessOfEachLevel: ILevelDataFreshness[] = [
 ];
 
 const givenTheSettingsServiceAnswers = (
-	answer: Promise<ILevelDataFreshness[]>,
+	answer: () => Promise<ILevelDataFreshness[]>,
 ): ISettingsService => {
 	const settingsService = createMockSettingsService();
-	vi.mocked(settingsService.getDataFreshness).mockReturnValue(answer);
+	vi.mocked(settingsService.getDataFreshness).mockImplementation(answer);
 	vi.mocked(settingsService.updateDataFreshness).mockResolvedValue();
 	return settingsService;
+};
+
+const givenTheSavedValues = () =>
+	givenTheSettingsServiceAnswers(() => Promise.resolve(freshnessOfEachLevel));
+
+const givenSavingFails = (settingsService: ISettingsService) => {
+	vi.mocked(settingsService.updateDataFreshness).mockRejectedValue(
+		new Error("the server is away"),
+	);
 };
 
 const whenTheRefreshSettingsAreShown = (settingsService: ISettingsService) => {
@@ -47,20 +56,34 @@ const whenTheRefreshSettingsAreShown = (settingsService: ISettingsService) => {
 	);
 };
 
+const typeInto = (field: HTMLElement, value: string) => {
+	fireEvent.change(field, { target: { value } });
+};
+
+const leave = (field: HTMLElement) => {
+	fireEvent.blur(field);
+};
+
+// The decided save goes out within 2 seconds of leaving the field, so
+// waiting that long shows whether a request was sent or not.
+const pastTheSaveWindow = () => act(() => vi.advanceTimersByTimeAsync(2000));
+
 const comesBefore = (first: Node, second: Node) =>
 	(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !==
 	0;
 
 describe("The refresh settings of the organisation", () => {
+	beforeEach(() => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+	});
+
 	afterEach(() => {
 		vi.useRealTimers();
 		vi.restoreAllMocks();
 	});
 
-	it("shows one freshness value per level, named in the configured words, and none of the old refresh fields", async () => {
-		const settingsService = givenTheSettingsServiceAnswers(
-			Promise.resolve(freshnessOfEachLevel),
-		);
+	it("shows one freshness value per level, named in the configured words, and none of the old refresh fields or their Update button", async () => {
+		const settingsService = givenTheSavedValues();
 
 		whenTheRefreshSettingsAreShown(settingsService);
 
@@ -84,32 +107,32 @@ describe("The refresh settings of the organisation", () => {
 		expect(
 			screen.queryByText(/Interval|Refresh After|Start Delay/),
 		).not.toBeInTheDocument();
+		expect(
+			screen.queryByRole("button", { name: /Update .* Settings/ }),
+		).not.toBeInTheDocument();
 	});
 
-	it("refuses a value below 1 minute and does not save it", async () => {
-		const settingsService = givenTheSettingsServiceAnswers(
-			Promise.resolve(freshnessOfEachLevel),
-		);
+	it("refuses a value below 1 minute and does not save it when the admin leaves the field", async () => {
+		const settingsService = givenTheSavedValues();
 		whenTheRefreshSettingsAreShown(settingsService);
 		const teamsValue = await screen.findByDisplayValue("240");
 
-		fireEvent.change(teamsValue, { target: { value: "0" } });
+		typeInto(teamsValue, "0");
+		leave(teamsValue);
+		await pastTheSaveWindow();
 
 		expect(screen.getByText("At least 1 minute")).toBeInTheDocument();
 		expect(settingsService.updateDataFreshness).not.toHaveBeenCalled();
 	});
 
 	it("saves a valid value for its level once the admin has changed it", async () => {
-		vi.useFakeTimers({ shouldAdvanceTime: true });
-		const settingsService = givenTheSettingsServiceAnswers(
-			Promise.resolve(freshnessOfEachLevel),
-		);
+		const settingsService = givenTheSavedValues();
 		whenTheRefreshSettingsAreShown(settingsService);
 		const teamsValue = await screen.findByDisplayValue("240");
 
-		fireEvent.change(teamsValue, { target: { value: "90" } });
-		fireEvent.blur(teamsValue);
-		await act(() => vi.advanceTimersByTimeAsync(2000));
+		typeInto(teamsValue, "90");
+		leave(teamsValue);
+		await pastTheSaveWindow();
 
 		expect(settingsService.updateDataFreshness).toHaveBeenCalledWith({
 			levelId: "Team",
@@ -118,12 +141,79 @@ describe("The refresh settings of the organisation", () => {
 		expect(settingsService.updateDataFreshness).not.toHaveBeenCalledWith(
 			expect.objectContaining({ levelId: "Portfolio" }),
 		);
-		vi.useRealTimers();
+	});
+
+	it("sends nothing while the admin is still in the field", async () => {
+		const settingsService = givenTheSavedValues();
+		whenTheRefreshSettingsAreShown(settingsService);
+		const teamsValue = await screen.findByDisplayValue("240");
+
+		typeInto(teamsValue, "90");
+		await pastTheSaveWindow();
+
+		expect(screen.getByDisplayValue("90")).toBeInTheDocument();
+		expect(settingsService.updateDataFreshness).not.toHaveBeenCalled();
+	});
+
+	it("sends nothing when the admin leaves the field with the value it already had", async () => {
+		const settingsService = givenTheSavedValues();
+		whenTheRefreshSettingsAreShown(settingsService);
+		const teamsValue = await screen.findByDisplayValue("240");
+
+		typeInto(teamsValue, "91");
+		typeInto(teamsValue, "240");
+		leave(teamsValue);
+		await pastTheSaveWindow();
+
+		expect(screen.getByDisplayValue("240")).toBeInTheDocument();
+		expect(settingsService.updateDataFreshness).not.toHaveBeenCalled();
+	});
+
+	it("still saves a valid change on one level while another level holds a value below 1 minute", async () => {
+		const settingsService = givenTheSavedValues();
+		whenTheRefreshSettingsAreShown(settingsService);
+		const teamsValue = await screen.findByDisplayValue("240");
+		const portfoliosValue = screen.getByDisplayValue("150");
+
+		typeInto(teamsValue, "0");
+		leave(teamsValue);
+		typeInto(portfoliosValue, "120");
+		leave(portfoliosValue);
+		await pastTheSaveWindow();
+
+		expect(screen.getAllByText("At least 1 minute")).toHaveLength(1);
+		expect(settingsService.updateDataFreshness).toHaveBeenCalledTimes(1);
+		expect(settingsService.updateDataFreshness).toHaveBeenCalledWith({
+			levelId: "Portfolio",
+			maxAgeMinutes: 120,
+		});
+	});
+
+	it("shows the last saved value again when saving fails", async () => {
+		const settingsService = givenTheSavedValues();
+		givenSavingFails(settingsService);
+		whenTheRefreshSettingsAreShown(settingsService);
+		const teamsValue = await screen.findByDisplayValue("240");
+
+		typeInto(teamsValue, "90");
+		leave(teamsValue);
+		await pastTheSaveWindow();
+
+		expect(settingsService.updateDataFreshness).toHaveBeenCalledWith({
+			levelId: "Team",
+			maxAgeMinutes: 90,
+		});
+		expect(screen.getByDisplayValue("240")).toBeInTheDocument();
+		expect(screen.queryByDisplayValue("90")).not.toBeInTheDocument();
+		expect(screen.getByText(/Squads:/)).toBeInTheDocument();
+		expect(
+			screen.queryByTestId("loading-animation-error-message"),
+		).not.toBeInTheDocument();
 	});
 
 	it("shows the spinner while the values are on their way", async () => {
 		const settingsService = givenTheSettingsServiceAnswers(
-			new Promise<ILevelDataFreshness[]>(() => {}),
+			() => new Promise<ILevelDataFreshness[]>(() => {}),
 		);
 
 		whenTheRefreshSettingsAreShown(settingsService);
@@ -136,7 +226,7 @@ describe("The refresh settings of the organisation", () => {
 	});
 
 	it("shows the could-not-load look when the values cannot be loaded", async () => {
-		const settingsService = givenTheSettingsServiceAnswers(
+		const settingsService = givenTheSettingsServiceAnswers(() =>
 			Promise.reject(new Error("the server is away")),
 		);
 

@@ -627,12 +627,12 @@
 "disposition": {
 "kind": "Tested",
 "still_passes_if": "F593",
-"test": "shows one freshness value per level, named in the configured words, and none of the old refresh fields",
+"test": "shows one freshness value per level, named in the configured words, and none of the old refresh fields or their Update button",
 "test_path": "Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx"
 },
-"expected": "F591",
+"expected": "F630",
 "stimulus": "F590",
-"user_result": "F592"
+"user_result": "F631"
 },
 {
 "covers": [
@@ -644,11 +644,11 @@
 "L13"
 ],
 "still_passes_if": "F597",
-"test": "refuses a value below 1 minute and does not save it",
+"test": "refuses a value below 1 minute and does not save it when the admin leaves the field",
 "test_path": "Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx"
 },
-"expected": "F595",
-"stimulus": "F594",
+"expected": "F633",
+"stimulus": "F632",
 "user_result": "F596"
 },
 {
@@ -730,13 +730,72 @@
 "expected": "F625",
 "stimulus": "F624",
 "user_result": "F626"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F637",
+"test": "sends nothing while the admin is still in the field",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx"
+},
+"expected": "F635",
+"stimulus": "F634",
+"user_result": "F636"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F641",
+"test": "sends nothing when the admin leaves the field with the value it already had",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx"
+},
+"expected": "F639",
+"stimulus": "F638",
+"user_result": "F640"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L13"
+],
+"still_passes_if": "F645",
+"test": "still saves a valid change on one level while another level holds a value below 1 minute",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx"
+},
+"expected": "F643",
+"stimulus": "F642",
+"user_result": "F644"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F649",
+"test": "shows the last saved value again when saving fails",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx"
+},
+"expected": "F647",
+"stimulus": "F646",
+"user_result": "F648"
 }
 ]
 },
 "counters": {
 "D": 6,
 "E": 9,
-"F": 629,
+"F": 649,
 "K": 6,
 "L": 13,
 "N": 21,
@@ -4061,11 +4120,7 @@
 "F589": "A check period of value / 2, which the design allows",
 "F59": "ForecastFingerprint (Forecasting Domain, table ForecastFingerprints keyed by Portfolio id) holds the forecast input fingerprint. IForecastInputFingerprintStore (Forecasting Contracts: Read, TrySet(readAtGather, fresh), Invalidate) replaces the two ExecuteUpdateAsync methods of PortfolioRepository; each writes the record by compare-and-set and the old column in the same transaction. No settings save writes it (the SetAfterSaveBehavior(Ignore) meaning is kept by having no other writer). Deviation from the slice note \"old columns unwritten\": dual-written like LeafCapacity so a rollback never skips a forecast on a stale fingerprint.",
 "F590": "The Refresh and ordering settings are shown with Teams 240 and Portfolios 150 under the words Squads and Initiatives",
-"F591": "Rows Squads: and Initiatives: with their values in order, Refresh data that is older than twice, the note Each is refreshed before its data gets older than this., no Interval, Refresh After or Start Delay",
-"F592": "One understandable value per level in the organisation's own words",
 "F593": "The word minutes missing after the field",
-"F594": "The admin types 0 for Squads",
-"F595": "At least 1 minute is shown and nothing is saved",
 "F596": "The page says why the value is not taken",
 "F597": "A value of 0 saved later by another action",
 "F598": "The settings service has not answered yet",
@@ -4100,7 +4155,27 @@
 "F627": "A page that saves a value on every keystroke, including the digits typed on the way to 90",
 "F629": "Save trigger for the freshness rows (decided by the maintainer in chat on 2026-11-30): each row saves its own level when the admin leaves the field (blur), only when the value changed from the last saved value and is at least 1, through settingsService.updateDataFreshness (PUT api/latest/appsettings/DataFreshness, ILevelFreshnessSettings.Save); the request is sent on leaving the field, within 2 seconds. An unchanged value is not sent. A value below 1 shows At least 1 minute under that row and is not saved; it does not stop another level from saving. No save on each keystroke and no timer. The freshness rows have no Update button: RefreshSettingUpdater today holds only Interval, Refresh After and Start Delay, which S3 replaces, so its ActionButton Update ${title} Settings is removed with them and RefreshAndOrderingTab renders one RefreshSettingUpdater with one row per level instead of one Team and one Feature group. A failed or refused save does not use the LoadingAnimation failure look (that replaces the rows); the row shows the last saved value again, as the Behaviour Settings switch on the same tab does after a failed save; no new message copy.",
 "F63": "Its default-size guess reads DefaultSizeGuess instead of the Portfolio.",
+"F630": "Rows Squads: and Initiatives: with their values in order, Refresh data that is older than twice, the note Each is refreshed before its data gets older than this., no Interval, Refresh After or Start Delay and no Update Settings button",
+"F631": "One understandable value per level in the organisation's own words, with nothing left to press to save it",
+"F632": "The admin types 0 for Squads and leaves the field",
+"F633": "At least 1 minute is shown and nothing is sent within 2 seconds",
+"F634": "The admin types 90 for Squads and stays in the field for 2 seconds",
+"F635": "The field shows 90 and nothing is sent",
+"F636": "Nothing is saved while the admin is still typing",
+"F637": "A page that never saves at all, which the row saving 90 on leaving the field refuses",
+"F638": "The admin types 91 and then 240 again for Squads, whose saved value is 240, and leaves the field",
+"F639": "The field shows 240 and nothing is sent within 2 seconds",
 "F64": "Its fingerprint compare-and-set moves to ForecastInputFingerprintStore, the Forecasting owner.",
+"F640": "Leaving a field without a change sends nothing",
+"F641": "A page that compares with the value first loaded instead of the value last saved, so after a save of 90 it sends 90 again on the next leave",
+"F642": "The admin types 0 for Squads and leaves the field, then types 120 for Initiatives and leaves that field",
+"F643": "At least 1 minute is shown once, and exactly one save is sent, 120 minutes for the Portfolio level",
+"F644": "A wrong value on one level does not stop another level from saving",
+"F645": "A page that sends the second save later than 2 seconds after leaving the field",
+"F646": "Saving fails; the admin types 90 for Squads, whose saved value is 240, and leaves the field",
+"F647": "90 minutes is sent for the Team level, the field shows 240 again, the rows stay on the page and the could-not-load look is not shown",
+"F648": "After a failed save the page shows the value that is really saved",
+"F649": "A page that shows the last saved value again without any sign that the save failed, as the decision adds no new message",
 "F65": "No Work Items type owns the default-size settings; DefaultSizeGuess is new. ForecastFingerprint is new in Forecasting; ForecastInputFingerprint.cs computes the digest and stays.",
 "F66": "Gains ReadPortfolioSettings, mirroring ReadTeamSettings.",
 "F67": "No existing type owns this part; see the slice decisions for why it is new",

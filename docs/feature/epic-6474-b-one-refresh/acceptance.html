@@ -1134,10 +1134,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>The Refresh and ordering settings are shown with Teams 240 and Portfolios 150 under the words Squads and Initiatives
 </code></pre>
 
-<pre><code>Rows Squads: and Initiatives: with their values in order, Refresh data that is older than twice, the note Each is refreshed before its data gets older than this., no Interval, Refresh After or Start Delay
+<pre><code>Rows Squads: and Initiatives: with their values in order, Refresh data that is older than twice, the note Each is refreshed before its data gets older than this., no Interval, Refresh After or Start Delay and no Update Settings button
 </code></pre>
 
-<pre><code>One understandable value per level in the organisation&#x27;s own words
+<pre><code>One understandable value per level in the organisation&#x27;s own words, with nothing left to press to save it
 </code></pre>
 
 <h5>Disposition</h5>
@@ -1146,7 +1146,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx</p>
 
-<p>shows one freshness value per level, named in the configured words, and none of the old refresh fields</p>
+<p>shows one freshness value per level, named in the configured words, and none of the old refresh fields or their Update button</p>
 
 <pre><code>The word minutes missing after the field
 </code></pre>
@@ -1159,10 +1159,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P3</p>
 
-<pre><code>The admin types 0 for Squads
+<pre><code>The admin types 0 for Squads and leaves the field
 </code></pre>
 
-<pre><code>At least 1 minute is shown and nothing is saved
+<pre><code>At least 1 minute is shown and nothing is sent within 2 seconds
 </code></pre>
 
 <pre><code>The page says why the value is not taken
@@ -1174,7 +1174,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx</p>
 
-<p>refuses a value below 1 minute and does not save it</p>
+<p>refuses a value below 1 minute and does not save it when the admin leaves the field</p>
 
 <pre><code>A value of 0 saved later by another action
 </code></pre>
@@ -1319,6 +1319,117 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>Obligations</h6>
 
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The admin types 90 for Squads and stays in the field for 2 seconds
+</code></pre>
+
+<pre><code>The field shows 90 and nothing is sent
+</code></pre>
+
+<pre><code>Nothing is saved while the admin is still typing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx</p>
+
+<p>sends nothing while the admin is still in the field</p>
+
+<pre><code>A page that never saves at all, which the row saving 90 on leaving the field refuses
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The admin types 91 and then 240 again for Squads, whose saved value is 240, and leaves the field
+</code></pre>
+
+<pre><code>The field shows 240 and nothing is sent within 2 seconds
+</code></pre>
+
+<pre><code>Leaving a field without a change sends nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx</p>
+
+<p>sends nothing when the admin leaves the field with the value it already had</p>
+
+<pre><code>A page that compares with the value first loaded instead of the value last saved, so after a save of 90 it sends 90 again on the next leave
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The admin types 0 for Squads and leaves the field, then types 120 for Initiatives and leaves that field
+</code></pre>
+
+<pre><code>At least 1 minute is shown once, and exactly one save is sent, 120 minutes for the Portfolio level
+</code></pre>
+
+<pre><code>A wrong value on one level does not stop another level from saving
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx</p>
+
+<p>still saves a valid change on one level while another level holds a value below 1 minute</p>
+
+<pre><code>A page that sends the second save later than 2 seconds after leaving the field
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Saving fails; the admin types 90 for Squads, whose saved value is 240, and leaves the field
+</code></pre>
+
+<pre><code>90 minutes is sent for the Team level, the field shows 240 again, the rows stay on the page and the could-not-load look is not shown
+</code></pre>
+
+<pre><code>After a failed save the page shows the value that is really saved
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx</p>
+
+<p>shows the last saved value again when saving fails</p>
+
+<pre><code>A page that shows the last saved value again without any sign that the save failed, as the decision adds no new message
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h2>Expectations</h2>
 

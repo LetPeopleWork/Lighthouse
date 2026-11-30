@@ -1122,11 +1122,11 @@ The Refresh and ordering settings are shown with Teams 240 and Portfolios 150 un
 ```
 
 ```text
-Rows Squads: and Initiatives: with their values in order, Refresh data that is older than twice, the note Each is refreshed before its data gets older than this., no Interval, Refresh After or Start Delay
+Rows Squads: and Initiatives: with their values in order, Refresh data that is older than twice, the note Each is refreshed before its data gets older than this., no Interval, Refresh After or Start Delay and no Update Settings button
 ```
 
 ```text
-One understandable value per level in the organisation's own words
+One understandable value per level in the organisation's own words, with nothing left to press to save it
 ```
 
 ##### Disposition
@@ -1135,7 +1135,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/Refresh\/RefreshSettingUpdater\.test\.tsx
 
-shows one freshness value per level\, named in the configured words\, and none of the old refresh fields
+shows one freshness value per level\, named in the configured words\, and none of the old refresh fields or their Update button
 
 ```text
 The word minutes missing after the field
@@ -1150,11 +1150,11 @@ None.
 P3
 
 ```text
-The admin types 0 for Squads
+The admin types 0 for Squads and leaves the field
 ```
 
 ```text
-At least 1 minute is shown and nothing is saved
+At least 1 minute is shown and nothing is sent within 2 seconds
 ```
 
 ```text
@@ -1167,7 +1167,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/Refresh\/RefreshSettingUpdater\.test\.tsx
 
-refuses a value below 1 minute and does not save it
+refuses a value below 1 minute and does not save it when the admin leaves the field
 
 ```text
 A value of 0 saved later by another action
@@ -1333,6 +1333,133 @@ A page that saves a value on every keystroke, including the digits typed on the 
 
 ###### Obligations
 
+
+##### Covers
+
+P3
+
+```text
+The admin types 90 for Squads and stays in the field for 2 seconds
+```
+
+```text
+The field shows 90 and nothing is sent
+```
+
+```text
+Nothing is saved while the admin is still typing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Refresh\/RefreshSettingUpdater\.test\.tsx
+
+sends nothing while the admin is still in the field
+
+```text
+A page that never saves at all, which the row saving 90 on leaving the field refuses
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+The admin types 91 and then 240 again for Squads, whose saved value is 240, and leaves the field
+```
+
+```text
+The field shows 240 and nothing is sent within 2 seconds
+```
+
+```text
+Leaving a field without a change sends nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Refresh\/RefreshSettingUpdater\.test\.tsx
+
+sends nothing when the admin leaves the field with the value it already had
+
+```text
+A page that compares with the value first loaded instead of the value last saved, so after a save of 90 it sends 90 again on the next leave
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+The admin types 0 for Squads and leaves the field, then types 120 for Initiatives and leaves that field
+```
+
+```text
+At least 1 minute is shown once, and exactly one save is sent, 120 minutes for the Portfolio level
+```
+
+```text
+A wrong value on one level does not stop another level from saving
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Refresh\/RefreshSettingUpdater\.test\.tsx
+
+still saves a valid change on one level while another level holds a value below 1 minute
+
+```text
+A page that sends the second save later than 2 seconds after leaving the field
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Saving fails; the admin types 90 for Squads, whose saved value is 240, and leaves the field
+```
+
+```text
+90 minutes is sent for the Team level, the field shows 240 again, the rows stay on the page and the could-not-load look is not shown
+```
+
+```text
+After a failed save the page shows the value that is really saved
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Refresh\/RefreshSettingUpdater\.test\.tsx
+
+shows the last saved value again when saving fails
+
+```text
+A page that shows the last saved value again without any sign that the save failed, as the decision adds no new message
+```
+
+###### Obligations
+
+None.
 
 ## Expectations
 
