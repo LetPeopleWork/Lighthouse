@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Background
 
         public void TriggerUpdate(UnitId unit) => StepsOf(unit.Role).TriggerUpdate(unit.Number);
 
-        // Each level keeps the start delay and the interval of its own refresh settings, as the two schedules did.
+        // Each level runs on the start delay and interval of its own refresh settings, so the timing of a unit's refresh does not change on upgrade.
         protected override Task ExecuteAsync(CancellationToken stoppingToken)
             => Task.WhenAll(EveryLevel.Select(role => RefreshOnSchedule(role, stoppingToken)));
 
@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Background
             }
         }
 
-        // Whether a due unit may refresh is asked by its level's steps, with the licence the loop may not read.
+        // A due unit is not checked against the licence here: its level's steps ask that rule when they run, because only they may read the licence.
         private List<UnitId> DueUnits(LevelRole role)
         {
             using var scope = serviceScopeFactory.CreateScope();
@@ -104,7 +104,6 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Background
             return SettingsOf(role, scope.ServiceProvider);
         }
 
-        // Until one freshness value replaces them, each level reads the refresh settings it had.
         private static RefreshSettings SettingsOf(LevelRole role, IServiceProvider services)
         {
             var appSettings = services.GetRequiredService<IAppSettingService>();
