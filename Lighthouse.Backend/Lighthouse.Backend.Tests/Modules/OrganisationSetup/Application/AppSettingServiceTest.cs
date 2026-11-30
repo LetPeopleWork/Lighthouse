@@ -239,6 +239,71 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
             Assert.That(result, Is.EqualTo(200));
         }
 
+        [Test]
+        public async Task UpdateFeatureRefreshSettings_SavesTheChangesOnce()
+        {
+            SetupStoreForKeys(AppSettingKeys.FeaturesRefreshInterval, "60", AppSettingKeys.FeaturesRefreshAfter, "360", AppSettingKeys.FeaturesRefreshStartDelay, "1");
+
+            await CreateService().UpdateFeatureRefreshSettings(new RefreshSettings { Interval = 70, RefreshAfter = 370, StartDelay = 10 });
+
+            storeMock.Verify(x => x.Save(), Times.Once);
+        }
+
+        [Test]
+        public async Task UpdateTeamDataRefreshSettings_SavesTheChangesOnce()
+        {
+            SetupStoreForKeys(AppSettingKeys.TeamDataRefreshInterval, "30", AppSettingKeys.TeamDataRefreshAfter, "180", AppSettingKeys.TeamDataRefreshStartDelay, "2");
+
+            await CreateService().UpdateTeamDataRefreshSettings(new RefreshSettings { Interval = 35, RefreshAfter = 190, StartDelay = 3 });
+
+            storeMock.Verify(x => x.Save(), Times.Once);
+        }
+
+        [Test]
+        public async Task EnsureInstallTimestamp_NoneRecorded_AddsItAndSavesOnce()
+        {
+            storeMock.Setup(x => x.FindByKey(AppSettingKeys.InstallTimestamp)).Returns((AppSetting?)null);
+
+            await CreateService().EnsureInstallTimestamp();
+
+            using (Assert.EnterMultipleScope())
+            {
+                storeMock.Verify(x => x.Add(It.Is<AppSetting>(s => s.Key == AppSettingKeys.InstallTimestamp)), Times.Once);
+                storeMock.Verify(x => x.Save(), Times.Once);
+            }
+        }
+
+        [Test]
+        public async Task RecordSurveyNudgeAction_NothingRecordedYet_AddsBothSettingsAndSavesOnce()
+        {
+            storeMock.Setup(x => x.FindByKey(It.IsAny<string>())).Returns((AppSetting?)null);
+
+            await CreateService().RecordSurveyNudgeAction(SurveyNudgeAction.RemindLater);
+
+            using (Assert.EnterMultipleScope())
+            {
+                storeMock.Verify(x => x.Add(It.Is<AppSetting>(s => s.Key == AppSettingKeys.SurveyNudgeNextEligibleAt)), Times.Once);
+                storeMock.Verify(x => x.Add(It.Is<AppSetting>(s => s.Key == AppSettingKeys.SurveyNudgeRemindLaterCount)), Times.Once);
+                storeMock.Verify(x => x.Save(), Times.Once);
+            }
+        }
+
+        [Test]
+        public async Task RecordSurveyNudgeAction_SettingsAlreadyRecorded_UpdatesThemAndSavesOnce()
+        {
+            SetupStoreForKeys(AppSettingKeys.SurveyNudgeNextEligibleAt, "old", AppSettingKeys.SurveyNudgeRemindLaterCount, "1");
+
+            await CreateService().RecordSurveyNudgeAction(SurveyNudgeAction.RemindLater);
+
+            using (Assert.EnterMultipleScope())
+            {
+                storeMock.Verify(x => x.Update(It.Is<AppSetting>(s => s.Key == AppSettingKeys.SurveyNudgeNextEligibleAt)), Times.Once);
+                storeMock.Verify(x => x.Update(It.Is<AppSetting>(s => s.Key == AppSettingKeys.SurveyNudgeRemindLaterCount && s.Value == "2")), Times.Once);
+                storeMock.Verify(x => x.Add(It.IsAny<AppSetting>()), Times.Never);
+                storeMock.Verify(x => x.Save(), Times.Once);
+            }
+        }
+
         private AppSettingService CreateService()
         {
             var orderingApplier = new FeatureOrderingApplier(

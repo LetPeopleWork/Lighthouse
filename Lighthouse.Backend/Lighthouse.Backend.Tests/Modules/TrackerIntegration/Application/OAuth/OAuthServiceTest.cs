@@ -694,6 +694,98 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
             }
         }
 
+        [Test]
+        public async Task EnsureFreshTokenAsync_ExpiresExactlyAtTheEdgeOfTheRefreshWindow_RefreshesInsteadOfTrustingTheToken()
+        {
+            var connection = CreateOAuthConnection(ConnectionId, ProviderKey);
+            connectionRepositoryMock.Setup(r => r.GetById(ConnectionId)).Returns(connection);
+            cryptoServiceMock.Setup(c => c.Decrypt("enc-rt-old")).Returns("plain-rt-old");
+
+            var credential = new OAuthCredential
+            {
+                Id = 47,
+                WorkTrackingSystemConnectionId = ConnectionId,
+                AccessToken = "plain-at-old",
+                RefreshToken = "enc-rt-old",
+                ExpiresAt = timeProvider.GetUtcNow().AddMinutes(5),
+                Status = OAuthCredentialStatus.Valid,
+                UpdatedAt = timeProvider.GetUtcNow().AddMinutes(-10),
+            };
+            credentialRepositoryMock
+                .Setup(r => r.FindForConnection(ConnectionId))
+                .Returns(credential);
+            providerMock
+                .Setup(p => p.RefreshTokenAsync(It.IsAny<OAuthRefreshContext>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new OAuthTokens("plain-at-new", "plain-rt-new", timeProvider.GetUtcNow().AddHours(1)));
+
+            var token = await CreateService().EnsureFreshTokenAsync(ConnectionId, CancellationToken.None);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(token, Is.EqualTo("plain-at-new"));
+                providerMock.Verify(
+                    p => p.RefreshTokenAsync(It.IsAny<OAuthRefreshContext>(), It.IsAny<CancellationToken>()),
+                    Times.Once);
+            }
+        }
+
+        [Test]
+        public async Task EnsureFreshTokenAsync_ProviderSideFindsTheStoredSecretUnreadable_PropagatesAndLeavesTheCredentialValid()
+        {
+            var credential = ArrangeRefreshFailureScenario(credentialId: 53, out _);
+            var unreadable = new UnreadableSecretException(SecretState.Unreadable, null);
+            providerMock
+                .Setup(p => p.RefreshTokenAsync(It.IsAny<OAuthRefreshContext>(), It.IsAny<CancellationToken>()))
+                .ThrowsAsync(unreadable);
+
+            var thrown = await Assert.ThrowsAsync<UnreadableSecretException>(
+                () => CreateService().EnsureFreshTokenAsync(ConnectionId, CancellationToken.None));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(thrown, Is.SameAs(unreadable));
+                Assert.That(credential.Status, Is.EqualTo(OAuthCredentialStatus.Valid), NotARefusedCredential);
+                credentialRepositoryMock.Verify(r => r.Update(It.IsAny<OAuthCredential>()), Times.Never);
+                credentialRepositoryMock.Verify(r => r.Save(), Times.Never);
+            }
+        }
+
+        [Test]
+        public async Task InitiateAsync_BaseUrlUnsetAndNoHttpContext_ThrowsInvalidOperation()
+        {
+            serviceConfigMock.SetupGet(c => c.BaseUrl).Returns(string.Empty);
+            ArrangeInitiableConnection();
+            var accessorMock = new Mock<IHttpContextAccessor>();
+            accessorMock.SetupGet(a => a.HttpContext).Returns((HttpContext?)null);
+
+            var thrown = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => CreateService(accessorMock.Object).InitiateAsync(ConnectionId, CancellationToken.None));
+
+            Assert.That(thrown!.Message, Does.Contain("Lighthouse:BaseUrl"));
+        }
+
+        [Test]
+        public async Task InitiateAsync_BaseUrlUnsetAndRequestWithoutHost_ThrowsInvalidOperation()
+        {
+            serviceConfigMock.SetupGet(c => c.BaseUrl).Returns(string.Empty);
+            ArrangeInitiableConnection();
+            var httpContext = new DefaultHttpContext();
+            httpContext.Request.Scheme = "http";
+            var accessorMock = new Mock<IHttpContextAccessor>();
+            accessorMock.SetupGet(a => a.HttpContext).Returns(httpContext);
+
+            var thrown = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => CreateService(accessorMock.Object).InitiateAsync(ConnectionId, CancellationToken.None));
+
+            Assert.That(thrown!.Message, Does.Contain("Lighthouse:BaseUrl"));
+        }
+
+        private void ArrangeInitiableConnection()
+        {
+            connectionRepositoryMock.Setup(r => r.GetById(ConnectionId)).Returns(CreateOAuthConnection(ConnectionId, ProviderKey));
+            stateTokenIssuerMock.Setup(i => i.Issue(ConnectionId, ProviderKey)).Returns(ValidStateToken);
+        }
+
         private OAuthCredential ArrangeRefreshFailureScenario(int credentialId, out OAuthProviderResponseException providerException)
         {
             var connection = CreateOAuthConnection(ConnectionId, ProviderKey);
