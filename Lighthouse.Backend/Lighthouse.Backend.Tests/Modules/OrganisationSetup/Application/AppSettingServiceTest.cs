@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
                 .Returns(orderingSetting);
         }
 
-        // Epic 5375 - the order of these steps is the point. The places are read off the sequence the
+        // The order of these steps is the point. The places are read off the sequence the
         // administrator was looking at, so they have to be taken before the choice is recorded.
         [Test]
         public async Task SetFeatureOrderingPolicy_TakingTheOrderOver_SeedsBeforeItRecordsTheChoice()
@@ -120,7 +120,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [Test]
         public void GetFeatureRefreshSettings_ReturnsCorrectSettings()
         {
-            SetupRepositoryForKeys(AppSettingKeys.FeaturesRefreshInterval, "60", AppSettingKeys.FeaturesRefreshAfter, "360", AppSettingKeys.FeaturesRefreshStartDelay, "1");
+            SetupStoreForKeys(AppSettingKeys.FeaturesRefreshInterval, "60", AppSettingKeys.FeaturesRefreshAfter, "360", AppSettingKeys.FeaturesRefreshStartDelay, "1");
 
             var service = CreateService();
 
@@ -137,7 +137,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [Test]
         public void GetTeamDataRefreshSettings_ReturnsCorrectSettings()
         {
-            SetupRepositoryForKeys(AppSettingKeys.TeamDataRefreshInterval, "30", AppSettingKeys.TeamDataRefreshAfter, "180", AppSettingKeys.TeamDataRefreshStartDelay, "2");
+            SetupStoreForKeys(AppSettingKeys.TeamDataRefreshInterval, "30", AppSettingKeys.TeamDataRefreshAfter, "180", AppSettingKeys.TeamDataRefreshStartDelay, "2");
 
             var service = CreateService();
 
@@ -154,7 +154,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [Test]
         public async Task UpdateFeatureRefreshSettings_UpdatesCorrectlyAsync()
         {
-            SetupRepositoryForKeys(AppSettingKeys.FeaturesRefreshInterval, "60", AppSettingKeys.FeaturesRefreshAfter, "360", AppSettingKeys.FeaturesRefreshStartDelay, "1");
+            SetupStoreForKeys(AppSettingKeys.FeaturesRefreshInterval, "60", AppSettingKeys.FeaturesRefreshAfter, "360", AppSettingKeys.FeaturesRefreshStartDelay, "1");
 
             var service = CreateService();
 
@@ -169,7 +169,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [Test]
         public async Task UpdateTeamDataRefreshSettings_UpdatesCorrectlyAsync()
         {
-            SetupRepositoryForKeys(AppSettingKeys.TeamDataRefreshInterval, "30", AppSettingKeys.TeamDataRefreshAfter, "180", AppSettingKeys.TeamDataRefreshStartDelay, "2");
+            SetupStoreForKeys(AppSettingKeys.TeamDataRefreshInterval, "30", AppSettingKeys.TeamDataRefreshAfter, "180", AppSettingKeys.TeamDataRefreshStartDelay, "2");
 
             var service = CreateService();
 
@@ -258,7 +258,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
                 TimeProvider.System);
         }
 
-        private void SetupRepositoryForKeys(params string[] keyValuePairs)
+        private void SetupStoreForKeys(params string[] keyValuePairs)
         {
             for (int i = 0; i < keyValuePairs.Length; i += 2)
             {

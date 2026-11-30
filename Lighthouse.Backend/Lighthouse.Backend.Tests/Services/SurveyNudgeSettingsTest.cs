@@ -32,11 +32,11 @@ namespace Lighthouse.Backend.Tests.Services
             storeMock = new Mock<IAppSettingStore>();
 
             storeMock
-                .Setup(repository => repository.FindByKey(It.IsAny<string>()))
+                .Setup(store => store.FindByKey(It.IsAny<string>()))
                 .Returns<string>(key => store.FirstOrDefault(setting => setting.Key == key));
 
             storeMock
-                .Setup(repository => repository.Add(It.IsAny<AppSetting>()))
+                .Setup(store => store.Add(It.IsAny<AppSetting>()))
                 .Callback<AppSetting>(setting => store.Add(setting));
         }
 
@@ -64,7 +64,7 @@ namespace Lighthouse.Backend.Tests.Services
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(service.GetInstallTimestamp(), Is.EqualTo(FirstRunInstant));
-                storeMock.Verify(repository => repository.Add(It.IsAny<AppSetting>()), Times.Once);
+                storeMock.Verify(store => store.Add(It.IsAny<AppSetting>()), Times.Once);
             }
         }
 
@@ -217,7 +217,7 @@ namespace Lighthouse.Backend.Tests.Services
         private void EnableUpdate()
         {
             storeMock
-                .Setup(repository => repository.Update(It.IsAny<AppSetting>()))
+                .Setup(store => store.Update(It.IsAny<AppSetting>()))
                 .Callback<AppSetting>(setting =>
                 {
                     store.RemoveAll(existing => existing.Key == setting.Key);
