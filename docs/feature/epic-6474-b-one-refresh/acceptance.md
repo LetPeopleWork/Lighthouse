@@ -853,6 +853,419 @@ an edge that a rule's existing allow-list already names
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P3
+
+```text
+An installation of the previous release with Team refresh 60/180 and Feature refresh 30/120 (and both 60/180) starts
+```
+
+```text
+Teams 240 and Portfolios 150 minutes (240 and 240 for the shipped defaults)
+```
+
+```text
+After the upgrade no Team or Portfolio refreshes less often than before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneFreshnessValueTest\.cs
+
+Each\_level\_keeps\_its\_own\_interval\_plus\_refresh\_after\_when\_the\_installation\_is\_upgraded
+
+```text
+A seeder that writes the right sums once but overwrites a value an admin saved later on the next start
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P3
+
+```text
+A new installation starts
+```
+
+```text
+300 minutes on both levels
+```
+
+```text
+A new organisation shows 300 minutes for Teams and Portfolios
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneFreshnessValueTest\.cs
+
+Every\_level\_holds\_300\_minutes\_when\_the\_installation\_is\_new
+
+```text
+The six old refresh rows still written on a new install, unused
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+The admin saves 0 or -5 minutes for Teams
+```
+
+```text
+Refused with At least 1 minute; Teams keeps 240 and Portfolios 150
+```
+
+```text
+An impossible value is refused and nothing changes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneFreshnessValueTest\.cs
+
+A\_value\_below\_one\_minute\_is\_refused\_and\_every\_stored\_value\_is\_kept
+
+```text
+The same refusal text answered by a 200 status on the wire (not observed at the port)
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P3
+
+```text
+The admin saves 1 or 90 minutes for Teams
+```
+
+```text
+Teams holds the saved value, Portfolios keeps 150
+```
+
+```text
+The saved value is what the page shows next time
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneFreshnessValueTest\.cs
+
+A\_value\_of\_at\_least\_one\_minute\_is\_stored\_for\_its\_level\_only
+
+```text
+A save that stores the value but publishes no change event
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+The loop runs with Start Delay 3 minutes from the server configuration; at the first check the Team data is 68 minutes old (Teams 240) and the Portfolio data 120 minutes old (Portfolios 150)
+```
+
+```text
+The Portfolio is requested at that check (due from 113); the Team is not
+```
+
+```text
+A Portfolio is refreshed before its data gets older than its value, starting after the configured delay
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneFreshnessValueTest\.cs
+
+A\_Portfolio\_is\_requested\_at\_the\_first\_check\_after\_the\_configured\_start\_delay\_before\_its\_data\_reaches\_its\_level\_value
+
+```text
+A Team requested in the same check after the Portfolio, as the no-Team check is read once the Portfolio is seen
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+After the first check the admin lowers Teams to 90 while the clock stands still; the Team data is 68 minutes old
+```
+
+```text
+The Team is requested at the check the save wakes (90 - 22 = 68)
+```
+
+```text
+A lowered value takes effect at once
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneFreshnessValueTest\.cs
+
+A\_Team\_is\_requested\_at\_the\_check\_that\_saving\_a\_lower\_value\_wakes\_without\_waiting\_for\_the\_next\_check
+
+```text
+A loop that wakes on any event, not only a freshness change
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P3
+
+```text
+Generated Interval and Refresh After 1..100000 (seed 6627), plus 60/180, 30/120, 1/1
+```
+
+```text
+The level value is their sum
+```
+
+```text
+No level refreshes less often after the upgrade
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneFreshnessValueTest\.cs
+
+A\_level\_value\_taken\_from\_the\_previous\_release\_is\_its\_interval\_plus\_its\_refresh\_after
+
+```text
+A sum that is right but applied to the wrong level (seeder examples catch it)
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Generated values 1..100000 plus 1, 3, 4, 90, 240, 300 and ages 0..3 x value (seed 6627)
+```
+
+```text
+Check period within 1..value; due at value minus check period; a unit not due is no older than the value at the next check
+```
+
+```text
+Data never gets older than its value between two checks
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneFreshnessValueTest\.cs
+
+A\_unit\_that\_is\_not\_due\_stays\_younger\_than\_its\_level\_value\_until\_the\_next\_check
+
+```text
+A check period of value / 2, which the design allows
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P3
+
+```text
+The Refresh and ordering settings are shown with Teams 240 and Portfolios 150 under the words Squads and Initiatives
+```
+
+```text
+Rows Squads: and Initiatives: with their values in order, Refresh data that is older than twice, the note Each is refreshed before its data gets older than this., no Interval, Refresh After or Start Delay
+```
+
+```text
+One understandable value per level in the organisation's own words
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Refresh\/RefreshSettingUpdater\.test\.tsx
+
+shows one freshness value per level\, named in the configured words\, and none of the old refresh fields
+
+```text
+The word minutes missing after the field
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+The admin types 0 for Squads
+```
+
+```text
+At least 1 minute is shown and nothing is saved
+```
+
+```text
+The page says why the value is not taken
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Refresh\/RefreshSettingUpdater\.test\.tsx
+
+refuses a value below 1 minute and does not save it
+
+```text
+A value of 0 saved later by another action
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The settings service has not answered yet
+```
+
+```text
+The spinner, no rows
+```
+
+```text
+A slow connection shows a loading look, not empty settings
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Refresh\/RefreshSettingUpdater\.test\.tsx
+
+shows the spinner while the values are on their way
+
+```text
+A spinner shown over stale rows
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+The settings service fails
+```
+
+```text
+Error loading data. Please try again later., no rows
+```
+
+```text
+A failed load is not mistaken for missing settings
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Refresh\/RefreshSettingUpdater\.test\.tsx
+
+shows the could\-not\-load look when the values cannot be loaded
+
+```text
+Any error text in the same look
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+PUT of 0 minutes on the DataFreshness route
+```
+
+```text
+Status 400 with At least 1 minute
+```
+
+```text
+A client sending an impossible value gets a clear refusal
+```
+
+##### Disposition
+
+NotTested
+
+```text
+No wire-contract locator is declared for this slice; the refusal itself is observed at the application-service port
+```
+
+nw\-solution\-architect
+
 ## Expectations
 
 ### Rows

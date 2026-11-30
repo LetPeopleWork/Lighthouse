@@ -1,5 +1,6 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { vi } from "vitest";
+import type { ILevelDataFreshness } from "../../../models/AppSettings/DataFreshness";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { ISettingsService } from "../../../services/Api/SettingsService";
 import {
@@ -8,123 +9,119 @@ import {
 } from "../../../tests/MockApiServiceProvider";
 import RefreshSettingUpdater from "./RefreshSettingUpdater";
 
-const mockGetRefreshSettings = vi.fn();
-const mockUpdateRefreshSettings = vi.fn();
+const { getTerm } = vi.hoisted(() => {
+	const configuredWords: Record<string, string> = {
+		team: "Squad",
+		teams: "Squads",
+		portfolio: "Initiative",
+		portfolios: "Initiatives",
+	};
+	return { getTerm: (key: string) => configuredWords[key] ?? key };
+});
 
-const mockSettingsService: ISettingsService = createMockSettingsService();
-mockSettingsService.updateRefreshSettings = mockUpdateRefreshSettings;
-mockSettingsService.getRefreshSettings = mockGetRefreshSettings;
+vi.mock("../../../services/TerminologyContext", () => ({
+	useTerminology: () => ({ getTerm }),
+}));
 
-const MockApiServiceProvider = ({
-	children,
-}: {
-	children: React.ReactNode;
-}) => {
-	const mockContext = createMockApiServiceContext({
-		settingsService: mockSettingsService,
-	});
+const freshnessOfEachLevel: ILevelDataFreshness[] = [
+	{ levelId: "Team", maxAgeMinutes: 240 },
+	{ levelId: "Portfolio", maxAgeMinutes: 150 },
+];
 
-	return (
-		<ApiServiceContext.Provider value={mockContext}>
-			{children}
-		</ApiServiceContext.Provider>
+const givenTheSettingsServiceAnswers = (
+	answer: Promise<ILevelDataFreshness[]>,
+): ISettingsService => {
+	const settingsService = createMockSettingsService();
+	vi.mocked(settingsService.getDataFreshness).mockReturnValue(answer);
+	vi.mocked(settingsService.updateDataFreshness).mockResolvedValue();
+	return settingsService;
+};
+
+const whenTheRefreshSettingsAreShown = (settingsService: ISettingsService) => {
+	render(
+		<ApiServiceContext.Provider
+			value={createMockApiServiceContext({ settingsService })}
+		>
+			<RefreshSettingUpdater />
+		</ApiServiceContext.Provider>,
 	);
 };
 
-describe("RefreshSettingUpdater", () => {
-	beforeEach(() => {});
+const comesBefore = (first: Node, second: Node) =>
+	(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !==
+	0;
 
+describe("The refresh settings of the organisation", () => {
 	afterEach(() => {
-		vi.resetAllMocks();
 		vi.restoreAllMocks();
 	});
 
-	it("should fetch data and update the fields", async () => {
-		// Arrange
-		const mockData = { interval: 5, refreshAfter: 10, startDelay: 2 };
-		mockGetRefreshSettings.mockResolvedValue(Promise.resolve(mockData));
-
-		// Act
-		render(
-			<MockApiServiceProvider>
-				<RefreshSettingUpdater title="test" settingName="test" />
-			</MockApiServiceProvider>,
+	it("shows one freshness value per level, named in the configured words, and none of the old refresh fields", async () => {
+		const settingsService = givenTheSettingsServiceAnswers(
+			Promise.resolve(freshnessOfEachLevel),
 		);
 
-		await waitFor(() =>
-			expect(screen.queryByText("Loading...")).not.toBeInTheDocument(),
-		);
+		whenTheRefreshSettingsAreShown(settingsService);
 
-		// Assert
-		expect(screen.getByDisplayValue("5")).toBeInTheDocument();
-		expect(screen.getByDisplayValue("10")).toBeInTheDocument();
-		expect(screen.getByDisplayValue("2")).toBeInTheDocument();
+		const teamsRow = await screen.findByText(/Squads:/);
+		const portfoliosRow = screen.getByText(/Initiatives:/);
+		const teamsValue = screen.getByDisplayValue("240");
+		const portfoliosValue = screen.getByDisplayValue("150");
+		expect(
+			comesBefore(teamsRow, teamsValue) &&
+				comesBefore(teamsValue, portfoliosRow) &&
+				comesBefore(portfoliosRow, portfoliosValue),
+		).toBe(true);
+		expect(screen.getAllByText(/Refresh data that is older than/)).toHaveLength(
+			2,
+		);
+		expect(
+			screen.getByText(
+				"Each is refreshed before its data gets older than this.",
+			),
+		).toBeInTheDocument();
+		expect(
+			screen.queryByText(/Interval|Refresh After|Start Delay/),
+		).not.toBeInTheDocument();
 	});
 
-	it("should handle input changes", async () => {
-		// Arrange
-		const mockData = { interval: 5, refreshAfter: 10, startDelay: 2 };
-		mockGetRefreshSettings.mockResolvedValue(Promise.resolve(mockData));
-
-		render(
-			<MockApiServiceProvider>
-				<RefreshSettingUpdater title="test" settingName="test" />
-			</MockApiServiceProvider>,
+	it("refuses a value below 1 minute and does not save it", async () => {
+		const settingsService = givenTheSettingsServiceAnswers(
+			Promise.resolve(freshnessOfEachLevel),
 		);
+		whenTheRefreshSettingsAreShown(settingsService);
+		const teamsValue = await screen.findByDisplayValue("240");
 
-		await waitFor(() =>
-			expect(screen.queryByText("Loading...")).not.toBeInTheDocument(),
-		);
+		fireEvent.change(teamsValue, { target: { value: "0" } });
 
-		// Act
-		fireEvent.change(await screen.findByLabelText("Interval (Minutes)"), {
-			target: { value: "10" },
-		});
-		fireEvent.change(await screen.findByLabelText("Refresh After (Minutes)"), {
-			target: { value: "20" },
-		});
-		fireEvent.change(await screen.findByLabelText("Start Delay (Minutes)"), {
-			target: { value: "5" },
-		});
-
-		// Assert
-		expect(screen.getByDisplayValue("10")).toBeInTheDocument();
-		expect(screen.getByDisplayValue("20")).toBeInTheDocument();
-		expect(screen.getByDisplayValue("5")).toBeInTheDocument();
+		expect(screen.getByText("At least 1 minute")).toBeInTheDocument();
+		expect(settingsService.updateDataFreshness).not.toHaveBeenCalled();
 	});
 
-	it("should call updateSettings with new values when button is clicked", async () => {
-		// Arrange
-		const mockData = { interval: 5, refreshAfter: 10, startDelay: 2 };
-		const updatedData = { interval: 10, refreshAfter: 20, startDelay: 5 };
-		mockGetRefreshSettings.mockResolvedValue(Promise.resolve(mockData));
-		mockUpdateRefreshSettings.mockReturnValue(Promise.resolve());
-
-		render(
-			<MockApiServiceProvider>
-				<RefreshSettingUpdater title="test" settingName="test" />
-			</MockApiServiceProvider>,
+	it("shows the spinner while the values are on their way", async () => {
+		const settingsService = givenTheSettingsServiceAnswers(
+			new Promise<ILevelDataFreshness[]>(() => {}),
 		);
 
-		await waitFor(() =>
-			expect(screen.queryByText("Loading...")).not.toBeInTheDocument(),
+		whenTheRefreshSettingsAreShown(settingsService);
+
+		expect(
+			await screen.findByTestId("loading-animation-progress-indicator"),
+		).toBeInTheDocument();
+		expect(settingsService.getDataFreshness).toHaveBeenCalledTimes(1);
+		expect(screen.queryByText(/Squads:/)).not.toBeInTheDocument();
+	});
+
+	it("shows the could-not-load look when the values cannot be loaded", async () => {
+		const settingsService = givenTheSettingsServiceAnswers(
+			Promise.reject(new Error("the server is away")),
 		);
 
-		// Act: Set new values in the input fields
-		fireEvent.change(await screen.findByLabelText("Interval (Minutes)"), {
-			target: { value: updatedData.interval },
-		});
-		fireEvent.change(await screen.findByLabelText("Refresh After (Minutes)"), {
-			target: { value: updatedData.refreshAfter },
-		});
-		fireEvent.change(await screen.findByLabelText("Start Delay (Minutes)"), {
-			target: { value: updatedData.startDelay },
-		});
+		whenTheRefreshSettingsAreShown(settingsService);
 
-		// Click the update button
-		fireEvent.click(screen.getByText(/Update test Settings/));
-
-		// Assert
-		expect(mockUpdateRefreshSettings).toHaveBeenCalledWith("test", updatedData);
+		expect(
+			await screen.findByTestId("loading-animation-error-message"),
+		).toHaveTextContent("Error loading data. Please try again later.");
+		expect(screen.queryByText(/Squads:/)).not.toBeInTheDocument();
 	});
 });

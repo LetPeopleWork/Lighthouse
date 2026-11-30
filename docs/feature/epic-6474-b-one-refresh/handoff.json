@@ -472,12 +472,232 @@
 "stimulus": "F554",
 "user_result": "F556"
 }
+],
+"S3": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L11",
+"L11/F339",
+"L11/F340"
+],
+"still_passes_if": "F561",
+"test": "Each_level_keeps_its_own_interval_plus_refresh_after_when_the_installation_is_upgraded",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs"
+},
+"expected": "F559",
+"stimulus": "F558",
+"user_result": "F560"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L11",
+"L11/F341"
+],
+"still_passes_if": "F565",
+"test": "Every_level_holds_300_minutes_when_the_installation_is_new",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs"
+},
+"expected": "F563",
+"stimulus": "F562",
+"user_result": "F564"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L13",
+"L13/F351",
+"L13/F255"
+],
+"still_passes_if": "F569",
+"test": "A_value_below_one_minute_is_refused_and_every_stored_value_is_kept",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs"
+},
+"expected": "F567",
+"stimulus": "F566",
+"user_result": "F568"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L13",
+"L13/F256"
+],
+"still_passes_if": "F573",
+"test": "A_value_of_at_least_one_minute_is_stored_for_its_level_only",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs"
+},
+"expected": "F571",
+"stimulus": "F570",
+"user_result": "F572"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12"
+],
+"still_passes_if": "F577",
+"test": "A_Portfolio_is_requested_at_the_first_check_after_the_configured_start_delay_before_its_data_reaches_its_level_value",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs"
+},
+"expected": "F575",
+"stimulus": "F574",
+"user_result": "F576"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12",
+"L12/F347",
+"L12/F249"
+],
+"still_passes_if": "F581",
+"test": "A_Team_is_requested_at_the_check_that_saving_a_lower_value_wakes_without_waiting_for_the_next_check",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs"
+},
+"expected": "F579",
+"stimulus": "F578",
+"user_result": "F580"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L11"
+],
+"still_passes_if": "F585",
+"test": "A_level_value_taken_from_the_previous_release_is_its_interval_plus_its_refresh_after",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs"
+},
+"expected": "F583",
+"stimulus": "F582",
+"user_result": "F584"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12",
+"L12/F346",
+"L12/F249"
+],
+"still_passes_if": "F589",
+"test": "A_unit_that_is_not_due_stays_younger_than_its_level_value_until_the_next_check",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs"
+},
+"expected": "F587",
+"stimulus": "F586",
+"user_result": "F588"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F593",
+"test": "shows one freshness value per level, named in the configured words, and none of the old refresh fields",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx"
+},
+"expected": "F591",
+"stimulus": "F590",
+"user_result": "F592"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L13"
+],
+"still_passes_if": "F597",
+"test": "refuses a value below 1 minute and does not save it",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx"
+},
+"expected": "F595",
+"stimulus": "F594",
+"user_result": "F596"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F601",
+"test": "shows the spinner while the values are on their way",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx"
+},
+"expected": "F599",
+"stimulus": "F598",
+"user_result": "F600"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F605",
+"test": "shows the could-not-load look when the values cannot be loaded",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx"
+},
+"expected": "F603",
+"stimulus": "F602",
+"user_result": "F604"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-solution-architect",
+"reason": "F609"
+},
+"expected": "F607",
+"stimulus": "F606",
+"user_result": "F608"
+}
 ]
 },
 "counters": {
 "D": 6,
 "E": 9,
-"F": 557,
+"F": 609,
 "K": 6,
 "L": 13,
 "N": 21,
@@ -3768,10 +3988,62 @@
 "F555": "No new edge or caller on a list that only shrinks; the level steps stay the listed update pipelines; new Work Items types reach other contexts only through Contracts",
 "F556": "The structure the product is checked against does not loosen",
 "F557": "an edge that a rule's existing allow-list already names",
+"F558": "An installation of the previous release with Team refresh 60/180 and Feature refresh 30/120 (and both 60/180) starts",
+"F559": "Teams 240 and Portfolios 150 minutes (240 and 240 for the shipped defaults)",
+"F560": "After the upgrade no Team or Portfolio refreshes less often than before",
+"F561": "A seeder that writes the right sums once but overwrites a value an admin saved later on the next start",
+"F562": "A new installation starts",
+"F563": "300 minutes on both levels",
+"F564": "A new organisation shows 300 minutes for Teams and Portfolios",
+"F565": "The six old refresh rows still written on a new install, unused",
+"F566": "The admin saves 0 or -5 minutes for Teams",
+"F567": "Refused with At least 1 minute; Teams keeps 240 and Portfolios 150",
+"F568": "An impossible value is refused and nothing changes",
+"F569": "The same refusal text answered by a 200 status on the wire (not observed at the port)",
 "F57": "Portfolio settings payload JSON and slice 01 numbers",
+"F570": "The admin saves 1 or 90 minutes for Teams",
+"F571": "Teams holds the saved value, Portfolios keeps 150",
+"F572": "The saved value is what the page shows next time",
+"F573": "A save that stores the value but publishes no change event",
+"F574": "The loop runs with Start Delay 3 minutes from the server configuration; at the first check the Team data is 68 minutes old (Teams 240) and the Portfolio data 120 minutes old (Portfolios 150)",
+"F575": "The Portfolio is requested at that check (due from 113); the Team is not",
+"F576": "A Portfolio is refreshed before its data gets older than its value, starting after the configured delay",
+"F577": "A Team requested in the same check after the Portfolio, as the no-Team check is read once the Portfolio is seen",
+"F578": "After the first check the admin lowers Teams to 90 while the clock stands still; the Team data is 68 minutes old",
+"F579": "The Team is requested at the check the save wakes (90 - 22 = 68)",
 "F58": "DefaultSizeGuess (Work Items Domain, table DefaultSizeGuesses keyed by Portfolio id with a cascading FK, so keyed by the level-2 unit id) holds DefaultAmountOfWorkItemsPerFeature, UsePercentileToCalculateDefaultAmountOfWorkItems, PercentileHistoryInDays, DefaultWorkItemPercentile and OverrideRealChildCountStates, and owns the default-size decision WorkItemService asks today of the Portfolio. The Portfolio columns are a dual-written copy for the previous release: the settings save and the create stage the record and write the columns in one SaveChanges under the Portfolio concurrency token, as LeafCapacity does. IDefaultSizeGuessStore (Work Items Contracts: For(portfolioId), Stage(portfolioId, DefaultSizeGuessValues)) answers the columns for a Portfolio without a record until the seeder runs.",
+"F580": "A lowered value takes effect at once",
+"F581": "A loop that wakes on any event, not only a freshness change",
+"F582": "Generated Interval and Refresh After 1..100000 (seed 6627), plus 60/180, 30/120, 1/1",
+"F583": "The level value is their sum",
+"F584": "No level refreshes less often after the upgrade",
+"F585": "A sum that is right but applied to the wrong level (seeder examples catch it)",
+"F586": "Generated values 1..100000 plus 1, 3, 4, 90, 240, 300 and ages 0..3 x value (seed 6627)",
+"F587": "Check period within 1..value; due at value minus check period; a unit not due is no older than the value at the next check",
+"F588": "Data never gets older than its value between two checks",
+"F589": "A check period of value / 2, which the design allows",
 "F59": "ForecastFingerprint (Forecasting Domain, table ForecastFingerprints keyed by Portfolio id) holds the forecast input fingerprint. IForecastInputFingerprintStore (Forecasting Contracts: Read, TrySet(readAtGather, fresh), Invalidate) replaces the two ExecuteUpdateAsync methods of PortfolioRepository; each writes the record by compare-and-set and the old column in the same transaction. No settings save writes it (the SetAfterSaveBehavior(Ignore) meaning is kept by having no other writer). Deviation from the slice note \"old columns unwritten\": dual-written like LeafCapacity so a rollback never skips a forecast on a stale fingerprint.",
+"F590": "The Refresh and ordering settings are shown with Teams 240 and Portfolios 150 under the words Squads and Initiatives",
+"F591": "Rows Squads: and Initiatives: with their values in order, Refresh data that is older than twice, the note Each is refreshed before its data gets older than this., no Interval, Refresh After or Start Delay",
+"F592": "One understandable value per level in the organisation's own words",
+"F593": "The word minutes missing after the field",
+"F594": "The admin types 0 for Squads",
+"F595": "At least 1 minute is shown and nothing is saved",
+"F596": "The page says why the value is not taken",
+"F597": "A value of 0 saved later by another action",
+"F598": "The settings service has not answered yet",
+"F599": "The spinner, no rows",
 "F60": "Deviation from P1 wording \"one record\", following the DESIGN correction in feature-delta (ADR-270 Mapping is not Translation): the Size Estimate, Feature Owner and Dependency fields with their sources, IgnoreDependencies and OwningTeamId stay on the Portfolio row, which is already the one record of the level-2 unit keyed by its id; a FeatureLevelMapping value object is not built because no consumer reads the grouping now. The two Feature-level extensions are DefaultSizeGuess and ForecastFingerprint, each with its owner. Host to confirm with the product owner.",
+"F600": "A slow connection shows a loading look, not empty settings",
+"F601": "A spinner shown over stale rows",
+"F602": "The settings service fails",
+"F603": "Error loading data. Please try again later., no rows",
+"F604": "A failed load is not mistaken for missing settings",
+"F605": "Any error text in the same look",
+"F606": "PUT of 0 minutes on the DataFreshness route",
+"F607": "Status 400 with At least 1 minute",
+"F608": "A client sending an impossible value gets a clear refusal",
+"F609": "No wire-contract locator is declared for this slice; the refusal itself is observed at the application-service port",
 "F61": "Composition: PortfolioController and PortfoliosController stage IDefaultSizeGuessStore and call IUnitSettings.SavePortfolio on the request scoped LighthouseAppContext; IUnitSettings gains ReadPortfolioSettings returning PortfolioSettingsView; PortfolioExtensions.ToPortfolioSettingDto reads the record. Startup: DefaultSizeGuessSeeder and ForecastFingerprintSeeder implement ISeeder, registered after OrganisationStructureMigrator, copying the columns for every Portfolio without a record. Registered by WorkItemsModule.AddDefaultSizeGuess and ForecastingModule.AddForecastFingerprint, called by Program.cs and the tests.",
 "F62": "Keeps the columns as the dual-written copy and the mapping fields.",
 "F63": "Its default-size guess reads DefaultSizeGuess instead of the Portfolio.",
