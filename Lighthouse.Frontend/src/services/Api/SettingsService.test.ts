@@ -52,4 +52,35 @@ describe("SettingsService", () => {
 			);
 		},
 	);
+
+	it("should read the data freshness of each level", async () => {
+		const levels = [
+			{ levelId: "Team", maxAgeMinutes: 240 },
+			{ levelId: "Portfolio", maxAgeMinutes: 150 },
+		];
+		mockedAxios.get.mockResolvedValueOnce({ data: levels });
+
+		expect(await settingsService.getDataFreshness()).toEqual(levels);
+		expect(mockedAxios.get).toHaveBeenCalledWith("/appsettings/DataFreshness");
+	});
+
+	it("should reject a data freshness without its minutes", async () => {
+		mockedAxios.get.mockResolvedValueOnce({ data: [{ levelId: "Team" }] });
+
+		await expect(settingsService.getDataFreshness()).rejects.toThrow();
+	});
+
+	it("should send one level's data freshness", async () => {
+		mockedAxios.put.mockResolvedValueOnce({});
+
+		await settingsService.updateDataFreshness({
+			levelId: "Team",
+			maxAgeMinutes: 90,
+		});
+
+		expect(mockedAxios.put).toHaveBeenCalledWith("/appsettings/DataFreshness", {
+			levelId: "Team",
+			maxAgeMinutes: 90,
+		});
+	});
 });
