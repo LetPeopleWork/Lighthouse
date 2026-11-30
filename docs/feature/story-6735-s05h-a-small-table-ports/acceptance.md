@@ -512,6 +512,108 @@ A store that saves only its own table would pass if no other table change were p
 ###### Obligations
 
 
+### S5
+
+##### Covers
+
+P1
+
+```text
+Run the licence architecture rule over the production code, and over made-up callers of another table
+```
+
+```text
+No production type outside the composition root and the persistence adapters asks for the generic repository of the licence; a caller of another table is never named
+```
+
+```text
+The licence is kept through a named store, and a new dependency on the generic licence repository is refused
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/SmallTablePorts\/LicensePortsArchUnitTest\.cs
+
+LicensePortsArchUnitTest
+
+```text
+A rule that names every type holding any repository, or none at all, with the licence service still holding the generic repository
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P3
+
+```text
+On SQLite and Postgres: read the current licence over one stored row and over none, add then save, remove by id then save, save with another table pending, read back in a second scope
+```
+
+```text
+Current gives the same row as the first of all rows and nothing for an empty table; an added licence is read back with every field; a removed licence is gone after save; one save writes the other pending change
+```
+
+```text
+Licence answers and stored rows are the same as before the move on both providers
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/LicenseStoreParityOnBothProvidersTests\.cs
+
+LicenseStoreParityOnBothProvidersTests
+
+```text
+A store whose Current throws on an empty table, orders the rows, or whose Save writes only the licence table
+```
+
+###### Obligations
+
+
+
+
+
+
+##### Covers
+
+P1
+
+```text
+Run the Licensing boundary rule after the licence service stops depending on the generic repository
+```
+
+```text
+The list of Application edges below it no longer names the generic repository, and the compiled code agrees
+```
+
+```text
+Licensing's module boundary stays exact after the move
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/LicensingModuleBoundariesArchUnitTest\.cs
+
+LicensingModuleBoundariesArchUnitTest
+
+```text
+A list that keeps the generic repository edge while the code no longer reaches it
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

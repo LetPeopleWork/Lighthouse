@@ -121,11 +121,10 @@ namespace Lighthouse.Backend.Tests.Architecture
         ];
 
         // The edges from Licensing's Application into EF Core, the data layer, the API, any module's adapters or the
-        // platform: the licence service reads the clock and keeps the licence through the generic repository.
+        // platform: the licence service reads the clock.
         private static readonly string[] EdgesOfTheApplicationBelowItOrIntoThePlatform =
         [
             "Lighthouse.Backend.Modules.Licensing.Application.LicenseService -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
-            "Lighthouse.Backend.Modules.Licensing.Application.LicenseService -> Lighthouse.Backend.Services.Interfaces.Repositories.IRepository`1",
         ];
 
         private static string TheLayersBelowTheApplicationAndThePlatform =>
