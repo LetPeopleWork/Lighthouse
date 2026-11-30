@@ -99,7 +99,8 @@ namespace Lighthouse.Backend.Tests.Architecture
         ];
 
         // The outside types, besides the API, the composition root and Access's Application, that ask Licensing's
-        // Application. Each of them checks the licence itself. The list only shrinks.
+        // Application or Contracts. Each of them checks the licence or reads the free-tier limit itself. The list only
+        // shrinks, apart from a type that reads a limit Licensing owns instead of keeping its own copy.
         private static readonly string[] OtherOutsideTypesReachingTheApplication =
         [
             "Lighthouse.Backend.Modules.Forecasting.Adapters.Background.ForecastUpdater",
@@ -113,6 +114,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Platform.UsageData.UsageDataConsentService",
             "Lighthouse.Backend.Platform.UsageData.UsageDataInstanceProperties",
             "Lighthouse.Backend.Modules.Forecasting.Application.WriteBack.WriteBackTriggerService",
+            "Lighthouse.Backend.Modules.WorkItems.Application.Refresh.UnitRefreshEligibility",
         ];
 
         // The outside types, besides the API, that reach Licensing's Http adapters. The list only shrinks.

@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     {
         private static readonly string[] ThePublishers = ["Access", "Licensing"];
 
-        private static readonly string[] WhatTheOtherContextsReach = ["Access:IAuthModeResolver", "Access:IRbacAdministrationService", "Licensing:ILicenseService"];
+        private static readonly string[] WhatTheOtherContextsReach = ["Access:IAuthModeResolver", "Access:IRbacAdministrationService", "Licensing:DefaultFreeTierLimit", "Licensing:ILicenseService"];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(LighthouseAppContext).Assembly));
 
@@ -54,7 +54,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(
                 published,
                 Is.EqualTo(WhatTheOtherContextsReach),
-                $"The published types of Licensing and Access were read as [{string.Join(" | ", published)}]. Expected the two Access types and the one Licensing type that the other contexts reach. Why it matters: an empty or shrunk list lets every check below pass without looking at anything. How to fix: keep the map of what each context publishes complete for these two contexts.");
+                $"The published types of Licensing and Access were read as [{string.Join(" | ", published)}]. Expected the two Access types and the two Licensing types that the other contexts reach. Why it matters: an empty or shrunk list lets every check below pass without looking at anything. How to fix: keep the map of what each context publishes complete for these two contexts.");
         }
 
         [Test]

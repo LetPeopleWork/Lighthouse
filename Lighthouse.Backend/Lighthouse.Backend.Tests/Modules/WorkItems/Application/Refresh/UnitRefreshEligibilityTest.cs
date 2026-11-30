@@ -64,7 +64,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Refresh
         {
             var refusal = Assert.Throws<ArgumentOutOfRangeException>(() => UnitRefreshEligibility.For(ATeam, (LevelRole)99, premium: false, unitCountOnLevel: 1));
 
-            Assert.That(refusal.Message, Does.StartWith("A level is either the leaf or the Feature level."));
+            Assert.That(refusal.Message, Does.StartWith("The level role 99 has no free-tier limit. Ask for Leaf or FeatureLevel."));
         }
     }
 }

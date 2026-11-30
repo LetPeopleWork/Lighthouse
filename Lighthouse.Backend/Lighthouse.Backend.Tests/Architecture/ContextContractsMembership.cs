@@ -55,6 +55,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Seed("IForecastFilterRuleService", "Forecasting", "Application"),
             Seed("IForecastService", "Forecasting", "Application"),
             Closure("ForecastRunOutcome", "Forecasting", "Domain"),
+            Seed("DefaultFreeTierLimit", "Licensing", "Domain"),
             Seed("ILicenseService", "Licensing", "Application"),
             Seed("IAppSettingService", "OrganisationSetup", "Application"),
             Seed("IBlackoutPeriodService", "OrganisationSetup", "Application"),

@@ -86,6 +86,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         public static IReadOnlyList<string> LicensingContracts { get; } =
         [
+            "DefaultFreeTierLimit",
             "ILicenseService",
         ];
 
