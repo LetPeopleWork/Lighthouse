@@ -443,16 +443,13 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Application
             var licenseService = CreateSubject();
             var licenseInfo = await licenseService.ImportLicense(TestLicenseData.ValidExpiredLicense);
 
-            // Setup: Initially has license
             licenseStoreMock.Setup(store => store.Current()).Returns(licenseInfo!);
 
             var (initialLicense, initialIsValid) = licenseService.GetLicenseData();
             Assert.That(initialLicense, Is.Not.Null);
 
-            // Clear license
             await licenseService.ClearLicense();
 
-            // Setup: After clearing, no license
             licenseStoreMock.Setup(store => store.Current()).Returns((LicenseInformation?)null);
 
             var (clearedLicense, clearedIsValid) = licenseService.GetLicenseData();
