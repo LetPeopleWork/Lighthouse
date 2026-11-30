@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 
-export type PeriodicRefreshSettingType = "Team" | "Feature" | "Forecast";
+/** The level ids the Data Freshness rows are keyed by, whatever the configured words for them. */
+export type DataFreshnessLevel = "Team" | "Portfolio";
 
 /** Settings > Organization > Refresh & ordering. */
 export class RefreshAndOrderingPage {
@@ -38,75 +39,48 @@ export class RefreshAndOrderingPage {
 		await this.enableFeature("FeatureOrdering");
 	}
 
-	async setInterval(
-		interval: number,
-		settings: PeriodicRefreshSettingType,
+	private freshnessField(level: DataFreshnessLevel): Locator {
+		return this.page
+			.getByTestId(`data-freshness-${level}`)
+			.getByRole("spinbutton");
+	}
+
+	async getFreshnessMinutes(level: DataFreshnessLevel): Promise<number> {
+		return Number(await this.freshnessField(level).inputValue());
+	}
+
+	/** Fills the level's minutes and leaves the field, which is what saves it; waits for that save to land. */
+	async setFreshnessMinutes(
+		level: DataFreshnessLevel,
+		minutes: number,
 	): Promise<void> {
-		await this.page
-			.getByTestId(`refresh-interval-${settings}`)
-			.getByLabel("Interval (Minutes)")
-			.fill(`${interval}`);
+		const field = this.freshnessField(level);
+		await field.fill(`${minutes}`);
+
+		const saved = this.page.waitForResponse(
+			(response) =>
+				response.url().includes("/api/latest/appsettings/DataFreshness") &&
+				response.request().method() === "PUT",
+		);
+		await field.blur();
+
+		const response = await saved;
+		if (!response.ok()) {
+			throw new Error(
+				`Saving ${minutes} minutes for the ${level} level answered ${response.status()}: ${await response.text()}`,
+			);
+		}
 	}
 
-	async getInterval(settings: PeriodicRefreshSettingType): Promise<number> {
-		const value =
-			(await this.page
-				.getByTestId(`refresh-interval-${settings}`)
-				.getByLabel("Interval (Minutes)")
-				.inputValue()) ?? "0";
-		return Number(value);
+	async reload(): Promise<RefreshAndOrderingPage> {
+		await this.page.reload();
+		return this;
 	}
 
-	async setRefreshAfter(
-		refreshAfter: number,
-		settings: PeriodicRefreshSettingType,
-	): Promise<void> {
-		await this.page
-			.getByTestId(`refresh-after-${settings}`)
-			.getByLabel("Refresh After (Minutes)")
-			.fill(`${refreshAfter}`);
-	}
-
-	async getRefreshAfter(settings: PeriodicRefreshSettingType): Promise<number> {
-		const value =
-			(await this.page
-				.getByTestId(`refresh-after-${settings}`)
-				.getByLabel("Refresh After (Minutes)")
-				.inputValue()) ?? "0";
-		return Number(value);
-	}
-
-	async setStartDelay(
-		startDelay: number,
-		settings: PeriodicRefreshSettingType,
-	): Promise<void> {
-		await this.page
-			.getByTestId(`start-delay-${settings}`)
-			.getByLabel("Start Delay (Minutes)")
-			.fill(`${startDelay}`);
-	}
-
-	async getStartDelay(settings: PeriodicRefreshSettingType): Promise<number> {
-		const value =
-			(await this.page
-				.getByTestId(`start-delay-${settings}`)
-				.getByLabel("Start Delay (Minutes)")
-				.inputValue()) ?? "0";
-		return Number(value);
-	}
-
-	async updateSettings(settings: PeriodicRefreshSettingType): Promise<void> {
-		await this.page
-			.getByRole("button", { name: `Update ${settings} Settings` })
-			.click();
-	}
-
-	get teamRefreshSettings(): Locator {
-		return this.page.getByText("Team RefreshInterval (Minutes");
-	}
-
-	get featureRefreshSettings(): Locator {
-		return this.page.getByText("Feature RefreshInterval (");
+	get dataFreshnessSettings(): Locator {
+		return this.page
+			.locator(".MuiCard-root")
+			.filter({ has: this.page.getByText("Data Freshness", { exact: true }) });
 	}
 
 	get behaviourSettings(): Locator {

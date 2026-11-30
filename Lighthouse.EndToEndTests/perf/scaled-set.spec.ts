@@ -204,8 +204,9 @@ test("builds the scaled Northwind set over the public REST API", async ({
 		});
 	}
 	await waitUntilNothingIsQueued(request, seedingTimeout);
-	// Last, not first: a Portfolio never updated counts as due however long the wait is set, so a one-minute
-	// tick during seeding would queue a second refresh behind every Portfolio still waiting for its first.
+	// Last, not first: a Portfolio never updated counts as due however long its freshness is, and saving the
+	// freshness runs a check at once, which during seeding would queue a second refresh behind every Portfolio
+	// still waiting for its first.
 	await quietTheInstance(request);
 
 	const refreshLog = await readRefreshLog(request);

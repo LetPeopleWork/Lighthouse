@@ -9,15 +9,13 @@ import {
 const pollEveryMilliseconds = 1_000;
 const defaultTimeoutMilliseconds = 30 * 60_000;
 
-// A year: the periodic refresh still ticks every minute, but finds nothing old enough to refresh, so no
-// background work lands in the middle of a reading unless a skipped round asks for it.
+// A year: no data gets that old during a run, so no background refresh lands in the middle of a reading unless
+// a skipped round asks for it.
 const neverByItself = 525_600;
 
-type RefreshSettings = {
-	interval: number;
-	refreshAfter: number;
-	startDelay: number;
-};
+type LevelFreshness = { levelId: string; maxAgeMinutes: number };
+
+const dataFreshnessRoute = "/api/latest/appsettings/DataFreshness";
 
 type UpdateTask = { updateType: string | number; id: number };
 
@@ -97,15 +95,14 @@ function isTask(
 	);
 }
 
-/** Turns the periodic refreshes down to a one-minute tick that finds nothing to do. */
+/** Turns the periodic refreshes down so they find nothing old enough to refresh. */
 export async function quietTheInstance(api: APIRequestContext): Promise<void> {
-	const quiet: RefreshSettings = {
-		interval: 1,
-		refreshAfter: neverByItself,
-		startDelay: 1,
-	};
-	await putJson(api, "/api/latest/appsettings/FeatureRefresh", quiet);
-	await putJson(api, "/api/latest/appsettings/TeamRefresh", quiet);
+	for (const levelId of ["Portfolio", "Team"]) {
+		await putJson(api, dataFreshnessRoute, {
+			levelId,
+			maxAgeMinutes: neverByItself,
+		} satisfies LevelFreshness);
+	}
 }
 
 /** Waits until Task Manager has shown nothing running or queued for three polls in a row. */
@@ -182,11 +179,10 @@ export async function startComputedRound(
 
 /**
  * An update that changes nothing. Every button that refreshes on request also forgets the forecast's inputs,
- * so the only update that keeps them is the periodic one: this lets its next one-minute tick find every
- * Portfolio due, and turns it back down as soon as the Portfolio's own refresh is under way. The other
- * Portfolios refresh in the same tick, as they do in the hourly update this stands in for.
- * Needs quietTheInstance to have run before the backend last started: the periodic refresh reads its interval
- * only after each wait, so a backend started earlier keeps its old hour-long wait until restarted.
+ * so the only update that keeps them is the periodic one: this lets its next check find every Portfolio due,
+ * and turns it back down as soon as the Portfolio's own refresh is under way. The other Portfolios refresh in
+ * the same check, as they do in the hourly update this stands in for. Saving a level's freshness wakes the
+ * periodic refresh, so the check runs at once rather than after its current wait.
  */
 export async function startSkippedRound(
 	api: APIRequestContext,
@@ -194,16 +190,19 @@ export async function startSkippedRound(
 	timeoutMilliseconds = defaultTimeoutMilliseconds,
 ): Promise<RoundReading> {
 	const afterRowId = await lastRefreshLogId(api);
-	const settings = await readJson<RefreshSettings>(
-		api,
-		"/api/latest/appsettings/FeatureRefresh",
-	);
+	const levels = await readJson<LevelFreshness[]>(api, dataFreshnessRoute);
+	const portfolioLevel = levels.find((level) => level.levelId === "Portfolio");
+	if (portfolioLevel === undefined) {
+		throw new Error(
+			`${dataFreshnessRoute} lists no Portfolio level (it lists ${levels.map((level) => level.levelId).join(", ")}), so no periodic refresh of a Portfolio can be asked for`,
+		);
+	}
 	const startedAt = new Date();
 
-	await putJson(api, "/api/latest/appsettings/FeatureRefresh", {
-		...settings,
-		refreshAfter: 0,
-	});
+	await putJson(api, dataFreshnessRoute, {
+		levelId: "Portfolio",
+		maxAgeMinutes: 1,
+	} satisfies LevelFreshness);
 	try {
 		await waitFor(
 			`the periodic refresh to pick up Portfolio ${portfolioId}`,
@@ -223,7 +222,7 @@ export async function startSkippedRound(
 			},
 		);
 	} finally {
-		await putJson(api, "/api/latest/appsettings/FeatureRefresh", settings);
+		await putJson(api, dataFreshnessRoute, portfolioLevel);
 	}
 
 	return waitForTheRound(

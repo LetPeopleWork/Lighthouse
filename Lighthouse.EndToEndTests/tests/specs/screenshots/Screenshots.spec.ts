@@ -145,12 +145,8 @@ test("Take @screenshot of the system configuration page", async ({
 
 	const refreshAndOrdering = await settingsPage.goToRefreshAndOrdering();
 	await takeElementScreenshot(
-		refreshAndOrdering.teamRefreshSettings,
-		"settings/teamrefreshsettings.png",
-	);
-	await takeElementScreenshot(
-		refreshAndOrdering.featureRefreshSettings,
-		"settings/featurerefreshsettings.png",
+		refreshAndOrdering.dataFreshnessSettings,
+		"settings/datafreshnesssettings.png",
 	);
 
 	if (await refreshAndOrdering.behaviourSettings.isVisible()) {

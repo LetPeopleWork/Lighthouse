@@ -1,36 +1,20 @@
 import { expect, test } from "../../fixutres/LighthouseFixture";
-import type { PeriodicRefreshSettingType } from "../../models/settings/Organization/RefreshAndOrderingPage";
 
-const settings: PeriodicRefreshSettingType[] = ["Team", "Feature"];
+test("Should keep a level's data freshness after leaving the field", async ({
+	overviewPage,
+}) => {
+	const settingsPage = await overviewPage.lightHousePage.goToSettings();
+	const refreshAndOrdering = await settingsPage.goToRefreshAndOrdering();
 
-for (const settingName of settings) {
-	test(`Should persist ${settingName} Refresh Settings on Save`, async ({
-		overviewPage,
-	}) => {
-		const settingsPage = await overviewPage.lighthousePage.goToSettings();
-		let systemSettings = await settingsPage.goToRefreshAndOrdering();
+	const original = await refreshAndOrdering.getFreshnessMinutes("Team");
+	const changed = original === 137 ? 138 : 137;
 
-		await test.step("Save New Settings", async () => {
-			await systemSettings.setInterval(13, settingName);
-			await systemSettings.setRefreshAfter(37, settingName);
-			await systemSettings.setStartDelay(1886, settingName);
+	await refreshAndOrdering.setFreshnessMinutes("Team", changed);
 
-			await systemSettings.updateSettings(settingName);
-		});
-
-		await test.step("Verify Changes were saved", async () => {
-			await overviewPage.lightHousePage.goToOverview();
-			const settingsPage = await overviewPage.lighthousePage.goToSettings();
-			systemSettings = await settingsPage.goToRefreshAndOrdering();
-
-			const interval = await systemSettings.getInterval(settingName);
-			expect(interval).toBe(13);
-
-			const refreshAfter = await systemSettings.getRefreshAfter(settingName);
-			expect(refreshAfter).toBe(37);
-
-			const startDelay = await systemSettings.getStartDelay(settingName);
-			expect(startDelay).toBe(1886);
-		});
-	});
-}
+	try {
+		const reloaded = await refreshAndOrdering.reload();
+		expect(await reloaded.getFreshnessMinutes("Team")).toBe(changed);
+	} finally {
+		await refreshAndOrdering.setFreshnessMinutes("Team", original);
+	}
+});
