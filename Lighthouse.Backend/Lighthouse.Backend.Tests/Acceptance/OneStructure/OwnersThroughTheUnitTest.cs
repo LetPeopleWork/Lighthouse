@@ -1,8 +1,16 @@
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Models.Reports;
+using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence;
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.Licensing.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.Reports.Application;
+using Lighthouse.Backend.Services.Implementation.Repositories;
+using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Tests.TestHelpers;
+using Microsoft.Extensions.DependencyInjection;
 using Lighthouse.Backend.Tests.Acceptance.SystemWideAccess;
 
 namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
@@ -188,6 +196,50 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 await ThenTheAnswerIs(access.CanWritePortfolio(alex, paymentsCrew), true, "the System Admin edits a Portfolio");
                 await ThenTheAnswerIs(access.CanManageAccess(alex), true, "the System Admin manages access");
             }
+        }
+
+        /// <summary>L5: the report and the 90 days of blocked-count history of a Portfolio stay with that Portfolio, never with the Team that has the same number.</summary>
+        [Test]
+        public void A_Portfolios_report_and_its_ninety_days_of_blocked_history_stay_with_it_when_a_Team_has_the_same_number()
+        {
+            using var harness = new ServicePortHarness(services =>
+            {
+                services.AddScoped<IRepository<Team>, TeamRepository>();
+                services.AddScoped<IRepository<Portfolio>, PortfolioRepository>();
+                services.AddScoped<IReportOwnerLookup, ReportOwnerLookup>();
+                services.AddScoped<IBlockedCountSnapshotRepository, BlockedCountSnapshotRepository>();
+            });
+            var today = new DateOnly(2026, 11, 30);
+            var firstDay = today.AddDays(-89);
+            CheckoutRevampAndPaymentsCrewShareTheNumber(harness, SharedNumber, firstDay);
+
+            using var scope = harness.NewScope();
+            var report = scope.ServiceProvider.GetRequiredService<IReportOwnerLookup>().Find(ReportOwner.Portfolio(SharedNumber));
+            var history = BlockedCountSeriesBuilder.BuildDailySeries(scope.ServiceProvider.GetRequiredService<IBlockedCountSnapshotRepository>(), SharedNumber, OwnerType.Portfolio, firstDay, today);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(report?.Name, Is.EqualTo("Checkout Revamp"), $"WHAT: the report of Portfolio {SharedNumber} belongs to '{report?.Name}'. WHY: a saved Then and Now report stays with the Portfolio it was made for, and Payments Crew is a Team with the same number. HOW: find the report owner on the Portfolio level.");
+                Assert.That(history.Select(day => day.BlockedCount), Is.EqualTo(Enumerable.Repeat(CheckoutRevampBlocked, 90)), $"WHAT: the 90 days of blocked-count history of Checkout Revamp read {string.Join(", ", history.Select(day => day.BlockedCount).Distinct())}. WHY: the history recorded for the Portfolio is read for every day of the window, never the Team's {PaymentsCrewBlocked}. HOW: read the snapshots of the Portfolio unit only.");
+            }
+        }
+
+        private const int SharedNumber = 5;
+
+        private const int CheckoutRevampBlocked = 4;
+
+        private const int PaymentsCrewBlocked = 9;
+
+        private static void CheckoutRevampAndPaymentsCrewShareTheNumber(ServicePortHarness harness, int number, DateOnly firstDay)
+        {
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var connection = new WorkTrackingSystemConnection { Name = "letpeoplework.atlassian.net", WorkTrackingSystem = WorkTrackingSystems.Jira };
+            context.Teams.Add(new Team { Id = number, Name = "Payments Crew", WorkTrackingSystemConnection = connection, DataRetrievalValue = "project = PAY" });
+            context.Portfolios.Add(new Portfolio { Id = number, Name = "Checkout Revamp", WorkTrackingSystemConnection = connection, DataRetrievalValue = "project = PAY" });
+            context.Set<BlockedCountSnapshot>().Add(new BlockedCountSnapshot { OwnerId = number, OwnerType = OwnerType.Portfolio, RecordedAt = firstDay, BlockedCount = CheckoutRevampBlocked });
+            context.Set<BlockedCountSnapshot>().Add(new BlockedCountSnapshot { OwnerId = number, OwnerType = OwnerType.Team, RecordedAt = firstDay.AddDays(30), BlockedCount = PaymentsCrewBlocked });
+            context.SaveChanges();
         }
 
         private (int PaymentsCrew, int OtherTeam) TwoTeamsAreStored()

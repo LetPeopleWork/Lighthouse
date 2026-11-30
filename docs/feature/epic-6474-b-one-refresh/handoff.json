@@ -894,12 +894,16 @@
 "P4"
 ],
 "disposition": {
-"kind": "NotTested",
-"owner": "nw-acceptance-designer",
-"reason": "F673"
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F676",
+"test": "OwnersThroughTheUnitTest.A_Portfolios_report_and_its_ninety_days_of_blocked_history_stay_with_it_when_a_Team_has_the_same_number",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OwnersThroughTheUnitTest.cs"
 },
-"expected": "F671",
-"stimulus": "F670",
+"expected": "F675",
+"stimulus": "F674",
 "user_result": "F672"
 }
 ]
@@ -907,7 +911,7 @@
 "counters": {
 "D": 6,
 "E": 9,
-"F": 673,
+"F": 676,
 "K": 6,
 "L": 13,
 "N": 21,
@@ -4311,10 +4315,10 @@
 "F668": "The create pages show the refusal in the organisation's word, with the same status and limits as before",
 "F669": "Another status than 403 on the two allowed rows is accepted",
 "F67": "No existing type owns this part; see the slice decisions for why it is new",
-"F670": "Read the Then and Now report and 90 days of blocked-count history of a Portfolio through their read services",
-"F671": "Both still belong to that Portfolio",
 "F672": "Saved reports and history stay where they were",
-"F673": "Not authored in this dispatch for lack of turns; the read services are observable at the port, so a revision adds one scenario there",
+"F674": "Read the Then and Now report owner and 90 days of blocked-count history of the Portfolio Checkout Revamp through their read services, where the Team Payments Crew has the same number and its own blocked count",
+"F675": "The report belongs to Checkout Revamp and every one of the 90 days reads the Portfolio's blocked count 4, never the Team's 9",
+"F676": "A reader that looks up the owner by kind and number without the unit still passes; the test guards the outcome, not the route through the unit",
 "F68": "Existing owner of this part, extended in place for the slice",
 "F69": "Reads or writes the Feature-level records",
 "F70": "Same fields, now filled from the record",

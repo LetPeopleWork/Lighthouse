@@ -1635,11 +1635,11 @@ Another status than 403 on the two allowed rows is accepted
 P4
 
 ```text
-Read the Then and Now report and 90 days of blocked-count history of a Portfolio through their read services
+Read the Then and Now report owner and 90 days of blocked-count history of the Portfolio Checkout Revamp through their read services, where the Team Payments Crew has the same number and its own blocked count
 ```
 
 ```text
-Both still belong to that Portfolio
+The report belongs to Checkout Revamp and every one of the 90 days reads the Portfolio's blocked count 4, never the Team's 9
 ```
 
 ```text
@@ -1648,13 +1648,18 @@ Saved reports and history stay where they were
 
 ##### Disposition
 
-NotTested
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OwnersThroughTheUnitTest\.cs
+
+OwnersThroughTheUnitTest\.A\_Portfolios\_report\_and\_its\_ninety\_days\_of\_blocked\_history\_stay\_with\_it\_when\_a\_Team\_has\_the\_same\_number
 
 ```text
-Not authored in this dispatch for lack of turns; the read services are observable at the port, so a revision adds one scenario there
+A reader that looks up the owner by kind and number without the unit still passes; the test guards the outcome, not the route through the unit
 ```
 
-nw\-acceptance\-designer
+###### Obligations
+
 
 ## Expectations
 

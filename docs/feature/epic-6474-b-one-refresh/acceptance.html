@@ -1584,10 +1584,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P4</p>
 
-<pre><code>Read the Then and Now report and 90 days of blocked-count history of a Portfolio through their read services
+<pre><code>Read the Then and Now report owner and 90 days of blocked-count history of the Portfolio Checkout Revamp through their read services, where the Team Payments Crew has the same number and its own blocked count
 </code></pre>
 
-<pre><code>Both still belong to that Portfolio
+<pre><code>The report belongs to Checkout Revamp and every one of the 90 days reads the Portfolio&#x27;s blocked count 4, never the Team&#x27;s 9
 </code></pre>
 
 <pre><code>Saved reports and history stay where they were
@@ -1595,12 +1595,17 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Disposition</h5>
 
-<p>NotTested</p>
+<p>Tested</p>
 
-<pre><code>Not authored in this dispatch for lack of turns; the read services are observable at the port, so a revision adds one scenario there
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OwnersThroughTheUnitTest.cs</p>
+
+<p>OwnersThroughTheUnitTest.A_Portfolios_report_and_its_ninety_days_of_blocked_history_stay_with_it_when_a_Team_has_the_same_number</p>
+
+<pre><code>A reader that looks up the owner by kind and number without the unit still passes; the test guards the outcome, not the route through the unit
 </code></pre>
 
-<p>nw-acceptance-designer</p>
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 
