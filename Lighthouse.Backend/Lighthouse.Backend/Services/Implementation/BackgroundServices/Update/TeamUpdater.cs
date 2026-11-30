@@ -142,7 +142,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                 return;
             }
 
-            Logger.LogInformation("Not refreshing {UnitName}: it reads no item types, so its data is kept until one is ticked", team.Name);
+            LogKeptBecauseItNeedsItemTypes(team.Name);
         }
 
         protected override bool ShouldUpdateEntity(Team entity, RefreshSettings refreshSettings)

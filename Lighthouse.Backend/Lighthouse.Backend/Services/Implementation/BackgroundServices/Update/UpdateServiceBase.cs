@@ -250,6 +250,9 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
             }
         }
 
+        protected void LogKeptBecauseItNeedsItemTypes(string unitName)
+            => Logger.LogInformation("Not refreshing {UnitName}: it reads no item types, so its data is kept until one is ticked", unitName);
+
         protected static T GetServiceFromServiceScope<T>(IServiceScope scope) where T : notnull
         {
             return scope.ServiceProvider.GetRequiredService<T>();

@@ -213,7 +213,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                 return;
             }
 
-            Logger.LogInformation("Not refreshing {UnitName}: it reads no item types, so its data is kept until one is ticked", project.Name);
+            LogKeptBecauseItNeedsItemTypes(project.Name);
         }
 
         private void WarnWhenTheUpdateLeavesTheLargePortfolio(Portfolio project, PortfolioSize size)
