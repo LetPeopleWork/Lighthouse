@@ -2762,6 +2762,10 @@ Promise P3 as amended: a refresh is requested before a unit data reaches its lev
 The wire refusal of PUT api/latest/appsettings/DataFreshness is observed at AppSettingsController, built with new and its collaborators (IAppSettingService and ILevelFreshnessSettings mocks), no host, in Lighthouse.Backend.Tests/API/AppSettingsControllerTest.cs, an acceptance support the acceptance designer writes. Stimulus: the PUT action called with { levelId Team, maxAgeMinutes 0 } while ILevelFreshnessSettings.Save answers the refusal At least 1 minute. Expected: BadRequestObjectResult, status 400, body At least 1 minute. A second row calls it with 90 while Save answers null and expects status 200 with no body. Falsifier: an action mapping the refusal to 200, to 500 or to an exception, or dropping the reason text, fails the first row; an action answering 400 for every value fails the second. The rule itself (below 1 is refused, stored values unchanged) stays pinned at the port by OneFreshnessValueTest; this locator pins only the controller's mapping of Save's answer to the status and body. For its RED to reach the assertion the controller needs the DataFreshness GET and PUT actions, DataFreshnessDto and the ILevelFreshnessSettings constructor parameter as signature stubs (the PUT answering 200 whatever Save says), the part of the S3 signature step not yet on the branch; the crafter adds them before the acceptance designer's RED.
 ```
 
+```text
+Save trigger for the freshness rows: RefreshSettingUpdater keeps its existing explicit save control, the ActionButton under the rows with the same copy pattern Update ${title} Settings and the title the Refresh and ordering tab already passes (Reuse of the existing control, no new one). Activating it saves, through ILevelFreshnessSettings.Save via the settings service, each level whose value the admin changed and that is at least 1; a value below 1 shows At least 1 minute and is not saved, while the other changed levels still save. Nothing saves on change, on blur or after a delay: no autosave, no blur trigger, no timer. A level whose value is unchanged is not sent.
+```
+
 ##### Constraints
 
 None.

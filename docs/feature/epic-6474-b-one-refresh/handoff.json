@@ -736,7 +736,7 @@
 "counters": {
 "D": 6,
 "E": 9,
-"F": 627,
+"F": 628,
 "K": 6,
 "L": 13,
 "N": 21,
@@ -2203,7 +2203,8 @@
 "F321",
 "F322",
 "F323",
-"F610"
+"F610",
+"F628"
 ],
 "impact": [
 {
@@ -4097,6 +4098,7 @@
 "F625": "90 minutes is saved for the Team level and nothing is saved for the Portfolio level",
 "F626": "A changed value is kept for its level",
 "F627": "A page that saves a value on every keystroke, including the digits typed on the way to 90",
+"F628": "Save trigger for the freshness rows: RefreshSettingUpdater keeps its existing explicit save control, the ActionButton under the rows with the same copy pattern Update ${title} Settings and the title the Refresh and ordering tab already passes (Reuse of the existing control, no new one). Activating it saves, through ILevelFreshnessSettings.Save via the settings service, each level whose value the admin changed and that is at least 1; a value below 1 shows At least 1 minute and is not saved, while the other changed levels still save. Nothing saves on change, on blur or after a delay: no autosave, no blur trigger, no timer. A level whose value is unchanged is not sent.",
 "F63": "Its default-size guess reads DefaultSizeGuess instead of the Portfolio.",
 "F64": "Its fingerprint compare-and-set moves to ForecastInputFingerprintStore, the Forecasting owner.",
 "F65": "No Work Items type owns the default-size settings; DefaultSizeGuess is new. ForecastFingerprint is new in Forecasting; ForecastInputFingerprint.cs computes the digest and stays.",
