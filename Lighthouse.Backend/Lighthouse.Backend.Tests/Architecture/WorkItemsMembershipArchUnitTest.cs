@@ -38,7 +38,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "WorkItemTransitioned", "WorkItemBlocked", "WorkItemUnblocked", "WorkItemBecameStale",
             "FeatureBlocked", "FeatureUnblocked", "TeamDataRefreshed", "PortfolioFeaturesRefreshed",
             "DefaultSizeGuessValues", "IDefaultSizeGuessStore", "DefaultSizeGuessStore", "DefaultSizeGuessSeeder",
-            "DefaultSizeGuess", "DefaultSizeGuessConfiguration",
+            "DefaultSizeGuess", "DefaultSizeGuessSettings", "DefaultSizeGuessConfiguration",
             "UnitUpdater", "IUnitRefresh", "IUnitRefreshSteps", "UnitRefreshEligibility", "RefreshEligibility", "SkipReason",
             "RefreshLoopWakeUp", "RefreshStartDelay", "IRefreshLoopWakeUp", "LevelFreshnessChangedWakeUpHandler",
         ];

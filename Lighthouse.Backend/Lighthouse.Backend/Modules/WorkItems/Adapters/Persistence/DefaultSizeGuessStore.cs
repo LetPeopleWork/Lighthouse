@@ -31,7 +31,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
         {
             if (await context.Set<DefaultSizeGuess>().FindAsync([portfolio.Number], cancellationToken) is { } held)
             {
-                held.Take(values.DefaultAmountOfWorkItemsPerFeature, values.UsePercentileToCalculateDefaultAmountOfWorkItems, values.PercentileHistoryInDays, values.DefaultWorkItemPercentile, values.OverrideRealChildCountStates);
+                held.Take(SettingsOf(values));
                 return;
             }
 
@@ -40,18 +40,25 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
                 throw NoPortfolio(portfolio, "staged");
             }
 
-            context.Set<DefaultSizeGuess>().Add(DefaultSizeGuess.FromValues(portfolio.Number, values.DefaultAmountOfWorkItemsPerFeature, values.UsePercentileToCalculateDefaultAmountOfWorkItems, values.PercentileHistoryInDays, values.DefaultWorkItemPercentile, values.OverrideRealChildCountStates));
+            context.Set<DefaultSizeGuess>().Add(DefaultSizeGuess.FromValues(portfolio.Number, SettingsOf(values)));
         }
 
         public Task StageForNewPortfolio(Portfolio portfolio, DefaultSizeGuessValues values, CancellationToken cancellationToken)
         {
-            context.Set<DefaultSizeGuess>().Add(DefaultSizeGuess.ForNewPortfolio(portfolio, values.DefaultAmountOfWorkItemsPerFeature, values.UsePercentileToCalculateDefaultAmountOfWorkItems, values.PercentileHistoryInDays, values.DefaultWorkItemPercentile, values.OverrideRealChildCountStates));
+            context.Set<DefaultSizeGuess>().Add(DefaultSizeGuess.ForNewPortfolio(portfolio, SettingsOf(values)));
             return Task.CompletedTask;
         }
 
         private static DefaultSizeGuessValues ValuesOf(DefaultSizeGuess guess)
-            => new(guess.DefaultAmountOfWorkItemsPerFeature, guess.UsePercentileToCalculateDefaultAmountOfWorkItems, guess.PercentileHistoryInDays,
-                guess.DefaultWorkItemPercentile, [.. guess.OverrideRealChildCountStates]);
+        {
+            var settings = guess.Settings();
+            return new(settings.DefaultAmountOfWorkItemsPerFeature, settings.UsePercentileToCalculateDefaultAmountOfWorkItems, settings.PercentileHistoryInDays,
+                settings.DefaultWorkItemPercentile, settings.OverrideRealChildCountStates);
+        }
+
+        private static DefaultSizeGuessSettings SettingsOf(DefaultSizeGuessValues values)
+            => new(values.DefaultAmountOfWorkItemsPerFeature, values.UsePercentileToCalculateDefaultAmountOfWorkItems, values.PercentileHistoryInDays,
+                values.DefaultWorkItemPercentile, values.OverrideRealChildCountStates);
 
         private static InvalidOperationException NoPortfolio(UnitId portfolio, string what)
             => new($"No default-size guess can be {what} for {portfolio}: no Portfolio {portfolio.Number} is stored. Use a Portfolio that exists; the Portfolios list (GET /api/latest/portfolios) names them.");

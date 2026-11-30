@@ -23,18 +23,18 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain
 
         public List<string> OverrideRealChildCountStates { get; private set; } = [];
 
-        public static DefaultSizeGuess FromValues(int portfolioId, int defaultAmountOfWorkItemsPerFeature, bool usePercentile, int? percentileHistoryInDays, int defaultWorkItemPercentile, IReadOnlyList<string> overrideRealChildCountStates)
+        public static DefaultSizeGuess FromValues(int portfolioId, DefaultSizeGuessSettings settings)
         {
             var guess = new DefaultSizeGuess { PortfolioId = portfolioId };
-            guess.Take(defaultAmountOfWorkItemsPerFeature, usePercentile, percentileHistoryInDays, defaultWorkItemPercentile, overrideRealChildCountStates);
+            guess.Take(settings);
             return guess;
         }
 
         /// <summary>Keyed through the Portfolio itself, so the save that gives the Portfolio its id gives the guess the same one.</summary>
-        public static DefaultSizeGuess ForNewPortfolio(Portfolio portfolio, int defaultAmountOfWorkItemsPerFeature, bool usePercentile, int? percentileHistoryInDays, int defaultWorkItemPercentile, IReadOnlyList<string> overrideRealChildCountStates)
+        public static DefaultSizeGuess ForNewPortfolio(Portfolio portfolio, DefaultSizeGuessSettings settings)
         {
             var guess = new DefaultSizeGuess { Portfolio = portfolio };
-            guess.Take(defaultAmountOfWorkItemsPerFeature, usePercentile, percentileHistoryInDays, defaultWorkItemPercentile, overrideRealChildCountStates);
+            guess.Take(settings);
             return guess;
         }
 
@@ -46,21 +46,27 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain
             return guess;
         }
 
-        public void Take(int defaultAmountOfWorkItemsPerFeature, bool usePercentile, int? percentileHistoryInDays, int defaultWorkItemPercentile, IReadOnlyList<string> overrideRealChildCountStates)
+        public void Take(DefaultSizeGuessSettings settings)
         {
-            DefaultAmountOfWorkItemsPerFeature = defaultAmountOfWorkItemsPerFeature;
-            UsePercentileToCalculateDefaultAmountOfWorkItems = usePercentile;
-            PercentileHistoryInDays = percentileHistoryInDays;
-            DefaultWorkItemPercentile = defaultWorkItemPercentile;
-            OverrideRealChildCountStates = [.. overrideRealChildCountStates];
+            ArgumentNullException.ThrowIfNull(settings);
+
+            DefaultAmountOfWorkItemsPerFeature = settings.DefaultAmountOfWorkItemsPerFeature;
+            UsePercentileToCalculateDefaultAmountOfWorkItems = settings.UsePercentileToCalculateDefaultAmountOfWorkItems;
+            PercentileHistoryInDays = settings.PercentileHistoryInDays;
+            DefaultWorkItemPercentile = settings.DefaultWorkItemPercentile;
+            OverrideRealChildCountStates = [.. settings.OverrideRealChildCountStates];
         }
+
+        public DefaultSizeGuessSettings Settings()
+            => new(DefaultAmountOfWorkItemsPerFeature, UsePercentileToCalculateDefaultAmountOfWorkItems, PercentileHistoryInDays,
+                DefaultWorkItemPercentile, [.. OverrideRealChildCountStates]);
 
         /// <summary>
         /// A rolled-back release saved the Portfolio's columns without this record, so on the next start the columns
         /// are the newer values and the record takes them.
         /// </summary>
         public void TakeTheColumnsOf(Portfolio portfolio)
-            => Take(portfolio.DefaultAmountOfWorkItemsPerFeature, portfolio.UsePercentileToCalculateDefaultAmountOfWorkItems,
-                portfolio.PercentileHistoryInDays, portfolio.DefaultWorkItemPercentile, portfolio.OverrideRealChildCountStates);
+            => Take(new DefaultSizeGuessSettings(portfolio.DefaultAmountOfWorkItemsPerFeature, portfolio.UsePercentileToCalculateDefaultAmountOfWorkItems,
+                portfolio.PercentileHistoryInDays, portfolio.DefaultWorkItemPercentile, portfolio.OverrideRealChildCountStates));
     }
 }

@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         [Test]
         public void A_guess_from_values_holds_each_value_under_the_Portfolio_it_names()
         {
-            var guess = DefaultSizeGuess.FromValues(4, 11, true, 30, 95, ["New"]);
+            var guess = DefaultSizeGuess.FromValues(4, new DefaultSizeGuessSettings(11, true, 30, 95, ["New"]));
 
             using (Assert.EnterMultipleScope())
             {
@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         {
             var portfolio = new Portfolio();
 
-            var guess = DefaultSizeGuess.ForNewPortfolio(portfolio, 3, false, null, 50, ["Funnel", "Idea"]);
+            var guess = DefaultSizeGuess.ForNewPortfolio(portfolio, new DefaultSizeGuessSettings(3, false, null, 50, ["Funnel", "Idea"]));
 
             using (Assert.EnterMultipleScope())
             {
@@ -78,7 +78,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         [Test]
         public void A_guess_that_takes_a_Portfolios_columns_replaces_what_it_held_and_keeps_its_Portfolio()
         {
-            var guess = DefaultSizeGuess.FromValues(12, 1, false, 10, 20, ["Old"]);
+            var guess = DefaultSizeGuess.FromValues(12, new DefaultSizeGuessSettings(1, false, 10, 20, ["Old"]));
 
             guess.TakeTheColumnsOf(APortfolioWithColumns());
 
@@ -97,7 +97,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
         public void A_guess_keeps_its_own_copy_of_the_states_it_was_given()
         {
             List<string> states = ["New"];
-            var guess = DefaultSizeGuess.FromValues(4, 11, false, 30, 95, states);
+            var guess = DefaultSizeGuess.FromValues(4, new DefaultSizeGuessSettings(11, false, 30, 95, states));
 
             states.Add("Later");
 
