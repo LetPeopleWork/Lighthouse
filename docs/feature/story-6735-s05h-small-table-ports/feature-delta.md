@@ -478,6 +478,14 @@ Rigor stays `standard`: builders on `sonnet`, reviewers and the examiner on `hai
   locals. Production has no such form today.
 - **Traceability note (S4 re-review, owner design):** the S4 obligation map omits the byte-for-byte and the
   protected-once parity tests.
+- **S4 embedded review (2026-11-30), owner oracle, non-blocking:** F1 is the local Feature walk above (reuse the shared
+  `SmallTablePortsRule.TypesInOperand`/`TypesInMethod` and add typeof and local-variable controls); F2 maps L3 to the
+  round-trip stimulus F351 instead of the connection-condition test.
+- **S5 oracle review (2026-11-30), close before the candidate review:** F1 (design) L1/F47 claims several rows, but
+  the licence parity test only ever stores one: drop F47 for the licence with its reason, or add an order-free
+  membership check. F3 (design) L3/F55 (a field change) has no path on a store with only Add/Remove/Save: mark it
+  not applicable with its reason. F2 (oracle) L4/F59 has no positive case in `LicensePortsArchUnitTest`: bind it to
+  `OptionalFeaturePortsArchUnitTest`, which observes it.
 
 **Lessons for the agents:**
 - Keep each agent's turn count low: batch edits with a script, and batch test runs into one filtered call. Agents
