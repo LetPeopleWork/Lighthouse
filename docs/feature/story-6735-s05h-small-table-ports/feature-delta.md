@@ -487,6 +487,12 @@ Rigor stays `standard`: builders on `sonnet`, reviewers and the examiner on `hai
   1d6eb3c30 and 1936a8b7a (each shared case is cited by the slice whose test observes it). **Deferred to a follow-up,
   by the maintainer's choice:** S4 F1, the local Feature walk in `OAuthCredentialAndFeaturePortsArchUnitTest`
   (changing it reopens S4's approved oracle), and the connection-condition test having no law of its own.
+- **Whole-candidate review (2026-11-30):** first pass rejected, because the licence overwrite was never driven through
+  the service on a real database. Fixed by the oracle case
+  `Importing_a_second_licence_over_the_stored_one_leaves_one_row_with_the_imported_fields` (964cbabee). The second
+  pass accepted it. Its one note asked for the falsifier evidence. The host re-ran it: with the service forced to
+  always add, that case alone failed on SQLite and Postgres ("Failed: 2, Passed: 12, Total: 14"), and the file was
+  restored.
 - **S5 oracle review (2026-11-30), close before the candidate review:** F1 (design) L1/F47 claims several rows, but
   the licence parity test only ever stores one: drop F47 for the licence with its reason, or add an order-free
   membership check. F3 (design) L3/F55 (a field change) has no path on a store with only Add/Remove/Save: mark it

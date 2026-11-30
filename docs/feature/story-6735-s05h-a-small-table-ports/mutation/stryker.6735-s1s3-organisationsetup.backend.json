@@ -1,0 +1,30 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": ["Lighthouse.Backend.Tests.csproj"],
+    "mutate": [
+      "**/Modules/OrganisationSetup/Adapters/Persistence/AppSettingStore.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/BlackoutPeriodStore.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/OptionalFeatureReader.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/OptionalFeatureStore.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/RecurringBlackoutRuleStore.cs",
+      "**/Modules/OrganisationSetup/Application/AppSettingService.cs",
+      "**/Modules/OrganisationSetup/Application/BlackoutPeriodService.cs",
+      "**/Modules/OrganisationSetup/Application/RecurringBlackoutRuleService.cs",
+      "**/Modules/OrganisationSetup/Application/FeatureOrderingPolicyProvider.cs",
+      "**/Modules/OrganisationSetup/Application/OptionalFeatures/DefaultOptionalFeatureApplier.cs",
+      "**/Modules/OrganisationSetup/Application/OptionalFeatures/FeatureOrderingApplier.cs",
+      "**/Platform/UsageData/UsageDataGate.cs",
+      "**/Platform/UsageData/UsageDataMasterSwitch.cs",
+      "**/API/OptionalFeaturesController.cs"
+    ],
+    "thresholds": { "high": 80, "low": 70, "break": 0 },
+    "coverage-analysis": "perTestInIsolation",
+    "test-case-filter": "(FullyQualifiedName~Tests.Modules.OrganisationSetup.Application.AppSettingServiceTest|FullyQualifiedName~Tests.Modules.OrganisationSetup.Application.BlackoutPeriodServiceTest|FullyQualifiedName~Tests.Modules.OrganisationSetup.Application.RecurringBlackoutRuleServiceTest|FullyQualifiedName~Tests.Modules.OrganisationSetup.Application.FeatureRankSeederTest|FullyQualifiedName~Tests.Platform.UsageData|FullyQualifiedName~Tests.API.OptionalFeaturesControllerTest|FullyQualifiedName~Tests.API.UsageDataControllerTests|FullyQualifiedName~Tests.Services.SurveyNudgeSettingsTest|FullyQualifiedName~OptionalFeatureReadsParityOnBothProvidersTests|FullyQualifiedName~AppSettingStoreParityOnBothProvidersTests|FullyQualifiedName~BlackoutStoresParityOnBothProvidersTests)&FullyQualifiedName!~API.Integration&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": ["progress", "json", "cleartext"],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
