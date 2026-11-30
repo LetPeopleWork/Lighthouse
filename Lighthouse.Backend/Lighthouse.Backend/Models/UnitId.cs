@@ -1,4 +1,4 @@
-namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
+namespace Lighthouse.Backend.Models
 {
     /// <summary>A unit is named by the stored key of its level and its number on that level.</summary>
     public readonly record struct UnitId(string Level, int Number)

@@ -2,6 +2,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.Platform.DomainEvents;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 {

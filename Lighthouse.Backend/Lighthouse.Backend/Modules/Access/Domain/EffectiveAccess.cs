@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models.Authorization;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Modules.Access.Domain
 {

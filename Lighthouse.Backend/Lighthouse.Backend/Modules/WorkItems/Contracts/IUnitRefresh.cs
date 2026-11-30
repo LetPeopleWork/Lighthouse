@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Contracts
 {

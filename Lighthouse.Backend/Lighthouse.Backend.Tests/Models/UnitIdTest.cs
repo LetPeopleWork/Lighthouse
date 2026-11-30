@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Models;
 
-namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Contracts
+namespace Lighthouse.Backend.Tests.Models
 {
     public class UnitIdTest
     {

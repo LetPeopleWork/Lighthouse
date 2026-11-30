@@ -1,8 +1,7 @@
-using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Models.Reports;
 
-namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
+namespace Lighthouse.Backend.Models
 {
     /// <summary>Translates between a unit and the kinds stored with an owner, a report or a permission scope. The stored values never change.</summary>
     public static class StoredUnitKind

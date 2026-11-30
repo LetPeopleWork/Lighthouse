@@ -7,6 +7,7 @@ using Lighthouse.Backend.Services.Interfaces.Update;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Moq;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.Modules.WorkItems
 {

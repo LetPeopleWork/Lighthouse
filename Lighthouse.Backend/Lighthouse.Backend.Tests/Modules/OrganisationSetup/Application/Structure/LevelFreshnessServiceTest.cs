@@ -4,6 +4,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Moq;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structure
 {

@@ -4,6 +4,7 @@ using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Microsoft.Extensions.Logging;
 using Moq;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.Modules.Access.Application
 {

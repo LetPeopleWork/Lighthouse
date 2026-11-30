@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Application.Refresh;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Refresh
 {

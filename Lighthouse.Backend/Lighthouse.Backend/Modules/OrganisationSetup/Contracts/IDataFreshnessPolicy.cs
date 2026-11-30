@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
 {
     /// <summary>How old the data of a unit may get, and when the scheduler has to look at it again.</summary>

@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using Lighthouse.Backend.Data;
 using Mono.Cecil;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.Architecture
 {
@@ -26,8 +27,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "OrganisationSetup:IBlackoutPeriodService",
             "OrganisationSetup:IDataFreshnessPolicy",
             "OrganisationSetup:IFeatureOrdering",
-            "OrganisationSetup:LevelRole",
-            "OrganisationSetup:UnitId",
             "OrganisationSetup:UnitView",
         ];
 

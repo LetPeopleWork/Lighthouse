@@ -2,6 +2,7 @@ using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Modules.Forecasting.Application.Policies
 {

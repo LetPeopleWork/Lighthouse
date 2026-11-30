@@ -92,13 +92,15 @@ namespace Lighthouse.Backend.Tests.Architecture
         /// The only types the shared kernel may hold today: the domain-event base type and the two entity markers. Lighthouse has
         /// no shared id or shared value object; a type joins this list only when it is one.
         /// </summary>
-        public static IReadOnlyList<string> TheKernelTypes { get; } = ["Events.IDomainEvent", "IEntity", "IConcurrencyTokenEntity"];
+        public static IReadOnlyList<string> TheKernelTypes { get; } = ["Events.IDomainEvent", "IEntity", "IConcurrencyTokenEntity", "LevelRole", "UnitId"];
 
         public static IReadOnlyList<CatalogueRow> Rows { get; } =
         [
             CatalogueRow.Kernel("Events.IDomainEvent"),
             CatalogueRow.Kernel("IEntity"),
             CatalogueRow.Kernel("IConcurrencyTokenEntity"),
+            CatalogueRow.Kernel("LevelRole"),
+            CatalogueRow.Kernel("UnitId"),
             CatalogueRow.Owned("AdditionalFieldDefinition", "TrackerIntegration", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached),
             CatalogueRow.Owned("AppSetting", "OrganisationSetup", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.InfraReached),
             CatalogueRow.Owned("AppSettings.RefreshSettings", "OrganisationSetup", Shared, KernelBlocker.Shared),
@@ -378,6 +380,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Owned("StoredEstimation", "OrganisationSetup", Held, KernelBlocker.HeldBy),
             CatalogueRow.Owned("StoredFeatures", "WorkItems", Shared, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached),
             CatalogueRow.Owned("StoredSetting", "OrganisationSetup", Held, KernelBlocker.HeldBy),
+            CatalogueRow.Owned("StoredUnitKind", "Access", Held, KernelBlocker.HeldBy),
             CatalogueRow.Owned("SupportedConnectionDefaults", "OrganisationSetup", MovesWithItsFile, KernelBlocker.SharesAFile),
             CatalogueRow.Owned("SyncMode", "WorkItems", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy),
             CatalogueRow.Owned("SyncOutcome", "WorkItems", Reached, KernelBlocker.ReachedFromOutsideItsModule),
