@@ -16,5 +16,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
         public string ItemSingular { get; set; } = string.Empty;
 
         public string ItemPlural { get; set; } = string.Empty;
+
+        /// <summary>Null until the start-up step gives the level its value.</summary>
+        public int? FreshnessMinutes { get; set; }
     }
 }

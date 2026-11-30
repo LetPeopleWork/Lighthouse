@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Kernel("IConcurrencyTokenEntity"),
             CatalogueRow.Owned("AdditionalFieldDefinition", "TrackerIntegration", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached),
             CatalogueRow.Owned("AppSetting", "OrganisationSetup", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.InfraReached),
-            CatalogueRow.Owned("AppSettings.RefreshSettings", "OrganisationSetup", Wire, KernelBlocker.Wire, KernelBlocker.Shared),
+            CatalogueRow.Owned("AppSettings.RefreshSettings", "OrganisationSetup", Shared, KernelBlocker.Shared),
             CatalogueRow.Owned("AppSettings.SurveyNudgeAction", "OrganisationSetup", Wire, KernelBlocker.Wire),
             CatalogueRow.Owned("Auth.ApiKey", "Access", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.InfraReached),
             CatalogueRow.Owned("Auth.ApiKeyCreationResult", "Access", Wire, KernelBlocker.Wire),

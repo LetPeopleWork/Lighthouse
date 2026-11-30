@@ -1,10 +1,10 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Adapters.Background;
 using Lighthouse.Backend.Modules.WorkItems.Application.Refresh;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
@@ -14,18 +14,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Background
 {
     public class UnitUpdaterTest
     {
-        private const int TeamsRefreshAfterMinutes = 360;
-
-        private const int PortfoliosRefreshAfterMinutes = 120;
-
-        private static readonly string[] WhatAScheduledRoundLogs =
+        private static readonly string[] WhatAScheduledCheckLogs =
         [
-            "Start Executing Background Service for Leaf",
-            "Starting Update for Leaf",
-            "Done Updating Leaf - Waiting 60 Minutes till next execution",
-            "Stopping Executing Background Service for Leaf",
-            "Start Executing Background Service for FeatureLevel",
-            "Stopping Executing Background Service for FeatureLevel",
+            "Start Executing the refresh loop",
+            "Checked every unit - next check in 01:00:00",
+            "Stopping the refresh loop",
         ];
 
         private readonly FakeTimeProvider time = new(new DateTimeOffset(2025, 3, 14, 9, 30, 0, TimeSpan.Zero));
@@ -35,6 +28,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Background
         private Mock<IRepository<Team>> teams;
         private Mock<IRepository<Portfolio>> portfolios;
         private Mock<IServiceScopeFactory> scopeFactory;
+        private Mock<IDataFreshnessPolicy> freshness;
         private Mock<ILogger<UnitUpdater>> logger;
 
         private DateTime Now => time.GetUtcNow().UtcDateTime;
@@ -50,14 +44,14 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Background
             portfolios = new Mock<IRepository<Portfolio>>();
             portfolios.Setup(x => x.GetAll()).Returns([]);
 
-            var appSettings = new Mock<IAppSettingService>();
-            appSettings.Setup(x => x.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { StartDelay = 0, Interval = 60, RefreshAfter = TeamsRefreshAfterMinutes });
-            appSettings.Setup(x => x.GetFeatureRefreshSettings()).Returns(new RefreshSettings { StartDelay = 0, Interval = 60, RefreshAfter = PortfoliosRefreshAfterMinutes });
+            freshness = new Mock<IDataFreshnessPolicy>();
+            freshness.Setup(x => x.IsDue(It.IsAny<UnitId>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
+            freshness.Setup(x => x.UntilTheNextCheck(It.IsAny<CancellationToken>())).ReturnsAsync(TimeSpan.FromMinutes(60));
 
             var services = new Mock<IServiceProvider>();
             services.Setup(x => x.GetService(typeof(IRepository<Team>))).Returns(teams.Object);
             services.Setup(x => x.GetService(typeof(IRepository<Portfolio>))).Returns(portfolios.Object);
-            services.Setup(x => x.GetService(typeof(IAppSettingService))).Returns(appSettings.Object);
+            services.Setup(x => x.GetService(typeof(IDataFreshnessPolicy))).Returns(freshness.Object);
 
             var scope = new Mock<IServiceScope>();
             scope.SetupGet(x => x.ServiceProvider).Returns(services.Object);
@@ -100,14 +94,15 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Background
         }
 
         [Test]
-        public async Task Schedule_RefreshesTheUnitsOfEachLevelWhoseDataIsDueByThatLevelsSettings()
+        public async Task Schedule_RefreshesTheUnitsTheirLevelsValueMakesDue_AtTheirOwnAge()
         {
-            var dueTeam = TeamUpdated(Now.AddMinutes(-TeamsRefreshAfterMinutes), id: 1);
-            var freshTeam = TeamUpdated(Now.AddMinutes(-TeamsRefreshAfterMinutes + 1), id: 2);
-            var duePortfolio = PortfolioUpdated(Now.AddMinutes(-PortfoliosRefreshAfterMinutes), id: 3);
-            var freshPortfolio = PortfolioUpdated(Now.AddMinutes(-PortfoliosRefreshAfterMinutes + 1), id: 4);
+            var dueTeam = TeamUpdated(Now.AddMinutes(-180), id: 1);
+            var freshTeam = TeamUpdated(Now.AddMinutes(-30), id: 2);
+            var duePortfolio = PortfolioUpdated(Now.AddMinutes(-120), id: 3);
             teams.Setup(x => x.GetAll()).Returns([dueTeam, freshTeam]);
-            portfolios.Setup(x => x.GetAll()).Returns([duePortfolio, freshPortfolio]);
+            portfolios.Setup(x => x.GetAll()).Returns([duePortfolio]);
+            freshness.Setup(x => x.IsDue(UnitId.ForTeam(1), 180, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+            freshness.Setup(x => x.IsDue(UnitId.ForPortfolio(3), 120, It.IsAny<CancellationToken>())).ReturnsAsync(true);
             var subject = CreateSubject(leafSteps, featureLevelSteps);
 
             await subject.StartAsync(CancellationToken.None);
@@ -116,19 +111,19 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Background
                 leafSteps.Verify(x => x.TriggerUpdate(dueTeam.Id), Times.Once);
                 featureLevelSteps.Verify(x => x.TriggerUpdate(duePortfolio.Id), Times.Once);
             });
+            await WaitUntilVerified(() => Assert.That(Logged(LogLevel.Information), Does.Contain(WhatAScheduledCheckLogs[1])));
             await subject.StopAsync(CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
                 leafSteps.Verify(x => x.TriggerUpdate(It.IsAny<int>()), Times.Once);
                 featureLevelSteps.Verify(x => x.TriggerUpdate(It.IsAny<int>()), Times.Once);
-                Assert.That(Logged(LogLevel.Information), Is.SupersetOf(WhatAScheduledRoundLogs));
-                Assert.That(Logged(LogLevel.Debug), Does.Contain("Last Refresh of Team 1 was 360 Minutes ago - Update should happen after 360 Minutes"));
+                Assert.That(Logged(LogLevel.Information), Is.SupersetOf(WhatAScheduledCheckLogs));
             }
         }
 
         [Test]
-        public async Task Schedule_ARoundThatFails_IsLoggedAndTheNextRoundStillRuns()
+        public async Task Schedule_ACheckThatFails_IsLoggedAndTheNextCheckStillRuns()
         {
             teams.Setup(x => x.GetAll()).Throws(new InvalidOperationException("the database is away"));
             var subject = CreateSubject(leafSteps, featureLevelSteps);
@@ -142,27 +137,12 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Background
             {
                 Assert.That(Logged(LogLevel.Error), Has.Some.StartsWith("An exception occured: System.InvalidOperationException: the database is away"));
                 Assert.That(subject.ExecuteTask?.Status, Is.EqualTo(TaskStatus.RanToCompletion));
-                Assert.That(Logged(LogLevel.Information), Does.Contain("Stopping Executing Background Service for Leaf"));
+                Assert.That(Logged(LogLevel.Information), Does.Contain("Stopping the refresh loop"));
             }
         }
 
         [Test]
-        public async Task Schedule_ALeafRoundThatFails_TheFeatureLevelStillRunsItsRound()
-        {
-            teams.Setup(x => x.GetAll()).Throws(new InvalidOperationException("the database is away"));
-            var duePortfolio = PortfolioUpdated(Now.AddMinutes(-PortfoliosRefreshAfterMinutes), id: 3);
-            portfolios.Setup(x => x.GetAll()).Returns([duePortfolio]);
-            var subject = CreateSubject(leafSteps, featureLevelSteps);
-
-            await subject.StartAsync(CancellationToken.None);
-            await WaitUntilVerified(() => featureLevelSteps.Verify(x => x.TriggerUpdate(duePortfolio.Id), Times.Once));
-            await subject.StopAsync(CancellationToken.None);
-
-            leafSteps.Verify(x => x.TriggerUpdate(It.IsAny<int>()), Times.Never);
-        }
-
-        [Test]
-        public async Task Schedule_ARoundThatFails_IsNotTriedAgainBeforeTheLevelsIntervalHasPassed()
+        public async Task Schedule_ACheckThatFails_IsNotTriedAgainForFiveMinutes()
         {
             teams.Setup(x => x.GetAll()).Throws(new InvalidOperationException("the database is away"));
             var subject = CreateSubject(leafSteps, featureLevelSteps);
@@ -174,11 +154,31 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Background
             var secondAttempt = time.GetUtcNow();
             await subject.StopAsync(CancellationToken.None);
 
-            Assert.That(secondAttempt - firstAttempt, Is.GreaterThanOrEqualTo(TimeSpan.FromMinutes(60)));
+            Assert.That(secondAttempt - firstAttempt, Is.GreaterThanOrEqualTo(TimeSpan.FromMinutes(5)));
         }
 
-        private UnitUpdater CreateSubject(params Mock<IUnitRefreshSteps>[] steps)
-            => new([.. steps.Select(step => step.Object)], scopeFactory.Object, time, logger.Object);
+        [Test]
+        public async Task Schedule_AWakeUp_ChecksEveryUnitAtOnceWithoutWaitingForTheNextCheck()
+        {
+            var wakeUp = new RefreshLoopWakeUp();
+            var subject = CreateSubject(wakeUp, leafSteps, featureLevelSteps);
+            await subject.StartAsync(CancellationToken.None);
+            await WaitUntilVerified(() => freshness.Verify(x => x.UntilTheNextCheck(It.IsAny<CancellationToken>()), Times.Once));
+
+            wakeUp.Release();
+
+            await WaitUntilVerified(() => freshness.Verify(x => x.UntilTheNextCheck(It.IsAny<CancellationToken>()), Times.Exactly(2)));
+            await subject.StopAsync(CancellationToken.None);
+        }
+
+        private UnitUpdater CreateSubject(params Mock<IUnitRefreshSteps>[] steps) => CreateSubject(new RefreshLoopWakeUp(), steps);
+
+        private UnitUpdater CreateSubject(RefreshLoopWakeUp wakeUp, params Mock<IUnitRefreshSteps>[] steps)
+            => new([.. steps.Select(step => step.Object)], scopeFactory.Object, wakeUp, time, logger.Object, NoStartDelay);
+
+        private static readonly IConfiguration NoStartDelay = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { [UnitUpdater.StartDelayKey] = "0" })
+            .Build();
 
         private List<string> Logged(LogLevel level)
             => [.. logger.Invocations.Where(i => i.Arguments[0] is LogLevel actual && actual == level).Select(i => i.Arguments[2]?.ToString() ?? string.Empty)];

@@ -214,7 +214,7 @@ describe("Behaviour Settings on Refresh & ordering", () => {
 });
 
 describe("Refresh & ordering when the server sends no ordering row", () => {
-	it("shows no Behaviour Settings group, only the refresh sections", async () => {
+	it("shows no Behaviour Settings group, only the data freshness section", async () => {
 		mockGetAllFeatures.mockResolvedValue([]);
 		mockGetLicenseStatus.mockResolvedValue({
 			hasLicense: true,
@@ -225,7 +225,7 @@ describe("Refresh & ordering when the server sends no ordering row", () => {
 
 		renderTheTab();
 
-		expect(await screen.findByText("Team Refresh")).toBeVisible();
+		expect(await screen.findByText("Data Freshness")).toBeVisible();
 		await waitFor(() =>
 			expect(screen.queryByRole("progressbar")).not.toBeInTheDocument(),
 		);

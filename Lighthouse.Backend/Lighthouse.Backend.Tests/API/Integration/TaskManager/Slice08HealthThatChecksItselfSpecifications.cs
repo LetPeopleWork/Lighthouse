@@ -225,12 +225,11 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
         private async Task GivenTheTwoRefreshIntervalsAre(int anHour, int andSixHours)
         {
             using var scope = Factory.Services.CreateScope();
-            var settings = scope.ServiceProvider.GetRequiredService<IAppSettingService>();
+            var freshness = scope.ServiceProvider.GetRequiredService<ILevelFreshnessSettings>();
 
-            await settings.UpdateTeamDataRefreshSettings(
-                new RefreshSettings { Interval = anHour, RefreshAfter = 180, StartDelay = 10 });
-            await settings.UpdateFeatureRefreshSettings(
-                new RefreshSettings { Interval = andSixHours, RefreshAfter = 180, StartDelay = 15 });
+            // A level is checked every quarter of its value, so these values check every hour and every six hours.
+            await freshness.Save(UnitId.TeamLevel, 4 * anHour, CancellationToken.None);
+            await freshness.Save(UnitId.PortfolioLevel, 4 * andSixHours, CancellationToken.None);
         }
 
         // --- Given: the tracker ---

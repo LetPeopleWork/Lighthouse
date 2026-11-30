@@ -15,7 +15,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129202323_FeatureLevelSettingsInTheirOwnRecords";
+    public override string LastMigrationId => "20261130133232_AddLevelFreshnessMinutes";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2065,6 +2065,9 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
             {
                 b.Property<string>("Key")
                     .HasColumnType("TEXT");
+
+                b.Property<int?>("FreshnessMinutes")
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("ItemPlural")
                     .IsRequired()

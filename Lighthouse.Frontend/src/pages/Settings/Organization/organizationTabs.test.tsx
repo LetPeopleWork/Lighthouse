@@ -197,9 +197,10 @@ const openSettingsAt = (address: string, instance: Instance) => {
 	]);
 
 	const settingsService = createMockSettingsService();
-	settingsService.getRefreshSettings = vi
-		.fn()
-		.mockResolvedValue({ interval: 10, refreshAfter: 20, startDelay: 1 });
+	settingsService.getDataFreshness = vi.fn().mockResolvedValue([
+		{ levelId: "Team", maxAgeMinutes: 240 },
+		{ levelId: "Portfolio", maxAgeMinutes: 150 },
+	]);
 
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
@@ -355,14 +356,16 @@ describe("Calendar tab", () => {
 });
 
 describe("Refresh & ordering tab", () => {
-	it("shows the refresh sections and only the ordering row in the instance's own words, usable on a Premium licence", async () => {
+	it("shows the data freshness of each level and only the ordering row in the instance's own words, usable on a Premium licence", async () => {
 		openSettingsAt(
 			"/settings/organization/refresh-ordering",
 			aHealthyInstance(),
 		);
 
-		expect(await screen.findByText("Initiative Refresh")).toBeVisible();
-		expect(screen.getByText("Team Refresh")).toBeVisible();
+		expect(await screen.findByText("Data Freshness")).toBeVisible();
+		expect(
+			await screen.findAllByText(/: Refresh data that is older than/),
+		).toHaveLength(2);
 		expect(screen.getByText("Behaviour Settings")).toBeVisible();
 		expect(
 			await screen.findByText(
@@ -397,7 +400,7 @@ describe("Refresh & ordering tab", () => {
 			features: slowFeatures.promise,
 		});
 
-		await screen.findByTestId("refresh-interval-Team");
+		await screen.findByTestId("data-freshness-Team");
 		expect(screen.getByText("Behaviour Settings")).toBeVisible();
 		expect(
 			await screen.findByRole("progressbar"),

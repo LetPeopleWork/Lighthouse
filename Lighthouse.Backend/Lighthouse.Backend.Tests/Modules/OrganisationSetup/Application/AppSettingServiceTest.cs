@@ -117,78 +117,48 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
             Assert.That(CreateService().GetFeatureOrderingPolicy(), Is.EqualTo(FeatureOrderingPolicy.ManualOrder));
         }
 
-        [Test]
-        public void GetFeatureRefreshSettings_ReturnsCorrectSettings()
+        [TestCase(240, 60, 180)]
+        [TestCase(150, 37, 113)]
+        [TestCase(3, 1, 2)]
+        public void GetFeatureRefreshSettings_FollowTheSchedulePortfolioFreshnessValueImplies(int freshnessMinutes, int interval, int refreshAfter)
         {
-            SetupStoreForKeys(AppSettingKeys.FeaturesRefreshInterval, "60", AppSettingKeys.FeaturesRefreshAfter, "360", AppSettingKeys.FeaturesRefreshStartDelay, "1");
+            storeMock.Setup(x => x.FindFreshnessMinutes(UnitId.PortfolioLevel)).Returns(freshnessMinutes);
 
-            var service = CreateService();
-
-            var settings = service.GetFeatureRefreshSettings();
+            var settings = CreateService().GetFeatureRefreshSettings();
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(settings.Interval, Is.EqualTo(60));
-                Assert.That(settings.RefreshAfter, Is.EqualTo(360));
-                Assert.That(settings.StartDelay, Is.EqualTo(1));
+                Assert.That(settings.Interval, Is.EqualTo(interval));
+                Assert.That(settings.RefreshAfter, Is.EqualTo(refreshAfter));
             }
         }
 
         [Test]
-        public void GetTeamDataRefreshSettings_ReturnsCorrectSettings()
+        public void GetTeamDataRefreshSettings_FollowTheScheduleTheTeamFreshnessValueImplies()
         {
-            SetupStoreForKeys(AppSettingKeys.TeamDataRefreshInterval, "30", AppSettingKeys.TeamDataRefreshAfter, "180", AppSettingKeys.TeamDataRefreshStartDelay, "2");
+            storeMock.Setup(x => x.FindFreshnessMinutes(UnitId.TeamLevel)).Returns(90);
 
-            var service = CreateService();
-
-            var settings = service.GetTeamDataRefreshSettings();
+            var settings = CreateService().GetTeamDataRefreshSettings();
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(settings.Interval, Is.EqualTo(30));
-                Assert.That(settings.RefreshAfter, Is.EqualTo(180));
-                Assert.That(settings.StartDelay, Is.EqualTo(2));
+                Assert.That(settings.Interval, Is.EqualTo(22));
+                Assert.That(settings.RefreshAfter, Is.EqualTo(68));
             }
         }
 
         [Test]
-        public async Task UpdateFeatureRefreshSettings_UpdatesCorrectlyAsync()
+        public void GetTeamDataRefreshSettings_ALevelWithoutAValue_FollowsTheNewInstallDefault()
         {
-            SetupStoreForKeys(AppSettingKeys.FeaturesRefreshInterval, "60", AppSettingKeys.FeaturesRefreshAfter, "360", AppSettingKeys.FeaturesRefreshStartDelay, "1");
+            storeMock.Setup(x => x.FindFreshnessMinutes(It.IsAny<string>())).Returns((int?)null);
 
-            var service = CreateService();
+            var settings = CreateService().GetTeamDataRefreshSettings();
 
-            var newSettings = new RefreshSettings { Interval = 70, RefreshAfter = 370, StartDelay = 10 };
-            await service.UpdateFeatureRefreshSettings(newSettings);
-
-            VerifyUpdateCalled(AppSettingKeys.FeaturesRefreshInterval, "70");
-            VerifyUpdateCalled(AppSettingKeys.FeaturesRefreshAfter, "370");
-            VerifyUpdateCalled(AppSettingKeys.FeaturesRefreshStartDelay, "10");
-        }
-
-        [Test]
-        public async Task UpdateTeamDataRefreshSettings_UpdatesCorrectlyAsync()
-        {
-            SetupStoreForKeys(AppSettingKeys.TeamDataRefreshInterval, "30", AppSettingKeys.TeamDataRefreshAfter, "180", AppSettingKeys.TeamDataRefreshStartDelay, "2");
-
-            var service = CreateService();
-
-            var newSettings = new RefreshSettings { Interval = 35, RefreshAfter = 190, StartDelay = 3 };
-            await service.UpdateTeamDataRefreshSettings(newSettings);
-
-            VerifyUpdateCalled(AppSettingKeys.TeamDataRefreshInterval, "35");
-            VerifyUpdateCalled(AppSettingKeys.TeamDataRefreshAfter, "190");
-            VerifyUpdateCalled(AppSettingKeys.TeamDataRefreshStartDelay, "3");
-        }
-
-        [Test]
-        public void GetSettingByKey_KeyDoesNotExist_ThrowsException()
-        {
-            storeMock.Setup(x => x.FindByKey(It.IsAny<string>())).Returns((AppSetting)null);
-
-            var service = CreateService();
-
-            Assert.Throws<ArgumentNullException>(() => service.GetFeatureRefreshSettings());
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(settings.Interval, Is.EqualTo(75));
+                Assert.That(settings.RefreshAfter, Is.EqualTo(225));
+            }
         }
 
         [Test]
@@ -237,26 +207,6 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
             var result = service.GetRefreshLogRetentionRuns();
 
             Assert.That(result, Is.EqualTo(200));
-        }
-
-        [Test]
-        public async Task UpdateFeatureRefreshSettings_SavesTheChangesOnce()
-        {
-            SetupStoreForKeys(AppSettingKeys.FeaturesRefreshInterval, "60", AppSettingKeys.FeaturesRefreshAfter, "360", AppSettingKeys.FeaturesRefreshStartDelay, "1");
-
-            await CreateService().UpdateFeatureRefreshSettings(new RefreshSettings { Interval = 70, RefreshAfter = 370, StartDelay = 10 });
-
-            storeMock.Verify(x => x.Save(), Times.Once);
-        }
-
-        [Test]
-        public async Task UpdateTeamDataRefreshSettings_SavesTheChangesOnce()
-        {
-            SetupStoreForKeys(AppSettingKeys.TeamDataRefreshInterval, "30", AppSettingKeys.TeamDataRefreshAfter, "180", AppSettingKeys.TeamDataRefreshStartDelay, "2");
-
-            await CreateService().UpdateTeamDataRefreshSettings(new RefreshSettings { Interval = 35, RefreshAfter = 190, StartDelay = 3 });
-
-            storeMock.Verify(x => x.Save(), Times.Once);
         }
 
         [Test]

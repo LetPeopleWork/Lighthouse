@@ -85,10 +85,12 @@ namespace Lighthouse.Backend.Tests.Architecture
             Event("ConnectionFetchShapeChanged", "OrganisationSetup"),
             Event("FeatureOrderingPolicyChanged", "OrganisationSetup"),
             Event("FeatureRankChanged", "OrganisationSetup"),
+            Event("LevelFreshnessChanged", "OrganisationSetup"),
             Event("UnitCreated", "OrganisationSetup"),
             Event("UnitDeleted", "OrganisationSetup"),
             Event("UnitRefreshRequested", "OrganisationSetup"),
             Seed("UnitId", "OrganisationSetup", "Application.Units"),
+            Seed("IDataFreshnessPolicy", "OrganisationSetup", "Application"),
             Seed("UnitView", "OrganisationSetup", "Application.Units"),
             Seed("LevelRole", "OrganisationSetup", "Application.Units"),
         ];

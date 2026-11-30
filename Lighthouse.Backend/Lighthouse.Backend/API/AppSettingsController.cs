@@ -1,6 +1,5 @@
 ﻿using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
-using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
@@ -12,7 +11,7 @@ namespace Lighthouse.Backend.API
     [Route("api/v1/[controller]")]
     [Route("api/latest/[controller]")]
     [ApiController]
-#pragma warning disable S6960 // The design keeps the per-level freshness routes on the settings controller beside the ordering routes, so it serves the two settings the Organization page edits.
+#pragma warning disable S6960 // The freshness values and the Feature ordering are the two settings the Refresh and ordering tab edits, so one controller serves that tab.
     public class AppSettingsController : ControllerBase
 #pragma warning restore S6960
     {
@@ -28,34 +27,20 @@ namespace Lighthouse.Backend.API
 
         [HttpGet("DataFreshness")]
         [RbacGuard]
-        public ActionResult<IEnumerable<DataFreshnessDto>> GetDataFreshness()
+        public async Task<ActionResult<IEnumerable<DataFreshnessDto>>> GetDataFreshness(CancellationToken cancellationToken)
         {
-            return Ok(appSettingService.GetTeamDataRefreshSettings());
+            var values = await levelFreshnessSettings.All(cancellationToken);
+            return Ok(values.Select(value => new DataFreshnessDto { LevelId = value.Key, MaxAgeMinutes = value.Value }).ToList());
         }
 
         [HttpPut("DataFreshness")]
         [RbacGuard]
         public async Task<ActionResult> UpdateDataFreshness(DataFreshnessDto freshness, CancellationToken cancellationToken)
         {
-            await levelFreshnessSettings.Save(freshness.LevelId, freshness.MaxAgeMinutes, cancellationToken);
-            return Ok();
+            var refusal = await levelFreshnessSettings.Save(freshness.LevelId, freshness.MaxAgeMinutes, cancellationToken);
+            return refusal is null ? Ok() : BadRequest(refusal);
         }
 
-        [HttpGet("FeatureRefresh")]
-        [RbacGuard]
-        public async Task<ActionResult<RefreshSettings>> GetFeatureRefreshSettings(CancellationToken cancellationToken)
-        {
-            var settings = appSettingService.GetFeatureRefreshSettings();
-            return Ok(settings);
-        }
-
-        [HttpPut("FeatureRefresh")]
-        [RbacGuard]
-        public async Task<ActionResult> UpdateFeatureRefreshSettings(RefreshSettings refreshSettings, CancellationToken cancellationToken)
-        {
-            await appSettingService.UpdateFeatureRefreshSettings(refreshSettings);
-            return Ok();
-        }
 
         [SignedInOnly("Every Feature list reads which ordering the instance uses to name its position column, and the list itself already shows it to every reader.")]
         [HttpGet("FeatureOrdering")]
@@ -76,22 +61,6 @@ namespace Lighthouse.Backend.API
                 return NotFound();
             }
 
-            return Ok();
-        }
-
-        [HttpGet("TeamRefresh")]
-        [RbacGuard]
-        public async Task<ActionResult<RefreshSettings>> GetTeamDataRefreshSettings(CancellationToken cancellationToken)
-        {
-            var settings = appSettingService.GetTeamDataRefreshSettings();
-            return Ok(settings);
-        }
-
-        [HttpPut("TeamRefresh")]
-        [RbacGuard]
-        public async Task<ActionResult> UpdateTeamDataRefreshSettings(RefreshSettings refreshSettings, CancellationToken cancellationToken)
-        {
-            await appSettingService.UpdateTeamDataRefreshSettings(refreshSettings);
             return Ok();
         }
     }

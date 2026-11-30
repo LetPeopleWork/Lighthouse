@@ -1,5 +1,4 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Application.Refresh;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
@@ -7,124 +6,103 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Background
 {
-    /// <summary>The one refresh of a unit, which runs the steps of the unit's level, and the schedule that refreshes every unit whose data is due.</summary>
+    /// <summary>
+    /// The one refresh of a unit, which runs the steps of the unit's level, and the loop that requests every unit
+    /// whose data would otherwise get older than its level's freshness value before the next check.
+    /// </summary>
     public sealed class UnitUpdater(
         IEnumerable<IUnitRefreshSteps> levelSteps,
         IServiceScopeFactory serviceScopeFactory,
+        RefreshLoopWakeUp wakeUp,
         TimeProvider timeProvider,
-        ILogger<UnitUpdater> logger)
+        ILogger<UnitUpdater> logger,
+        IConfiguration? configuration = null)
         : BackgroundService, IUnitRefresh
     {
-        private static readonly LevelRole[] EveryLevel = [LevelRole.Leaf, LevelRole.FeatureLevel];
+        public const string StartDelayKey = "PeriodicRefresh:StartDelayMinutes";
+
+        private const int DefaultStartDelayMinutes = 10;
+
+        // A failed check cannot read the check period, and retrying at once would never yield.
+        private static readonly TimeSpan AfterAFailedCheck = TimeSpan.FromMinutes(5);
+
+        private static readonly Task NeverWakes = new TaskCompletionSource().Task;
 
         private readonly IReadOnlyList<IUnitRefreshSteps> steps = [.. levelSteps];
 
         public void TriggerUpdate(UnitId unit) => StepsOf(unit.Role).TriggerUpdate(unit.Number);
 
-        // Each level runs on the start delay and interval of its own refresh settings, so the timing of a unit's refresh does not change on upgrade.
-        protected override Task ExecuteAsync(CancellationToken stoppingToken)
-            => Task.WhenAll(EveryLevel.Select(role => RefreshOnSchedule(role, stoppingToken)));
+        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        {
+            logger.LogInformation("Start Executing the refresh loop");
+
+            // The trackers are not asked while the server is still starting.
+            var keepRunning = await Sleep(TimeSpan.FromMinutes(StartDelayMinutes()), NeverWakes, stoppingToken);
+            while (keepRunning)
+            {
+                var wokenBy = wakeUp.Next;
+                var pause = await CheckEveryUnit(stoppingToken);
+                keepRunning = await Sleep(pause, wokenBy, stoppingToken);
+            }
+
+            logger.LogInformation("Stopping the refresh loop");
+        }
+
+        private int StartDelayMinutes() => Math.Max(0, configuration?.GetValue(StartDelayKey, DefaultStartDelayMinutes) ?? DefaultStartDelayMinutes);
 
         private IUnitRefreshSteps StepsOf(LevelRole role)
             => steps.SingleOrDefault(candidate => candidate.Role == role)
                 ?? throw new InvalidOperationException($"No refresh steps are registered for the {role} level, so its units cannot refresh. Register exactly one IUnitRefreshSteps whose Role is {role}.");
 
-        private async Task RefreshOnSchedule(LevelRole role, CancellationToken stoppingToken)
+        private async Task<bool> Sleep(TimeSpan pause, Task wokenBy, CancellationToken stoppingToken)
         {
-            logger.LogInformation("Start Executing Background Service for {LevelRole}", role);
-
-            var settings = SettingsOf(role);
-            var interval = settings.Interval;
-
-            if (await WaitFor(TimeSpan.FromMinutes(settings.StartDelay), stoppingToken))
-            {
-                while (!stoppingToken.IsCancellationRequested)
-                {
-                    interval = RefreshDueUnits(role) ?? interval;
-                    await WaitFor(TimeSpan.FromMinutes(interval), stoppingToken);
-                }
-            }
-
-            logger.LogInformation("Stopping Executing Background Service for {LevelRole}", role);
+            using var sleep = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+            await Task.WhenAny(Task.Delay(pause, timeProvider, sleep.Token), wokenBy);
+            await sleep.CancelAsync();
+            return !stoppingToken.IsCancellationRequested;
         }
 
-        // A failed round waits the level's interval too: retrying at once would never yield, and the other level's schedule shares this service.
-        private async Task<bool> WaitFor(TimeSpan pause, CancellationToken stoppingToken)
+        // Returns how long to sleep before the next check.
+        private async Task<TimeSpan> CheckEveryUnit(CancellationToken stoppingToken)
         {
             try
             {
-                await Task.Delay(pause, timeProvider, stoppingToken);
-                return true;
+                using var scope = serviceScopeFactory.CreateScope();
+                var services = scope.ServiceProvider;
+                var freshness = services.GetRequiredService<IDataFreshnessPolicy>();
+                var now = timeProvider.GetUtcNow().UtcDateTime;
+
+                // A due unit is not checked against the licence here: its level's steps ask that rule when they run, because only they may read the licence.
+                foreach (var (unit, lastRefresh) in UnitsOf(services))
+                {
+                    var ageMinutes = (int)Math.Floor((now - lastRefresh).TotalMinutes);
+                    if (await freshness.IsDue(unit, ageMinutes, stoppingToken))
+                    {
+                        logger.LogDebug("The data of {Unit} is {Age} minutes old - requesting its refresh", unit, ageMinutes);
+                        TriggerUpdate(unit);
+                    }
+                }
+
+                var pause = await freshness.UntilTheNextCheck(stoppingToken);
+                logger.LogInformation("Checked every unit - next check in {Pause}", pause);
+                return pause;
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
-                return false;
+                return AfterAFailedCheck;
             }
-        }
-
-        // Returns the interval to wait before the next round, or null when the round failed and the last known interval stands.
-        private int? RefreshDueUnits(LevelRole role)
-        {
-            try
-            {
-                logger.LogInformation("Starting Update for {LevelRole}", role);
-
-                foreach (var unit in DueUnits(role))
-                {
-                    TriggerUpdate(unit);
-                }
-
-                var interval = SettingsOf(role).Interval;
-                logger.LogInformation("Done Updating {LevelRole} - Waiting {Interval} Minutes till next execution", role, interval);
-                return interval;
-            }
-#pragma warning disable CA1031 // one failed round must not end the schedule; the next round tries again
+#pragma warning disable CA1031 // one failed check must not end the loop; the next check tries again
             catch (Exception exception)
 #pragma warning restore CA1031
             {
                 logger.LogError(exception, "An exception occured: {Exception}.", exception);
-                return null;
+                return AfterAFailedCheck;
             }
         }
 
-        // A due unit is not checked against the licence here: its level's steps ask that rule when they run, because only they may read the licence.
-        private List<UnitId> DueUnits(LevelRole role)
-        {
-            using var scope = serviceScopeFactory.CreateScope();
-            var services = scope.ServiceProvider;
-            var settings = SettingsOf(role, services);
-            var now = timeProvider.GetUtcNow().UtcDateTime;
-
-            return [.. UnitsOf(role, services).Where(unit => IsDue(unit, settings, now)).Select(unit => IdOf(role, unit))];
-        }
-
-        private bool IsDue(WorkTrackingSystemOptionsOwner unit, RefreshSettings settings, DateTime now)
-        {
-            var minutesSinceLastUpdate = (now - unit.UpdateTime).TotalMinutes;
-
-            logger.LogDebug("Last Refresh of {UnitName} was {MinutesSinceLastUpdate} Minutes ago - Update should happen after {RefreshAfter} Minutes", unit.Name, minutesSinceLastUpdate, settings.RefreshAfter);
-
-            return minutesSinceLastUpdate >= settings.RefreshAfter;
-        }
-
-        private static UnitId IdOf(LevelRole role, WorkTrackingSystemOptionsOwner unit)
-            => role == LevelRole.Leaf ? UnitId.ForTeam(unit.Id) : UnitId.ForPortfolio(unit.Id);
-
-        private static List<WorkTrackingSystemOptionsOwner> UnitsOf(LevelRole role, IServiceProvider services)
-            => role == LevelRole.Leaf
-                ? [.. services.GetRequiredService<IRepository<Team>>().GetAll()]
-                : [.. services.GetRequiredService<IRepository<Portfolio>>().GetAll()];
-
-        private RefreshSettings SettingsOf(LevelRole role)
-        {
-            using var scope = serviceScopeFactory.CreateScope();
-            return SettingsOf(role, scope.ServiceProvider);
-        }
-
-        private static RefreshSettings SettingsOf(LevelRole role, IServiceProvider services)
-        {
-            var appSettings = services.GetRequiredService<IAppSettingService>();
-            return role == LevelRole.Leaf ? appSettings.GetTeamDataRefreshSettings() : appSettings.GetFeatureRefreshSettings();
-        }
+        private static List<(UnitId Unit, DateTime LastRefresh)> UnitsOf(IServiceProvider services)
+            => services.GetRequiredService<IRepository<Team>>().GetAll().Select(team => (UnitId.ForTeam(team.Id), team.UpdateTime))
+                .Concat(services.GetRequiredService<IRepository<Portfolio>>().GetAll().Select(portfolio => (UnitId.ForPortfolio(portfolio.Id), portfolio.UpdateTime)))
+                .ToList();
     }
 }

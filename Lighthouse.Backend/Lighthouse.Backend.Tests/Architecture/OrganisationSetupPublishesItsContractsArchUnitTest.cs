@@ -24,6 +24,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "OrganisationSetup:IAppSettingService",
             "OrganisationSetup:IBlackoutPeriodService",
+            "OrganisationSetup:IDataFreshnessPolicy",
             "OrganisationSetup:IFeatureOrdering",
             "OrganisationSetup:LevelRole",
             "OrganisationSetup:UnitId",

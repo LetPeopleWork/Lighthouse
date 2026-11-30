@@ -25,31 +25,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 
         private const int QuietCadenceInMonths = 6;
 
-        public RefreshSettings GetFeatureRefreshSettings()
-        {
-            return CreateRefreshSettings(
-                AppSettingKeys.FeaturesRefreshInterval,
-                AppSettingKeys.FeaturesRefreshAfter,
-                AppSettingKeys.FeaturesRefreshStartDelay);
-        }
+        public RefreshSettings GetFeatureRefreshSettings() => RefreshSettingsOf(UnitId.PortfolioLevel);
 
-        public RefreshSettings GetTeamDataRefreshSettings()
-        {
-            return CreateRefreshSettings(
-               AppSettingKeys.TeamDataRefreshInterval,
-               AppSettingKeys.TeamDataRefreshAfter,
-               AppSettingKeys.TeamDataRefreshStartDelay);
-        }
-
-        public async Task UpdateFeatureRefreshSettings(RefreshSettings refreshSettings)
-        {
-            await UpdateRefreshSettingsAsync(refreshSettings, AppSettingKeys.FeaturesRefreshInterval, AppSettingKeys.FeaturesRefreshAfter, AppSettingKeys.FeaturesRefreshStartDelay);
-        }
-
-        public async Task UpdateTeamDataRefreshSettings(RefreshSettings refreshSettings)
-        {
-            await UpdateRefreshSettingsAsync(refreshSettings, AppSettingKeys.TeamDataRefreshInterval, AppSettingKeys.TeamDataRefreshAfter, AppSettingKeys.TeamDataRefreshStartDelay);
-        }
+        public RefreshSettings GetTeamDataRefreshSettings() => RefreshSettingsOf(UnitId.TeamLevel);
 
         public int GetRefreshLogRetentionRuns()
         {
@@ -181,41 +159,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
             store.Update(existing);
         }
 
-        private async Task UpdateRefreshSettingsAsync(RefreshSettings refreshSettings, string intervalKey, string refreshAfterKey, string delayKey)
+        // The level's freshness value is the one source now; the readers that still ask for the three old numbers get
+        // the schedule it implies, so a new install, which has no old rows, answers them too.
+        private RefreshSettings RefreshSettingsOf(string level)
         {
-            var interval = GetSettingByKey(intervalKey);
-            interval.Value = refreshSettings.Interval.ToString();
-
-            var refreshAfter = GetSettingByKey(refreshAfterKey);
-            refreshAfter.Value = refreshSettings.RefreshAfter.ToString();
-
-            var delay = GetSettingByKey(delayKey);
-            delay.Value = refreshSettings.StartDelay.ToString();
-
-            store.Update(interval);
-            store.Update(refreshAfter);
-            store.Update(delay);
-
-            await store.Save();
+            var freshness = DataFreshness.StoredOrDefault(store.FindFreshnessMinutes(level));
+            return new RefreshSettings { Interval = freshness.CheckPeriod, RefreshAfter = freshness.MaxAgeMinutes - freshness.CheckPeriod };
         }
 
-        private RefreshSettings CreateRefreshSettings(string intervalKey, string refreshAfterKey, string delayKey)
-        {
-            var refreshSettings = new RefreshSettings
-            {
-                Interval = int.Parse(GetSettingByKey(intervalKey).Value),
-                RefreshAfter = int.Parse(GetSettingByKey(refreshAfterKey).Value),
-                StartDelay = int.Parse(GetSettingByKey(delayKey).Value),
-            };
-
-            return refreshSettings;
-        }
-
-        private AppSetting GetSettingByKey(string key)
-        {
-            var setting = store.FindByKey(key);
-
-            return setting ?? throw new ArgumentNullException(nameof(key), "Setting with Key {key} not found");
-        }
     }
 }

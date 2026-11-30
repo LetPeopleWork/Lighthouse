@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,7 +18,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
             return stored is null
                 ? null
                 : new OrganisationStructure([.. stored.Levels.Select(level => new Level(
-                    new LevelId(level.Key), level.Ordinal, new TermPair(level.UnitSingular, level.UnitPlural), new TermPair(level.ItemSingular, level.ItemPlural)))]);
+                    new LevelId(level.Key), level.Ordinal, new TermPair(level.UnitSingular, level.UnitPlural), new TermPair(level.ItemSingular, level.ItemPlural), FreshnessOf(level)))]);
         }
 
         public async Task Save(OrganisationStructure structure, CancellationToken cancellationToken)
@@ -50,9 +51,17 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
                 record.UnitPlural = level.UnitName.Plural;
                 record.ItemSingular = level.ItemName.Singular;
                 record.ItemPlural = level.ItemName.Plural;
+                record.FreshnessMinutes = level.Freshness?.MaxAgeMinutes;
             }
 
             await context.SaveChangesAsync(cancellationToken);
         }
+
+        // A stored value below 1 minute can only come from a hand-edited database; the level is then treated as
+        // having none, so the start-up step gives it one again.
+        private static DataFreshness? FreshnessOf(LevelRecord level)
+            => level.FreshnessMinutes is { } minutes && DataFreshness.Create(minutes) is FreshnessCreation.Created created
+                ? created.Freshness
+                : null;
     }
 }

@@ -2,7 +2,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
 {
     /// <summary>
     /// The levels of an organisation: exactly two, the one where the work is done (ordinal 1) and the one above it.
-    /// Levels is the read side the query maps to its views; every change goes through Rename.
+    /// Levels is the read side the query maps to its views; every change goes through Rename or SetFreshness.
     /// </summary>
     public sealed class OrganisationStructure
     {
@@ -47,6 +47,18 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
 
             levels[position] = levels[position].Named(unitName, itemName);
             return new RenameOutcome.Renamed(level);
+        }
+
+        public FreshnessOutcome SetFreshness(LevelId level, DataFreshness freshness)
+        {
+            var position = levels.FindIndex(candidate => candidate.Id == level);
+            if (position < 0)
+            {
+                return new FreshnessOutcome.LevelNotFound(level);
+            }
+
+            levels[position] = levels[position].KeptFresh(freshness);
+            return new FreshnessOutcome.Set(level);
         }
 
         private static string? MissingName(TermPair unitName, TermPair itemName)

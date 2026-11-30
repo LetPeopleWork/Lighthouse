@@ -599,7 +599,7 @@ rule and per list position. Set-up is an **open host**: it is upstream of every 
 | R-OS2, Domain outbound | `Domain` reaches only the kernel and the .NET base library | empty |
 | R-OS3, Application outbound | `Application` reaches no `API`, module `Adapters`, `Data`, EF Core or downstream context (Work Items, Flow metrics, Forecasting, Promises, Refinement, Reports) except along one inline list, by full type name, compared both ways | 16 edges: `ConnectionSaveService` to Work Items' `FetchFingerprint` and two EF Core query types; `FeatureRankingService` to `LighthouseAppContext` and eight EF Core types (the ranks are written in one transaction); `FeatureRankSeeder` to `LighthouseAppContext` and three EF Core types |
 | R-OS4, Tracker integration inbound | Tracker integration reaches set-up only along one listed edge | 1: `ConnectionHealthCadence` to `IAppSettingService` (the health cadence reads its interval from the settings) |
-| R-OS5, set-up events | `UnitCreated`, `UnitDeleted`, `BlackoutConfigurationChanged`, `FeatureOrderingPolicyChanged` and `FeatureRankChanged` are constructed only in set-up's `Application`, except along a listed edge | Was 1: `API.TeamController` to `TeamDeleted`. Empty since Epic 6474 slice 03 (2026-11-29): `TeamDeleted` and `PortfolioDeleted` are gone, and `UnitLifecycleService` publishes `UnitCreated` and `UnitDeleted` |
+| R-OS5, set-up events | `UnitCreated`, `UnitDeleted`, `BlackoutConfigurationChanged`, `FeatureOrderingPolicyChanged`, `FeatureRankChanged` and `LevelFreshnessChanged` are constructed only in set-up's `Application`, except along a listed edge | Was 1: `API.TeamController` to `TeamDeleted`. Empty since Epic 6474 slice 03 (2026-11-29): `TeamDeleted` and `PortfolioDeleted` are gone, and `UnitLifecycleService` publishes `UnitCreated` and `UnitDeleted` |
 | R-OS6, open host | Downstream modules (Work Items, Flow metrics, Forecasting, Promises, Refinement, Reports, Access, Licensing) reach set-up's `Contracts` by right: their outbound rules no longer treat that namespace as foreign, and no list of theirs names an edge into set-up. Set-up's `Domain`, `Application` and `Adapters` stay behind its `Contracts`; Tracker integration reaches the `Contracts` too and still reads the rest as another context | 14 downstream outbound rules checked, 2 edges from Work Items made legal |
 
 What the Story changed in the neighbours' rules and checks:
@@ -757,7 +757,8 @@ a word changes meaning.
 The other event types that existed before this decision now live in the `Contracts` of their publisher, as the
 "Where each event lives" table below shows: `WorkItemTransitioned`, `WorkItemBlocked`, `WorkItemUnblocked`,
 `WorkItemBecameStale`, `FeatureBlocked` and `FeatureUnblocked` in Work Items; `UnitCreated`, `UnitDeleted`
-(which replaced `TeamDeleted` and Bug 6665's `PortfolioDeleted` in Epic 6474 slice 03), `BlackoutConfigurationChanged`, `FeatureOrderingPolicyChanged`, `FeatureRankChanged` and
+(which replaced `TeamDeleted` and Bug 6665's `PortfolioDeleted` in Epic 6474 slice 03), `BlackoutConfigurationChanged`, `FeatureOrderingPolicyChanged`, `FeatureRankChanged`,
+`LevelFreshnessChanged` (Epic 6474 slice 16: a level's data freshness value was saved) and
 `ConnectionFetchShapeChanged` in Organisation set-up. Only `IDomainEvent` stays in the shared kernel.
 
 **Gaps the board found.** They are recorded so the features that need them know where they start; closing them is
@@ -782,7 +783,7 @@ or an updater that is not yet in a module.
 |---|---|
 | `WorkItemTransitioned`, `WorkItemBlocked`, `WorkItemUnblocked`, `WorkItemBecameStale`, `FeatureBlocked`, `FeatureUnblocked`, `TeamDataRefreshed`, `PortfolioFeaturesRefreshed` | Work Items |
 | `PortfolioForecastsUpdated`, `ForecastRoundFinished` | Forecasting |
-| `UnitCreated`, `UnitDeleted`, `BlackoutConfigurationChanged`, `FeatureOrderingPolicyChanged`, `FeatureRankChanged` | Organisation set-up (`TeamDeleted` and `PortfolioDeleted` were replaced by `UnitDeleted` in Epic 6474 slice 03) |
+| `UnitCreated`, `UnitDeleted`, `BlackoutConfigurationChanged`, `FeatureOrderingPolicyChanged`, `FeatureRankChanged`, `LevelFreshnessChanged` | Organisation set-up (Work Items reacts to `LevelFreshnessChanged` by waking its refresh loop through its own port `IRefreshLoopWakeUp`; `TeamDeleted` and `PortfolioDeleted` were replaced by `UnitDeleted` in Epic 6474 slice 03) |
 | `ConnectionFetchShapeChanged` | Organisation set-up, because its publisher is the connection save there (this decision first named Tracker integration) |
 
 `ForecastRoundFinished` turns the one command between modules into a reaction: Forecasting says a forecast round

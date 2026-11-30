@@ -5,13 +5,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
 {
     public interface IAppSettingService
     {
+        /// <summary>The schedule the Team level's freshness value implies, for the readers that still ask for it.</summary>
         RefreshSettings GetTeamDataRefreshSettings();
 
-        Task UpdateTeamDataRefreshSettings(RefreshSettings refreshSettings);
-        
         RefreshSettings GetFeatureRefreshSettings();
-
-        Task UpdateFeatureRefreshSettings(RefreshSettings refreshSettings);
 
         int GetRefreshLogRetentionRuns();
 
