@@ -119,6 +119,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Background
                 leafSteps.Verify(x => x.TriggerUpdate(It.IsAny<int>()), Times.Once);
                 featureLevelSteps.Verify(x => x.TriggerUpdate(It.IsAny<int>()), Times.Once);
                 Assert.That(Logged(LogLevel.Information), Is.SupersetOf(WhatAScheduledCheckLogs));
+                Assert.That(Logged(LogLevel.Debug), Is.EquivalentTo(new[]
+                {
+                    $"The data of {UnitId.ForTeam(1)} is 180 minutes old - requesting its refresh",
+                    $"The data of {UnitId.ForPortfolio(3)} is 120 minutes old - requesting its refresh",
+                }));
             }
         }
 

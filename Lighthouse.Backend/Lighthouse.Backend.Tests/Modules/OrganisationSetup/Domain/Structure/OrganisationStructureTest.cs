@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure
@@ -115,6 +116,21 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure
                 Assert.That(outcome, Is.EqualTo(new RenameOutcome.NameMissing(LevelId.Team, field)));
                 Assert.That(structure.Levels[0].UnitName, Is.EqualTo(Squad));
                 Assert.That(structure.Levels[0].ItemName, Is.EqualTo(Ticket));
+            }
+        }
+
+        [Test]
+        public void Setting_the_freshness_of_a_level_the_organisation_does_not_have_is_refused_and_changes_nothing()
+        {
+            var structure = Seeded();
+            var division = new LevelId("Division");
+
+            var outcome = structure.SetFreshness(division, DataFreshness.NewInstallDefault);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(outcome, Is.EqualTo(new FreshnessOutcome.LevelNotFound(division)));
+                Assert.That(structure.Levels.Select(level => level.Freshness), Is.All.Null);
             }
         }
     }
