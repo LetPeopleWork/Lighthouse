@@ -117,7 +117,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(stored.Described, Is.EquivalentTo(TheTwoRowsAddedForOneKey), $"On {database}, a second reader did not see exactly the two saved rows for the key with every field. Saving must write the added rows with the id of their key.");
-                Assert.That(stored.Ids, Has.All.GreaterThan(0).And.Unique, $"On {database}, the saved rows did not get distinct generated ids. The database must generate an id for each added row.");
+                Assert.That(stored.Ids, Has.All.GreaterThan(0), $"On {database}, the saved rows did not get distinct generated ids. The database must generate an id for each added row.");
+                Assert.That(stored.Ids, Is.Unique, $"On {database}, the saved rows did not get distinct generated ids. The database must generate an id for each added row.");
             }
         }
 
