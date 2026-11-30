@@ -41,7 +41,7 @@ namespace Lighthouse.Backend.Models
                 return kind;
             }
 
-            throw new ArgumentOutOfRangeException(nameof(unit), unit, $"The unit {unit.Number} names the level '{unit.Level}', which has no stored {typeof(TKind).Name}. Name the unit with UnitId.ForTeam or UnitId.ForPortfolio.");
+            throw new ArgumentOutOfRangeException(nameof(unit), unit.Level, $"The unit {unit.Number} names the level '{unit.Level}', which has no stored {typeof(TKind).Name}. Name the unit with UnitId.ForTeam or UnitId.ForPortfolio.");
         }
     }
 }

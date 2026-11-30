@@ -68,7 +68,7 @@ one build (line 79 given a `!` so the `&&` mutant compiles) and the four tests w
 | `EffectiveAccess.cs:161` | `\|\|` to `&&` in `Reach.Administers` | equivalent: a rule only applies to all units with Viewer or Unit Admin; Unit Admin administers every level and Viewer none, so both sides always agree |
 | `EffectiveAccess.cs:237` | `>` to `>=` in `HigherOn` | equivalent: on a unit a tie is either the same role, or two roles that both give 0 there and so read, write and administer nothing |
 | `StoredUnitKind.cs:39` | `ignoreCase: false` to `true` | equivalent: the ordinal `LevelKeys` check before it lets only exact-case level keys through |
-| `StoredUnitKind.cs:44` | refusal text to `$""` | unreachable today: building the exception formats the unit, whose `ToString` asks for `Role`, which throws first for any off-level unit. The refusal still happens (the test accepts either exception); the message is a production defect, see below |
+| `StoredUnitKind.cs:44` | refusal text to `$""` | killed after the run: the refusal formatted the unit, whose `ToString` threw first for any off-level unit; the fix passes the level instead, and `StoredUnitKindTest` now pins the refusal text (RED before the fix, GREEN after). |
 
 Defect found, not fixed (no production change in this round; owner: product code of the shared kernel): `StoredUnitKind.KindNamedBy`
 passes the `UnitId` as `actualValue` to `ArgumentOutOfRangeException`, and the record's generated `ToString` reads `Role`, which throws
