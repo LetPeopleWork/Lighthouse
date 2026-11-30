@@ -38,6 +38,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain
             => new(Math.Max(1, ofOneLevel.Interval + ofOneLevel.RefreshAfter));
 
         // Due one check period early, so data that is not due now is still younger than the value at the next check.
-        public bool IsDue(int ageMinutes) => ageMinutes >= MaxAgeMinutes - CheckPeriod;
+        public bool IsDue(int ageMinutes) => ageMinutes >= DueAtAgeMinutes;
+
+        // The readers that still ask for the old interval and refresh-after numbers get the schedule this value implies.
+        public RefreshSettings AsRefreshSettings() => new() { Interval = CheckPeriod, RefreshAfter = DueAtAgeMinutes };
+
+        private int DueAtAgeMinutes => MaxAgeMinutes - CheckPeriod;
     }
 }

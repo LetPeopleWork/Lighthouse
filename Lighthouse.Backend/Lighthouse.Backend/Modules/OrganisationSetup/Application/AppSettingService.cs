@@ -159,13 +159,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
             store.Update(existing);
         }
 
-        // The level's freshness value is the one source now; the readers that still ask for the three old numbers get
-        // the schedule it implies, so a new install, which has no old rows, answers them too.
+        // The level's freshness value is the one source now, so a new install, which has no old rows, answers too.
         private RefreshSettings RefreshSettingsOf(string level)
-        {
-            var freshness = DataFreshness.StoredOrDefault(store.FindFreshnessMinutes(level));
-            return new RefreshSettings { Interval = freshness.CheckPeriod, RefreshAfter = freshness.MaxAgeMinutes - freshness.CheckPeriod };
-        }
+            => DataFreshness.StoredOrDefault(store.FindFreshnessMinutes(level)).AsRefreshSettings();
 
     }
 }
