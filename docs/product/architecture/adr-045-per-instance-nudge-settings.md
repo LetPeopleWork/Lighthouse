@@ -13,7 +13,7 @@ The FE-derived eligibility (ADR-044) needs two authoritative, server-side per-in
 - **`installTimestamp`** — written ONCE on first run, never reset by restarts; drives the ~2-week gate.
 - **`lastShownAt`** — written on nudge show/dismiss; drives the ~6-month cadence.
 
-Lighthouse already has a per-instance settings mechanism: `AppSetting` entity, `AppSettingKeys` constants, `AppSettingService` (`IRepository<AppSetting>`-backed, `GetByPredicate(key)`), `IAppSettingService`, and `AppSettingsController` (`api/v1|latest/[controller]`). EF migrations are generated via the existing `CreateMigration` PowerShell script across **both** providers (Sqlite + Postgres) — never `dotnet ef migrations add` directly.
+Lighthouse already has a per-instance settings mechanism: `AppSetting` entity, `AppSettingKeys` constants, `AppSettingService` (backed by `IAppSettingStore`, which reads a setting with `FindByKey(key)`; until Story 6735 it was `IRepository<AppSetting>` with `GetByPredicate(key)`), `IAppSettingService`, and `AppSettingsController` (`api/v1|latest/[controller]`). EF migrations are generated via the existing `CreateMigration` PowerShell script across **both** providers (Sqlite + Postgres) — never `dotnet ef migrations add` directly.
 
 **Constraint discovered in code**: `AppSettingsController` is `[RbacGuard]`-protected. The nudge is shown to a **non-premium community user who is NOT an admin** and must NOT require RBAC admin to read its own install age. So the settings READ for the nudge must be reachable by a normal authenticated app user, not gated behind admin RBAC.
 
