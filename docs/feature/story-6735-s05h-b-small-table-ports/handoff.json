@@ -3,7 +3,8 @@
 "B": 3,
 "C": 3,
 "D": 10,
-"F": 249,
+"E": 5,
+"F": 260,
 "K": 11,
 "L": 12,
 "P": 3,
@@ -1147,6 +1148,61 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"isolated": "no",
+"lacuna": "F251",
+"promises": [
+"P1"
+],
+"text": "F250"
+},
+{
+"blocking": "no",
+"id": "E2",
+"isolated": "no",
+"lacuna": "F253",
+"promises": [
+"P1"
+],
+"text": "F252"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"isolated": "no",
+"lacuna": "F255",
+"promises": [
+"P2"
+],
+"text": "F254"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"isolated": "yes",
+"lacuna": "F257",
+"needs": "F258",
+"promises": [
+"P2"
+],
+"text": "F256"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"isolated": "no",
+"lacuna": "F260",
+"promises": [
+"P3"
+],
+"text": "F259"
+}
+]
+},
 "facts": {
 "F1": "S05h #6735 feature B, first part: callers of the refresh log (RefreshLogService), the user profiles and the API-key permissions (ApiKeyService, ApiKeyOwnerReconciliationSeeder) stop injecting IRepository<X> and depend on named, role-specific ports; behaviour unchanged. The terminology store (B2) is a later feature, after Epic 6474 feature C.",
 "F10": "Any behaviour change, any UI, API route or DTO change, and any usage-data event (usage data: N/A because the work is behaviour-free)",
@@ -1316,7 +1372,18 @@
 "F248": "asked about one of the two tables, the rule leaves a bystander that holds another tables repository alone",
 "F249": "No production type outside the composition root and Services.Implementation.Repositories depends on IRepository<UserProfile> or on IRepository<ApiKeyPermission>; one rule test per table; empty allow-lists",
 "F25": "Order has one owner. The old RefreshLogService ordered the history itself (ExecutedAt descending, then Id descending) and relied on that order to keep the newest row that recorded findings. That order moves into IRefreshLogStore.HistoryOf and the service stops ordering the history, so no second decider exists. GetRefreshLogs keeps its own OrderByDescending(ExecutedAt) over GetAll as today. GetAll and AllOf promise no order.",
+"F250": "The project architecture check passes on the current tree and reports a failure when a new production class depends on the table repository for these tables outside the composition root and persistence adapters.",
+"F251": "A public run shows only the rule verdict on the tree it is given. It cannot show which port members each caller uses, and it cannot prove that no unobserved violating dependency exists.",
+"F252": "The refresh-log, user-profile and API-key-permission flows each work through a role-specific port with only the members that flow uses.",
+"F253": "A user sees behaviour, not port shape. Member scoping is only visible in source, which the examiner does not read, so no public observation can show it.",
+"F254": "Calling the refresh-log, user-profile and API-key endpoints before and after the change gives identical responses, and the refresh-log lists entries in the same order.",
+"F255": "Only the sampled requests are observed. Rows written are seen only through responses, not through the stored data itself, and unsampled inputs are not covered.",
+"F256": "A lookup that filters by a condition returns the same rows on SQLite and on Postgres, and the condition is applied by the database and not after loading all rows.",
+"F257": "A user sees the returned rows, not where the filter ran. Same answers also occur when the filter runs in memory, so the database-side claim needs a query capture that the public run does not provide.",
+"F258": "Query capture on SQLite and Postgres for the filtering lookups.",
+"F259": "The screens, API routes and response shapes a user sees are unchanged, and no new usage-data event appears after using these flows.",
 "F26": "All-or-nothing creation of a restricted API key stays as it is. ApiKeyService keeps the transaction, the execution strategy and the forget-what-failed step on its own LighthouseAppContext; the permission store is registered scoped over the same LighthouseAppContext instance, so its Save joins that transaction and the Entry(permission) detach still reaches the rows the store tracked. The store has no transaction and no rule. The slice proves it by running the real failure on SQLite and on Postgres (the retrying strategy of Postgres is where a second context would break it).",
+"F260": "Only the sampled screens, routes and events are captured. A usage-data event that is emitted on an unsampled path is not seen, and one sample cannot show machine-wide absence.",
 "F27": "IUserProfileLookup (FindBySubjectAsync, one row, AsNoTracking) is a different question and stays; it is not extended, because the reader answers a tracked whole-table read. ICurrentUserProfileService owns creating and updating profiles and is not a caller of the generic repository. IApiKeyRepository (which inherits IRepository<ApiKey>) stays in ApiKeyService and the seeder; narrowing it belongs to the later role-interface Story. The old RefreshLogRepository, UserProfileRepository and ApiKeyPermissionRepository classes and their IRepository<X> registrations are deleted, each in a move commit separate from the edit commit of its slice.",
 "F28": "Ratchet: one rule class per slice under Lighthouse.Backend.Tests/Architecture/SmallTablePorts, each with an EMPTY allow-list from its own slice on, one rule test per table. Rule: no production type outside the composition root (Program) and Services.Implementation.Repositories depends on IRepository<X> for the slice table, through a constructor parameter, a field or a generic argument of a call in a method body. The shared engine SmallTablePortsRule and SmallTablePortsFixtures from feature A are reused unchanged. The only existing list that shrinks is RepositoryLeakRatchetArchUnitTest.FilesThatCallGetAllByPredicate (S1: 13 to 12). After S2 the three tables are guarded; TerminologyEntry stays outside until its own later feature.",
 "F29": "Layer algebra. Domain: RefreshLog (generated Id, Type, EntityId, ExecutedAt, Findings), UserProfile, ApiKeyPermission (generated Id, ApiKeyId): unchanged, no new state or transition. Application: a port call returns a list or completes (Save); no new refusal or retry outcome; refusals from the database still surface as the exception they surface as today. Adapter: a filtering read sends WHERE on type and entity id (and ORDER BY for HistoryOf) to SQLite and Postgres and returns the rows a filter over GetAll gives; GetAll returns every stored row; Save is one SaveChangesAsync unit of work. Infrastructure: no new timeout, partial-failure or recovery path; the one failure window (permission rows refused after the key is saved) is the existing transaction in ApiKeyService.",
