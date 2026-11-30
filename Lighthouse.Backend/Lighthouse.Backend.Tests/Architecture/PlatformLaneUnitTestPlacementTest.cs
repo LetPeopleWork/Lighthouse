@@ -58,7 +58,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             ("Services/Implementation/Repositories/FeatureBlockedTransitionRepository.cs", "Work Items, its persistence"),
             ("Services/Implementation/Repositories/FeatureRepository.cs", "Work Items, its persistence"),
             ("Services/Implementation/Repositories/FeatureStateTransitionRepository.cs", "Work Items, its persistence"),
-            ("Services/Implementation/Repositories/LicenseInformationRepository.cs", "Licensing, its persistence"),
             ("Services/Implementation/Repositories/PortfolioRepository.cs", "Organisation set-up, its persistence"),
             ("Services/Implementation/Repositories/RefreshLogRepository.cs", "Work Items, its persistence"),
             ("Services/Implementation/Repositories/ReportRepository.cs", "Reports, its persistence"),

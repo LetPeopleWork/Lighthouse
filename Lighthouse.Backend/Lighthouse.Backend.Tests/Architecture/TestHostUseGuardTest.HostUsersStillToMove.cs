@@ -308,7 +308,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.FeatureBlockedTransitionRepositoryTests",
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.FeatureListReaderRegistrationTest",
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.FeatureRepositoryTest",
-            "Lighthouse.Backend.Tests.Services.Implementation.Repositories.LicenseInformationRepositoryTest",
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.PortfolioRepositoryTest",
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.RepositoryBaseTest",
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.SizingLogRepositoryTest",
