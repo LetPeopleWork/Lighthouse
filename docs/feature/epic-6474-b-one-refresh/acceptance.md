@@ -537,6 +537,130 @@ a rule broken by a type the check does not scan
 ###### Obligations
 
 
+##### Covers
+
+P1
+
+```text
+The architecture check runs over every module of the built product
+```
+
+```text
+Organisation set-up reaches Forecasting only through the events Forecasting reacts to, and no outside type besides the API, the composition root and Refinement reaches the fingerprint store
+```
+
+```text
+The product keeps the boundaries that let each part change on its own; nothing a user sees
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModuleBoundariesArchUnitTest\.cs
+
+ForecastingModuleBoundariesArchUnitTest
+
+```text
+the settings service invalidating the fingerprint itself through a type the check does not scan
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The architecture check runs over every module of the built product
+```
+
+```text
+The refresh-requested event is on the contracts membership map as an event published by Organisation set-up
+```
+
+```text
+The product keeps the boundaries that let each part change on its own; nothing a user sees
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsMembershipArchUnitTest\.cs
+
+ContextContractsMembershipArchUnitTest
+
+```text
+the event placed in the contracts folder of another module
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The architecture check runs over every module of the built product
+```
+
+```text
+The refresh-requested event has exactly one handler, the Forecasting invalidation, pinned in the ordered block
+```
+
+```text
+The product keeps the boundaries that let each part change on its own; nothing a user sees
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DomainEventHandlerOrderPinTest\.cs
+
+DomainEventHandlerOrderPinTest
+
+```text
+a second handler registered for the event outside the pin
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The architecture check runs over every module of the built product
+```
+
+```text
+The composition root names the invalidation handler in its ordered block and names nothing below a module otherwise
+```
+
+```text
+The product keeps the boundaries that let each part change on its own; nothing a user sees
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ProgramNamesModulesOnlyArchUnitTest\.cs
+
+ProgramNamesModulesOnlyArchUnitTest
+
+```text
+the handler registered only by the test harness and never by the product
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

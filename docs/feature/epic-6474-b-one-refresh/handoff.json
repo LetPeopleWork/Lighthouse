@@ -295,13 +295,81 @@
 "expected": "F464",
 "stimulus": "F458",
 "user_result": "F460"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F509",
+"test": "ForecastingModuleBoundariesArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F508",
+"stimulus": "F458",
+"user_result": "F460"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F511",
+"test": "ContextContractsMembershipArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembershipArchUnitTest.cs"
+},
+"expected": "F510",
+"stimulus": "F458",
+"user_result": "F460"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F513",
+"test": "DomainEventHandlerOrderPinTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventHandlerOrderPinTest.cs"
+},
+"expected": "F512",
+"stimulus": "F458",
+"user_result": "F460"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F515",
+"test": "ProgramNamesModulesOnlyArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ProgramNamesModulesOnlyArchUnitTest.cs"
+},
+"expected": "F514",
+"stimulus": "F458",
+"user_result": "F460"
 }
 ]
 },
 "counters": {
 "D": 6,
 "E": 9,
-"F": 507,
+"F": 515,
 "K": 6,
 "L": 13,
 "N": 12,
@@ -3552,7 +3620,15 @@
 "F505": "A fingerprint recorded from inputs gathered before an invalidation overwrites it (compare-and-set refuses it)",
 "F506": "One skipped forecast after a failed invalidation; before this change the request failed and nothing was queued",
 "F507": "Organisation set-up reaches Forecasting only through events; no outside type besides the API, the composition root and Refinement reaches IForecastInputFingerprintStore; the new event is on the membership map and its handler alone in the ordered block",
+"F508": "Organisation set-up reaches Forecasting only through the events Forecasting reacts to, and no outside type besides the API, the composition root and Refinement reaches the fingerprint store",
+"F509": "the settings service invalidating the fingerprint itself through a type the check does not scan",
 "F51": "Each domain event lives with its publisher: the three refresh events stay in Work Items and Forecasting Contracts",
+"F510": "The refresh-requested event is on the contracts membership map as an event published by Organisation set-up",
+"F511": "the event placed in the contracts folder of another module",
+"F512": "The refresh-requested event has exactly one handler, the Forecasting invalidation, pinned in the ordered block",
+"F513": "a second handler registered for the event outside the pin",
+"F514": "The composition root names the invalidation handler in its ordered block and names nothing below a module otherwise",
+"F515": "the handler registered only by the test harness and never by the product",
 "F52": "Create-Migration.ps1 generates the migration and its designer file for both providers",
 "F57": "Portfolio settings payload JSON and slice 01 numbers",
 "F58": "DefaultSizeGuess (Work Items Domain, table DefaultSizeGuesses keyed by Portfolio id with a cascading FK, so keyed by the level-2 unit id) holds DefaultAmountOfWorkItemsPerFeature, UsePercentileToCalculateDefaultAmountOfWorkItems, PercentileHistoryInDays, DefaultWorkItemPercentile and OverrideRealChildCountStates, and owns the default-size decision WorkItemService asks today of the Portfolio. The Portfolio columns are a dual-written copy for the previous release: the settings save and the create stage the record and write the columns in one SaveChanges under the Portfolio concurrency token, as LeafCapacity does. IDefaultSizeGuessStore (Work Items Contracts: For(portfolioId), Stage(portfolioId, DefaultSizeGuessValues)) answers the columns for a Portfolio without a record until the seeder runs.",
