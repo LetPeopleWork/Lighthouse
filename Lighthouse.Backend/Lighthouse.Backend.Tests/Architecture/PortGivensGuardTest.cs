@@ -1,7 +1,11 @@
-using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using System.Reflection;
+using Lighthouse.Backend.Modules.Licensing.Application;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures;
+using Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.OptionalFeatures;
 using Lighthouse.Backend.Models.Refinement;
 using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -20,7 +24,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     /// save produces. Blackout days and rules, which a port class may add, go through their own services, which
     /// check them as the routes do. This reads the compiled port classes, with the compiler-made types nested in
     /// them, for any call that writes a Team or anything a Team holds: a setter on it, a read of one of its lists,
-    /// or a write of a Team or a blackout table through a repository or the database context.
+    /// or a write of a Team or a blackout table through a repository, a store or the database context.
     /// </summary>
     [TestFixture]
     public class PortGivensGuardTest
@@ -39,13 +43,17 @@ namespace Lighthouse.Backend.Tests.Architecture
             typeof(RecurringBlackoutRule).FullName!,
         };
 
-        private static readonly HashSet<string> StoresOfThoseTables = new(StringComparer.Ordinal)
-        {
-            typeof(IBlackoutPeriodStore).FullName!,
-            typeof(IRecurringBlackoutRuleStore).FullName!,
-        };
+        /// <summary>Every store port a module's application layer declares: an interface named I...Store, so a new one is covered without being listed.</summary>
+        private static readonly HashSet<string> StoresOfThoseTables = new(
+            typeof(IBlackoutPeriodStore).Assembly.GetTypes()
+                .Where(type => type.IsInterface && type.Name.StartsWith('I') && type.Name.EndsWith("Store", StringComparison.Ordinal)
+                    && IsInAModulesApplicationLayer(type))
+                .Select(type => type.FullName!),
+            StringComparer.Ordinal);
 
         private static readonly HashSet<string> RepositoryWrites = new(StringComparer.Ordinal) { "Add", "AddRange", "Update", "Remove" };
+
+        private static readonly HashSet<string> StoreWrites = new(StringComparer.Ordinal) { "Add", "Update", "Remove", "Save" };
 
         private static readonly HashSet<string> TheContextTypes = new(StringComparer.Ordinal)
         {
@@ -95,6 +103,17 @@ namespace Lighthouse.Backend.Tests.Architecture
             }
         }
 
+        [TestCase(typeof(IBlackoutPeriodStore))]
+        [TestCase(typeof(IRecurringBlackoutRuleStore))]
+        [TestCase(typeof(IAppSettingStore))]
+        [TestCase(typeof(IOptionalFeatureStore))]
+        [TestCase(typeof(IOAuthCredentialStore))]
+        [TestCase(typeof(ILicenseStore))]
+        public void The_guard_knows_each_store_port_of_the_small_tables(Type store)
+        {
+            Assert.That(StoresOfThoseTables, Does.Contain(store.FullName));
+        }
+
         [TestCase(typeof(PlantedPortClasses.WritesRefinementSettingsItself), "RefinementSettings")]
         [TestCase(typeof(PlantedPortClasses.ChangesTheCadenceItHasRead), "Cadence")]
         [TestCase(typeof(PlantedPortClasses.AddsATeamThroughTheRepository), "Add")]
@@ -105,6 +124,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [TestCase(typeof(PlantedPortClasses.TakesTheTeamsTableFromTheContext), "Set<Team>")]
         [TestCase(typeof(PlantedPortClasses.AddsATeamThroughTheContext), "Add<Team>")]
         [TestCase(typeof(PlantedPortClasses.UpdatesATeamThroughTheRepository), "Update")]
+        [TestCase(typeof(PlantedPortClasses.ChangesAnOptionalFeatureThroughItsStore), "Save")]
         [TestCase(typeof(PlantedPortClasses.AddsATeamAsAnObjectThroughTheContext), "calls DbContext.Add")]
         [TestCase(typeof(PlantedPortClasses.HandsATeamsToDoStatesToAHelperThatAddsOne), "get_ToDoStates")]
         [TestCase(typeof(PlantedPortClasses.AddsADoingStateInALambdaLater), "get_DoingStates")]
@@ -117,6 +137,12 @@ namespace Lighthouse.Backend.Tests.Architecture
                 Assert.That(IsAPortClass(plantedClass), Is.True, "the planted class derives from the port base");
                 Assert.That(WritesIn(plantedClass), Has.Some.Contains(whatItCalls));
             }
+        }
+
+        private static bool IsInAModulesApplicationLayer(Type type)
+        {
+            var segments = type.Namespace?.Split('.') ?? [];
+            return segments is ["Lighthouse", "Backend", "Modules", _, "Application", ..];
         }
 
         private static bool IsAPortClass(TypeDefinition type)
@@ -168,7 +194,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             if (StoresOfThoseTables.Contains(declaringType.FullName))
             {
-                return RepositoryWrites.Contains(called.Name);
+                return StoreWrites.Contains(called.Name);
             }
 
             return RepositoryWrites.Contains(called.Name)
@@ -298,6 +324,11 @@ namespace Lighthouse.Backend.Tests.Architecture
         public sealed class AddsATeamAsAnObjectThroughTheContext : RefinementAtThePortTest
         {
             public void Plant(Team team) => NewScope().ServiceProvider.GetRequiredService<LighthouseAppContext>().Add((object)team);
+        }
+
+        public sealed class ChangesAnOptionalFeatureThroughItsStore : RefinementAtThePortTest
+        {
+            public Task Plant(OptionalFeature feature) => NewScope().ServiceProvider.GetRequiredService<IOptionalFeatureStore>().Save(feature);
         }
 
         public sealed class UpdatesATeamThroughTheRepository : RefinementAtThePortTest
