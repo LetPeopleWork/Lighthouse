@@ -571,12 +571,14 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
             CreateSubject().TriggerUpdate(project.Id);
 
-            var errors = loggerMock.Invocations.Count(i => i.Arguments[0] is LogLevel.Error);
+            var errors = loggerMock.Invocations
+                .Where(i => i.Arguments[0] is LogLevel.Error)
+                .Select(i => i.Arguments[2]?.ToString());
             using (Assert.EnterMultipleScope())
             {
                 workItemServiceMock.Verify(x => x.UpdateFeaturesForPortfolio(It.IsAny<Portfolio>()), Times.Never);
                 Assert.That(recordedRefresh, Is.Null);
-                Assert.That(errors, Is.EqualTo(1));
+                Assert.That(errors, Is.EqualTo(new[] { $"Skipped Refreshing project {project.Id} because the no Premium License was found and there are already 2 projects" }));
             }
         }
 

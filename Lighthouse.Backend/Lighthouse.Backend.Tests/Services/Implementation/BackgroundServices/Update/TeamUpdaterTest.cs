@@ -237,7 +237,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             {
                 teamDataServiceMock.Verify(x => x.UpdateTeamData(It.IsAny<Team>()), Times.Never);
                 Assert.That(recordedRefresh, Is.Null);
-                Assert.That(ReadErrors(), Has.Count.EqualTo(1));
+                Assert.That(ReadErrors(), Is.EqualTo(new[] { $"Skipped Refreshing team {team.Id} because the no Premium License was found and there are already 4 teams" }));
             }
         }
 
@@ -328,6 +328,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                 Assert.That(recordedRefresh?.Findings, Is.Null);
                 Assert.That(ReadReason(), Is.EqualTo("needs item types"));
                 teamDataServiceMock.Verify(x => x.UpdateTeamData(It.IsAny<Team>()), Times.Never);
+                Assert.That(ReadInformation(), Does.Contain($"Not refreshing {team.Name}: it reads no item types, so its data is kept until one is ticked"));
             }
         }
 
@@ -771,6 +772,14 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             Assert.That(summary, Is.Not.Null, "The summary line is the record an operator reads for a finished refresh.");
 
             return summary!;
+        }
+
+        private List<string> ReadInformation()
+        {
+            return loggerMock.Invocations
+                .Where(i => i.Arguments[0] is LogLevel.Information)
+                .Select(i => i.Arguments[2]?.ToString() ?? string.Empty)
+                .ToList();
         }
 
         private List<string> ReadErrors()
