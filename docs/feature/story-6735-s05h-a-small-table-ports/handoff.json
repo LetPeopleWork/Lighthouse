@@ -2138,7 +2138,13 @@
 "F389",
 "F390"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F392",
+"coverage": "F395",
+"reason": "F394",
+"waived_at": "F393"
+}
 },
 "E2": {
 "class": "observation_gap",
@@ -2146,7 +2152,13 @@
 "F389",
 "F391"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F392",
+"coverage": "F397",
+"reason": "F394",
+"waived_at": "F396"
+}
 },
 "E3": {
 "class": "observation_gap",
@@ -2154,7 +2166,13 @@
 "F389",
 "F391"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F392",
+"coverage": "F398",
+"reason": "F394",
+"waived_at": "F396"
+}
 },
 "E4": {
 "class": "observation_gap",
@@ -2162,7 +2180,13 @@
 "F390",
 "F391"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F392",
+"coverage": "F399",
+"reason": "F394",
+"waived_at": "F396"
+}
 },
 "E5": {
 "class": "observation_gap",
@@ -2170,7 +2194,13 @@
 "F390",
 "F391"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F392",
+"coverage": "F400",
+"reason": "F394",
+"waived_at": "F396"
+}
 },
 "E6": {
 "class": "observation_gap",
@@ -2178,7 +2208,13 @@
 "F390",
 "F391"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F392",
+"coverage": "F401",
+"reason": "F394",
+"waived_at": "F396"
+}
 }
 },
 "expectations": {
