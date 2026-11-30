@@ -10,6 +10,7 @@ using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Update;
 using Lighthouse.Backend.Modules.WorkItems.Application;
+using Lighthouse.Backend.Modules.WorkItems.Application.Refresh;
 using System.Diagnostics;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.Forecasting.Application.WriteBack;
@@ -21,8 +22,10 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
         IServiceScopeFactory serviceScopeFactory,
         IUpdateQueueService updateQueueService,
         TimeProvider timeProvider)
-        : UpdateServiceBase<Team>(logger, serviceScopeFactory, updateQueueService, timeProvider, UpdateType.Team), ITeamUpdater
+        : UpdateServiceBase<Team>(logger, serviceScopeFactory, updateQueueService, timeProvider, UpdateType.Team), ITeamUpdater, IUnitRefreshSteps
     {
+        public LevelRole Role => LevelRole.Leaf;
+
         protected override RefreshSettings GetRefreshSettings()
         {
             using var scope = CreateServiceScope();
@@ -36,15 +39,22 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
             var licenseService = serviceProvider.GetRequiredService<ILicenseService>();
             var teamCount = teamRepository.GetAll().Count();
 
-            if (!licenseService.CanUsePremiumFeatures() && teamCount > 3)
-            {
-                Logger.LogError("Skipped Refreshing team {TeamId} because the no Premium License was found and there are already {TeamCount} teams", id, teamCount);
-                return;
-            }
-
             var team = teamRepository.GetById(id);
             if (team == null)
             {
+                return;
+            }
+
+            var eligibility = UnitRefreshEligibility.For(
+                new UnitView(UnitId.ForTeam(team.Id), team.Name, team.WorkTrackingSystemConnectionId),
+                Role,
+                licenseService.CanUsePremiumFeatures(),
+                teamCount,
+                team.NeedsItemTypes);
+
+            if (eligibility is RefreshEligibility.Skip skipped)
+            {
+                LogSkipped(skipped.Reason, team, teamCount);
                 return;
             }
 
@@ -122,6 +132,17 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
 
                 await RecordConnectionHealth(team.WorkTrackingSystemConnection, success, cancelled);
             }
+        }
+
+        private void LogSkipped(SkipReason reason, Team team, int teamCount)
+        {
+            if (reason == SkipReason.FreeTierExceeded)
+            {
+                Logger.LogError("Skipped Refreshing team {TeamId} because the no Premium License was found and there are already {TeamCount} teams", team.Id, teamCount);
+                return;
+            }
+
+            Logger.LogInformation("Not refreshing {UnitName}: it reads no item types, so its data is kept until one is ticked", team.Name);
         }
 
         protected override bool ShouldUpdateEntity(Team entity, RefreshSettings refreshSettings)

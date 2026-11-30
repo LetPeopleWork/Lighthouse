@@ -11,6 +11,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
 
         public bool IsPortfolio => Level == PortfolioLevel;
 
+        public LevelRole Role => Level switch
+        {
+            TeamLevel => LevelRole.Leaf,
+            PortfolioLevel => LevelRole.FeatureLevel,
+            _ => throw new InvalidOperationException($"The unit {Number} names the level '{Level}', which is neither '{TeamLevel}' nor '{PortfolioLevel}'. Name the unit with UnitId.ForTeam or UnitId.ForPortfolio."),
+        };
+
         public static UnitId ForTeam(int number) => new(TeamLevel, number);
 
         public static UnitId ForPortfolio(int number) => new(PortfolioLevel, number);

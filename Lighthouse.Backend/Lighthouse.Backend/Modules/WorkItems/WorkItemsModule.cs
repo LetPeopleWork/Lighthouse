@@ -4,9 +4,11 @@ using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
 using Lighthouse.Backend.Modules.WorkItems.Adapters.Startup;
 using Lighthouse.Backend.Modules.WorkItems.Application.Dependencies;
 using Lighthouse.Backend.Modules.WorkItems.Application;
+using Lighthouse.Backend.Modules.WorkItems.Application.Refresh;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies;
 using Lighthouse.Backend.Platform.Seeding;
+using Lighthouse.Backend.Services.Interfaces.Update;
 
 namespace Lighthouse.Backend.Modules.WorkItems
 {
@@ -27,7 +29,11 @@ namespace Lighthouse.Backend.Modules.WorkItems
             serviceCollection.AddScoped<IRuleEvaluator<WorkItem>, RuleEvaluator<WorkItem>>();
             serviceCollection.AddScoped<IRuleFieldProvider<WorkItem>, WorkItemFieldProvider>();
             serviceCollection.AddScoped<IBlockedItemService, BlockedItemService>();
-            serviceCollection.AddSingleton<IUnitRefresh, UnitUpdater>();
+            serviceCollection.AddSingleton(services => (IUnitRefreshSteps)services.GetRequiredService<ITeamUpdater>());
+            serviceCollection.AddSingleton(services => (IUnitRefreshSteps)services.GetRequiredService<IPortfolioUpdater>());
+            serviceCollection.AddSingleton<UnitUpdater>();
+            serviceCollection.AddSingleton<IUnitRefresh>(services => services.GetRequiredService<UnitUpdater>());
+            serviceCollection.AddHostedService(services => services.GetRequiredService<UnitUpdater>());
 
             return serviceCollection;
         }

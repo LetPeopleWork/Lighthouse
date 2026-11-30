@@ -12,6 +12,7 @@ using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Update;
 using Lighthouse.Backend.Modules.WorkItems.Application;
+using Lighthouse.Backend.Modules.WorkItems.Application.Refresh;
 using System.Diagnostics;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.Promises.Application;
@@ -29,8 +30,11 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
         IForecastUpdater forecastUpdater,
         TimeProvider timeProvider)
         : UpdateServiceBase<Portfolio>(logger, serviceScopeFactory, updateQueueService, timeProvider, UpdateType.Features),
-            IPortfolioUpdater
+            IPortfolioUpdater,
+            IUnitRefreshSteps
     {
+        public LevelRole Role => LevelRole.FeatureLevel;
+
         protected override RefreshSettings GetRefreshSettings()
         {
             using var scope = CreateServiceScope();
@@ -70,15 +74,22 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
             var licenseService = serviceProvider.GetRequiredService<ILicenseService>();
             var projectCount = projectRepository.GetAll().Count();
 
-            if (!licenseService.CanUsePremiumFeatures() && projectCount > 1)
-            {
-                Logger.LogError("Skipped Refreshing project {TeamId} because the no Premium License was found and there are already {TeamCount} projects", id, projectCount);
-                return;
-            }
-
             var project = projectRepository.GetById(id);
             if (project == null)
             {
+                return;
+            }
+
+            var eligibility = UnitRefreshEligibility.For(
+                new UnitView(UnitId.ForPortfolio(project.Id), project.Name, project.WorkTrackingSystemConnectionId),
+                Role,
+                licenseService.CanUsePremiumFeatures(),
+                projectCount,
+                project.NeedsItemTypes);
+
+            if (eligibility is RefreshEligibility.Skip skipped)
+            {
+                LogSkipped(skipped.Reason, project, projectCount);
                 return;
             }
 
@@ -192,6 +203,17 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
             {
                 await CleanUpOrphanedFeatures();
             }
+        }
+
+        private void LogSkipped(SkipReason reason, Portfolio project, int projectCount)
+        {
+            if (reason == SkipReason.FreeTierExceeded)
+            {
+                Logger.LogError("Skipped Refreshing project {TeamId} because the no Premium License was found and there are already {TeamCount} projects", project.Id, projectCount);
+                return;
+            }
+
+            Logger.LogInformation("Not refreshing {UnitName}: it reads no item types, so its data is kept until one is ticked", project.Name);
         }
 
         private void WarnWhenTheUpdateLeavesTheLargePortfolio(Portfolio project, PortfolioSize size)

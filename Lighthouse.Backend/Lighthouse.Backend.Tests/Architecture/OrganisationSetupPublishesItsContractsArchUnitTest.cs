@@ -25,7 +25,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             "OrganisationSetup:IAppSettingService",
             "OrganisationSetup:IBlackoutPeriodService",
             "OrganisationSetup:IFeatureOrdering",
+            "OrganisationSetup:LevelRole",
             "OrganisationSetup:UnitId",
+            "OrganisationSetup:UnitView",
         ];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(LighthouseAppContext).Assembly));

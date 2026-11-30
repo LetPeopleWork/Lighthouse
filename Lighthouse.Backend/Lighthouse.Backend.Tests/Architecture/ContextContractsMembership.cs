@@ -89,6 +89,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             Event("UnitDeleted", "OrganisationSetup"),
             Event("UnitRefreshRequested", "OrganisationSetup"),
             Seed("UnitId", "OrganisationSetup", "Application.Units"),
+            Seed("UnitView", "OrganisationSetup", "Application.Units"),
+            Seed("LevelRole", "OrganisationSetup", "Application.Units"),
         ];
 
         /// <summary>Types another context reaches that hold behaviour, so they are not published; each such edge is listed by the contracts rule with its owner.</summary>

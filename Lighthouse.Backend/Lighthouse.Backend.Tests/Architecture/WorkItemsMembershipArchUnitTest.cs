@@ -39,6 +39,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "FeatureBlocked", "FeatureUnblocked", "TeamDataRefreshed", "PortfolioFeaturesRefreshed",
             "DefaultSizeGuessValues", "IDefaultSizeGuessStore", "DefaultSizeGuessStore", "DefaultSizeGuessSeeder",
             "DefaultSizeGuess", "DefaultSizeGuessConfiguration",
+            "UnitUpdater", "IUnitRefresh", "IUnitRefreshSteps", "UnitRefreshEligibility", "RefreshEligibility", "SkipReason",
         ];
 
         private static readonly Dictionary<string, string> Stays = new(StringComparer.Ordinal)
