@@ -167,8 +167,7 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"L1",
-"L3"
+"L5/F377"
 ],
 "still_passes_if": "F338",
 "test": "Removing_an_id_nobody_holds_leaves_the_table_unchanged",
@@ -238,10 +237,11 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"L3"
+"L3/F56",
+"L6/F381"
 ],
 "still_passes_if": "F354",
-"test": "OAuthCredentialReadsParityOnBothProvidersTests",
+"test": "Saving_a_changed_credential_keeps_its_stored_token_strings_byte_for_byte",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/OAuthCredentialReadsParityOnBothProvidersTests.cs"
 },
 "expected": "F352",
@@ -264,6 +264,23 @@
 "expected": "F356",
 "stimulus": "F355",
 "user_result": "F357"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F380"
+],
+"still_passes_if": "F384",
+"test": "An_added_credential_is_read_back_by_the_reader_in_the_next_scope_with_its_tokens_protected_once",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/OAuthCredentialReadsParityOnBothProvidersTests.cs"
+},
+"expected": "F352",
+"stimulus": "F351",
+"user_result": "F353"
 }
 ],
 "S5": [
@@ -332,7 +349,7 @@
 "C": 2,
 "D": 10,
 "E": 6,
-"F": 383,
+"F": 384,
 "K": 6,
 "L": 6,
 "P": 3,
@@ -2472,6 +2489,7 @@
 "F381": "changed credential saved, stored token strings equal the seed",
 "F382": "finite, written-out credential rows",
 "F383": "The service stays the caller of the optional-feature reader for the ordering key; only its constructor dependency changes",
+"F384": "A store that protects the token strings of an added credential twice, or not at all, would pass if the added credential were not read back through the reader in a second scope",
 "F39": "Which SQL text produced it unless the recorded statement is read; the order of an unordered read",
 "F4": "The three callers that inject the generic IRepository<Feature> use IFeatureRepository instead",
 "F40": "Which production types depend on IRepository<X> for the slice tables, read from IL of the production assembly",

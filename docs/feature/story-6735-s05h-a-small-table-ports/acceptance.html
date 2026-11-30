@@ -464,7 +464,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
-
 <h3>S4</h3>
 
 <h5>Covers</h5>
@@ -567,12 +566,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/OAuthCredentialReadsParityOnBothProvidersTests.cs</p>
 
-<p>OAuthCredentialReadsParityOnBothProvidersTests</p>
+<p>Saving_a_changed_credential_keeps_its_stored_token_strings_byte_for_byte</p>
 
 <pre><code>A store that re-encodes a token string would pass if tokens were not compared against the seed
 </code></pre>
 
 <h6>Obligations</h6>
+
 
 
 <h5>Covers</h5>
@@ -597,6 +597,33 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Saving_through_the_credential_store_also_saves_a_pending_change_of_another_table</p>
 
 <pre><code>A store that saves only its own table would pass if no other table change were pending
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>On SQLite and Postgres, change a credential and add another through the store, then read in a second scope
+</code></pre>
+
+<pre><code>Stored token strings equal the seed byte for byte after an update; an added credential&#x27;s tokens are protected once and read back unchanged
+</code></pre>
+
+<pre><code>Sign-ins keep working after a token refresh and no secret is protected twice
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/OAuthCredentialReadsParityOnBothProvidersTests.cs</p>
+
+<p>An_added_credential_is_read_back_by_the_reader_in_the_next_scope_with_its_tokens_protected_once</p>
+
+<pre><code>A store that protects the token strings of an added credential twice, or not at all, would pass if the added credential were not read back through the reader in a second scope
 </code></pre>
 
 <h6>Obligations</h6>

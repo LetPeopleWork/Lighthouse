@@ -354,7 +354,6 @@ A remove of an absent id deletes a neighbour row, a lookup reads the whole table
 ###### Obligations
 
 
-
 ### S4
 
 ##### Covers
@@ -472,13 +471,14 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/OAuthCredentialReadsParityOnBothProvidersTests\.cs
 
-OAuthCredentialReadsParityOnBothProvidersTests
+Saving\_a\_changed\_credential\_keeps\_its\_stored\_token\_strings\_byte\_for\_byte
 
 ```text
 A store that re-encodes a token string would pass if tokens were not compared against the seed
 ```
 
 ###### Obligations
+
 
 
 ##### Covers
@@ -507,6 +507,37 @@ Saving\_through\_the\_credential\_store\_also\_saves\_a\_pending\_change\_of\_an
 
 ```text
 A store that saves only its own table would pass if no other table change were pending
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+On SQLite and Postgres, change a credential and add another through the store, then read in a second scope
+```
+
+```text
+Stored token strings equal the seed byte for byte after an update; an added credential's tokens are protected once and read back unchanged
+```
+
+```text
+Sign-ins keep working after a token refresh and no secret is protected twice
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/OAuthCredentialReadsParityOnBothProvidersTests\.cs
+
+An\_added\_credential\_is\_read\_back\_by\_the\_reader\_in\_the\_next\_scope\_with\_its\_tokens\_protected\_once
+
+```text
+A store that protects the token strings of an added credential twice, or not at all, would pass if the added credential were not read back through the reader in a second scope
 ```
 
 ###### Obligations
