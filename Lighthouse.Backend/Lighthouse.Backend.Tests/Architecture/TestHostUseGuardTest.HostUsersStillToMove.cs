@@ -316,7 +316,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.WorkItemRepositoryTest",
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.WorkItemStateTransitionRepositoryTest",
             "Lighthouse.Backend.Tests.Services.Implementation.Repositories.WorkTrackingSystemConnectionRepositoryTest",
-            "Lighthouse.Backend.Tests.Services.Implementation.Seeding.AppSettingSeederTests",
             "Lighthouse.Backend.Tests.Services.Implementation.Seeding.OptionalFeatureSeederTests",
             "Lighthouse.Backend.Tests.Services.Implementation.Seeding.TerminologySeederTests",
             "Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connectors.ConnectorsWithoutDependenciesTest",

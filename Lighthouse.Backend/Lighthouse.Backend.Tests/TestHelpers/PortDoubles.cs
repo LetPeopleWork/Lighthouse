@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             var settings = new Mock<IAppSettingService>(MockBehavior.Strict);
             settings
                 .Setup(service => service.GetTeamDataRefreshSettings())
-                .Returns(new RefreshSettings { Interval = 60, RefreshAfter = 180, StartDelay = 10 });
+                .Returns(new RefreshSettings { Interval = 75, RefreshAfter = 225, StartDelay = 0 });
             return settings.Object;
         }
 

@@ -1,55 +1,69 @@
+using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 using Lighthouse.Backend.Services.Implementation.Seeding;
 using Lighthouse.Backend.Tests.TestHelpers;
-using Microsoft.Extensions.Logging;
-using Moq;
-using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
 {
-    public class AppSettingSeederTests() : IntegrationTestBase
+    [TestFixture]
+    public class AppSettingSeederTests
     {
-        [Test]
-        [TestCase(AppSettingKeys.TeamDataRefreshInterval, "60")]
-        [TestCase(AppSettingKeys.TeamDataRefreshAfter, "180")]
-        [TestCase(AppSettingKeys.TeamDataRefreshStartDelay, "10")]
-        [TestCase(AppSettingKeys.FeaturesRefreshInterval, "60")]
-        [TestCase(AppSettingKeys.FeaturesRefreshAfter, "180")]
-        [TestCase(AppSettingKeys.FeaturesRefreshStartDelay, "15")]
-        public async Task SeedAsync_AddsDefaultSettings_WhenDatabaseIsEmpty(string key, string expectedValue)
+        private ServicePortHarness harness = null!;
+
+        [SetUp]
+        public void SetUp()
         {
-            var subject = CreateSubject();
+            harness = new ServicePortHarness();
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            context.AppSettings.RemoveRange(context.AppSettings);
+            context.SaveChanges();
+        }
 
-            await subject.Seed();
+        [TearDown]
+        public void TearDown() => harness.Dispose();
 
-            var appSetting = DatabaseContext.AppSettings.Single(s => s.Key == key);
-            Assert.That(appSetting.Value, Is.EqualTo(expectedValue));
+        // A level's data freshness now decides when a unit refreshes, so a new install gets no refresh rows of the old kind.
+        [Test]
+        public async Task SeedAsync_OnAnEmptyDatabase_AddsOnlyTheRefreshLogRetention()
+        {
+            await Seed();
+
+            Assert.That(StoredSettings(), Is.EquivalentTo(new[] { (AppSettingKeys.RefreshLogRetentionRuns, "30") }));
         }
 
         [Test]
         public async Task SeedAsync_DoesNotDuplicate_WhenSettingsAlreadyExist()
         {
-            // Arrange
-            DatabaseContext.AppSettings.Add(new AppSetting
+            await Given(new AppSetting { Id = 6, Key = AppSettingKeys.RefreshLogRetentionRuns, Value = "45" });
+
+            await Seed();
+
+            Assert.That(StoredSettings(), Is.EquivalentTo(new[] { (AppSettingKeys.RefreshLogRetentionRuns, "45") }));
+        }
+
+        // An upgrade reads each level's freshness from these rows, so start-up must leave them as they were.
+        [Test]
+        public async Task SeedAsync_KeepsThePreviousReleasesRefreshRows()
+        {
+            var previousRelease = new[]
             {
-                Id = 0,
-                Key = AppSettingKeys.TeamDataRefreshInterval,
-                Value = "120" // Different value
-            });
-            await DatabaseContext.SaveChangesAsync();
+                new AppSetting { Id = 0, Key = AppSettingKeys.TeamDataRefreshInterval, Value = "60" },
+                new AppSetting { Id = 1, Key = AppSettingKeys.TeamDataRefreshAfter, Value = "180" },
+                new AppSetting { Id = 2, Key = AppSettingKeys.TeamDataRefreshStartDelay, Value = "10" },
+                new AppSetting { Id = 3, Key = AppSettingKeys.FeaturesRefreshInterval, Value = "30" },
+                new AppSetting { Id = 4, Key = AppSettingKeys.FeaturesRefreshAfter, Value = "90" },
+                new AppSetting { Id = 5, Key = AppSettingKeys.FeaturesRefreshStartDelay, Value = "15" },
+            };
+            await Given(previousRelease);
 
-            var subject = CreateSubject();
+            await Seed();
 
-            // Act
-            await subject.Seed();
-
-            // Assert
-            var settings = DatabaseContext.AppSettings
-                .Where(s => s.Key == AppSettingKeys.TeamDataRefreshInterval)
-                .ToList();
-
-            Assert.That(settings, Has.Count.EqualTo(1));
-            Assert.That(settings[0].Value, Is.EqualTo("120")); // Original value preserved
+            Assert.That(StoredSettings(), Is.EquivalentTo(previousRelease.Select(setting => (setting.Key, setting.Value))
+                .Append((AppSettingKeys.RefreshLogRetentionRuns, "30"))));
         }
 
         [Test]
@@ -59,69 +73,32 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         [TestCase(42)]
         public async Task SeedAsync_RemovesObsoleteSettings(int obsoleteId)
         {
-            // Arrange
-            DatabaseContext.AppSettings.Add(new AppSetting
-            {
-                Id = obsoleteId,
-                Key = $"ObsoleteSetting{obsoleteId}",
-                Value = "old"
-            });
-            await DatabaseContext.SaveChangesAsync();
+            await Given(new AppSetting { Id = obsoleteId, Key = $"ObsoleteSetting{obsoleteId}", Value = "old" });
 
-            var subject = CreateSubject();
+            await Seed();
 
-            // Act
-            await subject.Seed();
-
-            // Assert
-            var obsoleteSetting = DatabaseContext.AppSettings
-                .FirstOrDefault(s => s.Id == obsoleteId);
-
-            Assert.That(obsoleteSetting, Is.Null);
+            Assert.That(StoredSettings().Select(setting => setting.Key), Does.Not.Contain($"ObsoleteSetting{obsoleteId}"));
         }
 
         [Test]
         public async Task SeedAsync_CanBeCalledMultipleTimes_WithoutErrors()
         {
-            var subject = CreateSubject();
+            await Seed();
+            await Seed();
+            await Seed();
 
-            // Act
-            await subject.Seed();
-            await subject.Seed();
-            await subject.Seed();
-
-            // Assert
-            var settings = DatabaseContext.AppSettings.ToList();
-            Assert.That(settings, Has.Count.EqualTo(7));
+            Assert.That(StoredSettings(), Is.EquivalentTo(new[] { (AppSettingKeys.RefreshLogRetentionRuns, "30") }));
         }
 
         [Test]
         public async Task SeedAsync_RemovesMultipleObsoleteSettings_InSingleOperation()
         {
-            // Arrange
             var obsoleteIds = new[] { 9, 10, 15, 20, 25, 30 };
-            foreach (var id in obsoleteIds)
-            {
-                DatabaseContext.AppSettings.Add(new AppSetting
-                {
-                    Id = id,
-                    Key = $"ObsoleteSetting{id}",
-                    Value = "old"
-                });
-            }
-            await DatabaseContext.SaveChangesAsync();
+            await Given(obsoleteIds.Select(id => new AppSetting { Id = id, Key = $"ObsoleteSetting{id}", Value = "old" }).ToArray());
 
-            var subject = CreateSubject();
+            await Seed();
 
-            // Act
-            await subject.Seed();
-
-            // Assert
-            var remainingObsolete = DatabaseContext.AppSettings
-                .Where(s => obsoleteIds.Contains(s.Id))
-                .ToList();
-
-            Assert.That(remainingObsolete, Is.Empty);
+            Assert.That(StoredSettings().Select(setting => setting.Key), Has.None.StartsWith("ObsoleteSetting"));
         }
 
         // The record that the history fill was switched on once is cleared by its key, because it was written
@@ -131,24 +108,18 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         [Test]
         public async Task SeedAsync_RemovesTheRecordThatTheHistoryFillWasSwitchedOn_AndKeepsEverythingTheClearOutByNumberKeeps()
         {
-            // Arrange
-            DatabaseContext.AppSettings.AddRange(
+            await Given(
                 new AppSetting { Id = 0, Key = TheRecordThatTheHistoryFillWasSwitchedOn, Value = "true" },
                 new AppSetting { Id = 0, Key = AppSettingKeys.InstallTimestamp, Value = "2026-01-01T00:00:00Z" },
                 new AppSetting { Id = 9, Key = "RetiredUnderNumber9", Value = "retired" },
                 new AppSetting { Id = 18, Key = "KeptUnderNumber18", Value = "18" },
                 new AppSetting { Id = 26, Key = "KeptUnderNumber26", Value = "26" },
                 new AppSetting { Id = 37, Key = "KeptUnderNumber37", Value = "37" });
-            await DatabaseContext.SaveChangesAsync();
 
-            var subject = CreateSubject();
+            await Seed();
+            await Seed();
 
-            // Act
-            await subject.Seed();
-            await subject.Seed();
-
-            // Assert
-            Assert.That(DatabaseContext.AppSettings.Select(setting => setting.Key).ToList(), Is.EquivalentTo(WhatStartUpKeeps),
+            Assert.That(StoredSettings().Select(setting => setting.Key), Is.EquivalentTo(WhatStartUpKeeps),
                 "Start-up should remove the record that the history fill was switched on and the setting retired under number 9, and keep every other setting.");
         }
 
@@ -156,12 +127,6 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
 
         private static readonly string[] WhatStartUpKeeps =
         [
-            AppSettingKeys.TeamDataRefreshInterval,
-            AppSettingKeys.TeamDataRefreshAfter,
-            AppSettingKeys.TeamDataRefreshStartDelay,
-            AppSettingKeys.FeaturesRefreshInterval,
-            AppSettingKeys.FeaturesRefreshAfter,
-            AppSettingKeys.FeaturesRefreshStartDelay,
             AppSettingKeys.RefreshLogRetentionRuns,
             AppSettingKeys.InstallTimestamp,
             "KeptUnderNumber18",
@@ -169,9 +134,27 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
             "KeptUnderNumber37",
         ];
 
-        private AppSettingSeeder CreateSubject()
+        private async Task Given(params AppSetting[] settings)
         {
-            return new AppSettingSeeder(DatabaseContext, Mock.Of<ILogger<AppSettingSeeder>>());
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            context.AppSettings.AddRange(settings);
+            await context.SaveChangesAsync();
+        }
+
+        private async Task Seed()
+        {
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            await new AppSettingSeeder(context, NullLogger<AppSettingSeeder>.Instance).Seed();
+        }
+
+        private List<(string Key, string Value)> StoredSettings()
+        {
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            return context.AppSettings.Select(setting => new { setting.Key, setting.Value }).AsEnumerable()
+                .Select(setting => (setting.Key, setting.Value)).ToList();
         }
     }
 }
