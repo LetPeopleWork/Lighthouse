@@ -587,6 +587,48 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Create-Migration.ps1 generates the migration and its designer file for both providers
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitRefreshRequested.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandler.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Units/UnitSettingsServiceTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EventTypesTheCompositionRootNames.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ProgramNamesModulesOnlyArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventHandlerOrderPinTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/FeatureLevelSettingsInRecordsTest.cs</p>
 
 <h4>Verification</h4>
@@ -594,6 +636,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.FeatureLevelSettingsInRecords
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ContextContractsArchUnitTest|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~ExpandOnlyMigrationGuardTest
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ForecastingModuleBoundariesArchUnitTest|FullyQualifiedName~ContextContractsMembershipArchUnitTest|FullyQualifiedName~DomainEventHandlerOrderPinTest|FullyQualifiedName~ProgramNamesModulesOnlyArchUnitTest|FullyQualifiedName~UnitSettingsServiceTest
 </code></pre>
 
 <h4>Supports</h4>
@@ -662,6 +705,12 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 </code></pre>
 
 <pre><code>Skip observation: after a forecast (record and column hold digest d), IForecastInputFingerprintStore.Invalidate sets both to a fresh token; the oracle then writes the column alone back to d through LighthouseAppContext (a previous-release write). A refresh with unchanged inputs must recompute the forecast (ForecastsAskedFor counts one run), because the skip reads the record; a skip that read the column would not run. The remaining record-versus-column interleavings stay covered by forecast_fingerprint_move.qnt.
+</code></pre>
+
+<pre><code>A refresh request forgets forecast inputs through a domain event. IUnitSettings.RequestRefresh in UnitSettingsService (Organisation set-up) publishes UnitRefreshRequested(UnitId Unit), a new sealed record in Modules/OrganisationSetup/Contracts, through IDomainEventDispatcher.PublishAsync, awaited, after the NeedsItemTypes refusal and before teamUpdater.TriggerUpdate or portfolioUpdater.TriggerUpdate; UnitSettingsService drops IForecastInputFingerprintStore. Forecasting reacts in UnitRefreshRequestedForecastInputsInvalidationHandler (Modules/Forecasting/Application/Policies): for a Team it invalidates every Portfolio of IPortfolioRepository.GetPortfolioIdsForTeam, for a Portfolio that Portfolio, through IForecastInputFingerprintStore.Invalidate. The handler is registered in the ordered block of Program.cs next to FeatureRankChangedForecastTriggerHandler, alone for its event. Ordering is safe: DomainEventDispatcher.PublishAsync runs every handler one after the other and awaits each before it returns, so the invalidation is written before the refresh is queued, as today. Rejected: invalidating on the consumer side in the Work Items refresh, because the queued refresh cannot tell a requested refresh from a scheduled one without a new flag through the update queue, and it adds a Work Items to Forecasting edge; allowing OrganisationSetup to reach Forecasting.Contracts, because the Forecasting inbound rule admits only its published events from outside and its list only shrinks. The ADR-270 event catalogue and ARCHITECTURE.md section 4 gain UnitRefreshRequested (publisher Organisation set-up, reaction Forecasting) at finalize.
+</code></pre>
+
+<pre><code>S1 oracle: no row changes and no new row. One support line changes: FeatureLevelSettingsInRecordsTest.NewInstallation registers IDomainEventHandler&lt;UnitRefreshRequested&gt; with UnitRefreshRequestedForecastInputsInvalidationHandler as Program.cs does, so the row A_Team_refresh_makes_the_next_forecast_of_its_Portfolio_compute keeps its observation; the acceptance designer records it with the UpgradeFixture revision. The order publish-before-trigger is pinned by the crafter in UnitSettingsServiceTest: a dispatcher double and an updater double record their calls into one list, and the publish comes first for a Team and for a Portfolio; a refused request publishes nothing.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -904,6 +953,96 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>Existing owner of this part, extended in place for the slice
 </code></pre>
 
+<p>UnitRefreshRequested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitCreated.cs:5</p>
+
+<p>CreateNew</p>
+
+<pre><code>No event says a person asked for a unit refresh; TeamDataRefreshed and PortfolioFeaturesRefreshed fire after the fetch, too late, and also for scheduled refreshes. Shaped like UnitCreated.
+</code></pre>
+
+<p>UnitRefreshRequestedForecastInputsInvalidationHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/TeamDataRefreshedForecastTriggerHandler.cs:8</p>
+
+<p>CreateNew</p>
+
+<pre><code>Same shape as TeamDataRefreshedForecastTriggerHandler (IPortfolioRepository.GetPortfolioIdsForTeam), but it invalidates instead of triggering; IForecastInputFingerprintStore.Invalidate is reused unchanged.
+</code></pre>
+
+<p>DomainEventDispatcher</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/DomainEvents/DomainEventDispatcher.cs:6</p>
+
+<p>Reuse</p>
+
+<pre><code>Its awaited one-after-the-other dispatch gives the invalidation-before-queue order.
+</code></pre>
+
+<p>UnitRefreshRequested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitRefreshRequested.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing event says a person asked for a unit refresh; the refreshed events fire after the fetch and also for scheduled refreshes. Shaped like UnitCreated.
+</code></pre>
+
+<p>UnitRefreshRequestedForecastInputsInvalidationHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandler.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No Forecasting reaction invalidates on a request; shaped like TeamDataRefreshedForecastTriggerHandler and reuses IForecastInputFingerprintStore.Invalidate unchanged.
+</code></pre>
+
+<p>UnitSettingsServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Units/UnitSettingsServiceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing unit test of UnitSettingsService gains the publish-before-trigger rows.
+</code></pre>
+
+<p>ContextContractsMembership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing membership map gains the event entry.
+</code></pre>
+
+<p>EventTypesTheCompositionRootNames</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EventTypesTheCompositionRootNames.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing list of ordered-block event types gains the event.
+</code></pre>
+
+<p>ProgramNamesModulesOnlyArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ProgramNamesModulesOnlyArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing list of ordered-block handlers gains the handler.
+</code></pre>
+
+<p>DomainEventHandlerOrderPinTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventHandlerOrderPinTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing order pin gains one single-handler event.
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>implementation</p>
@@ -1057,6 +1196,69 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <p>Changed</p>
 
 <pre><code>Two new tables; Create-Migration.ps1 generates the migration files
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitRefreshRequested.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New published event of Organisation set-up
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandler.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New Forecasting reaction to a refresh request
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Units/UnitSettingsServiceTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Pins publish before trigger and no publish on refusal
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:82</p>
+
+<p>Changed</p>
+
+<pre><code>Adds Event UnitRefreshRequested of OrganisationSetup
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EventTypesTheCompositionRootNames.cs:14</p>
+
+<p>Changed</p>
+
+<pre><code>Adds UnitRefreshRequested to OrganisationSetup
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ProgramNamesModulesOnlyArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Lists the new handler of the ordered block
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventHandlerOrderPinTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Pins the new handler alone for its event
 </code></pre>
 
 <h5>Agreement</h5>
@@ -1483,9 +1685,38 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>nw-solution-architect</p>
 
+<h6>Y13</h6>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: the invalidation write succeeds
+</code></pre>
+
+<pre><code>The refresh is still queued and the request answers RefreshQueued
+</code></pre>
+
+<pre><code>DomainEventDispatcher logs the handler error; the requested forecast may skip once on unchanged inputs and the next input change recomputes
+</code></pre>
+
+<pre><code>A fingerprint recorded from inputs gathered before an invalidation overwrites it (compare-and-set refuses it)
+</code></pre>
+
+<pre><code>One skipped forecast after a failed invalidation; before this change the request failed and nothing was queued
+</code></pre>
+
+<p>Forecasting</p>
+
 <h5>Architectural tests</h5>
 
-<p>None.</p>
+<h6>T6</h6>
+
+<pre><code>Organisation set-up reaches Forecasting only through events; no outside type besides the API, the composition root and Refinement reaches IForecastInputFingerprintStore; the new event is on the membership map and its handler alone in the ordered block
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ForecastingModuleBoundariesArchUnitTest|FullyQualifiedName~ContextContractsMembershipArchUnitTest|FullyQualifiedName~DomainEventHandlerOrderPinTest|FullyQualifiedName~ProgramNamesModulesOnlyArchUnitTest
+</code></pre>
 
 <h5>Contract tests</h5>
 

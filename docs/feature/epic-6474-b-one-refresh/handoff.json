@@ -301,14 +301,14 @@
 "counters": {
 "D": 6,
 "E": 9,
-"F": 482,
+"F": 507,
 "K": 6,
 "L": 13,
 "N": 12,
 "P": 4,
 "S": 4,
-"T": 5,
-"Y": 12
+"T": 6,
+"Y": 13
 },
 "design": {
 "adrs": [
@@ -541,6 +541,14 @@
 "reason": "F76"
 }
 ],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ForecastingModuleBoundariesArchUnitTest|FullyQualifiedName~ContextContractsMembershipArchUnitTest|FullyQualifiedName~DomainEventHandlerOrderPinTest|FullyQualifiedName~ProgramNamesModulesOnlyArchUnitTest",
+"id": "T6",
+"obligation": "F507",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs"
+}
+],
 "closure": [
 {
 "axis": "Safety",
@@ -589,7 +597,9 @@
 "F300",
 "F469",
 "F470",
-"F471"
+"F471",
+"F483",
+"F484"
 ],
 "impact": [
 {
@@ -693,6 +703,48 @@
 "kind": "migration-snapshot",
 "locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
 "reason": "F72"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitRefreshRequested.cs:1",
+"reason": "F495"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandler.cs:1",
+"reason": "F496"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Units/UnitSettingsServiceTest.cs:1",
+"reason": "F497"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:82",
+"reason": "F498"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EventTypesTheCompositionRootNames.cs:14",
+"reason": "F499"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ProgramNamesModulesOnlyArchUnitTest.cs:1",
+"reason": "F500"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventHandlerOrderPinTest.cs:1",
+"reason": "F501"
 }
 ],
 "laws": [
@@ -990,6 +1042,66 @@
 "locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:1",
 "reason": "F68",
 "symbol": "LighthouseAppContextModelSnapshot"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitCreated.cs:5",
+"reason": "F485",
+"symbol": "UnitRefreshRequested"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/TeamDataRefreshedForecastTriggerHandler.cs:8",
+"reason": "F486",
+"symbol": "UnitRefreshRequestedForecastInputsInvalidationHandler"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DomainEvents/DomainEventDispatcher.cs:6",
+"reason": "F487",
+"symbol": "DomainEventDispatcher"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitRefreshRequested.cs:1",
+"reason": "F488",
+"symbol": "UnitRefreshRequested"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandler.cs:1",
+"reason": "F489",
+"symbol": "UnitRefreshRequestedForecastInputsInvalidationHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Units/UnitSettingsServiceTest.cs:1",
+"reason": "F490",
+"symbol": "UnitSettingsServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:1",
+"reason": "F491",
+"symbol": "ContextContractsMembership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EventTypesTheCompositionRootNames.cs:1",
+"reason": "F492",
+"symbol": "EventTypesTheCompositionRootNames"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ProgramNamesModulesOnlyArchUnitTest.cs:1",
+"reason": "F493",
+"symbol": "ProgramNamesModulesOnlyArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventHandlerOrderPinTest.cs:1",
+"reason": "F494",
+"symbol": "DomainEventHandlerOrderPinTest"
 }
 ],
 "risks": [
@@ -1022,6 +1134,16 @@
 "preserved": "F310",
 "residue": "F313",
 "source": "F309"
+},
+{
+"allowed": "F504",
+"forbidden": "F505",
+"id": "Y13",
+"kind": "Stressor",
+"owner": "Forecasting",
+"preserved": "F503",
+"residue": "F506",
+"source": "F502"
 }
 ]
 },
@@ -1131,12 +1253,41 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs",
 "reason": "F52"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitRefreshRequested.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandler.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Units/UnitSettingsServiceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EventTypesTheCompositionRootNames.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ProgramNamesModulesOnlyArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventHandlerOrderPinTest.cs"
 }
 ],
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.FeatureLevelSettingsInRecords",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame",
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ContextContractsArchUnitTest|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~ExpandOnlyMigrationGuardTest"
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ContextContractsArchUnitTest|FullyQualifiedName~WorkItemsModuleBoundariesArchUnitTest|FullyQualifiedName~ExpandOnlyMigrationGuardTest",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ForecastingModuleBoundariesArchUnitTest|FullyQualifiedName~ContextContractsMembershipArchUnitTest|FullyQualifiedName~DomainEventHandlerOrderPinTest|FullyQualifiedName~ProgramNamesModulesOnlyArchUnitTest|FullyQualifiedName~UnitSettingsServiceTest"
 ]
 },
 "S2": {
@@ -3374,8 +3525,33 @@
 "F480": "The forecast computes: the skip reads Forecasting's record, not the column",
 "F481": "A forecast is never kept stale, and is not recomputed without cause",
 "F482": "a skip that reads the record but a recording that writes only the column; the CAS and Team refresh rows check the record against the column",
+"F483": "A refresh request forgets forecast inputs through a domain event. IUnitSettings.RequestRefresh in UnitSettingsService (Organisation set-up) publishes UnitRefreshRequested(UnitId Unit), a new sealed record in Modules/OrganisationSetup/Contracts, through IDomainEventDispatcher.PublishAsync, awaited, after the NeedsItemTypes refusal and before teamUpdater.TriggerUpdate or portfolioUpdater.TriggerUpdate; UnitSettingsService drops IForecastInputFingerprintStore. Forecasting reacts in UnitRefreshRequestedForecastInputsInvalidationHandler (Modules/Forecasting/Application/Policies): for a Team it invalidates every Portfolio of IPortfolioRepository.GetPortfolioIdsForTeam, for a Portfolio that Portfolio, through IForecastInputFingerprintStore.Invalidate. The handler is registered in the ordered block of Program.cs next to FeatureRankChangedForecastTriggerHandler, alone for its event. Ordering is safe: DomainEventDispatcher.PublishAsync runs every handler one after the other and awaits each before it returns, so the invalidation is written before the refresh is queued, as today. Rejected: invalidating on the consumer side in the Work Items refresh, because the queued refresh cannot tell a requested refresh from a scheduled one without a new flag through the update queue, and it adds a Work Items to Forecasting edge; allowing OrganisationSetup to reach Forecasting.Contracts, because the Forecasting inbound rule admits only its published events from outside and its list only shrinks. The ADR-270 event catalogue and ARCHITECTURE.md section 4 gain UnitRefreshRequested (publisher Organisation set-up, reaction Forecasting) at finalize.",
+"F484": "S1 oracle: no row changes and no new row. One support line changes: FeatureLevelSettingsInRecordsTest.NewInstallation registers IDomainEventHandler<UnitRefreshRequested> with UnitRefreshRequestedForecastInputsInvalidationHandler as Program.cs does, so the row A_Team_refresh_makes_the_next_forecast_of_its_Portfolio_compute keeps its observation; the acceptance designer records it with the UpgradeFixture revision. The order publish-before-trigger is pinned by the crafter in UnitSettingsServiceTest: a dispatcher double and an updater double record their calls into one list, and the publish comes first for a Team and for a Portfolio; a refused request publishes nothing.",
+"F485": "No event says a person asked for a unit refresh; TeamDataRefreshed and PortfolioFeaturesRefreshed fire after the fetch, too late, and also for scheduled refreshes. Shaped like UnitCreated.",
+"F486": "Same shape as TeamDataRefreshedForecastTriggerHandler (IPortfolioRepository.GetPortfolioIdsForTeam), but it invalidates instead of triggering; IForecastInputFingerprintStore.Invalidate is reused unchanged.",
+"F487": "Its awaited one-after-the-other dispatch gives the invalidation-before-queue order.",
+"F488": "No existing event says a person asked for a unit refresh; the refreshed events fire after the fetch and also for scheduled refreshes. Shaped like UnitCreated.",
+"F489": "No Forecasting reaction invalidates on a request; shaped like TeamDataRefreshedForecastTriggerHandler and reuses IForecastInputFingerprintStore.Invalidate unchanged.",
 "F49": "New domain types live in their module Domain folder, not in Models (DefaultSizeGuess, ForecastFingerprint, DataFreshness, FreeTierLimits)",
+"F490": "Existing unit test of UnitSettingsService gains the publish-before-trigger rows.",
+"F491": "Existing membership map gains the event entry.",
+"F492": "Existing list of ordered-block event types gains the event.",
+"F493": "Existing list of ordered-block handlers gains the handler.",
+"F494": "Existing order pin gains one single-handler event.",
+"F495": "New published event of Organisation set-up",
+"F496": "New Forecasting reaction to a refresh request",
+"F497": "Pins publish before trigger and no publish on refusal",
+"F498": "Adds Event UnitRefreshRequested of OrganisationSetup",
+"F499": "Adds UnitRefreshRequested to OrganisationSetup",
 "F50": "Migrations stay expand-only",
+"F500": "Lists the new handler of the ordered block",
+"F501": "Pins the new handler alone for its event",
+"F502": "Assumption negated: the invalidation write succeeds",
+"F503": "The refresh is still queued and the request answers RefreshQueued",
+"F504": "DomainEventDispatcher logs the handler error; the requested forecast may skip once on unchanged inputs and the next input change recomputes",
+"F505": "A fingerprint recorded from inputs gathered before an invalidation overwrites it (compare-and-set refuses it)",
+"F506": "One skipped forecast after a failed invalidation; before this change the request failed and nothing was queued",
+"F507": "Organisation set-up reaches Forecasting only through events; no outside type besides the API, the composition root and Refinement reaches IForecastInputFingerprintStore; the new event is on the membership map and its handler alone in the ordered block",
 "F51": "Each domain event lives with its publisher: the three refresh events stay in Work Items and Forecasting Contracts",
 "F52": "Create-Migration.ps1 generates the migration and its designer file for both providers",
 "F57": "Portfolio settings payload JSON and slice 01 numbers",
