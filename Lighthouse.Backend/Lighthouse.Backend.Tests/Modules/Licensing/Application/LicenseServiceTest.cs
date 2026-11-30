@@ -361,6 +361,49 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Application
         }
 
         [Test]
+        public void CanUsePremiumFeature_StoredLicenseFailsVerification_IsNotValidAndIsNoPremiumLicense()
+        {
+            var licenseInfo = new LicenseInformation
+            {
+                Name = "Benjamin",
+                Organization = "Let People Work",
+                Email = "benjamin@letpeople.work",
+                ExpiryDate = TestToday.FrozenNow.UtcDateTime.AddYears(1),
+            };
+
+            var licenseVerifierMock = new Mock<ILicenseVerifier>();
+            licenseVerifierMock.Setup(verifier => verifier.VerifyLicense(licenseInfo)).Returns(false);
+            licenseStoreMock.Setup(store => store.Current()).Returns(licenseInfo);
+
+            var licenseService = CreateSubject(licenseVerifierMock.Object);
+
+            var (stored, isValid) = licenseService.GetLicenseData();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(stored, Is.SameAs(licenseInfo));
+                Assert.That(isValid, Is.False);
+                Assert.That(licenseService.CanUsePremiumFeatures(), Is.False);
+            }
+        }
+
+        [Test]
+        public async Task ImportLicense_LicenseWithValidFrom_KeepsValidFromAsUtc()
+        {
+            const string licenseWithValidFrom = """
+                {"license":{"name":"Benjamin","email":"benjamin@letpeople.work","organization":"Let People Work","expiry":"2030-01-01T00:00:00","valid_from":"2026-01-15T00:00:00"},"signature":"c2lnbmF0dXJl"}
+                """;
+            var licenseVerifierMock = new Mock<ILicenseVerifier>();
+            licenseVerifierMock.Setup(verifier => verifier.VerifyLicense(It.IsAny<LicenseInformation>())).Returns(true);
+            var licenseService = CreateSubject(licenseVerifierMock.Object);
+
+            var result = await licenseService.ImportLicense(licenseWithValidFrom);
+
+            Assert.That(result, Is.Not.Null);
+            Assert.That(result!.ValidFrom, Is.EqualTo(new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc)));
+        }
+
+        [Test]
         public async Task ClearLicense_NoLicense_DoesNotThrow()
         {
             var licenseService = CreateSubject();
