@@ -2683,6 +2683,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneFr
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.OneFreshnessValue
 pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Refresh/RefreshSettingUpdater.test.tsx
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.OneStructure.NumbersStayTheSame
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~API.AppSettingsControllerTest
 ```
 
 #### Supports
@@ -2690,6 +2691,8 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 Lighthouse\.Frontend\/src\/pages\/Settings\/Refresh\/RefreshSettingUpdater\.test\.tsx
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpgradeFixture\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/AppSettingsControllerTest\.cs
 
 None.
 
@@ -2753,6 +2756,10 @@ UI (placement decided: on Refresh and ordering for now; moves to each level own 
 
 ```text
 Promise P3 as amended: a refresh is requested before a unit data reaches its level value. Exceptions: a failed or slow fetch; data older than the value before and at the first check after Start Delay; a unit already older than a value an admin just lowered, requested by the wake-up check of that save.
+```
+
+```text
+The wire refusal of PUT api/latest/appsettings/DataFreshness is observed at AppSettingsController, built with new and its collaborators (IAppSettingService and ILevelFreshnessSettings mocks), no host, in Lighthouse.Backend.Tests/API/AppSettingsControllerTest.cs, an acceptance support the acceptance designer writes. Stimulus: the PUT action called with { levelId Team, maxAgeMinutes 0 } while ILevelFreshnessSettings.Save answers the refusal At least 1 minute. Expected: BadRequestObjectResult, status 400, body At least 1 minute. A second row calls it with 90 while Save answers null and expects status 200 with no body. Falsifier: an action mapping the refusal to 200, to 500 or to an exception, or dropping the reason text, fails the first row; an action answering 400 for every value fails the second. The rule itself (below 1 is refused, stored values unchanged) stays pinned at the port by OneFreshnessValueTest; this locator pins only the controller's mapping of Save's answer to the status and body. For its RED to reach the assertion the controller needs the DataFreshness GET and PUT actions, DataFreshnessDto and the ILevelFreshnessSettings constructor parameter as signature stubs (the PUT answering 200 whatever Save says), the part of the S3 signature step not yet on the branch; the crafter adds them before the acceptance designer's RED.
 ```
 
 ##### Constraints
