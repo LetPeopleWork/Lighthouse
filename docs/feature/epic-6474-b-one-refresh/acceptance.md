@@ -1661,6 +1661,37 @@ A reader that looks up the owner by kind and number without the unit still passe
 ###### Obligations
 
 
+##### Covers
+
+P4
+
+```text
+Load the compiled backend and compare what each part of the code reaches and publishes with the lists the code declares
+```
+
+```text
+The shared kernel reaches no feature module; the access and licensing rules reach only the shared kernel and the base library; the kernel catalogue, the access and licensing lists and every published set match the compiled code both ways, and each check names a planted type that breaks it
+```
+
+```text
+Access, free-tier limits and reports keep resolving owners through one shared unit id that no feature module can reach around
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogueArchUnitTest\.cs
+
+KernelCatalogueArchUnitTest\, ModuleBoundariesArchUnitTest\, AccessModuleBoundariesArchUnitTest\, AccessApplicationLayoutArchUnitTest\, AccessAndLicensingMembershipArchUnitTest\, ContextContractsMembershipArchUnitTest\, OrganisationSetupPublishesItsContractsArchUnitTest\, LicensingModuleBoundariesArchUnitTest
+
+```text
+A kernel type that reaches a feature module through a generic argument or an attribute the type scan does not read
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

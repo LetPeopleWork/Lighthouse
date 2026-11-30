@@ -36,7 +36,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         [TearDown]
         public void Dispose() => access.Dispose();
 
-        /// <summary>L5: every stored owner kind names a unit on the level of its own name and reads back as the same kind and number.</summary>
+        /// <summary>Every stored owner kind names a unit on the level of its own name and reads back as the same kind and number.</summary>
         [TestCase(OwnerType.Team, 7, "Team")]
         [TestCase(OwnerType.Portfolio, 5, "Portfolio")]
         public void A_stored_owner_kind_names_the_unit_on_its_level_and_reads_back_unchanged(OwnerType kind, int id, string level)
@@ -47,7 +47,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             Assert.That(StoredUnitKind.OwnerTypeOf(unit), Is.EqualTo(kind), $"WHAT: the unit {unit.Level} {unit.Number} reads back as owner kind {StoredUnitKind.OwnerTypeOf(unit)}, not {kind}. WHY: a forecast, a snapshot or a metric stored for {kind} {id} must still be found under it. HOW: translate the level key back to the owner kind of the same name.");
         }
 
-        /// <summary>L5: every stored report owner kind names a unit on the level of its own name and reads back as the same kind and number.</summary>
+        /// <summary>Every stored report owner kind names a unit on the level of its own name and reads back as the same kind and number.</summary>
         [TestCase(ReportOwnerKind.Team, 7, "Team")]
         [TestCase(ReportOwnerKind.Portfolio, 5, "Portfolio")]
         public void A_stored_report_owner_kind_names_the_unit_on_its_level_and_reads_back_unchanged(ReportOwnerKind kind, int id, string level)
@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             Assert.That(StoredUnitKind.ReportOwnerKindOf(unit), Is.EqualTo(kind), $"WHAT: the unit {unit.Level} {unit.Number} reads back as report owner kind {StoredUnitKind.ReportOwnerKindOf(unit)}, not {kind}. WHY: a saved report of {kind} {id} must still belong to it. HOW: translate the level key back to the report owner kind of the same name.");
         }
 
-        /// <summary>L5: a Team or Portfolio permission scope names a unit on the level of its own name and reads back as the same scope and number.</summary>
+        /// <summary>A Team or Portfolio permission scope names a unit on the level of its own name and reads back as the same scope and number.</summary>
         [TestCase(PermissionScopeType.Team, 7, "Team")]
         [TestCase(PermissionScopeType.Portfolio, 5, "Portfolio")]
         public void A_stored_unit_permission_scope_names_the_unit_on_its_level_and_reads_back_unchanged(PermissionScopeType scope, int id, string level)
@@ -69,7 +69,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             Assert.That(StoredUnitKind.PermissionScopeTypeOf(unit), Is.EqualTo(scope), $"WHAT: the unit {unit.Level} {unit.Number} reads back as scope {StoredUnitKind.PermissionScopeTypeOf(unit)}, not {scope}. WHY: a permission stored on {scope} {id} must still grant on that unit and no other. HOW: translate the level key back to the scope of the same name.");
         }
 
-        /// <summary>L5: the system scope and the every-unit scope are not units, and asking for their unit is refused.</summary>
+        /// <summary>The system scope and the every-unit scope are not units, and asking for their unit is refused.</summary>
         [TestCase(PermissionScopeType.System)]
         [TestCase(PermissionScopeType.AllUnits)]
         public void A_permission_scope_that_is_not_a_unit_is_refused_as_a_unit(PermissionScopeType scope)
@@ -77,7 +77,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             Assert.That(() => StoredUnitKind.UnitOf(scope, 1), Throws.Exception, $"WHAT: the scope {scope} was translated to a unit. WHY: a System Admin or an every-unit rule is decided where it is stored, never as a Team or Portfolio with a number. HOW: refuse {scope} when asked for its unit.");
         }
 
-        /// <summary>L5: the stored numbers of the owner kinds, the report owner kinds and the permission scopes are the ones every installation already holds.</summary>
+        /// <summary>The stored numbers of the owner kinds, the report owner kinds and the permission scopes are the ones every installation already holds.</summary>
         [Test]
         public void The_stored_owner_report_and_permission_kinds_keep_their_numbers()
         {
@@ -89,7 +89,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             }
         }
 
-        /// <summary>L5: a report or history owner names its unit, and a Portfolio never names the Team with the same number.</summary>
+        /// <summary>A report or history owner names its unit, and a Portfolio never names the Team with the same number.</summary>
         [Test]
         public void A_report_owner_names_its_own_unit_and_a_Portfolio_is_never_the_Team_with_the_same_number()
         {
@@ -100,7 +100,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             }
         }
 
-        /// <summary>L6: a free licence holds up to three units of the leaf level and refuses from the fourth.</summary>
+        /// <summary>A free licence holds up to three units of the leaf level and refuses from the fourth.</summary>
         [TestCase(3, false)]
         [TestCase(4, true)]
         public void A_free_licence_holds_three_Teams_and_refuses_a_fourth(int teams, bool refused)
@@ -109,7 +109,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             ThenTheCountIsRefused(FreeTierLimits.For(LevelRole.Leaf, FreeTierLimits.DefaultFor(LevelRole.Leaf)), teams, refused, "Teams");
         }
 
-        /// <summary>L6: a free licence holds one unit of the Feature level and refuses from the second; the leaf's three never applies to it.</summary>
+        /// <summary>A free licence holds one unit of the Feature level and refuses from the second; the leaf's three never applies to it.</summary>
         [TestCase(1, false)]
         [TestCase(2, true)]
         public void A_free_licence_holds_one_Portfolio_and_refuses_a_second(int portfolios, bool refused)
@@ -118,7 +118,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             ThenTheCountIsRefused(FreeTierLimits.For(LevelRole.FeatureLevel, FreeTierLimits.DefaultFor(LevelRole.FeatureLevel)), portfolios, refused, "Portfolios");
         }
 
-        /// <summary>L6: a create route that counts before the new unit is added uses its own limit and refuses only above it.</summary>
+        /// <summary>A create route that counts before the new unit is added uses its own limit and refuses only above it.</summary>
         [TestCase(2, false)]
         [TestCase(3, true)]
         public void A_route_that_counts_before_the_create_refuses_only_above_its_own_limit(int teams, bool refused)
@@ -126,7 +126,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             ThenTheCountIsRefused(FreeTierLimits.For(LevelRole.Leaf, 2), teams, refused, "Teams counted before a create");
         }
 
-        /// <summary>L6: the refusal names the leaf level in the organisation's plural word.</summary>
+        /// <summary>The refusal names the leaf level in the organisation's plural word.</summary>
         [Test]
         public void The_refusal_for_the_leaf_level_names_the_organisations_plural_word()
         {
@@ -135,7 +135,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             Assert.That(message, Is.EqualTo("Free users can use up to 3 Squads."), $"WHAT: the refusal reads '{message}'. WHY: the organisation calls its Teams Squads, and a refusal names the units in the word the reader sees everywhere else. HOW: say 'Free users can use up to <limit> <plural word>.'.");
         }
 
-        /// <summary>L6: a limit of one names the Feature level in the singular word.</summary>
+        /// <summary>A limit of one names the Feature level in the singular word.</summary>
         [Test]
         public void The_refusal_for_a_limit_of_one_names_the_level_in_the_singular_word()
         {
@@ -144,7 +144,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             Assert.That(message, Is.EqualTo("Free users can use up to 1 Portfolio."), $"WHAT: the refusal reads '{message}'. WHY: one of a unit is said in the singular. HOW: use the singular word when the limit is 1.");
         }
 
-        /// <summary>L7: an Admin of one Team edits that Team only, and a Viewer of the Portfolio with the same number only reads it.</summary>
+        /// <summary>An Admin of one Team edits that Team only, and a Viewer of the Portfolio with the same number only reads it.</summary>
         [Test]
         public async Task An_Admin_of_one_Team_edits_it_only_and_reads_the_Portfolio_they_view_without_editing_it()
         {
@@ -163,7 +163,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             }
         }
 
-        /// <summary>L7: a key limited to Viewer on one Team reads that Team and nothing else, not even the Portfolio with the same number.</summary>
+        /// <summary>A key limited to Viewer on one Team reads that Team and nothing else, not even the Portfolio with the same number.</summary>
         [Test]
         public async Task A_key_limited_to_viewing_one_Team_reads_that_Team_and_is_refused_elsewhere()
         {
@@ -182,7 +182,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             }
         }
 
-        /// <summary>L7: a System Admin reads and edits every Team and Portfolio and manages access, as before.</summary>
+        /// <summary>A System Admin reads and edits every Team and Portfolio and manages access, as before.</summary>
         [Test]
         public async Task A_System_Admin_still_reads_and_edits_every_unit()
         {
@@ -198,7 +198,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             }
         }
 
-        /// <summary>L5: the report and the 90 days of blocked-count history of a Portfolio stay with that Portfolio, never with the Team that has the same number.</summary>
+        /// <summary>The report and the 90 days of blocked-count history of a Portfolio stay with that Portfolio, never with the Team that has the same number.</summary>
         [Test]
         public void A_Portfolios_report_and_its_ninety_days_of_blocked_history_stay_with_it_when_a_Team_has_the_same_number()
         {

@@ -905,13 +905,30 @@
 "expected": "F675",
 "stimulus": "F674",
 "user_result": "F672"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T8"
+],
+"still_passes_if": "F715",
+"test": "KernelCatalogueArchUnitTest, ModuleBoundariesArchUnitTest, AccessModuleBoundariesArchUnitTest, AccessApplicationLayoutArchUnitTest, AccessAndLicensingMembershipArchUnitTest, ContextContractsMembershipArchUnitTest, OrganisationSetupPublishesItsContractsArchUnitTest, LicensingModuleBoundariesArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogueArchUnitTest.cs"
+},
+"expected": "F713",
+"stimulus": "F712",
+"user_result": "F714"
 }
 ]
 },
 "counters": {
 "D": 6,
 "E": 9,
-"F": 711,
+"F": 715,
 "K": 6,
 "L": 13,
 "N": 21,
@@ -5349,6 +5366,10 @@
 "F71": "Reads the dual-written columns, equal to the record",
 "F710": "Shared kernel: UnitId and LevelRole join the kernel, and StoredUnitKind moves to Models as an owned catalogue row; all three move from Modules/OrganisationSetup/Contracts to Models/UnitId.cs, Models/LevelRole.cs and Models/StoredUnitKind.cs, namespace Lighthouse.Backend.Models, bodies unchanged; UnitIdTest moves to Lighthouse.Backend.Tests/Models/UnitIdTest.cs. Why: ADR-270 Decision 7 lets the kernel hold identifiers used across contexts; a context's Domain may reach only the kernel (EffectiveAccess keys scopes by UnitId); the kernel may not reach Modules (ReportOwner.Unit, AppliesTo.Reaches(UnitId), SystemWideRule.TryReading(mapping, UnitId)). StoredUnitKind is a translation, not an id, so it is no kernel row (EveryKernelRow_IsUsedByTwoOrMoreContexts); it sits in Models because the Access Domain and ReportOwner (a Models type) both translate stored kinds and neither may reach Modules. No architecture rule changes; only lists change. ADR-270 (Organisation set-up row, open-host edge, glossary Unit, Decision 7 status with the catalogue at 334 rows: 5 kernel, 329 owned) and ARCHITECTURE.md section 4 record the move. The move is a separate refactor commit before the behaviour; every other file changes only its using lines (add Lighthouse.Backend.Models where missing, drop the OrganisationSetup.Contracts using where dotnet build reports it unused). If the build reports that using unused in Acceptance/OneStructure/OwnersThroughTheUnitTest.cs or UnitKeyedRows.cs, the acceptance designer removes that one line and the S4 oracle approval is re-recorded.\n",
 "F711": "Architecture list updates in Lighthouse.Backend.Tests/Architecture, no rule weakened: KernelCatalogue.TheKernelTypes gains UnitId and LevelRole, and Rows gains CatalogueRow.Kernel for each; Rows gains CatalogueRow.Owned(\"StoredUnitKind\", \"Access\", Held, KernelBlocker.HeldBy): ReportOwner, a Models type, holds it, and only Access uses it among the Modules contexts, so it claims no Shared blocker; the PermissionScopeType, OwnerType and ReportOwnerKind rows claim exactly the blockers the catalogue test measures after the move (Shared where it names it). AccessAndLicensingMembership gains LicensingDomain = [FreeTierLimit, FreeTierLimits]; AccessAndLicensingMembershipArchUnitTest adds it to LicensingLists and names it in LicensingFixHint, which also clears ATypeAlreadyInItsNewNamespace_IsStillFoundOnItsList. ContextContractsMembership.Entries drops Seed UnitId and Seed LevelRole and gains IOrganisationStructureQuery and ConnectionMappingView as the published-set measurement names them (LicenseGuardAttribute reads the level's unit words through the structure query); OrganisationSetupPublishesItsContractsArchUnitTest.WhatTheOtherContextsReach drops OrganisationSetup:LevelRole and OrganisationSetup:UnitId and gains OrganisationSetup:IOrganisationStructureQuery and OrganisationSetup:ConnectionMappingView. Any other listed Access or Licensing entry follows the measurement both ways.\n",
+"F712": "Load the compiled backend and compare what each part of the code reaches and publishes with the lists the code declares",
+"F713": "The shared kernel reaches no feature module; the access and licensing rules reach only the shared kernel and the base library; the kernel catalogue, the access and licensing lists and every published set match the compiled code both ways, and each check names a planted type that breaks it",
+"F714": "Access, free-tier limits and reports keep resolving owners through one shared unit id that no feature module can reach around",
+"F715": "A kernel type that reaches a feature module through a generic argument or an attribute the type scan does not read",
 "F72": "Two new tables; Create-Migration.ps1 generates the migration files",
 "F73": "Dual-written with DefaultSizeGuess and ForecastFingerprint",
 "F74": "Reads DefaultSizeGuess",
