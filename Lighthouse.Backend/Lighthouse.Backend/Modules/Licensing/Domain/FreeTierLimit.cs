@@ -7,7 +7,7 @@ namespace Lighthouse.Backend.Modules.Licensing.Domain
     {
         public bool Exceeded(int count) => count > Limit;
 
-        public string Message(string unitWord, string unitWordPlural)
-            => string.Create(CultureInfo.InvariantCulture, $"Free users can use up to {Limit} {(Limit == 1 ? unitWord : unitWordPlural)}.");
+        public string Message(string unitSingular, string unitPlural)
+            => string.Create(CultureInfo.InvariantCulture, $"Free users can use up to {Limit} {(Limit == 1 ? unitSingular : unitPlural)}.");
     }
 }

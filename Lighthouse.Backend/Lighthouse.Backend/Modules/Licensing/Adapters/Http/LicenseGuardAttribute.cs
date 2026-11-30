@@ -75,14 +75,15 @@ namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
             }
 
             // A route that counts before its create holds one less than the level, yet the reader is told the level's limit.
-            var (word, plural) = await UnitWordsOf(structure, level, context.HttpContext.RequestAborted);
-            context.Result = new ObjectResult(FreeTierLimits.For(role, FreeTierLimits.DefaultFor(role)).Message(word, plural))
+            var levelLimit = FreeTierLimits.For(role, FreeTierLimits.DefaultFor(role));
+            var (singular, plural) = await UnitWordsOf(structure, level, context.HttpContext.RequestAborted);
+            context.Result = new ObjectResult(levelLimit.Message(singular, plural))
             {
                 StatusCode = StatusCodes.Status403Forbidden,
             };
         }
 
-        private static async Task<(string Word, string Plural)> UnitWordsOf(IOrganisationStructureQuery structure, string level, CancellationToken cancellationToken)
+        private static async Task<(string Singular, string Plural)> UnitWordsOf(IOrganisationStructureQuery structure, string level, CancellationToken cancellationToken)
             => await structure.Structure(cancellationToken) switch
             {
                 StructureRead.Migrated migrated when migrated.Structure.Levels.FirstOrDefault(view => view.Level == level) is { } view => (view.UnitSingular, view.UnitPlural),
