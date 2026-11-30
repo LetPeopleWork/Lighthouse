@@ -1,4 +1,3 @@
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.Models
