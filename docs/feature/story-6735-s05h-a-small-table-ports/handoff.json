@@ -362,7 +362,7 @@
 "C": 2,
 "D": 10,
 "E": 6,
-"F": 391,
+"F": 401,
 "K": 6,
 "L": 6,
 "P": 3,
@@ -2243,7 +2243,45 @@
 ],
 "text": "F293"
 }
-]
+],
+"waivers": {
+"E1": {
+"by": "F392",
+"coverage": "F395",
+"reason": "F394",
+"waived_at": "F393"
+},
+"E2": {
+"by": "F392",
+"coverage": "F397",
+"reason": "F394",
+"waived_at": "F396"
+},
+"E3": {
+"by": "F392",
+"coverage": "F398",
+"reason": "F394",
+"waived_at": "F396"
+},
+"E4": {
+"by": "F392",
+"coverage": "F399",
+"reason": "F394",
+"waived_at": "F396"
+},
+"E5": {
+"by": "F392",
+"coverage": "F400",
+"reason": "F394",
+"waived_at": "F396"
+},
+"E6": {
+"by": "F392",
+"coverage": "F401",
+"reason": "F394",
+"waived_at": "F396"
+}
+}
 },
 "facts": {
 "F1": "S05h #6735 feature A: callers of optional features, app settings, blackout periods and recurring blackout rules, OAuth credentials, the licence and the generic Feature repository stop injecting IRepository<X> and depend on named, role-specific ports; behaviour unchanged",
@@ -2561,8 +2599,18 @@
 "F39": "Which SQL text produced it unless the recorded statement is read; the order of an unordered read",
 "F390": "Probe backend-tests ParityOnBothProviders on candidate: Total tests 92, Passed 92, Failed 0, exit 0. Passed row names cover Sqlite and Postgres for BlackoutPeriods and RecurringBlackoutRules (lookup by id, removing an absent id leaves table unchanged), lookup by key sends its key condition to the database, lookup for a connection sends its connection condition to the database (Sqlite), lookup by key gives the single row that filtering all rows gives, saving a changed credential keeps stored token strings byte for byte (Sqlite, Postgres), a changed current licence and a removed licence are read back by the next reader once saved (Sqlite, Postgres). Output shows test names and pass status only: no SQL text, row values, API response bodies or before-change capture. No OptionalFeature or AppSetting rows named in output.",
 "F391": "Workspace public folder is empty; nwdes examine read returned no document for the root. Declared runners are the only probe surfaces: architecture-rules and backend-tests. No declared runner captures HTTP API responses, live SQL statements, caller constructor declarations or pre-change data. Feature charter is None.",
+"F392": "Benjamin Huser-Berta (maintainer)",
+"F393": "2026-11-30T09:30:39Z",
+"F394": "The examiner's declared commands show only test names and pass counts; none shows caller declarations, the SQL sent, or API answers before and after. The maintainer waived this observation gap on 2026-11-30.",
+"F395": "Per-table architecture rules under Architecture/SmallTablePorts, whose failure was observed when each oracle was written (a caller asking for IRepository<X> turns them red); examiner run: 2,743 architecture rules passed.",
+"F396": "2026-11-30T09:30:40Z",
+"F397": "Architecture rules and membership maps that name each reader and store port; PortGivensGuardTest finds every I*Store port by name; full gate 16,293 passed, 0 failed.",
+"F398": "OAuthCredentialAndFeaturePortsArchUnitTest pins the three Feature callers on IFeatureRepository; full gate 16,293 passed, 0 failed.",
+"F399": "Parity tests on SQLite and Postgres show each named read gives the same rows as filtering all rows (92/92 in the examiner run); unchanged API and acceptance suites in the full gate, 16,293 passed, 0 failed.",
 "F4": "The three callers that inject the generic IRepository<Feature> use IFeatureRepository instead",
 "F40": "Which production types depend on IRepository<X> for the slice tables, read from IL of the production assembly",
+"F400": "Parity tests on SQLite and Postgres read every save, add, remove and overwrite back in a new scope, including the licence import through LicenseService, whose falsifier failed on both providers.",
+"F401": "Parity tests named 'sends its key/id/connection condition to the database' pass on SQLite and Postgres; the readers use Where(key == value) on the context, not a filter over all rows.",
 "F41": "A repository obtained through a variable of another type or by reflection",
 "F42": "Rows present after Save in a second scope, including pending changes of other tables",
 "F43": "Whether one or several SQL statements were issued",

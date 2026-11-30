@@ -802,7 +802,113 @@ None.
 
 ### Waivers
 
-None.
+#### E1
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-11-30T09:30:39Z
+```
+
+```text
+The examiner's declared commands show only test names and pass counts; none shows caller declarations, the SQL sent, or API answers before and after. The maintainer waived this observation gap on 2026-11-30.
+```
+
+```text
+Per-table architecture rules under Architecture/SmallTablePorts, whose failure was observed when each oracle was written (a caller asking for IRepository<X> turns them red); examiner run: 2,743 architecture rules passed.
+```
+
+#### E2
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-11-30T09:30:40Z
+```
+
+```text
+The examiner's declared commands show only test names and pass counts; none shows caller declarations, the SQL sent, or API answers before and after. The maintainer waived this observation gap on 2026-11-30.
+```
+
+```text
+Architecture rules and membership maps that name each reader and store port; PortGivensGuardTest finds every I*Store port by name; full gate 16,293 passed, 0 failed.
+```
+
+#### E3
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-11-30T09:30:40Z
+```
+
+```text
+The examiner's declared commands show only test names and pass counts; none shows caller declarations, the SQL sent, or API answers before and after. The maintainer waived this observation gap on 2026-11-30.
+```
+
+```text
+OAuthCredentialAndFeaturePortsArchUnitTest pins the three Feature callers on IFeatureRepository; full gate 16,293 passed, 0 failed.
+```
+
+#### E4
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-11-30T09:30:40Z
+```
+
+```text
+The examiner's declared commands show only test names and pass counts; none shows caller declarations, the SQL sent, or API answers before and after. The maintainer waived this observation gap on 2026-11-30.
+```
+
+```text
+Parity tests on SQLite and Postgres show each named read gives the same rows as filtering all rows (92/92 in the examiner run); unchanged API and acceptance suites in the full gate, 16,293 passed, 0 failed.
+```
+
+#### E5
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-11-30T09:30:40Z
+```
+
+```text
+The examiner's declared commands show only test names and pass counts; none shows caller declarations, the SQL sent, or API answers before and after. The maintainer waived this observation gap on 2026-11-30.
+```
+
+```text
+Parity tests on SQLite and Postgres read every save, add, remove and overwrite back in a new scope, including the licence import through LicenseService, whose falsifier failed on both providers.
+```
+
+#### E6
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-11-30T09:30:40Z
+```
+
+```text
+The examiner's declared commands show only test names and pass counts; none shows caller declarations, the SQL sent, or API answers before and after. The maintainer waived this observation gap on 2026-11-30.
+```
+
+```text
+Parity tests named 'sends its key/id/connection condition to the database' pass on SQLite and Postgres; the readers use Where(key == value) on the context, not a filter over all rows.
+```
 
 ## Charter
 
