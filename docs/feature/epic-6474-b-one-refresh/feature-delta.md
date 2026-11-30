@@ -28,6 +28,8 @@ holds what feature B's DELIVER needs on top.
   "At least 1 minute". Loading and failure: the page's existing looks.
 - Waivers of EXAMINE observation gaps may be recorded in the maintainer's name only when he says so for this Request.
 - S3 save (2026-11-30): the freshness rows save when the admin leaves the field; no save button for them.
+- New install (2026-11-30, at finalize): a fresh database still carries the old refresh rows (Interval 60, Refresh After
+  180), so a new install shows 240 minutes on each level, not 300. Kept: 240 is what a new install refreshed at before.
 
 ## Rigor profile
 

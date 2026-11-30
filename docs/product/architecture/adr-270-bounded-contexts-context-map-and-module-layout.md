@@ -758,7 +758,8 @@ The other event types that existed before this decision now live in the `Contrac
 "Where each event lives" table below shows: `WorkItemTransitioned`, `WorkItemBlocked`, `WorkItemUnblocked`,
 `WorkItemBecameStale`, `FeatureBlocked` and `FeatureUnblocked` in Work Items; `UnitCreated`, `UnitDeleted`
 (which replaced `TeamDeleted` and Bug 6665's `PortfolioDeleted` in Epic 6474 slice 03), `BlackoutConfigurationChanged`, `FeatureOrderingPolicyChanged`, `FeatureRankChanged`,
-`LevelFreshnessChanged` (Epic 6474 slice 16: a level's data freshness value was saved) and
+`LevelFreshnessChanged` (Epic 6474 slice 16: a level's data freshness value was saved), `UnitRefreshRequested`
+(Epic 6474 slice 10: a refresh of a unit was asked for; Forecasting forgets that Portfolio's forecast inputs) and
 `ConnectionFetchShapeChanged` in Organisation set-up. Only `IDomainEvent` stays in the shared kernel.
 
 **Gaps the board found.** They are recorded so the features that need them know where they start; closing them is
@@ -783,7 +784,7 @@ or an updater that is not yet in a module.
 |---|---|
 | `WorkItemTransitioned`, `WorkItemBlocked`, `WorkItemUnblocked`, `WorkItemBecameStale`, `FeatureBlocked`, `FeatureUnblocked`, `TeamDataRefreshed`, `PortfolioFeaturesRefreshed` | Work Items |
 | `PortfolioForecastsUpdated`, `ForecastRoundFinished` | Forecasting |
-| `UnitCreated`, `UnitDeleted`, `BlackoutConfigurationChanged`, `FeatureOrderingPolicyChanged`, `FeatureRankChanged`, `LevelFreshnessChanged` | Organisation set-up (Work Items reacts to `LevelFreshnessChanged` by waking its refresh loop through its own port `IRefreshLoopWakeUp`; `TeamDeleted` and `PortfolioDeleted` were replaced by `UnitDeleted` in Epic 6474 slice 03) |
+| `UnitCreated`, `UnitDeleted`, `UnitRefreshRequested`, `BlackoutConfigurationChanged`, `FeatureOrderingPolicyChanged`, `FeatureRankChanged`, `LevelFreshnessChanged` | Organisation set-up (Work Items reacts to `LevelFreshnessChanged` by waking its refresh loop through its own port `IRefreshLoopWakeUp`; `TeamDeleted` and `PortfolioDeleted` were replaced by `UnitDeleted` in Epic 6474 slice 03) |
 | `ConnectionFetchShapeChanged` | Organisation set-up, because its publisher is the connection save there (this decision first named Tracker integration) |
 
 `ForecastRoundFinished` turns the one command between modules into a reaction: Forecasting says a forecast round
@@ -880,8 +881,9 @@ the maintainer). The refresh process itself is still called sync.
 | Work Item | An item the leaf unit works on | `WorkItem` (and `WorkItemBase`, also the base of `Feature`) | **Overloaded**: a Team's item, any tracker record, and the base type of a Feature. With one item model, "Work Item" in the model means an item on any level, so the leaf's item needs a name of its own: a naming decision for Epic 6455 |
 | Feature | Lighthouse's level-1 unit of work: the item Work Items roll up into and that is forecast. Not SAFe's Feature, which sits a level higher (what Lighthouse calls a Feature, a SAFe customer may call an Epic) | `Feature` | A parent above it is stored as a `Feature` row flagged `IsParentFeature`: one type, two meanings. Since Bug 6665 the clean-up no longer reads the flag; a parent stays while a Feature in a Portfolio names it |
 | Orphaned Feature | A Feature in no Portfolio that no Feature in a Portfolio names as its parent. The clean-up deletes it, after every Portfolio refresh, at start and when a Portfolio is deleted; a parent kept outside every Portfolio keeps only its name, with no remaining work | `OrphanedFeatureCleanupService` | Target: with one unit per item (Epic 6455), "in no Portfolio" becomes "has no unit" |
-| Refresh | Bringing a unit's copy of the work up to date | `TeamUpdater`, `PortfolioUpdater`, `WorkItemService` | Users care that data is fresh and a failure is visible, not about the steps |
-| Default-size guess | The remaining work assumed for a Feature with no children | `IsUsingDefaultFeatureSize` | |
+| Refresh | Bringing a unit's copy of the work up to date | one `UnitUpdater` loop for every unit (Epic 6474 slice 12), running the steps of the unit's level through `IUnitRefreshSteps`; `WorkItemService` | Users care that data is fresh and a failure is visible, not about the steps |
+| Data freshness | How old a unit's data may get before it is refreshed: one value per level, in minutes, set on Refresh & ordering (Epic 6474 slice 16) | `DataFreshness` on the level (Organisation set-up), read through `IDataFreshnessPolicy`; Start Delay is the appsettings key `PeriodicRefresh:StartDelayMinutes` | |
+| Default-size guess | The remaining work assumed for a Feature with no children | `IsUsingDefaultFeatureSize`; the Portfolio's settings for it are Work Items' own record `DefaultSizeGuess` keyed by the Portfolio id (Epic 6474 slice 10) | |
 
 ### Flow metrics
 
@@ -903,6 +905,7 @@ the maintainer). The refresh process itself is still called sync.
 | Write-back round | One pass that decides which dates and fields are written back to the tracker, and when, from Forecasting's dates and Work Items' fields; the tracker-specific translation stays in Tracker integration (`IWriteBackTarget`) | `WriteBackService`, `WriteBackCollector`, `WriteBackRound`, `WriteBackTriggerService` in `Modules.Forecasting.Application.WriteBack` | None; named after the code since Story 6657 |
 | Feature WIP | How many Features the leaf unit works on at once; the simulation's parallelism; a whole number of at least 1 (Story 6737) | `FeatureWip` in `LeafCapacity` | Leaf only. Lives in the leaf capacity since Epic 6474 slice 07; `FeatureWIP` on `Team` is still written as a copy for the previous release |
 | Leaf capacity | A leaf unit's forecasting inputs: Feature WIP, the throughput window (days or fixed dates) and the forecast filter rules, one record per Team keyed by its id | `LeafCapacity`, table `LeafCapacities`, `ILeafCapacityStore` | Since Epic 6474 slice 07. The forecast run, its fingerprint and its filter read it; the readers outside the forecast run (the Team payload, SLE, the Refinement need, process behaviour, the manual How Many) still read the Team columns, which hold the same values until the release that stops writing them |
+| Forecast fingerprint | What a Portfolio's last forecast was computed from, so an unchanged Portfolio is not forecast again | `ForecastFingerprint`, table `ForecastFingerprints`, one record per Portfolio keyed by its id (Epic 6474 slice 10); a refresh request forgets it through `UnitRefreshRequested` | |
 
 ### Promises
 
@@ -928,6 +931,7 @@ the maintainer). The refresh process itself is still called sync.
 | Member | A person with a role on one unit | Team member, Portfolio member | Becomes per unit on any level |
 | System-wide rule | A rule that gives a role on every unit at once, including units created later: an SSO group mapped to Viewer on all or Admin on all, or the everyone signed in switch. Only a System Admin changes it | A group mapping on the `AllUnits` scope; `EveryoneSignedInSetting` | |
 | Everyone signed in | The opt-in switch that gives Viewer on all to every signed-in person. Off after install; it can only say view | `EveryoneSignedInSetting` | |
+| Free-tier limit | How many units of a level the free tier allows: 3 at the leaf, 1 at the Feature level; a refusal names the level's configured unit word (Epic 6474 slice 13) | `DefaultFreeTierLimit` (Licensing `Contracts`, read by the refresh eligibility too), `FreeTierLimits`, `FreeTierLimit` | |
 | Viewer on all | Read on every unit, and vote and comment on Refinement; no edit, create or delete | `Viewer` on the `AllUnits` scope | |
 | Admin on all | The admin role on every unit: edit settings and manage the unit's members, but not create, clone or delete a unit, and not System Admin work | `UnitAdmin` on the `AllUnits` scope | |
 | Applies to | The part of a rule that says which units it covers. "All Teams and Portfolios" is its first and only value, so another could be added without changing the read check | `PermissionScopeType`, `AppliesTo` | |
