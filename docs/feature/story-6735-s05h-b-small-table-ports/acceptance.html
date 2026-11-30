@@ -542,10 +542,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P3</p>
 
-<pre><code>The refresh log service is exercised through its existing unit tests after its dependency changes
+<pre><code>The refresh log service is exercised through its existing unit tests after its dependency changed from the repository to the named store
 </code></pre>
 
-<pre><code>The existing refresh-log service cases stay green
+<pre><code>The existing refresh-log service cases stay green; the craft swapped the repository mock for the store mock and kept every assertion
 </code></pre>
 
 <pre><code>No user sees any change in logging, listing or removing refresh logs
@@ -559,7 +559,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>RefreshLogServiceTest</p>
 
-<pre><code>A service that changed its answers would still pass the store cases on its own; the unchanged unit cases carry the preserved behaviour
+<pre><code>A service that changed its answers would still pass the store cases on its own; the unit cases with unchanged assertions carry the preserved behaviour
 </code></pre>
 
 <h6>Obligations</h6>

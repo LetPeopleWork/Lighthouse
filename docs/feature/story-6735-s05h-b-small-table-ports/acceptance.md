@@ -445,11 +445,11 @@ A prune over the whole table or over the type alone would pass the single-entity
 P3
 
 ```text
-The refresh log service is exercised through its existing unit tests after its dependency changes
+The refresh log service is exercised through its existing unit tests after its dependency changed from the repository to the named store
 ```
 
 ```text
-The existing refresh-log service cases stay green
+The existing refresh-log service cases stay green; the craft swapped the repository mock for the store mock and kept every assertion
 ```
 
 ```text
@@ -465,7 +465,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application
 RefreshLogServiceTest
 
 ```text
-A service that changed its answers would still pass the store cases on its own; the unchanged unit cases carry the preserved behaviour
+A service that changed its answers would still pass the store cases on its own; the unit cases with unchanged assertions carry the preserved behaviour
 ```
 
 ###### Obligations
