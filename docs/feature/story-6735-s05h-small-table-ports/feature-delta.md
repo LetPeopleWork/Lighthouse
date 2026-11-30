@@ -421,6 +421,14 @@ Platform lane   ──┘     GetById/GetByPredicate Platform lane   ──► I
   membership and published-contract maps (`TrackerIntegrationMembership.cs`, `ContextContractsMembership.cs`,
   `TrackerIntegrationPublishesItsContractsArchUnitTest.cs`) list every type a module owns, and their tests fail on
   an unlisted one. A slice that creates a port or an adapter adds exactly those types there. Raised by the S4 crafter.
+- **The licence overwrite moves into the licence service (host, engineering choice, 2026-11-30).** Today
+  `LicenseInformationRepository.Add` is an upsert: with a row present it copies the imported fields onto the first
+  row and updates it. The design keeps `ILicenseStore` free of rules (`Current`, `Add`, `Remove`, `Save`) and leaves
+  what a licence means to `ILicenseService`. So `LicenseService` does the overwrite itself: `Current()`, then copy the
+  fields onto it, or `Add` when there is none, then `Save`. Behaviour stays the same. The overwrite pin that lives in
+  `LicenseInformationRepositoryTest` (`Add_ExistingLicense_OverwritesLicense`, `Add_NoLicense_AddsNewLicense`) moves
+  down to `LicenseServiceTest` on a fake store, in the same commit that deletes the repository test. Raised by the S5
+  acceptance designer.
 
 ## Resume here (written 2026-11-29 for the next session: new worktree, maybe another machine, all on `main`)
 
