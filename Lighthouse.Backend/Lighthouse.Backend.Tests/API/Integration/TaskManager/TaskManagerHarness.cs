@@ -254,6 +254,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
                 UpdateTime = sp.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime,
             };
 
+            // Seeded as this release writes a unit: a start would otherwise read the type as one an older release
+            // added that the connection does not list, and leave the Team needing item types, so it never refreshes.
+            team.ReadOnly(team.WorkItemTypes, needsItemTypes: false);
+
             var repository = sp.GetRequiredService<IRepository<Team>>();
             repository.Add(team);
             repository.Save().GetAwaiter().GetResult();
@@ -279,6 +283,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
                 DoneStates = ["Done"],
                 UpdateTime = sp.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime,
             };
+
+            portfolio.ReadOnly(portfolio.WorkItemTypes, needsItemTypes: false);
 
             var repository = sp.GetRequiredService<IRepository<Portfolio>>();
             repository.Add(portfolio);
