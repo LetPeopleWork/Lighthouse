@@ -12,13 +12,33 @@ namespace Lighthouse.Backend.API
     [Route("api/v1/[controller]")]
     [Route("api/latest/[controller]")]
     [ApiController]
+#pragma warning disable S6960 // The design keeps the per-level freshness routes on the settings controller beside the ordering routes, so it serves the two settings the Organization page edits.
     public class AppSettingsController : ControllerBase
+#pragma warning restore S6960
     {
         private readonly IAppSettingService appSettingService;
 
-        public AppSettingsController(IAppSettingService appSettingService)
+        private readonly ILevelFreshnessSettings levelFreshnessSettings;
+
+        public AppSettingsController(IAppSettingService appSettingService, ILevelFreshnessSettings levelFreshnessSettings)
         {
             this.appSettingService = appSettingService;
+            this.levelFreshnessSettings = levelFreshnessSettings;
+        }
+
+        [HttpGet("DataFreshness")]
+        [RbacGuard]
+        public ActionResult<IEnumerable<DataFreshnessDto>> GetDataFreshness()
+        {
+            return Ok(appSettingService.GetTeamDataRefreshSettings());
+        }
+
+        [HttpPut("DataFreshness")]
+        [RbacGuard]
+        public async Task<ActionResult> UpdateDataFreshness(DataFreshnessDto freshness, CancellationToken cancellationToken)
+        {
+            await levelFreshnessSettings.Save(freshness.LevelId, freshness.MaxAgeMinutes, cancellationToken);
+            return Ok();
         }
 
         [HttpGet("FeatureRefresh")]

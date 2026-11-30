@@ -16,10 +16,13 @@ namespace Lighthouse.Backend.Tests.API
     {
         private Mock<IAppSettingService> appSettingServiceMock;
 
+        private Mock<ILevelFreshnessSettings> levelFreshnessSettingsMock;
+
         [SetUp]
         public void Setup()
         {
             appSettingServiceMock = new Mock<IAppSettingService>();
+            levelFreshnessSettingsMock = new Mock<ILevelFreshnessSettings>();
         }
 
         [Test]
@@ -127,7 +130,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private AppSettingsController CreateSubject()
         {
-            return new AppSettingsController(appSettingServiceMock.Object);
+            return new AppSettingsController(appSettingServiceMock.Object, levelFreshnessSettingsMock.Object);
         }
 
         /// <summary>
