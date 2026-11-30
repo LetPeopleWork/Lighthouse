@@ -22,7 +22,6 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
-using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
@@ -158,33 +157,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             dbContext.Portfolios.AddRange(
                 APortfolio("Checkout", jira, TrackerRecords.CheckoutQuery, ["Epic", "Change"]),
                 APortfolio("Roadmap", azureDevOps, TrackerRecords.RoadmapQuery, ["Epic"]));
-            dbContext.SaveChanges();
-        }
-
-        /// <summary>The six refresh rows of the previous release, as its settings page stored them.</summary>
-        public static void WriteTheRefreshSettingsOfThePreviousRelease(IServiceProvider services, RefreshSettings teams, RefreshSettings features)
-        {
-            var dbContext = services.GetRequiredService<LighthouseAppContext>();
-            dbContext.AppSettings.AddRange(
-                new AppSetting { Id = 0, Key = AppSettingKeys.TeamDataRefreshInterval, Value = teams.Interval.ToString(CultureInfo.InvariantCulture) },
-                new AppSetting { Id = 1, Key = AppSettingKeys.TeamDataRefreshAfter, Value = teams.RefreshAfter.ToString(CultureInfo.InvariantCulture) },
-                new AppSetting { Id = 2, Key = AppSettingKeys.TeamDataRefreshStartDelay, Value = teams.StartDelay.ToString(CultureInfo.InvariantCulture) },
-                new AppSetting { Id = 3, Key = AppSettingKeys.FeaturesRefreshInterval, Value = features.Interval.ToString(CultureInfo.InvariantCulture) },
-                new AppSetting { Id = 4, Key = AppSettingKeys.FeaturesRefreshAfter, Value = features.RefreshAfter.ToString(CultureInfo.InvariantCulture) },
-                new AppSetting { Id = 5, Key = AppSettingKeys.FeaturesRefreshStartDelay, Value = features.StartDelay.ToString(CultureInfo.InvariantCulture) });
-            dbContext.SaveChanges();
-        }
-
-        /// <summary>One Team and one Portfolio on one Jira connection, as the previous release stored them.</summary>
-        public static void WriteOneTeamAndOnePortfolio(IServiceProvider services)
-        {
-            var dbContext = services.GetRequiredService<LighthouseAppContext>();
-            var jira = Connection(WorkTrackingSystems.Jira, "letpeoplework.atlassian.net");
-            dbContext.WorkTrackingSystemConnections.Add(jira);
-            dbContext.SaveChanges();
-
-            dbContext.Teams.Add(ATeam("Payments", jira, TrackerRecords.PaymentsQuery, ["User Story", "Bug"]));
-            dbContext.Portfolios.Add(APortfolio("Checkout", jira, TrackerRecords.CheckoutQuery, ["Epic"]));
             dbContext.SaveChanges();
         }
 
