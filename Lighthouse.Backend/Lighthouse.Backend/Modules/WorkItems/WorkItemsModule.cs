@@ -2,10 +2,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.WorkItems.Adapters.Background;
 using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
 using Lighthouse.Backend.Modules.WorkItems.Adapters.Startup;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Application.Dependencies;
-using Lighthouse.Backend.Modules.WorkItems.Application.Policies;
-using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Modules.WorkItems.Application;
 using Lighthouse.Backend.Modules.WorkItems.Application.Refresh;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
@@ -36,7 +33,6 @@ namespace Lighthouse.Backend.Modules.WorkItems
             serviceCollection.AddSingleton(services => (IUnitRefreshSteps)services.GetRequiredService<IPortfolioUpdater>());
             serviceCollection.AddSingleton<RefreshLoopWakeUp>();
             serviceCollection.AddSingleton<IRefreshLoopWakeUp>(services => services.GetRequiredService<RefreshLoopWakeUp>());
-            serviceCollection.AddScoped<IDomainEventHandler<LevelFreshnessChanged>, LevelFreshnessChangedWakeUpHandler>();
             serviceCollection.AddSingleton<UnitUpdater>();
             serviceCollection.AddSingleton<IUnitRefresh>(services => services.GetRequiredService<UnitUpdater>());
             serviceCollection.AddHostedService(services => services.GetRequiredService<UnitUpdater>());

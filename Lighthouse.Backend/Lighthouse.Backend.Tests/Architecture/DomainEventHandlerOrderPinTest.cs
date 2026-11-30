@@ -60,6 +60,11 @@ namespace Lighthouse.Backend.Tests.Architecture
             "UnitRefreshRequestedForecastInputsInvalidationHandler",
         ];
 
+        private static readonly string[] LevelFreshnessChangedOrder =
+        [
+            "LevelFreshnessChangedWakeUpHandler",
+        ];
+
         private static readonly string[] UnitDeletedOrder =
         [
             "TeamDeletedRefreshLogCleanupHandler",
@@ -93,6 +98,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 typeof(FeatureOrderingPolicyChanged),
                 typeof(FeatureRankChanged),
                 typeof(UnitRefreshRequested),
+                typeof(LevelFreshnessChanged),
                 typeof(UnitDeleted),
                 typeof(PortfolioForecastsUpdated));
         }
@@ -151,6 +157,17 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(handedOut, Is.EqualTo(UnitRefreshRequestedOrder),
                 "The handlers of a refresh request are not the forecast inputs invalidation alone. " +
                 "Without that registration, a refresh someone asked for confirms the forecasts against old data instead of computing them again. " +
+                "Register the handler in the ordered block of the start-up code, or, if the change is intended, change the list in this test in the same commit and say why.");
+        }
+
+        [Test]
+        public void HandlersOfAFreshnessChange_AreTheRefreshLoopWakeUpAlone()
+        {
+            var handedOut = HandlersInTheOrderTheContainerHandsThemOut<LevelFreshnessChanged>();
+
+            Assert.That(handedOut, Is.EqualTo(LevelFreshnessChangedOrder),
+                "The handlers of a data freshness change are not the refresh loop wake-up alone. " +
+                "Without that registration, a unit whose data is already older than the new value waits for the loop's next round instead of refreshing now. " +
                 "Register the handler in the ordered block of the start-up code, or, if the change is intended, change the list in this test in the same commit and say why.");
         }
 
