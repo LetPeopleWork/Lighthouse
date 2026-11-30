@@ -13,6 +13,7 @@ using Lighthouse.Backend.Modules.Promises;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHealth;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.WorkItems;
+using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
 using Lighthouse.Backend.Modules.WorkItems.Application;
 using Lighthouse.Backend.Modules.WorkItems.Application.Refresh;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
@@ -356,7 +357,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 services.AddScoped<IRepository<Team>, TeamRepository>();
                 services.AddScoped<IPortfolioRepository, PortfolioRepository>();
                 services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<IPortfolioRepository>());
-                services.AddScoped<IRepository<RefreshLog>, RefreshLogRepository>();
+                services.AddScoped<IRefreshLogStore, RefreshLogStore>();
                 services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
                 services.AddScoped<IRepository<TerminologyEntry>, TerminologyRepository>();
                 services.AddScoped<TerminologySeeder>();
