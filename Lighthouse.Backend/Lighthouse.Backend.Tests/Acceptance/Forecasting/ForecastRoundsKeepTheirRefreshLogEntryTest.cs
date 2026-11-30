@@ -9,6 +9,8 @@ using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.Forecasting.Application.WriteBack;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
@@ -317,8 +319,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             services.AddScoped<IFeatureRepository, FeatureRepository>();
             services.AddScoped<IFeatureOrdering, FeatureOrdering>();
             services.AddScoped<IFeatureOrderingPolicyProvider, FeatureOrderingPolicyProvider>();
-            services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOptionalFeatureReader, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OptionalFeatureReader>();
-            services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures.IOptionalFeatureStore, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OptionalFeatureStore>();
+            services.AddScoped<IOptionalFeatureReader, OptionalFeatureReader>();
+            services.AddScoped<IOptionalFeatureStore, OptionalFeatureStore>();
             services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
             services.AddScoped<IRepository<RefreshLog>, RefreshLogRepository>();
 

@@ -22,6 +22,7 @@ using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
@@ -356,8 +357,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             services.AddScoped<IFeatureRepository, FeatureRepository>();
             services.AddScoped<IFeatureOrdering, FeatureOrdering>();
             services.AddScoped<IFeatureOrderingPolicyProvider, FeatureOrderingPolicyProvider>();
-            services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOptionalFeatureReader, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OptionalFeatureReader>();
-            services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures.IOptionalFeatureStore, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OptionalFeatureStore>();
+            services.AddScoped<IOptionalFeatureReader, OptionalFeatureReader>();
+            services.AddScoped<IOptionalFeatureStore, OptionalFeatureStore>();
             services.AddScoped<IWorkItemRepository, WorkItemRepository>();
             services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();
             services.AddScoped<IBlackoutPeriodStore, BlackoutPeriodStore>();

@@ -26,6 +26,7 @@ using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures;
 using Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies;
 using Lighthouse.Backend.Modules.WorkItems.Application;
 using Lighthouse.Backend.Modules.WorkItems.Application.Dependencies;
@@ -294,8 +295,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             services.AddScoped<IFeatureRepository, FeatureRepository>();
             services.AddScoped<IFeatureOrdering, FeatureOrdering>();
             services.AddScoped<IFeatureOrderingPolicyProvider, FeatureOrderingPolicyProvider>();
-            services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOptionalFeatureReader, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OptionalFeatureReader>();
-            services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures.IOptionalFeatureStore, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OptionalFeatureStore>();
+            services.AddScoped<IOptionalFeatureReader, OptionalFeatureReader>();
+            services.AddScoped<IOptionalFeatureStore, OptionalFeatureStore>();
             services.AddScoped<ISizingLogRepository, SizingLogRepository>();
             services.AddScoped<IBlackoutPeriodStore, BlackoutPeriodStore>();
             services.AddScoped<IRecurringBlackoutRuleStore, RecurringBlackoutRuleStore>();

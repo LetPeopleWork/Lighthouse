@@ -10,6 +10,7 @@ using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Application;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
@@ -447,8 +448,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.NamedCycleTime
                 services.AddScoped<IFeatureRepository, FeatureRepository>();
                 services.AddScoped<IFeatureOrdering, FeatureOrdering>();
                 services.AddScoped<IFeatureOrderingPolicyProvider, FeatureOrderingPolicyProvider>();
-                services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOptionalFeatureReader, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OptionalFeatureReader>();
-                services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures.IOptionalFeatureStore, Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.OptionalFeatureStore>();
+                services.AddScoped<IOptionalFeatureReader, OptionalFeatureReader>();
+                services.AddScoped<IOptionalFeatureStore, OptionalFeatureStore>();
                 services.AddScoped<IFeatureStateTransitionRepository, FeatureStateTransitionRepository>();
                 services.AddScoped<IWorkItemRepository, WorkItemRepository>();
                 services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();
