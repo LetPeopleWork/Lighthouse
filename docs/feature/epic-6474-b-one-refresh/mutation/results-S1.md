@@ -3,9 +3,10 @@
 Run 2026-11-30 against branch `wip/epic-6474-feature-b-s1` @ `322284317` (S1 at `919346e82` plus the tests below); S1's changes are
 `289ecc1d9..HEAD`. Gate is 80 % kill rate on each stack touched.
 
-**Run A meets the gate after its kill round:** 90.91 % (30 of 33) on the lines S1 changed in its eight files, up from 78.79 % (26 of
-33); the three survivors left are equivalent. Run B was started and stopped at 25 minutes without a score, so S1's
-full-scope figure is still open.
+**S1 meets the gate: 90.91 % (70 of 77) on the lines S1 changed, across all 20 changed files**, combining run A with its kill
+round (30 of 33) and runs B1 and B2 with B1's kill round (40 of 44). The seven survivors left are equivalent, or sit in EF model
+configuration that Stryker cannot reach (see run B2). Run B was first started as one run and stopped at 25 minutes without a score; it was
+then split into B1 and B2, which both finished.
 
 | stack | run | score | tested | killed | survived | timeout | no coverage | wall clock |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -16,6 +17,14 @@ full-scope figure is still open.
 | Backend | run A kill round, changed lines only | 75.00 % | 12 | 9 | 3 | 0 | 0 | — |
 | Backend | **run A combined, changed lines** (run A's 33, with the kill round's results for its 3 files) | **90.91 %** | 33 | 30 | 3 | 0 | 0 | — |
 | Backend | run B, 12 files (Forecasting, context, Portfolio, Teams, unit settings), `stryker.6474b.S1.backend.runB.json` | — | 585 to test | — | — | — | — | stopped at 25 min, no score |
+| Backend | run B1, 9 files (`stryker.6474b.S1.backend.runB1.json`), all lines | 74.21 % | 159 | 118 | 27 | 0 | 14 | 3 m 37 s |
+| Backend | run B1, changed lines only | 86.84 % | 38 | 33 | 3 | 0 | 2 | — |
+| Backend | run B1 kill round, 1 file (`stryker.6474b.S1.backend.killB1.json`), all lines | 92.00 % | 25 | 23 | 2 | 0 | 0 | 2 m 49 s |
+| Backend | run B1 kill round, changed lines only | 95.83 % | 24 | 23 | 1 | 0 | 0 | — |
+| Backend | run B2, 3 files (`stryker.6474b.S1.backend.runB2.json`), all lines | 36.26 % | 513 | 182 | 245 | 4 | 82 | 12 m 35 s |
+| Backend | run B2, changed lines only | 50.00 % | 6 | 3 | 3 | 0 | 0 | — |
+| Backend | **run B combined, changed lines** (B1's 38 with its kill round for the store, and B2's 6) | **90.91 %** | 44 | 40 | 4 | 0 | 0 | — |
+| Backend | **S1 full scope, changed lines** (run A combined and run B combined) | **90.91 %** | 77 | 70 | 7 | 0 | 0 | — |
 | Frontend | N/A: S1 changed no frontend file | — | — | — | — | — | — | — |
 
 "Changed lines" counts mutants on lines `git diff -U0 289ecc1d9 HEAD` marks as added or changed; Stryker.NET mutates whole files, so the
@@ -24,7 +33,9 @@ which is the 511 less the 28 without coverage.
 
 Configs, run from `Lighthouse.Backend/Lighthouse.Backend.Tests/` as
 `dotnet stryker --config-file ../../docs/feature/epic-6474-b-one-refresh/mutation/<config> --output <folder>`:
-`stryker.6474b.S1.backend.json` (the stopped 20-file attempt), `stryker.6474b.S1.backend.runA.json`, `stryker.6474b.S1.backend.killA.json`.
+`stryker.6474b.S1.backend.json` (the stopped 20-file attempt), `stryker.6474b.S1.backend.runA.json`, `stryker.6474b.S1.backend.killA.json`,
+`stryker.6474b.S1.backend.runB.json` (stopped), `stryker.6474b.S1.backend.runB1.json`, `stryker.6474b.S1.backend.killB1.json`,
+`stryker.6474b.S1.backend.runB2.json`.
 
 ## Backend
 
@@ -120,3 +131,64 @@ Files: `API/ForecastController.cs`, `API/TeamsController.cs`, `Data/LighthouseAp
 `Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandler.cs`, `Domain/ForecastFingerprint.cs`, plus
 `Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs`. Its filter takes the remaining classes of `stryker.6474b.S1.backend.json`
 and the three new Forecasting test classes.
+
+## Runs B1 and B2
+
+Run B was split in two, each capped at 25 minutes, with run A's exclusion tail (no acceptance suite) and `coverage-analysis: perTest`.
+Each filter takes only the unit-test classes that name a mutated type; classes that reach those types only indirectly are left out.
+Both runs started once no other test or Stryker process was running on the machine; another session's runs were still starting and
+stopping around them, so the load varied.
+
+- **B1**, run 2026-11-30 10:36 @ `d6c5c446c`: `ForecastController`, `TeamsController`, `Models/Portfolio.cs`, and in Forecasting
+  `ForecastInputsForgottenAtStartSeeder`, `ForecastInputFingerprintStore`, `ForecastFingerprintSeeder`,
+  `UnitRefreshRequestedForecastInputsInvalidationHandler`, `ForecastFingerprint`, plus `UnitSettingsService`, against ten classes:
+  `ForecastControllerCalendarDayAnchorTest`, `ForecastControllerTest`, `TeamsControllerTest`, `PortfolioTest`,
+  `ForecastInputsForgottenAtStartSeederTests`, `ForecastFingerprintSeederTest`,
+  `UnitRefreshRequestedForecastInputsInvalidationHandlerTest`, `ForecastFingerprintTest`, `UnitSettingsServiceTest` and
+  `ForecastConfirmationRepositoryRelationalTest` (the only class that names the store). 145 mutants tested.
+- **B2**, run 2026-11-30 10:44 @ `d6c5c446c`: `Data/LighthouseAppContext.cs`, `ForecastUpdater.cs`, `ForecastService.cs`, against the
+  seven `ForecastService*`/joint-forecast classes of run B, `ForecastRunThatCannotEndTest`, `ForecastUpdaterTest` and
+  `ForecastConfirmationRepositoryRelationalTest`. 85 classes name `LighthouseAppContext`; only the last one exercises the lines S1 added
+  to it (the fingerprint table), so the others are left out. A plain `dotnet test --no-build` of the filter ran 159 tests in 10 s, so it
+  was not narrowed further. 431 mutants tested.
+
+### Per file, B1 and B2 (changed lines)
+
+| file | all lines: score / tested / killed / survived / timeout / no cov | changed lines: same |
+| --- | --- | --- |
+| `API/ForecastController.cs` | 77.36 % / 53 / 41 / 12 / 0 / 0 | 100.00 % / 2 / 2 / 0 / 0 / 0 |
+| `API/TeamsController.cs` | 63.16 % / 38 / 24 / 10 / 0 / 4 | 100.00 % / 1 / 1 / 0 / 0 / 0 |
+| `Models/Portfolio.cs` | 27.27 % / 11 / 3 / 2 / 0 / 6 | — / 0 (S1 lines carry no mutant) |
+| `Modules/Forecasting/Adapters/Background/ForecastInputsForgottenAtStartSeeder.cs` | 100.00 % / 1 / 1 / 0 / 0 / 0 | — / 0 |
+| `Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs`, B1 | 76.00 % / 25 / 19 / 3 / 0 / 3 | 79.17 % / 24 / 19 / 3 / 0 / 2 |
+| the same, after kill round B1 | 92.00 % / 25 / 23 / 2 / 0 / 0 | 95.83 % / 24 / 23 / 1 / 0 / 0 |
+| `Modules/Forecasting/Adapters/Startup/ForecastFingerprintSeeder.cs` | 100.00 % / 5 / 5 / 0 / 0 / 0 | 100.00 % / 5 / 5 / 0 / 0 / 0 |
+| `Modules/Forecasting/Application/Policies/UnitRefreshRequestedForecastInputsInvalidationHandler.cs` | 100.00 % / 4 / 4 / 0 / 0 / 0 | 100.00 % / 4 / 4 / 0 / 0 / 0 |
+| `Modules/Forecasting/Domain/ForecastFingerprint.cs` | no mutant | — |
+| `Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs` | 95.45 % / 22 / 21 / 0 / 0 / 1 | 100.00 % / 2 / 2 / 0 / 0 / 0 |
+| `Data/LighthouseAppContext.cs` | 14.20 % / 345 / 49 / 216 / 0 / 80 | 40.00 % / 5 / 2 / 3 / 0 / 0 |
+| `Modules/Forecasting/Adapters/Background/ForecastUpdater.cs` | 90.91 % / 77 / 68 / 5 / 2 / 2 | 100.00 % / 1 / 1 / 0 / 0 / 0 |
+| `Modules/Forecasting/Application/ForecastService.cs` | 73.63 % / 91 / 65 / 24 / 2 / 0 | — / 0 (S1 lines carry no mutant) |
+
+### Kill round B1
+
+Run B2's figure was not known yet when this round was planned; with it, run B stood at 36 of 44 (81.82 %) before the round. The round
+went to the one file with survivors on changed lines, `ForecastInputFingerprintStore.cs`, re-run alone with `stryker.6474b.S1.backend.killB1.json`
+against `ForecastConfirmationRepositoryRelationalTest` (2 m 49 s). Tests added in commit `03e9136ee` on that class's SQLite harness, no
+host, each seen red on one compiling break of the production line it pins and the line put back (`git diff` of production empty afterwards):
+
+| test | pins | break that turned it red |
+| --- | --- | --- |
+| `A_first_record_is_kept_in_the_fingerprint_record_and_not_only_in_the_Portfolio` | a first record inserts the fingerprint row (`Read` falls back to the column, so nothing else saw it missing) | line 58, the `INSERT` replaced by `await Task.CompletedTask;` |
+| `Each_Portfolio_reads_back_its_own_recorded_inputs` | `Read` finds the record of the Portfolio asked for | line 23, `==` → `!=` |
+| `A_record_written_inside_a_callers_transaction_is_undone_with_that_transaction` | the store writes inside a caller's open transaction, so its rollback undoes the record | line 98, `is not null` → `is null`; line 99, the branch's `return await write();` replaced by `_ = write;` (both throw "already in a transaction") |
+
+### Survivors left on changed lines, all runs B
+
+| location | mutation | verdict |
+| --- | --- | --- |
+| `ForecastInputFingerprintStore.cs:89` | `return true` → `return false` inside `Forget` | equivalent: both callers, `Invalidate` and `InvalidateAll`, return a plain `Task` and drop the value; it exists only to share `InOneTransaction` with `TrySet` |
+| `LighthouseAppContext.cs:349` | `ValueGeneratedNever()` removed | equivalent, as `DefaultSizeGuessConfiguration.cs:17` in kill round A: the key is also the foreign key to the Portfolio, and EF's convention generates no value for such a key |
+| `LighthouseAppContext.cs:344` | `ApplyConfigurationsFromAssembly(...)` removed | not reachable by Stryker: EF builds the model once per context type and process and caches it, so a mutant switched on in `OnModelCreating` after the first model build in a test host changes nothing. The line is pinned outside Stryker by `DefaultSizeGuessConfigurationTest` (the table name only exists through it) |
+| `LighthouseAppContext.cs:350` | the `HasOne(...).WithOne()...OnDelete(Cascade)` relationship removed | not reachable by Stryker, the same model cache. No test added in this round: a kill needs a fresh model per test, which the harnesses do not build |
+
