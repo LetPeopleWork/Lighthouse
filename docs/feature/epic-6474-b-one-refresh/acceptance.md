@@ -661,6 +661,198 @@ the handler registered only by the test harness and never by the product
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P2
+
+```text
+On the upgrade installation every Team and then every Portfolio is refreshed one unit at a time through the one refresh
+```
+
+```text
+Every pinned number and When forecast equals the recorded file; each Team is queued as a Team update and publishes its refreshed data once; each Portfolio is queued as a Features update, publishes its refreshed Features, then queues its forecast once, which publishes its updated forecasts
+```
+
+```text
+Nobody sees a different number, forecast or refresh event after the two refreshes become one
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneRefreshPerUnitTest\.cs
+
+Every\_Team\_and\_Portfolio\_shows\_the\_recorded\_numbers\_and\_publishes\_todays\_events\_in\_order\_when\_refreshed\_one\_unit\_at\_a\_time
+
+```text
+the forecast is queued from a handler of the refreshed Features before the Delivery save, as long as the queue and event order stays the same; no Delivery exists on the fixture to mark the save
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+A Team is asked for again while its refresh runs
+```
+
+```text
+The Team refreshes exactly once more, after the running refresh
+```
+
+```text
+A refresh asked for during a running one is neither lost nor run twice
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneRefreshPerUnitTest\.cs
+
+A\_Team\_asked\_for\_again\_while\_it\_refreshes\_refreshes\_exactly\_once\_more
+
+```text
+the follow-up runs through the scenario queue, so coalescing beyond one follow-up is the queue's own and is not observed here
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+With Premium, a Team marked as needing item types and another Team are refreshed
+```
+
+```text
+The marked Team publishes no refreshed data and keeps its Work Items and last refresh time; the other Team reads its Work Items
+```
+
+```text
+A unit that cannot refresh yet keeps what it showed, and the others still refresh
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneRefreshPerUnitTest\.cs
+
+A\_Team\_that\_needs\_item\_types\_is\_skipped\_and\_keeps\_its\_data\_while\_another\_Team\_refreshes
+
+```text
+the skipped Team is still queued as long as none of its steps runs
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Without Premium, on an installation with five Teams, a Team is refreshed
+```
+
+```text
+The Team publishes no refreshed data and keeps its Work Items and last refresh time
+```
+
+```text
+Beyond the free tier a Team is not refreshed and keeps what it showed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneRefreshPerUnitTest\.cs
+
+A\_Team\_beyond\_the\_three\_Teams\_of\_the\_free\_tier\_is\_skipped\_and\_keeps\_its\_data\_without\_Premium
+
+```text
+no refresh happens at all; this row passes before the change and only guards the skip, the eligible contrast sits in the item-types row
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The one rule is asked for a Team or a Portfolio, with and without Premium, at and just above the level's free-tier limit
+```
+
+```text
+Skipped as beyond the free tier only without Premium and above three Teams or one Portfolio; otherwise refresh
+```
+
+```text
+The free tier limits stay three Teams and one Portfolio
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneRefreshPerUnitTest\.cs
+
+A\_unit\_refreshes\_unless\_its\_level\_holds\_more\_units\_than\_the\_free\_tier\_allows\_without\_Premium
+
+```text
+a limit checked as at-or-above on a count of zero, which the finite table does not reach
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P2
+
+```text
+The architecture rules run over the built product
+```
+
+```text
+No new edge or caller on a list that only shrinks; the level steps stay the listed update pipelines; new Work Items types reach other contexts only through Contracts
+```
+
+```text
+The structure the product is checked against does not loosen
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemsModuleBoundariesArchUnitTest\.cs
+
+WorkItemsModuleBoundariesArchUnitTest
+
+```text
+an edge that a rule's existing allow-list already names
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

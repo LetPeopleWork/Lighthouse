@@ -364,12 +364,120 @@
 "stimulus": "F458",
 "user_result": "F460"
 }
+],
+"S2": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F140",
+"L4/F141"
+],
+"still_passes_if": "F537",
+"test": "Every_Team_and_Portfolio_shows_the_recorded_numbers_and_publishes_todays_events_in_order_when_refreshed_one_unit_at_a_time",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs"
+},
+"expected": "F535",
+"stimulus": "F534",
+"user_result": "F536"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F142"
+],
+"still_passes_if": "F541",
+"test": "A_Team_asked_for_again_while_it_refreshes_refreshes_exactly_once_more",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs"
+},
+"expected": "F539",
+"stimulus": "F538",
+"user_result": "F540"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F137"
+],
+"still_passes_if": "F545",
+"test": "A_Team_that_needs_item_types_is_skipped_and_keeps_its_data_while_another_Team_refreshes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs"
+},
+"expected": "F543",
+"stimulus": "F542",
+"user_result": "F544"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F134"
+],
+"still_passes_if": "F549",
+"test": "A_Team_beyond_the_three_Teams_of_the_free_tier_is_skipped_and_keeps_its_data_without_Premium",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs"
+},
+"expected": "F547",
+"stimulus": "F546",
+"user_result": "F548"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F133",
+"L3/F134",
+"L3/F135",
+"L3/F136"
+],
+"still_passes_if": "F553",
+"test": "A_unit_refreshes_unless_its_level_holds_more_units_than_the_free_tier_allows_without_Premium",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs"
+},
+"expected": "F551",
+"stimulus": "F550",
+"user_result": "F552"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T7"
+],
+"still_passes_if": "F557",
+"test": "WorkItemsModuleBoundariesArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F555",
+"stimulus": "F554",
+"user_result": "F556"
+}
 ]
 },
 "counters": {
 "D": 6,
 "E": 9,
-"F": 533,
+"F": 557,
 "K": 6,
 "L": 13,
 "N": 21,
@@ -3636,6 +3744,30 @@
 "F531": "No preserving move is needed: the round wrapper stays in UpdateServiceBase and the step bodies stay in TeamUpdater and PortfolioUpdater. Per touched file: UpdateServiceBase.cs, TeamUpdater.cs, PortfolioUpdater.cs, UnitId.cs, WorkItemsModule.cs and Program.cs each hold one type, nothing to split; the new files are one type each",
 "F532": "One refresh per unit adds no edge or caller to a list that only shrinks; the level steps stay the listed update pipelines and new Work Items types reach other contexts only through Contracts",
 "F533": "IsDue triggers at age >= F (models/mutants/ds_due_at_freshness.qnt)",
+"F534": "On the upgrade installation every Team and then every Portfolio is refreshed one unit at a time through the one refresh",
+"F535": "Every pinned number and When forecast equals the recorded file; each Team is queued as a Team update and publishes its refreshed data once; each Portfolio is queued as a Features update, publishes its refreshed Features, then queues its forecast once, which publishes its updated forecasts",
+"F536": "Nobody sees a different number, forecast or refresh event after the two refreshes become one",
+"F537": "the forecast is queued from a handler of the refreshed Features before the Delivery save, as long as the queue and event order stays the same; no Delivery exists on the fixture to mark the save",
+"F538": "A Team is asked for again while its refresh runs",
+"F539": "The Team refreshes exactly once more, after the running refresh",
+"F540": "A refresh asked for during a running one is neither lost nor run twice",
+"F541": "the follow-up runs through the scenario queue, so coalescing beyond one follow-up is the queue's own and is not observed here",
+"F542": "With Premium, a Team marked as needing item types and another Team are refreshed",
+"F543": "The marked Team publishes no refreshed data and keeps its Work Items and last refresh time; the other Team reads its Work Items",
+"F544": "A unit that cannot refresh yet keeps what it showed, and the others still refresh",
+"F545": "the skipped Team is still queued as long as none of its steps runs",
+"F546": "Without Premium, on an installation with five Teams, a Team is refreshed",
+"F547": "The Team publishes no refreshed data and keeps its Work Items and last refresh time",
+"F548": "Beyond the free tier a Team is not refreshed and keeps what it showed",
+"F549": "no refresh happens at all; this row passes before the change and only guards the skip, the eligible contrast sits in the item-types row",
+"F550": "The one rule is asked for a Team or a Portfolio, with and without Premium, at and just above the level's free-tier limit",
+"F551": "Skipped as beyond the free tier only without Premium and above three Teams or one Portfolio; otherwise refresh",
+"F552": "The free tier limits stay three Teams and one Portfolio",
+"F553": "a limit checked as at-or-above on a count of zero, which the finite table does not reach",
+"F554": "The architecture rules run over the built product",
+"F555": "No new edge or caller on a list that only shrinks; the level steps stay the listed update pipelines; new Work Items types reach other contexts only through Contracts",
+"F556": "The structure the product is checked against does not loosen",
+"F557": "an edge that a rule's existing allow-list already names",
 "F57": "Portfolio settings payload JSON and slice 01 numbers",
 "F58": "DefaultSizeGuess (Work Items Domain, table DefaultSizeGuesses keyed by Portfolio id with a cascading FK, so keyed by the level-2 unit id) holds DefaultAmountOfWorkItemsPerFeature, UsePercentileToCalculateDefaultAmountOfWorkItems, PercentileHistoryInDays, DefaultWorkItemPercentile and OverrideRealChildCountStates, and owns the default-size decision WorkItemService asks today of the Portfolio. The Portfolio columns are a dual-written copy for the previous release: the settings save and the create stage the record and write the columns in one SaveChanges under the Portfolio concurrency token, as LeafCapacity does. IDefaultSizeGuessStore (Work Items Contracts: For(portfolioId), Stage(portfolioId, DefaultSizeGuessValues)) answers the columns for a Portfolio without a record until the seeder runs.",
 "F59": "ForecastFingerprint (Forecasting Domain, table ForecastFingerprints keyed by Portfolio id) holds the forecast input fingerprint. IForecastInputFingerprintStore (Forecasting Contracts: Read, TrySet(readAtGather, fresh), Invalidate) replaces the two ExecuteUpdateAsync methods of PortfolioRepository; each writes the record by compare-and-set and the old column in the same transaction. No settings save writes it (the SetAfterSaveBehavior(Ignore) meaning is kept by having no other writer). Deviation from the slice note \"old columns unwritten\": dual-written like LeafCapacity so a rollback never skips a forecast on a stale fingerprint.",

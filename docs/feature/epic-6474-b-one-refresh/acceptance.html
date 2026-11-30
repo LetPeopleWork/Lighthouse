@@ -731,6 +731,174 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>On the upgrade installation every Team and then every Portfolio is refreshed one unit at a time through the one refresh
+</code></pre>
+
+<pre><code>Every pinned number and When forecast equals the recorded file; each Team is queued as a Team update and publishes its refreshed data once; each Portfolio is queued as a Features update, publishes its refreshed Features, then queues its forecast once, which publishes its updated forecasts
+</code></pre>
+
+<pre><code>Nobody sees a different number, forecast or refresh event after the two refreshes become one
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs</p>
+
+<p>Every_Team_and_Portfolio_shows_the_recorded_numbers_and_publishes_todays_events_in_order_when_refreshed_one_unit_at_a_time</p>
+
+<pre><code>the forecast is queued from a handler of the refreshed Features before the Delivery save, as long as the queue and event order stays the same; no Delivery exists on the fixture to mark the save
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A Team is asked for again while its refresh runs
+</code></pre>
+
+<pre><code>The Team refreshes exactly once more, after the running refresh
+</code></pre>
+
+<pre><code>A refresh asked for during a running one is neither lost nor run twice
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs</p>
+
+<p>A_Team_asked_for_again_while_it_refreshes_refreshes_exactly_once_more</p>
+
+<pre><code>the follow-up runs through the scenario queue, so coalescing beyond one follow-up is the queue&#x27;s own and is not observed here
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>With Premium, a Team marked as needing item types and another Team are refreshed
+</code></pre>
+
+<pre><code>The marked Team publishes no refreshed data and keeps its Work Items and last refresh time; the other Team reads its Work Items
+</code></pre>
+
+<pre><code>A unit that cannot refresh yet keeps what it showed, and the others still refresh
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs</p>
+
+<p>A_Team_that_needs_item_types_is_skipped_and_keeps_its_data_while_another_Team_refreshes</p>
+
+<pre><code>the skipped Team is still queued as long as none of its steps runs
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Without Premium, on an installation with five Teams, a Team is refreshed
+</code></pre>
+
+<pre><code>The Team publishes no refreshed data and keeps its Work Items and last refresh time
+</code></pre>
+
+<pre><code>Beyond the free tier a Team is not refreshed and keeps what it showed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs</p>
+
+<p>A_Team_beyond_the_three_Teams_of_the_free_tier_is_skipped_and_keeps_its_data_without_Premium</p>
+
+<pre><code>no refresh happens at all; this row passes before the change and only guards the skip, the eligible contrast sits in the item-types row
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The one rule is asked for a Team or a Portfolio, with and without Premium, at and just above the level&#x27;s free-tier limit
+</code></pre>
+
+<pre><code>Skipped as beyond the free tier only without Premium and above three Teams or one Portfolio; otherwise refresh
+</code></pre>
+
+<pre><code>The free tier limits stay three Teams and one Portfolio
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs</p>
+
+<p>A_unit_refreshes_unless_its_level_holds_more_units_than_the_free_tier_allows_without_Premium</p>
+
+<pre><code>a limit checked as at-or-above on a count of zero, which the finite table does not reach
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The architecture rules run over the built product
+</code></pre>
+
+<pre><code>No new edge or caller on a list that only shrinks; the level steps stay the listed update pipelines; new Work Items types reach other contexts only through Contracts
+</code></pre>
+
+<pre><code>The structure the product is checked against does not loosen
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs</p>
+
+<p>WorkItemsModuleBoundariesArchUnitTest</p>
+
+<pre><code>an edge that a rule&#x27;s existing allow-list already names
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
