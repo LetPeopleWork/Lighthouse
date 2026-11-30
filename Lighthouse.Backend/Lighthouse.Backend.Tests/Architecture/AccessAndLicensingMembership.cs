@@ -3,7 +3,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     /// <summary>
     /// The types that make up Access and Licensing, measured from the compiled code, by name without their namespace so the
     /// same lists hold before and after the move into Modules/Access and Modules/Licensing. Each list is the layer the type
-    /// goes to: Domain reaches only the shared Models and the base library, Adapters.Http holds the ASP.NET pieces, and
+    /// goes to: Domain reaches only the shared Models and the base library, Adapters.Http holds the ASP.NET pieces, Adapters.Persistence holds the readers and stores over the database context, and
     /// Application holds the rest, the interfaces included. ModelsTypesThatMoveIntoAccess holds the shared Models types Access
     /// may take with it. A name the code holds twice is written with its namespace. The embed-session file declares
     /// EmbedHandshakeOutcome as a second top-level type, so Access lists one type more than it has files.
@@ -28,12 +28,14 @@ namespace Lighthouse.Backend.Tests.Architecture
             "CurrentUserProfileService",
             "EmbedSessionTokenService",
             "FeatureMoveAuthorization",
+            "IApiKeyPermissionStore",
             "IApiKeyService",
             "IAuthConfigurationValidator",
             "ICurrentUserProfileService",
             "IEmbedSessionTokenService",
             "IFeatureMoveAuthorization",
             "IOidcGroupSnapshotWriter",
+            "IUserProfileReader",
             "OidcGroupSnapshotWriter",
             "RbacAdministrationService",
             "UnitDeletedMembershipCleanupHandler",
@@ -55,6 +57,12 @@ namespace Lighthouse.Backend.Tests.Architecture
             "RbacGuardAttribute",
             "SignedInOnlyAttribute",
             "SmartAuthSchemeSelector",
+        ];
+
+        public static IReadOnlyList<string> AccessAdaptersPersistence { get; } =
+        [
+            "ApiKeyPermissionStore",
+            "UserProfileReader",
         ];
 
         public static IReadOnlyList<string> AccessModuleRoot { get; } =

@@ -362,6 +362,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 (AccessAndLicensingMembership.AccessApplication, $"{AccessFolder}/Application"),
                 (AccessAndLicensingMembership.AccessContracts, $"{AccessFolder}/Contracts"),
                 (AccessAndLicensingMembership.AccessAdaptersHttp, $"{AccessFolder}/Adapters/Http"),
+                (AccessAndLicensingMembership.AccessAdaptersPersistence, $"{AccessFolder}/Adapters/Persistence"),
                 (AccessAndLicensingMembership.LicensingApplication, $"{LicensingFolder}/Application"),
                 (AccessAndLicensingMembership.LicensingContracts, $"{LicensingFolder}/Contracts"),
                 (AccessAndLicensingMembership.LicensingAdaptersHttp, $"{LicensingFolder}/Adapters/Http"),

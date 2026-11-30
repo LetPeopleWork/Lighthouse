@@ -17,8 +17,8 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
     public class ApiKeyServiceTest
     {
         private Mock<IApiKeyRepository> repositoryMock;
-        private Mock<IRepository<UserProfile>> userProfileRepositoryMock;
-        private Mock<IRepository<ApiKeyPermission>> apiKeyPermissionRepositoryMock;
+        private Mock<IUserProfileReader> userProfileReaderMock;
+        private Mock<IApiKeyPermissionStore> apiKeyPermissionStoreMock;
         private Mock<ILogger<ApiKeyService>> loggerMock;
         private LighthouseAppContext context;
         private ApiKeyService subject;
@@ -35,8 +35,8 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         {
             time.SetLocalTimeZone(TestZones.FarAheadOfUtc);
             repositoryMock = new Mock<IApiKeyRepository>();
-            userProfileRepositoryMock = new Mock<IRepository<UserProfile>>();
-            apiKeyPermissionRepositoryMock = new Mock<IRepository<ApiKeyPermission>>();
+            userProfileReaderMock = new Mock<IUserProfileReader>();
+            apiKeyPermissionStoreMock = new Mock<IApiKeyPermissionStore>();
             loggerMock = new Mock<ILogger<ApiKeyService>>();
             context = new LighthouseAppContext(
                 new DbContextOptionsBuilder<LighthouseAppContext>()
@@ -45,12 +45,12 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
                     .Options,
                 Mock.Of<ICryptoService>(),
                 Mock.Of<ILogger<LighthouseAppContext>>());
-            userProfileRepositoryMock.Setup(r => r.GetAll()).Returns([]);
-            apiKeyPermissionRepositoryMock.Setup(r => r.GetAll()).Returns([]);
+            userProfileReaderMock.Setup(r => r.GetAll()).Returns([]);
+            apiKeyPermissionStoreMock.Setup(r => r.GetAll()).Returns([]);
             subject = new ApiKeyService(
                 repositoryMock.Object,
-                userProfileRepositoryMock.Object,
-                apiKeyPermissionRepositoryMock.Object,
+                userProfileReaderMock.Object,
+                apiKeyPermissionStoreMock.Object,
                 context,
                 loggerMock.Object,
                 time);
@@ -71,8 +71,8 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             var storedGrants = new List<ApiKeyPermission>();
             repositoryMock.Setup(r => r.Add(It.IsAny<ApiKey>())).Callback<ApiKey>(k => storedKey = k);
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-            apiKeyPermissionRepositoryMock.Setup(r => r.Add(It.IsAny<ApiKeyPermission>())).Callback<ApiKeyPermission>(storedGrants.Add);
-            apiKeyPermissionRepositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
+            apiKeyPermissionStoreMock.Setup(r => r.Add(It.IsAny<ApiKeyPermission>())).Callback<ApiKeyPermission>(storedGrants.Add);
+            apiKeyPermissionStoreMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
             var scope = new List<ApiKeyScopeDto> { new() { Role = UserRole.TeamAdmin, ScopeType = PermissionScopeType.Team, ScopeId = 12 } };
 
             var result = await subject.CreateApiKeyAsync("my-key", "desc", "alice", "alice-subject", scope);
@@ -245,7 +245,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
                 new ApiKeyPermission { Id = 12, ApiKeyId = 2, Role = UserRole.Viewer, ScopeType = PermissionScopeType.Portfolio, ScopeId = 9 },
             };
             repositoryMock.Setup(r => r.GetAll()).Returns(keys);
-            apiKeyPermissionRepositoryMock.Setup(r => r.GetAll()).Returns(permissions);
+            apiKeyPermissionStoreMock.Setup(r => r.GetAll()).Returns(permissions);
 
             var result = subject.GetApiKeysByOwnerSubject("alice-subject").ToList();
 
@@ -279,7 +279,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
                 new ApiKey { Id = 99, Name = "lonely-key", CreatedByUser = "alice", OwnerSubject = "alice-subject", CreatedAt = DateTime.UtcNow },
             };
             repositoryMock.Setup(r => r.GetAll()).Returns(keys);
-            apiKeyPermissionRepositoryMock.Setup(r => r.GetAll()).Returns([]);
+            apiKeyPermissionStoreMock.Setup(r => r.GetAll()).Returns([]);
 
             var result = subject.GetApiKeysByOwnerSubject("alice-subject").Single();
 
@@ -358,7 +358,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
 
             repositoryMock.Setup(r => r.GetAll()).Returns(keys);
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-            userProfileRepositoryMock.Setup(r => r.GetAll()).Returns(profiles);
+            userProfileReaderMock.Setup(r => r.GetAll()).Returns(profiles);
 
             var result = await subject.ValidateApiKeyWithOwnerAsync(plainText);
 
@@ -381,7 +381,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
 
             repositoryMock.Setup(r => r.GetAll()).Returns(keys);
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-            userProfileRepositoryMock.Setup(r => r.GetAll()).Returns([]);
+            userProfileReaderMock.Setup(r => r.GetAll()).Returns([]);
 
             var result = await subject.ValidateApiKeyWithOwnerAsync(plainText);
 
@@ -476,8 +476,8 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
 
             using (Assert.EnterMultipleScope())
             {
-                apiKeyPermissionRepositoryMock.Verify(r => r.Add(It.IsAny<ApiKeyPermission>()), Times.Never);
-                apiKeyPermissionRepositoryMock.Verify(r => r.Save(), Times.Never);
+                apiKeyPermissionStoreMock.Verify(r => r.Add(It.IsAny<ApiKeyPermission>()), Times.Never);
+                apiKeyPermissionStoreMock.Verify(r => r.Save(), Times.Never);
             }
         }
 
@@ -485,12 +485,12 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
         public async Task CreateApiKey_WithScope_SavesTheGrants()
         {
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-            apiKeyPermissionRepositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
+            apiKeyPermissionStoreMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
             var scope = new List<ApiKeyScopeDto> { new() { Role = UserRole.TeamAdmin, ScopeType = PermissionScopeType.Team, ScopeId = 12 } };
 
             await subject.CreateApiKeyAsync("my-key", "desc", "alice", "alice-subject", scope);
 
-            apiKeyPermissionRepositoryMock.Verify(r => r.Save(), Times.Once);
+            apiKeyPermissionStoreMock.Verify(r => r.Save(), Times.Once);
         }
 
         [Test]
@@ -539,7 +539,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             var key = new ApiKey { Id = 1, KeyHash = hash, Salt = salt, OwnerUserProfileId = ownerProfileId, OwnerSubject = ownerSubject, CreatedByUser = createdByUser };
             repositoryMock.Setup(r => r.GetAll()).Returns([key]);
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-            userProfileRepositoryMock.Setup(r => r.GetAll()).Returns(OwnerCandidates());
+            userProfileReaderMock.Setup(r => r.GetAll()).Returns(OwnerCandidates());
 
             var result = await subject.ValidateApiKeyWithOwnerAsync(plainText);
 
@@ -554,7 +554,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             repositoryMock.Invocations.Clear();
             repositoryMock.Setup(r => r.GetAll()).Returns([key]);
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-            userProfileRepositoryMock.Setup(r => r.GetAll()).Returns(OwnerCandidates());
+            userProfileReaderMock.Setup(r => r.GetAll()).Returns(OwnerCandidates());
 
             await subject.ValidateApiKeyWithOwnerAsync(plainText);
 
@@ -588,7 +588,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             var key = new ApiKey { Id = 77, KeyHash = hash, Salt = salt };
             repositoryMock.Setup(r => r.GetAll()).Returns([key]);
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-            userProfileRepositoryMock.Setup(r => r.GetAll()).Returns([]);
+            userProfileReaderMock.Setup(r => r.GetAll()).Returns([]);
 
             await subject.ValidateApiKeyWithOwnerAsync(plainText);
 
@@ -610,7 +610,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             var key = new ApiKey { Id = 88, KeyHash = hash, Salt = salt, OwnerSubject = "alice-subject" };
             repositoryMock.Setup(r => r.GetAll()).Returns([key]);
             repositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
-            userProfileRepositoryMock.Setup(r => r.GetAll()).Returns([profile]);
+            userProfileReaderMock.Setup(r => r.GetAll()).Returns([profile]);
 
             await subject.ValidateApiKeyWithOwnerAsync(plainText);
 
@@ -631,7 +631,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             var key = new ApiKey { Id = 99, OwnerSubject = "alice-subject" };
             repositoryMock.Setup(r => r.Exists(99)).Returns(true);
             repositoryMock.Setup(r => r.GetById(99)).Returns(key);
-            userProfileRepositoryMock.Setup(r => r.GetAll()).Returns([profile]);
+            userProfileReaderMock.Setup(r => r.GetAll()).Returns([profile]);
 
             subject.DeleteApiKey(99, "other-subject");
 

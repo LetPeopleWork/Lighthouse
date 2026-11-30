@@ -41,6 +41,8 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string AccessAdaptersHttpNamespace = "Lighthouse.Backend.Modules.Access.Adapters.Http";
 
+        private const string AccessAdaptersPersistenceNamespace = "Lighthouse.Backend.Modules.Access.Adapters.Persistence";
+
         private const string AccessDomain = @"^Lighthouse\.Backend\.Modules\.Access\.Domain(\.|$)";
 
         private const string AccessApplication = @"^Lighthouse\.Backend\.Modules\.Access\.(Application|Contracts)(\.|$)";
@@ -89,6 +91,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             [AccessDomainNamespace] = [.. AccessAndLicensingMembership.AccessDomain, .. AccessAndLicensingMembership.ModelsTypesThatMoveIntoAccess],
             [AccessApplicationNamespace] = AccessAndLicensingMembership.AccessApplication,
             [AccessAdaptersHttpNamespace] = AccessAndLicensingMembership.AccessAdaptersHttp,
+            [AccessAdaptersPersistenceNamespace] = AccessAndLicensingMembership.AccessAdaptersPersistence,
         };
 
         // The outside types, besides the API and the composition root, that reach Access's Domain. The list only shrinks.
@@ -106,6 +109,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Services.Implementation.FeatureListService",
             "Lighthouse.Backend.Modules.Refinement.Application.VoterIdentityResolver",
             "Lighthouse.Backend.Platform.UsageData.UsageDataInstanceProperties",
+            // The start-up seeder reads user profiles through Access until it moves into Access itself.
+            "Lighthouse.Backend.Services.Implementation.Seeding.ApiKeyOwnerReconciliationSeeder",
         ];
 
         // The outside types, besides the API, that reach Access's Http adapters: the composition root registers the

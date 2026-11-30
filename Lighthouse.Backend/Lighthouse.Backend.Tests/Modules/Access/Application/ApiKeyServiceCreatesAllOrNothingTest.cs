@@ -152,8 +152,6 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             collection.AddSingleton<TimeProvider>(new FakeTimeProvider(Now));
             collection.AddDbContext<LighthouseAppContext>(options => options.UseSqlite(connection).AddInterceptors(permissionRowsFail));
             collection.AddScoped<IApiKeyRepository, ApiKeyRepository>();
-            collection.AddScoped<IRepository<UserProfile>, UserProfileRepository>();
-            collection.AddScoped<IRepository<ApiKeyPermission>, ApiKeyPermissionRepository>();
             collection.AddAccess();
             return collection.BuildServiceProvider();
         }

@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models.Auth;
+using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Services.Implementation.Seeding;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
@@ -9,18 +10,18 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
     public class ApiKeyOwnerReconciliationSeederTests
     {
         private Mock<IApiKeyRepository> apiKeyRepositoryMock;
-        private Mock<IRepository<UserProfile>> userProfileRepositoryMock;
+        private Mock<IUserProfileReader> userProfileReaderMock;
         private Mock<ILogger<ApiKeyOwnerReconciliationSeeder>> loggerMock;
 
         [SetUp]
         public void Setup()
         {
             apiKeyRepositoryMock = new Mock<IApiKeyRepository>();
-            userProfileRepositoryMock = new Mock<IRepository<UserProfile>>();
+            userProfileReaderMock = new Mock<IUserProfileReader>();
             loggerMock = new Mock<ILogger<ApiKeyOwnerReconciliationSeeder>>();
 
             apiKeyRepositoryMock.Setup(r => r.GetAll()).Returns([]);
-            userProfileRepositoryMock.Setup(r => r.GetAll()).Returns([]);
+            userProfileReaderMock.Setup(r => r.GetAll()).Returns([]);
             apiKeyRepositoryMock.Setup(r => r.Save()).Returns(Task.CompletedTask);
         }
 
@@ -67,7 +68,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
             var apiKey = new ApiKey { Id = 1, CreatedByUser = "Alice Smith" };
 
             apiKeyRepositoryMock.Setup(r => r.GetAll()).Returns([apiKey]);
-            userProfileRepositoryMock.Setup(r => r.GetAll()).Returns([profile]);
+            userProfileReaderMock.Setup(r => r.GetAll()).Returns([profile]);
 
             var subject = CreateSubject();
             await subject.Seed();
@@ -86,7 +87,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
             var apiKey = new ApiKey { Id = 2, CreatedByUser = "bob@example.com" };
 
             apiKeyRepositoryMock.Setup(r => r.GetAll()).Returns([apiKey]);
-            userProfileRepositoryMock.Setup(r => r.GetAll()).Returns([profile]);
+            userProfileReaderMock.Setup(r => r.GetAll()).Returns([profile]);
 
             var subject = CreateSubject();
             await subject.Seed();
@@ -106,7 +107,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
             var apiKey = new ApiKey { Id = 1, CreatedByUser = "Alice" };
 
             apiKeyRepositoryMock.Setup(r => r.GetAll()).Returns([apiKey]);
-            userProfileRepositoryMock.Setup(r => r.GetAll()).Returns([profile1, profile2]);
+            userProfileReaderMock.Setup(r => r.GetAll()).Returns([profile1, profile2]);
 
             var subject = CreateSubject();
             await subject.Seed();
@@ -125,7 +126,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
             var apiKey = new ApiKey { Id = 1, CreatedByUser = "UnknownUser" };
 
             apiKeyRepositoryMock.Setup(r => r.GetAll()).Returns([apiKey]);
-            userProfileRepositoryMock.Setup(r => r.GetAll()).Returns([profile]);
+            userProfileReaderMock.Setup(r => r.GetAll()).Returns([profile]);
 
             var subject = CreateSubject();
             await subject.Seed();
@@ -144,7 +145,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
             var apiKey = new ApiKey { Id = 42, CreatedByUser = "UnknownUser" };
 
             apiKeyRepositoryMock.Setup(r => r.GetAll()).Returns([apiKey]);
-            userProfileRepositoryMock.Setup(r => r.GetAll()).Returns([profile]);
+            userProfileReaderMock.Setup(r => r.GetAll()).Returns([profile]);
 
             var subject = CreateSubject();
             await subject.Seed();
@@ -167,7 +168,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
             var apiKey2 = new ApiKey { Id = 2, CreatedByUser = "Alice" };
 
             apiKeyRepositoryMock.Setup(r => r.GetAll()).Returns([apiKey1, apiKey2]);
-            userProfileRepositoryMock.Setup(r => r.GetAll()).Returns([profile]);
+            userProfileReaderMock.Setup(r => r.GetAll()).Returns([profile]);
 
             var subject = CreateSubject();
             await subject.Seed();
@@ -183,7 +184,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
             var unlinkedKey = new ApiKey { Id = 2, CreatedByUser = "Alice" };
 
             apiKeyRepositoryMock.Setup(r => r.GetAll()).Returns([linkedKey, unlinkedKey]);
-            userProfileRepositoryMock.Setup(r => r.GetAll()).Returns([profile]);
+            userProfileReaderMock.Setup(r => r.GetAll()).Returns([profile]);
 
             var subject = CreateSubject();
             await subject.Seed();
@@ -199,7 +200,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         {
             return new ApiKeyOwnerReconciliationSeeder(
                 apiKeyRepositoryMock.Object,
-                userProfileRepositoryMock.Object,
+                userProfileReaderMock.Object,
                 loggerMock.Object);
         }
     }

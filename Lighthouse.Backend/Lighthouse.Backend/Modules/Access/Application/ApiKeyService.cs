@@ -11,8 +11,8 @@ namespace Lighthouse.Backend.Modules.Access.Application
 {
     public class ApiKeyService(
         IApiKeyRepository repository,
-        IRepository<UserProfile> userProfileRepository,
-        IRepository<ApiKeyPermission> apiKeyPermissionRepository,
+        IUserProfileReader userProfileReader,
+        IApiKeyPermissionStore apiKeyPermissionStore,
         LighthouseAppContext context,
         ILogger<ApiKeyService> logger,
         TimeProvider timeProvider) : IApiKeyService
@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
             var plainTextKey = GenerateSecureKey();
             var salt = GenerateSalt();
             var hash = HashKey(plainTextKey, salt);
-            var ownerProfile = ResolveOwnerProfileBySubject(ownerSubject, userProfileRepository.GetAll().ToList());
+            var ownerProfile = ResolveOwnerProfileBySubject(ownerSubject, userProfileReader.GetAll().ToList());
             var createdAt = timeProvider.GetUtcNow().UtcDateTime;
 
             var apiKey = new ApiKey
@@ -95,10 +95,10 @@ namespace Lighthouse.Backend.Modules.Access.Application
                     foreach (var permission in permissions)
                     {
                         permission.ApiKeyId = apiKey.Id;
-                        apiKeyPermissionRepository.Add(permission);
+                        apiKeyPermissionStore.Add(permission);
                     }
 
-                    await apiKeyPermissionRepository.Save();
+                    await apiKeyPermissionStore.Save();
                 }
 
                 await transaction.CommitAsync();
@@ -126,8 +126,8 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
         public IEnumerable<ApiKeyInfo> GetApiKeysByOwnerSubject(string ownerSubject)
         {
-            var profiles = userProfileRepository.GetAll().ToList();
-            var scopesByKeyId = BuildScopeIndex(apiKeyPermissionRepository.GetAll().ToList());
+            var profiles = userProfileReader.GetAll().ToList();
+            var scopesByKeyId = BuildScopeIndex(apiKeyPermissionStore.GetAll().ToList());
 
             return repository.GetAll()
                 .Where(k => string.Equals(TryResolveOwnerSubject(k, profiles), ownerSubject, StringComparison.Ordinal))
@@ -173,7 +173,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 return false;
             }
 
-            var profiles = userProfileRepository.GetAll().ToList();
+            var profiles = userProfileReader.GetAll().ToList();
             var resolvedOwnerSubject = TryResolveOwnerSubject(key, profiles);
 
             if (!string.Equals(resolvedOwnerSubject, ownerSubject, StringComparison.Ordinal))
@@ -202,7 +202,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 return new ApiKeyValidationResult { IsValid = false };
             }
 
-            var profiles = userProfileRepository.GetAll().ToList();
+            var profiles = userProfileReader.GetAll().ToList();
             var ownerProfile = TryResolveOwnerProfile(key, profiles);
 
             key.LastUsedAt = timeProvider.GetUtcNow().UtcDateTime;

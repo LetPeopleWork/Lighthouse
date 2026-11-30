@@ -58,8 +58,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped<IRefreshLogStore, RefreshLogStore>();
             services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
             services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
-            services.AddScoped<IRepository<UserProfile>, UserProfileRepository>();
-            services.AddScoped<IRepository<ApiKeyPermission>, ApiKeyPermissionRepository>();
             services.AddScoped<TerminologySeeder>();
 
             services.AddOrganisationSetup();

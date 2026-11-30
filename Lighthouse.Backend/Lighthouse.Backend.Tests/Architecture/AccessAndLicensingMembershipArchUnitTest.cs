@@ -54,7 +54,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         ];
 
         private const string AccessFixHint =
-            "Every Access type is on a list on purpose: put it on AccessAndLicensingMembership.AccessDomain, AccessApplication or AccessAdaptersHttp for the layer it goes to in Modules/Access, or on ModelsTypesThatMoveIntoAccess if it is a shared Models type Access takes with it. A listed type the code no longer holds was renamed or deleted: put its new name on the list, or take it off. A name the code holds twice is listed with its namespace, so one type cannot hide behind the other.";
+            "Every Access type is on a list on purpose: put it on AccessAndLicensingMembership.AccessDomain, AccessApplication, AccessAdaptersHttp or AccessAdaptersPersistence for the layer it goes to in Modules/Access, or on ModelsTypesThatMoveIntoAccess if it is a shared Models type Access takes with it. A listed type the code no longer holds was renamed or deleted: put its new name on the list, or take it off. A name the code holds twice is listed with its namespace, so one type cannot hide behind the other.";
 
         private const string LicensingFixHint =
             "Every Licensing type is on a list on purpose: put it on AccessAndLicensingMembership.LicensingApplication, LicensingAdaptersHttp or LicensingAdaptersPersistence for the layer it goes to in Modules/Licensing. A listed type the code no longer holds was renamed or deleted: put its new name on the list, or take it off. A name the code holds twice is listed with its namespace, so one type cannot hide behind the other.";
@@ -73,7 +73,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static IReadOnlyList<string> AccessLists =>
         [
             .. AccessAndLicensingMembership.AccessDomain, .. AccessAndLicensingMembership.AccessApplication,
-            .. AccessAndLicensingMembership.AccessAdaptersHttp, .. AccessAndLicensingMembership.ModelsTypesThatMoveIntoAccess,
+            .. AccessAndLicensingMembership.AccessAdaptersHttp, .. AccessAndLicensingMembership.AccessAdaptersPersistence, .. AccessAndLicensingMembership.ModelsTypesThatMoveIntoAccess,
             .. AccessAndLicensingMembership.AccessModuleRoot, .. AccessAndLicensingMembership.AccessContracts,
         ];
 

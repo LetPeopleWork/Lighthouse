@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models.Auth;
+using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Platform.Seeding;
 
@@ -6,7 +7,7 @@ namespace Lighthouse.Backend.Services.Implementation.Seeding
 {
     public class ApiKeyOwnerReconciliationSeeder(
         IApiKeyRepository apiKeyRepository,
-        IRepository<UserProfile> userProfileRepository,
+        IUserProfileReader userProfileReader,
         ILogger<ApiKeyOwnerReconciliationSeeder> logger) : ISeeder
     {
         public async Task Seed()
@@ -22,7 +23,7 @@ namespace Lighthouse.Backend.Services.Implementation.Seeding
 
             logger.LogInformation("Reconciling {Count} API key(s) with no owner link", unlinkedKeys.Count);
 
-            var profiles = userProfileRepository.GetAll().ToList();
+            var profiles = userProfileReader.GetAll().ToList();
             var anyReconciled = false;
 
             foreach (var key in unlinkedKeys)
