@@ -35,6 +35,7 @@ A rule that scans only constructors, or that names any repository mention regard
 ###### Obligations
 
 
+
 ##### Covers
 
 P3
@@ -64,6 +65,8 @@ A lookup that reads every row and filters in memory would still return the right
 ```
 
 ###### Obligations
+
+
 
 
 ### S2
@@ -449,6 +452,7 @@ An AllByConnection that drops a credential or a lookup that filters in memory wo
 ###### Obligations
 
 
+
 ##### Covers
 
 P3
@@ -578,7 +582,6 @@ A rule that names every type holding any repository, or none at all, with the li
 
 
 
-
 ##### Covers
 
 P3
@@ -608,10 +611,6 @@ A store whose Current throws on an empty table, orders the rows, returns an untr
 ```
 
 ###### Obligations
-
-
-
-
 
 
 ##### Covers
