@@ -559,3 +559,28 @@ Moving the reader to Access `Contracts` does not avoid it, because the Access bo
 entries for `FeatureListService` and `VoterIdentityResolver`. The list grows by one until the seeder moves into
 Access itself, which is outside this Story. The P3 promise ("no user sees a change") stays a completion obligation,
 observed at EXAMINE (E5), as the oracle review proposed.
+
+## Resume here (updated 2026-11-30, after feature B)
+
+**Feature B is done and pushed** (`e19613c63`): S1 (refresh log) and S2 (user profiles, API-key permissions)
+crafted, reviewed, mutation-tested (87.10 %, 91.51 %), whole-candidate review accepted after one design revision,
+EXAMINE accepted under the maintainer's waivers. Record: `docs/evolution/story-6735-s05h-b-small-table-ports/evolution.md`.
+Story #6735 stays **Active** for B2.
+
+**Next, in order:**
+1. S05b #6370, once Epic 6474 feature B's finalize commit is on `origin/main` (not there at 16:00 on 2026-11-30).
+2. B2 (terminology) as its own nwdes feature, once Epic 6474 feature C is on `origin/main`.
+3. S05c #6371, S05e #6373 (after 6474 feature D), S05g #6375. Then Epic 6511, before production Epic 6455.
+
+**Follow-ups found in feature B:** the 23 oracle summaries that start with internal ids (`L7/F175:`); the seeder
+tests do not pin "no read or save when nothing to reconcile"; the parity classes still run over the CI time budget.
+
+**Lessons from feature B:**
+- nwdes approval hashes are taken over the worktree bytes. An oracle file left CRLF in the worktree (git stores LF)
+  makes every later candidate close refuse `OracleChanged` with an empty `git diff`. Check with `file` before an
+  approval close; fix with `git checkout -- <file>`.
+- An acceptance row whose locator is a test the crafter edits (here `RefreshLogServiceTest`) goes stale at craft.
+- A host decision that changes a test list (the seeder in the Access boundary list) belongs in the design (K6),
+  not only in this file, or the candidate review rejects it.
+- `refresh-answers-compare` defaults to a base from 2026-11-15. Give the examiner the feature's own range, or it
+  attributes other features' changes to this one.
