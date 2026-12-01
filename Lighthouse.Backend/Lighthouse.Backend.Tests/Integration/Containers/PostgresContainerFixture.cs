@@ -6,7 +6,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
     {
         public static async Task<PostgreSqlContainer> StartFreshAsync()
         {
-            var container = new PostgreSqlBuilder("postgres:19-alpine")
+            var container = new PostgreSqlBuilder("postgres:19-trixie")
                 .Build();
 
             await container.StartAsync();

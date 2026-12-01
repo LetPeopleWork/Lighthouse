@@ -2,7 +2,7 @@ name: lighthouse
 
 services:
   postgres:
-    image: postgres:18-alpine
+    image: postgres:19-trixie
     container_name: lighthouse-postgres
     environment:
       POSTGRES_DB: lighthouse

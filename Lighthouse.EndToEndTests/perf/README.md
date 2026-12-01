@@ -44,6 +44,6 @@ counters). Nothing else is written.
 | `PERF_ROUND_DRAIN_SECONDS`                | `900`                                          | how long to let a running round finish                                                   |
 | `PERF_FILLERS`                            | off                                            | recorded only: set it to what the seed was built with                                    |
 
-PostgreSQL: start a throwaway `postgres:18-alpine` with `--rm` on a spare port, seed it, then pass
+PostgreSQL: start a throwaway `postgres:19-trixie` with `--rm` on a spare port, seed it, then pass
 `PERF_PROVIDER=postgres PERF_CONNECTION_STRING=...`. Rounds change the database, so reseed between runs that
 must start alike.

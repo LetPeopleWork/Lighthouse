@@ -2,7 +2,16 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
   "timezone": "Europe/Zurich",
-  "dependencyDashboard": false,
+  "dependencyDashboard": { "enabled": false },
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/bower_components/**",
+    "**/vendor/**",
+    "**/__tests__/**",
+    "**/test/**",
+    "**/tests/**",
+    "**/__fixtures__/**"
+  ],
   "minimumReleaseAge": "7 days",
   "internalChecksFilter": "strict",
   "rangeStrategy": "bump",
@@ -49,6 +58,12 @@
       "automerge": false
     },
     {
+      "description": "The examples folder is read only for Postgres, so the shipped Postgres example moves with the other Postgres pins. Every other image in the examples stays as written, because an example is documentation and should not open pull requests that merge on their own.",
+      "matchFileNames": ["examples/**"],
+      "matchDepNames": ["!postgres"],
+      "enabled": false
+    },
+    {
       "description": "The chart names two Postgres images under keys the values-file manager cannot tell apart, so both are read by the chart values managers below instead.",
       "matchManagers": ["helm-values"],
       "matchFileNames": ["chart/values.yaml"],
@@ -73,20 +88,21 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Postgres images named in code and scripts Renovate does not parse: the Testcontainers fixture, the CI database, the local development command and the migration script.",
+      "description": "Postgres images named in code and scripts Renovate does not parse: the Testcontainers fixture, the CI database, the local development command, the migration script and the load test README.",
       "managerFilePatterns": [
         "/(^|/)PostgresContainerFixture\\.cs$/",
         "/(^|/)ci_verifypostgres\\.yml$/",
         "/(^|/)appsettings\\.Development\\.json$/",
-        "/(^|/)Create-Migration\\.ps1$/"
+        "/(^|/)Create-Migration\\.ps1$/",
+        "/^Lighthouse\\.EndToEndTests/perf/README\\.md$/"
       ],
-      "matchStrings": ["(?<depName>postgres):(?<currentValue>[0-9][0-9.]*-alpine)"],
+      "matchStrings": ["(?<depName>postgres):(?<currentValue>[0-9][0-9.]*-trixie)"],
       "datasourceTemplate": "docker"
     },
     {
       "customType": "regex",
       "description": "The bundled Postgres image in the chart values (postgresql.image). It still gets major updates, in the Postgres group above.",
-      "managerFilePatterns": ["/^chart/values\\.yaml$/"],
+      "managerFilePatterns": ["/^chart/values(-enterprise)?\\.yaml$/"],
       "matchStrings": ["\\n  image: (?<depName>postgres):(?<currentValue>[^\\s@\"]+)"],
       "datasourceTemplate": "docker",
       "versioningTemplate": "docker",

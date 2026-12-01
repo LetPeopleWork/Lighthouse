@@ -172,10 +172,14 @@ This creates a Docker volume named *lighthouse-data* (`-v lighthouse-data:/app/d
 
 In a similar way, you can adjust the provider and connection string postgres. If you want to host your postgres database as well in a docker container, we provide a [docker-compose.yml](https://github.com/LetPeopleWork/Lighthouse/blob/main/examples/postgres/docker-compose.yml) that you can use as inspiration. It sets up two containers, one for postgres and one for Lighthouse itself, configured to store the data in postgres. Both keep their data in Docker volumes, and the Lighthouse container is given `Encryption__KeyStorePath` so it has a durable place for the key that encrypts your credentials — without one it refuses to start rather than fall back to the key published with the product.
 
-The example runs PostgreSQL 18 and keeps its data in a volume mounted at `/var/lib/postgresql`, where the
-PostgreSQL 18 image expects it. If you started from an earlier version of this file, your volume holds data
-from an older PostgreSQL major, which PostgreSQL 18 cannot open. Either keep the image you have
-(`postgres:17.2-alpine`, with the volume still at `/var/lib/postgresql/data`), or move your data across:
+The example runs PostgreSQL 19 and keeps its data in a volume mounted at `/var/lib/postgresql`. Each PostgreSQL
+image keeps its data in a folder named after its major version below that path, and an image never opens another
+major's folder. If you started from an earlier version of this file, your data is not in the folder PostgreSQL 19 uses.
+With the previous file (`postgres:18-alpine`) the new image does not report an error: it creates an empty database
+beside your data, and Lighthouse starts on that empty database. Your old data stays untouched in the volume. With an
+older file (`postgres:17.2-alpine`, volume at `/var/lib/postgresql/data`) PostgreSQL 19 cannot open the data at all.
+Either keep the image you have (`postgres:18-alpine` for the previous file, or `postgres:17.2-alpine` with the volume
+still at `/var/lib/postgresql/data` for the older one), or move your data across:
 `docker compose exec -T postgres pg_dump -U postgres -d lighthouse -Fc > lighthouse.dump` while the old
 container still runs, then switch to the new file with a fresh volume, start only the database with `docker compose up -d postgres`,
 and restore with `docker compose exec -T postgres pg_restore -U postgres -d lighthouse --clean --if-exists < lighthouse.dump`
