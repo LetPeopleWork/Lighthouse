@@ -49,13 +49,67 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure
         }
 
         [Test]
-        public void Three_levels_are_refused()
+        public void Three_levels_are_refused_naming_the_keys_given()
         {
-            Assert.Throws<ArgumentException>(() => _ = new OrganisationStructure([
+            var refusal = Assert.Throws<ArgumentException>(() => _ = new OrganisationStructure([
                 new Level(LevelId.Team, 1, Squad, Ticket),
                 new Level(LevelId.Portfolio, 2, Programme, Outcome),
                 new Level(new LevelId("Division"), 3, Programme, Outcome),
             ]));
+
+            Assert.That(refusal!.Message, Does.Contain("[Team, Portfolio, Division]").And.Contain("at most one level above it"));
+        }
+
+        [Test]
+        public void The_level_where_the_work_is_done_alone_is_held()
+        {
+            var structure = new OrganisationStructure([new Level(LevelId.Team, 1, Squad, Ticket)]);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(structure.Levels.Select(level => level.Id), Is.EqualTo(new[] { LevelId.Team }));
+                Assert.That(structure.Holds(LevelId.Portfolio), Is.False);
+            }
+        }
+
+        [Test]
+        public void A_level_above_given_below_the_level_where_the_work_is_done_is_refused()
+        {
+            Assert.Throws<ArgumentException>(() => _ = new OrganisationStructure([new Level(LevelId.Portfolio, 1, Programme, Outcome), new Level(LevelId.Team, 2, Squad, Ticket)]));
+        }
+
+        [Test]
+        public void Adding_a_level_above_while_one_is_held_is_refused_so_no_third_level_appears()
+        {
+            var structure = Seeded();
+
+            var outcome = structure.AddLevelAbove(new TermPair("Division", "Divisions"), Outcome, DataFreshness.NewInstallDefault);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(outcome, Is.EqualTo(new LevelAddOutcome.AlreadyThere()));
+                Assert.That(structure.Levels.Select(level => level.UnitName), Is.EqualTo(new[] { Squad, Programme }));
+            }
+        }
+
+        [Test]
+        public void The_level_above_is_removed_only_while_it_holds_no_unit_and_comes_back_on_top_of_the_leaf()
+        {
+            var structure = Seeded();
+
+            var holding = structure.RemoveLevelAbove(unitsOnIt: 2);
+            var removed = structure.RemoveLevelAbove(unitsOnIt: 0);
+            var again = structure.RemoveLevelAbove(unitsOnIt: 0);
+            var added = structure.AddLevelAbove(new TermPair("Portfolio", "Portfolios"), new TermPair("Feature", "Features"), DataFreshness.NewInstallDefault);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(holding, Is.EqualTo(new LevelRemovalOutcome.StillHoldsUnits(2, Programme)));
+                Assert.That(removed, Is.EqualTo(new LevelRemovalOutcome.Removed(LevelId.Portfolio)));
+                Assert.That(again, Is.EqualTo(new LevelRemovalOutcome.NoLevelAbove()));
+                Assert.That(added, Is.EqualTo(new LevelAddOutcome.Added(LevelId.Portfolio)));
+                Assert.That(structure.Levels.Select(level => (level.Id, level.Ordinal)), Is.EqualTo(new[] { (LevelId.Team, 1), (LevelId.Portfolio, 2) }));
+            }
         }
 
         [Test]
