@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
                 new Level(LevelId.Portfolio, 2, portfolioUnit, feature),
             ]);
 
-        public bool Holds(LevelId level) => Levels.Any(held => held.Id == level);
+        public bool Holds(LevelId level) => Held(level) is not null;
 
         public RenameOutcome Rename(LevelId level, TermPair unitName, TermPair itemName)
         {
