@@ -12,11 +12,35 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
     {
         private static T[] Values<T>(params T[] items) => items;
 
-        private readonly Mock<IOrganisationStructureStore> structureStore = new();
-        private readonly Mock<IConnectionMappingStore> mappingStore = new();
+        private Mock<IOrganisationStructureStore> structureStore = null!;
+        private Mock<IConnectionMappingStore> mappingStore = null!;
+        private Mock<IUpgradeNoteSources> noteSources = null!;
+        private Mock<IUpgradeNoteDismissalStore> dismissalStore = null!;
+
+        // NUnit keeps one instance per fixture, so each test gets fresh doubles rather than the calls of the one before.
+        [SetUp]
+        public void GiveEachTestItsOwnStores()
+        {
+            structureStore = new Mock<IOrganisationStructureStore>();
+            mappingStore = new Mock<IConnectionMappingStore>();
+            noteSources = new Mock<IUpgradeNoteSources>();
+            dismissalStore = new Mock<IUpgradeNoteDismissalStore>();
+        }
 
         private OrganisationStructureQuery Subject()
-            => new(structureStore.Object, mappingStore.Object, Mock.Of<IUpgradeNoteSources>(), Mock.Of<IUpgradeNoteDismissalStore>());
+            => new(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object);
+
+        private void GivenTheLevelsAreBuilt()
+            => structureStore.Setup(store => store.Load(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(OrganisationStructure.Seed(new TermPair("Team", "Teams"), new TermPair("Work Item", "Work Items"), new TermPair("Portfolio", "Portfolios"), new TermPair("Feature", "Features")));
+
+        private void GivenTheConnections(IReadOnlyDictionary<int, string> names, IReadOnlyList<UnitReadingNoTypes> unitsReadingNoTypes, params ConnectionMapping[] mappings)
+        {
+            noteSources.Setup(sources => sources.ConnectionNames(It.IsAny<CancellationToken>())).ReturnsAsync(names);
+            noteSources.Setup(sources => sources.UnitsReadingNoTypes(It.IsAny<CancellationToken>())).ReturnsAsync(unitsReadingNoTypes);
+            dismissalStore.Setup(store => store.All(It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<(int ConnectionId, string Type)>());
+            mappingStore.Setup(store => store.All(It.IsAny<CancellationToken>())).ReturnsAsync(mappings);
+        }
 
         [Test]
         public async Task Before_the_first_upgrade_the_structure_reads_as_not_migrated()
@@ -59,6 +83,51 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
                 Assert.That(view.TypesByLevel["Portfolio"], Is.EqualTo(Values("Epic")));
                 Assert.That(view.TypesOnBothLevels, Is.EqualTo(Values("Epic")));
             }
+        }
+
+        [Test]
+        public async Task Before_the_first_upgrade_there_are_no_upgrade_notes_and_nothing_else_is_read()
+        {
+            structureStore.Setup(store => store.Load(It.IsAny<CancellationToken>())).ReturnsAsync((OrganisationStructure?)null);
+
+            var notes = await Subject().UpgradeNotes(CancellationToken.None);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(notes.NeedsItemTypes, Is.Empty);
+                Assert.That(notes.TypesOnBothLevels, Is.Empty);
+                mappingStore.VerifyNoOtherCalls();
+                noteSources.VerifyNoOtherCalls();
+            }
+        }
+
+        [Test]
+        public async Task A_unit_whose_connection_has_no_name_is_named_with_an_empty_connection_name()
+        {
+            GivenTheLevelsAreBuilt();
+            GivenTheConnections(new Dictionary<int, string>(), [new UnitReadingNoTypes("Team", 3, "Platform", 9)]);
+
+            var notes = await Subject().UpgradeNotes(CancellationToken.None);
+
+            Assert.That(notes.NeedsItemTypes, Is.EqualTo(new[] { new NeedsItemTypesNote("Team", 3, "Platform", string.Empty) }));
+        }
+
+        [Test]
+        public async Task The_types_one_connection_lists_on_both_levels_read_in_alphabetical_order_not_in_the_mappings_order()
+        {
+            GivenTheLevelsAreBuilt();
+            GivenTheConnections(
+                new Dictionary<int, string> { [4] = "Jira" },
+                [],
+                ConnectionMapping.From(4, new Dictionary<LevelId, IReadOnlyList<string>> { [LevelId.Team] = ["Story", "Epic"], [LevelId.Portfolio] = ["Epic", "Story"] }));
+
+            var notes = await Subject().UpgradeNotes(CancellationToken.None);
+
+            Assert.That(notes.TypesOnBothLevels, Is.EqualTo(new[]
+            {
+                new TypeOnBothLevelsNote(4, "Jira", "Epic"),
+                new TypeOnBothLevelsNote(4, "Jira", "Story"),
+            }));
         }
     }
 }

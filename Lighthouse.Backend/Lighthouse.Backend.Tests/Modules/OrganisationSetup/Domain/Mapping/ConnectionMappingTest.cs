@@ -173,5 +173,22 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Mapping
 
             Assert.That(mapping.TypesOnBothLevels(), Is.EqualTo(Values("Epic", "Feature")));
         }
+
+        [Test]
+        public void An_admin_is_told_of_the_types_on_both_levels_only_while_the_structure_has_a_Portfolio_level()
+        {
+            var mapping = Filled(["Story", "Epic"], ["Epic"]);
+            var withAPortfolioLevel = OrganisationStructure.Seed(new TermPair("Team", "Teams"), new TermPair("Work Item", "Work Items"), new TermPair("Portfolio", "Portfolios"), new TermPair("Feature", "Features"));
+            var withoutOne = new OrganisationStructure([
+                new Level(LevelId.Team, 1, new TermPair("Team", "Teams"), new TermPair("Work Item", "Work Items")),
+                new Level(new LevelId("Programme"), 2, new TermPair("Programme", "Programmes"), new TermPair("Outcome", "Outcomes")),
+            ]);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(mapping.TypesOnBothLevelsIn(withAPortfolioLevel), Is.EqualTo(Values("Epic")));
+                Assert.That(mapping.TypesOnBothLevelsIn(withoutOne), Is.Empty);
+            }
+        }
     }
 }

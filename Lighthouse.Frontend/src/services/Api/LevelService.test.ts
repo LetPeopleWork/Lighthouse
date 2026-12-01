@@ -62,3 +62,84 @@ describe("LevelService", () => {
 		);
 	});
 });
+
+const roadmapCrewReadsNoTypes = {
+	unitKind: "Team",
+	unitId: 7,
+	unitName: "Roadmap Crew",
+	connectionName: "Jira",
+};
+
+const platformTribeReadsNoTypes = {
+	unitKind: "Portfolio",
+	unitId: 12,
+	unitName: "Platform Tribe",
+	connectionName: "Jira",
+};
+
+const epicOnBothLevels = {
+	connectionId: 3,
+	connectionName: "Jira",
+	type: "Epic",
+};
+
+describe("LevelService upgrade notes", () => {
+	let levelService: LevelService;
+
+	beforeEach(() => {
+		mockedAxios.create.mockReturnThis();
+		levelService = new LevelService();
+	});
+
+	afterEach(() => {
+		vi.resetAllMocks();
+	});
+
+	it("reads the upgrade notes of both kinds with every field of each line", async () => {
+		const notes = {
+			needsItemTypes: [roadmapCrewReadsNoTypes, platformTribeReadsNoTypes],
+			typesOnBothLevels: [epicOnBothLevels],
+		};
+		mockedAxios.get.mockResolvedValueOnce({ data: notes });
+
+		expect(await levelService.getUpgradeNotes()).toEqual(notes);
+		expect(mockedAxios.get).toHaveBeenCalledWith("/levels/upgrade-notes");
+	});
+
+	it.each([
+		[
+			"a unit on a level that is neither Team nor Portfolio",
+			{
+				needsItemTypes: [{ ...roadmapCrewReadsNoTypes, unitKind: "Programme" }],
+				typesOnBothLevels: [],
+			},
+		],
+		[
+			"a type line without its connection",
+			{
+				needsItemTypes: [],
+				typesOnBothLevels: [{ ...epicOnBothLevels, connectionId: undefined }],
+			},
+		],
+	])(
+		"refuses upgrade notes with %s rather than showing them",
+		async (_, notes) => {
+			mockedAxios.get.mockResolvedValueOnce({ data: notes });
+
+			await expect(levelService.getUpgradeNotes()).rejects.toThrow(
+				"Received an unexpected response from the server.",
+			);
+		},
+	);
+
+	it("dismisses a type line by its connection and type", async () => {
+		mockedAxios.post.mockResolvedValueOnce({ data: undefined });
+
+		await levelService.dismissTypeOnBothLevels(3, "Epic");
+
+		expect(mockedAxios.post).toHaveBeenCalledWith(
+			"/levels/upgrade-notes/dismissals",
+			{ connectionId: 3, type: "Epic" },
+		);
+	});
+});
