@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure
         {
             var refusal = Assert.Throws<ArgumentException>(() => _ = new OrganisationStructure([new Level(LevelId.Team, 1, Squad, Ticket)]));
 
-            Assert.That(refusal!.Message, Does.Contain("exactly 2 levels").And.Contain("[Team]"));
+            Assert.That(refusal!.Message, Does.Contain("exactly 2 levels").And.Contain("[Team]").And.Contain("Build a structure through OrganisationStructure.Seed"));
         }
 
         [Test]

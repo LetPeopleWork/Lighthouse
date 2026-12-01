@@ -26,18 +26,27 @@ namespace Lighthouse.Backend.Tests.Models
         }
 
         [Test]
-        public void TerminologyEntry_RequiredProperties_MustBeSet()
+        public void A_new_entry_starts_with_every_word_empty()
         {
-            // Arrange & Act
             var entry = new TerminologyEntry();
 
-            // Assert - These should be required properties
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(entry.Key, Is.Not.Null);
-                Assert.That(entry.Description, Is.Not.Null);  
-                Assert.That(entry.DefaultValue, Is.Not.Null);
+                Assert.That(entry.Key, Is.Empty);
+                Assert.That(entry.Description, Is.Empty);
+                Assert.That(entry.DefaultValue, Is.Empty);
+                Assert.That(entry.Value, Is.Empty);
             }
+        }
+
+        [TestCase("Team", "")]
+        [TestCase("Squad", "Squad")]
+        [TestCase("team", "team")]
+        public void An_entry_renders_its_default_word_with_an_empty_value_and_any_other_word_as_itself(string word, string value)
+        {
+            var entry = new TerminologyEntry { Key = "team", DefaultValue = "Team" };
+
+            Assert.That(entry.ValueRendering(word), Is.EqualTo(value));
         }
 
         [Test]

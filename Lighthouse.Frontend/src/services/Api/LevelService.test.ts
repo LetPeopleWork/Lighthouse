@@ -61,6 +61,23 @@ describe("LevelService", () => {
 			"Received an unexpected response from the server.",
 		);
 	});
+
+	it("renames a level by its key, kept whole in the address, to the four names given", async () => {
+		mockedAxios.put.mockResolvedValueOnce({ data: undefined });
+		const names = {
+			unitSingular: "Squad",
+			unitPlural: "Squads",
+			itemSingular: "Task",
+			itemPlural: "Tasks",
+		};
+
+		await levelService.renameLevel("Team/A", names);
+
+		expect(mockedAxios.put).toHaveBeenCalledWith(
+			"/levels/Team%2FA/names",
+			names,
+		);
+	});
 });
 
 const roadmapCrewReadsNoTypes = {

@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.Platform.DomainEvents;
@@ -7,7 +8,10 @@ using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structure
 {
-    /// <summary>Before the levels are built there is no line to dismiss and no level to rename, so nothing is stored.</summary>
+    /// <summary>
+    /// Which type line a dismissal stores, and that before the levels are built there is no line to dismiss and no level
+    /// to rename, so nothing is stored.
+    /// </summary>
     [TestFixture]
     public class LevelAdministrationServiceTest
     {
@@ -26,6 +30,50 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
             {
                 Assert.That(outcome, Is.TypeOf<LevelWriteOutcome.NotFound>());
                 mappingStore.VerifyNoOtherCalls();
+                dismissalStore.VerifyNoOtherCalls();
+            }
+        }
+
+        private static ConnectionMapping OnBothLevels(int connectionId, string type)
+            => ConnectionMapping.From(connectionId, new Dictionary<LevelId, IReadOnlyList<string>> { [LevelId.Team] = ["Story", type], [LevelId.Portfolio] = [type] });
+
+        private static async Task<LevelWriteOutcome> Dismiss(Mock<IUpgradeNoteDismissalStore> dismissalStore, int connectionId, string type)
+        {
+            var structureStore = new Mock<IOrganisationStructureStore>();
+            structureStore.Setup(store => store.Load(It.IsAny<CancellationToken>())).ReturnsAsync(
+                OrganisationStructure.Seed(new TermPair("Team", "Teams"), new TermPair("Work Item", "Work Items"), new TermPair("Portfolio", "Portfolios"), new TermPair("Feature", "Features")));
+            var mappingStore = new Mock<IConnectionMappingStore>();
+            mappingStore.Setup(store => store.All(It.IsAny<CancellationToken>())).ReturnsAsync([OnBothLevels(4, "Epic"), OnBothLevels(5, "Initiative")]);
+
+            return await new LevelAdministrationService(structureStore.Object, mappingStore.Object, dismissalStore.Object, Mock.Of<IRepository<TerminologyEntry>>(), Mock.Of<IDomainEventDispatcher>())
+                .DismissTypeOnBothLevels(connectionId, type);
+        }
+
+        [Test]
+        public async Task A_dismissal_stores_the_line_of_that_connection_in_the_spelling_it_is_shown_in()
+        {
+            var dismissalStore = new Mock<IUpgradeNoteDismissalStore>();
+
+            var outcome = await Dismiss(dismissalStore, 4, "epic");
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(outcome, Is.TypeOf<LevelWriteOutcome.Done>());
+                dismissalStore.Verify(store => store.Dismiss(4, "Epic", It.IsAny<CancellationToken>()), Times.Once);
+                dismissalStore.VerifyNoOtherCalls();
+            }
+        }
+
+        [Test]
+        public async Task A_type_only_another_connection_has_on_both_levels_is_no_line_to_dismiss_and_nothing_is_stored()
+        {
+            var dismissalStore = new Mock<IUpgradeNoteDismissalStore>();
+
+            var outcome = await Dismiss(dismissalStore, 4, "Initiative");
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(outcome, Is.TypeOf<LevelWriteOutcome.NotFound>());
                 dismissalStore.VerifyNoOtherCalls();
             }
         }

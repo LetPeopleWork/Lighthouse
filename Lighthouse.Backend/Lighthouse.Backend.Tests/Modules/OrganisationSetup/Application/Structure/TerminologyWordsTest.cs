@@ -42,7 +42,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         {
             var refusal = Assert.Throws<InvalidOperationException>(() => TerminologyWords.From([Entry("team", "Squad"), Entry("teams", "Squads"), Entry("workItem", "Ticket"), Entry("workItems", "Tickets"), Entry("portfolio", "P"), Entry("portfolios", "Ps")]));
 
-            Assert.That(refusal!.Message, Does.Contain("[feature, features]"));
+            Assert.That(refusal!.Message, Does.Contain("[feature, features]").And.Contain("start the application again so it seeds them"));
         }
 
         [Test]
@@ -69,7 +69,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         {
             var refusal = Assert.Throws<ArgumentOutOfRangeException>(() => Words().WordFor("wip"));
 
-            Assert.That(refusal!.Message, Does.Contain("NamesALevel"));
+            Assert.That(refusal!.Message, Does.Contain("Only the keys [team, teams, workItem, workItems, portfolio, portfolios, feature, features] name a level; ask NamesALevel first."));
         }
 
         [Test]
@@ -87,7 +87,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         {
             var refusal = Assert.Throws<ArgumentOutOfRangeException>(() => TerminologyWords.KeysOf(new LevelId("Epic")));
 
-            Assert.That(refusal!.Message, Does.Contain("Epic"));
+            Assert.That(refusal!.Message, Does.Contain("Only the levels Team and Portfolio have Terminology rows.").And.Contain("Epic"));
         }
     }
 }

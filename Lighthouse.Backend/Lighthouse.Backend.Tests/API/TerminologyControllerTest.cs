@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
+using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.API
 {
@@ -103,6 +104,23 @@ namespace Lighthouse.Backend.Tests.API
             var okResult = result as OkResult;
             Assert.That(okResult.StatusCode, Is.EqualTo(200));
             terminologyServiceMock.Verify(x => x.UpdateTerminology(terminologyData), Times.Once);
+        }
+
+        [Test]
+        public async Task Words_that_name_a_level_are_refused_naming_each_and_saying_where_to_rename_a_level()
+        {
+            var terminologyData = new List<TerminologyEntry> { new() { Key = "team", Value = "Squad" }, new() { Key = "features", Value = "Outcomes" } };
+            terminologyServiceMock.Setup(x => x.UpdateTerminology(terminologyData)).ReturnsAsync(new TerminologyUpdateOutcome.KeysNameALevel(["team", "features"]));
+
+            var result = await new TerminologyController(terminologyServiceMock.Object).AnsweringWithProblemDetails().UpdateTerminology(terminologyData);
+
+            var problem = result.TheProblem();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(problem?.Title, Is.EqualTo("The words team, features name a level, so Terminology does not change them; nothing of the request was saved."));
+                Assert.That(problem?.Detail, Is.EqualTo(
+                    "Remove team, features from the request and send it again. Rename a level with PUT api/latest/levels/{level}/names, or under Organization, Structure & terms."));
+            }
         }
     }
 }

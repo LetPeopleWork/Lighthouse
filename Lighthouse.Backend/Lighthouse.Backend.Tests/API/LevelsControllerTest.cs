@@ -9,8 +9,8 @@ namespace Lighthouse.Backend.Tests.API
 {
     /// <summary>
     /// The words of the controller's refusals: what a caller reads when the levels are asked for before the start-up
-    /// step has built them, or when a type line that is not shown is dismissed, and what to do about it. The wire
-    /// contracts pin their status and code; this pins their text.
+    /// step has built them, when a type line that is not shown is dismissed, or when a rename is refused, and what to
+    /// do about it. The wire contracts and the port scenarios pin their status and code; this pins their text.
     /// </summary>
     [TestFixture]
     public class LevelsControllerTest
@@ -47,6 +47,69 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Assert.That(problem?.Title, Is.EqualTo("Type Bug is not on both levels of connection 4, so there is no such upgrade note to dismiss."));
                 Assert.That(problem?.Detail, Is.EqualTo("Read the upgrade notes again under Organization, Structure & terms, and dismiss a type line that is shown there."));
+            }
+        }
+
+        private static LevelsController RenamingWith(LevelNames names, LevelWriteOutcome outcome)
+        {
+            var levelAdministration = new Mock<ILevelAdministration>();
+            levelAdministration.Setup(administration => administration.Rename("Team", names)).ReturnsAsync(outcome);
+            return new LevelsController(Mock.Of<IOrganisationStructureQuery>(), levelAdministration.Object).AnsweringWithProblemDetails();
+        }
+
+        [Test]
+        public async Task A_rename_with_every_name_left_out_reaches_the_rename_as_four_empty_names_and_the_refusal_names_all_four()
+        {
+            var subject = RenamingWith(new LevelNames("", "", "", ""), new LevelWriteOutcome.NameMissing(["UnitSingular", "UnitPlural", "ItemSingular", "ItemPlural"]));
+
+            var response = await subject.RenameLevel("Team", new LevelRenameRequest(null, null, null, null));
+
+            var problem = response.TheProblem();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(problem?.Title, Is.EqualTo("Level Team needs all four names; UnitSingular, UnitPlural, ItemSingular, ItemPlural are empty."));
+                Assert.That(problem?.Detail, Is.EqualTo("Give UnitSingular, UnitPlural, ItemSingular, ItemPlural a name that is not blank and save the rename again."));
+            }
+        }
+
+        [Test]
+        public async Task A_rename_with_one_empty_name_says_that_name_is_empty()
+        {
+            var subject = RenamingWith(new LevelNames("Squad", "", "Ticket", "Tickets"), new LevelWriteOutcome.NameMissing(["UnitPlural"]));
+
+            var response = await subject.RenameLevel("Team", new LevelRenameRequest("Squad", "", "Ticket", "Tickets"));
+
+            Assert.That(response.TheProblem()?.Title, Is.EqualTo("Level Team needs all four names; UnitPlural is empty."));
+        }
+
+        [Test]
+        public async Task Renaming_a_level_there_is_not_says_where_to_read_the_levels_that_can_be_renamed()
+        {
+            var subject = RenamingWith(new LevelNames("Squad", "Squads", "Ticket", "Tickets"), new LevelWriteOutcome.NotFound());
+
+            var response = await subject.RenameLevel("Team", new LevelRenameRequest("Squad", "Squads", "Ticket", "Tickets"));
+
+            var problem = response.TheProblem();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(problem?.Title, Is.EqualTo("There is no level Team to rename."));
+                Assert.That(problem?.Detail, Is.EqualTo("Read the levels with GET api/latest/levels and rename one of the levels it answers, by the key in its level field."));
+            }
+        }
+
+        [Test]
+        public async Task A_rename_lost_to_another_change_says_to_read_the_levels_again()
+        {
+            var subject = RenamingWith(new LevelNames("Squad", "Squads", "Ticket", "Tickets"), new LevelWriteOutcome.ChangedMeanwhile());
+
+            var response = await subject.RenameLevel("Team", new LevelRenameRequest("Squad", "Squads", "Ticket", "Tickets"));
+
+            var problem = response.TheProblem();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(problem?.Title, Is.EqualTo("Level Team was not renamed, because the levels changed after they were read."));
+                Assert.That(problem?.Detail, Is.EqualTo(
+                    "Someone else changed the levels at the same time. Read the levels again under Organization, Structure & terms, and rename the level from what is shown there."));
             }
         }
     }
