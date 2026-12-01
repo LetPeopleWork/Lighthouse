@@ -444,25 +444,82 @@
 ],
 "disposition": {
 "kind": "NotTested",
-"owner": "design (architect): declare a wire contract oracle, e.g. Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UpgradeNotesWireContractTest.cs",
-"reason": "F608"
-},
-"expected": "F606",
-"stimulus": "F605",
-"user_result": "F607"
-},
-{
-"covers": [
-"P2"
-],
-"disposition": {
-"kind": "NotTested",
 "owner": "S4 oracle (remove and add back level 2)",
 "reason": "F612"
 },
 "expected": "F610",
 "stimulus": "F609",
 "user_result": "F611"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F624",
+"test": "A_user_who_is_no_System_Admin_cannot_read_the_upgrade_notes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UpgradeNotesWireContractTest.cs"
+},
+"expected": "F622",
+"stimulus": "F621",
+"user_result": "F623"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F627",
+"test": "A_user_who_is_no_System_Admin_cannot_dismiss_a_type_line",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UpgradeNotesWireContractTest.cs"
+},
+"expected": "F622",
+"stimulus": "F625",
+"user_result": "F626"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F631",
+"test": "A_System_Admin_reads_the_notes_with_the_names_the_box_reads",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UpgradeNotesWireContractTest.cs"
+},
+"expected": "F629",
+"stimulus": "F628",
+"user_result": "F630"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F635",
+"test": "A_System_Admin_dismissing_a_type_line_that_is_shown_is_answered_no_content",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UpgradeNotesWireContractTest.cs"
+},
+"expected": "F633",
+"stimulus": "F632",
+"user_result": "F634"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F639",
+"test": "A_System_Admin_dismissing_a_type_that_is_not_on_both_levels_is_refused_with_upgrade_note_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UpgradeNotesWireContractTest.cs"
+},
+"expected": "F637",
+"stimulus": "F636",
+"user_result": "F638"
 }
 ]
 },
@@ -471,7 +528,7 @@
 "C": 2,
 "D": 14,
 "E": 15,
-"F": 620,
+"F": 639,
 "K": 8,
 "L": 10,
 "N": 5,
@@ -3343,10 +3400,6 @@
 "F602": "No box, no failure line",
 "F603": "Other users never see the notes",
 "F604": "Passes before the box exists; it guards a box shown to everybody",
-"F605": "A signed-in user who is no System Admin calls GET or POST upgrade-notes; an admin dismisses a pair not on both levels over HTTP; an admin dismisses a pair twice over HTTP",
-"F606": "403 for the non-admin; 400 upgrade-note-not-found; 204 twice; JSON names needsItemTypes and typesOnBothLevels",
-"F607": "The routes refuse non-admins and answer the codes the screen relies on",
-"F608": "No wire contract locator is declared for this slice; the port tests pin the outcomes (done, not found) but not the route, guard, status or problem code, and a host test outside Tests/Contracts is forbidden here",
 "F609": "Level 2 is removed while a type sits on both levels of a connection",
 "F61": "The Terminology wire shape; S3 adds namesALevel.",
 "F610": "No type line while level 2 is removed",
@@ -3361,7 +3414,26 @@
 "F619": "Signature step before the oracle RED, one commit by the crafter with no behaviour, so the oracle compiles and fails on its business value: the members above exist; UpgradeNotes answers two empty lists; DismissTypeOnBothLevels answers NotFound; the dismissal store and record exist with the real table and migration (the oracle counts its rows by raw SQL) but Dismiss writes nothing; LevelsController gains GET levels/upgrade-notes and POST levels/upgrade-notes/dismissals with their System Admin guards, mapping Done to 204 and NotFound to 400 upgrade-note-not-found; the registrations are in place. The crafter then fills LevelAdministrationService.DismissTypeOnBothLevels, OrganisationStructureQuery.UpgradeNotes and UpgradeNoteDismissalStore.",
 "F62": "HTTP api/latest/levels (API/LevelsController.cs) calling IOrganisationStructureQuery and ILevelAdministration; HTTP PUT api/latest/terminology (API/TerminologyController.cs) calling ITerminologyService; HTTP POST api/latest/portfolios calling IUnitLifecycle.CreatePortfolio",
 "F620": "New file, no existing consumer: read by LevelsController and the oracle.",
+"F621": "A signed-in user who is no System Admin asks the browser route for the upgrade notes",
+"F622": "403",
+"F623": "Other users never get the notes",
+"F624": "Already passes: the guard came with the signature step; a 401 would fail it",
+"F625": "A signed-in user who is no System Admin posts a dismissal of Epic on the Jira connection",
+"F626": "Only a System Admin hides a line for everybody",
+"F627": "Already passes: the guard came with the signature step",
+"F628": "A System Admin reads the upgrade notes over the route; Roadmap Crew reads no types and Epic is on both levels of the Jira connection",
+"F629": "200 with needsItemTypes and typesOnBothLevels; one unit line with unitKind, unitId, unitName, connectionName, unitKind Team; one type line with connectionId, connectionName, type",
 "F63": "IOrganisationStructureStore (Adapters/Persistence/OrganisationStructureStore.cs)",
+"F630": "The box gets the names it reads",
+"F631": "Extra fields are allowed; values other than the unit line's kind, name and connection are not pinned here (the port tests pin them)",
+"F632": "A System Admin posts a dismissal of epic on the Jira connection, where Epic is on both levels",
+"F633": "204",
+"F634": "The box hides the line on success",
+"F635": "A 204 that stores nothing passes here; the port tests catch it",
+"F636": "A System Admin posts a dismissal of Story on the Jira connection, listed only for Teams",
+"F637": "400 with code upgrade-note-not-found",
+"F638": "A dismissal of a line that does not exist is refused with a code the browser can tell apart",
+"F639": "Already passes: the mapping to 400 came with the signature step; message wording is not pinned",
 "F64": "IConnectionMappingStore (Adapters/Persistence/ConnectionMappingStore.cs)",
 "F65": "IUpgradeNoteDismissalStore (Adapters/Persistence/UpgradeNoteDismissalStore.cs, new)",
 "F66": "IUnitDirectory (unit counts and units needing item types)",

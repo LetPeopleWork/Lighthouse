@@ -546,6 +546,591 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>After an upgrade where the Jira Team Roadmap Crew reads no item types and the Jira connection lists Epic for Teams and for Portfolios, an admin reads the upgrade notes
+</code></pre>
+
+<pre><code>One line for the Team Roadmap Crew on letpeoplework.atlassian.net and one line for Epic on letpeoplework.atlassian.net; nothing for the Azure DevOps connection, whose Teams do not read Epic
+</code></pre>
+
+<pre><code>The admin learns which unit is not refreshed and which type sits on both levels
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeNotesTest.cs</p>
+
+<p>An_admin_learns_which_unit_reads_no_types_and_which_type_a_connection_lists_on_both_levels</p>
+
+<pre><code>Lines carry a wrong order inside one connection; a third connection&#x27;s lines are not present in this example (the property covers that)
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The admin dismisses Epic on the Jira connection, spelled epic, and the notes are read again in a new request
+</code></pre>
+
+<pre><code>The dismissal is done; the Epic line is gone and the Roadmap Crew line stays
+</code></pre>
+
+<pre><code>A dismissed type line is gone for every admin; a unit that reads no types cannot be hidden by it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeNotesTest.cs</p>
+
+<p>A_type_line_dismissed_in_another_case_is_gone_for_every_admin_and_the_unit_that_reads_no_types_stays</p>
+
+<pre><code>A dismissal stored per user would also pass, since the port takes no user; the read in a fresh request is the only guard
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The admin ticks the type Bug on Roadmap Crew through the unit settings
+</code></pre>
+
+<pre><code>The save goes through and the Roadmap Crew line leaves the notes; the Epic line stays
+</code></pre>
+
+<pre><code>A unit&#x27;s line leaves by itself once it reads a type
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeNotesTest.cs</p>
+
+<p>A_unit_that_reads_no_types_leaves_the_notes_once_a_type_is_ticked_on_it</p>
+
+<pre><code>Lines derived from the unit&#x27;s type list instead of its mark would pass here too
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The admin dismisses Epic on the Azure DevOps connection, where only the Portfolio level lists it
+</code></pre>
+
+<pre><code>Refused as not found; no dismissal stored; both lines unchanged
+</code></pre>
+
+<pre><code>Only a line that exists can be dismissed; nothing is hidden in advance
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeNotesTest.cs</p>
+
+<p>A_type_that_is_not_on_both_levels_of_the_connection_cannot_be_dismissed_and_nothing_is_stored</p>
+
+<pre><code>A refusal with another outcome name than not found fails; a stored-then-ignored row is caught by the count
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The admin dismisses Epic on the Jira connection twice: Epic then Epic, and Epic then EPIC
+</code></pre>
+
+<pre><code>Both dismissals done; exactly one dismissal stored
+</code></pre>
+
+<pre><code>Clicking Dismiss twice, or two admins at once, gives no error and one dismissal
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeNotesTest.cs</p>
+
+<p>Dismissing_a_type_line_twice_is_the_same_as_dismissing_it_once</p>
+
+<pre><code>An implementation that refuses the second with an error would fail; one that stores two rows would fail
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>200 seeded installations: up to 3 connections, each listing 0 to 4 types per level in random case, up to 5 Teams or Portfolios with a random reads-no-types mark, and random dismissals in random case; the notes are read
+</code></pre>
+
+<pre><code>The unit lines are exactly the marked units ordered by connection and name; the type lines are each connection&#x27;s types on both levels, ignoring case, in the Team level&#x27;s spelling, minus the pairs dismissed on that connection, ordered by connection; each dismissal is done exactly when its pair is on both levels, otherwise refused as not found
+</code></pre>
+
+<pre><code>The notes never miss a line, never show a dismissed one, and a dismissal on one connection hides nothing on another
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeNotesTest.cs</p>
+
+<p>The_notes_name_exactly_the_undismissed_types_on_both_levels_and_the_units_that_read_no_types</p>
+
+<pre><code>The order of type lines within one connection is not pinned (the comparer for mixed-case type names is undeclared)
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A System Admin opens Structure &amp; terms; the notes hold Roadmap Crew on letpeoplework.atlassian.net and Epic on both levels there
+</code></pre>
+
+<pre><code>A box After the upgrade above the Levels box with: Roadmap Crew (letpeoplework.atlassian.net) reads no Work Item types and is not refreshed until one is ticked. with a control to its settings and no Dismiss; the Epic sentence with Dismiss; the control opens that Team&#x27;s settings
+</code></pre>
+
+<pre><code>The admin sees what needs action and reaches the unit to fix it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx</p>
+
+<p>Structure &amp; terms tab after the upgrade shows a System Admin a unit that reads no types with the way to its settings, and a type on both levels with Dismiss, above the Levels box</p>
+
+<pre><code>The control may be a button or a link; its label is not pinned (undeclared)
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The organisation calls Work Items Ticket, Features Initiative, Teams Squads and Portfolios Tribes; a System Admin opens the tab
+</code></pre>
+
+<pre><code>Both sentences say Ticket, Initiative, Squads and Tribes
+</code></pre>
+
+<pre><code>The notes speak the organisation&#x27;s words
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx</p>
+
+<p>Structure &amp; terms tab after the upgrade says both lines in the organisation&#x27;s own words for Teams, Portfolios, Work Items and Features</p>
+
+<pre><code>Singular forms Team and Portfolio are not in the copy, so they are not checked
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The System Admin clicks Dismiss on the Epic line
+</code></pre>
+
+<pre><code>The service is asked to dismiss Epic on connection 3; the Epic line leaves; the Roadmap Crew line stays
+</code></pre>
+
+<pre><code>One click hides the type line
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx</p>
+
+<p>Structure &amp; terms tab after the upgrade hides a type line once the System Admin dismisses it, and keeps the unit that still reads no types</p>
+
+<pre><code>Hiding by refetch or by local removal both pass
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The System Admin clicks Dismiss and the dismissal fails
+</code></pre>
+
+<pre><code>Could not save. Try again. shows and the Epic line stays
+</code></pre>
+
+<pre><code>A failed dismissal is never mistaken for a done one
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx</p>
+
+<p>Structure &amp; terms tab after the upgrade keeps a type line and says the dismissal could not be saved when it fails</p>
+
+<pre><code>Where the message sits relative to the line is not pinned
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The notes answer no lines
+</code></pre>
+
+<pre><code>No After the upgrade box
+</code></pre>
+
+<pre><code>No empty box
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx</p>
+
+<p>Structure &amp; terms tab after the upgrade shows no box when the upgrade left nothing to say</p>
+
+<pre><code>Passes before the box exists; it guards a later empty box
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The notes never answer
+</code></pre>
+
+<pre><code>No box and no failure line while the notes load
+</code></pre>
+
+<pre><code>No empty box while loading
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx</p>
+
+<p>Structure &amp; terms tab after the upgrade shows no box while the upgrade notes are on their way</p>
+
+<pre><code>Passes before the box exists; it guards an empty box or spinner while loading
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The permissions never answer while the notes hold both lines
+</code></pre>
+
+<pre><code>No box
+</code></pre>
+
+<pre><code>A user whose role is not known yet is never shown the notes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx</p>
+
+<p>Structure &amp; terms tab after the upgrade shows no box while the permissions are on their way, even when the notes have lines</p>
+
+<pre><code>Passes before the box exists; it guards the permissive fallback of the permissions
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The notes fail once, then the admin clicks Try again
+</code></pre>
+
+<pre><code>Could not load the upgrade notes. with Try again; after it, both lines and no failure line
+</code></pre>
+
+<pre><code>A failed load says so and can be retried
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx</p>
+
+<p>Structure &amp; terms tab after the upgrade says the upgrade notes could not be loaded, and Try again loads them</p>
+
+<pre><code>Whether the heading shows with the failure line is not pinned
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A Team Admin who is no System Admin opens the tab; the notes hold both lines
+</code></pre>
+
+<pre><code>No box, no failure line
+</code></pre>
+
+<pre><code>Other users never see the notes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx</p>
+
+<p>Structure &amp; terms tab after the upgrade never shows the box to a user who is no System Admin</p>
+
+<pre><code>Passes before the box exists; it guards a box shown to everybody
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Level 2 is removed while a type sits on both levels of a connection
+</code></pre>
+
+<pre><code>No type line while level 2 is removed
+</code></pre>
+
+<pre><code>After removing level 2 the box does not talk about a level that is gone
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Level 2 cannot be removed before the remove operation exists
+</code></pre>
+
+<p>S4 oracle (remove and add back level 2)</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A signed-in user who is no System Admin asks the browser route for the upgrade notes
+</code></pre>
+
+<pre><code>403
+</code></pre>
+
+<pre><code>Other users never get the notes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UpgradeNotesWireContractTest.cs</p>
+
+<p>A_user_who_is_no_System_Admin_cannot_read_the_upgrade_notes</p>
+
+<pre><code>Already passes: the guard came with the signature step; a 401 would fail it
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A signed-in user who is no System Admin posts a dismissal of Epic on the Jira connection
+</code></pre>
+
+<pre><code>403
+</code></pre>
+
+<pre><code>Only a System Admin hides a line for everybody
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UpgradeNotesWireContractTest.cs</p>
+
+<p>A_user_who_is_no_System_Admin_cannot_dismiss_a_type_line</p>
+
+<pre><code>Already passes: the guard came with the signature step
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A System Admin reads the upgrade notes over the route; Roadmap Crew reads no types and Epic is on both levels of the Jira connection
+</code></pre>
+
+<pre><code>200 with needsItemTypes and typesOnBothLevels; one unit line with unitKind, unitId, unitName, connectionName, unitKind Team; one type line with connectionId, connectionName, type
+</code></pre>
+
+<pre><code>The box gets the names it reads
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UpgradeNotesWireContractTest.cs</p>
+
+<p>A_System_Admin_reads_the_notes_with_the_names_the_box_reads</p>
+
+<pre><code>Extra fields are allowed; values other than the unit line&#x27;s kind, name and connection are not pinned here (the port tests pin them)
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A System Admin posts a dismissal of epic on the Jira connection, where Epic is on both levels
+</code></pre>
+
+<pre><code>204
+</code></pre>
+
+<pre><code>The box hides the line on success
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UpgradeNotesWireContractTest.cs</p>
+
+<p>A_System_Admin_dismissing_a_type_line_that_is_shown_is_answered_no_content</p>
+
+<pre><code>A 204 that stores nothing passes here; the port tests catch it
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A System Admin posts a dismissal of Story on the Jira connection, listed only for Teams
+</code></pre>
+
+<pre><code>400 with code upgrade-note-not-found
+</code></pre>
+
+<pre><code>A dismissal of a line that does not exist is refused with a code the browser can tell apart
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UpgradeNotesWireContractTest.cs</p>
+
+<p>A_System_Admin_dismissing_a_type_that_is_not_on_both_levels_is_refused_with_upgrade_note_not_found</p>
+
+<pre><code>Already passes: the mapping to 400 came with the signature step; message wording is not pinned
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
