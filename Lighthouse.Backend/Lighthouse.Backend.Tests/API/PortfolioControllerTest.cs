@@ -324,6 +324,53 @@ namespace Lighthouse.Backend.Tests.API
             Assert.That(portfolio.OwningTeam, Is.Null);
         }
 
+        [Test]
+        public async Task UpdatePortfolio_StoredOwnerUnreadable_TheOwnerKeptCarriesTheOwnersName()
+        {
+            var owner = new Team { Id = 2, Name = "Hidden Owner" };
+            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeamId = owner.Id };
+            ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: []);
+
+            var settings = new PortfolioSettingDto(portfolio) { OwningTeam = null };
+            await CreateSubject().UpdatePortfolio(42, settings);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(settings.OwningTeam!.Id, Is.EqualTo(owner.Id));
+                Assert.That(settings.OwningTeam.Name, Is.EqualTo("Hidden Owner"));
+            }
+        }
+
+        [Test]
+        public async Task UpdatePortfolio_StoredOwnerUnreadableAndGone_TheOwnerKeptCarriesAnEmptyName()
+        {
+            var owner = new Team { Id = 2, Name = "Gone Owner" };
+            var portfolio = new Portfolio { Id = 42, Name = "Portfolio", OwningTeamId = owner.Id };
+            ArrangeStoredPortfolio(portfolio, owner, readableTeamIds: []);
+            unitReaderMock.Setup(x => x.FindTeam(owner.Id)).Returns((Team?)null);
+
+            var settings = new PortfolioSettingDto(portfolio) { OwningTeam = null };
+            await CreateSubject().UpdatePortfolio(42, settings);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(settings.OwningTeam!.Id, Is.EqualTo(owner.Id));
+                Assert.That(settings.OwningTeam.Name, Is.EqualTo(string.Empty));
+            }
+        }
+
+        [Test]
+        public async Task UpdatePortfolio_SettingsCarryAConcurrencyToken_AppliesItToTheStoredPortfolio()
+        {
+            var portfolio = new Portfolio { Id = 42, Name = "Portfolio" };
+            unitReaderMock.Setup(x => x.FindPortfolio(42)).Returns(portfolio);
+            var token = Guid.NewGuid();
+
+            await CreateSubject().UpdatePortfolio(42, new PortfolioSettingDto { Id = 42, Name = "Portfolio", WorkTrackingSystemConnectionId = 1, ConcurrencyToken = token });
+
+            unitStoreMock.Verify(x => x.ApplyConcurrencyTokenForEdit(portfolio, token), Times.Once);
+        }
+
         private void ArrangeStoredPortfolio(Portfolio portfolio, Team owner, int[] readableTeamIds)
         {
             portfolioRepoMock.Setup(x => x.OneWithoutForecasts(portfolio.Id)).Returns(portfolio);

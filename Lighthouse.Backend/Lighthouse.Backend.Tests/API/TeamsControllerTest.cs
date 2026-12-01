@@ -416,6 +416,28 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public async Task CreateTeam_WithoutPremiumLicenseOnACsvConnectionWhileACsvTeamExistsAmongOthers_IsRefused()
+        {
+            licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(false);
+
+            var csvConnection = new WorkTrackingSystemConnection { Id = 1, WorkTrackingSystem = WorkTrackingSystems.Csv };
+            var jiraConnection = new WorkTrackingSystemConnection { Id = 2, WorkTrackingSystem = WorkTrackingSystems.Jira };
+            workTrackingSystemConnectionRepositoryMock.Setup(x => x.GetAll()).Returns([csvConnection, jiraConnection]);
+
+            var csvTeam = new Team { Id = 1, Name = "CSV", WorkTrackingSystemConnection = csvConnection };
+            var jiraTeam = new Team { Id = 2, Name = "Jira", WorkTrackingSystemConnection = jiraConnection };
+            var newTeamSettings = new TeamSettingDto { Name = "New Team", ThroughputHistory = 30, WorkTrackingSystemConnectionId = 1 };
+
+            var response = await CreateSubject([jiraTeam, csvTeam]).CreateTeam(newTeamSettings);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That((response.Result as ObjectResult)?.StatusCode, Is.EqualTo(403));
+                unitLifecycleMock.Verify(x => x.CreateTeam(It.IsAny<Team>(), It.IsAny<CancellationToken>()), Times.Never);
+            }
+        }
+
+        [Test]
         public async Task CreateTeam_WithoutPremiumLicenseOnANonCsvConnection_DoesNotReadTheTeams()
         {
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(false);

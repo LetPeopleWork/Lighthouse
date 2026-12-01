@@ -331,6 +331,37 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public async Task ValidatePortfolioSettings_AsksTheTrackerToValidateAPortfolioCarryingThePostedSettings()
+        {
+            var workTrackingSystemConnection = new WorkTrackingSystemConnection { Id = 1886, WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
+            var portfolioSettingDto = new PortfolioSettingDto
+            {
+                WorkTrackingSystemConnectionId = 1886,
+                Name = "Posted Portfolio",
+                WorkItemTypes = ["Epic"],
+                DataRetrievalValue = "SELECT 1"
+            };
+
+            var connectorMock = new Mock<IWorkTrackingConnector>();
+            Portfolio? validated = null;
+            workTrackingSystemConnectionRepoMock.Setup(x => x.GetById(1886)).Returns(workTrackingSystemConnection);
+            workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(workTrackingSystemConnection.WorkTrackingSystem)).Returns(connectorMock.Object);
+            connectorMock
+                .Setup(x => x.ValidatePortfolioSettings(It.IsAny<Portfolio>()))
+                .Callback((Portfolio portfolio) => validated = portfolio)
+                .ReturnsAsync(ConnectionValidationResult.Success());
+
+            await CreateSubject().ValidatePortfolioSettings(portfolioSettingDto);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(validated!.Name, Is.EqualTo("Posted Portfolio"));
+                Assert.That(validated.WorkItemTypes, Is.EqualTo(portfolioSettingDto.WorkItemTypes));
+                Assert.That(validated.DataRetrievalValue, Is.EqualTo("SELECT 1"));
+            }
+        }
+
+        [Test]
         public async Task ValidatePortfolioSettings_NamingASourceThisVersionDoesNotKnow_IsRefusedWithoutAskingTheTracker()
         {
             var workTrackingSystemConnection = new WorkTrackingSystemConnection { Id = 1886, WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };

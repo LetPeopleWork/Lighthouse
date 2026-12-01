@@ -643,6 +643,26 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public async Task UpdateTeam_SettingsCarryAConcurrencyToken_AppliesItToTheStoredTeam()
+        {
+            var team = new Team { Id = 1, DoneItemsCutoffDays = 180 };
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
+            var token = Guid.NewGuid();
+
+            var dto = new TeamSettingDto
+            {
+                WorkTrackingSystemConnectionId = 1,
+                DoneItemsCutoffDays = 180,
+                ThroughputHistory = 30,
+                ConcurrencyToken = token
+            };
+
+            await CreateSubject().UpdateTeam(1, dto);
+
+            unitStoreMock.Verify(x => x.ApplyConcurrencyTokenForEdit(team, token), Times.Once);
+        }
+
+        [Test]
         public async Task UpdateTeam_ValidBaseline_ReturnsOk()
         {
             var team = new Team { Id = 1, DoneItemsCutoffDays = 180 };
