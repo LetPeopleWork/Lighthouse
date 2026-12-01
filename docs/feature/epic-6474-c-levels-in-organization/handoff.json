@@ -1481,14 +1481,14 @@
 "C": 2,
 "D": 14,
 "E": 15,
-"F": 894,
+"F": 911,
 "K": 8,
 "L": 10,
 "N": 5,
 "P": 4,
 "S": 4,
 "T": 6,
-"Y": 8
+"Y": 9
 },
 "design": {
 "adrs": [
@@ -3370,7 +3370,8 @@
 "F739",
 "F740",
 "F741",
-"F894"
+"F894",
+"F900"
 ],
 "impact": [
 {
@@ -3552,6 +3553,42 @@
 "kind": "frontend test helper",
 "locator": "Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts:1",
 "reason": "F742"
+},
+{
+"decision": "Changed",
+"kind": "backend module",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/ILevelUnitCount.cs:1",
+"reason": "F901"
+},
+{
+"decision": "Changed",
+"kind": "backend module",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/LevelUnitCount.cs:1",
+"reason": "F902"
+},
+{
+"decision": "Changed",
+"kind": "backend module",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAddBack.cs:1",
+"reason": "F903"
+},
+{
+"decision": "Changed",
+"kind": "backend module",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelTerminologyRows.cs:1",
+"reason": "F904"
+},
+{
+"decision": "Changed",
+"kind": "composition",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:43",
+"reason": "F905"
+},
+{
+"decision": "Changed",
+"kind": "frontend component",
+"locator": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.tsx:1",
+"reason": "F906"
 }
 ],
 "laws": [
@@ -3590,6 +3627,18 @@
 {
 "analysis": "reuse",
 "reason": "F383"
+}
+],
+"risks": [
+{
+"allowed": "F909",
+"forbidden": "F910",
+"id": "Y9",
+"kind": "Bypass",
+"owner": "OrganisationSetupModule",
+"preserved": "F908",
+"residue": "F911",
+"source": "F907"
 }
 ]
 },
@@ -3748,6 +3797,36 @@
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts",
 "reason": "F736"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/ILevelUnitCount.cs",
+"reason": "F895"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/LevelUnitCount.cs",
+"reason": "F642"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAddBack.cs",
+"reason": "F896"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelTerminologyRows.cs",
+"reason": "F897"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs",
+"reason": "F898"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.tsx",
+"reason": "F899"
 }
 ],
 "verification": [
@@ -4720,9 +4799,26 @@
 "F892": "409 code level-changed-meanwhile with the same detail; no Portfolio stored.",
 "F893": "A client sees the create refused cleanly and can retry.",
 "F894": "Frontend LevelSchema.unitCount is optional (z.number().int().nonnegative().optional()) so the approved S3 fixtures without it still type-check; the backend always sends it. An absent unitCount means not known: Remove stays disabled for that level rather than treating it as empty, and the backend refusal (level-holds-units) stays the authority.",
+"F895": "Port counting the units on a level",
+"F896": "The one owner of adding level 2 back, for the service and the start-up repair",
+"F897": "Writes the four Terminology rows of a level for rename and add-back",
+"F898": "Registers ILevelUnitCount, LevelAddBack and LevelTerminologyRows in AddOrganisationStructure",
+"F899": "hasPortfolioLevel prop: no Add Portfolio step while level 2 is removed",
 "F9": "Maintainer, 2026-11-27: renaming levels stays Premium and System Admin only, like the rest of Terminology (reverses M7 and D16). Removing level 2 and adding it back are free on every licence, System Admin only.",
 "F90": "Two levels and three operations form a finite state space; the cases cover every transition.",
+"F900": "As built and confirmed: (1) units on a level are counted through a port of their own, ILevelUnitCount (Application/Structure/ILevelUnitCount.cs) with adapter Adapters/Persistence/LevelUnitCount.cs, registered in AddOrganisationStructure, for the same reason as IUpgradeNoteSources in S2 (the structure registration resolves without the unit repositories IUnitDirectory needs); the level key comes from UnitId, and the table-to-level fact is the two-table carrier one (ADR-275). (2) Adding level 2 back is one class, LevelAddBack (Application/Structure/LevelAddBack.cs), used by LevelAdministrationService and by OrganisationStructureMigrator, so the seeded names, freshness and row reset have one owner; LevelTerminologyRows (Application/Structure/LevelTerminologyRows.cs) writes the four Terminology rows of a level for both rename and add-back; LevelRemoved is published by the service only, the start-up repair publishes nothing. (3) UnitLifecycleService takes IOrganisationStructureStore as an optional dependency, as TerminologyService does: the production composition (Program.cs AddOrganisationStructure) always provides it, so every Portfolio create there runs the level check and the compare-and-set; a composition without it saves Portfolios as before, which only test setups without levels use. (4) OnboardingStepper gains a hasPortfolioLevel prop so the first-run steps offer no Add Portfolio while level 2 is removed. (5) LevelService.removeLevelAbove() takes no parameter and DELETEs levels/Portfolio through one named constant, matching the port, which has one level above to remove.",
+"F901": "New port; consumers LevelAdministrationService and OrganisationStructureQuery (UnitCount)",
+"F902": "New adapter; covered by RepositoryLeakRatchetArchUnitTest and OrganisationSetupModuleBoundariesArchUnitTest as an adapter",
+"F903": "New; consumers LevelAdministrationService.AddLevelAbove and OrganisationStructureMigrator",
+"F904": "New; consumers LevelAdministrationService.Rename and LevelAddBack",
+"F905": "Three registrations added to AddOrganisationStructure; Program.cs unchanged",
+"F906": "New optional prop defaulting to the two-level look; OverviewDashboard is its only caller passing it",
+"F907": "UnitLifecycleService resolved without IOrganisationStructureStore saves a Portfolio without the level check and the compare-and-set.",
+"F908": "noPortfolioWithoutLevel2 in the production composition, which always registers AddOrganisationStructure",
+"F909": "Test compositions without levels save Portfolios as before",
 "F91": "No Portfolio exists while level 2 is removed, under any interleaving of removes, Portfolio creates, Portfolio deletes and add-backs.",
+"F910": "A production composition without the structure store",
+"F911": "Nothing checks the production registration besides the S4 oracle and wire contract, which run with it",
 "F92": "removal committed first: a racing create is refused with level-removed",
 "F93": "create committed first: the racing removal is refused (ChangedMeanwhile, then StillHoldsUnits on retry)",
 "F94": "The interleavings are checked by the Quint model; the executable projection is two example tests on the application service with a store fake that commits the competing write between read and commit, plus one SQLite test of the conditional update.",

@@ -3552,6 +3552,54 @@ Extend
 Test helper the frontend tests build their services from; answers removeLevelAbove and addLevelAbove and gives each level a unitCount
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/ILevelUnitCount\.cs
+
+Create
+
+```text
+Port counting the units on a level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/LevelUnitCount\.cs
+
+Create
+
+```text
+Adapter over LighthouseAppContext, level keys from UnitId
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/LevelAddBack\.cs
+
+Create
+
+```text
+The one owner of adding level 2 back, for the service and the start-up repair
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/LevelTerminologyRows\.cs
+
+Create
+
+```text
+Writes the four Terminology rows of a level for rename and add-back
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/OrganisationSetupModule\.cs
+
+Extend
+
+```text
+Registers ILevelUnitCount, LevelAddBack and LevelTerminologyRows in AddOrganisationStructure
+```
+
+Lighthouse\.Frontend\/src\/components\/Common\/OnboardingStepper\/OnboardingStepper\.tsx
+
+Extend
+
+```text
+hasPortfolioLevel prop: no Add Portfolio step while level 2 is removed
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RemoveLevelAboveTest\.cs
 
 #### Verification
@@ -3645,6 +3693,10 @@ Removal order in LevelAdministrationService.RemoveLevelAbove: LoadForChange (no 
 
 ```text
 Frontend LevelSchema.unitCount is optional (z.number().int().nonnegative().optional()) so the approved S3 fixtures without it still type-check; the backend always sends it. An absent unitCount means not known: Remove stays disabled for that level rather than treating it as empty, and the backend refusal (level-holds-units) stays the authority.
+```
+
+```text
+As built and confirmed: (1) units on a level are counted through a port of their own, ILevelUnitCount (Application/Structure/ILevelUnitCount.cs) with adapter Adapters/Persistence/LevelUnitCount.cs, registered in AddOrganisationStructure, for the same reason as IUpgradeNoteSources in S2 (the structure registration resolves without the unit repositories IUnitDirectory needs); the level key comes from UnitId, and the table-to-level fact is the two-table carrier one (ADR-275). (2) Adding level 2 back is one class, LevelAddBack (Application/Structure/LevelAddBack.cs), used by LevelAdministrationService and by OrganisationStructureMigrator, so the seeded names, freshness and row reset have one owner; LevelTerminologyRows (Application/Structure/LevelTerminologyRows.cs) writes the four Terminology rows of a level for both rename and add-back; LevelRemoved is published by the service only, the start-up repair publishes nothing. (3) UnitLifecycleService takes IOrganisationStructureStore as an optional dependency, as TerminologyService does: the production composition (Program.cs AddOrganisationStructure) always provides it, so every Portfolio create there runs the level check and the compare-and-set; a composition without it saves Portfolios as before, which only test setups without levels use. (4) OnboardingStepper gains a hasPortfolioLevel prop so the first-run steps offer no Add Portfolio while level 2 is removed. (5) LevelService.removeLevelAbove() takes no parameter and DELETEs levels/Portfolio through one named constant, matching the port, which has one level above to remove.
 ```
 
 ##### Constraints
@@ -3957,6 +4009,66 @@ Changed
 Every frontend test using the mock gets the two calls and unitCount 0 by default; no test changes behaviour
 ```
 
+backend module
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/ILevelUnitCount\.cs\:1
+
+Changed
+
+```text
+New port; consumers LevelAdministrationService and OrganisationStructureQuery (UnitCount)
+```
+
+backend module
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/LevelUnitCount\.cs\:1
+
+Changed
+
+```text
+New adapter; covered by RepositoryLeakRatchetArchUnitTest and OrganisationSetupModuleBoundariesArchUnitTest as an adapter
+```
+
+backend module
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/LevelAddBack\.cs\:1
+
+Changed
+
+```text
+New; consumers LevelAdministrationService.AddLevelAbove and OrganisationStructureMigrator
+```
+
+backend module
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/LevelTerminologyRows\.cs\:1
+
+Changed
+
+```text
+New; consumers LevelAdministrationService.Rename and LevelAddBack
+```
+
+composition
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/OrganisationSetupModule\.cs\:43
+
+Changed
+
+```text
+Three registrations added to AddOrganisationStructure; Program.cs unchanged
+```
+
+frontend component
+
+Lighthouse\.Frontend\/src\/components\/Common\/OnboardingStepper\/OnboardingStepper\.tsx\:1
+
+Changed
+
+```text
+New optional prop defaulting to the two-level look; OverviewDashboard is its only caller passing it
+```
+
 ##### Agreement
 
 POST api\/latest\/portfolios
@@ -4123,7 +4235,31 @@ None.
 
 ##### Risks
 
-None.
+###### Y9
+
+Bypass
+
+```text
+UnitLifecycleService resolved without IOrganisationStructureStore saves a Portfolio without the level check and the compare-and-set.
+```
+
+```text
+noPortfolioWithoutLevel2 in the production composition, which always registers AddOrganisationStructure
+```
+
+```text
+Test compositions without levels save Portfolios as before
+```
+
+```text
+A production composition without the structure store
+```
+
+```text
+Nothing checks the production registration besides the S4 oracle and wire contract, which run with it
+```
+
+OrganisationSetupModule
 
 ##### Architectural tests
 
