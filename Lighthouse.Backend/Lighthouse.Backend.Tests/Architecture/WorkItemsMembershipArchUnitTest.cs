@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Mono.Cecil;
 
 namespace Lighthouse.Backend.Tests.Architecture
@@ -59,6 +60,12 @@ namespace Lighthouse.Backend.Tests.Architecture
             "FeatureBlockedTransitionCaptureHandler", "FeatureBlockedTransitionCloseHandler",
             "TeamDeletedRefreshLogCleanupHandler", "ConnectionFetchShapeChangedUpdateTriggerHandler",
             .. RefreshLogCandidates,
+        ];
+
+        // Only the published Organisation set-up types Work Items actually uses, so any other one it starts to reach fails here.
+        private static readonly HashSet<string> OrganisationSetupContractsWorkItemsUses =
+        [
+            typeof(IAppSettingService).FullName!, typeof(IUnitReader).FullName!, typeof(IUnitStore).FullName!, typeof(UnitNameAndCutoff).FullName!,
         ];
 
         private const string FixHint =
@@ -235,7 +242,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 || IsIn(outermost.Namespace, @"^Microsoft\.Extensions\.Logging(\.|$)")
                 || IsIn(outermost.Namespace, @"^Lighthouse\.Backend\.Models(\.|$)")
                 || IsIn(outermost.Namespace, @"^Lighthouse\.Backend\.Services\.Interfaces\.Repositories(\.|$)")
-                || IsIn(outermost.Namespace, @"^Lighthouse\.Backend\.Modules\.OrganisationSetup\.Contracts(\.|$)")
+                || OrganisationSetupContractsWorkItemsUses.Contains(outermost.FullName)
                 || IsIn(outermost.Namespace, WorkItemsNamespaces)
                 || MembersOutsideTheWorkItemsNamespaces.Contains(outermost.Name);
         }

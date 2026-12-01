@@ -11,7 +11,6 @@ using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Update;
-using System.Collections.Concurrent;
 using System.Diagnostics;
 using Lighthouse.Backend.Services.Implementation.BackgroundServices.Update;
 using Lighthouse.Backend.Platform.Host;
@@ -32,7 +31,6 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
     {
         private readonly IServiceScopeFactory scopeFactory = serviceScopeFactory;
         private readonly IUpdateQueueService queueService = updateQueueService;
-        private readonly ConcurrentDictionary<int, byte> forecastsAskedForByHand = new();
 
         /// <summary>
         /// During a bulk refresh every team that finishes asks for a forecast, and the first one to finish
@@ -68,12 +66,12 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
         /// is there for a bulk refresh nobody asked for; someone who pressed a button and was told it
         /// worked has to see it happen, so this run goes ahead whatever else is in flight. A forecast that
         /// was already waiting is left exactly where it is: it runs once the teams it waits for have
-        /// landed, over data this run could not have seen.
+        /// landed, over data this run could not have seen. The run that goes ahead is the one queued here,
+        /// so a request that was queued earlier still waits as it would have, and this one never does.
         /// </summary>
         public void TriggerImmediateUpdate(int id)
         {
-            forecastsAskedForByHand[id] = 0;
-            base.TriggerUpdate(id);
+            Enqueue(id, serviceProvider => Forecast(id, serviceProvider));
         }
 
         /// <summary>
@@ -150,14 +148,13 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
         /// Portfolio does. That refresh asks for a forecast once it has read the Features, so forecasting now
         /// would draw a date the refresh replaces moments later and announce the Portfolio twice. The run waits
         /// for the refresh instead, the same hand-over as waiting for a team: if the refresh fails and never
-        /// asks, the forecast still runs once it has left the queue. A forecast asked for by hand never waits.
+        /// asks, the forecast still runs once it has left the queue. A forecast asked for by hand never comes here.
         /// </summary>
         private bool WaitsForThePortfoliosOwnRefresh(int portfolioId)
         {
-            var askedForByHand = forecastsAskedForByHand.TryRemove(portfolioId, out _);
             var portfolioRefresh = new UpdateKey(UpdateType.Features, portfolioId);
 
-            if (askedForByHand || !updateStatusStore.HasQueuedWork([portfolioRefresh]))
+            if (!updateStatusStore.HasQueuedWork([portfolioRefresh]))
             {
                 return false;
             }
@@ -176,12 +173,6 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
             throw new NotSupportedException("Forecast Update Service does not support periodic refresh");
         }
 
-        /// <summary>
-        /// The round moves onto the forecast threads once, here, and stays there: everything it starts and every
-        /// await inside it follows the scheduler it runs on, so a long round never holds the threads that answer pages.
-        /// It also stops when Lighthouse stops, before anything is saved: the shutdown waits for the update under way,
-        /// and a round left to finish would replace every forecast with one drawn while the process was going away.
-        /// </summary>
         protected override async Task Update(int id, IServiceProvider serviceProvider)
         {
             if (WaitsForThePortfoliosOwnRefresh(id))
@@ -189,6 +180,17 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
                 return;
             }
 
+            await Forecast(id, serviceProvider);
+        }
+
+        /// <summary>
+        /// The round moves onto the forecast threads once, here, and stays there: everything it starts and every
+        /// await inside it follows the scheduler it runs on, so a long round never holds the threads that answer pages.
+        /// It also stops when Lighthouse stops, before anything is saved: the shutdown waits for the update under way,
+        /// and a round left to finish would replace every forecast with one drawn while the process was going away.
+        /// </summary>
+        private async Task Forecast(int id, IServiceProvider serviceProvider)
+        {
             var lane = serviceProvider.GetRequiredService<ForecastLane>();
             var operatorStop = cancellationContext.Current;
             var lighthouseStopping = serviceProvider.GetService<IHostApplicationLifetime>()?.ApplicationStopping ?? CancellationToken.None;

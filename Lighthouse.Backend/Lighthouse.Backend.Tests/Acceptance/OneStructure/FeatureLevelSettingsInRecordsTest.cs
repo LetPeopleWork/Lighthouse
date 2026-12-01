@@ -201,6 +201,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             var next = await WhenCheckoutIsForecast();
 
             ThenTheForecastRunWas(next, "computed", "Team Payments, which works on Checkout, was asked to refresh, so its forecasts were confirmed against old data");
+            ThenOnlyTeamPaymentsWasAskedToRefresh();
             await ThenTheFingerprintInForecastingIsTheColumnsAndHeldApartFromIt(Checkout, "a Team refresh and the forecast after it");
         }
 
@@ -280,6 +281,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             using var scope = harness.NewScope();
             await scope.ServiceProvider.GetRequiredService<IForecastInputFingerprintStore>().Invalidate([UnitId.ForPortfolio(PortfolioId(Checkout))], CancellationToken.None);
+        }
+
+        private void ThenOnlyTeamPaymentsWasAskedToRefresh()
+        {
+            using var scope = harness.NewScope();
+            var payments = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetAll().Single(team => team.Name == Payments);
+            var askedFor = (ForecastsAskedFor)scope.ServiceProvider.GetRequiredService<IUnitRefresh>();
+
+            Assert.That(askedFor.Teams, Is.EqualTo(new[] { payments.Id }),
+                $"The Teams [{string.Join(", ", askedFor.Teams)}] were asked to refresh, expected only Team Payments ({payments.Id}).");
         }
 
         private async Task GivenTeamPaymentsWasAskedToRefresh()

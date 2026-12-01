@@ -908,6 +908,52 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             }
         }
 
+        // A forecast asked for by hand has to run at once even when an automatic one for the same Portfolio
+        // is queued ahead of it; the automatic one is the request that waits for the Portfolio's own refresh.
+        // That refresh is admitted straight into the shared status store, as one queued on another replica
+        // would be, so it stays queued while both forecasts run.
+        [Test]
+        public async Task TriggerImmediateUpdate_ShouldForecastAtOnce_WhileTheAutomaticForecastQueuedAheadOfItWaitsForThePortfoliosOwnRefresh()
+        {
+            var portfolio = CreatePortfolio();
+            forecastInputsMock.Setup(x => x.OneWithoutForecasts(portfolio.Id)).Returns(portfolio);
+            var forecastKey = new UpdateKey(UpdateType.Forecasts, portfolio.Id);
+            var portfolioRefresh = new UpdateKey(UpdateType.Features, portfolio.Id);
+            inProcessUpdateStatusStore.TryAdmit(portfolioRefresh, new UpdateStatus { UpdateType = UpdateType.Features, Id = portfolio.Id, Status = UpdateProgress.Queued });
+
+            using var updateQueue = CreateRealUpdateQueue();
+            var subject = CreateSubject(inProcessUpdateStatusStore, updateQueue);
+
+            bool? automaticForecastWasWaitingWhenTheForecastRan = null;
+            domainEventDispatcherMock
+                .Setup(x => x.PublishAsync(It.IsAny<PortfolioForecastsUpdated>(), It.IsAny<CancellationToken>()))
+                .Callback(() => automaticForecastWasWaitingWhenTheForecastRan = updateQueue.IsHeld(forecastKey))
+                .Returns(Task.CompletedTask);
+
+            var otherTeamIsRefreshing = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var otherTeamMayFinish = new TaskCompletionSource();
+            updateQueue.EnqueueUpdate(UpdateType.Team, TeamOutsideThePortfolioId, async _ =>
+            {
+                otherTeamIsRefreshing.SetResult();
+                await otherTeamMayFinish.Task;
+            });
+            await otherTeamIsRefreshing.Task.WaitAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+
+            subject.TriggerUpdate(portfolio.Id);
+            subject.TriggerImmediateUpdate(portfolio.Id);
+
+            otherTeamMayFinish.SetResult();
+
+            await WaitUntilVerified(() => forecastServiceMock.Verify(x => x.UpdateForecastsForPortfolio(portfolio, It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()), Times.Once));
+            await WaitUntilVerified(() => Assert.That(updateQueue.IsHeld(forecastKey), Is.True));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(automaticForecastWasWaitingWhenTheForecastRan, Is.True, "The automatic forecast ran instead of waiting for the Portfolio's own refresh, so the forecast asked for by hand was the one left waiting.");
+                Assert.That(inProcessUpdateStatusStore.HasQueuedWork([portfolioRefresh]), Is.True);
+            }
+        }
+
         private async Task WaitUntilNothingIsQueuedOrRunning()
         {
             var deadline = DateTime.UtcNow.AddSeconds(10);

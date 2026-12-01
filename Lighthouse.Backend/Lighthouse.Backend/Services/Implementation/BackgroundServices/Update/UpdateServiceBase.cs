@@ -38,11 +38,20 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
         /// </summary>
         public virtual void TriggerUpdate(int id)
         {
+            Enqueue(id, serviceProvider => Update(id, serviceProvider));
+        }
+
+        /// <summary>
+        /// Queues a run that does something other than <see cref="Update"/>, so whatever sets that run apart
+        /// travels with the run itself rather than being looked up by id when it starts.
+        /// </summary>
+        protected void Enqueue(int id, Func<IServiceProvider, Task> run)
+        {
             updateQueueService.EnqueueUpdate(updateType, id, async serviceProvider =>
             {
                 try
                 {
-                    await Update(id, serviceProvider);
+                    await run(serviceProvider);
                 }
                 finally
                 {
