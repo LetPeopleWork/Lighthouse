@@ -125,3 +125,29 @@ The survivors and uncovered mutants are in old logic the slice did not rewrite, 
 request validation and mapping (`TeamMetricsController.cs`, `PortfolioMetricsController.cs`), the forecast and
 suggestion controllers, and `TeamFeatureSizeMetricsController.cs`, which no test reaches. They are left for the Story
 that next changes that logic.
+
+## S5 — the Team, Portfolio and Unit refresh paths, and Bug #6746
+
+Run 2026-12-01 on the working tree at `f228ac1eb` (S5 craft, review rework and the Bug #6746 fix; test-only changes
+since). Gate: 80 % on the backend lines changed since `210f1f2a3`, the S4 review record. The frontend is N/A because
+neither S5 nor the bug fix changes a frontend file.
+
+| run | config | score | tested | killed | survived | no coverage |
+| --- | --- | --- | --- | --- | --- | --- |
+| S5, the 12 changed files | `stryker.6371-s5.backend.json` | 78.14 % (whole files) | 677 | 529 (6 by timeout) | 110 | 38 |
+
+**Lines the slice and the bug fix changed: 18 of 19 killed (94.7 %), so the gate holds and no kill round ran.** The one
+survivor is `WorkItemService.cs:122`, the `unitStore.SaveChanges()` that persists the Team's fetch fingerprint on the
+path without a refresh-time write. No test reads the fingerprint back from a store separate from the one the service
+wrote to, so removing the save goes unseen. It is a real gap, not an equivalent mutant; it is left for the Story that next
+changes that path.
+
+The other changed lines carry no mutant (declarations, usings, attributes and logging lines the config ignores).
+
+### Survivors outside the slice's lines
+
+The 110 survivors and 38 uncovered mutants are in old logic the slice did not rewrite, mostly `WorkItemService.cs` (80
+survived, 27 uncovered: tracker-state and changelog handling), then `TeamsController.cs` (9 and 4), `ForecastUpdater.cs`,
+`PortfolioUpdater.cs`, `RefreshLogService.cs` and `PortfoliosController.cs`. They are left for the Story that next changes
+that logic. The run leaves out the `Tests.Acceptance` classes, as the S4 config does, so some of these may be covered
+by scenarios it never ran.

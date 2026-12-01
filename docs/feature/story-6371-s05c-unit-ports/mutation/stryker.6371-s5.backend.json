@@ -1,0 +1,28 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": ["Lighthouse.Backend.Tests.csproj"],
+    "mutate": [
+      "**/API/DemoController.cs",
+      "**/API/PortfoliosController.cs",
+      "**/API/TeamsController.cs",
+      "**/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs",
+      "**/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandler.cs",
+      "**/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs",
+      "**/Modules/WorkItems/Adapters/Background/UnitUpdater.cs",
+      "**/Modules/WorkItems/Application/Policies/ConnectionFetchShapeChangedUpdateTriggerHandler.cs",
+      "**/Modules/WorkItems/Application/RefreshLogService.cs",
+      "**/Modules/WorkItems/Application/WorkItemService.cs",
+      "**/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs",
+      "**/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs"
+    ],
+    "thresholds": { "high": 80, "low": 70, "break": 0 },
+    "coverage-analysis": "perTestInIsolation",
+    "test-case-filter": "(FullyQualifiedName~DemoControllerTest|FullyQualifiedName~PortfoliosControllerTest|FullyQualifiedName~TeamsControllerTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Forecasting|FullyQualifiedName~UnitSettingsServiceTest|FullyQualifiedName~UnitUpdaterTest|FullyQualifiedName~ConnectionFetchShapeChangedUpdateTriggerHandlerTest|FullyQualifiedName~RefreshLogServiceTest|FullyQualifiedName~WorkItemServiceTest|FullyQualifiedName~WorkItemServiceFetchDecisionTest|FullyQualifiedName~PortfolioUpdaterTest|FullyQualifiedName~TeamUpdaterTest)&FullyQualifiedName!~Lighthouse.Backend.Tests.API.Integration&FullyQualifiedName!~Integration.Containers&FullyQualifiedName!~Lighthouse.Backend.Tests.Acceptance&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": ["progress", "json", "cleartext"],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
