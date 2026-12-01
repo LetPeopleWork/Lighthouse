@@ -149,14 +149,12 @@ namespace Lighthouse.Backend.API
 
             if (!licenseService.CanUsePremiumFeatures())
             {
-                var existingCsvTeams = unitReader.AllTeams()
-                    .Where(t => t.WorkTrackingSystemConnection.WorkTrackingSystem == WorkTrackingSystems.Csv);
-
                 var csvWorkTrackingSystems = workTrackingSystemConnectionRepository.GetAll()
                     .Where(wts => wts.WorkTrackingSystem == WorkTrackingSystems.Csv)
                     .Select(wts => wts.Id);
 
-                if (csvWorkTrackingSystems.Contains(teamSetting.WorkTrackingSystemConnectionId) && existingCsvTeams.Any())
+                if (csvWorkTrackingSystems.Contains(teamSetting.WorkTrackingSystemConnectionId)
+                    && unitReader.AllTeams().Any(t => t.WorkTrackingSystemConnection.WorkTrackingSystem == WorkTrackingSystems.Csv))
                 {
                     return StatusCode(StatusCodes.Status403Forbidden, new
                     {

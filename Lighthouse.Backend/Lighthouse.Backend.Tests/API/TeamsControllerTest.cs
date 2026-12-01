@@ -414,6 +414,33 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
+        [Test]
+        public async Task CreateTeam_WithoutPremiumLicenseOnANonCsvConnection_DoesNotReadTheTeams()
+        {
+            licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(false);
+
+            var jiraConnection = new WorkTrackingSystemConnection
+            {
+                Id = 1,
+                WorkTrackingSystem = WorkTrackingSystems.Jira,
+            };
+
+            workTrackingSystemConnectionRepositoryMock.Setup(x => x.GetAll()).Returns([jiraConnection]);
+
+            var newTeamSettings = new TeamSettingDto
+            {
+                Name = "New Team",
+                ThroughputHistory = 30,
+                WorkTrackingSystemConnectionId = 1,
+            };
+
+            var subject = CreateSubject();
+
+            await subject.CreateTeam(newTeamSettings);
+
+            unitReaderMock.Verify(x => x.AllTeams(), Times.Never);
+        }
+
         private static readonly int[] TheTeamsToUpdate = [12, 13, 14];
 
         [Test]
