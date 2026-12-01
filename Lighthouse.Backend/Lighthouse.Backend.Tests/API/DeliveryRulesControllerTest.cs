@@ -16,7 +16,7 @@ namespace Lighthouse.Backend.Tests.API
     [TestFixture]
     public class DeliveryRulesControllerTest
     {
-        private Mock<IRepository<Portfolio>> portfolioRepositoryMock;
+        private Mock<IUnitReader> unitReaderMock;
         private Mock<IDeliveryRuleService> deliveryRuleServiceMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
         private DeliveryRulesController subject;
@@ -24,13 +24,13 @@ namespace Lighthouse.Backend.Tests.API
         [SetUp]
         public void SetUp()
         {
-            portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
+            unitReaderMock = new Mock<IUnitReader>();
             deliveryRuleServiceMock = new Mock<IDeliveryRuleService>();
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
             blackoutPeriodServiceMock.Setup(s => s.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
 
             subject = new DeliveryRulesController(
-                portfolioRepositoryMock.Object,
+                unitReaderMock.Object,
                 deliveryRuleServiceMock.Object,
                 blackoutPeriodServiceMock.Object,
                 Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IBlockedItemService>(),
@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetSchema_PortfolioNotFound_ReturnsNotFound()
         {
-            portfolioRepositoryMock.Setup(r => r.GetById(1)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(r => r.FindPortfolio(1)).Returns((Portfolio?)null);
 
             var result = subject.GetSchema(1);
 
@@ -59,7 +59,7 @@ namespace Lighthouse.Backend.Tests.API
                 MaxValueLength = 500
             };
             
-            portfolioRepositoryMock.Setup(r => r.GetById(1)).Returns(portfolio);
+            unitReaderMock.Setup(r => r.FindPortfolio(1)).Returns(portfolio);
             deliveryRuleServiceMock.Setup(s => s.GetRuleSchema(portfolio)).Returns(schema);
 
             var result = subject.GetSchema(1);
@@ -72,7 +72,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void Validate_PortfolioNotFound_ReturnsNotFound()
         {
-            portfolioRepositoryMock.Setup(r => r.GetById(1)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(r => r.FindPortfolio(1)).Returns((Portfolio?)null);
             var request = new ValidateDeliveryRulesRequest { Rules = [] };
 
             var result = subject.Validate(1, request);
@@ -84,7 +84,7 @@ namespace Lighthouse.Backend.Tests.API
         public void Validate_InvalidRules_ReturnsBadRequest()
         {
             var portfolio = CreateTestPortfolio();
-            portfolioRepositoryMock.Setup(r => r.GetById(1)).Returns(portfolio);
+            unitReaderMock.Setup(r => r.FindPortfolio(1)).Returns(portfolio);
             
             deliveryRuleServiceMock
                 .Setup(s => s.GetMatchingFeaturesForRuleset(It.IsAny<WorkItemRuleSet>(), It.IsAny<IEnumerable<Feature>>()))
@@ -111,7 +111,7 @@ namespace Lighthouse.Backend.Tests.API
             var feature = CreateTestFeature();
             portfolio.Features.Add(feature);
             
-            portfolioRepositoryMock.Setup(r => r.GetById(1)).Returns(portfolio);
+            unitReaderMock.Setup(r => r.FindPortfolio(1)).Returns(portfolio);
             
             deliveryRuleServiceMock
                 .Setup(s => s.GetMatchingFeaturesForRuleset(It.IsAny<WorkItemRuleSet>(), It.IsAny<IEnumerable<Feature>>()))

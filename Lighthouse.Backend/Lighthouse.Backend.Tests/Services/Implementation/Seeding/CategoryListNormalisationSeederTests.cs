@@ -1,6 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Services.Implementation.Seeding;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -29,22 +29,17 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
             return Convert.ToInt32(summary.Properties[name], System.Globalization.CultureInfo.InvariantCulture);
         }
 
-        private static Mock<IRepository<Portfolio>> NoPortfolios()
-        {
-            var portfolios = new Mock<IRepository<Portfolio>>();
-            portfolios.Setup(r => r.GetAll()).Returns([]);
-            return portfolios;
-        }
-
         [Test]
         public async Task Seed_SaveFails_LogsAWarningAndLetsTheStartContinue()
         {
-            var teams = new Mock<IRepository<Team>>();
-            teams.Setup(r => r.GetAll()).Returns([ACollapsedTeam(1)]);
-            teams.Setup(r => r.Save()).ThrowsAsync(new InvalidOperationException("the database is read-only"));
+            var units = new Mock<IUnitReader>();
+            units.Setup(r => r.AllPortfolios()).Returns([]);
+            var store = new Mock<IUnitStore>();
+            units.Setup(r => r.AllTeams()).Returns([ACollapsedTeam(1)]);
+            store.Setup(r => r.SaveChanges()).ThrowsAsync(new InvalidOperationException("the database is read-only"));
             var log = new RecordingLogger<CategoryListNormalisationSeeder>();
 
-            await Assert.ThatAsync(async () => await new CategoryListNormalisationSeeder(teams.Object, NoPortfolios().Object, log).Seed(), Throws.Nothing);
+            await Assert.ThatAsync(async () => await new CategoryListNormalisationSeeder(units.Object, store.Object, log).Seed(), Throws.Nothing);
 
             using (Assert.EnterMultipleScope())
             {
@@ -57,11 +52,13 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         [Test]
         public async Task Seed_SaveIsCancelled_LetsTheCancellationThrough()
         {
-            var teams = new Mock<IRepository<Team>>();
-            teams.Setup(r => r.GetAll()).Returns([ACollapsedTeam(1)]);
-            teams.Setup(r => r.Save()).ThrowsAsync(new OperationCanceledException());
+            var units = new Mock<IUnitReader>();
+            units.Setup(r => r.AllPortfolios()).Returns([]);
+            var store = new Mock<IUnitStore>();
+            units.Setup(r => r.AllTeams()).Returns([ACollapsedTeam(1)]);
+            store.Setup(r => r.SaveChanges()).ThrowsAsync(new OperationCanceledException());
 
-            await Assert.ThatAsync(async () => await new CategoryListNormalisationSeeder(teams.Object, NoPortfolios().Object, new RecordingLogger<CategoryListNormalisationSeeder>()).Seed(), Throws.InstanceOf<OperationCanceledException>());
+            await Assert.ThatAsync(async () => await new CategoryListNormalisationSeeder(units.Object, store.Object, new RecordingLogger<CategoryListNormalisationSeeder>()).Seed(), Throws.InstanceOf<OperationCanceledException>());
         }
 
         [Test]
@@ -69,17 +66,19 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         {
             var first = ACollapsedTeam(1);
             var second = ACollapsedTeam(2);
-            var teams = new Mock<IRepository<Team>>();
-            teams.Setup(r => r.GetAll()).Returns([first, second]);
-            teams.SetupSequence(r => r.Save())
+            var units = new Mock<IUnitReader>();
+            units.Setup(r => r.AllPortfolios()).Returns([]);
+            var store = new Mock<IUnitStore>();
+            units.Setup(r => r.AllTeams()).Returns([first, second]);
+            store.SetupSequence(r => r.SaveChanges())
                 .ThrowsAsync(new InvalidOperationException("the database is read-only"))
                 .Returns(Task.CompletedTask);
 
-            await new CategoryListNormalisationSeeder(teams.Object, NoPortfolios().Object, new RecordingLogger<CategoryListNormalisationSeeder>()).Seed();
+            await new CategoryListNormalisationSeeder(units.Object, store.Object, new RecordingLogger<CategoryListNormalisationSeeder>()).Seed();
 
             using (Assert.EnterMultipleScope())
             {
-                teams.Verify(r => r.Save(), Times.Exactly(2));
+                store.Verify(r => r.SaveChanges(), Times.Exactly(2));
                 Assert.That(first.DoingStates, Is.EqualTo(new List<string> { "Analysis", "Review" }), "an owner that could not be saved keeps what it had");
                 Assert.That(second.DoingStates, Is.EqualTo(new List<string> { "Analysis", "Code Review", "Testing" }));
             }
@@ -93,18 +92,20 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         {
             var team = new Team { Id = 3, Name = "Broken Squad", ToDoStates = ["Backlog"], DoingStates = ["Analysis", "Review"], DoneStates = ["Done"] };
             team.StateMappings.Add(new StateMapping { Name = "Review", States = statesAreNull ? null! : [] });
-            var teams = new Mock<IRepository<Team>>();
-            teams.Setup(r => r.GetAll()).Returns([team]);
+            var units = new Mock<IUnitReader>();
+            units.Setup(r => r.AllPortfolios()).Returns([]);
+            var store = new Mock<IUnitStore>();
+            units.Setup(r => r.AllTeams()).Returns([team]);
             var log = new RecordingLogger<CategoryListNormalisationSeeder>();
 
-            await Assert.ThatAsync(async () => await new CategoryListNormalisationSeeder(teams.Object, NoPortfolios().Object, log).Seed(), Throws.Nothing);
+            await Assert.ThatAsync(async () => await new CategoryListNormalisationSeeder(units.Object, store.Object, log).Seed(), Throws.Nothing);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(team.DoingStates, Is.EqualTo(new List<string> { "Analysis", "Review" }));
                 Assert.That(log.Warnings, Has.Count.EqualTo(1));
                 Assert.That(log.Everything.Single(entry => entry.Level == LogLevel.Warning).Properties["Rule"], Is.EqualTo("EmptyGroup"));
-                teams.Verify(r => r.Save(), Times.Never);
+                store.Verify(r => r.SaveChanges(), Times.Never);
             }
         }
 
@@ -116,16 +117,18 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
             var team = new Team { Id = 4, Name = "Half Broken Squad", ToDoStates = ["Backlog"], DoingStates = ["Analysis", "Review", "QA"], DoneStates = ["Done"] };
             team.StateMappings.Add(new StateMapping { Name = "Review", States = [] });
             team.StateMappings.Add(new StateMapping { Name = "QA", States = ["Testing", "Acceptance"] });
-            var teams = new Mock<IRepository<Team>>();
-            teams.Setup(r => r.GetAll()).Returns([team]);
+            var units = new Mock<IUnitReader>();
+            units.Setup(r => r.AllPortfolios()).Returns([]);
+            var store = new Mock<IUnitStore>();
+            units.Setup(r => r.AllTeams()).Returns([team]);
             var log = new RecordingLogger<CategoryListNormalisationSeeder>();
 
-            await new CategoryListNormalisationSeeder(teams.Object, NoPortfolios().Object, log).Seed();
+            await new CategoryListNormalisationSeeder(units.Object, store.Object, log).Seed();
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(team.DoingStates, Is.EqualTo(new List<string> { "Analysis", "Review", "QA" }));
-                teams.Verify(r => r.Save(), Times.Never);
+                store.Verify(r => r.SaveChanges(), Times.Never);
                 Assert.That(Counted(log, "Skipped"), Is.EqualTo(1));
                 Assert.That(Counted(log, "Rewritten"), Is.Zero);
             }
@@ -134,12 +137,14 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         [Test]
         public async Task Seed_SaveFails_CountsTheOwnerAsSkippedAndNotAsRewritten()
         {
-            var teams = new Mock<IRepository<Team>>();
-            teams.Setup(r => r.GetAll()).Returns([ACollapsedTeam(1)]);
-            teams.Setup(r => r.Save()).ThrowsAsync(new InvalidOperationException("the database is read-only"));
+            var units = new Mock<IUnitReader>();
+            units.Setup(r => r.AllPortfolios()).Returns([]);
+            var store = new Mock<IUnitStore>();
+            units.Setup(r => r.AllTeams()).Returns([ACollapsedTeam(1)]);
+            store.Setup(r => r.SaveChanges()).ThrowsAsync(new InvalidOperationException("the database is read-only"));
             var log = new RecordingLogger<CategoryListNormalisationSeeder>();
 
-            await new CategoryListNormalisationSeeder(teams.Object, NoPortfolios().Object, log).Seed();
+            await new CategoryListNormalisationSeeder(units.Object, store.Object, log).Seed();
 
             using (Assert.EnterMultipleScope())
             {
@@ -166,12 +171,14 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
             }
 
             var next = ACollapsedTeam(8);
-            var teams = new Mock<IRepository<Team>>();
-            teams.Setup(r => r.GetAll()).Returns([odd, next]);
-            teams.Setup(r => r.Save()).Returns(Task.CompletedTask);
+            var units = new Mock<IUnitReader>();
+            units.Setup(r => r.AllPortfolios()).Returns([]);
+            var store = new Mock<IUnitStore>();
+            units.Setup(r => r.AllTeams()).Returns([odd, next]);
+            store.Setup(r => r.SaveChanges()).Returns(Task.CompletedTask);
             var log = new RecordingLogger<CategoryListNormalisationSeeder>();
 
-            await Assert.ThatAsync(async () => await new CategoryListNormalisationSeeder(teams.Object, NoPortfolios().Object, log).Seed(), Throws.Nothing);
+            await Assert.ThatAsync(async () => await new CategoryListNormalisationSeeder(units.Object, store.Object, log).Seed(), Throws.Nothing);
 
             var warning = log.Everything.Single(entry => entry.Level == LogLevel.Warning);
             using (Assert.EnterMultipleScope())
@@ -190,16 +197,17 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         [Test]
         public async Task Seed_TheTeamsCannotBeRead_LogsAWarningCountsItAndStillRewritesThePortfolios()
         {
-            var teams = new Mock<IRepository<Team>>();
-            teams.Setup(r => r.GetAll()).Throws(new InvalidOperationException("the Teams table is missing"));
+            var units = new Mock<IUnitReader>();
+            units.Setup(r => r.AllPortfolios()).Returns([]);
+            var store = new Mock<IUnitStore>();
+            units.Setup(r => r.AllTeams()).Throws(new InvalidOperationException("the Teams table is missing"));
             var portfolio = new Portfolio { Id = 5, Name = "Payments Portfolio", DoingStates = ["Analysis", "Review"] };
             portfolio.StateMappings.Add(new StateMapping { Name = "Review", States = ["Code Review", "Testing"] });
-            var portfolios = new Mock<IRepository<Portfolio>>();
-            portfolios.Setup(r => r.GetAll()).Returns([portfolio]);
-            portfolios.Setup(r => r.Save()).Returns(Task.CompletedTask);
+            units.Setup(r => r.AllPortfolios()).Returns([portfolio]);
+            store.Setup(r => r.SaveChanges()).Returns(Task.CompletedTask);
             var log = new RecordingLogger<CategoryListNormalisationSeeder>();
 
-            await Assert.ThatAsync(async () => await new CategoryListNormalisationSeeder(teams.Object, portfolios.Object, log).Seed(), Throws.Nothing);
+            await Assert.ThatAsync(async () => await new CategoryListNormalisationSeeder(units.Object, store.Object, log).Seed(), Throws.Nothing);
 
             var warning = log.Everything.Single(entry => entry.Level == LogLevel.Warning);
             using (Assert.EnterMultipleScope())
@@ -232,12 +240,14 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
                 team.StateMappings.Add(new StateMapping { Name = "B", States = ["A"] });
             }
 
-            var teams = new Mock<IRepository<Team>>();
-            teams.Setup(r => r.GetAll()).Returns([team]);
-            teams.Setup(r => r.Save()).Returns(Task.CompletedTask);
+            var units = new Mock<IUnitReader>();
+            units.Setup(r => r.AllPortfolios()).Returns([]);
+            var store = new Mock<IUnitStore>();
+            units.Setup(r => r.AllTeams()).Returns([team]);
+            store.Setup(r => r.SaveChanges()).Returns(Task.CompletedTask);
             var log = new RecordingLogger<CategoryListNormalisationSeeder>();
 
-            await new CategoryListNormalisationSeeder(teams.Object, NoPortfolios().Object, log).Seed();
+            await new CategoryListNormalisationSeeder(units.Object, store.Object, log).Seed();
 
             using (Assert.EnterMultipleScope())
             {
@@ -250,16 +260,16 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         public async Task Seed_NothingToRewrite_SavesNothing()
         {
             var raw = new Team { Id = 1, Name = "Team", DoingStates = ["Analysis", "Testing"] };
-            var teams = new Mock<IRepository<Team>>();
-            teams.Setup(r => r.GetAll()).Returns([raw]);
-            var portfolios = NoPortfolios();
+            var units = new Mock<IUnitReader>();
+            units.Setup(r => r.AllPortfolios()).Returns([]);
+            var store = new Mock<IUnitStore>();
+            units.Setup(r => r.AllTeams()).Returns([raw]);
 
-            await new CategoryListNormalisationSeeder(teams.Object, portfolios.Object, new RecordingLogger<CategoryListNormalisationSeeder>()).Seed();
+            await new CategoryListNormalisationSeeder(units.Object, store.Object, new RecordingLogger<CategoryListNormalisationSeeder>()).Seed();
 
             using (Assert.EnterMultipleScope())
             {
-                teams.Verify(r => r.Save(), Times.Never);
-                portfolios.Verify(r => r.Save(), Times.Never);
+                store.Verify(r => r.SaveChanges(), Times.Never);
             }
         }
 
@@ -269,15 +279,17 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
         public async Task Seed_AnOwnerWithoutMappings_IsLeftAloneEvenWithBlanksAndRepeatsInItsLists()
         {
             var team = new Team { Id = 1, Name = "Team", ToDoStates = ["Backlog", " "], DoingStates = ["Analysis", "analysis"], DoneStates = ["Done"] };
-            var teams = new Mock<IRepository<Team>>();
-            teams.Setup(r => r.GetAll()).Returns([team]);
+            var units = new Mock<IUnitReader>();
+            units.Setup(r => r.AllPortfolios()).Returns([]);
+            var store = new Mock<IUnitStore>();
+            units.Setup(r => r.AllTeams()).Returns([team]);
             var log = new RecordingLogger<CategoryListNormalisationSeeder>();
 
-            await new CategoryListNormalisationSeeder(teams.Object, NoPortfolios().Object, log).Seed();
+            await new CategoryListNormalisationSeeder(units.Object, store.Object, log).Seed();
 
             using (Assert.EnterMultipleScope())
             {
-                teams.Verify(r => r.Save(), Times.Never);
+                store.Verify(r => r.SaveChanges(), Times.Never);
                 Assert.That(team.ToDoStates, Is.EqualTo(new List<string> { "Backlog", " " }));
                 Assert.That(team.DoingStates, Is.EqualTo(new List<string> { "Analysis", "analysis" }));
                 Assert.That(Counted(log, "Scanned"), Is.EqualTo(1));
@@ -292,12 +304,14 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Seeding
             shadowing.StateMappings.Add(new StateMapping { Name = "In Arbeit", States = ["In Progress"] });
             var unreadable = new Team { Id = 3, Name = "Broken Squad", DoingStates = ["Review"] };
             unreadable.StateMappings.Add(new StateMapping { Name = "Review", States = null! });
-            var teams = new Mock<IRepository<Team>>();
-            teams.Setup(r => r.GetAll()).Returns([ACollapsedTeam(1), shadowing, unreadable]);
-            teams.Setup(r => r.Save()).Returns(Task.CompletedTask);
+            var units = new Mock<IUnitReader>();
+            units.Setup(r => r.AllPortfolios()).Returns([]);
+            var store = new Mock<IUnitStore>();
+            units.Setup(r => r.AllTeams()).Returns([ACollapsedTeam(1), shadowing, unreadable]);
+            store.Setup(r => r.SaveChanges()).Returns(Task.CompletedTask);
             var log = new RecordingLogger<CategoryListNormalisationSeeder>();
 
-            await new CategoryListNormalisationSeeder(teams.Object, NoPortfolios().Object, log).Seed();
+            await new CategoryListNormalisationSeeder(units.Object, store.Object, log).Seed();
 
             var keys = log.Everything.SelectMany(entry => entry.Properties.Keys).Distinct().ToList();
             var words = log.Everything.SelectMany(entry => entry.Properties.Values).OfType<string>().Distinct().ToList();

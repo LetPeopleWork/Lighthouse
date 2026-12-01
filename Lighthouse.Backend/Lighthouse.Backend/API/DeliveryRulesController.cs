@@ -19,7 +19,7 @@ namespace Lighthouse.Backend.API
     [Route("api/latest/portfolios/{portfolioId:int}/delivery-rules")]
     [ApiController]
     public class DeliveryRulesController(
-        IRepository<Portfolio> portfolioRepository,
+        IUnitReader units,
         IDeliveryRuleService deliveryRuleService,
         IBlackoutPeriodService blackoutPeriodService,
         IBlockedItemService blockedItemService,
@@ -32,7 +32,7 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public IActionResult GetSchema(int portfolioId)
         {
-            var portfolio = portfolioRepository.GetById(portfolioId);
+            var portfolio = units.FindPortfolio(portfolioId);
             if (portfolio == null)
             {
                 return NotFound($"Portfolio with ID {portfolioId} not found");
@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public IActionResult Validate(int portfolioId, [FromBody] ValidateDeliveryRulesRequest request)
         {
-            var portfolio = portfolioRepository.GetById(portfolioId);
+            var portfolio = units.FindPortfolio(portfolioId);
             if (portfolio == null)
             {
                 return NotFound($"Portfolio with ID {portfolioId} not found");

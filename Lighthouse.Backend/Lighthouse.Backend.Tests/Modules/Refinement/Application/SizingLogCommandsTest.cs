@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using System.Linq.Expressions;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
@@ -29,7 +30,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
 
         private static readonly string?[] NoComment = [null];
 
-        private Mock<IRepository<Team>> teamRepositoryMock;
+        private Mock<IUnitReader> unitReaderMock;
         private Mock<ISizingLogRepository> sizingLogMock;
         private List<SizingLogEntry> appended;
         private Mock<ILogger<SizingLogCommands>> loggerMock;
@@ -38,7 +39,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         [SetUp]
         public void SetUp()
         {
-            teamRepositoryMock = new Mock<IRepository<Team>>();
+            unitReaderMock = new Mock<IUnitReader>();
 
             var workItemRepositoryMock = new Mock<IWorkItemRepository>();
             workItemRepositoryMock
@@ -66,7 +67,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             loggerMock = new Mock<ILogger<SizingLogCommands>>();
 
             subject = new SizingLogCommands(
-                teamRepositoryMock.Object,
+                unitReaderMock.Object,
                 new RefinementList(workItemRepositoryMock.Object),
                 new SleYardstickResolver(teamMetricsServiceMock.Object, clockMock.Object),
                 sizingLogMock.Object,
@@ -432,7 +433,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
                 : null;
 
         private void GivenTheTeam(Team team)
-            => teamRepositoryMock.Setup(repository => repository.GetById(TeamId)).Returns(team);
+            => unitReaderMock.Setup(repository => repository.FindTeam(TeamId)).Returns(team);
 
         private void GivenTheLogKeepsWhatIsAppended()
             => sizingLogMock

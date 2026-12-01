@@ -31,14 +31,15 @@ namespace Lighthouse.Backend.Tests.Architecture
         // The edges from the platform lane into code still in Services, as the compiled code shows them. The list only shrinks.
         private static readonly string[] TheLanesEdgesIntoServices =
         [
+            "Lighthouse.Backend.Platform.DemoData.DemoDataService -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IUnitReader",
+            "Lighthouse.Backend.Platform.DemoData.DemoDataService -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IUnitStore",
             "Lighthouse.Backend.Platform.DemoData.DemoDataService -> Lighthouse.Backend.Services.Interfaces.Repositories.IDeliveryMetricSnapshotRepository",
             "Lighthouse.Backend.Platform.DemoData.DemoDataService -> Lighthouse.Backend.Services.Interfaces.Repositories.IDeliveryRepository",
             "Lighthouse.Backend.Platform.DemoData.DemoDataService -> Lighthouse.Backend.Services.Interfaces.Repositories.IRepository`1",
             "Lighthouse.Backend.Platform.DemoData.DemoDataService -> Lighthouse.Backend.Services.Interfaces.Repositories.ISizingLogRepository",
             "Lighthouse.Backend.Platform.Host.SystemInfoService -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IAppSettingService",
             "Lighthouse.Backend.Platform.Seeding.InstallTimestampSeeder -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IAppSettingService",
-            "Lighthouse.Backend.Platform.UpdateQueue.UpdateTaskNaming -> Lighthouse.Backend.Services.Interfaces.Repositories.IPortfolioRepository",
-            "Lighthouse.Backend.Platform.UpdateQueue.UpdateTaskNaming -> Lighthouse.Backend.Services.Interfaces.Repositories.IRepository`1",
+            "Lighthouse.Backend.Platform.UpdateQueue.UpdateTaskNaming -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IUnitReader",
             "Lighthouse.Backend.Platform.UsageData.UsageDataConsentPruningService -> Lighthouse.Backend.Services.Interfaces.Repositories.IUsageDataConsentRepository",
             "Lighthouse.Backend.Platform.UsageData.UsageDataConsentService -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IAppSettingService",
             "Lighthouse.Backend.Platform.UsageData.UsageDataConsentService -> Lighthouse.Backend.Services.Interfaces.Repositories.IUsageDataConsentRepository",

@@ -293,6 +293,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
 
             services.AddScoped<IRepository<Team>, TeamRepository>();
+            services.AddScoped<IRepository<Portfolio>, PortfolioRepository>();
             services.AddScoped<IWorkItemRepository, WorkItemRepository>();
             services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();
             services.AddScoped<IFeatureRepository, FeatureRepository>();
@@ -322,6 +323,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             services.AddScoped<IRefinementCalendar, RefinementCalendar>();
             services.AddScoped<RefinementNeedCalculator>();
             services.AddScoped<IRefinementViewQuery, RefinementViewQuery>();
+            services.AddScoped<IUnitReader, UnitReader>();
             services.AddScoped<ISizingLogCommands, SizingLogCommands>();
 
             RegisterTheShippedEngine(services);

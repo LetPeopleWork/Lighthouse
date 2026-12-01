@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using System.Security.Claims;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
@@ -210,8 +211,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         [Test]
         public void A_Team_that_does_not_exist_has_no_list_to_open_while_one_that_does_has()
         {
-            var teams = new Mock<IRepository<Team>>();
-            teams.Setup(repository => repository.Exists(Atlas)).Returns(true);
+            var teams = new Mock<IUnitReader>();
+            teams.Setup(reader => reader.Exists(UnitId.ForTeam(Atlas))).Returns(true);
 
             var service = AService(teams.Object);
 
@@ -269,7 +270,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         private async Task<FeatureListRead> TheListOfThePlatform()
             => await AService().ForPortfolioAsync(reader, Platform, CancellationToken.None);
 
-        private FeatureListService AService(IRepository<Team>? teams = null)
+        private FeatureListService AService(IUnitReader? units = null)
         {
             var clock = new FakeLighthouseClock(Now);
             var positions = new Mock<IFeaturePositionMap>();
@@ -290,7 +291,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
                 moves.Object,
                 new FeatureDependencyRendering(featureListReaderMock.Object, rbacMock.Object, decision),
                 new FeatureListActiveWork(teamMetricsMock.Object, rbacMock.Object, clock),
-                new FeatureListOwners(Mock.Of<IRepository<Portfolio>>(), teams ?? Mock.Of<IRepository<Team>>()));
+                new FeatureListOwners(units ?? Mock.Of<IUnitReader>()));
         }
 
         private static Feature AFeature(int id, string referenceId, string name, string parentReferenceId = "", int portfolioId = Platform)

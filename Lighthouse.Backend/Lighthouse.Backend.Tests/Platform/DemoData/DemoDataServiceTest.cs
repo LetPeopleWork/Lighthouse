@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.Factories;
+﻿using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Factories;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Platform.DemoData;
 using Lighthouse.Backend.Models.Refinement;
@@ -29,8 +30,8 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
 
         private static readonly string[] DemoVoters = ["Jonas Weber", "Mo Okafor", "Ana Lima"];
 
-        private Mock<IRepository<Portfolio>> projectRepoMock;
-        private Mock<IRepository<Team>> teamRepoMock;
+        private Mock<IUnitReader> unitReaderMock;
+        private Mock<IUnitStore> unitStoreMock;
         private Mock<IRepository<WorkTrackingSystemConnection>> workTrackingSystemConnectionsRepoMock;
         private Mock<IDeliveryRepository> deliveryRepoMock;
         private Mock<IDeliveryMetricSnapshotRepository> deliveryMetricSnapshotRepoMock;
@@ -41,16 +42,16 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
         [SetUp]
         public void SetUp()
         {
-            projectRepoMock = new Mock<IRepository<Portfolio>>();
-            teamRepoMock = new Mock<IRepository<Team>>();
+            unitReaderMock = new Mock<IUnitReader>();
+            unitStoreMock = new Mock<IUnitStore>();
             workTrackingSystemConnectionsRepoMock = new Mock<IRepository<WorkTrackingSystemConnection>>();
             deliveryRepoMock = new Mock<IDeliveryRepository>();
             deliveryMetricSnapshotRepoMock = new Mock<IDeliveryMetricSnapshotRepository>();
             demoDataFactoryMock = new Mock<IDemoDataFactory>();
             sizingLogMock = new Mock<ISizingLogRepository>();
 
-            projectRepoMock.Setup(x => x.GetAll()).Returns(new List<Portfolio>());
-            teamRepoMock.Setup(x => x.GetAll()).Returns(new List<Team>());
+            unitReaderMock.Setup(x => x.AllPortfolios()).Returns(new List<Portfolio>());
+            unitReaderMock.Setup(x => x.AllTeams()).Returns(new List<Team>());
             workTrackingSystemConnectionsRepoMock.Setup(x => x.GetAll()).Returns(new List<WorkTrackingSystemConnection>());
             deliveryMetricSnapshotRepoMock
                 .Setup(x => x.GetOrCreateForDay(It.IsAny<int>(), It.IsAny<DateOnly>()))
@@ -132,7 +133,7 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
                 new Portfolio{ Id = 3 },
             };
 
-            projectRepoMock.Setup(x => x.GetAll()).Returns(projects);
+            unitReaderMock.Setup(x => x.AllPortfolios()).Returns(projects);
 
             var subject = CreateSubject();
 
@@ -140,8 +141,13 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
 
             await subject.LoadScenarios([demoScenario]);
 
-            projectRepoMock.Verify(x => x.Remove(It.IsAny<int>()), Times.Exactly(3));
-            projectRepoMock.Verify(x => x.Save());
+            foreach (var project in projects)
+            {
+                unitStoreMock.Verify(x => x.Remove(UnitId.ForPortfolio(project.Id)), Times.Once);
+            }
+
+            unitStoreMock.Verify(x => x.Remove(It.IsAny<UnitId>()), Times.Exactly(3));
+            unitStoreMock.Verify(x => x.SaveChanges());
         }
 
         [Test]
@@ -154,7 +160,7 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
                 new Team{ Id = 3 },
             };
 
-            teamRepoMock.Setup(x => x.GetAll()).Returns(teams);
+            unitReaderMock.Setup(x => x.AllTeams()).Returns(teams);
 
             var subject = CreateSubject();
 
@@ -162,8 +168,13 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
 
             await subject.LoadScenarios([demoScenario]);
 
-            teamRepoMock.Verify(x => x.Remove(It.IsAny<int>()), Times.Exactly(3));
-            teamRepoMock.Verify(x => x.Save());
+            foreach (var team in teams)
+            {
+                unitStoreMock.Verify(x => x.Remove(UnitId.ForTeam(team.Id)), Times.Once);
+            }
+
+            unitStoreMock.Verify(x => x.Remove(It.IsAny<UnitId>()), Times.Exactly(3));
+            unitStoreMock.Verify(x => x.SaveChanges());
         }
 
         [Test]
@@ -218,8 +229,8 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
 
             await subject.LoadScenarios([demoScenario]);
 
-            teamRepoMock.Verify(x => x.Add(demoTeam), Times.Once);
-            teamRepoMock.Verify(x => x.Save(), Times.Exactly(2));
+            unitStoreMock.Verify(x => x.Add(demoTeam), Times.Once);
+            unitStoreMock.Verify(x => x.SaveChanges(), Times.Exactly(4));
         }
 
         [Test]
@@ -241,7 +252,7 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
 
             await subject.LoadScenarios(demoScenarios);
 
-            teamRepoMock.Verify(x => x.Add(demoTeam), Times.Once);
+            unitStoreMock.Verify(x => x.Add(demoTeam), Times.Once);
         }
 
         [Test]
@@ -264,7 +275,7 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
 
             await subject.LoadScenarios(demoScenarios);
 
-            teamRepoMock.Verify(x => x.Add(demoTeam), Times.Exactly(2));
+            unitStoreMock.Verify(x => x.Add(demoTeam), Times.Exactly(2));
         }
 
         [Test]
@@ -285,8 +296,8 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
 
             await subject.LoadScenarios([demoScenario]);
 
-            projectRepoMock.Verify(x => x.Add(demoProject), Times.Once);
-            projectRepoMock.Verify(x => x.Save(), Times.Exactly(2));
+            unitStoreMock.Verify(x => x.Add(demoProject), Times.Once);
+            unitStoreMock.Verify(x => x.SaveChanges(), Times.Exactly(4));
         }
 
         [Test]
@@ -317,7 +328,7 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
 
             await subject.LoadScenarios(demoScenarios);
 
-            projectRepoMock.Verify(x => x.Add(demoProject), Times.Exactly(2));
+            unitStoreMock.Verify(x => x.Add(demoProject), Times.Exactly(2));
         }
 
         /// <summary>
@@ -478,7 +489,7 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
 
         private DemoDataService CreateSubject(ILighthouseClock? clock = null)
         {
-            return new DemoDataService(projectRepoMock.Object, teamRepoMock.Object, workTrackingSystemConnectionsRepoMock.Object, deliveryRepoMock.Object, deliveryMetricSnapshotRepoMock.Object, demoDataFactoryMock.Object, clock ?? new FakeLighthouseClock(DateTimeOffset.UtcNow), sizingLogMock.Object);
+            return new DemoDataService(unitReaderMock.Object, unitStoreMock.Object, workTrackingSystemConnectionsRepoMock.Object, deliveryRepoMock.Object, deliveryMetricSnapshotRepoMock.Object, demoDataFactoryMock.Object, clock ?? new FakeLighthouseClock(DateTimeOffset.UtcNow), sizingLogMock.Object);
         }
     }
 }

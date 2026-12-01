@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Models.Reports;
@@ -22,7 +23,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
 
         private static readonly PercentileValue[] Percentiles = [new(50, 6), new(70, 11), new(85, 21), new(95, 30)];
 
-        private Mock<IRepository<Portfolio>> portfolios = null!;
+        private Mock<IUnitReader> units = null!;
         private Mock<IPortfolioMetricsService> metrics = null!;
         private Portfolio portfolio = null!;
         private PortfolioReportMetricSeries subject = null!;
@@ -31,14 +32,14 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         public void SetUp()
         {
             portfolio = new Portfolio { Name = "Apollo", Id = SharedId };
-            portfolios = new Mock<IRepository<Portfolio>>();
-            portfolios.Setup(repository => repository.GetById(SharedId)).Returns(portfolio);
+            units = new Mock<IUnitReader>();
+            units.Setup(repository => repository.FindPortfolio(SharedId)).Returns(portfolio);
 
             metrics = new Mock<IPortfolioMetricsService>();
             metrics.Setup(service => service.GetCycleTimePercentilesForPortfolio(portfolio, FirstDay, LastDay)).Returns(Percentiles);
             metrics.Setup(service => service.GetCycleTimeDataForPortfolio(portfolio, FirstDay, LastDay)).Returns([]);
 
-            subject = new PortfolioReportMetricSeries(portfolios.Object, metrics.Object, new FakeLighthouseClock(DateTimeOffset.UtcNow));
+            subject = new PortfolioReportMetricSeries(units.Object, metrics.Object, new FakeLighthouseClock(DateTimeOffset.UtcNow));
         }
 
         [Test]
@@ -93,7 +94,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(() => subject.CycleTimePercentiles(ReportOwner.Team(SharedId), Window), Throws.ArgumentException);
-                portfolios.Verify(repository => repository.GetById(It.IsAny<int>()), Times.Never);
+                units.Verify(repository => repository.FindPortfolio(It.IsAny<int>()), Times.Never);
             }
         }
     }

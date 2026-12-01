@@ -1,6 +1,7 @@
 ﻿using System.Text.Json;
 using Lighthouse.Backend.Factories;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.DemoData;
 using Lighthouse.Backend.Models.Refinement;
 using Lighthouse.Backend.Models.WorkItemRules;
@@ -67,8 +68,8 @@ namespace Lighthouse.Backend.Platform.DemoData
 
         private readonly List<DemoDataScenario> scenarios = [];
 
-        private readonly IRepository<Portfolio> projectRepository;
-        private readonly IRepository<Team> teamRepository;
+        private readonly IUnitReader units;
+        private readonly IUnitStore unitStore;
         private readonly IRepository<WorkTrackingSystemConnection> workTrackingSystemConnectionRepo;
         private readonly IDeliveryRepository deliveryRepository;
         private readonly IDeliveryMetricSnapshotRepository deliveryMetricSnapshotRepository;
@@ -78,11 +79,11 @@ namespace Lighthouse.Backend.Platform.DemoData
 
 #pragma warning disable S107 // Loading demo data writes every store a demo shows - configuration, deliveries with their history, and the sizing log - and those stores share no concept that grouping them would name.
         public DemoDataService(
-            IRepository<Portfolio> projectRepository, IRepository<Team> teamRepository, IRepository<WorkTrackingSystemConnection> workTrackingSystemConnectionRepo, IDeliveryRepository deliveryRepository, IDeliveryMetricSnapshotRepository deliveryMetricSnapshotRepository, IDemoDataFactory demoDataFactory, ILighthouseClock clock, ISizingLogRepository sizingLog)
+            IUnitReader units, IUnitStore unitStore, IRepository<WorkTrackingSystemConnection> workTrackingSystemConnectionRepo, IDeliveryRepository deliveryRepository, IDeliveryMetricSnapshotRepository deliveryMetricSnapshotRepository, IDemoDataFactory demoDataFactory, ILighthouseClock clock, ISizingLogRepository sizingLog)
 #pragma warning restore S107
         {
-            this.projectRepository = projectRepository;
-            this.teamRepository = teamRepository;
+            this.units = units;
+            this.unitStore = unitStore;
             this.workTrackingSystemConnectionRepo = workTrackingSystemConnectionRepo;
             this.deliveryRepository = deliveryRepository;
             this.deliveryMetricSnapshotRepository = deliveryMetricSnapshotRepository;
@@ -150,7 +151,7 @@ namespace Lighthouse.Backend.Platform.DemoData
                 AddPortfoliosForScenario(workTrackingSystemConnection, addedProjects, scenario);
             }
 
-            await projectRepository.Save();
+            await unitStore.SaveChanges();
 
             return addedProjects;
         }
@@ -167,7 +168,7 @@ namespace Lighthouse.Backend.Platform.DemoData
                 project.WorkTrackingSystemConnection = workTrackingSystemConnection;
                 project.WorkTrackingSystemConnectionId = workTrackingSystemConnection.Id;
 
-                projectRepository.Add(project);
+                unitStore.Add(project);
 
                 addedProjects.Add(projectName, project);
             }
@@ -347,11 +348,11 @@ namespace Lighthouse.Backend.Platform.DemoData
                 team.WorkTrackingSystemConnection = workTrackingSystemConnection;
                 team.WorkTrackingSystemConnectionId = workTrackingSystemConnection.Id;
 
-                teamRepository.Add(team);
+                unitStore.Add(team);
                 addedTeams.Add(teamName, team);
             }
 
-            await teamRepository.Save();
+            await unitStore.SaveChanges();
 
             return addedTeams;
         }
@@ -386,24 +387,24 @@ namespace Lighthouse.Backend.Platform.DemoData
 
         private async Task ClearTeams()
         {
-            var teams = teamRepository.GetAll();
+            var teams = units.AllTeams();
             foreach (var team in teams)
             {
-                teamRepository.Remove(team.Id);
+                unitStore.Remove(UnitId.ForTeam(team.Id));
             }
 
-            await teamRepository.Save();
+            await unitStore.SaveChanges();
         }
 
         private async Task ClearProjects()
         {
-            var projects = projectRepository.GetAll();
+            var projects = units.AllPortfolios();
             foreach (var project in projects)
             {
-                projectRepository.Remove(project.Id);
+                unitStore.Remove(UnitId.ForPortfolio(project.Id));
             }
 
-            await projectRepository.Save();
+            await unitStore.SaveChanges();
         }
 
         private List<DemoDataScenario> GetFreeScenarios()

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
@@ -207,6 +208,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 services.AddScoped<IRepository<Team>, TeamRepository>();
                 services.AddScoped<IRepository<Portfolio>, PortfolioRepository>();
                 services.AddScoped<IReportOwnerLookup, ReportOwnerLookup>();
+                services.AddScoped<IUnitReader, UnitReader>();
                 services.AddScoped<IBlockedCountSnapshotRepository, BlockedCountSnapshotRepository>();
             });
             var today = new DateOnly(2026, 11, 30);

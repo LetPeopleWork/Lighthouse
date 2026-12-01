@@ -1,7 +1,7 @@
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Reports.Application;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.Reports.Application
@@ -16,18 +16,15 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         [SetUp]
         public void SetUp()
         {
-            var teams = new Mock<IRepository<Team>>();
-            teams.Setup(repository => repository.GetById(SharedId)).Returns(new Team { Id = SharedId, Name = "Team Lightspeed", DoneItemsCutoffDays = 180 });
+            var team = new Team { Id = SharedId, Name = "Team Lightspeed", DoneItemsCutoffDays = 180 };
+            var portfolio = new Portfolio { Id = SharedId, Name = "Project Apollo", DoneItemsCutoffDays = 365 };
 
-            var portfolios = new Mock<IRepository<Portfolio>>();
-            portfolios.Setup(repository => repository.GetById(SharedId)).Returns(new Portfolio { Id = SharedId, Name = "Project Apollo", DoneItemsCutoffDays = 365 });
+            var units = new Mock<IUnitReader>();
+            units.Setup(reader => reader.FindTeam(SharedId)).Returns(team);
+            units.Setup(reader => reader.FindPortfolio(SharedId)).Returns(portfolio);
+            units.Setup(reader => reader.AllUnits()).Returns(new WorkTrackingSystemOptionsOwner[] { team, portfolio });
 
-            teams.Setup(repository => repository.GetAllByPredicate(It.IsAny<System.Linq.Expressions.Expression<Func<Team, bool>>>()))
-                .Returns(new[] { new Team { Id = SharedId, Name = "Team Lightspeed", DoneItemsCutoffDays = 180 } }.AsQueryable());
-            portfolios.Setup(repository => repository.GetAllByPredicate(It.IsAny<System.Linq.Expressions.Expression<Func<Portfolio, bool>>>()))
-                .Returns(new[] { new Portfolio { Id = SharedId, Name = "Project Apollo", DoneItemsCutoffDays = 365 } }.AsQueryable());
-
-            subject = new ReportOwnerLookup(teams.Object, portfolios.Object);
+            subject = new ReportOwnerLookup(units.Object);
         }
 
         [Test]
@@ -43,7 +40,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         }
 
         [Test]
-        public void Every_owner_is_listed_with_its_kind_id_name_and_cutoff_without_loading_the_owners()
+        public void Every_owner_is_listed_with_its_kind_id_name_and_cutoff_from_the_bare_unit_rows()
         {
             Assert.That(subject.All(), Is.EqualTo(new[]
             {

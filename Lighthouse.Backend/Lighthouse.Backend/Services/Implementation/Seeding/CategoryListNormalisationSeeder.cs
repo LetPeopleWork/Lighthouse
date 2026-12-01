@@ -1,6 +1,6 @@
 using System.Data.Common;
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Platform.Seeding;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,8 +13,8 @@ namespace Lighthouse.Backend.Services.Implementation.Seeding
     /// Every line carries ids, counts and a fixed rule only: these logs leave customers' instances.
     /// </summary>
     public class CategoryListNormalisationSeeder(
-        IRepository<Team> teamRepository,
-        IRepository<Portfolio> portfolioRepository,
+        IUnitReader units,
+        IUnitStore store,
         ILogger<CategoryListNormalisationSeeder> logger) : ISeeder
     {
         private const string Shadowing = "Shadowing";
@@ -27,8 +27,8 @@ namespace Lighthouse.Backend.Services.Implementation.Seeding
         {
             var tally = new Tally();
 
-            await NormaliseAll(teamRepository, nameof(Team), tally);
-            await NormaliseAll(portfolioRepository, nameof(Portfolio), tally);
+            await NormaliseAll(() => units.AllTeams(), nameof(Team), tally);
+            await NormaliseAll(() => units.AllPortfolios(), nameof(Portfolio), tally);
 
             logger.LogInformation(
                 "Category lists normalised: {Scanned} scanned, {Rewritten} rewritten, {LegacyExpanded} legacy-expanded, {Skipped} skipped, {UnreadOwnerTypes} owner types not read",
@@ -39,10 +39,9 @@ namespace Lighthouse.Backend.Services.Implementation.Seeding
                 tally.UnreadOwnerTypes);
         }
 
-        private async Task NormaliseAll<TOwner>(IRepository<TOwner> repository, string ownerType, Tally tally)
-            where TOwner : WorkTrackingSystemOptionsOwner
+        private async Task NormaliseAll(Func<IEnumerable<WorkTrackingSystemOptionsOwner>> read, string ownerType, Tally tally)
         {
-            var owners = TryRead(repository);
+            var owners = TryRead(read);
             if (owners == null)
             {
                 tally.UnreadOwnerTypes++;
@@ -53,12 +52,11 @@ namespace Lighthouse.Backend.Services.Implementation.Seeding
             foreach (var owner in owners)
             {
                 tally.Scanned++;
-                await Normalise(repository, owner, ownerType, tally);
+                await Normalise(owner, ownerType, tally);
             }
         }
 
-        private async Task Normalise<TOwner>(IRepository<TOwner> repository, TOwner owner, string ownerType, Tally tally)
-            where TOwner : WorkTrackingSystemOptionsOwner
+        private async Task Normalise(WorkTrackingSystemOptionsOwner owner, string ownerType, Tally tally)
         {
             // Without a mapping no entry names a group, and reads already skip blanks and repeats, so a rewrite
             // would change nothing anyone reads and still cost a full refetch of the owner's items.
@@ -90,7 +88,7 @@ namespace Lighthouse.Backend.Services.Implementation.Seeding
 
             normalised.WriteTo(owner);
 
-            if (!await TrySave(repository))
+            if (!await TrySave())
             {
                 stored.WriteTo(owner);
                 tally.Skipped++;
@@ -114,12 +112,11 @@ namespace Lighthouse.Backend.Services.Implementation.Seeding
 
         // Startup has no handler around the seeders, so a throw would refuse the start. The failure itself is not
         // logged: its text can carry an owner's or a state's name, and these logs leave customers' instances.
-        private static List<TOwner>? TryRead<TOwner>(IRepository<TOwner> repository)
-            where TOwner : WorkTrackingSystemOptionsOwner
+        private static List<WorkTrackingSystemOptionsOwner>? TryRead(Func<IEnumerable<WorkTrackingSystemOptionsOwner>> read)
         {
             try
             {
-                return [.. repository.GetAll()];
+                return [.. read()];
             }
             catch (Exception)
             {
@@ -143,12 +140,11 @@ namespace Lighthouse.Backend.Services.Implementation.Seeding
             }
         }
 
-        private static async Task<bool> TrySave<TOwner>(IRepository<TOwner> repository)
-            where TOwner : WorkTrackingSystemOptionsOwner
+        private async Task<bool> TrySave()
         {
             try
             {
-                await repository.Save();
+                await store.SaveChanges();
                 return true;
             }
             catch (DbUpdateException refused)

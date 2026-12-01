@@ -1,11 +1,12 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.Refinement;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.Refinement.Application
 {
     public sealed class RefinementViewQuery(
-        IRepository<Team> teamRepository,
+        IUnitReader units,
         RefinementList refinementList,
         SleYardstickResolver yardstickResolver,
         ISizingLogRepository sizingLog,
@@ -15,7 +16,7 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
     {
         public RefinementView? ForTeam(int teamId, string? presentedVoterKey)
         {
-            var team = teamRepository.GetById(teamId);
+            var team = units.FindTeam(teamId);
             if (team is null)
             {
                 return null;
@@ -43,7 +44,7 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
 
         public SizingLog? LogOf(int teamId, string workItemReference, string? presentedVoterKey)
         {
-            var team = teamRepository.GetById(teamId);
+            var team = units.FindTeam(teamId);
             if (team is null || !team.HasRefinementStates || !IsListed(team, workItemReference))
             {
                 return null;

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Platform.Encryption;
@@ -73,10 +74,9 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 using (var scope = provider.CreateScope())
                 {
                     var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                    await new CategoryListNormalisationSeeder(
-                        new TeamRepository(context, NullLogger<TeamRepository>.Instance),
-                        new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance),
-                        log).Seed();
+                    var teamRepository = new TeamRepository(context, NullLogger<TeamRepository>.Instance);
+                    var portfolioRepository = new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance);
+                    await new CategoryListNormalisationSeeder(new UnitReader(teamRepository, portfolioRepository), new UnitStore(teamRepository, portfolioRepository), log).Seed();
                 }
 
                 using var readScope = provider.CreateScope();

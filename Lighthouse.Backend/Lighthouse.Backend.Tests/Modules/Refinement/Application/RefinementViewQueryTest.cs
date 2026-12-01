@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             new(RowReadiness.MoreYesNeeded, 1),
         ];
 
-        private Mock<IRepository<Team>> teamRepositoryMock;
+        private Mock<IUnitReader> unitReaderMock;
         private Mock<ITeamMetricsService> teamMetricsServiceMock;
         private List<WorkItem> workItems;
         private Mock<ISizingLogRepository> sizingLogMock;
@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         [SetUp]
         public void SetUp()
         {
-            teamRepositoryMock = new Mock<IRepository<Team>>();
+            unitReaderMock = new Mock<IUnitReader>();
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
             teamMetricsServiceMock
                 .Setup(service => service.GetCycleTimePercentilesForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
@@ -81,7 +81,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
                 service.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()) == new List<BlackoutPeriod>());
 
             subject = new RefinementViewQuery(
-                teamRepositoryMock.Object,
+                unitReaderMock.Object,
                 new RefinementList(workItemRepositoryMock.Object),
                 new SleYardstickResolver(teamMetricsServiceMock.Object, clockMock.Object),
                 sizingLogMock.Object,
@@ -427,6 +427,6 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         };
 
         private void GivenTheTeam(Team team)
-            => teamRepositoryMock.Setup(repository => repository.GetById(TeamId)).Returns(team);
+            => unitReaderMock.Setup(repository => repository.FindTeam(TeamId)).Returns(team);
     }
 }

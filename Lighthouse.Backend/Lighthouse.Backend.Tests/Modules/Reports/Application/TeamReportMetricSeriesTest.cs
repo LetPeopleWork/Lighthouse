@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Models.Reports;
@@ -22,21 +23,21 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
 
         private static readonly PercentileValue[] Percentiles = [new(50, 6), new(70, 11), new(85, 21), new(95, 30)];
 
-        private Mock<IRepository<Team>> teams = null!;
+        private Mock<IUnitReader> units = null!;
         private TeamReportMetricSeries subject = null!;
 
         [SetUp]
         public void SetUp()
         {
             var team = new Team { Name = "Team Lightspeed", Id = SharedId };
-            teams = new Mock<IRepository<Team>>();
-            teams.Setup(repository => repository.GetById(SharedId)).Returns(team);
+            units = new Mock<IUnitReader>();
+            units.Setup(repository => repository.FindTeam(SharedId)).Returns(team);
 
             var metrics = new Mock<ITeamMetricsService>();
             metrics.Setup(service => service.GetCycleTimePercentilesForTeam(team, FirstDay, LastDay)).Returns(Percentiles);
             metrics.Setup(service => service.GetClosedItemsForTeam(team, FirstDay, LastDay)).Returns([]);
 
-            subject = new TeamReportMetricSeries(teams.Object, metrics.Object, new FakeLighthouseClock(DateTimeOffset.UtcNow));
+            subject = new TeamReportMetricSeries(units.Object, metrics.Object, new FakeLighthouseClock(DateTimeOffset.UtcNow));
         }
 
         [Test]
@@ -56,8 +57,8 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             var metrics = new Mock<ITeamMetricsService>();
             metrics.Setup(service => service.GetCycleTimePercentilesForTeam(team, FirstDay, LastDay)).Returns(Percentiles);
             metrics.Setup(service => service.GetClosedItemsForTeam(team, FirstDay, LastDay)).Returns([finished, stillOpen]);
-            teams.Setup(repository => repository.GetById(SharedId)).Returns(team);
-            var reading = new TeamReportMetricSeries(teams.Object, metrics.Object, new FakeLighthouseClock(DateTimeOffset.UtcNow));
+            units.Setup(repository => repository.FindTeam(SharedId)).Returns(team);
+            var reading = new TeamReportMetricSeries(units.Object, metrics.Object, new FakeLighthouseClock(DateTimeOffset.UtcNow));
 
             var percentiles = reading.CycleTimePercentiles(ReportOwner.Team(SharedId), Window);
 
@@ -103,7 +104,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(() => subject.CycleTimePercentiles(ReportOwner.Portfolio(SharedId), Window), Throws.ArgumentException);
-                teams.Verify(repository => repository.GetById(It.IsAny<int>()), Times.Never);
+                units.Verify(repository => repository.FindTeam(It.IsAny<int>()), Times.Never);
             }
         }
     }

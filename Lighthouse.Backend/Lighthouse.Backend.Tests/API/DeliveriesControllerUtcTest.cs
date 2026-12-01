@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Tests.API
     public class DeliveriesControllerUtcTest
     {
         private Mock<IDeliveryRepository> deliveryRepository;
-        private Mock<IRepository<Portfolio>> portfolioRepository;
+        private Mock<IUnitReader> unitReader;
         private Mock<ILicenseService> licenseService;
         private Mock<IRbacAdministrationService> rbacAdministrationService;
         private Mock<IDeliveryMetricSnapshotRepository> deliveryMetricSnapshotRepository;
@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Tests.API
         public void Setup()
         {
             deliveryRepository = new Mock<IDeliveryRepository>();
-            portfolioRepository = new Mock<IRepository<Portfolio>>();
+            unitReader = new Mock<IUnitReader>();
             licenseService = new Mock<ILicenseService>();
             rbacAdministrationService = new Mock<IRbacAdministrationService>();
             deliveryMetricSnapshotRepository = new Mock<IDeliveryMetricSnapshotRepository>();
@@ -66,7 +66,7 @@ namespace Lighthouse.Backend.Tests.API
 
             subject = new DeliveriesController(
                 deliveryRepository.Object,
-                portfolioRepository.Object,
+                unitReader.Object,
                 licenseService.Object,
                 Mock.Of<IDeliveryRuleService>(),
                 rbacAdministrationService.Object,
@@ -89,7 +89,7 @@ namespace Lighthouse.Backend.Tests.API
                 FeatureIds = new List<int>()
             };
 
-            portfolioRepository.Setup(x => x.GetById(portfolioId))
+            unitReader.Setup(x => x.FindPortfolio(portfolioId))
                 .Returns(new Portfolio { Id = portfolioId, Name = "Test Portfolio" });
             licenseService.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
 
@@ -124,7 +124,7 @@ namespace Lighthouse.Backend.Tests.API
                 FeatureIds = new List<int>()
             };
 
-            portfolioRepository.Setup(x => x.GetById(portfolioId))
+            unitReader.Setup(x => x.FindPortfolio(portfolioId))
                 .Returns(new Portfolio { Id = portfolioId, Name = "Test Portfolio" });
             licenseService.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
 
@@ -158,7 +158,7 @@ namespace Lighthouse.Backend.Tests.API
                 FeatureIds = new List<int>()
             };
 
-            portfolioRepository.Setup(x => x.GetById(portfolioId))
+            unitReader.Setup(x => x.FindPortfolio(portfolioId))
                 .Returns(new Portfolio { Id = portfolioId, Name = "Test Portfolio" });
             licenseService.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
 

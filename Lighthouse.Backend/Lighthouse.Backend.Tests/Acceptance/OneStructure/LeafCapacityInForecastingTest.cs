@@ -692,6 +692,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped<IWorkTrackingSystemFactory, WorkTrackingSystemFactory>();
             services.AddScoped<IDemoDataFactory, DemoDataFactory>();
             services.AddScoped<IDemoDataService, DemoDataService>();
+            services.AddScoped<IUnitReader, UnitReader>();
+            services.AddScoped<IUnitStore, UnitStore>();
             services.AddSingleton(_ => UpgradeFixture.Trackers(Today));
             services.AddScoped<CsvWorkTrackingConnector>();
             services.AddScoped<IWorkTrackingConnectorFactory, TrackersAsTheFixtureHoldsThem>();

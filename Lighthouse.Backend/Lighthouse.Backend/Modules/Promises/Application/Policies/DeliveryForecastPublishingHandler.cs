@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -19,7 +20,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application.Policies
     /// not cost the refresh that produced them, and the next forecast asks again.
     /// </summary>
     public class DeliveryForecastPublishingHandler(
-        IRepository<Portfolio> portfolioRepository,
+        IUnitReader units,
         IDeliveryRepository deliveryRepository,
         IDeliveryForecastPublishingService publishingService,
         ILogger<DeliveryForecastPublishingHandler> logger) : IDomainEventHandler<PortfolioForecastsUpdated>
@@ -39,7 +40,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application.Policies
                     return;
                 }
 
-                var portfolio = portfolioRepository.GetById(domainEvent.PortfolioId);
+                var portfolio = units.FindPortfolio(domainEvent.PortfolioId);
 
                 if (portfolio == null)
                 {

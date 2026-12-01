@@ -67,7 +67,7 @@ namespace Lighthouse.Backend.Tests.API
         private static readonly DeliverySourceSnapshot TheReleaseAsTheRemoteSeesIt =
             new("Release 3.0", TheDateOfTheDatedRelease, [TheTrackedItem]);
 
-        private Mock<IRepository<Portfolio>> portfolioRepositoryMock;
+        private Mock<IUnitReader> unitReaderMock;
         private Mock<IWorkTrackingConnectorFactory> connectorFactoryMock;
         private Mock<IDeliverySourceProvider> deliverySourceProviderMock;
         private Mock<IDeliverySourceResolver> deliverySourceResolverMock;
@@ -78,7 +78,7 @@ namespace Lighthouse.Backend.Tests.API
         [SetUp]
         public void SetUp()
         {
-            portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
+            unitReaderMock = new Mock<IUnitReader>();
             connectorFactoryMock = new Mock<IWorkTrackingConnectorFactory>();
             deliverySourceProviderMock = new Mock<IDeliverySourceProvider>();
             deliverySourceResolverMock = new Mock<IDeliverySourceResolver>();
@@ -89,7 +89,7 @@ namespace Lighthouse.Backend.Tests.API
             blockedItemServiceMock = new Mock<IBlockedItemService>();
 
             subject = new DeliverySourcesController(
-                portfolioRepositoryMock.Object,
+                unitReaderMock.Object,
                 connectorFactoryMock.Object,
                 deliverySourceResolverMock.Object,
                 blackoutPeriodServiceMock.Object,
@@ -136,7 +136,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void A_Portfolio_that_does_not_exist_has_no_delivery_sources_to_list()
         {
-            portfolioRepositoryMock.Setup(r => r.GetById(PortfolioId)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(r => r.FindPortfolio(PortfolioId)).Returns((Portfolio?)null);
 
             var result = subject.GetDeliverySources(PortfolioId);
 
@@ -234,7 +234,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task A_Portfolio_that_does_not_exist_has_no_options_to_offer()
         {
-            portfolioRepositoryMock.Setup(r => r.GetById(PortfolioId)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(r => r.FindPortfolio(PortfolioId)).Returns((Portfolio?)null);
 
             var result = await subject.GetOptions(PortfolioId, JiraReleaseSourceKey);
 
@@ -468,7 +468,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task A_Portfolio_that_does_not_exist_has_nothing_to_preview()
         {
-            portfolioRepositoryMock.Setup(r => r.GetById(PortfolioId)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(r => r.FindPortfolio(PortfolioId)).Returns((Portfolio?)null);
 
             var result = await subject.Preview(PortfolioId, JiraReleaseSourceKey, ARequestForTheBoundRelease());
 
@@ -574,7 +574,7 @@ namespace Lighthouse.Backend.Tests.API
                 },
             };
 
-            portfolioRepositoryMock.Setup(r => r.GetById(PortfolioId)).Returns(portfolio);
+            unitReaderMock.Setup(r => r.FindPortfolio(PortfolioId)).Returns(portfolio);
 
             var connector = offersDeliverySources
                 ? deliverySourceProviderMock.As<IWorkTrackingConnector>().Object

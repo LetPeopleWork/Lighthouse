@@ -1,13 +1,13 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Services.Implementation
 {
     /// <summary>Whether the owner of a Features list is there at all.</summary>
-    public class FeatureListOwners(IRepository<Portfolio> portfolioRepository, IRepository<Team> teamRepository)
+    public class FeatureListOwners(IUnitReader units)
     {
-        public bool PortfolioExists(int portfolioId) => portfolioRepository.Exists(portfolioId);
+        public bool PortfolioExists(int portfolioId) => units.Exists(UnitId.ForPortfolio(portfolioId));
 
-        public bool TeamExists(int teamId) => teamRepository.Exists(teamId);
+        public bool TeamExists(int teamId) => units.Exists(UnitId.ForTeam(teamId));
     }
 }

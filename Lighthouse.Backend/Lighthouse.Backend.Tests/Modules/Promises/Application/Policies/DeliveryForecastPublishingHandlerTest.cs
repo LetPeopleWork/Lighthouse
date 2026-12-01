@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Services.Implementation.DomainEvents;
@@ -27,7 +28,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
         // Sonar gate is zero new issues of any severity.
         private static readonly string[] PublishedThenSaved = ["published", "saved"];
 
-        private Mock<IRepository<Portfolio>> portfolioRepositoryMock;
+        private Mock<IUnitReader> unitReaderMock;
         private Mock<IDeliveryRepository> deliveryRepositoryMock;
         private Mock<IDeliveryForecastPublishingService> publishingServiceMock;
         private DeliveryForecastPublishingHandler subject;
@@ -35,7 +36,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
         [SetUp]
         public void SetUp()
         {
-            portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
+            unitReaderMock = new Mock<IUnitReader>();
             deliveryRepositoryMock = new Mock<IDeliveryRepository>();
             publishingServiceMock = new Mock<IDeliveryForecastPublishingService>();
 
@@ -44,7 +45,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
                 .ReturnsAsync(true);
 
             subject = new DeliveryForecastPublishingHandler(
-                portfolioRepositoryMock.Object,
+                unitReaderMock.Object,
                 deliveryRepositoryMock.Object,
                 publishingServiceMock.Object,
                 Mock.Of<ILogger<DeliveryForecastPublishingHandler>>());
@@ -133,7 +134,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
 
             await subject.HandleAsync(new PortfolioForecastsUpdated(ThePortfolio), CancellationToken.None);
 
-            portfolioRepositoryMock.Verify(repository => repository.GetById(It.IsAny<int>()), Times.Never);
+            unitReaderMock.Verify(repository => repository.FindPortfolio(It.IsAny<int>()), Times.Never);
             publishingServiceMock.Verify(
                 service => service.PublishForPortfolio(It.IsAny<Portfolio>(), It.IsAny<RecordableDeliveries>()),
                 Times.Never);
@@ -143,7 +144,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
         public async Task A_Portfolio_that_is_gone_by_the_time_the_forecast_lands_publishes_nothing()
         {
             GivenTheRecordableDeliveries();
-            portfolioRepositoryMock.Setup(repository => repository.GetById(ThePortfolio)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(repository => repository.FindPortfolio(ThePortfolio)).Returns((Portfolio?)null);
 
             await subject.HandleAsync(new PortfolioForecastsUpdated(ThePortfolio), CancellationToken.None);
 
@@ -178,7 +179,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
         private Portfolio GivenAPortfolio()
         {
             var portfolio = new Portfolio { Id = ThePortfolio, Name = "Zenith" };
-            portfolioRepositoryMock.Setup(repository => repository.GetById(ThePortfolio)).Returns(portfolio);
+            unitReaderMock.Setup(repository => repository.FindPortfolio(ThePortfolio)).Returns(portfolio);
 
             return portfolio;
         }

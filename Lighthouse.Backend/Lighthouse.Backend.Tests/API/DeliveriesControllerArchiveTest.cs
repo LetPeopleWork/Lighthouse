@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Tests.API
         private const int PortfolioId = 7;
 
         private Mock<IDeliveryRepository> deliveryRepositoryMock;
-        private Mock<IRepository<Portfolio>> portfolioRepositoryMock;
+        private Mock<IUnitReader> unitReaderMock;
         private Mock<ILicenseService> licenseServiceMock;
         private Mock<IDeliveryRuleService> deliveryRuleServiceMock;
         private Mock<IRbacAdministrationService> rbacAdministrationServiceMock;
@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Tests.API
         public void Setup()
         {
             deliveryRepositoryMock = new Mock<IDeliveryRepository>();
-            portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
+            unitReaderMock = new Mock<IUnitReader>();
             licenseServiceMock = new Mock<ILicenseService>();
             deliveryRuleServiceMock = new Mock<IDeliveryRuleService>();
             rbacAdministrationServiceMock = new Mock<IRbacAdministrationService>();
@@ -325,7 +325,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             return new DeliveriesController(
                 deliveryRepositoryMock.Object,
-                portfolioRepositoryMock.Object,
+                unitReaderMock.Object,
                 licenseServiceMock.Object,
                 deliveryRuleServiceMock.Object,
                 rbacAdministrationServiceMock.Object,

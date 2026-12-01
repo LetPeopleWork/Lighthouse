@@ -191,6 +191,54 @@ Already satisfied by the existing Flow metrics test classes; the move adds no ne
 
 S2 crafter
 
+### S3
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Scan the Reports, Refinement, Promises, update queue, demo data, feature list owners, category list seeder and the three Delivery controllers for any use of a Team or Portfolio repository
+```
+
+```text
+None of the 13 types holds, resolves or calls a unit repository; each reads units through the unit reader (demo data through the unit store) and behaves as before
+```
+
+```text
+Reports, refinement, promises, demo data, seeding and delivery screens show the same teams and portfolios as before, while the code reaches them only through the unit ports
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OtherModulesReadUnitsThroughThePortsArchUnitTest\.cs
+
+No\_report\_refinement\_promise\_platform\_seeding\_or\_delivery\_type\_reads\_a\_team\_or\_portfolio\_through\_a\_repository
+
+```text
+A type outside the 13 named ones keeps a repository; or a moved type changes its rows, order or save scope (behaviour preservation is carried by the existing Reports, Refinement, Promises, Platform, Seeding and Delivery controller test classes)
+```
+
+###### Obligations
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## Expectations
 
 ### Rows

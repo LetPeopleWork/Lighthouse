@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Platform.UpdateQueue;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Models;
@@ -186,7 +187,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             return new UpdateController(
                 new InProcessUpdateStatusStore(updateStatuses, Clocks.SystemUtc),
-                new UpdateTaskNaming(Mock.Of<IRepository<Team>>(), Mock.Of<IPortfolioRepository>()),
+                new UpdateTaskNaming(Mock.Of<IUnitReader>()),
                 Clocks.SystemUtc,
                 updateQueueService);
         }

@@ -29,7 +29,7 @@ namespace Lighthouse.Backend.Tests.API
     public class DeliveriesControllerTest
     {
         private Mock<IDeliveryRepository> deliveryRepositoryMock;
-        private Mock<IRepository<Portfolio>> portfolioRepositoryMock;
+        private Mock<IUnitReader> unitReaderMock;
 
         private Mock<ILicenseService> licenseServiceMock;
 
@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Tests.API
         public void Setup()
         {
             deliveryRepositoryMock = new Mock<IDeliveryRepository>();
-            portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
+            unitReaderMock = new Mock<IUnitReader>();
             licenseServiceMock = new Mock<ILicenseService>();
             deliveryRuleServiceMock = new Mock<IDeliveryRuleService>();
             rbacAdministrationServiceMock = new Mock<IRbacAdministrationService>();
@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.Tests.API
 
             deliveryRepositoryMock.Setup(x => x.GetFeaturesByIds(It.IsAny<IEnumerable<int>>())).Returns(new List<Feature>());
 
-            portfolioRepositoryMock.Setup(x => x.GetById(It.IsAny<int>())).Returns(ThePortfolio());
+            unitReaderMock.Setup(x => x.FindPortfolio(It.IsAny<int>())).Returns(ThePortfolio());
             deliverySourceResolverMock
                 .Setup(x => x.OffersSource(It.IsAny<Portfolio>(), JiraReleaseSourceKey))
                 .Returns(true);
@@ -351,7 +351,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             return new DeliveriesController(
                 deliveryRepositoryMock.Object,
-                portfolioRepositoryMock.Object,
+                unitReaderMock.Object,
                 licenseServiceMock.Object,
                 deliveryRuleServiceMock.Object,
                 rbacAdministrationServiceMock.Object,
@@ -944,7 +944,7 @@ namespace Lighthouse.Backend.Tests.API
                 Features = { new Feature { Id = 12 } }
             };
 
-            portfolioRepositoryMock.Setup(x => x.GetById(portfolioId)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindPortfolio(portfolioId)).Returns(portfolio);
             deliveryRuleServiceMock.Setup(x =>
                     x.GetMatchingFeaturesForRuleset(It.IsAny<WorkItemRuleSet>(), It.IsAny<IEnumerable<Feature>>()))
                 .Returns(portfolio.Features);
@@ -991,7 +991,7 @@ namespace Lighthouse.Backend.Tests.API
                 Features = { new Feature { Id = 12 } }
             };
 
-            portfolioRepositoryMock.Setup(x => x.GetById(portfolioId)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindPortfolio(portfolioId)).Returns(portfolio);
             deliveryRuleServiceMock.Setup(x =>
                     x.GetMatchingFeaturesForRuleset(It.IsAny<WorkItemRuleSet>(), It.IsAny<IEnumerable<Feature>>()))
                 .Returns([]);

@@ -1,8 +1,8 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using static Lighthouse.Backend.Modules.Reports.Domain.ReportSeriesReading;
 using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Modules.Reports.Domain;
@@ -10,7 +10,7 @@ using Lighthouse.Backend.Modules.Reports.Domain;
 namespace Lighthouse.Backend.Modules.Reports.Application
 {
     /// <summary>A Team's series, read through the same service the Team's Metrics tab reads, so a report and the tab never disagree.</summary>
-    public class TeamReportMetricSeries(IRepository<Team> teams, ITeamMetricsService metrics, ILighthouseClock clock) : IReportMetricSeries
+    public class TeamReportMetricSeries(IUnitReader units, ITeamMetricsService metrics, ILighthouseClock clock) : IReportMetricSeries
     {
         public CycleTimePercentiles CycleTimePercentiles(ReportOwner owner, ReportWindow window)
             => OverWindow(owner, window, (team, start, end) =>
@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
                 throw new ArgumentException($"Only a Team's series can be read here, not a {owner.Kind}'s", nameof(owner));
             }
 
-            return teams.GetById(owner.Id) ?? throw new ReportOwnerGoneException(owner);
+            return units.FindTeam(owner.Id) ?? throw new ReportOwnerGoneException(owner);
         }
     }
 }

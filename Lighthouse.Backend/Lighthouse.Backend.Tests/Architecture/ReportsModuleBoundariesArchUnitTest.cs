@@ -164,18 +164,14 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         // The edges from Reports' Application into Flow metrics' Domain, Licensing, Organisation set-up and the platform
         // infrastructure: the summary takes its percentile from Flow metrics, the commands and queries ask Licensing whether
-        // reports may be used, the owner lookup and the two series read teams and portfolios through the repository port,
-        // and six types read the clock. The list only shrinks.
+        // reports may be used, and six types read the clock. The list only shrinks.
         private static readonly string[] EdgesOfTheApplicationIntoFlowMetricsLicensingSetUpAndPlatform =
         [
             "Lighthouse.Backend.Modules.Reports.Application.PortfolioReportMetricSeries -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
-            "Lighthouse.Backend.Modules.Reports.Application.PortfolioReportMetricSeries -> Lighthouse.Backend.Services.Interfaces.Repositories.IRepository`1",
             "Lighthouse.Backend.Modules.Reports.Application.ReportBulkCommands -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
             "Lighthouse.Backend.Modules.Reports.Application.ReportCommands -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
-            "Lighthouse.Backend.Modules.Reports.Application.ReportOwnerLookup -> Lighthouse.Backend.Services.Interfaces.Repositories.IRepository`1",
             "Lighthouse.Backend.Modules.Reports.Application.ReportQueries -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
             "Lighthouse.Backend.Modules.Reports.Application.TeamReportMetricSeries -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
-            "Lighthouse.Backend.Modules.Reports.Application.TeamReportMetricSeries -> Lighthouse.Backend.Services.Interfaces.Repositories.IRepository`1",
             "Lighthouse.Backend.Modules.Reports.Application.ThenAndNowTemplate -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
         ];
 

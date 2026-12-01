@@ -150,7 +150,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.Promises.Application.IDeliverySourceSyncService -> Lighthouse.Backend.Services.Interfaces.Repositories.RecordableDeliveries",
             "Lighthouse.Backend.Modules.Promises.Application.Policies.DeliveryForecastPublishingHandler -> Lighthouse.Backend.Platform.DomainEvents.IDomainEventHandler`1",
             "Lighthouse.Backend.Modules.Promises.Application.Policies.DeliveryForecastPublishingHandler -> Lighthouse.Backend.Services.Interfaces.Repositories.IDeliveryRepository",
-            "Lighthouse.Backend.Modules.Promises.Application.Policies.DeliveryForecastPublishingHandler -> Lighthouse.Backend.Services.Interfaces.Repositories.IRepository`1",
             "Lighthouse.Backend.Modules.Promises.Application.Policies.DeliveryForecastPublishingHandler -> Lighthouse.Backend.Services.Interfaces.Repositories.RecordableDeliveries",
             "Lighthouse.Backend.Modules.Promises.Application.Policies.DeliveryMetricSnapshotRecordingHandler -> Lighthouse.Backend.Platform.DomainEvents.IDomainEventHandler`1",
             "Lighthouse.Backend.Modules.Promises.Application.Policies.DeliveryMetricSnapshotRecordingHandler -> Lighthouse.Backend.Platform.Host.ILighthouseClock",

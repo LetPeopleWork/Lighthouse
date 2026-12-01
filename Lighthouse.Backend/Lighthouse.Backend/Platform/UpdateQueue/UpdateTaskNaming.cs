@@ -1,5 +1,5 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Update;
 
 namespace Lighthouse.Backend.Platform.UpdateQueue
@@ -14,21 +14,18 @@ namespace Lighthouse.Backend.Platform.UpdateQueue
     /// </summary>
     public class UpdateTaskNaming : IUpdateTaskNaming
     {
-        private readonly IRepository<Team> teamRepository;
+        private readonly IUnitReader units;
 
-        private readonly IPortfolioRepository portfolioRepository;
-
-        public UpdateTaskNaming(IRepository<Team> teamRepository, IPortfolioRepository portfolioRepository)
+        public UpdateTaskNaming(IUnitReader units)
         {
-            this.teamRepository = teamRepository;
-            this.portfolioRepository = portfolioRepository;
+            this.units = units;
         }
 
         public string NameOf(UpdateStatus work)
         {
             var name = UpdateEntityKinds.Of(work.UpdateType) == UpdateEntityKind.Team
-                ? teamRepository.GetById(work.Id)?.Name
-                : portfolioRepository.GetById(work.Id)?.Name;
+                ? units.FindTeam(work.Id)?.Name
+                : units.FindPortfolio(work.Id)?.Name;
 
             return string.IsNullOrWhiteSpace(name) ? $"{work.UpdateType} {work.Id}" : name;
         }

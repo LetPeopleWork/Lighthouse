@@ -20,7 +20,7 @@ namespace Lighthouse.Backend.API
     [Route("api/latest/portfolios/{portfolioId:int}/delivery-sources")]
     [ApiController]
     public class DeliverySourcesController(
-        IRepository<Portfolio> portfolioRepository,
+        IUnitReader units,
         IWorkTrackingConnectorFactory workTrackingConnectorFactory,
         IDeliverySourceResolver deliverySourceResolver,
         IBlackoutPeriodService blackoutPeriodService,
@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public IActionResult GetDeliverySources(int portfolioId)
         {
-            var portfolio = portfolioRepository.GetById(portfolioId);
+            var portfolio = units.FindPortfolio(portfolioId);
             if (portfolio == null)
             {
                 return NotFound(PortfolioNotFound(portfolioId));
@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetOptions(int portfolioId, string sourceKey)
         {
-            var portfolio = portfolioRepository.GetById(portfolioId);
+            var portfolio = units.FindPortfolio(portfolioId);
             if (portfolio == null)
             {
                 return NotFound(PortfolioNotFound(portfolioId));
@@ -102,7 +102,7 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType(StatusCodes.Status502BadGateway)]
         public async Task<IActionResult> Preview(int portfolioId, string sourceKey, [FromBody] PreviewDeliverySourceRequest request)
         {
-            var portfolio = portfolioRepository.GetById(portfolioId);
+            var portfolio = units.FindPortfolio(portfolioId);
             if (portfolio == null)
             {
                 return NotFound(PortfolioNotFound(portfolioId));

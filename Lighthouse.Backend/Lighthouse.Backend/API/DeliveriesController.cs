@@ -2,6 +2,7 @@ using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.DTO.Archived;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Models.DeliverySources;
 using Lighthouse.Backend.Models.WorkItemRules;
@@ -22,7 +23,7 @@ namespace Lighthouse.Backend.API
 #pragma warning disable S107 // Bug #5567 adds the clock as the named seam for "which calendar day is it?", Story #5640 adds the projector as the one place a Delivery's numbers are read, and Epic #5565 adds the source resolver as the one place a remote Release is asked about; folding any of them into an aggregate with the unrelated repositories would hide it.
     public class DeliveriesController(
         IDeliveryRepository deliveryRepository,
-        IRepository<Portfolio> portfolioRepository,
+        IUnitReader units,
         ILicenseService licenseService,
         IDeliveryRuleService deliveryRuleService,
         IRbacAdministrationService rbacAdministrationService,
@@ -144,7 +145,7 @@ namespace Lighthouse.Backend.API
                 return deliveryRequestErrorCode;
             }
 
-            var portfolio = portfolioRepository.GetById(portfolioId);
+            var portfolio = units.FindPortfolio(portfolioId);
             if (portfolio == null)
             {
                 return NotFound($"Portfolio with ID {portfolioId} not found");
@@ -298,7 +299,7 @@ namespace Lighthouse.Backend.API
                 return (null, null);
             }
 
-            var portfolio = portfolioRepository.GetById(existingDelivery.PortfolioId);
+            var portfolio = units.FindPortfolio(existingDelivery.PortfolioId);
             if (portfolio == null)
             {
                 return (NotFound($"Portfolio with ID {existingDelivery.PortfolioId} not found"), null);
@@ -671,7 +672,7 @@ namespace Lighthouse.Backend.API
 
         private List<Feature> GetFeaturesForPortfolio(int portfolioId)
         {
-            var portfolio = portfolioRepository.GetById(portfolioId);
+            var portfolio = units.FindPortfolio(portfolioId);
 
             return portfolio == null ? [] : portfolio.Features;
         }

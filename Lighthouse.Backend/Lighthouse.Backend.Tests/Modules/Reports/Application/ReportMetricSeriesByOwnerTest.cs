@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
@@ -23,16 +24,16 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             var clock = new FakeLighthouseClock(DateTimeOffset.UtcNow);
 
             var team = new Team { Name = "Team Lightspeed", Id = SharedId };
-            var teams = new Mock<IRepository<Team>>();
-            teams.Setup(repository => repository.GetById(SharedId)).Returns(team);
+            var teams = new Mock<IUnitReader>();
+            teams.Setup(reader => reader.FindTeam(SharedId)).Returns(team);
             var teamMetrics = new Mock<ITeamMetricsService>();
             teamMetrics.Setup(service => service.GetCycleTimePercentilesForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns([new PercentileValue(50, 1), new PercentileValue(70, 2), new PercentileValue(85, 3), new PercentileValue(95, 4)]);
             teamMetrics.Setup(service => service.GetClosedItemsForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
 
             var portfolio = new Portfolio { Name = "Apollo", Id = SharedId };
-            var portfolios = new Mock<IRepository<Portfolio>>();
-            portfolios.Setup(repository => repository.GetById(SharedId)).Returns(portfolio);
+            var portfolios = new Mock<IUnitReader>();
+            portfolios.Setup(reader => reader.FindPortfolio(SharedId)).Returns(portfolio);
             var portfolioMetrics = new Mock<IPortfolioMetricsService>();
             portfolioMetrics.Setup(service => service.GetCycleTimePercentilesForPortfolio(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns([new PercentileValue(50, 10), new PercentileValue(70, 20), new PercentileValue(85, 30), new PercentileValue(95, 40)]);

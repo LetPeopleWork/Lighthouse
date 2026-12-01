@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.Refinement;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Platform.Host;
@@ -6,7 +7,7 @@ using Lighthouse.Backend.Platform.Host;
 namespace Lighthouse.Backend.Modules.Refinement.Application
 {
     public sealed class SizingLogCommands(
-        IRepository<Team> teamRepository,
+        IUnitReader units,
         RefinementList refinementList,
         SleYardstickResolver yardstickResolver,
         ISizingLogRepository sizingLog,
@@ -40,7 +41,7 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
         /// <param name="voterOf">Who the entry is written for; nobody means there is nothing to write.</param>
         private SizingOutcome Append(int teamId, string workItemReference, Said said, Func<Team, Voter?> voterOf, Func<Team, SizingLogEntry, SizingOutcome> recorded)
         {
-            var team = teamRepository.GetById(teamId);
+            var team = units.FindTeam(teamId);
             if (team is null)
             {
                 return SizingOutcome.TeamNotFound;

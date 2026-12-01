@@ -42,7 +42,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandler.cs",
             "Modules/WorkItems/Application/WorkItemService.cs",
             "Modules/Refinement/Application/RefinementList.cs",
-            "Modules/Reports/Application/ReportOwnerLookup.cs",
             "Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs",
         ];
 
@@ -55,8 +54,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.API.ApiHelpers",
             "Lighthouse.Backend.API.DeliveriesController",
             "Lighthouse.Backend.API.DeliveryNotesController",
-            "Lighthouse.Backend.API.DeliveryRulesController",
-            "Lighthouse.Backend.API.DeliverySourcesController",
             "Lighthouse.Backend.API.DemoController",
             "Lighthouse.Backend.API.FeaturesController",
             "Lighthouse.Backend.API.ForecastController",
@@ -104,7 +101,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void GetAllByPredicate_IsCalledOnlyFromTheFilesOnTheList()
         {
-            Assert.That(FilesThatCallGetAllByPredicate, Has.Length.EqualTo(10).And.Unique);
+            Assert.That(FilesThatCallGetAllByPredicate, Has.Length.EqualTo(9).And.Unique);
 
             var callers = GetAllByPredicateCallSites(ProductionSource.Files())
                 .Select(site => site[..site.LastIndexOf(':')])
@@ -119,7 +116,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void TheApi_DependsOnARepositoryOnlyInTheTypesOnTheList()
         {
-            Assert.That(ApiTypesThatDependOnARepository, Has.Length.EqualTo(22).And.Unique);
+            Assert.That(ApiTypesThatDependOnARepository, Has.Length.EqualTo(20).And.Unique);
 
             InlineBaseline.AssertMatches(
                 RepositoryDependentsIn(ProductionModule.Value, ApiNamespace),
