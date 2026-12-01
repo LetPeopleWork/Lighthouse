@@ -1,12 +1,5 @@
 import AddIcon from "@mui/icons-material/Add";
-import {
-	Alert,
-	Box,
-	CircularProgress,
-	Container,
-	Tooltip,
-	Typography,
-} from "@mui/material";
+import { Alert, Box, Container, Tooltip, Typography } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
 import type React from "react";
 import { useCallback, useContext, useEffect, useState } from "react";
@@ -15,7 +8,6 @@ import { LicenseTooltip } from "../../components/App/License/LicenseToolTip";
 import ActionButton from "../../components/Common/ActionButton/ActionButton";
 import ReconnectBanner from "../../components/Common/Connections/ReconnectBanner";
 import DataOverviewTable from "../../components/Common/DataOverviewTable/DataOverviewTable";
-import DeleteConfirmationDialog from "../../components/Common/DeleteConfirmationDialog/DeleteConfirmationDialog";
 import FilterBar from "../../components/Common/FilterBar/FilterBar";
 import LoadingAnimation from "../../components/Common/LoadingAnimation/LoadingAnimation";
 import OnboardingStepper from "../../components/Common/OnboardingStepper/OnboardingStepper";
@@ -48,63 +40,8 @@ import {
 	ownerReportQueryKeysOf,
 	reportsQueryKeyOf,
 } from "../Common/Reports/reportOwner";
-import { useOwnerReports } from "../Common/Reports/useOwnerReports";
 import ConnectFirstHint from "./ConnectFirstHint";
-
-/** What goes with a Team or Portfolio besides itself, said once its reports have been counted. */
-const reportsClauseOf = (
-	isCounting: boolean,
-	couldNotCount: boolean,
-	count: number,
-): React.ReactNode => {
-	if (isCounting) {
-		return (
-			<>
-				{" "}
-				<CircularProgress
-					size={14}
-					aria-label="Counting its reports"
-					sx={{ verticalAlign: "middle" }}
-				/>
-			</>
-		);
-	}
-	if (couldNotCount) return " and any reports it has";
-	if (count === 0) return null;
-	if (count === 1) return " and its report";
-	return ` and its ${count} reports`;
-};
-
-/** The question before a Team or Portfolio goes, naming the reports that go with it. */
-const OwnerDeleteDialog: React.FC<{
-	readonly owner: IReportOwner;
-	readonly name: string;
-	readonly open: boolean;
-	readonly onConfirm: () => void;
-	readonly onCancel: () => void;
-}> = ({ owner, name, open, onConfirm, onCancel }) => {
-	const { data, isFetching, isError } = useOwnerReports(owner);
-	const clause = reportsClauseOf(
-		isFetching,
-		isError,
-		data?.reports.length ?? 0,
-	);
-
-	return (
-		<DeleteConfirmationDialog
-			open={open}
-			itemName={
-				<>
-					{name}
-					{clause}
-				</>
-			}
-			confirmDisabled={isFetching}
-			onConfirm={onConfirm}
-			onCancel={onCancel}
-		/>
-	);
-};
+import OwnerDeleteDialog from "./OwnerDeleteDialog";
 
 const NO_TEAMS: Team[] = [];
 const NO_PORTFOLIOS: Portfolio[] = [];
