@@ -41,6 +41,9 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string WorkItemsApplication = @"^Lighthouse\.Backend\.Modules\.WorkItems\.(Application|Contracts)(\.|$)";
 
+        // An outside type naming a published Work Items contract is using the context as intended, so only the Application counts here.
+        private const string WorkItemsApplicationBehindItsContracts = @"^Lighthouse\.Backend\.Modules\.WorkItems\.Application(\.|$)";
+
         private const string WorkItemsPolicies = @"^Lighthouse\.Backend\.Modules\.WorkItems\.Application\.Policies(\.|$)";
 
         private const string FlowMetricsApplication = @"^Lighthouse\.Backend\.Modules\.FlowMetrics\.(Application|Contracts)(\.|$)";
@@ -142,9 +145,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.PortfolioUpdater",
             "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.TeamUpdater",
-            "Lighthouse.Backend.Platform.UpdateQueue.UpdateNotificationHub",
             "Lighthouse.Backend.Services.Implementation.FeatureListService",
-            "Lighthouse.Backend.Services.Implementation.Seeding.RefreshLogSeeder",
             "Lighthouse.Backend.Services.Interfaces.FeatureListRead",
         ];
 
@@ -404,7 +405,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             {
                 ListedRule.OutsideTypesReachingTheDomain => Inbound(listed => DomainInboundRule(module, listed, WorkItemsModule, WorkItemsDomain, ModuleRules.AnyNamespace), OutsideTypesReachingTheDomain),
                 ListedRule.OutsideTypesReachingTheApplication => Inbound(
-                    listed => ApplicationInboundRule(module, listed, WorkItemsModule, WorkItemsApplication, WorkItemsLegalCallers, TheCompositionRootAndItsNestedTypes, ModuleRules.AnyNamespace),
+                    listed => ApplicationInboundRule(module, listed, WorkItemsModule, WorkItemsApplicationBehindItsContracts, WorkItemsLegalCallers, TheCompositionRootAndItsNestedTypes, ModuleRules.AnyNamespace),
                     OtherOutsideTypesReachingTheApplication),
                 ListedRule.ApplicationEdgesIntoFlowMetrics => Outbound(FlowMetricsOutboundRule(module, WorkItemsApplication, EdgesOfTheApplicationIntoFlowMetrics)),
                 ListedRule.ApplicationEdgesIntoAccessLicensingOrganisationSetUpAndTheUpdateQueue => Outbound(

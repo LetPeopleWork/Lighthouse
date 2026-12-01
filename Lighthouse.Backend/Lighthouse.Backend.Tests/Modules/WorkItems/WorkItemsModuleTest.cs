@@ -1,12 +1,17 @@
+using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.WorkItems;
 using Lighthouse.Backend.Modules.WorkItems.Adapters.Background;
 using Lighthouse.Backend.Modules.WorkItems.Application.Refresh;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
-using Lighthouse.Backend.Services.Interfaces.Update;
+using Lighthouse.Backend.Platform.DomainEvents;
+using Lighthouse.Backend.Platform.UpdateQueue;
+using Lighthouse.Backend.Services.Implementation.BackgroundServices.Update;
+using Lighthouse.Backend.Services.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
-using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.Modules.WorkItems
 {
@@ -15,16 +20,22 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems
         [Test]
         public void AddWorkItems_TheOneUnitRefreshRunsOnScheduleAndReachesTheStepsOfBothLevels()
         {
-            var teamUpdater = new Mock<ITeamUpdater>();
-            teamUpdater.As<IUnitRefreshSteps>().SetupGet(x => x.Role).Returns(LevelRole.Leaf);
-            var portfolioUpdater = new Mock<IPortfolioUpdater>();
-            portfolioUpdater.As<IUnitRefreshSteps>().SetupGet(x => x.Role).Returns(LevelRole.FeatureLevel);
+            var queue = new Mock<IUpdateQueueService>();
+            var teamUpdater = new TeamUpdater(NullLogger<TeamUpdater>.Instance, Mock.Of<IServiceScopeFactory>(), queue.Object, TimeProvider.System);
+            var portfolioUpdater = new PortfolioUpdater(
+                NullLogger<PortfolioUpdater>.Instance,
+                Mock.Of<IServiceScopeFactory>(),
+                queue.Object,
+                Mock.Of<IOrphanedFeatureCleanupService>(),
+                Mock.Of<IDomainEventDispatcher>(),
+                Mock.Of<IForecastUpdater>(),
+                TimeProvider.System);
 
             var services = new ServiceCollection();
             services.AddLogging();
             services.AddSingleton(TimeProvider.System);
-            services.AddSingleton(teamUpdater.Object);
-            services.AddSingleton(portfolioUpdater.Object);
+            services.AddSingleton(teamUpdater);
+            services.AddSingleton(portfolioUpdater);
             services.AddWorkItems();
             using var provider = services.BuildServiceProvider();
 
@@ -33,10 +44,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(provider.GetServices<IUnitRefreshSteps>(), Is.EqualTo(new object[] { teamUpdater.Object, portfolioUpdater.Object }));
+                Assert.That(provider.GetServices<IUnitRefreshSteps>(), Is.EqualTo(new object[] { teamUpdater, portfolioUpdater }));
                 Assert.That(provider.GetRequiredService<IUnitRefresh>(), Is.SameAs(unitUpdater));
                 Assert.That(provider.GetServices<IHostedService>(), Has.Member(unitUpdater));
-                portfolioUpdater.As<IUnitRefreshSteps>().Verify(x => x.TriggerUpdate(6), Times.Once);
+                queue.Verify(x => x.EnqueueUpdate(UpdateType.Features, 6, It.IsAny<Func<IServiceProvider, Task>>()), Times.Once);
+                queue.VerifyNoOtherCalls();
             }
         }
     }

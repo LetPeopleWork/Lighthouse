@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
         IServiceScopeFactory serviceScopeFactory,
         IUpdateQueueService updateQueueService,
         TimeProvider timeProvider)
-        : UpdateServiceBase<Team>(logger, serviceScopeFactory, updateQueueService, timeProvider, UpdateType.Team), ITeamUpdater, IUnitRefreshSteps
+        : UpdateServiceBase<Team>(logger, serviceScopeFactory, updateQueueService, timeProvider, UpdateType.Team), IUnitRefreshSteps
     {
         public LevelRole Role => LevelRole.Leaf;
 
@@ -34,12 +34,12 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
 
         protected override async Task Update(int id, IServiceProvider serviceProvider)
         {
-            var teamRepository = serviceProvider.GetRequiredService<IRepository<Team>>();
+            var unitReader = serviceProvider.GetRequiredService<IUnitReader>();
 
             var licenseService = serviceProvider.GetRequiredService<ILicenseService>();
-            var teamCount = teamRepository.GetAll().Count();
+            var teamCount = unitReader.AllTeams().Count;
 
-            var team = teamRepository.GetById(id);
+            var team = unitReader.FindTeam(id);
             if (team == null)
             {
                 return;

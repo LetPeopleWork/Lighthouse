@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "RefreshRoundSummaryLineSkippedForecastTest",
         ];
 
-        private static readonly string[] ThePipelineTypes = ["PortfolioUpdater", "TeamUpdater", "UpdateServiceBase`1", "IPortfolioUpdater", "ITeamUpdater", "IUpdateService"];
+        private static readonly string[] ThePipelineTypes = ["PortfolioUpdater", "TeamUpdater", "UpdateServiceBase`1", "IUpdateService"];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(Feature).Assembly));
 
@@ -141,8 +141,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(
                 pipelines.Select(type => type.Name),
                 Is.EquivalentTo(ThePipelineTypes),
-                "The membership map does not keep exactly TeamUpdater, PortfolioUpdater, UpdateServiceBase`1, ITeamUpdater, IPortfolioUpdater and IUpdateService in place as the update pipelines. " +
-                "Why it matters: the check that the pipelines stay would pass over a list that misses one of them. How to fix: list the six pipeline types on the map's types that stay, owned by the update pipelines.");
+                "The membership map does not keep exactly TeamUpdater, PortfolioUpdater, UpdateServiceBase`1 and IUpdateService in place as the update pipelines. " +
+                "Why it matters: the check that the pipelines stay would pass over a list that misses one of them. How to fix: list the four pipeline types on the map's types that stay, owned by the update pipelines.");
             return pipelines;
         }
 

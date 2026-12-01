@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using System.Collections.Concurrent;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
@@ -358,6 +359,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 services.AddScoped<IPortfolioRepository, PortfolioRepository>();
                 services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<IPortfolioRepository>());
                 services.AddScoped<IRefreshLogStore, RefreshLogStore>();
+                services.AddScoped<IUnitReader, UnitReader>();
+                services.AddScoped<IUnitStore, UnitStore>();
                 services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
                 services.AddScoped<IRepository<TerminologyEntry>, TerminologyRepository>();
                 services.AddScoped<TerminologySeeder>();
@@ -375,8 +378,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 services.AddSingleton<IUpdateQueueService>(queue);
                 services.AddSingleton<IUpdateStatusStore>(provider => new InProcessUpdateStatusStore(new ConcurrentDictionary<UpdateKey, UpdateStatus>(), provider.GetRequiredService<ILighthouseClock>()));
                 services.AddSingleton<IOrphanedFeatureCleanupService, OrphanedFeatureCleanupService>();
-                services.AddSingleton<ITeamUpdater, TeamUpdater>();
-                services.AddSingleton<IPortfolioUpdater, PortfolioUpdater>();
+                services.AddSingleton<TeamUpdater>();
+                services.AddSingleton<PortfolioUpdater>();
             }
         }
 

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using System.Globalization;
 using System.Net;
 using System.Text;
@@ -458,10 +459,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
         // ----- What somebody does ---------------------------------------------------------------------------
 
         protected Task ThePortfolioRefreshes()
-            => TheRefreshRuns(provider => provider.GetRequiredService<IPortfolioUpdater>().TriggerUpdate(thePortfolio.Id));
+            => TheRefreshRuns(provider => provider.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForPortfolio(thePortfolio.Id)));
 
         protected Task TheTeamRefreshes()
-            => TheRefreshRuns(provider => provider.GetRequiredService<ITeamUpdater>().TriggerUpdate(theTeam.Id));
+            => TheRefreshRuns(provider => provider.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(theTeam.Id)));
 
         /// <summary>
         /// A Team in steady use, so its next refresh only downloads what moved. The first refresh on a new
@@ -481,7 +482,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
         }
 
         protected Task TheOtherTeamRefreshes()
-            => TheRefreshRuns(provider => provider.GetRequiredService<ITeamUpdater>().TriggerUpdate(theOtherTeam.Id));
+            => TheRefreshRuns(provider => provider.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(theOtherTeam.Id)));
 
         // ----- What anybody can see afterwards -------------------------------------------------------------
 

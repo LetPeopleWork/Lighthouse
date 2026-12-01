@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.UpdateQueue;
 using System.Net;
 using Lighthouse.Backend.Models;
@@ -167,7 +168,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates
             var team = GivenATeamThatIsRefreshedOnSchedule();
 
             await WhenARefreshIsUnderWay(UpdateType.Team, team.Id);
-            Factory.Services.GetRequiredService<ITeamUpdater>().TriggerUpdate(team.Id);
+            Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(team.Id));
 
             await WhenTheOperatorCancelsAll();
             theTrackerMayAnswer.TrySetResult();
@@ -333,11 +334,11 @@ namespace Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates
         {
             if (updateType == UpdateType.Features)
             {
-                Factory.Services.GetRequiredService<IPortfolioUpdater>().TriggerUpdate(id);
+                Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForPortfolio(id));
                 return;
             }
 
-            Factory.Services.GetRequiredService<ITeamUpdater>().TriggerUpdate(id);
+            Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(id));
         }
 
         private async Task<bool> TheWriteBackReaches(WorkTrackingSystemConnection connection)

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.UpdateQueue;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Lighthouse.Backend.Models;
@@ -205,7 +206,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
         {
             var key = new UpdateKey(UpdateType.Team, team.Id);
 
-            Factory.Services.GetRequiredService<ITeamUpdater>().TriggerUpdate(team.Id);
+            Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(team.Id));
 
             var store = Factory.Services.GetRequiredService<IUpdateStatusStore>();
             var deadline = DateTime.UtcNow.AddSeconds(30);
@@ -308,7 +309,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
             await TheQueueGoesIdle();
             TheBrowserWasTold.Clear();
 
-            await RunUpdate(sp => sp.GetRequiredService<ITeamUpdater>().TriggerUpdate(team.Id));
+            await RunUpdate(sp => sp.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(team.Id)));
 
             Assert.That(TheBrowserWasTold.LastStatusOf(UpdateType.Team, team.Id), Is.EqualTo(UpdateProgress.Completed),
                 "A cancel has to leave a state a later refresh corrects. If the next run cannot finish, the "

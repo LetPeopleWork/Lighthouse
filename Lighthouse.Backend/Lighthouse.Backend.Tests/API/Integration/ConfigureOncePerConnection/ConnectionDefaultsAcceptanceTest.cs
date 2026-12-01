@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using System.Net;
 using System.Text;
@@ -324,13 +325,13 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
         {
             foreach (var team in teamIds.Values)
             {
-                Factory.Services.GetRequiredService<ITeamUpdater>().TriggerUpdate(team);
+                Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(team));
                 await TheQueueGoesIdle();
             }
 
             foreach (var portfolio in portfolioIds.Values)
             {
-                Factory.Services.GetRequiredService<IPortfolioUpdater>().TriggerUpdate(portfolio);
+                Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForPortfolio(portfolio));
                 await TheQueueGoesIdle();
             }
         }
@@ -559,11 +560,11 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
 
             if (teamIds.TryGetValue(owner, out var team))
             {
-                Factory.Services.GetRequiredService<ITeamUpdater>().TriggerUpdate(team);
+                Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(team));
             }
             else
             {
-                Factory.Services.GetRequiredService<IPortfolioUpdater>().TriggerUpdate(portfolioIds[owner]);
+                Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForPortfolio(portfolioIds[owner]));
             }
 
             await TheQueueGoesIdle();

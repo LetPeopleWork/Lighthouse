@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence;
@@ -223,7 +224,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                 var controller = new PortfoliosController(
                     portfolios,
                     new UnitReader(teams, portfolios),
-                    Mock.Of<IPortfolioUpdater>(),
+                    Mock.Of<IUnitRefresh>(),
                     Mock.Of<IWorkTrackingConnectorFactory>(),
                     connections,
                     Mock.Of<IRbacAdministrationService>(),

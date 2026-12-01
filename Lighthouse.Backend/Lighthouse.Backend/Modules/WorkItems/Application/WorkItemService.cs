@@ -26,7 +26,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         IFeatureRepository featureRepository,
         IWorkItemRepository workItemRepository,
         IPortfolioMetricsService portfolioMetricsService,
-        IRepository<Team> teamRepository,
+        IUnitReader unitReader,
+        IUnitStore unitStore,
         IPortfolioRepository portfolioRepository,
         IWorkItemStateTransitionRepository stateTransitionRepository,
         IFeatureStateTransitionRepository featureStateTransitionRepository,
@@ -108,7 +109,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             // by working on one of its features and by nothing else.
             foreach (var portfolioId in portfolioRepository.GetPortfolioIdsForTeam(team.Id))
             {
-                var portfolio = portfolioRepository.GetById(portfolioId);
+                var portfolio = unitReader.FindPortfolio(portfolioId);
 
                 if (portfolio != null)
                 {
@@ -118,7 +119,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             // The team half has no RefreshUpdateTime on this path, so this write has to save itself.
             team.FetchFingerprint = fetchShape.Fingerprint;
-            await teamRepository.Save();
+            await unitStore.SaveChanges();
 
             // Stryker disable once all: the team half of the same trace — the summary line, not this one, is what an operator reads.
             logger.LogDebug("Done Updating Work Items for Team {TeamName}", team.Name);
@@ -816,7 +817,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             var owningTeams = involvedTeams.Count > 0
                 ? involvedTeams
-                : teamRepository.GetAll().ToList();
+                : unitReader.AllTeams().ToList();
 
             if (portfolio.OwningTeam != null)
             {
@@ -833,7 +834,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 // Stryker disable once all: trace of the feature-owner branch; the IsNullOrEmpty guard it sits under is mutated on its own and killed.
                 logger.LogDebug("Feature Owner Field for Project is configured - Getting value for Feature {FeatureName}: {OwnerValue}", feature.Name, featureOwnerValue);
 
-                var featureOwners = teamRepository.GetAll().Where(t => featureOwnerValue.Contains(t.Name)).ToList();
+                var featureOwners = unitReader.AllTeams().Where(t => featureOwnerValue.Contains(t.Name)).ToList();
 
                 // Stryker disable once all: covers the join separator too — the joined string is built for this message and read nowhere else.
                 logger.LogDebug("Found following teams defined in Feature Owner field: {Owners}", string.Join(",", featureOwners.Select(t => t.Name)));

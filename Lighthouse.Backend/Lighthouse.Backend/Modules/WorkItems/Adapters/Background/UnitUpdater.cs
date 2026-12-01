@@ -2,7 +2,6 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Application.Refresh;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Background
 {
@@ -95,8 +94,12 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Background
         }
 
         private static List<(UnitId Unit, DateTime LastRefresh)> UnitsOf(IServiceProvider services)
-            => services.GetRequiredService<IRepository<Team>>().GetAll().Select(team => (UnitId.ForTeam(team.Id), team.UpdateTime))
-                .Concat(services.GetRequiredService<IRepository<Portfolio>>().GetAll().Select(portfolio => (UnitId.ForPortfolio(portfolio.Id), portfolio.UpdateTime)))
+        {
+            var units = services.GetRequiredService<IUnitReader>();
+
+            return units.AllTeams().Select(team => (UnitId.ForTeam(team.Id), team.UpdateTime))
+                .Concat(units.AllPortfolios().Select(portfolio => (UnitId.ForPortfolio(portfolio.Id), portfolio.UpdateTime)))
                 .ToList();
+        }
     }
 }

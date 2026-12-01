@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Platform.UpdateQueue;
 using Lighthouse.Backend.Services.Implementation.BackgroundServices.Update;
@@ -107,7 +108,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
 
         private async Task WhenARealRefreshOfThatPortfolioTriggersItsForecast(SeededPortfolio portfolio)
         {
-            Factory.Services.GetRequiredService<IPortfolioUpdater>().TriggerUpdate(portfolio.Id);
+            Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForPortfolio(portfolio.Id));
 
             var store = Factory.Services.GetRequiredService<IUpdateStatusStore>();
             var deadline = DateTime.UtcNow.AddSeconds(30);

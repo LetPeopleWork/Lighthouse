@@ -30,7 +30,6 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
         IForecastUpdater forecastUpdater,
         TimeProvider timeProvider)
         : UpdateServiceBase<Portfolio>(logger, serviceScopeFactory, updateQueueService, timeProvider, UpdateType.Features),
-            IPortfolioUpdater,
             IUnitRefreshSteps
     {
         public LevelRole Role => LevelRole.FeatureLevel;
@@ -69,12 +68,12 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
 
         protected override async Task Update(int id, IServiceProvider serviceProvider)
         {
-            var projectRepository = serviceProvider.GetRequiredService<IRepository<Portfolio>>();
+            var unitReader = serviceProvider.GetRequiredService<IUnitReader>();
 
             var licenseService = serviceProvider.GetRequiredService<ILicenseService>();
-            var projectCount = projectRepository.GetAll().Count();
+            var projectCount = unitReader.AllPortfolios().Count;
 
-            var project = projectRepository.GetById(id);
+            var project = unitReader.FindPortfolio(id);
             if (project == null)
             {
                 return;

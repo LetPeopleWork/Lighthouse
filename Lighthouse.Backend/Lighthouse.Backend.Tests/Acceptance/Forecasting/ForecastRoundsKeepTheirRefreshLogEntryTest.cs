@@ -317,6 +317,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             services.AddScoped<IPortfolioRepository, PortfolioRepository>();
             services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<IPortfolioRepository>());
             services.AddScoped<IRepository<Team>, TeamRepository>();
+            services.AddScoped<IUnitReader, UnitReader>();
+            services.AddScoped<IUnitStore, UnitStore>();
             services.AddScoped<IFeatureRepository, FeatureRepository>();
             services.AddScoped<IFeatureOrdering, FeatureOrdering>();
             services.AddScoped<IFeatureOrderingPolicyProvider, FeatureOrderingPolicyProvider>();

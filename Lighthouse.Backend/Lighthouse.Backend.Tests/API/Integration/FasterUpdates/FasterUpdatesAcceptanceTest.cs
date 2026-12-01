@@ -369,10 +369,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         // --- Driving port: the scheduled refresh ---
 
         protected Task TheTeamRefreshRuns(int teamId)
-            => RunUpdate(sp => sp.GetRequiredService<ITeamUpdater>().TriggerUpdate(teamId));
+            => RunUpdate(sp => sp.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(teamId)));
 
         protected Task ThePortfolioRefreshRuns(int portfolioId)
-            => RunUpdate(sp => sp.GetRequiredService<IPortfolioUpdater>().TriggerUpdate(portfolioId));
+            => RunUpdate(sp => sp.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForPortfolio(portfolioId)));
 
         /// <summary>
         /// Triggers one update and waits for the queue to go idle. Admission is synchronous inside

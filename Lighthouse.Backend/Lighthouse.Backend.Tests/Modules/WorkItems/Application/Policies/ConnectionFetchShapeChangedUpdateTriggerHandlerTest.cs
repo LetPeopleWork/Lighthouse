@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Application.Policies;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Update;
@@ -11,18 +13,15 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
     {
         private static readonly string[] EveryTeamThenEveryPortfolio = ["Team 11", "Team 12", "Portfolio 21", "Portfolio 22"];
 
-        private Mock<ITeamUpdater> teamUpdaterMock;
-        private Mock<IPortfolioUpdater> portfolioUpdaterMock;
+        private Mock<IUnitRefresh> unitRefreshMock;
         private List<string> triggered;
 
         [SetUp]
         public void Setup()
         {
             triggered = [];
-            teamUpdaterMock = new Mock<ITeamUpdater>();
-            teamUpdaterMock.Setup(x => x.TriggerUpdate(It.IsAny<int>())).Callback<int>(id => triggered.Add($"Team {id}"));
-            portfolioUpdaterMock = new Mock<IPortfolioUpdater>();
-            portfolioUpdaterMock.Setup(x => x.TriggerUpdate(It.IsAny<int>())).Callback<int>(id => triggered.Add($"Portfolio {id}"));
+            unitRefreshMock = new Mock<IUnitRefresh>();
+            unitRefreshMock.Setup(x => x.TriggerUpdate(It.IsAny<UnitId>())).Callback<UnitId>(unit => triggered.Add($"{(unit.IsTeam ? "Team" : "Portfolio")} {unit.Number}"));
         }
 
         [Test]
@@ -35,12 +34,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(triggered, Is.EqualTo(EveryTeamThenEveryPortfolio));
-                teamUpdaterMock.Verify(x => x.TriggerUpdate(It.IsAny<int>()), Times.Exactly(2));
-                portfolioUpdaterMock.Verify(x => x.TriggerUpdate(It.IsAny<int>()), Times.Exactly(2));
+                unitRefreshMock.Verify(x => x.TriggerUpdate(It.Is<UnitId>(unit => unit.IsTeam)), Times.Exactly(2));
+                unitRefreshMock.Verify(x => x.TriggerUpdate(It.Is<UnitId>(unit => unit.IsPortfolio)), Times.Exactly(2));
             }
 
-            teamUpdaterMock.VerifyNoOtherCalls();
-            portfolioUpdaterMock.VerifyNoOtherCalls();
+            unitRefreshMock.VerifyNoOtherCalls();
         }
 
         [Test]
@@ -52,16 +50,15 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
 
             using (Assert.EnterMultipleScope())
             {
-                teamUpdaterMock.Verify(x => x.TriggerUpdate(It.IsAny<int>()), Times.Never);
-                portfolioUpdaterMock.Verify(x => x.TriggerUpdate(21), Times.Once);
+                unitRefreshMock.Verify(x => x.TriggerUpdate(It.Is<UnitId>(unit => unit.IsTeam)), Times.Never);
+                unitRefreshMock.Verify(x => x.TriggerUpdate(UnitId.ForPortfolio(21)), Times.Once);
             }
         }
 
         private ConnectionFetchShapeChangedUpdateTriggerHandler CreateSubject()
         {
             return new ConnectionFetchShapeChangedUpdateTriggerHandler(
-                teamUpdaterMock.Object,
-                portfolioUpdaterMock.Object,
+                unitRefreshMock.Object,
                 Mock.Of<ILogger<ConnectionFetchShapeChangedUpdateTriggerHandler>>());
         }
     }

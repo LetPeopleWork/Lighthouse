@@ -40,6 +40,7 @@ using Lighthouse.Backend.Services.Interfaces.Update;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
@@ -670,7 +671,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             refreshSettings.Setup(service => service.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 60, RefreshAfter = 180, StartDelay = 10 });
             refreshSettings.Setup(service => service.GetFeatureRefreshSettings()).Returns(new RefreshSettings { Interval = 60, RefreshAfter = 180, StartDelay = 15 });
             services.AddScoped(_ => refreshSettings.Object);
-            services.AddSingleton(new Mock<ITeamUpdater>().Object);
+            services.TryAddSingleton(new Mock<IUnitRefresh>().Object);
             services.AddSingleton<ILighthouseClock>(new FakeLighthouseClock(new DateTimeOffset(Today.ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero)));
             services.AddScoped(_ => PortDoubles.PremiumLicence());
             services.AddSingleton<Cache<string, object>>();

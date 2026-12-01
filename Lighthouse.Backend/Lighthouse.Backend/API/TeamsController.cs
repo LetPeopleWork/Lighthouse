@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.API.DTO;
+﻿using Lighthouse.Backend.Modules.WorkItems.Contracts;
+using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
@@ -15,7 +16,6 @@ using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
-using Lighthouse.Backend.Services.Interfaces.Update;
 using Microsoft.AspNetCore.Mvc;
 using Lighthouse.Backend.Platform.Host;
 
@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.API
         IUnitReader unitReader,
         IPortfolioRepository portfolioRepository,
         IRepository<WorkTrackingSystemConnection> workTrackingSystemConnectionRepository,
-        ITeamUpdater teamUpdateService,
+        IUnitRefresh unitRefresh,
         IWorkTrackingConnectorFactory workTrackingConnectorFactory,
         ILicenseService licenseService,
         IBlackoutPeriodService blackoutPeriodService,
@@ -89,7 +89,7 @@ namespace Lighthouse.Backend.API
 
             foreach (var team in teams)
             {
-                teamUpdateService.TriggerUpdate(team.Id);
+                unitRefresh.TriggerUpdate(UnitId.ForTeam(team.Id));
             }
 
             return Ok();

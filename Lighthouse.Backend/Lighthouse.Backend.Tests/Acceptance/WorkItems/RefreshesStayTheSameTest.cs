@@ -498,7 +498,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
 
             services.AddScoped<IRepository<Team>, TeamRepository>();
+            services.AddScoped<IUnitReader, UnitReader>();
+            services.AddScoped<IUnitStore, UnitStore>();
             services.AddScoped<IPortfolioRepository, PortfolioRepository>();
+            services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<IPortfolioRepository>());
             services.AddScoped<IFeatureRepository, FeatureRepository>();
             services.AddScoped<IWorkItemRepository, WorkItemRepository>();
             services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();

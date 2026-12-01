@@ -96,8 +96,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             ("Services/Interfaces/Repositories/IWorkItemRepository.cs", "Work Items, its persistence"),
             ("Services/Interfaces/Repositories/IWorkItemStateTransitionRepository.cs", "Work Items, its persistence"),
             ("Services/Interfaces/Repositories/RecordableDeliveries.cs", "Promises, its persistence"),
-            ("Services/Interfaces/Update/IPortfolioUpdater.cs", "The update pipelines"),
-            ("Services/Interfaces/Update/ITeamUpdater.cs", "The update pipelines"),
             ("Services/Interfaces/Update/IUpdateService.cs", "The update pipelines"),
         ];
 

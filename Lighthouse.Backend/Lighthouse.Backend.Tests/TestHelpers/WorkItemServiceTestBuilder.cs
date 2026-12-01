@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Platform.UpdateQueue;
 using Lighthouse.Backend.Modules.Licensing.Application;
@@ -138,7 +139,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 featureRepository,
                 workItemRepository,
                 portfolioMetricsService,
-                teamRepository,
+                new UnitReader(teamRepository, portfolioRepository),
+                new UnitStore(teamRepository, portfolioRepository),
                 portfolioRepository,
                 stateTransitionRepository,
                 featureStateTransitionRepository,

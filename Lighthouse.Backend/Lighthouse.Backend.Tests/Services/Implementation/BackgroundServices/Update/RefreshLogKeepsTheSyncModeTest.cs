@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Models.Encryption;
@@ -71,6 +72,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             var appSettingServiceMock = new Mock<IAppSettingService>();
             appSettingServiceMock.Setup(x => x.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 10, RefreshAfter = 10, StartDelay = 0 });
             SetupServiceProviderMock(teamRepoMock.Object);
+            SetupServiceProviderMock<IUnitReader>(new UnitReader(teamRepoMock.Object, Mock.Of<IRepository<Portfolio>>()));
             SetupServiceProviderMock(teamDataServiceMock.Object);
             SetupServiceProviderMock(appSettingServiceMock.Object);
 
@@ -105,6 +107,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             SetupServiceProviderMock(projectRepoMock.Object);
             SetupServiceProviderMock(workItemServiceMock.Object);
             SetupServiceProviderMock(teamRepoMock.Object);
+            SetupServiceProviderMock<IUnitReader>(new UnitReader(teamRepoMock.Object, projectRepoMock.Object));
             SetupServiceProviderMock(new Mock<ITeamDataService>().Object);
             SetupServiceProviderMock(appSettingServiceMock.Object);
             SetupServiceProviderMock(new Mock<IForecastService>().Object);

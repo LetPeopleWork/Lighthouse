@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<IPortfolioRepository> portfolioRepoMock;
         private Mock<IUnitReader> unitReaderMock;
 
-        private Mock<IPortfolioUpdater> portfolioUpdaterMock;
+        private Mock<IUnitRefresh> unitRefreshMock;
 
         private Mock<IWorkTrackingConnectorFactory> workTrackingConnectorFactoryMock;
 
@@ -47,7 +47,7 @@ namespace Lighthouse.Backend.Tests.API
             defaultSizeGuessStoreMock = new Mock<IDefaultSizeGuessStore>();
             portfolioRepoMock = new Mock<IPortfolioRepository>();
             unitReaderMock = new Mock<IUnitReader>();
-            portfolioUpdaterMock = new Mock<IPortfolioUpdater>();
+            unitRefreshMock = new Mock<IUnitRefresh>();
             workTrackingConnectorFactoryMock = new Mock<IWorkTrackingConnectorFactory>();
             workTrackingSystemConnectionRepoMock = new Mock<IRepository<WorkTrackingSystemConnection>>();
             terminologyServiceMock = new Mock<ITerminologyService>();
@@ -90,7 +90,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Setup(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()))
                 .Callback<IReadOnlyCollection<UnitId>, CancellationToken>((units, _) => calls.Add($"forget {string.Join(",", units.Select(unit => unit.Number).Order())}"))
                 .Returns(Task.CompletedTask);
-            portfolioUpdaterMock.Setup(x => x.TriggerUpdate(It.IsAny<int>())).Callback<int>(id => calls.Add($"trigger {id}"));
+            unitRefreshMock.Setup(x => x.TriggerUpdate(It.IsAny<UnitId>())).Callback<UnitId>(unit => calls.Add($"trigger {unit.Number}"));
 
             var subject = CreateSubject();
 
@@ -492,7 +492,7 @@ namespace Lighthouse.Backend.Tests.API
             return new PortfoliosController(
                 portfolioRepoMock.Object,
                 unitReaderMock.Object,
-                portfolioUpdaterMock.Object,
+                unitRefreshMock.Object,
                 workTrackingConnectorFactoryMock.Object,
                 workTrackingSystemConnectionRepoMock.Object,
                 rbacAdministrationServiceMock.Object,

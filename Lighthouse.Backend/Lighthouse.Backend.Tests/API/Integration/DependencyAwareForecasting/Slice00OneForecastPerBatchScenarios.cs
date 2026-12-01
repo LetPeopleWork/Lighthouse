@@ -509,19 +509,18 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
         private async Task WhenEverythingIsRefreshed()
         {
             var sp = factory.Services;
-            var teamUpdater = sp.GetRequiredService<ITeamUpdater>();
-            var portfolioUpdater = sp.GetRequiredService<IPortfolioUpdater>();
+            var unitRefresh = sp.GetRequiredService<IUnitRefresh>();
 
             using (var scope = sp.CreateScope())
             {
                 foreach (var team in scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetAll().ToList())
                 {
-                    teamUpdater.TriggerUpdate(team.Id);
+                    unitRefresh.TriggerUpdate(UnitId.ForTeam(team.Id));
                 }
 
                 foreach (var portfolio in scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetAll().ToList())
                 {
-                    portfolioUpdater.TriggerUpdate(portfolio.Id);
+                    unitRefresh.TriggerUpdate(UnitId.ForPortfolio(portfolio.Id));
                 }
             }
 
@@ -530,7 +529,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
 
         private async Task WhenThePortfolioIsRefreshed(WrittenBackPortfolio portfolio)
         {
-            factory.Services.GetRequiredService<IPortfolioUpdater>().TriggerUpdate(portfolio.Id);
+            factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForPortfolio(portfolio.Id));
 
             await WaitUntilTheQueueStaysIdle();
         }
@@ -544,8 +543,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
         {
             var sp = factory.Services;
 
-            sp.GetRequiredService<IPortfolioUpdater>().TriggerUpdate(portfolio.Id);
-            sp.GetRequiredService<ITeamUpdater>().TriggerUpdate(portfolio.TeamId);
+            sp.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForPortfolio(portfolio.Id));
+            sp.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(portfolio.TeamId));
 
             await WaitUntilTheQueueStaysIdle();
         }

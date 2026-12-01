@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
@@ -381,7 +382,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
             Clock.SetInstant(at);
             Draws.HoldOnceRunsHaveBegun(TheRunsBeforeAForecastIsHeld);
 
-            Factory.Services.GetRequiredService<ITeamUpdater>().TriggerUpdate(FssId);
+            Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(FssId));
 
             Assert.That(Draws.IsHeldWithin(TheLongestAScenarioWaits), Is.True,
                 "The forecast never reached the run it was to be held at, so nothing in this scenario happened during it.");

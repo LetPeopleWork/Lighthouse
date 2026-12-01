@@ -324,13 +324,13 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConnectionFieldChange
         {
             foreach (var team in teamIds.Values)
             {
-                Factory.Services.GetRequiredService<ITeamUpdater>().TriggerUpdate(team);
+                Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(team));
                 await TheQueueGoesIdle();
             }
 
             foreach (var portfolio in portfolioIds.Values)
             {
-                Factory.Services.GetRequiredService<IPortfolioUpdater>().TriggerUpdate(portfolio);
+                Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForPortfolio(portfolio));
                 await TheQueueGoesIdle();
             }
         }
@@ -357,13 +357,13 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConnectionFieldChange
 
         protected async Task GivenTheUpdateOfTeamIsRunning(string team)
         {
-            Factory.Services.GetRequiredService<ITeamUpdater>().TriggerUpdate(teamIds[team]);
+            Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(teamIds[team]));
             await TheUpdateOfIs(new UpdateKey(UpdateType.Team, teamIds[team]), UpdateProgress.InProgress);
         }
 
         protected async Task GivenTheUpdateOfTeamIsWaiting(string team)
         {
-            Factory.Services.GetRequiredService<ITeamUpdater>().TriggerUpdate(teamIds[team]);
+            Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(teamIds[team]));
             await TheUpdateOfIs(new UpdateKey(UpdateType.Team, teamIds[team]), UpdateProgress.Queued);
         }
 
@@ -436,7 +436,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConnectionFieldChange
         protected async Task WhenTheNextScheduledUpdateOfTeamRuns(string team)
         {
             GivenTheRefreshHistorySoFarIsSetAside();
-            Factory.Services.GetRequiredService<ITeamUpdater>().TriggerUpdate(teamIds[team]);
+            Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(teamIds[team]));
             await TheQueueGoesIdle();
         }
 

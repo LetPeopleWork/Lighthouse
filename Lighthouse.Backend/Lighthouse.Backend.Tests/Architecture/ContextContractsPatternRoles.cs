@@ -146,6 +146,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ["TrackerIntegrationMembershipArchUnitTest.KernelNamespaces"] = PatternDeclaration.Place(Namespace, TheKernelTheEventsLeave),
             ["TrackerIntegrationOAuthAndHealthLayoutArchUnitTest.TheModels"] = PatternDeclaration.Place(Namespace, TheKernelTheEventsLeave),
             ["TrackerIntegrationOAuthAndHealthLayoutArchUnitTest.WhereTheValueTypesLivedBefore"] = PatternDeclaration.Place(Namespace, TheKernelTheEventsLeave),
+            ["WorkItemsModuleBoundariesArchUnitTest.WorkItemsApplicationBehindItsContracts"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),
         };
 
         public static IReadOnlyDictionary<(string Field, string Type), string> FolderOnlyMatches { get; } = new Dictionary<(string Field, string Type), string>();

@@ -28,7 +28,6 @@ using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Services.Implementation.Seeding;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
-using Lighthouse.Backend.Services.Interfaces.Update;
 using Lighthouse.Backend.Services.Implementation.BackgroundServices.Update;
 using Lighthouse.Backend.Tests.Architecture;
 using Lighthouse.Backend.Tests.TestHelpers;
@@ -37,8 +36,8 @@ using Moq;
 
 namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 {
-    /// <summary>The Portfolios asked to forecast again; the forecast itself does not run here.</summary>
-    internal sealed class ForecastsAskedFor : IPortfolioUpdater
+    /// <summary>The Portfolios asked to refresh again; the refresh itself does not run here, and a Team asked for is not recorded.</summary>
+    internal sealed class ForecastsAskedFor : IUnitRefresh
     {
         private readonly List<int> portfolios = [];
 
@@ -55,12 +54,17 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             }
         }
 
-        public void TriggerUpdate(int id)
+        public void TriggerUpdate(UnitId unit)
         {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
+            if (!unit.IsPortfolio)
+            {
+                return;
+            }
+
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(unit.Number);
             lock (guard)
             {
-                portfolios.Add(id);
+                portfolios.Add(unit.Number);
             }
         }
     }

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
@@ -14,8 +15,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         private Mock<IUnitStore> unitStoreMock;
         private Mock<IDomainEventDispatcher> domainEventDispatcherMock = null!;
 
-        private Mock<ITeamUpdater> teamUpdaterMock;
-        private Mock<IPortfolioUpdater> portfolioUpdaterMock;
+        private Mock<IUnitRefresh> unitRefreshMock;
         private List<string> calls;
 
         [SetUp]
@@ -32,10 +32,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
                 .Setup(x => x.PublishAsync(It.IsAny<UnitRefreshRequested>(), It.IsAny<CancellationToken>()))
                 .Callback<UnitRefreshRequested, CancellationToken>((requested, _) => calls.Add($"publish refresh requested for {requested.Unit.Level} {requested.Unit.Number}"))
                 .Returns(Task.CompletedTask);
-            teamUpdaterMock = new Mock<ITeamUpdater>();
-            teamUpdaterMock.Setup(x => x.TriggerUpdate(It.IsAny<int>())).Callback<int>(id => calls.Add($"trigger {id}"));
-            portfolioUpdaterMock = new Mock<IPortfolioUpdater>();
-            portfolioUpdaterMock.Setup(x => x.TriggerUpdate(It.IsAny<int>())).Callback<int>(id => calls.Add($"trigger {id}"));
+            unitRefreshMock = new Mock<IUnitRefresh>();
+            unitRefreshMock.Setup(x => x.TriggerUpdate(It.IsAny<UnitId>())).Callback<UnitId>(unit => calls.Add($"trigger {unit.Number}"));
         }
 
         [Test]
@@ -201,6 +199,6 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         }
 
         private UnitSettingsService CreateSubject()
-            => new(unitReaderMock.Object, unitStoreMock.Object, teamUpdaterMock.Object, portfolioUpdaterMock.Object, Mock.Of<IUnitItemTypes>(), domainEventDispatcherMock.Object);
+            => new(unitReaderMock.Object, unitStoreMock.Object, unitRefreshMock.Object, Mock.Of<IUnitItemTypes>(), domainEventDispatcherMock.Object);
     }
 }

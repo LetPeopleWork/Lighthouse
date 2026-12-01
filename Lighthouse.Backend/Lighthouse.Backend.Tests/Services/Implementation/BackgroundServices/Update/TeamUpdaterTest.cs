@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.Models;
+﻿using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Models.Encryption;
 using Lighthouse.Backend.Models.Validation;
@@ -87,6 +88,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
             SetupServiceProviderMock(cryptoServiceMock.Object);
             SetupServiceProviderMock(teamRepoMock.Object);
+            SetupServiceProviderMock<IUnitReader>(new UnitReader(teamRepoMock.Object, Mock.Of<IRepository<Portfolio>>()));
             SetupServiceProviderMock(appSettingServiceMock.Object);
             SetupServiceProviderMock(licenseServiceMock.Object);
             SetupServiceProviderMock(teamDataServiceMock.Object);

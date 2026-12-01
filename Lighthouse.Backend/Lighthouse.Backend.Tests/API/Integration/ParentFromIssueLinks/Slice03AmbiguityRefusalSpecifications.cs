@@ -238,7 +238,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
             SeedIntoStorage(services, team);
             ownersSeeded.Add((team.Id, OwnerType.Team));
 
-            await TheRefreshRuns(services, provider => provider.GetRequiredService<ITeamUpdater>().TriggerUpdate(team.Id));
+            await TheRefreshRuns(services, provider => provider.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(team.Id)));
 
             return team.Id;
         }
@@ -256,7 +256,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
             SeedIntoStorage(services, portfolio);
             ownersSeeded.Add((portfolio.Id, OwnerType.Portfolio));
 
-            await TheRefreshRuns(services, provider => provider.GetRequiredService<IPortfolioUpdater>().TriggerUpdate(portfolio.Id));
+            await TheRefreshRuns(services, provider => provider.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForPortfolio(portfolio.Id)));
 
             return portfolio.Id;
         }

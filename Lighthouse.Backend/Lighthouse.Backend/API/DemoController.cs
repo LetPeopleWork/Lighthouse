@@ -1,11 +1,11 @@
-﻿﻿using Lighthouse.Backend.Models;
+﻿using Lighthouse.Backend.Modules.WorkItems.Contracts;
+﻿using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Models.DemoData;
 using Lighthouse.Backend.Platform.DemoData;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
-using Lighthouse.Backend.Services.Interfaces.Update;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Lighthouse.Backend.API
@@ -18,16 +18,14 @@ namespace Lighthouse.Backend.API
     {
         private readonly IDemoDataService demoDataService;
         private readonly IUnitReader unitReader;
-        private readonly ITeamUpdater teamUpdater;
-        private readonly IPortfolioUpdater portfolioUpdater;
+        private readonly IUnitRefresh unitRefresh;
 
         public DemoController(
-            IDemoDataService demoDataService, IUnitReader unitReader, ITeamUpdater teamUpdater, IPortfolioUpdater portfolioUpdater)
+            IDemoDataService demoDataService, IUnitReader unitReader, IUnitRefresh unitRefresh)
         {
             this.demoDataService = demoDataService;
             this.unitReader = unitReader;
-            this.teamUpdater = teamUpdater;
-            this.portfolioUpdater = portfolioUpdater;
+            this.unitRefresh = unitRefresh;
         }
 
         [HttpGet("scenarios")]
@@ -66,7 +64,7 @@ namespace Lighthouse.Backend.API
             var projects = unitReader.AllPortfolios();
             foreach (var project in projects)
             {
-                portfolioUpdater.TriggerUpdate(project.Id);
+                unitRefresh.TriggerUpdate(UnitId.ForPortfolio(project.Id));
             }
         }
 
@@ -75,7 +73,7 @@ namespace Lighthouse.Backend.API
             var teams = unitReader.AllTeams();
             foreach (var team in teams)
             {
-                teamUpdater.TriggerUpdate(team.Id);
+                unitRefresh.TriggerUpdate(UnitId.ForTeam(team.Id));
             }
         }
     }

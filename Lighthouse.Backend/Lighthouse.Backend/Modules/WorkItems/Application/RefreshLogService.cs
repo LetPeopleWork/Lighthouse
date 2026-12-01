@@ -2,7 +2,6 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Application
@@ -10,8 +9,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
     public class RefreshLogService(
         IRefreshLogStore store,
         IAppSettingService appSettingService,
-        IRepository<Team> teamRepository,
-        IRepository<Portfolio> portfolioRepository,
+        IUnitReader unitReader,
         ILogger<RefreshLogService> logger) : IRefreshLogService
     {
         public async Task LogRefreshAsync(RefreshLog entry)
@@ -71,8 +69,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         public async Task RemoveOrphanedRefreshLogs()
         {
             var allLogs = store.GetAll();
-            var existingTeamIds = new HashSet<int>(teamRepository.GetAll().Select(t => t.Id));
-            var existingPortfolioIds = new HashSet<int>(portfolioRepository.GetAll().Select(p => p.Id));
+            var units = unitReader.AllUnitNamesAndCutoffs();
+            var existingTeamIds = new HashSet<int>(units.Where(unit => unit.Unit.IsTeam).Select(unit => unit.Unit.Number));
+            var existingPortfolioIds = new HashSet<int>(units.Where(unit => unit.Unit.IsPortfolio).Select(unit => unit.Unit.Number));
 
             var orphans = allLogs.Where(log => log.Type switch
             {

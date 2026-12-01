@@ -143,6 +143,93 @@
 "stimulus": "F199",
 "user_result": "F201"
 }
+],
+"S5": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F206",
+"test": "No_production_type_reads_or_writes_a_team_or_portfolio_through_a_repository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoOneReachesTheUnitTablesExceptThePortsArchUnitTest.cs"
+},
+"expected": "F204",
+"stimulus": "F203",
+"user_result": "F205"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F210",
+"test": "The_scan_names_every_way_of_reaching_the_unit_tables_and_only_those",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoOneReachesTheUnitTablesExceptThePortsArchUnitTest.cs"
+},
+"expected": "F208",
+"stimulus": "F207",
+"user_result": "F209"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F221",
+"test": "No_team_or_portfolio_updater_interface_exists",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoOneReachesTheUnitTablesExceptThePortsArchUnitTest.cs"
+},
+"expected": "F220",
+"stimulus": "F219",
+"user_result": "F213"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F218",
+"test": "Only_the_refresh_pipeline_talks_to_the_refresh_steps",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoOneReachesTheUnitTablesExceptThePortsArchUnitTest.cs"
+},
+"expected": "F216",
+"stimulus": "F215",
+"user_result": "F217"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F225",
+"test": "Every_type_that_starts_a_unit_refresh_does_so_through_the_unit_refresh_port",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoOneReachesTheUnitTablesExceptThePortsArchUnitTest.cs"
+},
+"expected": "F223",
+"stimulus": "F222",
+"user_result": "F224"
+}
 ]
 },
 "counters": {
@@ -150,7 +237,7 @@
 "C": 1,
 "D": 13,
 "E": 8,
-"F": 202,
+"F": 225,
 "K": 6,
 "L": 2,
 "P": 3,
@@ -2103,8 +2190,28 @@
 "F200": "None of them holds, resolves or calls a repository of Teams or Portfolios; each reads through the unit reader and writes through the unit store",
 "F201": "Every Team, Portfolio and metrics screen answers as before, while units are reached only through the narrow reader and store",
 "F202": "A controller keeps its repository but moves out of the API namespace; behaviour changes while the dependency is gone (existing controller test classes cover that)",
+"F203": "Scan the whole production assembly for types that reach the Team or Portfolio tables through a repository",
+"F204": "Only the composition root, the repositories folder and the two unit adapters reach them; no other type is named",
+"F205": "Every unit read and write goes through the unit ports, so a query cannot reach the tables from anywhere else",
+"F206": "A type in a module only, or in a folder the old scans skipped, injects the repository again",
+"F207": "Run the scan over planted types that use each way of reaching the tables",
+"F208": "A constructor argument, a resolved generic argument, the concrete repository and an inherited member call are named; named reads and other tables are not",
+"F209": "The guard cannot be bypassed by one of these routes nor cry wolf on the narrowed reads",
 "F21": "D-7 AnyOnConnection is an existence query (Any), and the connection delete check uses it. Deleting a connection that two or more Teams or Portfolios use answers the documented 409 instead of throwing from SingleOrDefault. This is the only intended behaviour difference; it ships in S1 as its own commit with its own test, separate from the move (maintainer answered yes).",
+"F210": "The scan ignores inherited member calls",
+"F213": "A refresh is started through the one unit refresh port",
+"F215": "Scan the assembly for types that use the refresh steps seam",
+"F216": "Only the refresh pipeline, the two step classes and their registration use it",
+"F217": "Callers cannot skip the unit refresh port",
+"F218": "A controller calls the step class directly by its concrete type",
+"F219": "Look for the per-team and per-portfolio updater interfaces in the production assembly, and for the callers that start a unit refresh",
 "F22": "D-8 IUnitDirectory stays and is re-implemented over IUnitReader in S1 with the same signature; removing it is not in scope.",
+"F220": "Neither interface exists, and every caller that starts a refresh depends on the unit refresh port, not an updater interface",
+"F221": "A caller injects the concrete updater or another non-port trigger while the interfaces are deleted",
+"F222": "Check the settings service, the demo, teams and portfolios controllers and the two update-trigger handlers",
+"F223": "Each depends on the unit refresh port, none on a per-level updater interface, and only the module registration names the concrete updater",
+"F224": "Every refresh request reaches the same port with the unit id",
+"F225": "A caller reaches the refresh through a type that is neither the port nor the named callers",
 "F23": "D-9 Updater removal: callers of ITeamUpdater and IPortfolioUpdater call IUnitRefresh.TriggerUpdate(UnitId); both interfaces are deleted; TeamUpdater and PortfolioUpdater stay as the IUnitRefreshSteps implementations and are registered by their class in Program.cs and WorkItemsModule.",
 "F24": "D-10 Moves separate from edits: in every slice, commit one adds port members and adapter code with adapter tests, commit two moves the consumers (injected type and call names only) and rewires their unit tests, commit three tidies. Existing unit-test classes of the moved consumers change with them (Mock of IRepository<Team|Portfolio> becomes Mock of IUnitReader or IUnitStore); rows a slice rewrites on a class listed in HostUsersStillToMove move to the service port or unit level where cheap.",
 "F25": "D-11 Layers. Domain: Team, Portfolio, UnitId and WorkTrackingSystemOptionsOwner are unchanged and keep every decision about one unit data. Application and ports: IUnitReader answers found, absent (null) or empty list and never throws for an absent unit; IUnitStore.Remove of an absent unit is as the repository today; refusals stay in the existing services. Adapter: UnitReader and UnitStore hold the two repositories and translate UnitId to the level table; no business decision lives in them. Infrastructure: one scoped LighthouseAppContext, a failed save surfaces as the repository save does today; no new timeout, retry or recovery path.",

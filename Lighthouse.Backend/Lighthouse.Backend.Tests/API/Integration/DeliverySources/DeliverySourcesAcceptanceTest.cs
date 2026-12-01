@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -329,7 +330,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DeliverySources
         /// </summary>
         protected async Task ThePortfolioRefreshRuns(int portfolioId)
         {
-            Factory.Services.GetRequiredService<IPortfolioUpdater>().TriggerUpdate(portfolioId);
+            Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForPortfolio(portfolioId));
 
             if (!await SharedHostCleanup.WaitUntilTheQueueIsIdle(Factory.Services, TimeSpan.FromSeconds(30)))
             {

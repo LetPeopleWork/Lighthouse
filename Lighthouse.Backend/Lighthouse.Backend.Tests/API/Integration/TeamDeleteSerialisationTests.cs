@@ -96,8 +96,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
             await SeedRefreshLogForTeam(team.Id);
             gateableWorkItemService.GateNextTeamCallFor(team.Id);
 
-            var teamUpdater = hostedFactory.Services.GetRequiredService<ITeamUpdater>();
-            teamUpdater.TriggerUpdate(team.Id);
+            var unitRefresh = hostedFactory.Services.GetRequiredService<IUnitRefresh>();
+            unitRefresh.TriggerUpdate(UnitId.ForTeam(team.Id));
 
             await WaitForInflightUpdate(team.Id, UpdateType.Team, TimeSpan.FromSeconds(5));
 

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Platform.UpdateQueue;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -145,19 +146,19 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
 
         private Task WhenARefreshOfThatTeamIsUnderWay(SeededTeam team)
             => StartRefreshAndWaitUntil(
-                sp => sp.GetRequiredService<ITeamUpdater>().TriggerUpdate(team.Id),
+                sp => sp.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(team.Id)),
                 new UpdateKey(UpdateType.Team, team.Id),
                 UpdateProgress.InProgress);
 
         private Task WhenARefreshOfThatPortfolioIsUnderWay(SeededPortfolio portfolio)
             => StartRefreshAndWaitUntil(
-                sp => sp.GetRequiredService<IPortfolioUpdater>().TriggerUpdate(portfolio.Id),
+                sp => sp.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForPortfolio(portfolio.Id)),
                 new UpdateKey(UpdateType.Features, portfolio.Id),
                 UpdateProgress.InProgress);
 
         private Task WhenARefreshOfThatTeamIsAlsoAskedFor(SeededTeam team)
             => StartRefreshAndWaitUntil(
-                sp => sp.GetRequiredService<ITeamUpdater>().TriggerUpdate(team.Id),
+                sp => sp.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(team.Id)),
                 new UpdateKey(UpdateType.Team, team.Id),
                 UpdateProgress.Queued);
 

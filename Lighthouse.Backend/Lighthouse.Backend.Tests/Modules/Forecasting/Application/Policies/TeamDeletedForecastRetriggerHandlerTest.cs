@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Application.Policies;
 using Lighthouse.Backend.Services.Implementation.BackgroundServices.Update;
@@ -9,12 +10,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
 {
     public class TeamDeletedForecastRetriggerHandlerTest
     {
-        private Mock<IPortfolioUpdater> portfolioUpdaterMock;
+        private Mock<IUnitRefresh> unitRefreshMock;
 
         [SetUp]
         public void Setup()
         {
-            portfolioUpdaterMock = new Mock<IPortfolioUpdater>();
+            unitRefreshMock = new Mock<IUnitRefresh>();
         }
 
         [Test]
@@ -26,9 +27,9 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
 
             using (Assert.EnterMultipleScope())
             {
-                portfolioUpdaterMock.Verify(x => x.TriggerUpdate(3), Times.Once);
-                portfolioUpdaterMock.Verify(x => x.TriggerUpdate(7), Times.Once);
-                portfolioUpdaterMock.Verify(x => x.TriggerUpdate(It.IsAny<int>()), Times.Exactly(2));
+                unitRefreshMock.Verify(x => x.TriggerUpdate(UnitId.ForPortfolio(3)), Times.Once);
+                unitRefreshMock.Verify(x => x.TriggerUpdate(UnitId.ForPortfolio(7)), Times.Once);
+                unitRefreshMock.Verify(x => x.TriggerUpdate(It.IsAny<UnitId>()), Times.Exactly(2));
             }
         }
 
@@ -39,12 +40,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
 
             await subject.HandleAsync(new UnitDeleted(UnitId.ForTeam(42), []), CancellationToken.None);
 
-            portfolioUpdaterMock.Verify(x => x.TriggerUpdate(It.IsAny<int>()), Times.Never);
+            unitRefreshMock.Verify(x => x.TriggerUpdate(It.IsAny<UnitId>()), Times.Never);
         }
 
         private TeamDeletedForecastRetriggerHandler CreateSubject()
         {
-            return new TeamDeletedForecastRetriggerHandler(portfolioUpdaterMock.Object);
+            return new TeamDeletedForecastRetriggerHandler(unitRefreshMock.Object);
         }
     }
 }

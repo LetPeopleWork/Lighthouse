@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using System.Net;
 using System.Net.Http.Json;
@@ -525,7 +526,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
             => adoPortfolios[adoPortfolio].OwnParentSources(ParentSources.Of(sources).List ?? throw new AssertionException("The scenario describes a list the rules refuse."));
 
         protected Task TheTeamRefreshes(string adoTeam)
-            => TheRefreshOf(services => services.GetRequiredService<ITeamUpdater>().TriggerUpdate(adoTeams[adoTeam].Id));
+            => TheRefreshOf(services => services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(adoTeams[adoTeam].Id)));
 
         /// <summary>The parent the Team's work in progress names for an Azure DevOps work item.</summary>
         protected async Task<string> TheParentTheTeamShowsFor(string adoTeam, int workItemId)
@@ -735,7 +736,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
         /// about and how many requests it sent to Jira.
         /// </summary>
         private Task ThePortfolioRefreshes(Portfolio portfolio)
-            => TheRefreshOf(services => services.GetRequiredService<IPortfolioUpdater>().TriggerUpdate(portfolio.Id));
+            => TheRefreshOf(services => services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForPortfolio(portfolio.Id)));
 
         /// <summary>
         /// The host's clock stands still, so two refreshes in one scenario would otherwise carry the same

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
@@ -56,6 +57,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             loggerMock = new Mock<ILogger<TeamUpdater>>();
 
             SetupServiceProviderMock(teamRepoMock.Object);
+            SetupServiceProviderMock<IUnitReader>(new UnitReader(teamRepoMock.Object, Mock.Of<IRepository<Portfolio>>()));
             SetupServiceProviderMock(appSettingServiceMock.Object);
             SetupServiceProviderMock(licenseServiceMock.Object);
             SetupServiceProviderMock(teamDataServiceMock.Object);

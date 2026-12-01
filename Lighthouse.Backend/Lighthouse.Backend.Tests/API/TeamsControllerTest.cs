@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.API;
+﻿using Lighthouse.Backend.Modules.WorkItems.Contracts;
+using Lighthouse.Backend.API;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
@@ -34,7 +35,7 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<IRepository<WorkTrackingSystemConnection>> workTrackingSystemConnectionRepositoryMock;
         private Mock<ITerminologyService> terminologyServiceMock;
 
-        private Mock<ITeamUpdater> teamUpdateServiceMock;
+        private Mock<IUnitRefresh> unitRefreshMock;
         private Mock<IWorkTrackingConnectorFactory> workTrackingConnectorFactoryMock;
 
         private Mock<ILicenseService> licenseServiceMock;
@@ -52,7 +53,7 @@ namespace Lighthouse.Backend.Tests.API
             workTrackingSystemConnectionRepositoryMock = new Mock<IRepository<WorkTrackingSystemConnection>>();
             terminologyServiceMock = new Mock<ITerminologyService>();
             licenseServiceMock = new Mock<ILicenseService>();
-            teamUpdateServiceMock = new Mock<ITeamUpdater>();
+            unitRefreshMock = new Mock<IUnitRefresh>();
             workTrackingConnectorFactoryMock = new Mock<IWorkTrackingConnectorFactory>();
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
             blackoutPeriodServiceMock.Setup(x => x.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
@@ -455,7 +456,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Setup(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()))
                 .Callback<IReadOnlyCollection<UnitId>, CancellationToken>((units, _) => calls.Add($"forget {string.Join(",", units.Select(unit => unit.Number).Order())}"))
                 .Returns(Task.CompletedTask);
-            teamUpdateServiceMock.Setup(x => x.TriggerUpdate(It.IsAny<int>())).Callback<int>(id => calls.Add($"trigger {id}"));
+            unitRefreshMock.Setup(x => x.TriggerUpdate(It.IsAny<UnitId>())).Callback<UnitId>(unit => calls.Add($"trigger {unit.Number}"));
 
             var subject = CreateSubject(teams);
 
@@ -713,7 +714,7 @@ namespace Lighthouse.Backend.Tests.API
                 unitReaderMock.Object,
                 portfolioRepositoryMock.Object,
                 workTrackingSystemConnectionRepositoryMock.Object,
-                teamUpdateServiceMock.Object,
+                unitRefreshMock.Object,
                 workTrackingConnectorFactoryMock.Object,
                 licenseServiceMock.Object,
                 blackoutPeriodServiceMock.Object,

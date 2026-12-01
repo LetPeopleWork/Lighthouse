@@ -19,6 +19,7 @@ using Lighthouse.Backend.Services.Interfaces.Update;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
 
 namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
@@ -355,9 +356,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 services.AddOrganisationSetup();
                 services.AddOrganisationStructure();
                 services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
-                services.AddSingleton<ITeamUpdater>(teams);
-                services.AddSingleton<IPortfolioUpdater>(portfolios);
                 services.AddWorkItems();
+
+                // The loop is the product's; only the steps it reaches are replaced by ones that record the request.
+                services.RemoveAll<IUnitRefreshSteps>();
+                services.AddSingleton<IUnitRefreshSteps>(teams);
+                services.AddSingleton<IUnitRefreshSteps>(portfolios);
 
                 // The server registers its event handlers in one ordered block of its own, not in the module, so the
                 // harness registers the wake-up handler the same way.
@@ -414,7 +418,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         }
 
         /// <summary>The refreshes the loop asks one level's steps for; the refresh itself never runs, as a slow tracker would leave it.</summary>
-        private sealed class RefreshesAskedFor(LevelRole role) : IUnitRefreshSteps, ITeamUpdater, IPortfolioUpdater
+        private sealed class RefreshesAskedFor(LevelRole role) : IUnitRefreshSteps
         {
             private readonly ConcurrentQueue<int> asked = new();
 

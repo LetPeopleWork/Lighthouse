@@ -31,6 +31,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             => [.. SmallTablePorts.SmallTablePortsRule.TypesDependingOnRepository(module, namespacePattern, typeof(Team), typeof(Portfolio))
                 .Concat(ConcreteDependentsIn(module, namespacePattern))
                 .Distinct(StringComparer.Ordinal)
+                .Where(typeName => !IsAllowedHome(typeName))
                 .Order(StringComparer.Ordinal)];
 
         private static IEnumerable<string> ConcreteDependentsIn(ModuleDefinition module, string namespacePattern)
@@ -41,6 +42,12 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static bool IsAllowedHome(string typeName)
         {
             var outermost = typeName.Split('+')[0];
+
+            if (outermost == typeof(IPortfolioRepository).FullName)
+            {
+                return true;
+            }
+
             var separator = outermost.LastIndexOf('.');
 
             return SmallTablePorts.SmallTablePortsRule.IsAllowedHome(outermost[..separator], outermost[(separator + 1)..]);

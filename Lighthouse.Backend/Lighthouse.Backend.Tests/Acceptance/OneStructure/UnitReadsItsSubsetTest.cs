@@ -1075,9 +1075,19 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             refreshSettings.Setup(service => service.GetFeatureRefreshSettings()).Returns(new RefreshSettings { Interval = 60, RefreshAfter = 180, StartDelay = 15 });
             services.AddScoped(_ => refreshSettings.Object);
 
-            var teamUpdater = new Mock<ITeamUpdater>();
-            teamUpdater.Setup(updater => updater.TriggerUpdate(It.IsAny<int>())).Callback<int>(teamRefreshesAskedFor.Add);
-            services.AddSingleton(teamUpdater.Object);
+            var unitRefresh = new Mock<IUnitRefresh>();
+            unitRefresh.Setup(refresh => refresh.TriggerUpdate(It.IsAny<UnitId>())).Callback<UnitId>(unit =>
+            {
+                if (unit.IsTeam)
+                {
+                    teamRefreshesAskedFor.Add(unit.Number);
+                }
+                else
+                {
+                    forecastsAskedFor.TriggerUpdate(unit);
+                }
+            });
+            services.AddSingleton(unitRefresh.Object);
 
             services.AddSingleton<ILighthouseClock>(new FakeLighthouseClock(new DateTimeOffset(Today.ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero)));
             services.AddScoped(_ => PortDoubles.PremiumLicence());

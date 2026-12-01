@@ -8,7 +8,7 @@ using Lighthouse.Backend.Modules.WorkItems.Application.Refresh;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies;
 using Lighthouse.Backend.Platform.Seeding;
-using Lighthouse.Backend.Services.Interfaces.Update;
+using Lighthouse.Backend.Services.Implementation.BackgroundServices.Update;
 
 namespace Lighthouse.Backend.Modules.WorkItems
 {
@@ -29,8 +29,8 @@ namespace Lighthouse.Backend.Modules.WorkItems
             serviceCollection.AddScoped<IRuleEvaluator<WorkItem>, RuleEvaluator<WorkItem>>();
             serviceCollection.AddScoped<IRuleFieldProvider<WorkItem>, WorkItemFieldProvider>();
             serviceCollection.AddScoped<IBlockedItemService, BlockedItemService>();
-            serviceCollection.AddSingleton(services => (IUnitRefreshSteps)services.GetRequiredService<ITeamUpdater>());
-            serviceCollection.AddSingleton(services => (IUnitRefreshSteps)services.GetRequiredService<IPortfolioUpdater>());
+            serviceCollection.AddSingleton<IUnitRefreshSteps>(services => services.GetRequiredService<TeamUpdater>());
+            serviceCollection.AddSingleton<IUnitRefreshSteps>(services => services.GetRequiredService<PortfolioUpdater>());
             serviceCollection.AddSingleton<RefreshLoopWakeUp>();
             serviceCollection.AddSingleton<IRefreshLoopWakeUp>(services => services.GetRequiredService<RefreshLoopWakeUp>());
             serviceCollection.AddSingleton(services => RefreshStartDelay.From(services.GetService<IConfiguration>()));

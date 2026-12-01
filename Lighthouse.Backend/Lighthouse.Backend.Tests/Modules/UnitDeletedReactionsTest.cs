@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
@@ -26,7 +27,7 @@ namespace Lighthouse.Backend.Tests.Modules
                     Mock.Of<IBlockedCountSnapshotRepository>(MockBehavior.Strict), Mock.Of<IPercentilesOverTimeSnapshotRepository>(MockBehavior.Strict),
                     Mock.Of<IProcessBehaviorSnapshotRepository>(MockBehavior.Strict), Mock.Of<IWithinSleSnapshotRepository>(MockBehavior.Strict)))
                 .SetName("Flow metrics forget the deleted unit's snapshots");
-            yield return new TestCaseData(new TeamDeletedForecastRetriggerHandler(Mock.Of<IPortfolioUpdater>(MockBehavior.Strict)))
+            yield return new TestCaseData(new TeamDeletedForecastRetriggerHandler(Mock.Of<IUnitRefresh>(MockBehavior.Strict)))
                 .SetName("Forecasting refreshes the Portfolios that referenced it");
             yield return new TestCaseData(new PortfolioDeletedOrphanedFeatureCleanupHandler(Mock.Of<IOrphanedFeatureCleanupService>(MockBehavior.Strict)))
                 .SetName("Work items clean up the Features it left in no Portfolio");

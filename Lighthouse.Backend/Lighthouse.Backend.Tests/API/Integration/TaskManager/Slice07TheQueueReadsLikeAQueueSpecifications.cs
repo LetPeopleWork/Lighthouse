@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Platform.UpdateQueue;
 using Lighthouse.Backend.Services.Implementation.BackgroundServices.Update;
@@ -197,7 +198,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
         {
             var key = new UpdateKey(UpdateType.Team, team.Id);
 
-            Factory.Services.GetRequiredService<ITeamUpdater>().TriggerUpdate(team.Id);
+            Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(team.Id));
 
             var store = Factory.Services.GetRequiredService<IUpdateStatusStore>();
             var deadline = DateTime.UtcNow.AddSeconds(30);

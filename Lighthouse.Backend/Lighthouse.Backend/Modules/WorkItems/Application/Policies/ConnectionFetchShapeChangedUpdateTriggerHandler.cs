@@ -1,12 +1,12 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
-using Lighthouse.Backend.Services.Interfaces.Update;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Application.Policies
 {
     public class ConnectionFetchShapeChangedUpdateTriggerHandler(
-        ITeamUpdater teamUpdater,
-        IPortfolioUpdater portfolioUpdater,
+        IUnitRefresh unitRefresh,
         ILogger<ConnectionFetchShapeChangedUpdateTriggerHandler> logger) : IDomainEventHandler<ConnectionFetchShapeChanged>
     {
         public Task HandleAsync(ConnectionFetchShapeChanged domainEvent, CancellationToken cancellationToken)
@@ -21,12 +21,12 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Policies
             // updating in the same round forecasts over Team data that already carries the changed fields.
             foreach (var teamId in domainEvent.TeamIds)
             {
-                teamUpdater.TriggerUpdate(teamId);
+                unitRefresh.TriggerUpdate(UnitId.ForTeam(teamId));
             }
 
             foreach (var portfolioId in domainEvent.PortfolioIds)
             {
-                portfolioUpdater.TriggerUpdate(portfolioId);
+                unitRefresh.TriggerUpdate(UnitId.ForPortfolio(portfolioId));
             }
 
             return Task.CompletedTask;

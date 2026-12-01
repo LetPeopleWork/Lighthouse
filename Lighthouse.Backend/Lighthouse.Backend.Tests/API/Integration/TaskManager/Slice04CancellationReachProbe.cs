@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.WriteBack;
 using Lighthouse.Backend.Services.Implementation;
@@ -59,7 +60,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
                     return Task.FromResult<IEnumerable<WorkItem>>([]);
                 });
 
-            await RunUpdate(sp => sp.GetRequiredService<ITeamUpdater>().TriggerUpdate(team));
+            await RunUpdate(sp => sp.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(team)));
 
             using (Assert.EnterMultipleScope())
             {

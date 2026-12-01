@@ -1336,9 +1336,9 @@ namespace Lighthouse.Backend
             builder.Services.AddScoped<ISeeder, EveryoneSignedInSeeder>();
 
             // Background Services
-            builder.Services.AddSingleton<ITeamUpdater, TeamUpdater>();
+            builder.Services.AddSingleton<TeamUpdater>();
 
-            builder.Services.AddSingleton<IPortfolioUpdater, PortfolioUpdater>();
+            builder.Services.AddSingleton<PortfolioUpdater>();
 
             builder.Services.AddSingleton<IOrphanedFeatureCleanupService, OrphanedFeatureCleanupService>();
 

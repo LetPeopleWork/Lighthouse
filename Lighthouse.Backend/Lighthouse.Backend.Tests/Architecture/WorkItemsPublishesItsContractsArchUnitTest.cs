@@ -20,6 +20,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "WorkItems:IBlockedItemService",
             "WorkItems:IRuleEvaluator`1",
             "WorkItems:IRuleFieldProvider`1",
+            "WorkItems:IUnitRefresh",
             "WorkItems:IWhatTheForecastWaitsFor",
         ];
 
@@ -27,12 +28,18 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly Lazy<ModuleDefinition> TestModule = new(() => IlDependencies.ReadModule(typeof(WorkItemsPublishesItsContractsArchUnitTest).Assembly));
 
-        private static IReadOnlyList<MovingType> ThePublishedTypes { get; } =
+        private static IReadOnlyList<MovingType> TheMovedTypes { get; } =
         [
             .. ContextContractsMembership.Entries
                 .Select(entry => entry.Type)
                 .Where(type => ThePublishers.Contains(type.Area, StringComparer.Ordinal))
                 .Where(type => !type.OldNamespace.EndsWith(".Models.Events", StringComparison.Ordinal)),
+        ];
+
+        private static IReadOnlyList<MovingType> ThePublishedTypes { get; } =
+        [
+            .. TheMovedTypes,
+            .. ContextContractsMembership.PublishedInPlace.Select(entry => entry.Type).Where(type => ThePublishers.Contains(type.Area, StringComparer.Ordinal)),
         ];
 
         [OneTimeTearDown]
@@ -60,7 +67,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(
                 published,
                 Is.EqualTo(WhatTheOtherContextsReach),
-                $"The published types of Work Items were read as [{string.Join(" | ", published)}]. Expected the four Work Items types that the other contexts reach. Why it matters: an empty or shrunk list lets every check below pass without looking at anything. How to fix: keep the map of what each context publishes complete for Work Items.");
+                $"The published types of Work Items were read as [{string.Join(" | ", published)}]. Expected the Work Items types that the other contexts reach. Why it matters: an empty or shrunk list lets every check below pass without looking at anything. How to fix: keep the map of what each context publishes complete for Work Items.");
         }
 
         [Test]
@@ -85,7 +92,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             var module = ProductionModule.Value;
 
-            var left = ThePublishedTypes
+            var left = TheMovedTypes
                 .Where(type => module.Types.Any(candidate => candidate.Namespace == type.OldNamespace && candidate.Name == type.Name))
                 .Select(type => type.OldFullName)
                 .ToList();
@@ -99,7 +106,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void NoTypeOutsideWorkItemsNamesAPublishedTypeByItsOldName()
         {
-            var oldNames = ThePublishedTypes.Select(type => type.OldFullName).ToHashSet(StringComparer.Ordinal);
+            var oldNames = TheMovedTypes.Select(type => type.OldFullName).ToHashSet(StringComparer.Ordinal);
 
             var insideThePublishers = $@"^{Regex.Escape(ContextContractsMembership.TheModulesRoot)}\.({string.Join("|", ThePublishers)})(\.|$)";
 

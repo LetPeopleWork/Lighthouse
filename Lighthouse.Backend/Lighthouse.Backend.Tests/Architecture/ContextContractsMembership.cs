@@ -109,6 +109,8 @@ namespace Lighthouse.Backend.Tests.Architecture
         public static IReadOnlyList<(MovingType Type, ContractAdmission Admission)> PublishedInPlace { get; } =
         [
             InPlace("IUnitReader", "OrganisationSetup", ContractAdmission.Seed),
+            InPlace("IUnitStore", "OrganisationSetup", ContractAdmission.Seed),
+            InPlace("IUnitRefresh", "WorkItems", ContractAdmission.Seed),
             InPlace("UnitNameAndCutoff", "OrganisationSetup", ContractAdmission.Seed),
             InPlace("UnitOwnedFields", "OrganisationSetup", ContractAdmission.Closure),
         ];

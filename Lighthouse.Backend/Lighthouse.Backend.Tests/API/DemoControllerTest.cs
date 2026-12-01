@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.API;
+﻿using Lighthouse.Backend.Modules.WorkItems.Contracts;
+using Lighthouse.Backend.API;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Models;
@@ -20,8 +21,7 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<IDemoDataService> demoDataServiceMock;
 
         private Mock<IUnitReader> unitReaderMock;
-        private Mock<ITeamUpdater> teamUpdaterMock;
-        private Mock<IPortfolioUpdater> projectUpdaterMock;
+        private Mock<IUnitRefresh> unitRefreshMock;
 
         private List<DemoDataScenario> scenarios;
 
@@ -31,8 +31,7 @@ namespace Lighthouse.Backend.Tests.API
             demoDataServiceMock = new Mock<IDemoDataService>();
 
             unitReaderMock = new Mock<IUnitReader>();
-            teamUpdaterMock = new Mock<ITeamUpdater>();
-            projectUpdaterMock = new Mock<IPortfolioUpdater>();
+            unitRefreshMock = new Mock<IUnitRefresh>();
 
             unitReaderMock.Setup(x => x.AllTeams()).Returns(new List<Team>());
             unitReaderMock.Setup(x => x.AllPortfolios()).Returns(new List<Portfolio>());
@@ -118,8 +117,8 @@ namespace Lighthouse.Backend.Tests.API
 
             await subject.LoadScenario(scenario.Id);
 
-            teamUpdaterMock.Verify(x => x.TriggerUpdate(1));
-            teamUpdaterMock.Verify(x => x.TriggerUpdate(2));
+            unitRefreshMock.Verify(x => x.TriggerUpdate(UnitId.ForTeam(1)));
+            unitRefreshMock.Verify(x => x.TriggerUpdate(UnitId.ForTeam(2)));
         }
 
         [Test]
@@ -137,8 +136,8 @@ namespace Lighthouse.Backend.Tests.API
 
             await subject.LoadScenario(scenario.Id);
 
-            projectUpdaterMock.Verify(x => x.TriggerUpdate(1));
-            projectUpdaterMock.Verify(x => x.TriggerUpdate(2));
+            unitRefreshMock.Verify(x => x.TriggerUpdate(UnitId.ForPortfolio(1)));
+            unitRefreshMock.Verify(x => x.TriggerUpdate(UnitId.ForPortfolio(2)));
         }
 
         private DemoDataScenario CreateScenario(string scenarioName)
@@ -156,7 +155,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private DemoController CreateSubject()
         {
-            return new DemoController(demoDataServiceMock.Object, unitReaderMock.Object, teamUpdaterMock.Object, projectUpdaterMock.Object);
+            return new DemoController(demoDataServiceMock.Object, unitReaderMock.Object, unitRefreshMock.Object);
         }
 
         [Test]

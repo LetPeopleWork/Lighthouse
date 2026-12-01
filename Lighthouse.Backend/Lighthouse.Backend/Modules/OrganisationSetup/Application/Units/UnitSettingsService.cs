@@ -1,8 +1,8 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
-using Lighthouse.Backend.Services.Interfaces.Update;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 {
@@ -10,8 +10,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
     public sealed class UnitSettingsService(
         IUnitReader unitReader,
         IUnitStore unitStore,
-        ITeamUpdater teamUpdater,
-        IPortfolioUpdater portfolioUpdater,
+        IUnitRefresh unitRefresh,
         IUnitItemTypes unitItemTypes,
         IDomainEventDispatcher domainEventDispatcher) : IUnitSettings
     {
@@ -92,7 +91,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             }
 
             await domainEventDispatcher.PublishAsync(new UnitRefreshRequested(unit), cancellationToken);
-            teamUpdater.TriggerUpdate(team.Id);
+            unitRefresh.TriggerUpdate(unit);
 
             return new RefreshRequest.RefreshQueued(unit);
         }
@@ -105,7 +104,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             }
 
             await domainEventDispatcher.PublishAsync(new UnitRefreshRequested(unit), cancellationToken);
-            portfolioUpdater.TriggerUpdate(unit.Number);
+            unitRefresh.TriggerUpdate(unit);
 
             return new RefreshRequest.RefreshQueued(unit);
         }

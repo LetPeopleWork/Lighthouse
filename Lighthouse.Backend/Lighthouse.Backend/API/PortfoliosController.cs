@@ -14,7 +14,6 @@ using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
-using Lighthouse.Backend.Services.Interfaces.Update;
 using Microsoft.AspNetCore.Mvc;
 using Lighthouse.Backend.Platform.Host;
 
@@ -29,7 +28,7 @@ namespace Lighthouse.Backend.API
     public class PortfoliosController(
         IPortfolioRepository portfolioRepository,
         IUnitReader unitReader,
-        IPortfolioUpdater portfolioUpdater,
+        IUnitRefresh unitRefresh,
         IWorkTrackingConnectorFactory workTrackingConnectorFactory,
         IRepository<WorkTrackingSystemConnection> workTrackingSystemConnectionRepository,
         IRbacAdministrationService rbacAdministrationService,
@@ -81,7 +80,7 @@ namespace Lighthouse.Backend.API
 
             foreach (var portfolio in portfolios)
             {
-                portfolioUpdater.TriggerUpdate(portfolio.Id);
+                unitRefresh.TriggerUpdate(UnitId.ForPortfolio(portfolio.Id));
             }
 
             return Ok();

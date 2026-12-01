@@ -13,8 +13,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
     {
         private Mock<IRefreshLogStore> storeMock;
         private Mock<IAppSettingService> appSettingServiceMock;
-        private Mock<IRepository<Team>> teamRepositoryMock;
-        private Mock<IRepository<Portfolio>> portfolioRepositoryMock;
+        private Mock<IUnitReader> unitReaderMock;
+        private List<Team> storedTeams;
+        private List<Portfolio> storedPortfolios;
         private Mock<ILogger<RefreshLogService>> loggerMock;
 
         [SetUp]
@@ -23,8 +24,14 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             storeMock = new Mock<IRefreshLogStore>();
             appSettingServiceMock = new Mock<IAppSettingService>();
             appSettingServiceMock.Setup(x => x.GetRefreshLogRetentionRuns()).Returns(30);
-            teamRepositoryMock = new Mock<IRepository<Team>>();
-            portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
+            storedTeams = [];
+            storedPortfolios = [];
+            unitReaderMock = new Mock<IUnitReader>();
+            unitReaderMock.Setup(x => x.AllUnitNamesAndCutoffs()).Returns(() =>
+            [
+                .. storedTeams.Select(team => new UnitNameAndCutoff(UnitId.ForTeam(team.Id), team.Name, 0)),
+                .. storedPortfolios.Select(portfolio => new UnitNameAndCutoff(UnitId.ForPortfolio(portfolio.Id), portfolio.Name, 0)),
+            ]);
             loggerMock = new Mock<ILogger<RefreshLogService>>();
         }
 
@@ -188,7 +195,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
         private RefreshLogService CreateSubject()
         {
-            return new RefreshLogService(storeMock.Object, appSettingServiceMock.Object, teamRepositoryMock.Object, portfolioRepositoryMock.Object, loggerMock.Object);
+            return new RefreshLogService(storeMock.Object, appSettingServiceMock.Object, unitReaderMock.Object, loggerMock.Object);
         }
 
         [Test]
@@ -267,8 +274,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         public async Task RemoveOrphanedRefreshLogs_RemovesLogsForDeletedTeams()
         {
             var existingTeam = new Team { Id = 1, Name = "Existing" };
-            teamRepositoryMock.Setup(r => r.GetAll()).Returns(new[] { existingTeam });
-            portfolioRepositoryMock.Setup(r => r.GetAll()).Returns(Array.Empty<Portfolio>());
+            storedTeams = [.. new[] { existingTeam }];
+            storedPortfolios = [.. Array.Empty<Portfolio>()];
 
             var validLog = CreateEntry(1, RefreshType.Team, 1);
             var orphanLog = CreateEntry(2, RefreshType.Team, 99);
@@ -287,9 +294,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         [Test]
         public async Task RemoveOrphanedRefreshLogs_RemovesLogsForDeletedPortfolios()
         {
-            teamRepositoryMock.Setup(r => r.GetAll()).Returns(Array.Empty<Team>());
+            storedTeams = [.. Array.Empty<Team>()];
             var existingPortfolio = new Portfolio { Id = 2, Name = "Existing" };
-            portfolioRepositoryMock.Setup(r => r.GetAll()).Returns(new[] { existingPortfolio });
+            storedPortfolios = [.. new[] { existingPortfolio }];
 
             var validLog = CreateEntry(1, RefreshType.Portfolio, 2);
             var orphanLog = CreateEntry(2, RefreshType.Portfolio, 88);
@@ -309,8 +316,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         public async Task RemoveOrphanedRefreshLogs_OverlappingIds_DoesNotCrossDelete()
         {
             var existingTeam = new Team { Id = 5, Name = "Team5" };
-            teamRepositoryMock.Setup(r => r.GetAll()).Returns(new[] { existingTeam });
-            portfolioRepositoryMock.Setup(r => r.GetAll()).Returns(Array.Empty<Portfolio>());
+            storedTeams = [.. new[] { existingTeam }];
+            storedPortfolios = [.. Array.Empty<Portfolio>()];
 
             var teamLog = CreateEntry(1, RefreshType.Team, 5);
             var portfolioLog = CreateEntry(2, RefreshType.Portfolio, 5);
@@ -330,8 +337,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         public async Task RemoveOrphanedRefreshLogs_NoOrphans_DoesNotSave()
         {
             var existingTeam = new Team { Id = 1, Name = "Team1" };
-            teamRepositoryMock.Setup(r => r.GetAll()).Returns(new[] { existingTeam });
-            portfolioRepositoryMock.Setup(r => r.GetAll()).Returns(Array.Empty<Portfolio>());
+            storedTeams = [.. new[] { existingTeam }];
+            storedPortfolios = [.. Array.Empty<Portfolio>()];
 
             var validLog = CreateEntry(1, RefreshType.Team, 1);
             storeMock.Setup(r => r.GetAll()).Returns(new List<RefreshLog> { validLog });
@@ -347,8 +354,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         [Test]
         public async Task RemoveOrphanedRefreshLogs_IsIdempotent()
         {
-            teamRepositoryMock.Setup(r => r.GetAll()).Returns(Array.Empty<Team>());
-            portfolioRepositoryMock.Setup(r => r.GetAll()).Returns(Array.Empty<Portfolio>());
+            storedTeams = [.. Array.Empty<Team>()];
+            storedPortfolios = [.. Array.Empty<Portfolio>()];
 
             var orphanLog = CreateEntry(1, RefreshType.Team, 1);
             storeMock.Setup(r => r.GetAll()).Returns(new List<RefreshLog> { orphanLog });

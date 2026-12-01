@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped(_ => new Mock<ICurrentUserProfileService>().Object);
             services.AddScoped<IRefreshLogService, RefreshLogService>();
             services.AddSingleton<IOrphanedFeatureCleanupService, OrphanedFeatureCleanupService>();
-            services.AddSingleton<IPortfolioUpdater>(forecastsAskedFor);
+            services.AddSingleton<IUnitRefresh>(forecastsAskedFor);
             services.AddSingleton<IUpdateQueueService>(queue);
             services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
 

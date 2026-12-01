@@ -397,6 +397,143 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+<h3>S5</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Scan the whole production assembly for types that reach the Team or Portfolio tables through a repository
+</code></pre>
+
+<pre><code>Only the composition root, the repositories folder and the two unit adapters reach them; no other type is named
+</code></pre>
+
+<pre><code>Every unit read and write goes through the unit ports, so a query cannot reach the tables from anywhere else
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoOneReachesTheUnitTablesExceptThePortsArchUnitTest.cs</p>
+
+<p>No_production_type_reads_or_writes_a_team_or_portfolio_through_a_repository</p>
+
+<pre><code>A type in a module only, or in a folder the old scans skipped, injects the repository again
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Run the scan over planted types that use each way of reaching the tables
+</code></pre>
+
+<pre><code>A constructor argument, a resolved generic argument, the concrete repository and an inherited member call are named; named reads and other tables are not
+</code></pre>
+
+<pre><code>The guard cannot be bypassed by one of these routes nor cry wolf on the narrowed reads
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoOneReachesTheUnitTablesExceptThePortsArchUnitTest.cs</p>
+
+<p>The_scan_names_every_way_of_reaching_the_unit_tables_and_only_those</p>
+
+<pre><code>The scan ignores inherited member calls
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Look for the per-team and per-portfolio updater interfaces in the production assembly, and for the callers that start a unit refresh
+</code></pre>
+
+<pre><code>Neither interface exists, and every caller that starts a refresh depends on the unit refresh port, not an updater interface
+</code></pre>
+
+<pre><code>A refresh is started through the one unit refresh port
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoOneReachesTheUnitTablesExceptThePortsArchUnitTest.cs</p>
+
+<p>No_team_or_portfolio_updater_interface_exists</p>
+
+<pre><code>A caller injects the concrete updater or another non-port trigger while the interfaces are deleted
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Scan the assembly for types that use the refresh steps seam
+</code></pre>
+
+<pre><code>Only the refresh pipeline, the two step classes and their registration use it
+</code></pre>
+
+<pre><code>Callers cannot skip the unit refresh port
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoOneReachesTheUnitTablesExceptThePortsArchUnitTest.cs</p>
+
+<p>Only_the_refresh_pipeline_talks_to_the_refresh_steps</p>
+
+<pre><code>A controller calls the step class directly by its concrete type
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Check the settings service, the demo, teams and portfolios controllers and the two update-trigger handlers
+</code></pre>
+
+<pre><code>Each depends on the unit refresh port, none on a per-level updater interface, and only the module registration names the concrete updater
+</code></pre>
+
+<pre><code>Every refresh request reaches the same port with the unit id
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoOneReachesTheUnitTablesExceptThePortsArchUnitTest.cs</p>
+
+<p>Every_type_that_starts_a_unit_refresh_does_so_through_the_unit_refresh_port</p>
+
+<pre><code>A caller reaches the refresh through a type that is neither the port nor the named callers
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

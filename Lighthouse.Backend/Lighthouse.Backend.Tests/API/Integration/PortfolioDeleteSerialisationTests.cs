@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.UpdateQueue;
 using System.Collections.Concurrent;
 using System.Net;
@@ -93,8 +94,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var portfolio = await SeedPortfolioWithFeatureAndTeam();
             gateableWorkItemService.GateNextCallFor(portfolio.Id);
 
-            var portfolioUpdater = hostedFactory.Services.GetRequiredService<IPortfolioUpdater>();
-            portfolioUpdater.TriggerUpdate(portfolio.Id);
+            var unitRefresh = hostedFactory.Services.GetRequiredService<IUnitRefresh>();
+            unitRefresh.TriggerUpdate(UnitId.ForPortfolio(portfolio.Id));
 
             await WaitForInflightUpdate(portfolio.Id, UpdateType.Features, TimeSpan.FromSeconds(5));
 
@@ -198,8 +199,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var portfolio = await SeedPortfolioWithFeatureAndTeam();
             gateableWorkItemService.GateNextCallFor(portfolio.Id);
 
-            var portfolioUpdater = hostedFactory.Services.GetRequiredService<IPortfolioUpdater>();
-            portfolioUpdater.TriggerUpdate(portfolio.Id);
+            var unitRefresh = hostedFactory.Services.GetRequiredService<IUnitRefresh>();
+            unitRefresh.TriggerUpdate(UnitId.ForPortfolio(portfolio.Id));
 
             await WaitForInflightUpdate(portfolio.Id, UpdateType.Features, TimeSpan.FromSeconds(5));
 

@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "FeatureBlockedTransitionCaptureHandler", "FeatureBlockedTransitionCloseHandler",
             "TeamDeletedRefreshLogCleanupHandler", "ConnectionFetchShapeChangedUpdateTriggerHandler",
             "PortfolioDeletedOrphanedFeatureCleanupHandler", "ForecastRoundFinishedRefreshLogHandler",
-            "RefreshLogService", "IRefreshLogService", "RefreshLogStore", "IRefreshLogStore",
+            "RefreshLogStore", "IRefreshLogStore",
             "WorkItemTransitioned", "WorkItemBlocked", "WorkItemUnblocked", "WorkItemBecameStale",
             "FeatureBlocked", "FeatureUnblocked", "TeamDataRefreshed", "PortfolioFeaturesRefreshed",
             "DefaultSizeGuessValues", "IDefaultSizeGuessStore", "DefaultSizeGuessStore", "DefaultSizeGuessSeeder",
@@ -47,6 +47,8 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             ["OrphanedFeatureCleanupService"] = "Work Items, once it reads Features through a repository port instead of the database context",
             ["IOrphanedFeatureCleanupService"] = "Work Items, together with its only implementation, once the cleanup reads Features through a repository port",
+            ["RefreshLogService"] = "Work Items, once it reads the unit numbers without Organisation set-up's unit reader",
+            ["IRefreshLogService"] = "Work Items, together with its only implementation, once that implementation can move",
         };
 
         private static readonly string[] RefreshLogCandidates =

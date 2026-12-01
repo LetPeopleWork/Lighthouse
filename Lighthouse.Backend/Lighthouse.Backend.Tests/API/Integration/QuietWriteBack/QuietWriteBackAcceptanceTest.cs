@@ -437,13 +437,13 @@ namespace Lighthouse.Backend.Tests.API.Integration.QuietWriteBack
         // --- Driving port: the scheduled refresh ---
 
         protected Task ThePortfolioRefreshRuns(int portfolioId)
-            => RunUpdate(u => u.GetRequiredService<IPortfolioUpdater>().TriggerUpdate(portfolioId));
+            => RunUpdate(u => u.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForPortfolio(portfolioId)));
 
         protected Task TheForecastRefreshRuns(int portfolioId)
             => RunUpdate(u => u.GetRequiredService<IForecastUpdater>().TriggerUpdate(portfolioId));
 
         protected Task TheTeamRefreshRuns(int teamId)
-            => RunUpdate(u => u.GetRequiredService<ITeamUpdater>().TriggerUpdate(teamId));
+            => RunUpdate(u => u.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(teamId)));
 
         /// <summary>
         /// Triggers one update and waits for the queue to go idle. Admission is synchronous inside

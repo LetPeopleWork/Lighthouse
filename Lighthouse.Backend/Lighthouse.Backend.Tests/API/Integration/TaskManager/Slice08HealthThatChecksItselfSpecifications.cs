@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth;
+﻿using Lighthouse.Backend.Modules.WorkItems.Contracts;
+using Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Models.ConnectionHealth;
@@ -386,7 +387,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
             var key = new UpdateKey(UpdateType.Team, team.Id);
             var store = Factory.Services.GetRequiredService<IUpdateStatusStore>();
 
-            Factory.Services.GetRequiredService<ITeamUpdater>().TriggerUpdate(team.Id);
+            Factory.Services.GetRequiredService<IUnitRefresh>().TriggerUpdate(UnitId.ForTeam(team.Id));
 
             var deadline = DateTime.UtcNow.AddSeconds(30);
             while (!(store.TryGet(key, out var status) && status?.Status == UpdateProgress.InProgress))
