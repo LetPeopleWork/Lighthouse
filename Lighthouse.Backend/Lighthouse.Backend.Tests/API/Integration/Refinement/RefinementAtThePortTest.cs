@@ -293,7 +293,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
 
             services.AddScoped<IRepository<Team>, TeamRepository>();
-            services.AddScoped<IRepository<Portfolio>, PortfolioRepository>();
+            services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<IPortfolioRepository>());
             services.AddScoped<IWorkItemRepository, WorkItemRepository>();
             services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();
             services.AddScoped<IFeatureRepository, FeatureRepository>();
