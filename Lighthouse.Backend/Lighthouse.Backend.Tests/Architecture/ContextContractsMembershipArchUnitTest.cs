@@ -170,7 +170,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static PublishedMap GivenTheMembershipMap()
         {
-            var map = new PublishedMap(ContextContractsMembership.Entries, ContextContractsMembership.ReachedButNotPublished);
+            var map = new PublishedMap([.. ContextContractsMembership.Entries, .. ContextContractsMembership.PublishedInPlace], ContextContractsMembership.ReachedButNotPublished);
             Assert.That(map.Entries, Is.Not.Empty, "The membership map lists no published type, so the comparison would pass without measuring anything. How to fix: list what each context publishes, as measured from the compiled code.");
             return map;
         }

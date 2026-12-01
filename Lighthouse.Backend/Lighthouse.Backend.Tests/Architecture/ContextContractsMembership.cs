@@ -98,12 +98,17 @@ namespace Lighthouse.Backend.Tests.Architecture
             Seed("LevelView", "OrganisationSetup", "Application.Structure"),
             Seed("OrganisationStructureView", "OrganisationSetup", "Application.Structure"),
             Seed("StructureRead", "OrganisationSetup", "Application.Structure"),
-            Seed("IUnitReader", "OrganisationSetup", "Application"),
-            Closure("UnitOwnedFields", "OrganisationSetup", "Application"),
             Seed("UnitView", "OrganisationSetup", "Application.Units"),
             Closure("UpgradeNotesView", "OrganisationSetup", "Application.Structure"),
             Closure("NeedsItemTypesNote", "OrganisationSetup", "Application.Structure"),
             Closure("TypeOnBothLevelsNote", "OrganisationSetup", "Application.Structure"),
+        ];
+
+        /// <summary>Types that were created in their context's Contracts and so never move: they are published, but no rule that follows a move looks at them.</summary>
+        public static IReadOnlyList<(MovingType Type, ContractAdmission Admission)> PublishedInPlace { get; } =
+        [
+            InPlace("IUnitReader", "OrganisationSetup", ContractAdmission.Seed),
+            InPlace("UnitOwnedFields", "OrganisationSetup", ContractAdmission.Closure),
         ];
 
         /// <summary>Types another context reaches that hold behaviour, so they are not published; each such edge is listed by the contracts rule with its owner.</summary>
@@ -119,6 +124,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         ];
 
         public static string ContractsOf(string context) => string.Join('.', TheModulesRoot, context, "Contracts");
+
+        private static (MovingType Type, ContractAdmission Admission) InPlace(string name, string context, ContractAdmission admission)
+            => (new MovingType(name, context, ContractsOf(context), ContractsOf(context)), admission);
 
         private static (MovingType Type, ContractAdmission Admission) Seed(string name, string context, string layer)
             => (new MovingType(name, context, string.Join('.', TheModulesRoot, context, layer), ContractsOf(context)), ContractAdmission.Seed);

@@ -44,12 +44,18 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly Lazy<ModuleDefinition> TestModule = new(() => IlDependencies.ReadModule(typeof(OrganisationSetupPublishesItsContractsArchUnitTest).Assembly));
 
-        private static IReadOnlyList<MovingType> ThePublishedTypes { get; } =
+        private static IReadOnlyList<MovingType> TheMovedTypes { get; } =
         [
             .. ContextContractsMembership.Entries
                 .Select(entry => entry.Type)
                 .Where(type => type.Area == ThePublisher)
                 .Where(type => !type.OldNamespace.EndsWith(".Models.Events", StringComparison.Ordinal)),
+        ];
+
+        private static IReadOnlyList<MovingType> ThePublishedTypes { get; } =
+        [
+            .. TheMovedTypes,
+            .. ContextContractsMembership.PublishedInPlace.Select(entry => entry.Type).Where(type => type.Area == ThePublisher),
         ];
 
         private static string TheSetUpModule => $"{ContextContractsMembership.TheModulesRoot}.{ThePublisher}";
@@ -114,7 +120,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             var module = ProductionModule.Value;
 
-            var left = ThePublishedTypes
+            var left = TheMovedTypes
                 .Where(type => module.Types.Any(candidate => candidate.Namespace == type.OldNamespace && candidate.Name == type.Name))
                 .Select(type => type.OldFullName)
                 .ToList();
@@ -128,7 +134,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void NoTypeOutsideOrganisationSetupNamesAPublishedTypeByItsOldName()
         {
-            var oldNames = ThePublishedTypes.Select(type => type.OldFullName).ToHashSet(StringComparer.Ordinal);
+            var oldNames = TheMovedTypes.Select(type => type.OldFullName).ToHashSet(StringComparer.Ordinal);
 
             var insideThePublisher = $@"^{Regex.Escape(TheSetUpModule)}(\.|$)";
 
@@ -177,7 +183,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         public void TheListOfToleratedCrossContextEdgesHoldsNoEdgeIntoAPublishedType()
         {
             var tolerated = StaticListOf(typeof(ContextContractsArchUnitTest), "CrossContextEdgesOutsideContracts");
-            var oldNames = ThePublishedTypes.Select(type => type.OldFullName).ToList();
+            var oldNames = TheMovedTypes.Select(type => type.OldFullName).ToList();
 
             var intoPublishedTypes = tolerated
                 .Where(entry => oldNames.Any(name => entry.EndsWith($" -> {name}", StringComparison.Ordinal)))
