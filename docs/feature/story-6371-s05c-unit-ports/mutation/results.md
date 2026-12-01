@@ -39,3 +39,35 @@ The filter selects the `Modules.OrganisationSetup` test namespace (the new adapt
   logging and a failure branch that predate the slice and were moved with their callers unchanged.
 
 No kill round was needed.
+
+## S2 — Flow metrics reads units through the reader
+
+Run 2026-12-01 against `7aea161bd` (S2 craft and refactor), then one kill round. Gate: 80 % on the backend lines the slice
+changed. The frontend is N/A because S2 changes no frontend file.
+
+| run | config | score | tested | killed | survived | no coverage |
+| --- | --- | --- | --- | --- | --- | --- |
+| S2, the 11 moved files | `stryker.6371-s2.backend.json` | 76.25 % (whole files) | 218 | 181 (+2 timeout) | 35 | 22 |
+| kill round, `WithinSleOverTimeSeriesQuery.cs` | `stryker.6371-s2-kill.backend.json` | 77.78 % (whole file) | 7 | 7 | 0 | 2 |
+
+**Lines the slice changed: 3 of 3 killed.** The move rewrote one line Stryker can mutate,
+`WithinSleOverTimeSeriesQuery.cs:38`, the choice between the Team and the Portfolio reader. Its three mutants (the
+condition always true, always false, and inverted) all survived the first run: no test told a Team owner from a
+Portfolio owner with the same number. `WithinSleAnswersCarryTheMinimumTest` now asks for both and expects each owner's
+own SLE; the kill round shows all three mutants killed.
+
+The other changed lines (the constructor parameters and `using` lines) carry no mutant.
+
+### Survivors outside the slice's lines
+
+All 35 survivors and 20 of the 22 uncovered mutants are in old logic S2 did not touch, nearly all in the two demo-only
+backfill handlers:
+
+- `DemoBlockedHistoryBackfillHandler.cs`: 17 survived, 16 no coverage — the snapshot and transition matching
+  (`OwnerId`/`OwnerType`/`RecordedAt` conditions), the day spreading arithmetic and the portfolio branch, which no test
+  reaches.
+- `DemoPercentilesBackfillHandler.cs`: 14 survived — the same snapshot matching and the made-up demo values.
+- `WithinSleOverTimeSeriesQuery.cs:40` (`owner is null ? null : …`) survived the first run; it predates the slice.
+
+They are left as they are: S2 moved these files' reads behaviour-free, and pinning the demo backfill's matching rules is
+work for the Story that next changes them.
