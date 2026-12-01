@@ -2,7 +2,8 @@
 "counters": {
 "B": 5,
 "D": 11,
-"F": 234,
+"E": 3,
+"F": 240,
 "K": 21,
 "L": 8,
 "P": 3,
@@ -1150,6 +1151,34 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F236",
+"promises": [
+"P1"
+],
+"text": "F235"
+},
+{
+"id": "E2",
+"lacuna": "F238",
+"promises": [
+"P2"
+],
+"text": "F237"
+},
+{
+"id": "E3",
+"lacuna": "F240",
+"promises": [
+"P3"
+],
+"text": "F239"
+}
+]
+},
 "facts": {
 "F1": "we should convert the chart too and ensure backup restore also works (if not done yet). could we make sure renovate updates docker AND helm together next time? — no ci guard, rather I'd have renovate upgraded so next time they are in ONE pr when both are ready",
 "F10": "D1 Chart moves to postgres:19-trixie, upgrade source postgres:18-trixie, via the Story 6131 mechanism (ADR-213).",
@@ -1297,7 +1326,13 @@
 "F232": "Kind harness stays optional (Confirmed by the maintainer 2026-12-01): it stays in the optional ci_chart.yml with no test-time budget change; S3 scenarios extend it under that arrangement.",
 "F233": "Apply the dependencyDashboard config migration (Confirmed by the maintainer 2026-12-01): renovate.json writes dependencyDashboard as an object with enabled false instead of the boolean, with the same behaviour, so renovate-config-validator --strict passes; the strict validator is the S2 verification.",
 "F234": "One-line backup note in the Kubernetes docs (Confirmed by the maintainer 2026-12-01): docs/Installation/kubernetes.md gets one line saying an image.tag pinned to a Lighthouse release built before Postgres 19 clients cannot back up a Postgres 19 database.",
+"F235": "After helm upgrade to the new chart release, the bundled database runs PostgreSQL major 19 (postgres:19-trixie), the rows and settings the operator had on 18 are still there, and the application starts and serves normally.",
+"F236": "An oracle on a fixture or rendered chart does not show a real 18 volume being carried onto 19, nor the app starting against it; data survival depends on the upgrade mechanism the operator actually runs.",
+"F237": "An operator can take a backup on the 18 chart and restore it into the 19 chart database with the data intact, and backup and restore keep working on a database already running 19.",
+"F238": "Version-string or manifest checks do not show a dump from 18 actually restoring, nor a fresh backup/restore round trip on 19 with real data.",
+"F239": "When the next PostgreSQL major is released, the maintainer sees one single Renovate pull request that moves every pin together (chart, CI, test fixture, development config, examples, perf README), and no new CI guard check appears.",
 "F24": "Operator reads the chart release, runs helm upgrade; the bundled database is carried from 18 to 19",
+"F240": "Renovate grouping behaviour and its timing (opened only once all pins are ready) cannot be seen from the current files; a static pin list cannot show a pin missed or a split into several PRs, and absence of a guard is only partly observable.",
 "F25": "not supplied",
 "F26": "Operator opens Settings > Database Management, restores or takes a backup on the 19 database",
 "F27": "Maintainer reviews the single Renovate Postgres PR when every pin is ready and merges it",
