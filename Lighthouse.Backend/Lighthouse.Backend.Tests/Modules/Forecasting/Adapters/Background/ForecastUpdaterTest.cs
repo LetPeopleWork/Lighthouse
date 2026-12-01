@@ -851,6 +851,38 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             forecastServiceMock.Verify(x => x.UpdateForecastsForPortfolio(portfolio, It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()), Times.Once);
         }
 
+        // A Portfolio refresh that fails never asks for a forecast, so the forecast that waited for it has to
+        // run anyway, or the write the team handed over is lost until the next periodic refresh.
+        [Test]
+        public async Task TriggerUpdate_ShouldStillForecastOnce_WhenThePortfoliosOwnRefreshItWaitedForFails()
+        {
+            var team = new Team { Name = "Last Team To Refresh", Id = 42 };
+            var portfolio = CreatePortfolioWorkedOnBy(team);
+            forecastInputsMock.Setup(x => x.OneWithoutForecasts(portfolio.Id)).Returns(portfolio);
+
+            using var updateQueue = CreateRealUpdateQueue();
+            var subject = CreateSubject(inProcessUpdateStatusStore, updateQueue);
+
+            var teamIsRefreshing = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var teamMayFinish = new TaskCompletionSource();
+            updateQueue.EnqueueUpdate(UpdateType.Team, team.Id, async _ =>
+            {
+                teamIsRefreshing.SetResult();
+                await teamMayFinish.Task;
+            });
+            await teamIsRefreshing.Task.WaitAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+
+            subject.TriggerUpdate(portfolio.Id);
+            updateQueue.EnqueueUpdate(UpdateType.Features, portfolio.Id, _ => throw new InvalidOperationException("The Portfolio could not be refreshed"));
+
+            teamMayFinish.SetResult();
+
+            await WaitUntilVerified(() => forecastServiceMock.Verify(x => x.UpdateForecastsForPortfolio(portfolio, It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()), Times.AtLeastOnce()));
+            await WaitUntilNothingIsQueuedOrRunning();
+
+            forecastServiceMock.Verify(x => x.UpdateForecastsForPortfolio(portfolio, It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
         [Test]
         public void TriggerImmediateUpdate_ShouldForecastAtOnce_WhenThePortfoliosOwnRefreshIsStillQueued_AndLeaveTheNextRequestToWaitForIt()
         {
