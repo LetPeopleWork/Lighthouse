@@ -385,6 +385,37 @@ Evaluating the condition in memory over the whole table and returning the matchi
 ###### Obligations
 
 
+##### Covers
+
+P2
+
+```text
+Edit the open flag of a tracked blocked transition without saving, then look the open transition up again
+```
+
+```text
+The same row is returned, answered from the stored value, on both providers
+```
+
+```text
+A lookup answers from what is stored, not from an unsaved edit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/RepositoryConditionLookupOnBothProvidersTests\.cs
+
+A\_lookup\_answers\_from\_the\_stored\_value\_after\_an\_unsaved\_edit\_of\_the\_condition\_column
+
+```text
+Evaluating the condition in memory over tracked rows, which finds no open transition after the edit
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

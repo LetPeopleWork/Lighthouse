@@ -205,6 +205,23 @@
 "expected": "F142",
 "stimulus": "F141",
 "user_result": "F143"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F154",
+"test": "A_lookup_answers_from_the_stored_value_after_an_unsaved_edit_of_the_condition_column",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs"
+},
+"expected": "F152",
+"stimulus": "F151",
+"user_result": "F153"
 }
 ]
 },
@@ -212,7 +229,7 @@
 "B": 1,
 "C": 1,
 "E": 6,
-"F": 146,
+"F": 154,
 "L": 2,
 "P": 3,
 "S": 1,
@@ -225,14 +242,14 @@
 "S1": {
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs",
 "public_oracle": {
-"expected": "F145",
-"falsifier": "F16",
+"expected": "F148",
+"falsifier": "F149",
 "promises": [
 "P1",
 "P2",
 "P3"
 ],
-"stimulus": "F140"
+"stimulus": "F147"
 },
 "records": {
 "agreement": [
@@ -336,7 +353,8 @@
 ],
 "decisions": [
 "F17",
-"F18"
+"F18",
+"F150"
 ],
 "equality": [
 {
@@ -651,14 +669,19 @@
 "F137": "Nothing reported",
 "F138": "Expression conditions are allowed",
 "F139": "A rule that flags every condition parameter",
-"F140": "Call IRepository<T>.GetByPredicate and Exists(condition) with an inline condition on a SQLite database file and on the shared Postgres container: Feature, snapshot and blocked-transition rows, a duplicate match, no match. Run the architecture rule over IRepository<T> and its implementers.",
 "F141": "Look up a snapshot with a condition that calls a method the database cannot run (declared failure B1)",
 "F142": "InvalidOperationException on both providers, no silent whole-table read",
 "F143": "An untranslatable condition is refused instead of silently reading everything",
 "F144": "Evaluating the condition in memory over the whole table and returning the matching row",
-"F145": "A snapshot or blocked-transition lookup sends exactly one statement with a WHERE and tracks exactly the matching row; the Feature lookup's statements each filter by the looked-up reference and track only that Feature's graph (its Feature, Portfolio, FeatureWork, Team and forecasts). No match returns null, Exists answers true or false, two matches throw InvalidOperationException, identically on both providers; the rule finds no public member taking System.Func.",
 "F146": "Existing graph-include query over Features; the GetByPredicate override filters it with the expression instead of AsEnumerable, as GetById already does",
-"F16": "The Func form reads and tracks the whole table (no WHERE, all rows tracked), a provider returns a different row or error, or a Func-taking public member is added and the rule stays green.",
+"F147": "Call IRepository<T>.GetByPredicate and Exists(condition) with an inline condition on a SQLite database file and on the shared Postgres container: Feature, snapshot and blocked-transition rows, a duplicate match, no match, an unsaved edit of the condition column in the same scope. Run the architecture rule over IRepository<T> and its implementers.",
+"F148": "A snapshot or blocked-transition lookup sends exactly one statement with a WHERE and tracks exactly the matching row; the Feature lookup's statements each filter by the looked-up reference and track only that Feature's graph (its Feature, Portfolio, FeatureWork, Team and forecasts). No match returns null, Exists answers true or false, two matches throw InvalidOperationException, identically on both providers; after an unsaved edit of the condition column in the same scope, the lookup answers from the stored value on both providers; the rule finds no public member taking System.Func.",
+"F149": "The Func form reads and tracks the whole table (no WHERE, all rows tracked), a provider returns a different row or error, the lookup answers from the unsaved edited value, or a Func-taking public member is added and the rule stays green.",
+"F150": "A lookup by condition answers from the stored rows. An unsaved in-memory edit of a condition column in the same scope is not seen; a caller that needs it saves first. The database filters, and this difference was accepted when F1 was chosen. WorkItemBlockedTransitionCloseHandler looks the open transition up first, then sets LeftAt and saves at once, so no production site is affected.",
+"F151": "Edit the open flag of a tracked blocked transition without saving, then look the open transition up again",
+"F152": "The same row is returned, answered from the stored value, on both providers",
+"F153": "A lookup answers from what is stored, not from an unsaved edit",
+"F154": "Evaluating the condition in memory over tracked rows, which finds no open transition after the edit",
 "F17": "Layers: Domain unchanged. Application and ports: IRepository<T> lookup takes Expression, outcomes T?, bool or InvalidOperationException. Adapter: RepositoryBase and FeatureRepository build one Queryable; Feature keeps its includes. Infrastructure: SQLite and Postgres translate to WHERE. Paradigm object_oriented: the decision stays in the repository that owns the table, no service decides it. Fix F1 of the DESIGN record is confirmed; F2 and F3 are not taken.",
 "F18": "Checker mapping: no state-machine, temporal or proof claim exists, so Quint, TLA+ and Agda are not used; each claim is covered by the provider test (finite cases) and the architecture rule. Liveness is not applicable. quint exists on PATH, tlc does not; neither is needed. Type strength: C# compiler rejects a Func argument at the port; invalid state is a Func-taking public member, excluded by the rule.",
 "F19": "No bound on condition shape or row count is stated by the authority; the lookup keeps the single-row contract (more than one match throws). Scope out: other callers moving to ports (S05c, S05e), making GetAllByPredicate protected (S05g), and a shared statement-recording helper.",

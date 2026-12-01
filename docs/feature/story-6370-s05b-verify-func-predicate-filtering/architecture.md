@@ -58,15 +58,15 @@ None.
 #### Public oracle
 
 ```text
-Call IRepository<T>.GetByPredicate and Exists(condition) with an inline condition on a SQLite database file and on the shared Postgres container: Feature, snapshot and blocked-transition rows, a duplicate match, no match. Run the architecture rule over IRepository<T> and its implementers.
+Call IRepository<T>.GetByPredicate and Exists(condition) with an inline condition on a SQLite database file and on the shared Postgres container: Feature, snapshot and blocked-transition rows, a duplicate match, no match, an unsaved edit of the condition column in the same scope. Run the architecture rule over IRepository<T> and its implementers.
 ```
 
 ```text
-A snapshot or blocked-transition lookup sends exactly one statement with a WHERE and tracks exactly the matching row; the Feature lookup's statements each filter by the looked-up reference and track only that Feature's graph (its Feature, Portfolio, FeatureWork, Team and forecasts). No match returns null, Exists answers true or false, two matches throw InvalidOperationException, identically on both providers; the rule finds no public member taking System.Func.
+A snapshot or blocked-transition lookup sends exactly one statement with a WHERE and tracks exactly the matching row; the Feature lookup's statements each filter by the looked-up reference and track only that Feature's graph (its Feature, Portfolio, FeatureWork, Team and forecasts). No match returns null, Exists answers true or false, two matches throw InvalidOperationException, identically on both providers; after an unsaved edit of the condition column in the same scope, the lookup answers from the stored value on both providers; the rule finds no public member taking System.Func.
 ```
 
 ```text
-The Func form reads and tracks the whole table (no WHERE, all rows tracked), a provider returns a different row or error, or a Func-taking public member is added and the rule stays green.
+The Func form reads and tracks the whole table (no WHERE, all rows tracked), a provider returns a different row or error, the lookup answers from the unsaved edited value, or a Func-taking public member is added and the rule stays green.
 ```
 
 ##### Promises
@@ -91,6 +91,10 @@ Layers: Domain unchanged. Application and ports: IRepository<T> lookup takes Exp
 
 ```text
 Checker mapping: no state-machine, temporal or proof claim exists, so Quint, TLA+ and Agda are not used; each claim is covered by the provider test (finite cases) and the architecture rule. Liveness is not applicable. quint exists on PATH, tlc does not; neither is needed. Type strength: C# compiler rejects a Func argument at the port; invalid state is a Func-taking public member, excluded by the rule.
+```
+
+```text
+A lookup by condition answers from the stored rows. An unsaved in-memory edit of a condition column in the same scope is not seen; a caller that needs it saves first. The database filters, and this difference was accepted when F1 was chosen. WorkItemBlockedTransitionCloseHandler looks the open transition up first, then sets LeftAt and saves at once, so no production site is affected.
 ```
 
 ##### Constraints

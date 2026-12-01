@@ -148,6 +148,19 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             Assert.That(lookup, Throws.TypeOf<InvalidOperationException>(), $"On {database}, a condition that calls a method the database cannot run did not throw InvalidOperationException. It was answered by reading the whole table and filtering in memory. Send the condition to the database so an untranslatable one is refused.");
         }
 
+        [Test]
+        public async Task A_lookup_answers_from_the_stored_value_after_an_unsaved_edit_of_the_condition_column([Values] Database database)
+        {
+            await using var instance = await GivenSixBlockedCountSnapshotsFiveTransitionsAndThreeFeatures(database);
+            var workItem = instance.WorkItems.WithOneTransition;
+            var open = instance.Transitions.GetByPredicate(transition => transition.WorkItemId == workItem && transition.LeftAt == null)!;
+            open.LeftAt = new DateTime(2026, 11, 25, 9, 0, 0, DateTimeKind.Utc);
+
+            var again = instance.Transitions.GetByPredicate(transition => transition.WorkItemId == workItem && transition.LeftAt == null);
+
+            Assert.That(again?.Id, Is.EqualTo(open.Id), $"On {database}, after an edit that was not saved, the lookup for the open transition did not return it. The database still holds it as open, so the lookup must answer from what is stored, not from the unsaved edit. Filter in the database.");
+        }
+
         private static bool OwnerRuleHolds(int owner) => owner == 2;
 
         [Test]
