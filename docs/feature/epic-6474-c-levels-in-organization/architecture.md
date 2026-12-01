@@ -38,7 +38,7 @@ Governed slices: S1, S2, S3, S4
 #### D5
 
 ```text
-Application ports and carriers, all in Modules/OrganisationSetup: reads go through the existing contract IOrganisationStructureQuery (Contracts), extended with UpgradeNotes; writes go through a new application service LevelAdministration (Application/Structure/ILevelAdministration.cs, LevelAdministrationService.cs) with Rename(levelKey, LevelNames), RemoveLevelAbove(), AddLevelAbove() and DismissTypeOnBothLevels(connectionId, type), each returning a closed outcome record (Application/Structure/LevelWriteOutcome.cs: Done, NotFound, NameMissing(field), StillHoldsUnits(count, unitPlural), ChangedMeanwhile, AlreadyThere, LeafCannotBeRemoved). Effects (store writes, event publication) stay in the service and adapters; the aggregate decides. Per-process state: none; LevelAdministrationService is scoped and holds no cache.
+Application ports and carriers, all in Modules/OrganisationSetup: reads go through the existing contract IOrganisationStructureQuery (Contracts), extended with UpgradeNotes; writes go through a new application service LevelAdministration (Application/Structure/ILevelAdministration.cs, LevelAdministrationService.cs) with Rename(levelKey, LevelNames), RemoveLevelAbove(), AddLevelAbove() and DismissTypeOnBothLevels(connectionId, type), each returning a closed outcome record (Application/Structure/LevelWriteOutcome.cs: Done, NotFound, NameMissing(Fields), StillHoldsUnits(Count, UnitPlural), ChangedMeanwhile, AlreadyThere). The bottom level cannot be named by RemoveLevelAbove, so refusing it is the controller job (DELETE levels/Team answers 400 leaf-level-cannot-be-removed) and the port has no outcome for it. Effects (store writes, event publication) stay in the service and adapters; the aggregate decides. Per-process state: none; LevelAdministrationService is scoped and holds no cache.
 ```
 Governed slices: S1, S2, S3, S4
 
@@ -3544,19 +3544,31 @@ Extend
 Lists LevelRemoved
 ```
 
+Lighthouse\.Frontend\/src\/tests\/MockApiServiceProvider\.ts
+
+Extend
+
+```text
+Test helper the frontend tests build their services from; answers removeLevelAbove and addLevelAbove and gives each level a unitCount
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RemoveLevelAboveTest\.cs
 
 #### Verification
 
 ```text
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~RemoveLevelAboveTest|FullyQualifiedName~LevelRemovedWireContractTest
-pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx src/components/App/Header src/pages/Overview/OverviewDashboard.test.tsx
+pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx src/pages/Overview/OverviewDashboard.levels.test.tsx
 quint run docs/feature/epic-6474-c-levels-in-organization/models/level_removal.qnt --invariant=safe --max-steps=12 --max-samples=20000 --seed=0x1
 ```
 
 #### Supports
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.removeLevel\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Overview\/OverviewDashboard\.levels\.test\.tsx
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/LevelRemovedWireContractTest\.cs
 
 None.
 
@@ -3583,11 +3595,11 @@ P4
 #### Prefactoring
 
 ```text
-L1 file layout, one decision per touched file. pages/Overview/OverviewDashboard.tsx holds two components, OwnerDeleteDialog and OverviewDashboard: split-now, moving OwnerDeleteDialog with its question helper to pages/Overview/OwnerDeleteDialog.tsx in a separate refactor commit before Overview learns the levels. Header.tsx holds Header with its props interface: not-applicable. Every other touched file holds one type or one sum type with its variants and is not-applicable: OrganisationStructure.cs, OrganisationStructureStore.cs, TerminologyWords.cs, TerminologyService.cs, LevelAdministrationService.cs, ILevelAdministration.cs, OrganisationStructureQuery.cs, LevelView.cs, UnitLifecycleService.cs, OrganisationStructureMigrator.cs, PortfoliosController.cs, UnitRefusals.cs (one static class), UsageDataEventName.cs, UnitSaveOutcome.cs and LevelWriteOutcome.cs (sum types), Level.ts (type with its schema), LevelService.ts, useLevels.ts, LevelsBox.tsx, UsageDataEventName.ts.
+Two behaviour-free commits before the oracle RED. (1) L1 file layout, one decision per touched file: pages/Overview/OverviewDashboard.tsx holds two components, OwnerDeleteDialog and OverviewDashboard: split-now, moving OwnerDeleteDialog with its question helper to pages/Overview/OwnerDeleteDialog.tsx. Header.tsx holds Header with its props interface: not-applicable. Every other touched file holds one type or one sum type with its variants and is not-applicable: OrganisationStructure.cs, OrganisationStructureStore.cs, TerminologyWords.cs, TerminologyService.cs, LevelAdministrationService.cs, ILevelAdministration.cs, OrganisationStructureQuery.cs, LevelView.cs, LevelRemoved.cs, UnitLifecycleService.cs, OrganisationStructureMigrator.cs, PortfoliosController.cs, UnitRefusals.cs (one static class), UsageDataEventName.cs, UnitSaveOutcome.cs and LevelWriteOutcome.cs (sum types), Level.ts (type with its schema), LevelService.ts, useLevels.ts, LevelsBox.tsx, UsageDataEventName.ts; MockApiServiceProvider.ts is a test helper. (2) Signature step (see the S4 decision): the members as declared; RemoveLevelAbove and AddLevelAbove answer NotFound; LevelView.UnitCount stays 0; UnitSaveOutcome.LevelRemoved and ChangedMeanwhile are never produced; LevelsController DELETE levels/{level} and POST levels with the System Admin guard map Done to 204 and 201, NotFound to 404 level-not-found, StillHoldsUnits to 409 level-holds-units, AlreadyThere to 409 level-exists, ChangedMeanwhile to 409 level-changed-meanwhile, and DELETE levels/Team to 400 leaf-level-cannot-be-removed; the frontend schema, service calls rejecting, the usage name and the mock as declared. Follow-up: the oracle compiles and fails on removal, add-back and the refused create.
 ```
 
 ```text
-Overview delete flow for Teams and Portfolios unchanged
+Overview delete flow for Teams and Portfolios, every existing endpoint and usage name unchanged
 ```
 
 Lighthouse\.Frontend\/src\/pages\/Overview\/OverviewDashboard\.test\.tsx
@@ -3596,6 +3608,7 @@ Lighthouse\.Frontend\/src\/pages\/Overview\/OverviewDashboard\.test\.tsx
 
 ```text
 pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Overview
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~LevelsShownTest|FullyQualifiedName~RenameLevelTest
 ```
 
 #### Records
@@ -3616,6 +3629,18 @@ GET levels gains UnitCount per level (LevelView additive member, filled by Organ
 
 ```text
 Type lines appear in the upgrade notes only while level 2 exists (S2 decision): S2 cannot build the removed state, so the S4 oracle pins it: after RemoveLevelAbove, IOrganisationStructureQuery.UpgradeNotes answers no TypesOnBothLevels line even where a connection mapping still lists a type on both levels, and after AddLevelAbove the undismissed lines return.
+```
+
+```text
+Signatures the S4 oracle compiles against (production code, owned by the crafter): LevelRemoved(string Level) : IDomainEvent, sealed record in Contracts/LevelRemoved.cs; ILevelAdministration Task<LevelWriteOutcome> RemoveLevelAbove() and Task<LevelWriteOutcome> AddLevelAbove(), no CancellationToken like the other members; LevelWriteOutcome gains StillHoldsUnits(int Count, string UnitPlural) and AlreadyThere, with Done for success and NotFound when there is no level above to remove; LevelView gains public int UnitCount { get; init; } (0 by default, so existing constructions compile); UnitSaveOutcome gains LevelRemoved and ChangedMeanwhile without parameters; LevelsController gains DELETE levels/{level} and POST levels with RbacGuard SystemAdmin and no licence guard. Frontend: LevelSchema gains unitCount, an integer >= 0; ILevelService gains removeLevelAbove(): Promise<void> and addLevelAbove(): Promise<void>; UsageDataEventName gains LevelRemoved, backend enum value 35; src/tests/MockApiServiceProvider.ts answers both calls and gives each level a unitCount.
+```
+
+```text
+Refusal bodies keep the RefusedWithCode shape (code discriminates, the sentence a person reads is detail), in the configured words: 409 level-holds-units, detail Delete the {n} {Portfolios} first to remove this level.; 409 level-removed on POST portfolios, detail There is no {Portfolio} level. A System Admin adds it back in Organization, Structure & terms.; 409 level-exists, detail The level above {Teams} exists already.; 404 level-not-found on DELETE levels/Portfolio with no level above, detail There is no level above {Teams} to remove.; 400 leaf-level-cannot-be-removed on DELETE levels/Team, detail The level where the work is done cannot be removed.; 409 level-changed-meanwhile, detail Someone changed the levels meanwhile. Load them again and retry. The disabled Remove shows its reason (Delete the {n} {Portfolios} first to remove this level.) in a tooltip, as the Premium Edit does. The confirmation dialog buttons are named Remove and Cancel.
+```
+
+```text
+Removal order in LevelAdministrationService.RemoveLevelAbove: LoadForChange (no level above: NotFound), count the units on level 2 through IUnitDirectory, ask OrganisationStructure.RemoveLevelAbove(count) (a count above 0: StillHoldsUnits), then SaveIfUnchanged; a lost compare-and-set answers ChangedMeanwhile without retry (D6). So a Portfolio create committed before the count yields StillHoldsUnits and one committed between the count and the compare-and-set yields ChangedMeanwhile; both refuse and keep the Portfolio, which is the invariant the model checks, and the oracle may accept either.
 ```
 
 ##### Constraints
@@ -3916,6 +3941,16 @@ Changed
 
 ```text
 Lists the new name-only usage event, as every emitting slice does.
+```
+
+frontend test helper
+
+Lighthouse\.Frontend\/src\/tests\/MockApiServiceProvider\.ts\:1
+
+Changed
+
+```text
+Every frontend test using the mock gets the two calls and unitCount 0 by default; no test changes behaviour
 ```
 
 ##### Agreement
