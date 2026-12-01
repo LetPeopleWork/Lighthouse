@@ -1,10 +1,226 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F476",
+"test": "The_levels_read_in_their_order_with_the_words_the_organisation_gave_them",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LevelsShownTest.cs"
+},
+"expected": "F474",
+"stimulus": "F473",
+"user_result": "F475"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F480",
+"test": "Before_the_levels_are_built_the_read_says_they_are_not_built_rather_than_answering_no_levels",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LevelsShownTest.cs"
+},
+"expected": "F478",
+"stimulus": "F477",
+"user_result": "F479"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L10",
+"L10/F431"
+],
+"still_passes_if": "F484",
+"test": "Terminology_answers_each_structure_word_as_the_levels_name_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LevelsShownTest.cs"
+},
+"expected": "F482",
+"stimulus": "F481",
+"user_result": "F483"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F488",
+"test": "Structure & terms tab is the Organization tab that was called Terminology, at the same address",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.test.tsx"
+},
+"expected": "F486",
+"stimulus": "F485",
+"user_result": "F487"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F492",
+"test": "Structure & terms tab shows the two levels in the words the levels hold, read-only, above the Terminology list",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.test.tsx"
+},
+"expected": "F490",
+"stimulus": "F489",
+"user_result": "F491"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F496",
+"test": "Structure & terms tab dims the Levels box under a spinner and shows no names while the levels are on their way",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.test.tsx"
+},
+"expected": "F494",
+"stimulus": "F493",
+"user_result": "F495"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F500",
+"test": "Structure & terms tab says the levels could not be loaded, never no levels, and Try again loads them",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.test.tsx"
+},
+"expected": "F498",
+"stimulus": "F497",
+"user_result": "F499"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F504",
+"test": "OrganisationSetupModuleBoundariesArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F502",
+"stimulus": "F501",
+"user_result": "F503"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F506",
+"test": "DomainEventsLiveWithTheirPublisherArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventsLiveWithTheirPublisherArchUnitTest.cs"
+},
+"expected": "F505",
+"stimulus": "F501",
+"user_result": "F503"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F508",
+"test": "RepositoryLeakRatchetArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs"
+},
+"expected": "F507",
+"stimulus": "F501",
+"user_result": "F503"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F510",
+"test": "UsageDataPayloadPurityTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UsageDataPayloadPurityTest.cs"
+},
+"expected": "F509",
+"stimulus": "F501",
+"user_result": "F503"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F524",
+"test": "A_signed_in_user_who_is_no_admin_reads_the_two_levels_in_their_order",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs"
+},
+"expected": "F522",
+"stimulus": "F521",
+"user_result": "F523"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F528",
+"test": "A_signed_out_caller_is_turned_away",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs"
+},
+"expected": "F526",
+"stimulus": "F525",
+"user_result": "F527"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F532",
+"test": "Before_the_levels_are_built_the_read_is_answered_503_levels_not_built",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs"
+},
+"expected": "F530",
+"stimulus": "F529",
+"user_result": "F531"
+}
+]
+},
 "counters": {
 "B": 3,
 "C": 2,
 "D": 14,
 "E": 15,
-"F": 472,
+"F": 532,
 "K": 8,
 "L": 10,
 "N": 5,
@@ -284,7 +500,7 @@
 "S3",
 "S4"
 ],
-"text": "F29"
+"text": "F515"
 },
 {
 "id": "D11",
@@ -775,7 +991,7 @@
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LevelsShownTest.cs",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Frontend/src/models/Settings/settingsAreas.test.ts",
-"move": "F405",
+"move": "F518",
 "preserved": "F406",
 "verification": [
 "pnpm --dir Lighthouse.Frontend exec vitest run src/models/Settings"
@@ -866,6 +1082,12 @@
 "kind": "frontend module",
 "locator": "Lighthouse.Frontend/src/hooks/useLevels.ts:1",
 "reason": "F425"
+},
+{
+"decision": "Changed",
+"kind": "backend module",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/TerminologyService.cs:16",
+"reason": "F520"
 }
 ],
 "laws": [
@@ -951,11 +1173,18 @@
 "locator": "Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts:80",
 "reason": "F415",
 "symbol": "ApiServiceContext"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/TerminologyService.cs:66",
+"reason": "F519",
+"symbol": "AnsweredFrom"
 }
 ]
 },
 "supports": [
-"Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.test.tsx"
+"Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.test.tsx",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs"
 ],
 "targets": [
 {
@@ -997,11 +1226,17 @@
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts",
 "reason": "F401"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/TerminologyService.cs",
+"reason": "F517"
 }
 ],
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~LevelsShownTest",
-"pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/LevelsBox.test.tsx"
+"pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/LevelsBox.test.tsx",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~LevelsWireContractTest"
 ]
 },
 "S2": {
@@ -1636,7 +1871,7 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/TerminologyService.cs",
-"reason": "F248"
+"reason": "F516"
 },
 {
 "change": "Extend",
@@ -2440,7 +2675,6 @@
 "F245": "Structure with its read token",
 "F246": "CAS save in one transaction",
 "F247": "Domain event",
-"F248": "Refuses the eight keys; answers them from the level even when the row is empty; marks namesALevel",
 "F249": "UpdateTerminology returns TerminologyUpdateOutcome",
 "F250": "Closed outcome",
 "F251": "Rows of one level to dual-write; RenameTheLevelsOf removed",
@@ -2485,7 +2719,6 @@
 "F287": "New file, no existing consumer: Rename dialog.",
 "F288": "renameLevel; its consumers are covered by the slice oracle and the impact rows of the shared contracts.",
 "F289": "LevelRenamed name; its consumers are covered by the slice oracle and the impact rows of the shared contracts.",
-"F29": "Loading and failure looks: Levels box (S1) reuses WidgetBody from pages/Common/MetricsView/WidgetShell.tsx with status loading (dimmed, small spinner, no names), failed (Could not load the levels. with Try again calling askAgain) and ready. After the upgrade box (S2): nothing while loading, nothing with no lines, one line Could not load the upgrade notes. with Try again on failure. Rename dialog (S3): opens with the names the box already holds (no fetch), Save disabled while saving, a failed save keeps the dialog open with Could not save. Try again. Remove and Add (S4): disabled while the levels load or the write runs; a failed write shows Could not save. Try again. in the confirmation or under the box, and a refusal because the level holds units refetches the levels so the disabled reason shows the current count. Surfaces that hide Portfolios read useLevels() and keep their two-level look while it loads or fails, so an install with two levels never flashes a Teams-only screen.",
 "F290": "namesALevel in the schema; its consumers are covered by the slice oracle and the impact rows of the shared contracts.",
 "F291": "Hides entries that name a level; its consumers are covered by the slice oracle and the impact rows of the shared contracts.",
 "F292": "Lists the new name-only usage event, as every emitting slice does.",
@@ -2614,7 +2847,6 @@
 "F402": "Backend: a seeded structure whose levels were renamed through the structure store (Squad/Squads, Task/Tasks on level 1), read through IOrganisationStructureQuery.Structure as LevelsController answers it. Frontend: render the Structure & terms tab with a LevelService that answers two levels, that never answers, and that fails then succeeds on Try again.",
 "F403": "Backend answers two levels in ordinal order with the renamed words on level 1 and Portfolio/Portfolios, Feature/Features on level 2. The tab is labelled Structure & terms; the box reads Your organization has two levels. and one row per level: 1, Squad · Squads, Task · Tasks, Where the work is done; 2, Portfolio · Portfolios, Feature · Features, Groups the level below; no types column and no Edit. While loading: the box is dimmed under a spinner and shows no names. On failure: Could not load the levels. with Try again, which loads the levels.",
 "F404": "A box that renders default words instead of the stored ones, an empty box or names while loading, a failure that looks like no levels, or a tab still labelled Terminology.",
-"F405": "L1 file layout, one decision per touched file. models/Settings/settingsAreas.ts holds several types that are not variants of one sum type (SettingsAreaSlug, SettingsTabSlug, SettingsAccess, WhoMayOpen, SettingsArea, SettingsTab): split-now, moving SettingsArea with SettingsAreaSlug to models/Settings/SettingsArea.ts, SettingsTab with SettingsTabSlug and WhoMayOpen to models/Settings/SettingsTab.ts, SettingsAccess to models/Settings/SettingsAccess.ts, leaving the constants and functions in settingsAreas.ts and updating importers, in a separate refactor commit before the label change it eases. TerminologyTab.tsx: not-applicable, one component. ApiServiceContext.ts: not-applicable, one interface with its context and factory. LevelController/LevelsBox/LevelService/Level/useLevels: not-applicable, new files with one type each.",
 "F406": "Every settings route, tab order, label and access rule unchanged",
 "F407": "Already returns the levels as LevelView; GET levels is a translation of it.",
 "F408": "The Organization tab that becomes Structure & terms; a new tab would split levels and terms that the walk-through put together.",
@@ -2689,13 +2921,69 @@
 "F470": "Does not see a free-tier add, or seeded names versus previously renamed words.",
 "F471": "While level 2 is removed no screen offers Portfolios, Features or Deliveries, creating a Portfolio is refused, and Teams keep throughput, flow metrics and forecasts unchanged.",
 "F472": "Does not see every screen and navigation entry, nor numeric equality of Team metrics before and after.",
+"F473": "The application has started and level 1 was renamed Squad, Squads, Task, Tasks; the levels are read as GET levels answers them.",
+"F474": "Two levels in ordinal order: level 1 Squad, Squads, Task, Tasks; level 2 Portfolio, Portfolios, Feature, Features.",
+"F475": "Any signed-in user gets the levels in the organization's own words.",
+"F476": "The levels controller is missing or not open to every signed-in user; this read sits below the route.",
+"F477": "The levels are read before the start-up step has built them.",
+"F478": "The read says the levels are not built, not an empty list of levels.",
+"F479": "The Levels box can show its failure look instead of an organization with no levels.",
 "F48": "AppSettingStore holds one string per key; a set of (connection, type) pairs encoded into one string would need parsing and a read-modify-write race. A small table with a unique index makes a second dismissal a no-op.",
+"F480": "The controller maps not built to 200 with no levels instead of 503 levels-not-built.",
+"F481": "100 seeded cases: both levels renamed with generated names of letters, digits, spaces and accented letters, and each of the eight Terminology rows left empty or holding another word; the first case leaves all rows empty.",
+"F482": "Terminology answers every one of the eight structure words exactly as the levels name it, and the levels hold the given names.",
+"F483": "Every screen shows the words the levels hold, also where the Terminology row is empty.",
+"F484": "Terminology answers from the level only for rows that hold a value outside the generated domain, such as names longer than 40 characters.",
+"F485": "Look up the Organization tab at the address terminology and at its earlier address configuration.",
+"F486": "The tab is labelled Structure & terms, keeps its address and its test id, and the earlier address still opens it.",
+"F487": "The person finds levels and terms on one tab named Structure & terms, with every old link still working.",
+"F488": "A second tab named Structure & terms is added while the old Terminology tab stays; the lookup by address would then still find the old one and fail, so it is caught.",
+"F489": "Open Structure & terms while the levels answer level 1 Squad, Squads, Task, Tasks and level 2 Portfolio, Portfolios, Feature, Features, and Terminology holds its default words.",
 "F49": "TerminologyController serves terms, not levels; levels are a resource of their own (GET, PUT names, DELETE, POST) and a separate controller keeps each under one route.",
+"F490": "Your organization has two levels. One row per level: 1, Squad · Squads, Task · Tasks, Where the work is done; 2, Portfolio · Portfolios, Feature · Features, Groups the level below. No Team · Teams, no Edit, no types column; the box sits above the Terminology list.",
+"F491": "The person sees the structure Lighthouse holds in their own words, read-only.",
+"F492": "Rows listed with level 2 first; the order of rows is not promised, so it is accepted.",
+"F493": "Open Structure & terms while the levels never answer.",
+"F494": "A spinner shows, the box is dimmed, no unit or item names and no failure message show.",
+"F495": "On a slow connection the person sees the box loading, never seeded or stale names as if loaded.",
+"F496": "The dimmed element is another element on the tab rather than the Levels box; the check finds any element at the loading opacity.",
+"F497": "Open Structure & terms while the levels fail once, then press Try again, after which they answer the two levels.",
+"F498": "Could not load the levels. with a Try again button and no names or two-levels sentence; after Try again the two levels show and the failure message is gone, the levels having been asked twice.",
+"F499": "A failed load never looks like an organization without levels, and Try again recovers.",
 "F5": "A System Admin with Premium renames a level: an Edit button per level row opens a 'Rename level N' dialog with the unit and the item, each singular and plural; one save per level publishes one LevelRenamed and every screen then shows the new words. An empty field disables Save with 'Needs a name'; a failed save keeps the dialog open with 'Could not save. Try again.' On the free tier the Edit button is disabled with the same Premium explanation the Terminology list shows; users who are not System Admins see no Edit. The Terminology list no longer lists the eight structure terms (Team, Teams, Work Item, Work Items, Portfolio, Portfolios, Feature, Features), and PUT /terminology refuses them; level names are written through PUT /levels/{id}/names, Premium and System Admin (slice 06, ADO Story 6488).",
 "F50": "The house keyed shared read with isFailed and askAgain; useLevels is one call to it, as useRbac is.",
+"F500": "Try again reloads the whole page instead of asking the levels again; the second ask is still counted.",
+"F501": "The existing architecture rule runs over every type of the backend after the slice.",
+"F502": "New types of the slice stay in their Organisation set-up layers.",
+"F503": "The structure stays owned by Organisation set-up, so later level changes land in one place.",
+"F504": "A type placed in a namespace the rule does not scan.",
+"F505": "Any domain event lives in the contracts of the context that publishes it.",
+"F506": "An event declared outside any module namespace the rule scans.",
+"F507": "No repository or database context is reached outside the module adapters.",
+"F508": "A database context reached through a type the ratchet already allows.",
+"F509": "Usage events stay name-only and go through the usage-data seam.",
 "F51": "Gives the dimmed-under-a-spinner and could-not-load looks CLAUDE.md asks to reuse.",
+"F510": "A usage event sent by a path the purity test does not scan.",
+"F515": "Loading and failure looks: Levels box (S1) reuses WidgetBody from pages/Common/MetricsView/WidgetShell.tsx for loading (dimmed, small spinner, no names) and ready only; its failure look is its own, Could not load the levels. with a Try again button calling askAgain, so WidgetShell and the copy of every other widget stay unchanged (WidgetBody offers Retry). After the upgrade box (S2): nothing while loading, nothing with no lines, one line Could not load the upgrade notes. with Try again on failure. Rename dialog (S3): opens with the names the box already holds (no fetch), Save disabled while saving, a failed save keeps the dialog open with Could not save. Try again. Remove and Add (S4): disabled while the levels load or the write runs; a failed write shows Could not save. Try again. in the confirmation or under the box, and a refusal because the level holds units refetches the levels so the disabled reason shows the current count. Surfaces that hide Portfolios read useLevels() and keep their two-level look while it loads or fails, so an install with two levels never flashes a Teams-only screen.",
+"F516": "Refuses the eight keys; marks namesALevel (answering them from the level is S1)",
+"F517": "GetAll answers the eight structure keys from the level whenever it exists, also for a row whose Value is empty (AnsweredFrom), so the words every screen renders come from the levels the box shows",
+"F518": "L1 file layout, one decision per touched file. models/Settings/settingsAreas.ts holds several types that are not variants of one sum type (SettingsAreaSlug, SettingsTabSlug, SettingsAccess, WhoMayOpen, SettingsArea, SettingsTab): split-now, moving SettingsArea with SettingsAreaSlug to models/Settings/SettingsArea.ts, SettingsTab with SettingsTabSlug and WhoMayOpen to models/Settings/SettingsTab.ts, SettingsAccess to models/Settings/SettingsAccess.ts, leaving the constants and functions in settingsAreas.ts and updating importers, in a separate refactor commit before the label change it eases. TerminologyTab.tsx: not-applicable, one component. ApiServiceContext.ts: not-applicable, one interface with its context and factory. TerminologyService.cs: not-applicable, one class. LevelsController.cs, LevelsBox.tsx, LevelService.ts, Level.ts, useLevels.ts: not-applicable, new files with one type each.",
+"F519": "The one place that answers a structure key; it already reads the level word and only needs to stop answering an empty row empty.",
 "F52": "The one writer of Portfolios (no other Add call site in the backend); the level-exists check and the CAS go here.",
+"F520": "GET terminology/all answers the level word for an empty structure row; screens read the same word they read today unless a level was renamed; TerminologyServiceWithLevelsTest rows that pin an empty answer move to the level word",
+"F521": "After the application has started, a signed-in viewer who is no admin asks GET levels under the latest and the v1 API.",
+"F522": "200 with a JSON list of two levels in ordinal order, keys Team and Portfolio, each carrying level, ordinal, unitSingular, unitPlural, itemSingular and itemPlural, named Team · Teams / Work Item · Work Items and Portfolio · Portfolios / Feature · Features.",
+"F523": "Any signed-in user, not only an admin, can read the levels the box shows.",
+"F524": "The route answers the seeded words while a renamed level holds others; the renamed words are pinned one layer below, at the read the route translates.",
+"F525": "A signed-out caller asks GET levels.",
+"F526": "401 or 403; the levels are not given out.",
+"F527": "Only signed-in users read the organization's structure.",
+"F528": "The route answers 403 instead of 401; either is accepted as a refusal.",
+"F529": "A signed-in viewer asks GET levels before the start-up step has built the levels.",
 "F53": "Lists the units of a level: S2 adds NeedsItemTypes to its view, S4 counts the Portfolios on level 2 with it.",
+"F530": "503 with the problem code levels-not-built, never 200 with an empty list.",
+"F531": "Before the upgrade has built the levels, the Levels box shows its failure look instead of an organization without levels.",
+"F532": "The problem message does not say that the start-up step builds the levels; only the status and code are pinned.",
 "F54": "Already decides a rename and refuses an empty name; S3 calls it.",
 "F55": "The Terminology list and its Premium explanation; S3 filters level entries and lends its Premium explanation to Edit.",
 "F56": "Already the start-up step that reconciles what an older release wrote; the S4 add-back repair belongs with it.",

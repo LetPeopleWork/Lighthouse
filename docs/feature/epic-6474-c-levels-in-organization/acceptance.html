@@ -156,6 +156,394 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The application has started and level 1 was renamed Squad, Squads, Task, Tasks; the levels are read as GET levels answers them.
+</code></pre>
+
+<pre><code>Two levels in ordinal order: level 1 Squad, Squads, Task, Tasks; level 2 Portfolio, Portfolios, Feature, Features.
+</code></pre>
+
+<pre><code>Any signed-in user gets the levels in the organization&#x27;s own words.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LevelsShownTest.cs</p>
+
+<p>The_levels_read_in_their_order_with_the_words_the_organisation_gave_them</p>
+
+<pre><code>The levels controller is missing or not open to every signed-in user; this read sits below the route.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The levels are read before the start-up step has built them.
+</code></pre>
+
+<pre><code>The read says the levels are not built, not an empty list of levels.
+</code></pre>
+
+<pre><code>The Levels box can show its failure look instead of an organization with no levels.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LevelsShownTest.cs</p>
+
+<p>Before_the_levels_are_built_the_read_says_they_are_not_built_rather_than_answering_no_levels</p>
+
+<pre><code>The controller maps not built to 200 with no levels instead of 503 levels-not-built.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>100 seeded cases: both levels renamed with generated names of letters, digits, spaces and accented letters, and each of the eight Terminology rows left empty or holding another word; the first case leaves all rows empty.
+</code></pre>
+
+<pre><code>Terminology answers every one of the eight structure words exactly as the levels name it, and the levels hold the given names.
+</code></pre>
+
+<pre><code>Every screen shows the words the levels hold, also where the Terminology row is empty.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LevelsShownTest.cs</p>
+
+<p>Terminology_answers_each_structure_word_as_the_levels_name_it</p>
+
+<pre><code>Terminology answers from the level only for rows that hold a value outside the generated domain, such as names longer than 40 characters.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Look up the Organization tab at the address terminology and at its earlier address configuration.
+</code></pre>
+
+<pre><code>The tab is labelled Structure &amp; terms, keeps its address and its test id, and the earlier address still opens it.
+</code></pre>
+
+<pre><code>The person finds levels and terms on one tab named Structure &amp; terms, with every old link still working.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.test.tsx</p>
+
+<p>Structure &amp; terms tab is the Organization tab that was called Terminology, at the same address</p>
+
+<pre><code>A second tab named Structure &amp; terms is added while the old Terminology tab stays; the lookup by address would then still find the old one and fail, so it is caught.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open Structure &amp; terms while the levels answer level 1 Squad, Squads, Task, Tasks and level 2 Portfolio, Portfolios, Feature, Features, and Terminology holds its default words.
+</code></pre>
+
+<pre><code>Your organization has two levels. One row per level: 1, Squad · Squads, Task · Tasks, Where the work is done; 2, Portfolio · Portfolios, Feature · Features, Groups the level below. No Team · Teams, no Edit, no types column; the box sits above the Terminology list.
+</code></pre>
+
+<pre><code>The person sees the structure Lighthouse holds in their own words, read-only.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.test.tsx</p>
+
+<p>Structure &amp; terms tab shows the two levels in the words the levels hold, read-only, above the Terminology list</p>
+
+<pre><code>Rows listed with level 2 first; the order of rows is not promised, so it is accepted.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open Structure &amp; terms while the levels never answer.
+</code></pre>
+
+<pre><code>A spinner shows, the box is dimmed, no unit or item names and no failure message show.
+</code></pre>
+
+<pre><code>On a slow connection the person sees the box loading, never seeded or stale names as if loaded.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.test.tsx</p>
+
+<p>Structure &amp; terms tab dims the Levels box under a spinner and shows no names while the levels are on their way</p>
+
+<pre><code>The dimmed element is another element on the tab rather than the Levels box; the check finds any element at the loading opacity.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open Structure &amp; terms while the levels fail once, then press Try again, after which they answer the two levels.
+</code></pre>
+
+<pre><code>Could not load the levels. with a Try again button and no names or two-levels sentence; after Try again the two levels show and the failure message is gone, the levels having been asked twice.
+</code></pre>
+
+<pre><code>A failed load never looks like an organization without levels, and Try again recovers.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.test.tsx</p>
+
+<p>Structure &amp; terms tab says the levels could not be loaded, never no levels, and Try again loads them</p>
+
+<pre><code>Try again reloads the whole page instead of asking the levels again; the second ask is still counted.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The existing architecture rule runs over every type of the backend after the slice.
+</code></pre>
+
+<pre><code>New types of the slice stay in their Organisation set-up layers.
+</code></pre>
+
+<pre><code>The structure stays owned by Organisation set-up, so later level changes land in one place.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs</p>
+
+<p>OrganisationSetupModuleBoundariesArchUnitTest</p>
+
+<pre><code>A type placed in a namespace the rule does not scan.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The existing architecture rule runs over every type of the backend after the slice.
+</code></pre>
+
+<pre><code>Any domain event lives in the contracts of the context that publishes it.
+</code></pre>
+
+<pre><code>The structure stays owned by Organisation set-up, so later level changes land in one place.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventsLiveWithTheirPublisherArchUnitTest.cs</p>
+
+<p>DomainEventsLiveWithTheirPublisherArchUnitTest</p>
+
+<pre><code>An event declared outside any module namespace the rule scans.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The existing architecture rule runs over every type of the backend after the slice.
+</code></pre>
+
+<pre><code>No repository or database context is reached outside the module adapters.
+</code></pre>
+
+<pre><code>The structure stays owned by Organisation set-up, so later level changes land in one place.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs</p>
+
+<p>RepositoryLeakRatchetArchUnitTest</p>
+
+<pre><code>A database context reached through a type the ratchet already allows.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The existing architecture rule runs over every type of the backend after the slice.
+</code></pre>
+
+<pre><code>Usage events stay name-only and go through the usage-data seam.
+</code></pre>
+
+<pre><code>The structure stays owned by Organisation set-up, so later level changes land in one place.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UsageDataPayloadPurityTest.cs</p>
+
+<p>UsageDataPayloadPurityTest</p>
+
+<pre><code>A usage event sent by a path the purity test does not scan.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>After the application has started, a signed-in viewer who is no admin asks GET levels under the latest and the v1 API.
+</code></pre>
+
+<pre><code>200 with a JSON list of two levels in ordinal order, keys Team and Portfolio, each carrying level, ordinal, unitSingular, unitPlural, itemSingular and itemPlural, named Team · Teams / Work Item · Work Items and Portfolio · Portfolios / Feature · Features.
+</code></pre>
+
+<pre><code>Any signed-in user, not only an admin, can read the levels the box shows.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs</p>
+
+<p>A_signed_in_user_who_is_no_admin_reads_the_two_levels_in_their_order</p>
+
+<pre><code>The route answers the seeded words while a renamed level holds others; the renamed words are pinned one layer below, at the read the route translates.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A signed-out caller asks GET levels.
+</code></pre>
+
+<pre><code>401 or 403; the levels are not given out.
+</code></pre>
+
+<pre><code>Only signed-in users read the organization&#x27;s structure.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs</p>
+
+<p>A_signed_out_caller_is_turned_away</p>
+
+<pre><code>The route answers 403 instead of 401; either is accepted as a refusal.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A signed-in viewer asks GET levels before the start-up step has built the levels.
+</code></pre>
+
+<pre><code>503 with the problem code levels-not-built, never 200 with an empty list.
+</code></pre>
+
+<pre><code>Before the upgrade has built the levels, the Levels box shows its failure look instead of an organization without levels.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelsWireContractTest.cs</p>
+
+<p>Before_the_levels_are_built_the_read_is_answered_503_levels_not_built</p>
+
+<pre><code>The problem message does not say that the start-up step builds the levels; only the status and code are pinned.
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
 
 <h2>Expectations</h2>

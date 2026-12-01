@@ -73,7 +73,7 @@ Governed slices: S1, S2, S3, S4
 #### D10
 
 ```text
-Loading and failure looks: Levels box (S1) reuses WidgetBody from pages/Common/MetricsView/WidgetShell.tsx with status loading (dimmed, small spinner, no names), failed (Could not load the levels. with Try again calling askAgain) and ready. After the upgrade box (S2): nothing while loading, nothing with no lines, one line Could not load the upgrade notes. with Try again on failure. Rename dialog (S3): opens with the names the box already holds (no fetch), Save disabled while saving, a failed save keeps the dialog open with Could not save. Try again. Remove and Add (S4): disabled while the levels load or the write runs; a failed write shows Could not save. Try again. in the confirmation or under the box, and a refusal because the level holds units refetches the levels so the disabled reason shows the current count. Surfaces that hide Portfolios read useLevels() and keep their two-level look while it loads or fails, so an install with two levels never flashes a Teams-only screen.
+Loading and failure looks: Levels box (S1) reuses WidgetBody from pages/Common/MetricsView/WidgetShell.tsx for loading (dimmed, small spinner, no names) and ready only; its failure look is its own, Could not load the levels. with a Try again button calling askAgain, so WidgetShell and the copy of every other widget stay unchanged (WidgetBody offers Retry). After the upgrade box (S2): nothing while loading, nothing with no lines, one line Could not load the upgrade notes. with Try again on failure. Rename dialog (S3): opens with the names the box already holds (no fetch), Save disabled while saving, a failed save keeps the dialog open with Could not save. Try again. Remove and Add (S4): disabled while the levels load or the write runs; a failed write shows Could not save. Try again. in the confirmation or under the box, and a refusal because the level holds units refetches the levels so the disabled reason shows the current count. Surfaces that hide Portfolios read useLevels() and keep their two-level look while it loads or fails, so an install with two levels never flashes a Teams-only screen.
 ```
 Governed slices: S1, S2, S3, S4
 
@@ -1361,6 +1361,14 @@ Extend
 Registers levelService
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/TerminologyService\.cs
+
+Extend
+
+```text
+GetAll answers the eight structure keys from the level whenever it exists, also for a row whose Value is empty (AnsweredFrom), so the words every screen renders come from the levels the box shows
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LevelsShownTest\.cs
 
 #### Verification
@@ -1368,11 +1376,14 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/Level
 ```text
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~LevelsShownTest
 pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/LevelsBox.test.tsx
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~LevelsWireContractTest
 ```
 
 #### Supports
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.test\.tsx
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/LevelsWireContractTest\.cs
 
 None.
 
@@ -1399,7 +1410,7 @@ P1
 #### Prefactoring
 
 ```text
-L1 file layout, one decision per touched file. models/Settings/settingsAreas.ts holds several types that are not variants of one sum type (SettingsAreaSlug, SettingsTabSlug, SettingsAccess, WhoMayOpen, SettingsArea, SettingsTab): split-now, moving SettingsArea with SettingsAreaSlug to models/Settings/SettingsArea.ts, SettingsTab with SettingsTabSlug and WhoMayOpen to models/Settings/SettingsTab.ts, SettingsAccess to models/Settings/SettingsAccess.ts, leaving the constants and functions in settingsAreas.ts and updating importers, in a separate refactor commit before the label change it eases. TerminologyTab.tsx: not-applicable, one component. ApiServiceContext.ts: not-applicable, one interface with its context and factory. LevelController/LevelsBox/LevelService/Level/useLevels: not-applicable, new files with one type each.
+L1 file layout, one decision per touched file. models/Settings/settingsAreas.ts holds several types that are not variants of one sum type (SettingsAreaSlug, SettingsTabSlug, SettingsAccess, WhoMayOpen, SettingsArea, SettingsTab): split-now, moving SettingsArea with SettingsAreaSlug to models/Settings/SettingsArea.ts, SettingsTab with SettingsTabSlug and WhoMayOpen to models/Settings/SettingsTab.ts, SettingsAccess to models/Settings/SettingsAccess.ts, leaving the constants and functions in settingsAreas.ts and updating importers, in a separate refactor commit before the label change it eases. TerminologyTab.tsx: not-applicable, one component. ApiServiceContext.ts: not-applicable, one interface with its context and factory. TerminologyService.cs: not-applicable, one class. LevelsController.cs, LevelsBox.tsx, LevelService.ts, Level.ts, useLevels.ts: not-applicable, new files with one type each.
 ```
 
 ```text
@@ -1516,6 +1527,16 @@ Extend
 The existing owner of this responsibility is extended: Registers levelService.
 ```
 
+AnsweredFrom
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/TerminologyService\.cs\:66
+
+Extend
+
+```text
+The one place that answers a structure key; it already reads the level word and only needs to stop answering an empty row empty.
+```
+
 ##### Impact
 
 http endpoint
@@ -1616,6 +1637,16 @@ Changed
 
 ```text
 New file, no existing consumer: The one shared levels read (usePageFreshQuery, key levels).
+```
+
+backend module
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/TerminologyService\.cs\:16
+
+Changed
+
+```text
+GET terminology/all answers the level word for an empty structure row; screens read the same word they read today unless a level was renamed; TerminologyServiceWithLevelsTest rows that pin an empty answer move to the level word
 ```
 
 ##### Agreement
@@ -2434,7 +2465,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Applicatio
 Extend
 
 ```text
-Refuses the eight keys; answers them from the level even when the row is empty; marks namesALevel
+Refuses the eight keys; marks namesALevel (answering them from the level is S1)
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/ITerminologyService\.cs
