@@ -42,7 +42,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             var connectionNames = await noteSources.ConnectionNames(cancellationToken);
             string NameOf(int connectionId) => connectionNames.GetValueOrDefault(connectionId, string.Empty);
 
-            var needsItemTypes = await noteSources.UnitsReadingNoTypes(cancellationToken);
+            var unitsReadingNoTypes = await noteSources.UnitsReadingNoTypes(cancellationToken);
+            var needsItemTypes = unitsReadingNoTypes.Select(unit => new NeedsItemTypesNote(unit.Level, unit.Id, unit.Name, NameOf(unit.ConnectionId)));
 
             var dismissed = await dismissalStore.All(cancellationToken);
             var mappings = await mappingStore.All(cancellationToken);
