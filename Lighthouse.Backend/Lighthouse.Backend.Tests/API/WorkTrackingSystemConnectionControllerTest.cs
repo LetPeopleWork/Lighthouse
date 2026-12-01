@@ -220,8 +220,8 @@ namespace Lighthouse.Backend.Tests.API
         public async Task DeleteWorkTrackingSystemConnection_ReferencedByTeam_ReturnsConflictAsync()
         {
             repositoryMock.Setup(x => x.Exists(12)).Returns(true);
-            teamRepositoryMock.Setup(x => x.Exists(It.IsAny<Expression<Func<Team, bool>>>())).Returns(true);
-            portfolioRepositoryMock.Setup(x => x.Exists(It.IsAny<Expression<Func<Portfolio, bool>>>())).Returns(false);
+            teamRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Team, bool>>>())).Returns(new[] { new Team() }.AsQueryable());
+            portfolioRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Portfolio, bool>>>())).Returns(Array.Empty<Portfolio>().AsQueryable());
 
             var subject = CreateSubject();
 
@@ -242,8 +242,8 @@ namespace Lighthouse.Backend.Tests.API
         public async Task DeleteWorkTrackingSystemConnection_ReferencedByPortfolio_ReturnsConflictAsync()
         {
             repositoryMock.Setup(x => x.Exists(12)).Returns(true);
-            teamRepositoryMock.Setup(x => x.Exists(It.IsAny<Expression<Func<Team, bool>>>())).Returns(false);
-            portfolioRepositoryMock.Setup(x => x.Exists(It.IsAny<Expression<Func<Portfolio, bool>>>())).Returns(true);
+            teamRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Team, bool>>>())).Returns(Array.Empty<Team>().AsQueryable());
+            portfolioRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Portfolio, bool>>>())).Returns(new[] { new Portfolio() }.AsQueryable());
 
             var subject = CreateSubject();
 

@@ -56,8 +56,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         // Feature ranking writes its ranks in one transaction. The list only shrinks.
         private static readonly string[] EdgesOfTheApplicationBelowItOrIntoDownstreamContexts =
         [
-            "Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.ConnectionSaveService -> Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions",
-            "Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.ConnectionSaveService -> Microsoft.EntityFrameworkCore.Query.IIncludableQueryable`2",
             "Lighthouse.Backend.Modules.OrganisationSetup.Application.FeatureRankingService -> Lighthouse.Backend.Data.LighthouseAppContext",
             "Lighthouse.Backend.Modules.OrganisationSetup.Application.FeatureRankingService -> Microsoft.EntityFrameworkCore.DbContext",
             "Lighthouse.Backend.Modules.OrganisationSetup.Application.FeatureRankingService -> Microsoft.EntityFrameworkCore.DbSet`1",

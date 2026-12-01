@@ -29,12 +29,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
                 .Include(portfolio => portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions)];
 
         public bool AnyOnConnection(int connectionId)
-        {
-            var usedByATeam = teams.Exists(team => team.WorkTrackingSystemConnectionId == connectionId);
-            var usedByAPortfolio = portfolios.Exists(portfolio => portfolio.WorkTrackingSystemConnectionId == connectionId);
-
-            return usedByATeam || usedByAPortfolio;
-        }
+            => teams.GetAllByPredicate(team => team.WorkTrackingSystemConnectionId == connectionId).Any()
+                || portfolios.GetAllByPredicate(portfolio => portfolio.WorkTrackingSystemConnectionId == connectionId).Any();
 
         public IReadOnlyDictionary<int, int> TeamCountsByConnection() => CountByConnection(teams);
 

@@ -74,12 +74,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             new(Architecture + "RefinementModuleBoundariesArchUnitTest.cs",
                 "Lighthouse.Backend.Services.Interfaces.IBlackoutPeriodService",
                 "Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IBlackoutPeriodService", MayLeave: true),
-            new(Architecture + "RepositoryLeakRatchetArchUnitTest.cs",
-                "Services/Implementation/Connections/ConnectionSaveService.cs",
-                NewApplicationFolder + "Connections/ConnectionSaveService.cs"),
-            new(Architecture + "RepositoryLeakRatchetArchUnitTest.cs",
-                "Services/Implementation/WorkTrackingSystemConnectionUsage.cs",
-                NewApplicationFolder + "Connections/WorkTrackingSystemConnectionUsage.cs"),
 
             new(Architecture + "AccessModuleBoundariesArchUnitTest.cs",
                 "Lighthouse.Backend.Services.Interfaces.IAppSettingService",

@@ -104,7 +104,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void GetAllByPredicate_IsCalledOnlyFromTheFilesOnTheList()
         {
-            Assert.That(FilesThatCallGetAllByPredicate, Has.Length.EqualTo(12).And.Unique);
+            Assert.That(FilesThatCallGetAllByPredicate, Has.Length.EqualTo(10).And.Unique);
 
             var callers = GetAllByPredicateCallSites(ProductionSource.Files())
                 .Select(site => site[..site.LastIndexOf(':')])
