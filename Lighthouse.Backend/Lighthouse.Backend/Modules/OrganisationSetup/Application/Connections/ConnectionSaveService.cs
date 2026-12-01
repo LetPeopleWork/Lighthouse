@@ -94,20 +94,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
         }
 
         private List<OwnerNamingFields> WhatEachTeamOwnsOn(int connectionId)
-            => [.. unitReader.TeamsStoredOnConnection(connectionId)
-                .OrderBy(team => team.Id)
-                .Select(team => new OwnerNamingFields(team.Name, [.. team.ParentSources?.AdditionalFieldIds() ?? [], team.OwnEstimationAdditionalFieldDefinitionId]))];
+            => [.. unitReader.TeamOwnershipOnConnection(connectionId).Select(team => new OwnerNamingFields(team.Name, team.OwnFieldIds))];
 
         private List<OwnerNamingFields> WhatEachPortfolioOwnsOn(int connectionId)
-            => [.. unitReader.PortfoliosStoredOnConnection(connectionId)
-                .OrderBy(portfolio => portfolio.Id)
-                .Select(portfolio => new OwnerNamingFields(portfolio.Name, [
-                    .. portfolio.ParentSources?.AdditionalFieldIds() ?? [],
-                    portfolio.OwnDependencyOverrideAdditionalFieldDefinitionId,
-                    portfolio.OwnSizeEstimateAdditionalFieldDefinitionId,
-                    portfolio.OwnFeatureOwnerAdditionalFieldDefinitionId,
-                    portfolio.OwnEstimationAdditionalFieldDefinitionId,
-                ]))];
+            => [.. unitReader.PortfolioOwnershipOnConnection(connectionId).Select(portfolio => new OwnerNamingFields(portfolio.Name, portfolio.OwnFieldIds))];
 
         private async Task PointTheDefaultsAtTheFieldsAddedInThisSave(ConnectionSaveHandle handle)
         {

@@ -28,6 +28,34 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
                 .AsNoTracking()
                 .Include(portfolio => portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions)];
 
+        public IReadOnlyList<UnitOwnedFields> TeamOwnershipOnConnection(int connectionId)
+            => [.. teams.GetAllByPredicate(team => team.WorkTrackingSystemConnectionId == connectionId)
+                .OrderBy(team => team.Id)
+                .Select(team => new { team.Name, team.ParentSources, team.OwnEstimationAdditionalFieldDefinitionId })
+                .AsEnumerable()
+                .Select(team => new UnitOwnedFields(team.Name, [.. team.ParentSources?.AdditionalFieldIds() ?? [], team.OwnEstimationAdditionalFieldDefinitionId]))];
+
+        public IReadOnlyList<UnitOwnedFields> PortfolioOwnershipOnConnection(int connectionId)
+            => [.. portfolios.GetAllByPredicate(portfolio => portfolio.WorkTrackingSystemConnectionId == connectionId)
+                .OrderBy(portfolio => portfolio.Id)
+                .Select(portfolio => new
+                {
+                    portfolio.Name,
+                    portfolio.ParentSources,
+                    portfolio.OwnDependencyOverrideAdditionalFieldDefinitionId,
+                    portfolio.OwnSizeEstimateAdditionalFieldDefinitionId,
+                    portfolio.OwnFeatureOwnerAdditionalFieldDefinitionId,
+                    portfolio.OwnEstimationAdditionalFieldDefinitionId,
+                })
+                .AsEnumerable()
+                .Select(portfolio => new UnitOwnedFields(portfolio.Name, [
+                    .. portfolio.ParentSources?.AdditionalFieldIds() ?? [],
+                    portfolio.OwnDependencyOverrideAdditionalFieldDefinitionId,
+                    portfolio.OwnSizeEstimateAdditionalFieldDefinitionId,
+                    portfolio.OwnFeatureOwnerAdditionalFieldDefinitionId,
+                    portfolio.OwnEstimationAdditionalFieldDefinitionId,
+                ]))];
+
         public bool AnyOnConnection(int connectionId)
             => teams.GetAllByPredicate(team => team.WorkTrackingSystemConnectionId == connectionId).Any()
                 || portfolios.GetAllByPredicate(portfolio => portfolio.WorkTrackingSystemConnectionId == connectionId).Any();

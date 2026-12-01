@@ -4,8 +4,6 @@ using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-using UnitPorts = Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistence.UnitReaderTest.UnitPorts;
-
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistence
 {
     /// <summary>

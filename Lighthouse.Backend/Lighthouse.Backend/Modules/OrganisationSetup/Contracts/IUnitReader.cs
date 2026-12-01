@@ -28,6 +28,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         /// <summary>The Portfolios stored on this connection as the database holds them: untracked, with the connection's additional field definitions.</summary>
         IReadOnlyList<Portfolio> PortfoliosStoredOnConnection(int connectionId);
 
+        /// <summary>The name and own fields of each Team stored on this connection, in number order, read as a few columns.</summary>
+        IReadOnlyList<UnitOwnedFields> TeamOwnershipOnConnection(int connectionId);
+
+        /// <summary>The name and own fields of each Portfolio stored on this connection, in number order, read as a few columns.</summary>
+        IReadOnlyList<UnitOwnedFields> PortfolioOwnershipOnConnection(int connectionId);
+
         /// <summary>Whether any Team or Portfolio is stored on this connection.</summary>
         bool AnyOnConnection(int connectionId);
 
