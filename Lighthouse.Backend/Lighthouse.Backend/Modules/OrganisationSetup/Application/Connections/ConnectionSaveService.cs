@@ -3,7 +3,6 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
-using Microsoft.EntityFrameworkCore;
 using Lighthouse.Backend.Modules.WorkItems.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
@@ -12,8 +11,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
 {
     public class ConnectionSaveService(
         IRepository<WorkTrackingSystemConnection> connectionRepository,
-        IRepository<Team> teamRepository,
-        IRepository<Portfolio> portfolioRepository,
+        IUnitReader unitReader,
         IDomainEventDispatcher domainEventDispatcher,
         ITerminologyService terminologyService,
         ILogger<ConnectionSaveService> logger)
@@ -96,25 +94,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
         }
 
         private List<OwnerNamingFields> WhatEachTeamOwnsOn(int connectionId)
-            => [.. teamRepository.GetAllByPredicate(team => team.WorkTrackingSystemConnectionId == connectionId)
+            => [.. unitReader.TeamsStoredOnConnection(connectionId)
                 .OrderBy(team => team.Id)
-                .Select(team => new { team.Name, team.ParentSources, team.OwnEstimationAdditionalFieldDefinitionId })
-                .AsEnumerable()
                 .Select(team => new OwnerNamingFields(team.Name, [.. team.ParentSources?.AdditionalFieldIds() ?? [], team.OwnEstimationAdditionalFieldDefinitionId]))];
 
         private List<OwnerNamingFields> WhatEachPortfolioOwnsOn(int connectionId)
-            => [.. portfolioRepository.GetAllByPredicate(portfolio => portfolio.WorkTrackingSystemConnectionId == connectionId)
+            => [.. unitReader.PortfoliosStoredOnConnection(connectionId)
                 .OrderBy(portfolio => portfolio.Id)
-                .Select(portfolio => new
-                {
-                    portfolio.Name,
-                    portfolio.ParentSources,
-                    portfolio.OwnDependencyOverrideAdditionalFieldDefinitionId,
-                    portfolio.OwnSizeEstimateAdditionalFieldDefinitionId,
-                    portfolio.OwnFeatureOwnerAdditionalFieldDefinitionId,
-                    portfolio.OwnEstimationAdditionalFieldDefinitionId,
-                })
-                .AsEnumerable()
                 .Select(portfolio => new OwnerNamingFields(portfolio.Name, [
                     .. portfolio.ParentSources?.AdditionalFieldIds() ?? [],
                     portfolio.OwnDependencyOverrideAdditionalFieldDefinitionId,
@@ -249,16 +235,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
                 handle.DefaultBeforeSave(fieldDefault.Setting),
                 HeldOn(handle.Connection, fieldDefault),
                 owners,
-                fieldDefault.HeldFor == DefaultHeldFor.Teams
-                    ? FollowersIn(teamRepository, fieldDefault.Setting)
-                    : FollowersIn(portfolioRepository, fieldDefault.Setting));
+                FollowersIn(fieldDefault.HeldFor, fieldDefault.Setting));
         }
 
         // In the order the owners were created, which is the order an admin knows them by on their list.
-        private static Func<WorkTrackingSystemConnection, List<string>> FollowersIn<TOwner>(IRepository<TOwner> repository, ConnectionDefaultSetting setting)
-            where TOwner : WorkTrackingSystemOptionsOwner
-            => connection => [.. repository.GetAllByPredicate(owner => owner.WorkTrackingSystemConnectionId == connection.Id)
-                .AsEnumerable()
+        private Func<WorkTrackingSystemConnection, List<string>> FollowersIn(DefaultHeldFor heldFor, ConnectionDefaultSetting setting)
+            => connection => [.. OwnersStoredOn(heldFor, connection.Id)
                 .Where(owner => owner.FollowsConnectionDefault(setting))
                 .OrderBy(owner => owner.Id)
                 .Select(owner => owner.Name)];
@@ -315,23 +297,22 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
                     OwnersWhoseFetchMoved.Between(handle.PortfolioParentSourcesBeforeSave, WhatEachReadsItsParentFrom(portfolios)).Count));
         }
 
+        private IEnumerable<WorkTrackingSystemOptionsOwner> OwnersStoredOn(DefaultHeldFor heldFor, int connectionId)
+            => heldFor == DefaultHeldFor.Teams
+                ? unitReader.TeamsStoredOnConnection(connectionId)
+                : unitReader.PortfoliosStoredOnConnection(connectionId);
+
         // Read untracked, with the connection as it is stored: before the save, the edit this request is making
         // must not show yet, and after it, what counts is what the database now holds.
-        private List<Team> TeamsAsStoredOn(int connectionId)
-            => [.. teamRepository.GetAllByPredicate(team => team.WorkTrackingSystemConnectionId == connectionId)
-                .AsNoTracking()
-                .Include(team => team.WorkTrackingSystemConnection.AdditionalFieldDefinitions)];
+        private IReadOnlyList<Team> TeamsAsStoredOn(int connectionId) => unitReader.TeamsStoredOnConnection(connectionId);
 
-        private List<Portfolio> PortfoliosAsStoredOn(int connectionId)
-            => [.. portfolioRepository.GetAllByPredicate(portfolio => portfolio.WorkTrackingSystemConnectionId == connectionId)
-                .AsNoTracking()
-                .Include(portfolio => portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions)];
+        private IReadOnlyList<Portfolio> PortfoliosAsStoredOn(int connectionId) => unitReader.PortfoliosStoredOnConnection(connectionId);
 
-        private static Dictionary<int, string> WhatEachFetches<TOwner>(List<TOwner> owners)
+        private static Dictionary<int, string> WhatEachFetches<TOwner>(IReadOnlyList<TOwner> owners)
             where TOwner : WorkTrackingSystemOptionsOwner
             => owners.ToDictionary(owner => owner.Id, owner => FetchFingerprint.For(owner));
 
-        private static Dictionary<int, string> WhatEachReadsItsParentFrom<TOwner>(List<TOwner> owners)
+        private static Dictionary<int, string> WhatEachReadsItsParentFrom<TOwner>(IReadOnlyList<TOwner> owners)
             where TOwner : WorkTrackingSystemOptionsOwner
             => owners.ToDictionary(owner => owner.Id, owner => FetchFingerprint.RenderParentSources(owner.TheEffectiveParentSources()));
     }

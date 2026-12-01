@@ -36,6 +36,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
             serviceCollection.AddScoped<IUnitLifecycle, UnitLifecycleService>();
             serviceCollection.AddScoped<IUnitSettings, UnitSettingsService>();
             serviceCollection.AddScoped<IUnitDirectory, UnitDirectory>();
+            serviceCollection.AddScoped<IUnitReader, UnitReader>();
+            serviceCollection.AddScoped<IUnitStore, UnitStore>();
 
             return serviceCollection;
         }

@@ -2,9 +2,301 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+```text
+Scan the compiled product for types that read or write Teams or Portfolios through a repository, and read the public members of the unit reader and unit store
+```
+
+```text
+No Organisation set-up service and not the connection controller depends on a unit repository; the reader and store exist and no public member takes or returns a query, expression or delegate; the scan names every way of depending, and leaves narrowed portfolio reads and other tables alone
+```
+
+```text
+Set-up code and the connection delete can only reach units through two narrow ports
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OrganisationSetupReadsUnitsThroughThePortsArchUnitTest\.cs
+
+The\_rule\_names\_every\_way\_of\_depending\_on\_a\_unit\_repository\_and\_leaves\_the\_narrowed\_reads\_and\_other\_tables\_alone
+
+```text
+A type that calls only an inherited portfolio repository member, or a port with a Func parameter hidden in a nested generic, would pass
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Ask the unit reader for units by number, level, list and connection, over a database holding a Team, a Portfolio and a Feature with the same number
+```
+
+```text
+Each member returns the seeded rows: units found apart by level, listed by number, connection rows untracked with field definitions, and a connection in use whether one or two Teams or Portfolios store it
+```
+
+```text
+Set-up screens show the same units as before and a Team never appears as a Portfolio
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Adapters\/Persistence\/UnitReaderTest\.cs
+
+The\_units\_stored\_on\_a\_connection\_are\_only\_that\_connections\_and\_come\_untracked\_with\_its\_field\_definitions
+
+```text
+A reader that looks a Portfolio up in the Team table, answers in-use with SingleOrDefault, or returns tracked connection rows would still pass the listing tests only
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Add, remove, save and edit Teams and Portfolios through the unit store over a real database
+```
+
+```text
+Add stores once on save only; removing a Team removes its Feature work and leaves the Portfolio with the same number; a stale token edit is refused and a current token edit saves and advances the token
+```
+
+```text
+Creating, deleting and editing units behaves as before, and two editors cannot overwrite each other
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Adapters\/Persistence\/UnitStoreTest\.cs
+
+An\_edit\_with\_the\_current\_token\_is\_saved\_and\_advances\_the\_token
+
+```text
+A store that saves on Add, removes by bare number from both tables, or ignores the client token would pass only the single-add test
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Delete a connection that two Teams or two Portfolios use, through the connection controller, over a real database
+```
+
+```text
+The answer is 409 conflict, not a server error; one Team still answers 409
+```
+
+```text
+Deleting a connection that is in use is refused with the documented message
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Adapters\/Persistence\/UnitReaderTest\.cs
+
+Deleting\_a\_connection\_that\_one\_team\_uses\_answers\_conflict
+
+```text
+Answering 409 only for exactly one user, or for none, would still pass the single-Team row
+```
+
+###### Obligations
+
 None.
 
 ## Expectations
+
+### Rows
+
+#### E1
+
+##### Promises
+
+P1
+
+```text
+A user who opens teams, portfolios and the unit views sees the same data as before; the refactor changes no visible read or write for them.
+```
+
+```text
+Public observation of the UI and API cannot see which code path reads a Team or Portfolio; code-level absence of IRepository use is not observable from the user side.
+```
+
+yes
+
+None.
+
+None.
+
+#### E2
+
+##### Promises
+
+P1
+
+```text
+No type outside the composition root and persistence adapters reads or writes Teams or Portfolios through IRepository, and the unit ports take and return no IQueryable, Expression, Func or Action.
+```
+
+```text
+Finite public observations cannot prove global architectural absence; the user sees no effect either way. Refer to candidate review.
+```
+
+no
+
+None.
+
+None.
+
+#### E3
+
+##### Promises
+
+P2
+
+```text
+After a team or portfolio is changed, the unit views and their refreshed data show the change, as they did before the refactor; no user action differs.
+```
+
+```text
+Public observation shows the refreshed data but not which refresh mechanism ran; the mechanism is internal.
+```
+
+yes
+
+None.
+
+None.
+
+#### E4
+
+##### Promises
+
+P2
+
+```text
+The old updater interfaces ITeamUpdater and IPortfolioUpdater no longer exist, and an architecture guard fails when any type reaches the unit tables outside the ports.
+```
+
+```text
+Public user-facing observation cannot see that a type is absent or that a guard exists in the build; these are architectural facts for candidate review, not user-observable behaviour.
+```
+
+no
+
+None.
+
+None.
+
+#### E5
+
+##### Promises
+
+P3
+
+```text
+Teams and portfolios list in the same rows and order, show the same loaded data, and save with the same results as before the refactor.
+```
+
+```text
+Covers only the sampled fixtures and save paths the examiner captures; untested data shapes and paging edges are not seen.
+```
+
+yes
+
+None.
+
+None.
+
+#### E6
+
+##### Promises
+
+P3
+
+```text
+Editing a team or portfolio whose row changed meanwhile is refused by the concurrency check as before.
+```
+
+```text
+Only a captured concurrent edit can show the conflict; a single-user run cannot show it.
+```
+
+yes
+
+None.
+
+None.
+
+#### E7
+
+##### Promises
+
+P3
+
+```text
+Deleting a connection used by two or more teams or portfolios answers the documented 409 conflict, not a server error, while deleting a connection used by one team still succeeds.
+```
+
+```text
+Does not see whether the 409 body matches the documented shape, nor a delete racing a new use of the connection.
+```
+
+yes
+
+yes
+
+None.
+
+#### E8
+
+##### Promises
+
+P3
+
+```text
+A connection used by any team or portfolio, one or more, cannot be deleted and answers the documented 409 saying it is currently used by one or more teams or portfolios; a connection used by none deletes.
+```
+
+```text
+Does not see a delete racing a new use of the connection, nor whether the 409 body text matches the documented wording exactly.
+```
+
+yes
+
+None.
+
+None.
+
+### Waivers
 
 None.
 

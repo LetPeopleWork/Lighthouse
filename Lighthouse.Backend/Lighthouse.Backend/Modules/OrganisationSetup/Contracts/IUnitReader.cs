@@ -1,0 +1,43 @@
+using Lighthouse.Backend.Models;
+
+namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
+{
+    /// <summary>
+    /// What is read about the Teams and Portfolios, the units of the two levels. A unit is named by its
+    /// <see cref="UnitId"/>, which carries the level, so a Team and a Portfolio with the same number are never confused.
+    /// Conditions are named members, so no caller can hand in a query.
+    /// </summary>
+    public interface IUnitReader
+    {
+        /// <summary>The Team with this number, tracked and with its connection, or null when there is none.</summary>
+        Team? FindTeam(int teamId);
+
+        /// <summary>The Portfolio with this number, tracked and with its Features and connection, or null when there is none.</summary>
+        Portfolio? FindPortfolio(int portfolioId);
+
+        IReadOnlyList<Team> AllTeams();
+
+        IReadOnlyList<Portfolio> AllPortfolios();
+
+        /// <summary>Whether a unit of this level and number is stored. A level that is neither Team nor Portfolio holds none.</summary>
+        bool Exists(UnitId unit);
+
+        /// <summary>The Teams stored on this connection as the database holds them: untracked, with the connection's additional field definitions.</summary>
+        IReadOnlyList<Team> TeamsStoredOnConnection(int connectionId);
+
+        /// <summary>The Portfolios stored on this connection as the database holds them: untracked, with the connection's additional field definitions.</summary>
+        IReadOnlyList<Portfolio> PortfoliosStoredOnConnection(int connectionId);
+
+        /// <summary>Whether any Team or Portfolio is stored on this connection.</summary>
+        bool AnyOnConnection(int connectionId);
+
+        /// <summary>How many Teams are stored on each connection that has one.</summary>
+        IReadOnlyDictionary<int, int> TeamCountsByConnection();
+
+        /// <summary>How many Portfolios are stored on each connection that has one.</summary>
+        IReadOnlyDictionary<int, int> PortfolioCountsByConnection();
+
+        /// <summary>Every Team and every Portfolio as a bare row, tracked and without its graph.</summary>
+        IReadOnlyList<WorkTrackingSystemOptionsOwner> AllUnits();
+    }
+}

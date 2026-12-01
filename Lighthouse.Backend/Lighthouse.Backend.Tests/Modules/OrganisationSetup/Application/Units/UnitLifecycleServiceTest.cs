@@ -13,7 +13,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
     {
         private static readonly string[] SavedThenAnnouncedTeam7 = ["saved", "published created Team 7"];
 
-        private Mock<IRepository<Team>> teamRepositoryMock;
+        private Mock<IUnitStore> unitStoreMock;
+        private Mock<IUnitReader> unitReaderMock;
         private Mock<IPortfolioRepository> portfolioRepositoryMock;
         private Mock<IUpdateQueueService> updateQueueServiceMock;
         private Mock<IDomainEventDispatcher> domainEventDispatcherMock;
@@ -23,17 +24,17 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         [SetUp]
         public void Setup()
         {
-            teamRepositoryMock = new Mock<IRepository<Team>>();
+            unitStoreMock = new Mock<IUnitStore>();
+            unitReaderMock = new Mock<IUnitReader>();
             portfolioRepositoryMock = new Mock<IPortfolioRepository>();
             portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(It.IsAny<int>())).Returns([]);
-            portfolioRepositoryMock.Setup(x => x.GetAll()).Returns([]);
+            unitReaderMock.Setup(x => x.AllPortfolios()).Returns([]);
             updateQueueServiceMock = new Mock<IUpdateQueueService>();
             domainEventDispatcherMock = new Mock<IDomainEventDispatcher>();
             queueTokenSeen = CancellationToken.None;
 
             queuedWork = new Mock<IServiceProvider>();
-            queuedWork.Setup(x => x.GetService(typeof(IRepository<Team>))).Returns(teamRepositoryMock.Object);
-            queuedWork.Setup(x => x.GetService(typeof(IRepository<Portfolio>))).Returns(Mock.Of<IRepository<Portfolio>>());
+            queuedWork.Setup(x => x.GetService(typeof(IUnitStore))).Returns(unitStoreMock.Object);
             queuedWork.Setup(x => x.GetService(typeof(IDomainEventDispatcher))).Returns(domainEventDispatcherMock.Object);
 
             updateQueueServiceMock
@@ -49,14 +50,14 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         public async Task CreateTeam_AddsAndSavesTheTeam_AndAnswersItsUnit()
         {
             var team = new Team { Name = "New Team" };
-            teamRepositoryMock.Setup(x => x.Save()).Callback(() => team.Id = 7).Returns(Task.CompletedTask);
+            unitStoreMock.Setup(x => x.SaveChanges()).Callback(() => team.Id = 7).Returns(Task.CompletedTask);
 
             var outcome = await CreateSubject().CreateTeam(team, CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
-                teamRepositoryMock.Verify(x => x.Add(team), Times.Once);
-                teamRepositoryMock.Verify(x => x.Save(), Times.Once);
+                unitStoreMock.Verify(x => x.Add(team), Times.Once);
+                unitStoreMock.Verify(x => x.SaveChanges(), Times.Once);
                 Assert.That(outcome, Is.EqualTo(new UnitSaveOutcome.UnitSaved(new UnitId("Team", 7))));
             }
         }
@@ -67,9 +68,9 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
             using var aborted = new CancellationTokenSource();
             var team = new Team { Name = "New Team" };
             var whatHappened = new List<string>();
-            teamRepositoryMock.Setup(x => x.Save()).Callback(() => { team.Id = 7; whatHappened.Add("saved"); }).Returns(Task.CompletedTask);
+            unitStoreMock.Setup(x => x.SaveChanges()).Callback(() => { team.Id = 7; whatHappened.Add("saved"); }).Returns(Task.CompletedTask);
 
-            await new UnitLifecycleService(teamRepositoryMock.Object, portfolioRepositoryMock.Object, updateQueueServiceMock.Object, new RecordingDispatcher(whatHappened), Mock.Of<IUnitItemTypes>())
+            await new UnitLifecycleService(unitReaderMock.Object, unitStoreMock.Object, portfolioRepositoryMock.Object, updateQueueServiceMock.Object, new RecordingDispatcher(whatHappened), Mock.Of<IUnitItemTypes>())
                 .CreateTeam(team, aborted.Token);
 
             Assert.That(whatHappened, Is.EqualTo(SavedThenAnnouncedTeam7),
@@ -80,14 +81,14 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         public async Task CreatePortfolio_AddsAndSavesThePortfolio_AndAnswersItsUnit()
         {
             var portfolio = new Portfolio { Name = "New Portfolio" };
-            portfolioRepositoryMock.Setup(x => x.Save()).Callback(() => portfolio.Id = 9).Returns(Task.CompletedTask);
+            unitStoreMock.Setup(x => x.SaveChanges()).Callback(() => portfolio.Id = 9).Returns(Task.CompletedTask);
 
             var outcome = await CreateSubject().CreatePortfolio(portfolio, CancellationToken.None);
 
             using (Assert.EnterMultipleScope())
             {
-                portfolioRepositoryMock.Verify(x => x.Add(portfolio), Times.Once);
-                portfolioRepositoryMock.Verify(x => x.Save(), Times.Once);
+                unitStoreMock.Verify(x => x.Add(portfolio), Times.Once);
+                unitStoreMock.Verify(x => x.SaveChanges(), Times.Once);
                 Assert.That(outcome, Is.EqualTo(new UnitSaveOutcome.UnitSaved(new UnitId("Portfolio", 9))));
                 domainEventDispatcherMock.Verify(x => x.PublishAsync(new UnitCreated(UnitId.ForPortfolio(9)), CancellationToken.None), Times.Once);
             }
@@ -100,8 +101,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
 
             await CreateSubject().Delete(UnitId.ForTeam(teamId), CancellationToken.None);
 
-            teamRepositoryMock.Verify(x => x.Remove(teamId));
-            teamRepositoryMock.Verify(x => x.Save());
+            unitStoreMock.Verify(x => x.Remove(UnitId.ForTeam(teamId)));
+            unitStoreMock.Verify(x => x.SaveChanges());
         }
 
         [Test]
@@ -131,7 +132,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
             var workedPortfolio = new Portfolio { Id = 1, Name = "Portfolio A" };
             var unrelatedPortfolio = new Portfolio { Id = 2, Name = "Portfolio B" };
             portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(teamId)).Returns([workedPortfolio.Id]);
-            portfolioRepositoryMock.Setup(x => x.GetAll()).Returns([workedPortfolio, unrelatedPortfolio]);
+            unitReaderMock.Setup(x => x.AllPortfolios()).Returns([workedPortfolio, unrelatedPortfolio]);
 
             await CreateSubject().Delete(UnitId.ForTeam(teamId), CancellationToken.None);
 
@@ -152,7 +153,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
             var workedOnly = new Portfolio { Id = 3, Name = "Worked Only" };
             var unrelated = new Portfolio { Id = 4, Name = "Unrelated" };
             portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(teamId)).Returns([ownedAndWorked.Id, workedOnly.Id]);
-            portfolioRepositoryMock.Setup(x => x.GetAll()).Returns([ownedAndWorked, ownedOnly, workedOnly, unrelated]);
+            unitReaderMock.Setup(x => x.AllPortfolios()).Returns([ownedAndWorked, ownedOnly, workedOnly, unrelated]);
 
             await CreateSubject().Delete(UnitId.ForTeam(teamId), CancellationToken.None);
 
@@ -168,12 +169,12 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         {
             const int portfolioId = 12;
             var whatHappened = new List<string>();
-            var portfolios = new Mock<IRepository<Portfolio>>();
-            portfolios.Setup(x => x.Remove(It.IsAny<int>())).Callback((int id) => whatHappened.Add($"removed {id}"));
-            portfolios.Setup(x => x.Save()).Callback(() => whatHappened.Add("saved")).Returns(Task.CompletedTask);
-            queuedWork.Setup(x => x.GetService(typeof(IRepository<Portfolio>))).Returns(portfolios.Object);
+            var units = new Mock<IUnitStore>();
+            units.Setup(x => x.Remove(It.IsAny<UnitId>())).Callback((UnitId unit) => whatHappened.Add($"removed {unit.Number}"));
+            units.Setup(x => x.SaveChanges()).Callback(() => whatHappened.Add("saved")).Returns(Task.CompletedTask);
+            queuedWork.Setup(x => x.GetService(typeof(IUnitStore))).Returns(units.Object);
             queuedWork.Setup(x => x.GetService(typeof(IDomainEventDispatcher))).Returns(new RecordingDispatcher(whatHappened));
-            portfolioRepositoryMock.Setup(x => x.Exists(portfolioId)).Returns(true);
+            unitReaderMock.Setup(x => x.Exists(UnitId.ForPortfolio(portfolioId))).Returns(true);
 
             await CreateSubject().Delete(UnitId.ForPortfolio(portfolioId), CancellationToken.None);
 
@@ -189,7 +190,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         {
             const int portfolioId = 12;
             using var aborted = new CancellationTokenSource();
-            portfolioRepositoryMock.Setup(x => x.Exists(portfolioId)).Returns(true);
+            unitReaderMock.Setup(x => x.Exists(UnitId.ForPortfolio(portfolioId))).Returns(true);
 
             await CreateSubject().Delete(UnitId.ForPortfolio(portfolioId), aborted.Token);
 
@@ -201,7 +202,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         }
 
         private UnitLifecycleService CreateSubject()
-            => new(teamRepositoryMock.Object, portfolioRepositoryMock.Object, updateQueueServiceMock.Object, domainEventDispatcherMock.Object, Mock.Of<IUnitItemTypes>());
+            => new(unitReaderMock.Object, unitStoreMock.Object, portfolioRepositoryMock.Object, updateQueueServiceMock.Object, domainEventDispatcherMock.Object, Mock.Of<IUnitItemTypes>());
 
         private sealed class RecordingDispatcher(List<string> whatHappened) : IDomainEventDispatcher
         {

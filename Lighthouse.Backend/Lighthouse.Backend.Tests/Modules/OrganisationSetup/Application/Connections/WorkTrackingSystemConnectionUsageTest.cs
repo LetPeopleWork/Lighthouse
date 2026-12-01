@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Services.Implementation;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -162,7 +163,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
 
         private WorkTrackingSystemConnectionUsage CreateSubject()
         {
-            return new WorkTrackingSystemConnectionUsage(teamRepositoryMock.Object, portfolioRepositoryMock.Object);
+            return new WorkTrackingSystemConnectionUsage(new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object));
         }
     }
 }

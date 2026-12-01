@@ -10,8 +10,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
 {
     public class UnitSettingsServiceTest
     {
-        private Mock<IRepository<Team>> teamRepositoryMock;
-        private Mock<IPortfolioRepository> portfolioRepositoryMock;
+        private Mock<IUnitReader> unitReaderMock;
+        private Mock<IUnitStore> unitStoreMock;
         private Mock<IDomainEventDispatcher> domainEventDispatcherMock = null!;
 
         private Mock<ITeamUpdater> teamUpdaterMock;
@@ -22,14 +22,12 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         public void Setup()
         {
             calls = [];
-            teamRepositoryMock = new Mock<IRepository<Team>>();
-            teamRepositoryMock.Setup(x => x.Update(It.IsAny<Team>())).Callback<Team>(team => calls.Add($"update Team {team.Id} named {team.Name}"));
-            teamRepositoryMock.Setup(x => x.Save()).Callback(() => calls.Add("save")).Returns(Task.CompletedTask);
-            portfolioRepositoryMock = new Mock<IPortfolioRepository>();
+            unitReaderMock = new Mock<IUnitReader>();
+            unitStoreMock = new Mock<IUnitStore>();
+            unitStoreMock.Setup(x => x.Update(It.IsAny<Team>())).Callback<Team>(team => calls.Add($"update Team {team.Id} named {team.Name}"));
+            unitStoreMock.Setup(x => x.Update(It.IsAny<Portfolio>())).Callback<Portfolio>(portfolio => calls.Add($"update Portfolio {portfolio.Id} named {portfolio.Name}"));
+            unitStoreMock.Setup(x => x.SaveChanges()).Callback(() => calls.Add("save")).Returns(Task.CompletedTask);
             domainEventDispatcherMock = new Mock<IDomainEventDispatcher>();
-            portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(It.IsAny<int>())).Returns([]);
-            portfolioRepositoryMock.Setup(x => x.Update(It.IsAny<Portfolio>())).Callback<Portfolio>(portfolio => calls.Add($"update Portfolio {portfolio.Id} named {portfolio.Name}"));
-            portfolioRepositoryMock.Setup(x => x.Save()).Callback(() => calls.Add("save")).Returns(Task.CompletedTask);
             domainEventDispatcherMock
                 .Setup(x => x.PublishAsync(It.IsAny<UnitRefreshRequested>(), It.IsAny<CancellationToken>()))
                 .Callback<UnitRefreshRequested, CancellationToken>((requested, _) => calls.Add($"publish refresh requested for {requested.Unit.Level} {requested.Unit.Number}"))
@@ -43,7 +41,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         [Test]
         public async Task SaveTeam_StoredTeam_AppliesTheRequestedSettingsThenUpdatesAndSavesIt()
         {
-            teamRepositoryMock.Setup(x => x.GetById(132)).Returns(new Team { Id = 132, Name = "Old" });
+            unitReaderMock.Setup(x => x.FindTeam(132)).Returns(new Team { Id = 132, Name = "Old" });
 
             var outcome = await CreateSubject().SaveTeam(132, team => team.Name = "Updated Team", CancellationToken.None);
 
@@ -72,7 +70,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         [Test]
         public async Task SavePortfolio_StoredPortfolio_AppliesTheRequestedSettingsThenUpdatesAndSavesIt()
         {
-            portfolioRepositoryMock.Setup(x => x.GetById(132)).Returns(new Portfolio { Id = 132, Name = "Old" });
+            unitReaderMock.Setup(x => x.FindPortfolio(132)).Returns(new Portfolio { Id = 132, Name = "Old" });
 
             var outcome = await CreateSubject().SavePortfolio(132, portfolio => portfolio.Name = "Updated Portfolio", CancellationToken.None);
 
@@ -101,7 +99,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         [Test]
         public async Task RequestRefresh_StoredTeam_PublishesTheRequestThenTriggersTeamUpdate()
         {
-            teamRepositoryMock.Setup(x => x.GetById(12)).Returns(new Team { Id = 12 });
+            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(new Team { Id = 12 });
 
             var refresh = await CreateSubject().RequestRefresh(UnitId.ForTeam(12), CancellationToken.None);
 
@@ -153,7 +151,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         [Test]
         public async Task RequestRefresh_TeamThatNeedsItemTypes_IsRefusedAndNothingIsPublishedOrTriggered()
         {
-            teamRepositoryMock.Setup(x => x.GetById(12)).Returns(new Team { Id = 12, NeedsItemTypes = true });
+            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(new Team { Id = 12, NeedsItemTypes = true });
 
             var refresh = await CreateSubject().RequestRefresh(UnitId.ForTeam(12), CancellationToken.None);
 
@@ -167,7 +165,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         [Test]
         public async Task RequestRefresh_PortfolioThatNeedsItemTypes_IsRefusedAndNothingIsPublishedOrTriggered()
         {
-            portfolioRepositoryMock.Setup(x => x.GetById(42)).Returns(new Portfolio { Id = 42, NeedsItemTypes = true });
+            unitReaderMock.Setup(x => x.FindPortfolio(42)).Returns(new Portfolio { Id = 42, NeedsItemTypes = true });
 
             var refresh = await CreateSubject().RequestRefresh(UnitId.ForPortfolio(42), CancellationToken.None);
 
@@ -182,7 +180,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         public async Task ReadTeamSettings_StoredTeam_IsFoundWithTheStoredTeamAndNothingIsSaved()
         {
             var stored = new Team { Id = 12, Name = "El Teamo" };
-            teamRepositoryMock.Setup(x => x.GetById(12)).Returns(stored);
+            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(stored);
 
             var view = await CreateSubject().ReadTeamSettings(12, CancellationToken.None);
 
@@ -203,6 +201,6 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         }
 
         private UnitSettingsService CreateSubject()
-            => new(teamRepositoryMock.Object, portfolioRepositoryMock.Object, teamUpdaterMock.Object, portfolioUpdaterMock.Object, Mock.Of<IUnitItemTypes>(), domainEventDispatcherMock.Object);
+            => new(unitReaderMock.Object, unitStoreMock.Object, teamUpdaterMock.Object, portfolioUpdaterMock.Object, Mock.Of<IUnitItemTypes>(), domainEventDispatcherMock.Object);
     }
 }

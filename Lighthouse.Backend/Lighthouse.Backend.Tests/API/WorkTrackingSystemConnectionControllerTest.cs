@@ -17,6 +17,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Moq;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
 
@@ -741,7 +742,8 @@ namespace Lighthouse.Backend.Tests.API
 
         private WorkTrackingSystemConnectionController CreateSubject()
         {
-            return new WorkTrackingSystemConnectionController(repositoryMock.Object, teamRepositoryMock.Object, portfolioRepositoryMock.Object, licenseServiceMock.Object, workTrackingConnectorFactoryMock.Object, new ConnectionSaveService(repositoryMock.Object, teamRepositoryMock.Object, portfolioRepositoryMock.Object, domainEventDispatcherMock.Object, Mock.Of<ITerminologyService>(), Mock.Of<ILogger<ConnectionSaveService>>()));
+            var units = new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object);
+            return new WorkTrackingSystemConnectionController(repositoryMock.Object, units, licenseServiceMock.Object, workTrackingConnectorFactoryMock.Object, new ConnectionSaveService(repositoryMock.Object, units, domainEventDispatcherMock.Object, Mock.Of<ITerminologyService>(), Mock.Of<ILogger<ConnectionSaveService>>()));
         }
     }
 }

@@ -12,6 +12,7 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 
 namespace Lighthouse.Backend.API
@@ -25,8 +26,7 @@ namespace Lighthouse.Backend.API
 #pragma warning disable S6960
     public class WorkTrackingSystemConnectionController(
         IRepository<WorkTrackingSystemConnection> repository,
-        IRepository<Team> teamRepository,
-        IRepository<Portfolio> portfolioRepository,
+        IUnitReader unitReader,
         ILicenseService licenseService,
         IWorkTrackingConnectorFactory workTrackingConnectorFactory,
         IConnectionSaveService connectionSaveService)
@@ -165,10 +165,7 @@ namespace Lighthouse.Backend.API
                 return NotFound();
             }
 
-            var isReferencedByTeam = teamRepository.Exists(t => t.WorkTrackingSystemConnectionId == workTrackingSystemConnectionId);
-            var isReferencedByPortfolio = portfolioRepository.Exists(p => p.WorkTrackingSystemConnectionId == workTrackingSystemConnectionId);
-
-            if (isReferencedByTeam || isReferencedByPortfolio)
+            if (unitReader.AnyOnConnection(workTrackingSystemConnectionId))
             {
                 return Conflict("Cannot delete this connection because it is currently used by one or more teams or portfolios.");
             }

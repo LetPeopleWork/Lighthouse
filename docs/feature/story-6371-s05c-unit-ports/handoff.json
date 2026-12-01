@@ -1,9 +1,70 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F174",
+"test": "The_rule_names_every_way_of_depending_on_a_unit_repository_and_leaves_the_narrowed_reads_and_other_tables_alone",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupReadsUnitsThroughThePortsArchUnitTest.cs"
+},
+"expected": "F172",
+"stimulus": "F171",
+"user_result": "F173"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F178",
+"test": "The_units_stored_on_a_connection_are_only_that_connections_and_come_untracked_with_its_field_definitions",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitReaderTest.cs"
+},
+"expected": "F176",
+"stimulus": "F175",
+"user_result": "F177"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F182",
+"test": "An_edit_with_the_current_token_is_saved_and_advances_the_token",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitStoreTest.cs"
+},
+"expected": "F180",
+"stimulus": "F179",
+"user_result": "F181"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F186",
+"test": "Deleting_a_connection_that_one_team_uses_answers_conflict",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitReaderTest.cs"
+},
+"expected": "F184",
+"stimulus": "F183",
+"user_result": "F185"
+}
+]
+},
 "counters": {
 "B": 1,
 "C": 1,
 "D": 13,
-"F": 154,
+"E": 8,
+"F": 186,
 "K": 6,
 "L": 2,
 "P": 3,
@@ -1762,6 +1823,83 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"lacuna": "F156",
+"promises": [
+"P1"
+],
+"text": "F155"
+},
+{
+"blocking": "no",
+"id": "E2",
+"lacuna": "F158",
+"promises": [
+"P1"
+],
+"text": "F157"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"lacuna": "F160",
+"promises": [
+"P2"
+],
+"text": "F159"
+},
+{
+"blocking": "no",
+"id": "E4",
+"lacuna": "F162",
+"promises": [
+"P2"
+],
+"text": "F161"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"lacuna": "F164",
+"promises": [
+"P3"
+],
+"text": "F163"
+},
+{
+"blocking": "yes",
+"id": "E6",
+"lacuna": "F166",
+"promises": [
+"P3"
+],
+"text": "F165"
+},
+{
+"blocking": "yes",
+"id": "E7",
+"isolated": "yes",
+"lacuna": "F168",
+"promises": [
+"P3"
+],
+"text": "F167"
+},
+{
+"blocking": "yes",
+"id": "E8",
+"lacuna": "F170",
+"promises": [
+"P3"
+],
+"text": "F169"
+}
+]
+},
 "facts": {
 "F1": "Story #6371 S05c: move the remaining IRepository<Team> and IRepository<Portfolio> consumers onto new IUnitReader / IUnitStore ports (Organisation set-up contracts) and remove ITeamUpdater and IPortfolioUpdater, per the DESIGN record docs/feature/story-6371-s05c-unit-ports/feature-delta.md.",
 "F10": "The unit reader and store exist; Organisation set-up and the connection delete check use them, and deleting a connection two Teams use answers 409",
@@ -1825,9 +1963,41 @@
 "F152": "Adding GetRequiredService of IRepository<Team> anywhere, or restoring ITeamUpdater, fails the guard naming the type",
 "F153": "Section 4 Organisation set-up row, section 6 allow-list count, sections 7 and 8 lines record the ports",
 "F154": "Per file: each touched file holds one top-level type (WorkItemService has private nested records only); Program.cs is top-level statements; the two updater interfaces are deleted whole; ARCHITECTURE.md and the ADR are documents; nothing to split.",
+"F155": "A user who opens teams, portfolios and the unit views sees the same data as before; the refactor changes no visible read or write for them.",
+"F156": "Public observation of the UI and API cannot see which code path reads a Team or Portfolio; code-level absence of IRepository use is not observable from the user side.",
+"F157": "No type outside the composition root and persistence adapters reads or writes Teams or Portfolios through IRepository, and the unit ports take and return no IQueryable, Expression, Func or Action.",
+"F158": "Finite public observations cannot prove global architectural absence; the user sees no effect either way. Refer to candidate review.",
+"F159": "After a team or portfolio is changed, the unit views and their refreshed data show the change, as they did before the refactor; no user action differs.",
 "F16": "D-2 The ports grow by consumer need, slice by slice: S1 creates them with only what Organisation set-up needs; each later slice adds only the members its group needs.",
+"F160": "Public observation shows the refreshed data but not which refresh mechanism ran; the mechanism is internal.",
+"F161": "The old updater interfaces ITeamUpdater and IPortfolioUpdater no longer exist, and an architecture guard fails when any type reaches the unit tables outside the ports.",
+"F162": "Public user-facing observation cannot see that a type is absent or that a guard exists in the build; these are architectural facts for candidate review, not user-observable behaviour.",
+"F163": "Teams and portfolios list in the same rows and order, show the same loaded data, and save with the same results as before the refactor.",
+"F164": "Covers only the sampled fixtures and save paths the examiner captures; untested data shapes and paging edges are not seen.",
+"F165": "Editing a team or portfolio whose row changed meanwhile is refused by the concurrency check as before.",
+"F166": "Only a captured concurrent edit can show the conflict; a single-user run cannot show it.",
+"F167": "Deleting a connection used by two or more teams or portfolios answers the documented 409 conflict, not a server error, while deleting a connection used by one team still succeeds.",
+"F168": "Does not see whether the 409 body matches the documented shape, nor a delete racing a new use of the connection.",
+"F169": "A connection used by any team or portfolio, one or more, cannot be deleted and answers the documented 409 saying it is currently used by one or more teams or portfolios; a connection used by none deletes.",
 "F17": "D-3 Port public members carry no IQueryable, Expression, Func or Action. Condition lookups live inside the adapter and call the Expression members of the repositories, so they translate to a WHERE; the ports expose named members (TeamsStoredOnConnection, PortfoliosStoredOnConnection, AnyOnConnection) instead of conditions.",
+"F170": "Does not see a delete racing a new use of the connection, nor whether the 409 body text matches the documented wording exactly.",
+"F171": "Scan the compiled product for types that read or write Teams or Portfolios through a repository, and read the public members of the unit reader and unit store",
+"F172": "No Organisation set-up service and not the connection controller depends on a unit repository; the reader and store exist and no public member takes or returns a query, expression or delegate; the scan names every way of depending, and leaves narrowed portfolio reads and other tables alone",
+"F173": "Set-up code and the connection delete can only reach units through two narrow ports",
+"F174": "A type that calls only an inherited portfolio repository member, or a port with a Func parameter hidden in a nested generic, would pass",
+"F175": "Ask the unit reader for units by number, level, list and connection, over a database holding a Team, a Portfolio and a Feature with the same number",
+"F176": "Each member returns the seeded rows: units found apart by level, listed by number, connection rows untracked with field definitions, and a connection in use whether one or two Teams or Portfolios store it",
+"F177": "Set-up screens show the same units as before and a Team never appears as a Portfolio",
+"F178": "A reader that looks a Portfolio up in the Team table, answers in-use with SingleOrDefault, or returns tracked connection rows would still pass the listing tests only",
+"F179": "Add, remove, save and edit Teams and Portfolios through the unit store over a real database",
 "F18": "D-4 Target members: IUnitReader FindTeam(int), FindPortfolio(int) tracked as GetById; AllTeams(), AllPortfolios() as GetAll().ToList(); TeamIds(), PortfolioIds() id projections; Exists(UnitId); NameOf(UnitId) name projection; Summaries() id, name and DoneItemsCutoffDays projection; TeamsStoredOnConnection(int) and PortfoliosStoredOnConnection(int) untracked, materialised, with the connection AdditionalFieldDefinitions; AnyOnConnection(int); TeamCountsByConnection(), PortfolioCountsByConnection() column-level group counts; AllUnits() bare rows of both levels. IUnitStore Add(Team), Add(Portfolio), Remove(UnitId), SaveChanges(), ApplyConcurrencyTokenForEdit(IConcurrencyTokenEntity, Guid). Each is a delegation to the repository member it replaces with the loading shape its caller had.",
+"F180": "Add stores once on save only; removing a Team removes its Feature work and leaves the Portfolio with the same number; a stale token edit is refused and a current token edit saves and advances the token",
+"F181": "Creating, deleting and editing units behaves as before, and two editors cannot overwrite each other",
+"F182": "A store that saves on Add, removes by bare number from both tables, or ignores the client token would pass only the single-add test",
+"F183": "Delete a connection that two Teams or two Portfolios use, through the connection controller, over a real database",
+"F184": "The answer is 409 conflict, not a server error; one Team still answers 409",
+"F185": "Deleting a connection that is in use is refused with the documented message",
+"F186": "Answering 409 only for exactly one user, or for none, would still pass the single-Team row",
 "F19": "D-5 The port rule: no production type reads or writes a Team or a Portfolio through IRepository<Team>, IRepository<Portfolio>, TeamRepository or PortfolioRepository, including through an inherited member of IPortfolioRepository. Only Program.cs, the repositories folder and the two adapters may. The four Forecasting files that use only the own named reads of IPortfolioRepository (TeamIdsOf, OneWithoutForecasts, AllIds, GetPortfolioIdsForTeam) stay; they are looked at in S05g. The IL scan must count a call to an inherited member as a dependency; the S1 oracle includes a fixture for it.",
 "F2": "Every module reads and writes Teams and Portfolios through two intention-revealing unit ports with named members, so no caller can read a unit table by an ad-hoc condition and the unit model can change behind one adapter.",
 "F20": "D-6 Concurrency and save scope are kept by delegation: UnitStore.ApplyConcurrencyTokenForEdit calls the same repository member, the token advances only on the human-edit path, LighthouseAppContext.SaveWithRetry is untouched, SaveChanges() is the scoped context save as Save() is today, and a queued delete resolves IUnitStore from the queue own scope. Ports key units by UnitId; no adapter or consumer adds a cache keyed by a bare id.",

@@ -11,7 +11,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
     /// out once the change is saved, so a reaction that reads the store sees what was stored.
     /// </summary>
     public sealed class UnitLifecycleService(
-        IRepository<Team> teamRepository,
+        IUnitReader unitReader,
+        IUnitStore unitStore,
         IPortfolioRepository portfolioRepository,
         IUpdateQueueService updateQueueService,
         IDomainEventDispatcher domainEventDispatcher,
@@ -21,12 +22,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
         {
             if (await unitItemTypes.NarrowToItsLevel(team, cancellationToken) is { } refused)
             {
-                await KeepTheListTheRefusalWasJudgedAgainst(teamRepository);
+                await KeepTheListTheRefusalWasJudgedAgainst();
                 return refused;
             }
 
-            teamRepository.Add(team);
-            await teamRepository.Save();
+            unitStore.Add(team);
+            await unitStore.SaveChanges();
 
             return await Announced(UnitId.ForTeam(team.Id), cancellationToken);
         }
@@ -35,12 +36,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
         {
             if (await unitItemTypes.NarrowToItsLevel(portfolio, cancellationToken) is { } refused)
             {
-                await KeepTheListTheRefusalWasJudgedAgainst(portfolioRepository);
+                await KeepTheListTheRefusalWasJudgedAgainst();
                 return refused;
             }
 
-            portfolioRepository.Add(portfolio);
-            await portfolioRepository.Save();
+            unitStore.Add(portfolio);
+            await unitStore.SaveChanges();
 
             return await Announced(UnitId.ForPortfolio(portfolio.Id), cancellationToken);
         }
@@ -62,8 +63,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 
         // Nothing of the refused unit is staged, so this saves only the connection's list that a first need created
         // with today's defaults; the next unit on that connection is judged against the same list.
-        private static Task KeepTheListTheRefusalWasJudgedAgainst<TUnit>(IRepository<TUnit> units) where TUnit : class
-            => units.Save();
+        private Task KeepTheListTheRefusalWasJudgedAgainst() => unitStore.SaveChanges();
 
         private async Task<UnitSaveOutcome> Announced(UnitId unit, CancellationToken cancellationToken)
         {
@@ -76,29 +76,29 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
         {
             var workedPortfolioIds = portfolioRepository.GetPortfolioIdsForTeam(team.Number);
 
-            var owningPortfolioIds = portfolioRepository.GetAll()
+            var owningPortfolioIds = unitReader.AllPortfolios()
                 .Where(p => p.OwningTeamId == team.Number)
                 .Select(p => p.Id);
 
             IReadOnlyList<UnitId> portfoliosThatReferencedIt = [.. workedPortfolioIds.Union(owningPortfolioIds).Select(UnitId.ForPortfolio)];
 
-            return DeleteQueued(UpdateType.TeamDelete, new UnitDeleted(team, portfoliosThatReferencedIt), RemoveAndSave<Team>, cancellationToken);
+            return DeleteQueued(UpdateType.TeamDelete, new UnitDeleted(team, portfoliosThatReferencedIt), RemoveAndSave, cancellationToken);
         }
 
         private Task<DeletionOutcome> DeletePortfolio(UnitId portfolio, CancellationToken cancellationToken)
         {
-            if (!portfolioRepository.Exists(portfolio.Number))
+            if (!unitReader.Exists(portfolio))
             {
                 return Task.FromResult<DeletionOutcome>(new DeletionOutcome.UnitNotFound(portfolio));
             }
 
-            return DeleteQueued(UpdateType.PortfolioDelete, new UnitDeleted(portfolio, []), RemoveAndSave<Portfolio>, cancellationToken);
+            return DeleteQueued(UpdateType.PortfolioDelete, new UnitDeleted(portfolio, []), RemoveAndSave, cancellationToken);
         }
 
         private async Task<DeletionOutcome> DeleteQueued(
             UpdateType updateType,
             UnitDeleted deletion,
-            Func<IServiceProvider, int, Task> removeAndSave,
+            Func<IServiceProvider, UnitId, Task> removeAndSave,
             CancellationToken cancellationToken)
         {
             await updateQueueService.EnqueueAndAwaitAsync(
@@ -106,7 +106,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
                 deletion.Unit.Number,
                 async serviceProvider =>
                 {
-                    await removeAndSave(serviceProvider, deletion.Unit.Number);
+                    await removeAndSave(serviceProvider, deletion.Unit);
 
                     var dispatcher = serviceProvider.GetRequiredService<IDomainEventDispatcher>();
                     await dispatcher.PublishAsync(deletion, cancellationToken);
@@ -116,11 +116,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             return new DeletionOutcome.Deleted(deletion.Unit, deletion.UnitsThatReferencedIt);
         }
 
-        private static async Task RemoveAndSave<TUnit>(IServiceProvider serviceProvider, int id) where TUnit : class
+        private static async Task RemoveAndSave(IServiceProvider serviceProvider, UnitId unit)
         {
-            var units = serviceProvider.GetRequiredService<IRepository<TUnit>>();
-            units.Remove(id);
-            await units.Save();
+            var units = serviceProvider.GetRequiredService<IUnitStore>();
+            units.Remove(unit);
+            await units.SaveChanges();
         }
     }
 }

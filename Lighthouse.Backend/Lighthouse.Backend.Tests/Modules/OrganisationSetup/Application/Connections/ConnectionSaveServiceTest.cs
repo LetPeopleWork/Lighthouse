@@ -9,6 +9,7 @@ using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Moq;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
@@ -945,7 +946,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             teamRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Team, bool>>>()))
                 .Returns((Expression<Func<Team, bool>> predicate) => teams.AsQueryable().Where(predicate));
 
-            return new(connectionRepositoryMock.Object, teamRepositoryMock.Object, portfolioRepositoryMock.Object, domainEventDispatcherMock.Object, terminologyServiceMock.Object, log);
+            return new(connectionRepositoryMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object), domainEventDispatcherMock.Object, terminologyServiceMock.Object, log);
         }
 
         private WorkTrackingSystemConnection GivenTheOwnedConnection()
@@ -1018,7 +1019,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
                 .Callback<ConnectionFetchShapeChanged, CancellationToken>((change, _) => published.Add(change))
                 .Returns(Task.CompletedTask);
             var log = new RecordingLogger<ConnectionSaveService>();
-            var subject = new ConnectionSaveService(connectionRepositoryMock.Object, teamRepositoryMock.Object, portfolioRepositoryMock.Object, domainEventDispatcherMock.Object, terminologyServiceMock.Object, log);
+            var subject = new ConnectionSaveService(connectionRepositoryMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object), domainEventDispatcherMock.Object, terminologyServiceMock.Object, log);
             var handle = await OpenTheOwnedConnection(subject);
             switch (which)
             {
@@ -1167,6 +1168,6 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
                 Times.Never);
 
         private ConnectionSaveService CreateSubject()
-            => new(connectionRepositoryMock.Object, teamRepositoryMock.Object, portfolioRepositoryMock.Object, domainEventDispatcherMock.Object, terminologyServiceMock.Object, loggerMock.Object);
+            => new(connectionRepositoryMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object), domainEventDispatcherMock.Object, terminologyServiceMock.Object, loggerMock.Object);
     }
 }

@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -20,7 +21,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
             portfolios.Setup(repository => repository.GetAll()).Returns([new Portfolio { Id = 9, Name = "Programme", WorkTrackingSystemConnectionId = 4 }]);
         }
 
-        private UnitDirectory Subject() => new(teams.Object, portfolios.Object);
+        private UnitDirectory Subject() => new(new UnitReader(teams.Object, portfolios.Object));
 
         [Test]
         public async Task The_Team_level_lists_the_Teams_by_number()

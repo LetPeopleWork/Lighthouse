@@ -1,0 +1,53 @@
+using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Microsoft.EntityFrameworkCore;
+
+namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
+{
+    public sealed class UnitReader(IRepository<Team> teams, IRepository<Portfolio> portfolios) : IUnitReader
+    {
+        public Team? FindTeam(int teamId) => teams.GetById(teamId);
+
+        public Portfolio? FindPortfolio(int portfolioId) => portfolios.GetById(portfolioId);
+
+        public IReadOnlyList<Team> AllTeams() => [.. teams.GetAll()];
+
+        public IReadOnlyList<Portfolio> AllPortfolios() => [.. portfolios.GetAll()];
+
+        public bool Exists(UnitId unit)
+            => unit.IsTeam ? teams.Exists(unit.Number) : unit.IsPortfolio && portfolios.Exists(unit.Number);
+
+        public IReadOnlyList<Team> TeamsStoredOnConnection(int connectionId)
+            => [.. teams.GetAllByPredicate(team => team.WorkTrackingSystemConnectionId == connectionId)
+                .AsNoTracking()
+                .Include(team => team.WorkTrackingSystemConnection.AdditionalFieldDefinitions)];
+
+        public IReadOnlyList<Portfolio> PortfoliosStoredOnConnection(int connectionId)
+            => [.. portfolios.GetAllByPredicate(portfolio => portfolio.WorkTrackingSystemConnectionId == connectionId)
+                .AsNoTracking()
+                .Include(portfolio => portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions)];
+
+        public bool AnyOnConnection(int connectionId)
+        {
+            var usedByATeam = teams.Exists(team => team.WorkTrackingSystemConnectionId == connectionId);
+            var usedByAPortfolio = portfolios.Exists(portfolio => portfolio.WorkTrackingSystemConnectionId == connectionId);
+
+            return usedByATeam || usedByAPortfolio;
+        }
+
+        public IReadOnlyDictionary<int, int> TeamCountsByConnection() => CountByConnection(teams);
+
+        public IReadOnlyDictionary<int, int> PortfolioCountsByConnection() => CountByConnection(portfolios);
+
+        public IReadOnlyList<WorkTrackingSystemOptionsOwner> AllUnits()
+            => [.. teams.GetAllByPredicate(_ => true).AsEnumerable<WorkTrackingSystemOptionsOwner>()
+                .Concat(portfolios.GetAllByPredicate(_ => true).AsEnumerable<WorkTrackingSystemOptionsOwner>())];
+
+        private static Dictionary<int, int> CountByConnection<TOwner>(IRepository<TOwner> repository) where TOwner : WorkTrackingSystemOptionsOwner
+            => repository.GetAllByPredicate(_ => true)
+                .GroupBy(owner => owner.WorkTrackingSystemConnectionId)
+                .Select(group => new { ConnectionId = group.Key, Count = group.Count() })
+                .ToDictionary(entry => entry.ConnectionId, entry => entry.Count);
+    }
+}

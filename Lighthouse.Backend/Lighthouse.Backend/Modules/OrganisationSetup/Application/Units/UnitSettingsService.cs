@@ -8,18 +8,18 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 {
     /// <summary>Reads and saves the settings of an existing unit and asks for its data to be fetched again.</summary>
     public sealed class UnitSettingsService(
-        IRepository<Team> teamRepository,
-        IPortfolioRepository portfolioRepository,
+        IUnitReader unitReader,
+        IUnitStore unitStore,
         ITeamUpdater teamUpdater,
         IPortfolioUpdater portfolioUpdater,
         IUnitItemTypes unitItemTypes,
         IDomainEventDispatcher domainEventDispatcher) : IUnitSettings
     {
         public Task<UnitSaveOutcome> SaveTeam(int teamId, Action<Team> applyRequestedSettings, CancellationToken cancellationToken)
-            => Saved(teamRepository, UnitId.ForTeam(teamId), applyRequestedSettings, cancellationToken);
+            => Saved(unitReader.FindTeam(teamId), unitStore.Update, UnitId.ForTeam(teamId), applyRequestedSettings, cancellationToken);
 
         public Task<UnitSaveOutcome> SavePortfolio(int portfolioId, Action<Portfolio> applyRequestedSettings, CancellationToken cancellationToken)
-            => Saved(portfolioRepository, UnitId.ForPortfolio(portfolioId), applyRequestedSettings, cancellationToken);
+            => Saved(unitReader.FindPortfolio(portfolioId), unitStore.Update, UnitId.ForPortfolio(portfolioId), applyRequestedSettings, cancellationToken);
 
         public Task<RefreshRequest> RequestRefresh(UnitId unit, CancellationToken cancellationToken)
         {
@@ -38,7 +38,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 
         public Task<TeamSettingsView> ReadTeamSettings(int teamId, CancellationToken cancellationToken)
         {
-            TeamSettingsView view = teamRepository.GetById(teamId) is { } team
+            TeamSettingsView view = unitReader.FindTeam(teamId) is { } team
                 ? new TeamSettingsView.Found(team)
                 : new TeamSettingsView.TeamNotFound(teamId);
 
@@ -47,17 +47,16 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 
         public Task<PortfolioSettingsView> ReadPortfolioSettings(int portfolioId, CancellationToken cancellationToken)
         {
-            PortfolioSettingsView view = portfolioRepository.GetById(portfolioId) is { } portfolio
+            PortfolioSettingsView view = unitReader.FindPortfolio(portfolioId) is { } portfolio
                 ? new PortfolioSettingsView.Found(portfolio)
                 : new PortfolioSettingsView.PortfolioNotFound(portfolioId);
 
             return Task.FromResult(view);
         }
 
-        private async Task<UnitSaveOutcome> Saved<TUnit>(IRepository<TUnit> units, UnitId unit, Action<TUnit> applyRequestedSettings, CancellationToken cancellationToken)
+        private async Task<UnitSaveOutcome> Saved<TUnit>(TUnit? stored, Action<TUnit> update, UnitId unit, Action<TUnit> applyRequestedSettings, CancellationToken cancellationToken)
             where TUnit : WorkTrackingSystemOptionsOwner
         {
-            var stored = units.GetById(unit.Number);
             if (stored == null)
             {
                 return new UnitSaveOutcome.UnitToSaveNotFound(unit);
@@ -71,8 +70,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
                 return refused;
             }
 
-            units.Update(stored);
-            await units.Save();
+            update(stored);
+            await unitStore.SaveChanges();
 
             return new UnitSaveOutcome.UnitSaved(unit);
         }
@@ -81,7 +80,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
         // forecast confirmed against the old data is forgotten before the new fetch can start.
         private async Task<RefreshRequest> RefreshTeam(UnitId unit, CancellationToken cancellationToken)
         {
-            var team = teamRepository.GetById(unit.Number);
+            var team = unitReader.FindTeam(unit.Number);
             if (team == null)
             {
                 return new RefreshRequest.UnitToRefreshNotFound(unit);
@@ -100,7 +99,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 
         private async Task<RefreshRequest> RefreshPortfolio(UnitId unit, CancellationToken cancellationToken)
         {
-            if (portfolioRepository.GetById(unit.Number) is { NeedsItemTypes: true })
+            if (unitReader.FindPortfolio(unit.Number) is { NeedsItemTypes: true })
             {
                 return new RefreshRequest.UnitNeedsItemTypes(unit);
             }

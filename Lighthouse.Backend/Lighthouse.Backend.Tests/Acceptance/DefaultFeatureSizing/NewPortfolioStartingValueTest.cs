@@ -13,6 +13,7 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Platform.DomainEvents;
@@ -226,7 +227,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                     connections,
                     Mock.Of<IRbacAdministrationService>(),
                     FeatureOrderingTestHelper.FollowingTheTracker(),
-                    new UnitLifecycleService(teams, portfolios, Mock.Of<IUpdateQueueService>(), Mock.Of<IDomainEventDispatcher>(), Mock.Of<IUnitItemTypes>()),
+                    new UnitLifecycleService(new UnitReader(teams, portfolios), new UnitStore(teams, portfolios), portfolios, Mock.Of<IUpdateQueueService>(), Mock.Of<IDomainEventDispatcher>(), Mock.Of<IUnitItemTypes>()),
                     Mock.Of<IUnitItemTypes>(),
                     new FakeLighthouseClock(TestToday.FrozenNow),
                     new OwnerSettingRefusals(connections, Mock.Of<ITerminologyService>()),
