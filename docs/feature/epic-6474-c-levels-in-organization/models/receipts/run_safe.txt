@@ -1,0 +1,14 @@
+$ quint run level_removal.qnt --invariant=safe --max-steps=12 --max-samples=20000 --seed=0x1
+  rCount: 0,
+  rLevel: false,
+  rPhase: 1,
+  rToken: 1,
+  token: 1
+}
+
+[ok] No violation found (2035ms at 9828 traces/second).
+Trace length statistics: max=13, min=13, average=13.00
+You may increase --max-samples and --max-steps.
+Use --verbosity to produce more (or less) output.
+Use --seed=0x1701e5 --backend=rust to reproduce.
+exit=0

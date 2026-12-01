@@ -1,0 +1,14 @@
+$ quint run mutants/level_removal_retry_stale_level.qnt --invariant=safe --max-steps=12 --max-samples=20000 --seed=0x1
+  portfolios: 1,
+  rCount: 0,
+  rLevel: true,
+  rPhase: 0,
+  rToken: 2,
+  token: 4
+}
+
+[violation] Found an issue (15ms at 267 traces/second).
+Use --verbosity=3 to show executions.
+Use --seed=0xd6 --backend=rust to reproduce.
+error: Invariant violated
+exit=1

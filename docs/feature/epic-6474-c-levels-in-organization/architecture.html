@@ -1,0 +1,3638 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
+     this stylesheet; the nwave_ai page builder takes the same stack from
+     manifest.json. Both carriers are pinned by tests. */
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
+   so the chips stay aligned regardless of name length --- */
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
+   and the full row is a click away instead of a table to search */
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
+
+<h1>Architecture brief: epic-6474-c-levels-in-organization</h1>
+
+<h2>Paradigm</h2>
+
+<p>object_oriented</p>
+
+<h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Paradigm: object_oriented, as CLAUDE.md and the module evidence it (OrganisationStructure aggregate with Level entities, outcome sum types, application services behind ports). Each domain decision has a data owner in Modules/OrganisationSetup/Domain; controllers in API/ only translate outcomes to HTTP; services in Application/Structure load, ask the aggregate, save and publish.
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>Domain carrier (Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs): the structure holds a required leaf Level (ordinal 1, key Team) and an optional level above it (ordinal 2, key Portfolio), replacing the list checked for exactly two levels. Levels yields one or two levels in ordinal order. Its decisions: Rename (exists, RenameOutcome), RemoveLevelAbove(int unitsOnIt) returning LevelRemovalOutcome {Removed, StillHoldsUnits(count), NoLevelAbove}, AddLevelAbove(TermPair unit, TermPair item, DataFreshness) returning LevelAddOutcome {Added, AlreadyThere}. The leaf can never be removed because no operation takes it away; a third level is out of scope (Epic 6455) so AddLevelAbove refuses when level 2 exists.
+</code></pre>
+<p>Governed slices: S1, S3, S4</p>
+
+<h4>D3</h4>
+
+<pre><code>One truth for the structure words: the stored levels (Levels table via IOrganisationStructureStore) own the eight structure words. GET /api/latest/levels answers LevelView names from them; TerminologyService.GetAll answers the eight keys from the level whenever that level exists, also for rows whose Value is empty (today an empty row is answered empty and the screens fall back to the default word, which would hide a rename), and from the row while the level is removed. The frontend Levels box renders LevelView names; every other screen keeps getTerm from useTerminology(). Any level write invalidates both TanStack keys, the page-fresh levels key and terminology-database, so every screen shows the new words. The four Terminology rows of a level are still written on a rename and an add-back, so a previous release rolled back to shows the same words.
+</code></pre>
+<p>Governed slices: S1, S3, S4</p>
+
+<h4>D4</h4>
+
+<pre><code>Driving adapter: one new controller Lighthouse.Backend/API/LevelsController.cs (controllers live in API/ in this repository; no module has an Http controller folder). Routes under api/v1/levels and api/latest/levels: GET levels [SignedInOnly] (S1); GET levels/upgrade-notes and POST levels/upgrade-notes/dismissals [RbacGuard SystemAdmin] (S2); PUT levels/{level}/names [LicenseGuard RequirePremium][RbacGuard SystemAdmin], the same guards as PUT terminology (S3); DELETE levels/{level} and POST levels [RbacGuard SystemAdmin, any licence] (S4). {level} is the stored level key (Team, Portfolio) that LevelView.Level carries.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D5</h4>
+
+<pre><code>Application ports and carriers, all in Modules/OrganisationSetup: reads go through the existing contract IOrganisationStructureQuery (Contracts), extended with UpgradeNotes; writes go through a new application service LevelAdministration (Application/Structure/ILevelAdministration.cs, LevelAdministrationService.cs) with Rename(levelKey, LevelNames), RemoveLevelAbove(), AddLevelAbove() and DismissTypeOnBothLevels(connectionId, type), each returning a closed outcome record (Application/Structure/LevelWriteOutcome.cs: Done, NotFound, NameMissing(field), StillHoldsUnits(count, unitPlural), ChangedMeanwhile, AlreadyThere, LeafCannotBeRemoved). Effects (store writes, event publication) stay in the service and adapters; the aggregate decides. Per-process state: none; LevelAdministrationService is scoped and holds no cache.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D6</h4>
+
+<pre><code>Concurrency: every structure write that depends on what it read (rename, remove, add back, and a Portfolio create) commits by compare-and-set on the existing OrganisationStructureRecord.ConcurrencyToken: IOrganisationStructureStore gains LoadForChange returning StructureForChange(OrganisationStructure, Guid ReadToken) and SaveIfUnchanged(StructureForChange) returning bool, implemented as ExecuteUpdateAsync on OrganisationStructures where Id = 1 and ConcurrencyToken = read (one affected row or nothing is written), inside one transaction run by the execution strategy (Postgres retrying strategy), and Save deletes the LevelRecord of a level the structure no longer holds. On a lost compare-and-set: a rename, removal or add-back is refused at once with 409 level-changed-meanwhile (the admin decided on what they saw, so they must see the new state); a Portfolio create rolls back, reads the token and level 2 again and retries, at most 2 retries (3 attempts) within the same request, because it loses to any unrelated rename or create and the person creating it decided nothing about the structure; level 2 gone on the re-read refuses with 409 level-removed, retries used up refuse with 409 level-changed-meanwhile. The house CAS idiom (ExecuteUpdateAsync plus affected-row count) is reused; a database-wide lock or serializable isolation was rejected as provider-specific.
+</code></pre>
+<p>Governed slices: S3, S4</p>
+
+<h4>D7</h4>
+
+<pre><code>Domain events, declared in Modules/OrganisationSetup/Contracts as IDomainEvent records and published by LevelAdministrationService after the commit: LevelRenamed(string Level) once per saved rename (S3) and LevelRemoved(string Level) once per removal (S4). No backend reactor is needed in this feature: no backend cache holds the words (TerminologyService reads the store per request) and a removed level holds no unit to refresh or forecast. Epic 6455 and the clients react to them later. Adding level 2 back publishes nothing, as DEVOPS decided no outcome reads it.
+</code></pre>
+<p>Governed slices: S3, S4</p>
+
+<h4>D8</h4>
+
+<pre><code>Usage data: UsageDataEventName.LevelRenamed = 34 (S3) and LevelRemoved = 35 (S4), name-only, appended to Lighthouse.Backend/Lighthouse.Backend/Models/UsageData/UsageDataEventName.cs and to the frontend UsageDataService name map, reported by the frontend through reportUsage after the 204 of the write, as every other name-only event is; each listed in docs/settings/usagedata.md by its slice. If trunk has taken 34 or 35 by build time, the slice takes the next free integer.
+</code></pre>
+<p>Governed slices: S3, S4</p>
+
+<h4>D9</h4>
+
+<pre><code>Frontend: one LevelService (services/Api/LevelService.ts, zod-parsed) and one hook useLevels() (hooks/useLevels.ts) over usePageFreshQuery with key levels, the only way any component learns the levels; useRbac() decides who sees System Admin controls; isPremium comes from the existing licensing hook the Terminology list already uses. Components live in pages/Settings/Organization: LevelsBox.tsx (S1, extended in S3 and S4), UpgradeNotesBox.tsx (S2), RenameLevelDialog.tsx (S3), RemoveLevelDialog.tsx (S4). The tab keeps slug terminology and testId terminology-tab (no URL, docs link or page object breaks); only its label becomes Structure &amp; terms.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D10</h4>
+
+<pre><code>Loading and failure looks: Levels box (S1) reuses WidgetBody from pages/Common/MetricsView/WidgetShell.tsx with status loading (dimmed, small spinner, no names), failed (Could not load the levels. with Try again calling askAgain) and ready. After the upgrade box (S2): nothing while loading, nothing with no lines, one line Could not load the upgrade notes. with Try again on failure. Rename dialog (S3): opens with the names the box already holds (no fetch), Save disabled while saving, a failed save keeps the dialog open with Could not save. Try again. Remove and Add (S4): disabled while the levels load or the write runs; a failed write shows Could not save. Try again. in the confirmation or under the box, and a refusal because the level holds units refetches the levels so the disabled reason shows the current count. Surfaces that hide Portfolios read useLevels() and keep their two-level look while it loads or fails, so an install with two levels never flashes a Teams-only screen.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D11</h4>
+
+<pre><code>Context map: all work is Organisation set-up (ADR-270) on its UI surface Organization, tab Structure &amp; terms (ADR-271, unchanged: a tab of Organization). New glossary terms: level above (the level that groups the level below), upgrade notes, Structure &amp; terms. New events published by Organisation set-up: LevelRenamed, LevelRemoved; no other context reacts yet. Units, Access and Licensing are read only. ADR-270 glossary and ARCHITECTURE.md section 4 are updated at finalize.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D12</h4>
+
+<pre><code>Claim-to-checker map: the safety claim that no Portfolio exists while level 2 is removed, under racing removes, creates, deletes and add-backs, is checked by Quint (docs/feature/epic-6474-c-levels-in-organization/models/level_removal.qnt; quint run 20000 samples and quint verify with Apalache to 8 steps, both no violation; two mutants that drop either compare-and-set are found violating by quint run). Quint suffices because the claim is a state invariant; TLA+/TLC and Agda are not needed. Rename, terminology refusal, upgrade-note derivation and dismissal are pure or single-transaction functions: they are covered by laws with native example and seeded-generator tests (backend has no PBT library; the frontend has fast-check), not by a model.
+</code></pre>
+<p>Governed slices: S2, S3, S4</p>
+
+<h4>D13</h4>
+
+<pre><code>The per-level Data Freshness values stay on Organization, Refresh &amp; ordering in this feature (Proposed decision confirmed): the Levels box only shows, renames and removes; moving them waits for a level page (Epic 6476 or 6455). A level 2 added back gets DataFreshness.NewInstallDefault, which the Refresh &amp; ordering tab shows and lets the admin change.
+</code></pre>
+<p>Governed slices: S4</p>
+
+<h4>D14</h4>
+
+<pre><code>Remove and add back keep the connection mappings: the Portfolio-level rows of ConnectionMapping stay stored while level 2 is removed (no unit reads them, Connection mapping is slice 08) and serve again when it is added back. A later start finding Portfolios without level 2 (a previous release created them after a rollback) adds level 2 back with the seeded names in OrganisationStructureMigrator and logs it, so no stored Portfolio is ever without its level.
+</code></pre>
+<p>Governed slices: S4</p>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>Level names: each of the four names (unit singular, unit plural, item singular, item plural) must be non-empty after trimming whitespace; the authority sets no maximum length and none is added (same as Terminology today, which stores unbounded text).
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>Exactly one leaf level always exists; at most one level above it in this feature (a third level is Epic 6455). Only the level above may be removed, and only while it holds 0 Portfolios; any non-zero count refuses.
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>Licences and roles: rename is Premium and System Admin; remove and add back are System Admin on every licence; GET levels is for any signed-in user; the upgrade notes and their dismissal are System Admin only. Free-tier unit limits are unchanged.
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>New backend code lives in Modules/OrganisationSetup (plus API/LevelsController.cs as driving adapter); no repository or DbContext outside the module adapters; migrations are expand-only and generated with the CreateMigration script; American spelling in new code and copy; configurable terms rendered through the configured words; no customer identifiers; design targets are files.
+</code></pre>
+
+<h4>K5</h4>
+
+<pre><code>Usage events LevelRenamed and LevelRemoved are name-only (no property, no level key, no names).
+</code></pre>
+
+<h4>K6</h4>
+
+<pre><code>Maintainer, 2026-12-01: a level 2 added back after removal gets the seeded names (Portfolio, Portfolios, Feature, Features), not the names it had before.
+</code></pre>
+
+<h4>K7</h4>
+
+<pre><code>Maintainer, 2026-11-27: renaming levels stays Premium and System Admin only, like the rest of Terminology (reverses M7 and D16). Removing level 2 and adding it back are free on every licence, System Admin only.
+</code></pre>
+
+<h4>K8</h4>
+
+<pre><code>Maintainer, 2026-11-27: Teams only is removing the empty level 2, not a switch; the hidden-level API of A-D17 (404 level-switched-off), refresh pauses for hidden units and the off-level row on Connection mapping fall away.
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>OrganisationStructure</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the levels and already decides Rename; removal and add-back are decisions about its own data, so they belong here. The exactly-two check is replaced by a required leaf plus optional level above.
+</code></pre>
+
+<p>IOrganisationStructureStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IOrganisationStructureStore.cs:5</p>
+
+<p>Extend</p>
+
+<pre><code>The one store of the structure; gains LoadForChange/SaveIfUnchanged for compare-and-set and deletes a removed level record.
+</code></pre>
+
+<p>OrganisationStructureStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Its record already carries the ConcurrencyToken the CAS needs; no new table for the structure.
+</code></pre>
+
+<p>IOrganisationStructureQuery</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IOrganisationStructureQuery.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>Already the published read of levels (LicenseGuard reads it); GET levels and the upgrade notes are reads of the same structure, so no second query port.
+</code></pre>
+
+<p>TerminologyWords</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/TerminologyWords.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Already owns the eight structure keys (NamesALevel) and the mapping between keys and levels; gains the seeded names of the level above and tolerates a structure with one level. No frontend copy of the eight keys: GET terminology/all marks them.
+</code></pre>
+
+<p>TerminologyService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/TerminologyService.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>Owns Terminology reads and writes; its in-place level renaming is replaced by a refusal of the eight keys (S3) and its answers come from the level (S1/S4).
+</code></pre>
+
+<p>TypesOnBothLevels</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs:90</p>
+
+<p>Reuse</p>
+
+<pre><code>Already computes the types on both levels of a connection; the upgrade notes read it instead of recording the overlap at upgrade.
+</code></pre>
+
+<p>NeedsItemTypes</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs:30</p>
+
+<p>Reuse</p>
+
+<pre><code>Feature B stores the needs-item-types mark and every save clears it; the notes derive their needs-a-type lines from it, so a line leaves by itself without a second record.
+</code></pre>
+
+<p>LevelAdministrationService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelFreshnessService.cs:10</p>
+
+<p>CreateNew</p>
+
+<pre><code>LevelFreshnessService is the closest owner of level writes but answers freshness only and is also the scheduler policy (IDataFreshnessPolicy); folding naming and the level lifecycle into it would mix two reasons to change. No other service writes the structure.
+</code></pre>
+
+<p>UpgradeNoteDismissalStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/AppSettingStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>AppSettingStore holds one string per key; a set of (connection, type) pairs encoded into one string would need parsing and a read-modify-write race. A small table with a unique index makes a second dismissal a no-op.
+</code></pre>
+
+<p>LevelsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TerminologyController.cs:16</p>
+
+<p>CreateNew</p>
+
+<pre><code>TerminologyController serves terms, not levels; levels are a resource of their own (GET, PUT names, DELETE, POST) and a separate controller keeps each under one route.
+</code></pre>
+
+<p>usePageFreshQuery</p>
+
+<p>Lighthouse.Frontend/src/hooks/usePageFreshQuery.ts:1</p>
+
+<p>Reuse</p>
+
+<pre><code>The house keyed shared read with isFailed and askAgain; useLevels is one call to it, as useRbac is.
+</code></pre>
+
+<p>WidgetBody</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/WidgetShell.tsx:223</p>
+
+<p>Reuse</p>
+
+<pre><code>Gives the dimmed-under-a-spinner and could-not-load looks CLAUDE.md asks to reuse.
+</code></pre>
+
+<p>CreatePortfolio</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs:34</p>
+
+<p>Extend</p>
+
+<pre><code>The one writer of Portfolios (no other Add call site in the backend); the level-exists check and the CAS go here.
+</code></pre>
+
+<p>UnitsOn</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitDirectory.cs:6</p>
+
+<p>Extend</p>
+
+<pre><code>Lists the units of a level: S2 adds NeedsItemTypes to its view, S4 counts the Portfolios on level 2 with it.
+</code></pre>
+
+<p>Rename</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:34</p>
+
+<p>Reuse</p>
+
+<pre><code>Already decides a rename and refuses an empty name; S3 calls it.
+</code></pre>
+
+<p>TerminologyConfiguration</p>
+
+<p>Lighthouse.Frontend/src/components/TerminologyConfiguration.tsx:23</p>
+
+<p>Extend</p>
+
+<pre><code>The Terminology list and its Premium explanation; S3 filters level entries and lends its Premium explanation to Edit.
+</code></pre>
+
+<p>OrganisationStructureMigrator</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs:19</p>
+
+<p>Extend</p>
+
+<pre><code>Already the start-up step that reconciles what an older release wrote; the S4 add-back repair belongs with it.
+</code></pre>
+
+<p>UnitRefusals</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/UnitRefusals.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the problem bodies of unit saves; S4 adds level-removed and level-changed-meanwhile.
+</code></pre>
+
+<p>OverviewDashboard</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx:112</p>
+
+<p>Extend</p>
+
+<pre><code>Already decides whether Portfolios and Add Portfolio show; S4 adds the one-level case.
+</code></pre>
+
+<p>Header</p>
+
+<p>Lighthouse.Frontend/src/components/App/Header/Header.tsx:38</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the navigation links; S4 hides Features with one level.
+</code></pre>
+
+<p>UsageDataEventName</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UsageData/UsageDataEventName.cs:139</p>
+
+<p>Extend</p>
+
+<pre><code>The append-only list of usage events; S3 and S4 append.
+</code></pre>
+
+<p>TerminologySchema</p>
+
+<p>Lighthouse.Frontend/src/models/Terminology.ts:11</p>
+
+<p>Extend</p>
+
+<pre><code>The Terminology wire shape; S3 adds namesALevel.
+</code></pre>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>None.</p>
+
+<h3>Boundaries</h3>
+
+<pre><code>HTTP api/latest/levels (API/LevelsController.cs) calling IOrganisationStructureQuery and ILevelAdministration; HTTP PUT api/latest/terminology (API/TerminologyController.cs) calling ITerminologyService; HTTP POST api/latest/portfolios calling IUnitLifecycle.CreatePortfolio
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>IOrganisationStructureStore (Adapters/Persistence/OrganisationStructureStore.cs)
+</code></pre>
+
+<pre><code>IConnectionMappingStore (Adapters/Persistence/ConnectionMappingStore.cs)
+</code></pre>
+
+<pre><code>IUpgradeNoteDismissalStore (Adapters/Persistence/UpgradeNoteDismissalStore.cs, new)
+</code></pre>
+
+<pre><code>IUnitDirectory (unit counts and units needing item types)
+</code></pre>
+
+<pre><code>IRepository&lt;TerminologyEntry&gt; (rows dual-written)
+</code></pre>
+
+<pre><code>IDomainEventDispatcher (LevelRenamed, LevelRemoved)
+</code></pre>
+
+<pre><code>API controllers -&gt; Modules/OrganisationSetup Contracts and Application ports -&gt; Domain/Structure; adapters implement Application ports; Domain reaches only the shared kernel; no other module reaches OrganisationSetup internals (OrganisationSetupModuleBoundariesArchUnitTest).
+</code></pre>
+
+<h4>Failures</h4>
+
+<h5>B1</h5>
+
+<pre><code>A rename, removal or add-back loses its compare-and-set; or a Portfolio create loses it on its first attempt and on both of its 2 retries
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>409 level-changed-meanwhile; nothing written. The level UI shows Could not save. Try again.; the Portfolio form shows its existing save failure. A create whose re-read finds level 2 removed answers 409 level-removed instead.
+</code></pre>
+
+<h5>B2</h5>
+
+<pre><code>The database is unreachable during a level write
+</code></pre>
+
+<p>Indeterminate</p>
+
+<pre><code>500 from the host; the transaction rolls back; the UI keeps the dialog with Could not save. Try again.
+</code></pre>
+
+<h5>B3</h5>
+
+<pre><code>GET levels before the structure exists (NotMigrated)
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>503 levels-not-built with a message saying the start-up step builds them; the box shows its failure look
+</code></pre>
+
+<h3>Observations</h3>
+
+<pre><code>GET api/latest/levels: the ordered list of levels with key, ordinal, unit singular/plural, item singular/plural (and from S4 the count of units on the level)
+</code></pre>
+
+<p>LevelsResponse JSON</p>
+
+<pre><code>which request wrote the names, whether a name equals its default, the freshness value, the connection mappings
+</code></pre>
+
+<pre><code>GET api/latest/terminology/all: the eight structure keys answered with the words of their level (namesALevel true from S3)
+</code></pre>
+
+<p>TerminologyEntry[] JSON</p>
+
+<pre><code>whether a word came from the level or the row while the level exists
+</code></pre>
+
+<pre><code>Write outcome of a level write: HTTP status and problem code (level-name-missing, level-not-found, level-holds-units, level-changed-meanwhile, level-exists, leaf-level-cannot-be-removed, level-removed, terminology-key-on-level) with the facts the message needs
+</code></pre>
+
+<p>HTTP status plus problem details</p>
+
+<pre><code>a refusal before reading from one after reading; both leave the store unchanged
+</code></pre>
+
+<pre><code>Domain events published on the dispatcher: LevelRenamed(level), LevelRemoved(level)
+</code></pre>
+
+<p>IDomainEvent records seen by a test dispatcher</p>
+
+<pre><code>the names written
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>GET levels</p>
+
+<pre><code>Two structures are equal when GET levels answers the same ordered keys and names; freshness, record ids and the token are not observed.
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>OrganisationStructure.Seed</p>
+
+<p>Seed(TermPair teamUnit, TermPair workItem, TermPair portfolioUnit, TermPair feature) -&gt; OrganisationStructure (two levels)</p>
+
+<p>OrganisationStructure.Load</p>
+
+<p>internal OrganisationStructure(Level leaf, Level? above) -&gt; OrganisationStructure; the store maps the stored records, refusing a stored set without a leaf</p>
+
+<p>OrganisationStructure.AddLevelAbove</p>
+
+<p>AddLevelAbove(TermPair unit, TermPair item, DataFreshness freshness) -&gt; LevelAddOutcome</p>
+
+<p>OrganisationStructure.RemoveLevelAbove</p>
+
+<p>RemoveLevelAbove(int unitsOnIt) -&gt; LevelRemovalOutcome</p>
+
+<h3>Laws</h3>
+
+<h4>L1</h4>
+
+<pre><code>The structure always holds exactly one leaf level (ordinal 1) and zero or one level above it (ordinal 2), for every sequence of Rename, RemoveLevelAbove and AddLevelAbove.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>OrganisationStructure</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>seed, remove, add, remove again
+</code></pre>
+
+<pre><code>remove when absent gives NoLevelAbove
+</code></pre>
+
+<pre><code>add when present gives AlreadyThere
+</code></pre>
+
+<pre><code>remove with 1 unit gives StillHoldsUnits(1) and keeps the level
+</code></pre>
+
+<pre><code>Two levels and three operations form a finite state space; the cases cover every transition.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L2</h4>
+
+<pre><code>No Portfolio exists while level 2 is removed, under any interleaving of removes, Portfolio creates, Portfolio deletes and add-backs.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Infrastructure</p>
+
+<p>OrganisationStructureStore</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>removal committed first: a racing create is refused with level-removed
+</code></pre>
+
+<pre><code>create committed first: the racing removal is refused (ChangedMeanwhile, then StillHoldsUnits on retry)
+</code></pre>
+
+<pre><code>The interleavings are checked by the Quint model; the executable projection is two example tests on the application service with a store fake that commits the competing write between read and commit, plus one SQLite test of the conditional update.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>docs/feature/epic-6474-c-levels-in-organization/models/level_removal.qnt</p>
+
+<h3>Refuted</h3>
+
+<pre><code>Checking that level 2 exists before inserting a Portfolio, and that no Portfolio exists before removing level 2, is enough.
+</code></pre>
+
+<pre><code>Check-then-act across two transactions; the carrier (two independent rows) lets both commit.
+</code></pre>
+
+<pre><code>create reads level 2, removal counts 0 and commits, create inserts: one Portfolio with level 2 removed (quint run on mutants/level_removal_create_no_cas.qnt)
+</code></pre>
+
+<pre><code>An empty Terminology row value is answered empty and screens use the default word, so the levels can keep the word.
+</code></pre>
+
+<pre><code>After PUT levels names, the level holds the new word but GetAll answers the empty row, and getTerm falls back to defaultValue: the rename would be invisible.
+</code></pre>
+
+<pre><code>row team Value empty; rename level 1 to Squad; GET terminology/all answers Value empty, the screen says Team
+</code></pre>
+
+<h3>Claims</h3>
+
+<h4>C1</h4>
+
+<pre><code>A structure without a leaf level cannot be built.
+</code></pre>
+
+<pre><code>Every Team would lose its level: no freshness, no names, the screens throw.
+</code></pre>
+
+<p>OrganisationStructure</p>
+
+<pre><code>stored level records; seeded words
+</code></pre>
+
+<p>OrganisationStructure(Level leaf, Level? above)</p>
+
+<p>TerminologyWords.Of, LevelFreshnessService, OrganisationStructureQuery</p>
+
+<pre><code>GET levels always lists level 1
+</code></pre>
+
+<pre><code>A hand-edited database without the Team level record: the store refuses to load it with a WHAT/WHY/HOW message (runtime check kept). C# checks the constructor shape at compile time; the stored data is checked at load only.
+</code></pre>
+
+<h4>C2</h4>
+
+<pre><code>No rename stores an empty or whitespace name.
+</code></pre>
+
+<pre><code>Screens would render an empty word for Teams or Features.
+</code></pre>
+
+<p>OrganisationStructure</p>
+
+<pre><code>PUT levels/{level}/names body
+</code></pre>
+
+<p>OrganisationStructure.Rename</p>
+
+<p>LevelAdministrationService</p>
+
+<pre><code>400 level-name-missing naming the field; GET levels unchanged
+</code></pre>
+
+<pre><code>PUT terminology no longer writes the eight keys (S3); a hand edit of the Levels table is not checked.
+</code></pre>
+
+<h3>States</h3>
+
+<p>Admitted</p>
+
+<pre><code>two levels; level above present with 0..n Portfolios
+</code></pre>
+
+<p>OrganisationStructure</p>
+
+<p>Admitted</p>
+
+<pre><code>one level (leaf only) with 0 Portfolios
+</code></pre>
+
+<p>OrganisationStructure</p>
+
+<p>Excluded</p>
+
+<pre><code>no leaf level (constructor refuses)
+</code></pre>
+
+<p>OrganisationStructure</p>
+
+<p>Excluded</p>
+
+<pre><code>Portfolios stored while the level above is removed (CAS; repaired at start if a previous release wrote one)
+</code></pre>
+
+<p>OrganisationStructureStore</p>
+
+<p>Excluded</p>
+
+<pre><code>three or more levels in this feature (AddLevelAbove refuses AlreadyThere)
+</code></pre>
+
+<p>OrganisationStructure</p>
+
+<p>Unknown</p>
+
+<pre><code>a previous release running alongside this one against the same database while level 2 is removed
+</code></pre>
+
+<p>maintainer (deployment practice: one version per database)</p>
+
+<h3>Models</h3>
+
+<p>Quint</p>
+
+<p>docs/feature/epic-6474-c-levels-in-organization/models/level_removal.qnt</p>
+
+<h5>Properties</h5>
+
+<p>noPortfolioWithoutLevel2</p>
+
+<p>Invariant</p>
+
+<pre><code>level 2 exists or no Portfolio exists
+</code></pre>
+
+<p>OrganisationStructure.LevelAbove, Portfolios</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:7</p>
+
+<p>retriesBounded</p>
+
+<p>Invariant</p>
+
+<pre><code>no Portfolio create attempts more than MAX_RETRIES retries
+</code></pre>
+
+<p>UnitLifecycleService.CreatePortfolio retry count</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs:34</p>
+
+<h5>Atoms</h5>
+
+<p>State</p>
+
+<p>level2</p>
+
+<p>OrganisationStructure.LevelAbove</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:7</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>portfolios</p>
+
+<p>LighthouseAppContext.Portfolios</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:1</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>token</p>
+
+<p>OrganisationStructureRecord.ConcurrencyToken</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureRecord.cs:13</p>
+
+<p>None.</p>
+
+<p>Action</p>
+
+<p>removeRead</p>
+
+<p>LevelAdministrationService.RemoveLevelAbove (LoadForChange and unit count)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs:1</p>
+
+<pre><code>one read of the structure row and one count; no lock held
+</code></pre>
+
+<p>Action</p>
+
+<p>removeCommit</p>
+
+<p>OrganisationStructureStore.SaveIfUnchanged</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs:24</p>
+
+<pre><code>one transaction: delete the level record and ExecuteUpdate the token where it equals the read; rolled back unless one row is affected
+</code></pre>
+
+<p>Action</p>
+
+<p>createRead</p>
+
+<p>UnitLifecycleService.CreatePortfolio (LoadForChange)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs:34</p>
+
+<pre><code>one read of the structure row
+</code></pre>
+
+<p>Action</p>
+
+<p>createCommit</p>
+
+<p>UnitLifecycleService.CreatePortfolio (insert plus SaveIfUnchanged, bounded retry)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs:34</p>
+
+<pre><code>one transaction per attempt: insert the Portfolio and ExecuteUpdate the token, rolled back unless one row is affected; on a lost CAS the next attempt re-reads token and level 2 (at most 2 retries, MAX_RETRIES), then 409 level-changed-meanwhile; level 2 gone refuses 409 level-removed
+</code></pre>
+
+<p>Action</p>
+
+<p>addBack</p>
+
+<p>LevelAdministrationService.AddLevelAbove</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs:1</p>
+
+<pre><code>one transaction with CAS
+</code></pre>
+
+<p>Action</p>
+
+<p>deletePortfolio</p>
+
+<p>UnitLifecycleService.Delete</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs:48</p>
+
+<pre><code>queued delete; lowers the count only
+</code></pre>
+
+<p>Constant</p>
+
+<p>MAX_RETRIES</p>
+
+<p>UnitLifecycleService retry bound (2)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs:34</p>
+
+<p>None.</p>
+
+<h5>Assumptions</h5>
+
+<pre><code>One remover, two Portfolio creators, unbounded add-backs and deletes; the database applies the compare-and-set update of one row atomically (SQLite single writer, Postgres row lock with re-check of the WHERE on the latest row version).
+</code></pre>
+
+<pre><code>Unit deletion needs no CAS: it can only lower the count.
+</code></pre>
+
+<pre><code>The previous release, which writes Portfolios without the CAS, is outside the model; its effect is repaired at the next start (risk record).
+</code></pre>
+
+<h5>Mutants</h5>
+
+<h6>N3</h6>
+
+<pre><code>Portfolio create retry re-reads the token but keeps the level 2 it read first: quint run finds a Portfolio while level 2 is removed (mutants/level_removal_retry_stale_level.qnt).
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>noPortfolioWithoutLevel2</p>
+
+<h6>N4</h6>
+
+<pre><code>Portfolio create commits without comparing the token (check-then-act): quint run finds a Portfolio while level 2 is removed (mutants/level_removal_create_no_cas.qnt).
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>noPortfolioWithoutLevel2</p>
+
+<h6>N5</h6>
+
+<pre><code>Removal commits without comparing the token: quint run finds a Portfolio while level 2 is removed (mutants/level_removal_remove_no_cas.qnt).
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>noPortfolioWithoutLevel2</p>
+
+<h3>Closure</h3>
+
+<pre><code>no Portfolio without level 2
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>With the bounded create retry modelled: quint run 20000 samples and quint verify to 8 steps found no violation of noPortfolioWithoutLevel2 and retriesBounded; all three mutants (create without CAS, removal without CAS, retry with a stale level read) are found violating.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>docs/feature/epic-6474-c-levels-in-organization/models/receipts/run_safe.txt</p>
+
+<p>docs/feature/epic-6474-c-levels-in-organization/models/receipts/verify_safe.txt</p>
+
+<p>docs/feature/epic-6474-c-levels-in-organization/models/receipts/run_mutant_create_no_cas.txt</p>
+
+<p>docs/feature/epic-6474-c-levels-in-organization/models/receipts/run_mutant_remove_no_cas.txt</p>
+
+<p>docs/feature/epic-6474-c-levels-in-organization/models/receipts/run_mutant_retry_stale_level.txt</p>
+
+<pre><code>one or two levels reachable from the seed
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Seed builds two levels; RemoveLevelAbove(0) builds the one-level state; AddLevelAbove builds two again; each is a finite example test on the aggregate.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>levels and their writes reach the user
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>store -&gt; OrganisationStructureQuery / LevelAdministrationService -&gt; LevelsController (GET, PUT names, DELETE, POST) -&gt; LevelService.ts -&gt; useLevels -&gt; LevelsBox on Organization, Structure &amp; terms; each slice oracle drives the application service and the frontend support renders the box.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>level writes
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: every operation is one synchronous request that commits or refuses within it; nothing waits for eventual progress. A refused CAS is answered to the caller (Try again), and a Portfolio create retries at most twice before refusing.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: only this release writes Portfolios. A rollback to the previous release creates a Portfolio while level 2 is removed, then the install is upgraded again.
+</code></pre>
+
+<pre><code>The Portfolio and its data
+</code></pre>
+
+<pre><code>Level 2 comes back with the seeded names at the next start, logged
+</code></pre>
+
+<pre><code>A stored Portfolio with no level; a start that fails
+</code></pre>
+
+<pre><code>Names the admin may expect differ until renamed
+</code></pre>
+
+<p>OrganisationStructureMigrator</p>
+
+<h4>Y2</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: a removal and a create never race. Two admins remove level 2 and create a Portfolio at once.
+</code></pre>
+
+<pre><code>noPortfolioWithoutLevel2
+</code></pre>
+
+<pre><code>One of the two is refused (409 level-changed-meanwhile or level-removed)
+</code></pre>
+
+<pre><code>Both commit
+</code></pre>
+
+<pre><code>None in the model; runtime relies on the provider honouring the conditional update
+</code></pre>
+
+<p>OrganisationStructureStore</p>
+
+<h4>Y3</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: the levels read succeeds. GET levels fails or is slow.
+</code></pre>
+
+<pre><code>Screens keep their two-level look; nothing is hidden by a failed read
+</code></pre>
+
+<pre><code>Levels box failure look with Try again; the After the upgrade box shows its own failure line
+</code></pre>
+
+<pre><code>An empty box that reads as no levels; hiding Portfolios because the read failed
+</code></pre>
+
+<pre><code>An install with one level briefly shows the Features link until the read lands
+</code></pre>
+
+<p>useLevels</p>
+
+<h4>Y4</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: the Terminology row and the level agree. A row was hand-edited or written by the previous release after a rename.
+</code></pre>
+
+<pre><code>Screens show the level words while the level exists
+</code></pre>
+
+<pre><code>The row disagrees in storage
+</code></pre>
+
+<pre><code>Two words for one level on two screens
+</code></pre>
+
+<pre><code>After removal the row word is shown nowhere
+</code></pre>
+
+<p>TerminologyService</p>
+
+<h4>Y5</h4>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>The structure row token serializes every structure write and every Portfolio create.
+</code></pre>
+
+<pre><code>Correctness under contention
+</code></pre>
+
+<pre><code>A create retried up to twice, then 409 level-changed-meanwhile
+</code></pre>
+
+<pre><code>A silently lost create
+</code></pre>
+
+<pre><code>Spurious refusals only under concurrent Portfolio creates, rare in practice
+</code></pre>
+
+<p>UnitLifecycleService</p>
+
+<h4>Y6</h4>
+
+<p>Bypass</p>
+
+<pre><code>Deserialization of stored records: OrganisationStructureStore.Load maps rows straight to Level; a database without the Team level record loads nothing usable.
+</code></pre>
+
+<pre><code>No structure without a leaf reaches a consumer
+</code></pre>
+
+<pre><code>Load throws with WHAT/WHY/HOW naming the missing Team level and the start-up step that writes it
+</code></pre>
+
+<pre><code>A null leaf
+</code></pre>
+
+<pre><code>Hand-edited databases are not repaired automatically
+</code></pre>
+
+<p>OrganisationStructureStore</p>
+
+<h4>Y7</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second stressor set (walkthrough, not execution): a dismissal of a type line whose type is later removed from one level and added back by slice 08.
+</code></pre>
+
+<pre><code>Dismissal is keyed by connection and type, case-insensitive
+</code></pre>
+
+<pre><code>The line stays dismissed; slice 08 shows its own lasting warning next to the type
+</code></pre>
+
+<pre><code>A dismissal that hides a needs-a-type line
+</code></pre>
+
+<pre><code>An overlap re-created later is not shown again in After the upgrade
+</code></pre>
+
+<p>UpgradeNoteDismissalStore</p>
+
+<h4>Y8</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second stressor set (walkthrough): RBAC switched off (every caller is System Admin) and a free licence.
+</code></pre>
+
+<pre><code>Remove and add back work on every licence; rename stays disabled with the Premium explanation
+</code></pre>
+
+<pre><code>Every signed-in user sees System Admin controls, as everywhere when RBAC is off
+</code></pre>
+
+<pre><code>Rename allowed on the free tier
+</code></pre>
+
+<pre><code>None
+</code></pre>
+
+<p>LevelsController</p>
+
+<h3>Architectural tests</h3>
+
+<h4>T1</h4>
+
+<pre><code>New types stay in their Organisation set-up layers: Domain reaches only the kernel, Application reaches no API, adapter, data layer or EF Core; covers every later type of the module.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~OrganisationSetupModuleBoundariesArchUnitTest
+</code></pre>
+
+<h4>T2</h4>
+
+<pre><code>LevelRenamed and LevelRemoved are declared in the Organisation set-up Contracts, the context that publishes them.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventsLiveWithTheirPublisherArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~DomainEventsLiveWithTheirPublisherArchUnitTest
+</code></pre>
+
+<h4>T3</h4>
+
+<pre><code>No repository or DbContext outside the module adapters (the new UpgradeNoteDismissalStore and the CAS in OrganisationStructureStore are adapters).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~RepositoryLeakRatchetArchUnitTest
+</code></pre>
+
+<h4>T4</h4>
+
+<pre><code>Usage events are emitted only through the usage-data seam and carry nothing but their name.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UsageDataPayloadPurityTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UsageDataPayloadPurityTest
+</code></pre>
+
+<h3>Contract tests</h3>
+
+<p>None.</p>
+
+<h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs</p>
+
+<p>Create</p>
+
+<pre><code>GET api/latest/levels [SignedInOnly]: Migrated -&gt; 200 levels; NotMigrated -&gt; 503 levels-not-built
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/Settings/settingsAreas.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Organization tab label Terminology -&gt; Structure &amp; terms; slug and testIds unchanged
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/TerminologyTab.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Renders LevelsBox above the existing Terminology box
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Read-only Levels box with loading, failure and ready looks
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/LevelService.ts</p>
+
+<p>Create</p>
+
+<pre><code>getLevels with zod parse of GET levels
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/Levels/Level.ts</p>
+
+<p>Create</p>
+
+<pre><code>Level type and zod schema
+</code></pre>
+
+<p>Lighthouse.Frontend/src/hooks/useLevels.ts</p>
+
+<p>Create</p>
+
+<pre><code>The one shared levels read (usePageFreshQuery, key levels)
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Registers levelService
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LevelsShownTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~LevelsShownTest
+pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/LevelsBox.test.tsx
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.test.tsx</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Backend: a seeded structure whose levels were renamed through the structure store (Squad/Squads, Task/Tasks on level 1), read through IOrganisationStructureQuery.Structure as LevelsController answers it. Frontend: render the Structure &amp; terms tab with a LevelService that answers two levels, that never answers, and that fails then succeeds on Try again.
+</code></pre>
+
+<pre><code>Backend answers two levels in ordinal order with the renamed words on level 1 and Portfolio/Portfolios, Feature/Features on level 2. The tab is labelled Structure &amp; terms; the box reads Your organization has two levels. and one row per level: 1, Squad · Squads, Task · Tasks, Where the work is done; 2, Portfolio · Portfolios, Feature · Features, Groups the level below; no types column and no Edit. While loading: the box is dimmed under a spinner and shows no names. On failure: Could not load the levels. with Try again, which loads the levels.
+</code></pre>
+
+<pre><code>A box that renders default words instead of the stored ones, an empty box or names while loading, a failure that looks like no levels, or a tab still labelled Terminology.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>L1 file layout, one decision per touched file. models/Settings/settingsAreas.ts holds several types that are not variants of one sum type (SettingsAreaSlug, SettingsTabSlug, SettingsAccess, WhoMayOpen, SettingsArea, SettingsTab): split-now, moving SettingsArea with SettingsAreaSlug to models/Settings/SettingsArea.ts, SettingsTab with SettingsTabSlug and WhoMayOpen to models/Settings/SettingsTab.ts, SettingsAccess to models/Settings/SettingsAccess.ts, leaving the constants and functions in settingsAreas.ts and updating importers, in a separate refactor commit before the label change it eases. TerminologyTab.tsx: not-applicable, one component. ApiServiceContext.ts: not-applicable, one interface with its context and factory. LevelController/LevelsBox/LevelService/Level/useLevels: not-applicable, new files with one type each.
+</code></pre>
+
+<pre><code>Every settings route, tab order, label and access rule unchanged
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/Settings/settingsAreas.test.ts</p>
+
+<h5>Verification</h5>
+
+<pre><code>pnpm --dir Lighthouse.Frontend exec vitest run src/models/Settings
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>Structure</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IOrganisationStructureQuery.cs:5</p>
+
+<p>Reuse</p>
+
+<pre><code>Already returns the levels as LevelView; GET levels is a translation of it.
+</code></pre>
+
+<p>TerminologyTab</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/TerminologyTab.tsx:6</p>
+
+<p>Extend</p>
+
+<pre><code>The Organization tab that becomes Structure &amp; terms; a new tab would split levels and terms that the walk-through put together.
+</code></pre>
+
+<p>SETTINGS_TABS</p>
+
+<p>Lighthouse.Frontend/src/models/Settings/settingsAreas.ts:71</p>
+
+<p>Extend</p>
+
+<pre><code>Owns every tab label; only the label changes.
+</code></pre>
+
+<p>LevelsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>test
+</code></pre>
+
+<p>LevelsBox</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.tsx:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing owner holds this responsibility (Read-only Levels box with loading, failure and ready looks); the shared reuse analysis names the closest candidates and why they do not fit.
+</code></pre>
+
+<p>LevelService</p>
+
+<p>Lighthouse.Frontend/src/services/Api/LevelService.ts:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing owner holds this responsibility (getLevels with zod parse of GET levels); the shared reuse analysis names the closest candidates and why they do not fit.
+</code></pre>
+
+<p>Level</p>
+
+<p>Lighthouse.Frontend/src/models/Levels/Level.ts:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing owner holds this responsibility (Level type and zod schema); the shared reuse analysis names the closest candidates and why they do not fit.
+</code></pre>
+
+<p>useLevels</p>
+
+<p>Lighthouse.Frontend/src/hooks/useLevels.ts:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing owner holds this responsibility (The one shared levels read (usePageFreshQuery, key levels)); the shared reuse analysis names the closest candidates and why they do not fit.
+</code></pre>
+
+<p>ApiServiceContext</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts:80</p>
+
+<p>Extend</p>
+
+<pre><code>The existing owner of this responsibility is extended: Registers levelService.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>http endpoint</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New GET endpoint; no consumer yet besides the new LevelService
+</code></pre>
+
+<p>tab label</p>
+
+<p>Lighthouse.Frontend/src/models/Settings/settingsAreas.ts:75</p>
+
+<p>Changed</p>
+
+<pre><code>Label only; slug terminology and testId terminology-tab stay, so routes, docs links and Lighthouse.EndToEndTests/tests/models/settings/SettingsPage.ts keep working
+</code></pre>
+
+<p>service registry</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts:80</p>
+
+<p>Changed</p>
+
+<pre><code>IApiServiceContext gains levelService; test helpers that build the context get a default mock
+</code></pre>
+
+<p>settings tests</p>
+
+<p>Lighthouse.Frontend/src/models/Settings/settingsAreas.test.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>Asserts the new label
+</code></pre>
+
+<p>organization tab tests</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/organizationTabs.test.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>The tab now fetches levels; its tests supply a levelService
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/TerminologyTab.tsx:6</p>
+
+<p>Changed</p>
+
+<pre><code>Renders LevelsBox above the existing Terminology box; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: Read-only Levels box with loading, failure and ready looks.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/services/Api/LevelService.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: getLevels with zod parse of GET levels.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/models/Levels/Level.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: Level type and zod schema.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/hooks/useLevels.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: The one shared levels read (usePageFreshQuery, key levels).
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>GET api/latest/levels response</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>New contract
+</code></pre>
+
+<p>GET api/latest/levels response</p>
+
+<p>Lighthouse.Frontend/src/services/Api/LevelService.ts:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Parses it in the same commit; same deployable
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>contract_tests</p>
+
+<pre><code>GET levels has one consumer, the frontend built and shipped with the backend in the same commit; the oracle and the support cover both sides. Clients read levels only in slice 14, which owns that contract test.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L10</h6>
+
+<pre><code>The levels answered by GET levels equal, name for name, the words GET terminology/all answers for the eight structure keys while both levels exist.
+</code></pre>
+
+<p>Refinement</p>
+
+<p>Application</p>
+
+<p>OrganisationStructureQuery</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>four non-empty names per level from letters, digits, spaces and accented letters, trimmed length 1..40, plus rows whose stored Value is empty
+</code></pre>
+
+<p>100 cases per run</p>
+
+<p>fixed seed per run printed in the test name; NUnit TestCaseSource from a seeded System.Random (no PBT library in the backend tests)</p>
+
+<h6>Must include</h6>
+
+<pre><code>row Value empty with a renamed level
+</code></pre>
+
+<p>None.</p>
+
+<pre><code>none (no library); a failing case prints its seed and four names for replay
+</code></pre>
+
+<pre><code>GET terminology/all through TerminologyService.GetAll
+</code></pre>
+
+<pre><code>An empty row answered empty while the level holds a renamed word
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IOrganisationStructureQuery.cs</p>
+
+<p>Extend</p>
+
+<pre><code>UpgradeNotes(CancellationToken)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UpgradeNotesView.cs</p>
+
+<p>Create</p>
+
+<pre><code>Notes view with its two line records
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitView.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Additive NeedsItemTypes with default false
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitDirectory.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Fills NeedsItemTypes
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQuery.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Derives the notes
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/ILevelAdministration.cs</p>
+
+<p>Create</p>
+
+<pre><code>Write port; S2 adds DismissTypeOnBothLevels
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs</p>
+
+<p>Create</p>
+
+<pre><code>Dismissal write
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelWriteOutcome.cs</p>
+
+<p>Create</p>
+
+<pre><code>Closed write outcomes
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IUpgradeNoteDismissalStore.cs</p>
+
+<p>Create</p>
+
+<pre><code>Driven port
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UpgradeNoteDismissalStore.cs</p>
+
+<p>Create</p>
+
+<pre><code>Adapter; insert ignoring a duplicate
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UpgradeNoteDismissalRecord.cs</p>
+
+<p>Create</p>
+
+<pre><code>Row
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Registers ILevelAdministration and the dismissal store
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs</p>
+
+<p>Extend</p>
+
+<pre><code>DbSet and unique index
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Expand-only migration AddUpgradeNoteDismissals generated by CreateMigration (the migration files themselves are named by the script)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Same migration, Postgres
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>GET upgrade-notes, POST dismissals
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx</p>
+
+<p>Create</p>
+
+<pre><code>After the upgrade box
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/TerminologyTab.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Box above Levels
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/LevelService.ts</p>
+
+<p>Extend</p>
+
+<pre><code>getUpgradeNotes, dismissTypeOnBothLevels
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/Levels/UpgradeNotes.ts</p>
+
+<p>Create</p>
+
+<pre><code>Type and zod schema
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeNotesTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UpgradeNotesTest
+pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/UpgradeNotesBox.test.tsx
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Backend: a store where Jira Team Roadmap Crew needs item types and connection letpeoplework.atlassian.net maps Epic on both levels; read the notes through IOrganisationStructureQuery.UpgradeNotes, dismiss (connection, epic) through ILevelAdministration, tick a type on Roadmap Crew through the unit settings service, read again. Frontend: render the tab as a System Admin and as a non-admin with a service answering both lines, no lines, never, and failure.
+</code></pre>
+
+<pre><code>First read: one needs-a-type line for Roadmap Crew on letpeoplework.atlassian.net and one type line for Epic there. After the dismissal: no type line for any admin. After the tick: no needs-a-type line. Frontend: the System Admin sees After the upgrade above Levels with Roadmap Crew (letpeoplework.atlassian.net) reads no Work Item types and is not refreshed until one is ticked. with a button to its settings and the type line with Dismiss; no box with no lines or while loading; Could not load the upgrade notes. with Try again on failure; a non-admin never sees the box.
+</code></pre>
+
+<pre><code>A needs-a-type line that can be dismissed or stays after a tick, a dismissal that is per user or case-sensitive, a box shown to non-admins, an empty box while loading.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>The upgrade notes are derived at read time, never recorded at upgrade: needs-a-type lines are the units (both levels) whose NeedsItemTypes mark is set, with unit kind, id, name and connection name; type lines are ConnectionMapping.TypesOnBothLevels per connection, in the mapping spelling, minus the dismissed (connection id, type) pairs compared ignoring case, and only while level 2 exists. A needs-a-type line leaves by itself because any save that ticks a type clears the mark (feature B). Dismissal is stored once for all admins in table UpgradeNoteDismissals (ConnectionId, Type, DismissedAt; unique index on ConnectionId and upper-cased Type); a second dismissal of the same pair is a no-op answered 204. Lines are ordered by connection name, then needs-a-type before type lines, then unit or type name.
+</code></pre>
+
+<pre><code>Wire: GET api/latest/levels/upgrade-notes [System Admin] -&gt; 200 {needsItemTypes:[{unitKind, unitId, unitName, connectionName}], typesOnBothLevels:[{connectionId, connectionName, type}]}; POST api/latest/levels/upgrade-notes/dismissals [System Admin] body {connectionId, type} -&gt; 204, 400 upgrade-note-not-found when the pair is not currently on both levels. The frontend renders the sketch copy with the configured words (work item, feature, Teams, Portfolios) from useTerminology and links needs-a-type lines to /teams/{id}/settings or /portfolios/{id}/settings. The box renders only when useRbac().isSystemAdmin and the permissions have loaded. A failed dismissal keeps the line and shows Could not save. Try again. under it.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>None.</p>
+
+<h5>Impact</h5>
+
+<p>contract record</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitView.cs:4</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Optional trailing parameter with default; PortfolioUpdater.cs and TeamUpdater.cs construct or read it unchanged
+</code></pre>
+
+<p>schema</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:124</p>
+
+<p>Changed</p>
+
+<pre><code>New table only (expand-only); the previous release ignores it
+</code></pre>
+
+<p>query contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IOrganisationStructureQuery.cs:3</p>
+
+<p>Changed</p>
+
+<pre><code>New member; implementations: OrganisationStructureQuery only; test doubles in OrganisationStructureQueryTest and LicenseGuardAttributeTest gain it
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UpgradeNotesView.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: Notes view with its two line records.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitDirectory.cs:11</p>
+
+<p>Changed</p>
+
+<pre><code>Fills NeedsItemTypes; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQuery.cs:5</p>
+
+<p>Changed</p>
+
+<pre><code>Derives the notes; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/ILevelAdministration.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: Write port; S2 adds DismissTypeOnBothLevels.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: Dismissal write.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelWriteOutcome.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: Closed write outcomes.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IUpgradeNoteDismissalStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: Driven port.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UpgradeNoteDismissalStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: Adapter; insert ignoring a duplicate.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UpgradeNoteDismissalRecord.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: Row.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:13</p>
+
+<p>Changed</p>
+
+<pre><code>Registers ILevelAdministration and the dismissal store; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>ef model snapshot</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:13</p>
+
+<p>Changed</p>
+
+<pre><code>Generated by CreateMigration for the new table only; expand-only, the previous release ignores it.
+</code></pre>
+
+<p>ef model snapshot</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/Migrations/LighthouseAppContextModelSnapshot.cs:15</p>
+
+<p>Changed</p>
+
+<pre><code>Generated by CreateMigration for the new table only; expand-only, the previous release ignores it.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>GET upgrade-notes, POST dismissals; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: After the upgrade box.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/TerminologyTab.tsx:6</p>
+
+<p>Changed</p>
+
+<pre><code>Box above Levels; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/services/Api/LevelService.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>getUpgradeNotes, dismissTypeOnBothLevels; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/models/Levels/UpgradeNotes.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: Type and zod schema.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>GET api/latest/levels/upgrade-notes and POST dismissals</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>New
+</code></pre>
+
+<p>GET api/latest/levels/upgrade-notes and POST dismissals</p>
+
+<p>Lighthouse.Frontend/src/services/Api/LevelService.ts:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Same commit, same deployable
+</code></pre>
+
+<p>UnitView record</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs:1</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Additive defaulted member
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Per touched file: IOrganisationStructureQuery.cs, UnitView.cs, UnitDirectory.cs, OrganisationStructureQuery.cs, OrganisationSetupModule.cs, LevelsController.cs, TerminologyTab.tsx, LevelService.ts each hold one type; LighthouseAppContext.cs holds one type (the context); the snapshots are generated by EF through CreateMigration. No file holds several types, so nothing moves.
+</code></pre>
+
+<p>reuse</p>
+
+<pre><code>Every target of S2 either extends a file S1 or an earlier slice of this feature creates (its CreateNew decision governs) or an existing owner named in the shared reuse analysis (OrganisationStructure, IOrganisationStructureStore, OrganisationStructureStore, IOrganisationStructureQuery, TerminologyWords, TerminologyService, TypesOnBothLevels, NeedsItemTypes, CreatePortfolio, UnitsOn, Rename, TerminologyConfiguration, OrganisationStructureMigrator, UnitRefusals, OverviewDashboard, UsageDataEventName, Header); the shared rows carry each decision once so no slice repeats it.
+</code></pre>
+
+<p>contract_tests</p>
+
+<pre><code>Both endpoints have one consumer, the frontend shipped in the same commit; no client reads the notes.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L3</h6>
+
+<pre><code>The type lines equal the union over connections of TypesOnBothLevels minus the dismissed pairs (ignoring case), and the needs-a-type lines equal the units whose NeedsItemTypes is set.
+</code></pre>
+
+<p>Algebraic</p>
+
+<p>Application</p>
+
+<p>OrganisationStructureQuery</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>up to 3 connections, each mapping 0..4 types per level from a pool of 6 names with random case; up to 5 units with random NeedsItemTypes; dismissals as a random subset of pairs in random case
+</code></pre>
+
+<p>200 cases per run</p>
+
+<p>seeded System.Random in a NUnit TestCaseSource; seed printed</p>
+
+<h6>Must include</h6>
+
+<pre><code>a dismissal in another case than the mapping spelling; a type on both levels on one connection and on one level on another
+</code></pre>
+
+<p>None.</p>
+
+<pre><code>none (no library); the case prints its seed for replay
+</code></pre>
+
+<pre><code>a reference set computed in the test from the generated mappings with LINQ Intersect and Except over upper-cased names
+</code></pre>
+
+<pre><code>A dismissal hiding the same type on another connection, or a case-sensitive comparison
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L4</h6>
+
+<pre><code>Dismissing a pair twice equals dismissing it once.
+</code></pre>
+
+<p>Algebraic</p>
+
+<p>Adapter</p>
+
+<p>UpgradeNoteDismissalStore</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>dismiss Epic, dismiss Epic: one row, both 204
+</code></pre>
+
+<pre><code>dismiss Epic, dismiss EPIC: one row
+</code></pre>
+
+<pre><code>Idempotence over one pair and its case variant is finite.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/ILevelAdministration.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Rename
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Rename with rows dual-written and LevelRenamed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelWriteOutcome.cs</p>
+
+<p>Extend</p>
+
+<pre><code>NameMissing, NotFound, ChangedMeanwhile
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IOrganisationStructureStore.cs</p>
+
+<p>Extend</p>
+
+<pre><code>LoadForChange, SaveIfUnchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/StructureForChange.cs</p>
+
+<p>Create</p>
+
+<pre><code>Structure with its read token
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs</p>
+
+<p>Extend</p>
+
+<pre><code>CAS save in one transaction
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelRenamed.cs</p>
+
+<p>Create</p>
+
+<pre><code>Domain event
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/TerminologyService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Refuses the eight keys; answers them from the level even when the row is empty; marks namesALevel
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/ITerminologyService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>UpdateTerminology returns TerminologyUpdateOutcome
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/TerminologyUpdateOutcome.cs</p>
+
+<p>Create</p>
+
+<pre><code>Closed outcome
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/TerminologyWords.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Rows of one level to dual-write; RenameTheLevelsOf removed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/TerminologyEntry.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Not-mapped NamesALevel answered on GET
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TerminologyController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>400 terminology-key-on-level
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>PUT levels/{level}/names
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UsageData/UsageDataEventName.cs</p>
+
+<p>Extend</p>
+
+<pre><code>LevelRenamed = 34
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Edit per row
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/RenameLevelDialog.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Rename dialog
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/LevelService.ts</p>
+
+<p>Extend</p>
+
+<pre><code>renameLevel
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/UsageDataService.ts</p>
+
+<p>Extend</p>
+
+<pre><code>LevelRenamed name
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/Terminology.ts</p>
+
+<p>Extend</p>
+
+<pre><code>namesALevel in the schema
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/TerminologyConfiguration.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Hides entries that name a level
+</code></pre>
+
+<p>docs/settings/usagedata.md</p>
+
+<p>Extend</p>
+
+<pre><code>Lists LevelRenamed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~RenameLevelTest|FullyQualifiedName~TerminologyKeyOnLevelWireContractTest
+pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/RenameLevelDialog.test.tsx src/components/TerminologyConfiguration.test.tsx
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/RenameLevelDialog.test.tsx</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Backend: through ILevelAdministration.Rename, rename level Team to Squad/Squads, Task/Tasks; then rename with an empty item plural; then call ITerminologyService.UpdateTerminology with entries team and cycleTime. Frontend: open Rename level 1 as a Premium System Admin, clear a field, save successfully, save with a failing service; render as a free-tier System Admin and as a non-admin.
+</code></pre>
+
+<pre><code>GET levels and GET terminology/all both answer Squad, Squads, Task, Tasks; exactly one LevelRenamed(Team) was published. The empty field is refused naming ItemPlural, nothing changes and no event. The terminology update is refused naming team, and cycleTime is not saved either. Frontend: Needs a name and Save disabled for the empty field; a successful save closes the dialog, reports LevelRenamed and every getTerm(team) reads Squad; a failed save keeps the dialog with Could not save. Try again.; the free tier shows Edit disabled with the Premium explanation; a non-admin sees no Edit; the Terminology list shows none of the eight structure terms.
+</code></pre>
+
+<pre><code>A rename that GET terminology/all does not reflect, two events for one save, a partial terminology save, an Edit enabled on the free tier.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>L1 file layout, one decision per touched file. services/Api/UsageDataService.ts holds several types that are not variants of one sum type (the UsageDataEventName name map with its type, IUsageDataEvent, IUsageDataService, UsageDataService): split-now, moving UsageDataEventName (const and type) to services/Api/UsageDataEventName.ts and IUsageDataEvent to services/Api/UsageDataEvent.ts, updating importers, in a separate refactor commit before LevelRenamed is appended to the map. Every other touched file holds one type or one sum type with its variants and is not-applicable: LevelAdministrationService.cs, ILevelAdministration.cs, IOrganisationStructureStore.cs, OrganisationStructureStore.cs, TerminologyService.cs, ITerminologyService.cs, TerminologyWords.cs, TerminologyEntry.cs, TerminologyController.cs, LevelsController.cs, UsageDataEventName.cs (one enum), LevelWriteOutcome.cs (sum type), LevelsBox.tsx, LevelService.ts, TerminologyConfiguration.tsx (component with its props), models/Terminology.ts (type with its schema).
+</code></pre>
+
+<pre><code>Every usage event name and value and every report call unchanged
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/UsageDataService.test.ts</p>
+
+<h5>Verification</h5>
+
+<pre><code>pnpm --dir Lighthouse.Frontend exec vitest run src/services/Api/UsageDataService.test.ts
+pnpm --dir Lighthouse.Frontend exec tsc -b
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Rename: PUT api/latest/levels/{level}/names body {unitSingular, unitPlural, itemSingular, itemPlural}. LevelAdministrationService.Rename loads for change, asks OrganisationStructure.Rename (names trimmed), writes the four Terminology rows of that level, saves by CAS, then publishes LevelRenamed(level). Answers: 204; 400 level-name-missing naming the first empty field (all empty fields listed); 404 level-not-found; 409 level-changed-meanwhile; 403 from the Premium and System Admin guards as for PUT terminology. The frontend calls refetchTerminology and invalidates the levels key after the 204 and reports usage LevelRenamed.
+</code></pre>
+
+<pre><code>PUT api/latest/terminology refuses any entry whose key names a level: 400 terminology-key-on-level listing every such key in the request and saying Rename a level with PUT api/latest/levels/{level}/names; nothing of the request is saved. TerminologyService.UpdateTerminology returns TerminologyUpdateOutcome {Updated, KeysNameALevel(keys)} (Application/TerminologyUpdateOutcome.cs) instead of void and its level-renaming path is removed. GET terminology/all marks each entry with namesALevel (from TerminologyWords.NamesALevel) and answers the eight keys from the level even when the row Value is empty; the Terminology list hides entries with namesALevel, so the frontend holds no copy of the eight keys.
+</code></pre>
+
+<pre><code>UI: an Edit button per level row in LevelsBox, shown only to System Admins (useRbac), disabled on the free tier with the same Premium explanation and component the Terminology list uses. RenameLevelDialog titled Rename level N with four fields prefilled from the row; an empty or blank field shows Needs a name under it and disables Save; saving disables Save; a failed save keeps the dialog open with Could not save. Try again. The dialog takes the level and an onSave so Epic 6455 can reuse it for Add level.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>None.</p>
+
+<h5>Impact</h5>
+
+<p>service interface</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/ITerminologyService.cs:5</p>
+
+<p>Changed</p>
+
+<pre><code>UpdateTerminology returns an outcome; only TerminologyController calls it; TerminologyServiceWithLevelsTest moves its level-renaming rows to the new refusal
+</code></pre>
+
+<p>store interface</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IOrganisationStructureStore.cs:5</p>
+
+<p>Changed</p>
+
+<pre><code>New members; Load and Save unchanged for LevelFreshnessService, LevelFreshnessSeeder, UnitItemTypes and the migrator
+</code></pre>
+
+<p>wire model</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/TerminologyEntry.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Additive namesALevel on GET; PUT ignores it
+</code></pre>
+
+<p>enum</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UsageData/UsageDataEventName.cs:139</p>
+
+<p>Changed</p>
+
+<pre><code>Appends LevelRenamed = 34; ParentSourcesUsageEventTests pins the numbering and gains the row
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/ILevelAdministration.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Rename; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Rename with rows dual-written and LevelRenamed; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelWriteOutcome.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>NameMissing, NotFound, ChangedMeanwhile; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/StructureForChange.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: Structure with its read token.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs:9</p>
+
+<p>Changed</p>
+
+<pre><code>CAS save in one transaction; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelRenamed.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: Domain event.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/TerminologyService.cs:16</p>
+
+<p>Changed</p>
+
+<pre><code>Refuses the eight keys; answers them from the level even when the row is empty; marks namesALevel; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/TerminologyUpdateOutcome.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: Closed outcome.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/TerminologyWords.cs:10</p>
+
+<p>Changed</p>
+
+<pre><code>Rows of one level to dual-write; RenameTheLevelsOf removed; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TerminologyController.cs:16</p>
+
+<p>Changed</p>
+
+<pre><code>400 terminology-key-on-level; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>PUT levels/{level}/names; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edit per row; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/RenameLevelDialog.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: Rename dialog.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/services/Api/LevelService.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>renameLevel; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/services/Api/UsageDataService.ts:96</p>
+
+<p>Changed</p>
+
+<pre><code>LevelRenamed name; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/models/Terminology.ts:3</p>
+
+<p>Changed</p>
+
+<pre><code>namesALevel in the schema; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/components/TerminologyConfiguration.tsx:19</p>
+
+<p>Changed</p>
+
+<pre><code>Hides entries that name a level; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>docs</p>
+
+<p>docs/settings/usagedata.md:1</p>
+
+<p>Changed</p>
+
+<pre><code>Lists the new name-only usage event, as every emitting slice does.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>PUT api/latest/terminology</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TerminologyController.cs:31</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Refuses the eight level keys with 400 terminology-key-on-level
+</code></pre>
+
+<p>PUT api/latest/terminology</p>
+
+<p>Lighthouse.Frontend/src/components/TerminologyConfiguration.tsx:23</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>No longer lists or sends the eight keys
+</code></pre>
+
+<p>PUT api/latest/terminology</p>
+
+<p>Lighthouse-Clients:terminology</p>
+
+<p>Consumer</p>
+
+<p>Incompatible</p>
+
+<pre><code>A client script writing a structure key now gets 400; slice 14 lists it in the clients breaking-change note
+</code></pre>
+
+<p>GET api/latest/terminology/all</p>
+
+<p>Lighthouse.Frontend/src/services/TerminologyContext.tsx:63</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>getTerm reads value; the extra field is ignored by the zod schema until the list uses it
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>reuse</p>
+
+<pre><code>Every target of S3 either extends a file S1 or an earlier slice of this feature creates (its CreateNew decision governs) or an existing owner named in the shared reuse analysis (OrganisationStructure, IOrganisationStructureStore, OrganisationStructureStore, IOrganisationStructureQuery, TerminologyWords, TerminologyService, TypesOnBothLevels, NeedsItemTypes, CreatePortfolio, UnitsOn, Rename, TerminologyConfiguration, OrganisationStructureMigrator, UnitRefusals, OverviewDashboard, UsageDataEventName, Header); the shared rows carry each decision once so no slice repeats it.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L5</h6>
+
+<pre><code>For any four non-empty names, Rename then GET levels and GET terminology/all answer exactly those names (trimmed) for that level, and the other level is unchanged.
+</code></pre>
+
+<p>RoundTrip</p>
+
+<p>Application</p>
+
+<p>LevelAdministrationService</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>level in {Team, Portfolio}; four names from letters, digits, spaces, punctuation and accented letters, length 1..40 after trimming, with leading and trailing spaces in some
+</code></pre>
+
+<p>100 cases per run</p>
+
+<p>seeded System.Random in a NUnit TestCaseSource; seed printed</p>
+
+<h6>Must include</h6>
+
+<pre><code>names equal to the defaults; names differing only in case from the defaults; a row whose Value was empty before
+</code></pre>
+
+<p>None.</p>
+
+<pre><code>none (no library); seed and names printed for replay
+</code></pre>
+
+<pre><code>GET terminology/all through TerminologyService.GetAll, a different read path than GET levels
+</code></pre>
+
+<pre><code>An untrimmed name stored, the other level changed, or terminology answering the old word
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L6</h6>
+
+<pre><code>A rename with any empty or whitespace field is refused naming every such field, stores nothing and publishes nothing.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>OrganisationStructure</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>each of the 15 non-empty subsets of the four fields left empty
+</code></pre>
+
+<pre><code>a field of spaces only
+</code></pre>
+
+<pre><code>Four fields give 15 empty-field combinations; enumerated exhaustively.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L7</h6>
+
+<pre><code>PUT terminology saves the request exactly when no entry names a level; otherwise it saves nothing and lists every level key it holds.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>TerminologyService</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>random subsets (size 1..10) of the seeded Terminology keys with random values
+</code></pre>
+
+<p>100 cases</p>
+
+<p>seeded System.Random; seed printed</p>
+
+<h6>Must include</h6>
+
+<pre><code>a request of only level keys; a request of only other keys; a mix
+</code></pre>
+
+<p>None.</p>
+
+<pre><code>none (no library)
+</code></pre>
+
+<pre><code>GET terminology/all before and after
+</code></pre>
+
+<pre><code>A partial save, or a refusal naming only the first level key
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<h6>T5</h6>
+
+<pre><code>Clients, released apart from the backend, see the eight structure keys refused by PUT terminology and the level rename on the wire
+</code></pre>
+
+<p>PUT api/latest/terminology; PUT api/latest/levels/{level}/names</p>
+
+<p>TerminologyController, LevelsController in the started host</p>
+
+<p>Lighthouse-Clients terminology and levels commands (slice 14)</p>
+
+<pre><code>PUT terminology with team answers 400 code terminology-key-on-level naming team and the levels route; PUT levels/Team/names answers 204 and GET terminology/all then answers the new word
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/TerminologyKeyOnLevelWireContractTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~TerminologyKeyOnLevelWireContractTest
+</code></pre>
+
+<h3>S4</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Leaf plus optional level above; RemoveLevelAbove, AddLevelAbove
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/LevelRemovalOutcome.cs</p>
+
+<p>Create</p>
+
+<pre><code>Removed, StillHoldsUnits, NoLevelAbove
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/LevelAddOutcome.cs</p>
+
+<p>Create</p>
+
+<pre><code>Added, AlreadyThere
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Loads one or two levels, refuses a stored set without the leaf, deletes a removed level record
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/TerminologyWords.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Of tolerates one level; SeededLevelAbove from the rows DefaultValue
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/TerminologyService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Answers a removed level keys from the rows; resets them on add-back through the service
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/ILevelAdministration.cs</p>
+
+<p>Extend</p>
+
+<pre><code>RemoveLevelAbove, AddLevelAbove
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Remove and add back with CAS and LevelRemoved
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelWriteOutcome.cs</p>
+
+<p>Extend</p>
+
+<pre><code>StillHoldsUnits, AlreadyThere, LeafCannotBeRemoved
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQuery.cs</p>
+
+<p>Extend</p>
+
+<pre><code>UnitCount per level
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelView.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Additive UnitCount
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelRemoved.cs</p>
+
+<p>Create</p>
+
+<pre><code>Domain event
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Level check and CAS on Portfolio create
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSaveOutcome.cs</p>
+
+<p>Extend</p>
+
+<pre><code>LevelRemoved, ChangedMeanwhile variants
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Adds level 2 back at start when Portfolios exist without it
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>409 level-removed, level-changed-meanwhile
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/UnitRefusals.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The two refusals
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>DELETE levels/{level}, POST levels
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UsageData/UsageDataEventName.cs</p>
+
+<p>Extend</p>
+
+<pre><code>LevelRemoved = 35
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/UsageDataEventName.ts</p>
+
+<p>Extend</p>
+
+<pre><code>LevelRemoved name (file created by the S3 prefactoring)
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/Levels/Level.ts</p>
+
+<p>Extend</p>
+
+<pre><code>unitCount
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/LevelService.ts</p>
+
+<p>Extend</p>
+
+<pre><code>removeLevelAbove, addLevelAbove
+</code></pre>
+
+<p>Lighthouse.Frontend/src/hooks/useLevels.ts</p>
+
+<p>Extend</p>
+
+<pre><code>hasLevelAbove, two-level answer while loading or failed
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Remove, one-level look, Add a level above
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/RemoveLevelDialog.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Confirmation
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/App/Header/Header.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Hides the Features link with one level
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Hides Portfolios and Add Portfolio with one level
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OwnerDeleteDialog.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Prefactoring move target
+</code></pre>
+
+<p>docs/settings/usagedata.md</p>
+
+<p>Extend</p>
+
+<pre><code>Lists LevelRemoved
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~RemoveLevelAboveTest|FullyQualifiedName~LevelRemovedWireContractTest
+pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx src/components/App/Header src/pages/Overview/OverviewDashboard.test.tsx
+quint run docs/feature/epic-6474-c-levels-in-organization/models/level_removal.qnt --invariant=safe --max-steps=12 --max-samples=20000 --seed=0x1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Backend: with one Portfolio, call ILevelAdministration.RemoveLevelAbove; delete the Portfolio and remove again; create a Portfolio through IUnitLifecycle.CreatePortfolio; read Team throughput before and after; call AddLevelAbove after a rename of level 2 to Program/Programs. Frontend: render LevelsBox as a free-tier System Admin with UnitCount 2, then 0 with cancel and confirm, then one level with Add; render Header and Overview with one level and while the levels load.
+</code></pre>
+
+<pre><code>First removal refused StillHoldsUnits(1) and nothing changes; the second removes level 2, GET levels lists level 1 only, one LevelRemoved(Portfolio) is published; the Portfolio create is refused LevelRemoved and stores nothing; Team throughput is identical; AddLevelAbove brings level 2 with Portfolio, Portfolios, Feature, Features (not Program). Frontend: Remove disabled with Delete the 2 Portfolios first to remove this level.; with 0, Remove asks Remove the Portfolio level? Lighthouse then shows Teams only., cancel calls nothing, confirm calls the service and reports LevelRemoved; with one level the box shows level 1 and + Add a level above Teams; Header has no Features link and Overview no Portfolios or Add Portfolio; while the levels load they show both as today.
+</code></pre>
+
+<pre><code>A removal while a Portfolio exists, a Portfolio created after removal, add-back with the previous names, Remove offered only on Premium, Portfolios hidden because the levels read failed.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>L1 file layout, one decision per touched file. pages/Overview/OverviewDashboard.tsx holds two components, OwnerDeleteDialog and OverviewDashboard: split-now, moving OwnerDeleteDialog with its question helper to pages/Overview/OwnerDeleteDialog.tsx in a separate refactor commit before Overview learns the levels. Header.tsx holds Header with its props interface: not-applicable. Every other touched file holds one type or one sum type with its variants and is not-applicable: OrganisationStructure.cs, OrganisationStructureStore.cs, TerminologyWords.cs, TerminologyService.cs, LevelAdministrationService.cs, ILevelAdministration.cs, OrganisationStructureQuery.cs, LevelView.cs, UnitLifecycleService.cs, OrganisationStructureMigrator.cs, PortfoliosController.cs, UnitRefusals.cs (one static class), UsageDataEventName.cs, UnitSaveOutcome.cs and LevelWriteOutcome.cs (sum types), Level.ts (type with its schema), LevelService.ts, useLevels.ts, LevelsBox.tsx, UsageDataEventName.ts.
+</code></pre>
+
+<pre><code>Overview delete flow for Teams and Portfolios unchanged
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.test.tsx</p>
+
+<h5>Verification</h5>
+
+<pre><code>pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Overview
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Remove: DELETE api/latest/levels/Portfolio [System Admin, any licence]. LevelAdministrationService.RemoveLevelAbove loads for change, counts units on the level through IUnitDirectory, asks OrganisationStructure.RemoveLevelAbove(count), saves by CAS (the store deletes the level record), publishes LevelRemoved(Portfolio). Answers: 204; 409 level-holds-units with count and the configured plural; 409 level-changed-meanwhile; 404 level-not-found when no level above; 400 leaf-level-cannot-be-removed for DELETE levels/Team. Add back: POST api/latest/levels [System Admin, any licence] -&gt; 201 with the new LevelView; 409 level-exists. The seeded names come from TerminologyWords.SeededLevelAbove, read from the DefaultValue of the portfolio, portfolios, feature and features rows that TerminologySeeder writes; the four rows Value is reset to empty (the default word) for the rollback reader; freshness is DataFreshness.NewInstallDefault.
+</code></pre>
+
+<pre><code>Portfolio create while level 2 is removed: UnitLifecycleService.CreatePortfolio loads the structure for change; no level above -&gt; UnitSaveOutcome.LevelRemoved (new variant) and nothing is saved; else the insert and SaveIfUnchanged run in one transaction, retried at most twice on a lost CAS, then UnitSaveOutcome.ChangedMeanwhile. PortfoliosController answers 409 level-removed (There is no {Portfolio} level. A System Admin adds it back in Organization, Structure &amp; terms.) or 409 level-changed-meanwhile, built in API/Helpers/UnitRefusals.cs. GET portfolios needs no change: removal requires zero Portfolios, so the list is empty; Team payloads hold no Feature or Portfolio while none exists; Team throughput, flow metrics and forecasts read Team data only and are unchanged.
+</code></pre>
+
+<pre><code>GET levels gains UnitCount per level (LevelView additive member, filled by OrganisationStructureQuery from IUnitDirectory). Frontend surfaces that offer Portfolios, Features or Deliveries read useLevels(): Header hides the Features link and OverviewDashboard hides the Portfolios table and Add Portfolio while only one level exists; the Team page needs no change because its Features tab is already unavailable when the Team holds no Feature, and Reports already hides an empty Portfolio group; Deliveries live inside Portfolio pages, which no screen links while none exists. LevelsBox: the level 2 row gets Remove (System Admin, any licence), disabled with Delete the {n} {Portfolios} first to remove this level. while UnitCount &gt; 0; RemoveLevelDialog asks Remove the {Portfolio} level? Lighthouse then shows {Teams} only. and cancel changes nothing; with one level the box reads Your organization has one level. and offers + Add a level above {Teams}. After either write the frontend invalidates levels, terminology and the portfolios query; LevelRemoved is reported as usage after the 204 of a removal.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>None.</p>
+
+<h5>Impact</h5>
+
+<p>aggregate invariant</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs:13</p>
+
+<p>Changed</p>
+
+<pre><code>One or two levels; consumers that assumed two: TerminologyWords.Of (Single on Portfolio, changed), LevelFreshnessSeeder and LevelFreshnessService (iterate and FirstOrDefault, compatible), UnitItemTypes (falls back to the default word, compatible), LicenseGuardAttribute (FirstOrDefault, compatible)
+</code></pre>
+
+<p>contract record</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelView.cs:4</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Additive UnitCount; LicenseGuardAttribute reads names only
+</code></pre>
+
+<p>unit save outcome</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSaveOutcome.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Two new variants; switches in PortfolioController.cs AnswerTo and PortfoliosController.cs handle them; TeamController and TeamsController never receive them
+</code></pre>
+
+<p>enum</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UsageData/UsageDataEventName.cs:139</p>
+
+<p>Changed</p>
+
+<pre><code>Appends LevelRemoved = 35
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/LevelRemovalOutcome.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: Removed, StillHoldsUnits, NoLevelAbove.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Structure/LevelAddOutcome.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: Added, AlreadyThere.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs:9</p>
+
+<p>Changed</p>
+
+<pre><code>Loads one or two levels, refuses a stored set without the leaf, deletes a removed level record; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/TerminologyWords.cs:10</p>
+
+<p>Changed</p>
+
+<pre><code>Of tolerates one level; SeededLevelAbove from the rows DefaultValue; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/TerminologyService.cs:16</p>
+
+<p>Changed</p>
+
+<pre><code>Answers a removed level keys from the rows; resets them on add-back through the service; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/ILevelAdministration.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>RemoveLevelAbove, AddLevelAbove; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Remove and add back with CAS and LevelRemoved; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelWriteOutcome.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>StillHoldsUnits, AlreadyThere, LeafCannotBeRemoved; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQuery.cs:5</p>
+
+<p>Changed</p>
+
+<pre><code>UnitCount per level; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/LevelRemoved.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: Domain event.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs:13</p>
+
+<p>Changed</p>
+
+<pre><code>Level check and CAS on Portfolio create; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs:19</p>
+
+<p>Changed</p>
+
+<pre><code>Adds level 2 back at start when Portfolios exist without it; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:29</p>
+
+<p>Changed</p>
+
+<pre><code>409 level-removed, level-changed-meanwhile; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/UnitRefusals.cs:7</p>
+
+<p>Changed</p>
+
+<pre><code>The two refusals; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>DELETE levels/{level}, POST levels; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/services/Api/UsageDataEventName.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>LevelRemoved name (file created by the S3 prefactoring); its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/models/Levels/Level.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>unitCount; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/services/Api/LevelService.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>removeLevelAbove, addLevelAbove; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/hooks/useLevels.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>hasLevelAbove, two-level answer while loading or failed; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>Remove, one-level look, Add a level above; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/RemoveLevelDialog.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: Confirmation.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/components/App/Header/Header.tsx:32</p>
+
+<p>Changed</p>
+
+<pre><code>Hides the Features link with one level; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx:112</p>
+
+<p>Changed</p>
+
+<pre><code>Hides Portfolios and Add Portfolio with one level; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
+</code></pre>
+
+<p>frontend module</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OwnerDeleteDialog.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: Prefactoring move target.
+</code></pre>
+
+<p>docs</p>
+
+<p>docs/settings/usagedata.md:1</p>
+
+<p>Changed</p>
+
+<pre><code>Lists the new name-only usage event, as every emitting slice does.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>POST api/latest/portfolios</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:93</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>New 409 level-removed and level-changed-meanwhile
+</code></pre>
+
+<p>POST api/latest/portfolios</p>
+
+<p>Lighthouse.Frontend/src/services/Api/PortfolioService.ts:1</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>No screen offers a create while level 2 is removed; a direct address shows the existing save failure
+</code></pre>
+
+<p>POST api/latest/portfolios</p>
+
+<p>Lighthouse-Clients:portfolios</p>
+
+<p>Consumer</p>
+
+<p>Incompatible</p>
+
+<pre><code>A client create while level 2 is removed now gets 409; slice 14 lists it
+</code></pre>
+
+<p>GET api/latest/levels response</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs:86</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Reads the unit words of a level with FirstOrDefault; a missing level 2 falls back as before
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>reuse</p>
+
+<pre><code>Every target of S4 either extends a file S1 or an earlier slice of this feature creates (its CreateNew decision governs) or an existing owner named in the shared reuse analysis (OrganisationStructure, IOrganisationStructureStore, OrganisationStructureStore, IOrganisationStructureQuery, TerminologyWords, TerminologyService, TypesOnBothLevels, NeedsItemTypes, CreatePortfolio, UnitsOn, Rename, TerminologyConfiguration, OrganisationStructureMigrator, UnitRefusals, OverviewDashboard, UsageDataEventName, Header); the shared rows carry each decision once so no slice repeats it.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L8</h6>
+
+<pre><code>RemoveLevelAbove(0) followed by AddLevelAbove(seeded) gives a structure equal under GET levels to the seed with the current leaf names, whatever level 2 was named before.
+</code></pre>
+
+<p>Algebraic</p>
+
+<p>Domain</p>
+
+<p>OrganisationStructure</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>level 2 default names
+</code></pre>
+
+<pre><code>level 2 renamed Program/Programs, Initiative/Initiatives
+</code></pre>
+
+<pre><code>leaf renamed Squad/Squads; it stays Squad after the round
+</code></pre>
+
+<pre><code>The result depends only on the seeded names and the leaf; the cases cover a renamed and an unrenamed level 2 and a renamed leaf.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L9</h6>
+
+<pre><code>Team throughput, flow metrics and forecasts are identical before and after removing level 2 and after adding it back.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>LevelAdministrationService</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>one Team with pinned throughput and a forecast on the seeded install, removal, add-back
+</code></pre>
+
+<pre><code>One pinned Team observation before and after the two writes suffices: removal touches no Team data; a generated sweep would not add a distinct path.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<h6>T6</h6>
+
+<pre><code>Clients, released apart from the backend, see the refused Portfolio create while level 2 is removed and the remove and add-back verbs on the wire
+</code></pre>
+
+<p>DELETE api/latest/levels/{level}; POST api/latest/levels; POST api/latest/portfolios</p>
+
+<p>LevelsController, PortfoliosController in the started host</p>
+
+<p>Lighthouse-Clients portfolios and levels commands (slice 14)</p>
+
+<pre><code>DELETE levels/Portfolio with a Portfolio answers 409 level-holds-units with the count; without, 204; POST portfolios then answers 409 level-removed; POST levels answers 201 with Portfolio/Portfolios and Feature/Features
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelRemovedWireContractTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~LevelRemovedWireContractTest
+</code></pre>
+
+<h2>ADRs</h2>
+
+<p>- 010 A level is removed and added back, never switched off — Superseded by 011</p>
+<p>- 011 A level is removed and added back, and a Portfolio create retries a lost compare-and-set — Accepted</p>
+
+</body></html>

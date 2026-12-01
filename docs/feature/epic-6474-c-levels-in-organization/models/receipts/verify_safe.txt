@@ -1,0 +1,14 @@
+$ quint verify level_removal.qnt --invariant=safe --max-steps=8
+State 8: Checking 3 state invariants                              I@07:57:43.361
+State 8: state invariant 0 holds.                                 I@07:57:43.537
+State 8: state invariant 1 holds.                                 I@07:57:43.543
+State 8: state invariant 2 holds.                                 I@07:57:43.619
+State 8: Checking 1 state invariants                              I@07:57:43.689
+State 8: state invariant 2 holds.                                 I@07:57:43.744
+Step 8: Transition #9 is disabled                                 I@07:57:43.911
+Step 8: picking a transition out of 9 transition(s)               I@07:57:43.912
+The outcome is: NoError                                           I@07:57:43.934
+[ok] No violation found (7634ms).
+You may increase --max-steps.
+Use --verbosity to produce more (or less) output.
+exit=0
