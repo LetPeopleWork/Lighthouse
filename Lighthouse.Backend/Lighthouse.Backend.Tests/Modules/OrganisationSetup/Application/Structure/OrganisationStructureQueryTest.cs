@@ -28,7 +28,9 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         }
 
         private OrganisationStructureQuery Subject()
-            => new(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object);
+            => new(structureStore.Object, mappingStore.Object, noteSources.Object, dismissalStore.Object, NoUnits());
+
+        private static ILevelUnitCount NoUnits() => Mock.Of<ILevelUnitCount>();
 
         private void GivenTheLevelsAreBuilt()
             => structureStore.Setup(store => store.Load(It.IsAny<CancellationToken>()))

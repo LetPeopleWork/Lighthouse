@@ -12,12 +12,29 @@ namespace Lighthouse.Backend.API.Helpers
 
         public const string UnitNeedsItemTypes = "unit-needs-item-types";
 
+        public const string LevelRemovedCode = "level-removed";
+
         public static ObjectResult ItemTypeNotOnLevel(this ControllerBase controller, string code, UnitSaveOutcome.ItemTypeNotMapped refused)
             => controller.RefusedWithCode(
                 StatusCodes.Status400BadRequest,
                 code,
                 "Item type not on the level",
                 $"{refused.Type} is not on the {refused.LevelName} level of {refused.ConnectionName}. Pick item types from the ones that connection lists for the {refused.LevelName} level, and save again; nothing was saved.");
+
+        /// <param name="unitWord">The organisation's word for a unit of the removed level, such as Portfolio.</param>
+        public static ObjectResult LevelRemoved(this ControllerBase controller, string unitWord)
+            => controller.RefusedWithCode(
+                StatusCodes.Status409Conflict,
+                LevelRemovedCode,
+                "Level removed",
+                $"There is no {unitWord} level. A System Admin adds it back in Organization, Structure & terms.");
+
+        public static ObjectResult LevelsChangedMeanwhile(this ControllerBase controller)
+            => controller.RefusedWithCode(
+                StatusCodes.Status409Conflict,
+                LevelsController.LevelChangedMeanwhileCode,
+                "Levels changed meanwhile",
+                "Someone changed the levels meanwhile. Load them again and retry.");
 
         public static ObjectResult NeedsItemTypes(this ControllerBase controller)
             => controller.RefusedWithCode(

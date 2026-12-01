@@ -48,6 +48,8 @@ interface OnboardingStepperProps {
 	teamTerm: string;
 	portfolioTerm: string;
 	connectionTerm: string;
+	/** False while the organisation works with Teams only, so no step asks for a Portfolio. */
+	hasPortfolioLevel?: boolean;
 }
 
 const OnboardingStepper: React.FC<OnboardingStepperProps> = ({
@@ -60,6 +62,7 @@ const OnboardingStepper: React.FC<OnboardingStepperProps> = ({
 	teamTerm,
 	portfolioTerm,
 	connectionTerm,
+	hasPortfolioLevel = true,
 }) => {
 	const navigate = useNavigate();
 	const theme = useTheme();
@@ -70,9 +73,9 @@ const OnboardingStepper: React.FC<OnboardingStepperProps> = ({
 	const activeStep = useMemo(() => {
 		if (!hasConnections) return 0;
 		if (!hasTeams) return 1;
-		if (!hasPortfolios) return 2;
+		if (!hasPortfolios && hasPortfolioLevel) return 2;
 		return 3;
-	}, [hasConnections, hasTeams, hasPortfolios]);
+	}, [hasConnections, hasTeams, hasPortfolios, hasPortfolioLevel]);
 
 	// Don't render when fully onboarded, or once the user has closed it for good
 	if (activeStep === 3 || isDismissed) {
@@ -109,7 +112,7 @@ const OnboardingStepper: React.FC<OnboardingStepperProps> = ({
 			enabled: hasTeams && canCreatePortfolio,
 			licenseGated: true,
 		},
-	];
+	].slice(0, hasPortfolioLevel ? 3 : 2);
 
 	const cta = (
 		<span>

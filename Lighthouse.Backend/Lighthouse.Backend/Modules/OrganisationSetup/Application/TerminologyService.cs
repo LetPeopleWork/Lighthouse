@@ -51,14 +51,14 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
             => structureStore?.Load(CancellationToken.None).GetAwaiter().GetResult();
 
         // The level holds the word in use, also where the row was left empty or holds another word, so a rename of
-        // the level shows.
+        // the level shows. A removed level holds no word, and its rows are answered as they are stored.
         private static TerminologyEntry AnsweredFrom(TerminologyEntry entry, TerminologyWords? words) => new()
         {
             Id = entry.Id,
             Key = entry.Key,
             Description = entry.Description,
             DefaultValue = entry.DefaultValue,
-            Value = words is null ? entry.Value : entry.ValueRendering(words.WordFor(entry.Key)),
+            Value = words?.WordFor(entry.Key) is { } word ? entry.ValueRendering(word) : entry.Value,
             NamesALevel = true,
         };
     }

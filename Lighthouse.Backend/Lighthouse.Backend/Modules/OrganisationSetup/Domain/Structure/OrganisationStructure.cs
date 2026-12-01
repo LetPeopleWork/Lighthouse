@@ -1,29 +1,35 @@
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
 {
     /// <summary>
-    /// The levels of an organisation: exactly two, the one where the work is done (ordinal 1) and the one above it.
-    /// Levels is the read side the query maps to its views; every change goes through Rename or SetFreshness.
+    /// The levels of an organisation: always the one where the work is done (ordinal 1), and at most one level above
+    /// it. Levels is the read side the query maps to its views; every change goes through Rename, SetFreshness,
+    /// RemoveLevelAbove or AddLevelAbove.
     /// </summary>
     public sealed class OrganisationStructure
     {
-        private const int TheLevelsOfAnOrganisation = 2;
+        private const int TheMostLevelsOfAnOrganisation = 2;
 
-        private readonly List<Level> levels;
+        private Level leaf;
+
+        private Level? levelAbove;
 
         internal OrganisationStructure(IReadOnlyList<Level> levels)
         {
-            if (levels.Count != TheLevelsOfAnOrganisation || levels.Select(level => level.Id).Distinct().Count() != TheLevelsOfAnOrganisation)
+            var ordered = levels.OrderBy(level => level.Ordinal).ToList();
+            if (!IsALeafWithAtMostOneLevelAbove(ordered))
             {
                 throw new ArgumentException(
-                    $"An organisation has exactly {TheLevelsOfAnOrganisation} levels with distinct keys, but [{string.Join(", ", levels.Select(level => level.Id.Key))}] were given. "
-                    + "Build a structure through OrganisationStructure.Seed, or load the stored one, which the start-up step writes with both levels.",
+                    $"An organisation holds the level {LevelId.Team.Key}, where the work is done, and at most one level above it with another key, "
+                    + $"but [{string.Join(", ", ordered.Select(level => level.Id.Key))}] were given. "
+                    + "Build a structure through OrganisationStructure.Seed, or load the stored one, which the start-up step writes with the level where the work is done.",
                     nameof(levels));
             }
 
-            this.levels = [.. levels.OrderBy(level => level.Ordinal)];
+            leaf = ordered[0];
+            levelAbove = ordered.Count == TheMostLevelsOfAnOrganisation ? ordered[1] : null;
         }
 
-        public IReadOnlyList<Level> Levels => levels;
+        public IReadOnlyList<Level> Levels => levelAbove is null ? [leaf] : [leaf, levelAbove];
 
         public static OrganisationStructure Seed(TermPair teamUnit, TermPair workItem, TermPair portfolioUnit, TermPair feature)
             => new([
@@ -31,10 +37,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
                 new Level(LevelId.Portfolio, 2, portfolioUnit, feature),
             ]);
 
+        public bool Holds(LevelId level) => Levels.Any(held => held.Id == level);
+
         public RenameOutcome Rename(LevelId level, TermPair unitName, TermPair itemName)
         {
-            var position = levels.FindIndex(candidate => candidate.Id == level);
-            if (position < 0)
+            var held = Held(level);
+            if (held is null)
             {
                 return new RenameOutcome.LevelNotFound(level);
             }
@@ -45,21 +53,69 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
                 return new RenameOutcome.NameMissing(level, missing);
             }
 
-            levels[position] = levels[position].Named(unitName.Trimmed(), itemName.Trimmed());
+            Replace(held.Named(unitName.Trimmed(), itemName.Trimmed()));
             return new RenameOutcome.Renamed(level);
         }
 
         public FreshnessOutcome SetFreshness(LevelId level, DataFreshness freshness)
         {
-            var position = levels.FindIndex(candidate => candidate.Id == level);
-            if (position < 0)
+            var held = Held(level);
+            if (held is null)
             {
                 return new FreshnessOutcome.LevelNotFound(level);
             }
 
-            levels[position] = levels[position].KeptFresh(freshness);
+            Replace(held.KeptFresh(freshness));
             return new FreshnessOutcome.Set(level);
         }
+
+        /// <param name="unitsOnIt">How many units the level above holds now; a level is removed only while it holds none.</param>
+        public LevelRemovalOutcome RemoveLevelAbove(int unitsOnIt)
+        {
+            if (levelAbove is null)
+            {
+                return new LevelRemovalOutcome.NoLevelAbove();
+            }
+
+            if (unitsOnIt > 0)
+            {
+                return new LevelRemovalOutcome.StillHoldsUnits(unitsOnIt, levelAbove.UnitName);
+            }
+
+            var removed = levelAbove.Id;
+            levelAbove = null;
+            return new LevelRemovalOutcome.Removed(removed);
+        }
+
+        // Lighthouse holds two levels at most for now, so the level above can only be added while there is none.
+        public LevelAddOutcome AddLevelAbove(TermPair unitName, TermPair itemName, DataFreshness freshness)
+        {
+            if (levelAbove is not null)
+            {
+                return new LevelAddOutcome.AlreadyThere();
+            }
+
+            levelAbove = new Level(LevelId.Portfolio, leaf.Ordinal + 1, unitName, itemName, freshness);
+            return new LevelAddOutcome.Added(levelAbove.Id);
+        }
+
+        private Level? Held(LevelId level) => Levels.FirstOrDefault(held => held.Id == level);
+
+        private void Replace(Level changed)
+        {
+            if (changed.Id == leaf.Id)
+            {
+                leaf = changed;
+                return;
+            }
+
+            levelAbove = changed;
+        }
+
+        private static bool IsALeafWithAtMostOneLevelAbove(List<Level> ordered)
+            => ordered.Count is > 0 and <= TheMostLevelsOfAnOrganisation
+                && ordered[0].Id == LevelId.Team
+                && ordered.Select(level => level.Id).Distinct().Count() == ordered.Count;
 
         private static List<string> MissingNames(TermPair unitName, TermPair itemName)
             => [.. new (string Field, string Word)[]

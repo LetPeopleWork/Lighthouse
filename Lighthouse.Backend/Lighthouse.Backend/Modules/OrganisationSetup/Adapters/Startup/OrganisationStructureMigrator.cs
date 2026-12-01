@@ -14,20 +14,23 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
     /// Builds the two levels and every connection's type mapping on the first start after the upgrade, in one
     /// transaction that is checked before it commits, and gives every unit its share of its level's list. Later
     /// starts leave the structure alone and read again, within its connection's list, every unit the previous
-    /// release edited or added.
+    /// release edited or added. A later start that finds Portfolios while the level above is removed adds that level
+    /// back, because a previous release, rolled back to, knows nothing of removed levels and may have created them.
     /// </summary>
     public sealed class OrganisationStructureMigrator(
         LighthouseAppContext context,
         IOrganisationStructureStore structureStore,
         IConnectionMappingStore mappingStore,
+        LevelAddBack levelAddBack,
         ILighthouseClock clock,
         ILogger<OrganisationStructureMigrator> logger) : ISeeder
     {
         public async Task Seed()
         {
-            if (await structureStore.Load(CancellationToken.None) is not null)
+            if (await structureStore.Load(CancellationToken.None) is { } structure)
             {
                 logger.LogDebug("The organisation structure exists already; reading again the units an older release changed");
+                await AddTheLevelAboveBackForPortfoliosWithoutIt(structure);
                 await ReadAgainTheUnitsAnOlderReleaseChanged();
                 return;
             }
@@ -95,6 +98,17 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup
             await transaction.CommitAsync();
             logger.LogInformation("Built the organisation structure: {Levels} levels, {Connections} connection mappings",
                 plan.Levels.Count, plan.Mappings.Select(mapping => mapping.ConnectionId).Distinct().Count());
+        }
+
+        private async Task AddTheLevelAboveBackForPortfoliosWithoutIt(OrganisationStructure structure)
+        {
+            if (structure.Holds(LevelId.Portfolio) || !await context.Portfolios.AnyAsync())
+            {
+                return;
+            }
+
+            var outcome = await levelAddBack.AddLevelAbove();
+            logger.LogWarning("Found Portfolios while the level above the Teams was removed, so it was added back with its seeded words: {Outcome}", outcome);
         }
 
         private async Task GiveEveryUnitItsSubset(OrganisationStructureMigrationPlan plan)

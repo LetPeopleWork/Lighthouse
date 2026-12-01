@@ -15,6 +15,7 @@ import {
 	CONNECTIONS_REFUSED_MESSAGE,
 	useForgetConfiguredConnections,
 } from "../../hooks/useConfiguredConnections";
+import { useLevels } from "../../hooks/useLevels";
 import { useLicenseRestrictions } from "../../hooks/useLicenseRestrictions";
 import { useRbac } from "../../hooks/useRbac";
 import {
@@ -49,6 +50,7 @@ const NO_PORTFOLIOS: Portfolio[] = [];
 const OverviewDashboard: React.FC = () => {
 	const teamsRead = useTeamsQuery();
 	const portfoliosRead = usePortfoliosQuery();
+	const { hasLevelAbove } = useLevels();
 	const unitListsChanged = useUnitListsChanged();
 	const teams = listOf(teamsRead) ?? NO_TEAMS;
 	const portfolios = listOf(portfoliosRead) ?? NO_PORTFOLIOS;
@@ -264,6 +266,7 @@ const OverviewDashboard: React.FC = () => {
 							licenseCheckStatus={licenseCheckStatus}
 							teamTerm={teamTerm}
 							portfolioTerm={portfolioTerm}
+							hasPortfolioLevel={hasLevelAbove}
 						/>
 					</Box>
 				)}
@@ -336,7 +339,7 @@ const OverviewDashboard: React.FC = () => {
 									</span>
 								</Tooltip>
 							)}
-							{rbac.canCreatePortfolio && (
+							{hasLevelAbove && rbac.canCreatePortfolio && (
 								<LicenseTooltip
 									canUseFeature={canCreatePortfolio}
 									checkStatus={licenseCheckStatus}
@@ -370,16 +373,18 @@ const OverviewDashboard: React.FC = () => {
 						gap: 4,
 					}}
 				>
-					<DataOverviewTable
-						data={portfolios}
-						title={`${portfolioTerm}s`}
-						api="portfolios"
-						onDelete={handlePortfolioDelete}
-						filterText={filterText}
-						canEditRow={(row) => rbac.isPortfolioAdmin(row.id)}
-						canDeleteRow={() => rbac.isSystemAdmin}
-						canCloneRow={() => rbac.isSystemAdmin}
-					/>
+					{hasLevelAbove && (
+						<DataOverviewTable
+							data={portfolios}
+							title={`${portfolioTerm}s`}
+							api="portfolios"
+							onDelete={handlePortfolioDelete}
+							filterText={filterText}
+							canEditRow={(row) => rbac.isPortfolioAdmin(row.id)}
+							canDeleteRow={() => rbac.isSystemAdmin}
+							canCloneRow={() => rbac.isSystemAdmin}
+						/>
+					)}
 					<DataOverviewTable
 						data={teams}
 						title={`${teamTerm}s`}

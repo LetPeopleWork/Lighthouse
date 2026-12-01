@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -15,6 +16,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
     [TestFixture]
     public class LevelAdministrationServiceTest
     {
+        private static LevelTerminologyRows NoRows() => new(Mock.Of<IRepository<TerminologyEntry>>());
+
         [Test]
         public async Task Before_the_first_upgrade_a_dismissal_finds_no_line_and_stores_nothing()
         {
@@ -23,7 +26,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
             var mappingStore = new Mock<IConnectionMappingStore>();
             var dismissalStore = new Mock<IUpgradeNoteDismissalStore>();
 
-            var outcome = await new LevelAdministrationService(structureStore.Object, mappingStore.Object, dismissalStore.Object, Mock.Of<IRepository<TerminologyEntry>>(), Mock.Of<IDomainEventDispatcher>())
+            var outcome = await new LevelAdministrationService(structureStore.Object, mappingStore.Object, dismissalStore.Object, Mock.Of<IDomainEventDispatcher>(), Mock.Of<ILevelUnitCount>(), NoRows(), new LevelAddBack(structureStore.Object, NoRows()))
                 .DismissTypeOnBothLevels(4, "Epic");
 
             using (Assert.EnterMultipleScope())
@@ -45,7 +48,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
             var mappingStore = new Mock<IConnectionMappingStore>();
             mappingStore.Setup(store => store.All(It.IsAny<CancellationToken>())).ReturnsAsync([OnBothLevels(4, "Epic"), OnBothLevels(5, "Initiative")]);
 
-            return await new LevelAdministrationService(structureStore.Object, mappingStore.Object, dismissalStore.Object, Mock.Of<IRepository<TerminologyEntry>>(), Mock.Of<IDomainEventDispatcher>())
+            return await new LevelAdministrationService(structureStore.Object, mappingStore.Object, dismissalStore.Object, Mock.Of<IDomainEventDispatcher>(), Mock.Of<ILevelUnitCount>(), NoRows(), new LevelAddBack(structureStore.Object, NoRows()))
                 .DismissTypeOnBothLevels(connectionId, type);
         }
 
@@ -86,7 +89,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
             var domainEvents = new Mock<IDomainEventDispatcher>();
 
             var outcome = await new LevelAdministrationService(
-                    structureStore.Object, Mock.Of<IConnectionMappingStore>(), Mock.Of<IUpgradeNoteDismissalStore>(), Mock.Of<IRepository<TerminologyEntry>>(), domainEvents.Object)
+                    structureStore.Object, Mock.Of<IConnectionMappingStore>(), Mock.Of<IUpgradeNoteDismissalStore>(), domainEvents.Object, Mock.Of<ILevelUnitCount>(), NoRows(), new LevelAddBack(structureStore.Object, NoRows()))
                 .Rename("Team", new LevelNames("Squad", "Squads", "Task", "Tasks"));
 
             using (Assert.EnterMultipleScope())

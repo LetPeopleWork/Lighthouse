@@ -3,7 +3,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure
 {
-    /// <summary>An organisation has two levels, ordered from the one where the work is done, and each is renamed only with all four of its names.</summary>
+    /// <summary>An organisation has the level where the work is done and at most one above it, and each is renamed only with all four of its names.</summary>
     [TestFixture]
     public class OrganisationStructureTest
     {
@@ -41,11 +41,11 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure
         }
 
         [Test]
-        public void One_level_is_refused_naming_the_keys_given()
+        public void A_level_above_without_the_level_where_the_work_is_done_is_refused_naming_the_keys_given()
         {
-            var refusal = Assert.Throws<ArgumentException>(() => _ = new OrganisationStructure([new Level(LevelId.Team, 1, Squad, Ticket)]));
+            var refusal = Assert.Throws<ArgumentException>(() => _ = new OrganisationStructure([new Level(LevelId.Portfolio, 2, Programme, Outcome)]));
 
-            Assert.That(refusal!.Message, Does.Contain("exactly 2 levels").And.Contain("[Team]").And.Contain("Build a structure through OrganisationStructure.Seed"));
+            Assert.That(refusal!.Message, Does.Contain("at most one level above it").And.Contain("[Portfolio]").And.Contain("Build a structure through OrganisationStructure.Seed"));
         }
 
         [Test]

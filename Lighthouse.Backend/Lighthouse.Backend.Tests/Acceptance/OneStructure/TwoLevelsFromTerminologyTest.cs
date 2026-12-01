@@ -61,8 +61,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
             await WhenTheApplicationStarts(installation);
 
             await ThenTheLevelsAre(installation,
-                new LevelView("Team", 1, "Squad", "Squads", "Work Item", "Work Items"),
-                new LevelView("Portfolio", 2, "Initiative", "Initiatives", "Feature", "Features"));
+                new LevelView("Team", 1, "Squad", "Squads", "Work Item", "Work Items") { UnitCount = 5 },
+                new LevelView("Portfolio", 2, "Initiative", "Initiatives", "Feature", "Features") { UnitCount = 2 });
         }
 
         [Test]
@@ -126,8 +126,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
             await WhenALevelIsRenamed(installation, "Portfolio", new LevelNames("Initiative", "Initiatives", "Outcome", "Outcomes"));
 
             await ThenTheLevelsAre(installation,
-                new LevelView("Team", 1, "Crew", "Crews", "Work Item", "Work Items"),
-                new LevelView("Portfolio", 2, "Initiative", "Initiatives", "Outcome", "Outcomes"));
+                new LevelView("Team", 1, "Crew", "Crews", "Work Item", "Work Items") { UnitCount = 5 },
+                new LevelView("Portfolio", 2, "Initiative", "Initiatives", "Outcome", "Outcomes") { UnitCount = 2 });
             ThenTheEightWordsAre(installation, WithValues(before, ("team", "Crew"), ("teams", "Crews"), ("feature", "Outcome"), ("features", "Outcomes")));
         }
 

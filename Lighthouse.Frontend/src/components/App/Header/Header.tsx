@@ -16,6 +16,7 @@ import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import type React from "react";
 import { useState } from "react";
+import { useLevels } from "../../../hooks/useLevels";
 import { useRbac } from "../../../hooks/useRbac";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { useTerminology } from "../../../services/TerminologyContext";
@@ -43,6 +44,7 @@ const Header: React.FC<HeaderProps> = ({
 	const theme = useTheme();
 	const rbac = useRbac();
 	const { getTerm } = useTerminology();
+	const { hasLevelAbove } = useLevels();
 	const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 	const [mobileOpen, setMobileOpen] = useState(false);
 	const [feedbackDialogOpen, setFeedbackDialogOpen] = useState(false);
@@ -59,10 +61,12 @@ const Header: React.FC<HeaderProps> = ({
 		setFeedbackDialogOpen(false);
 	};
 
+	// The instance's own word for its Features, never a hard-coded "Features"; with the Teams only there are none.
 	const navigationLinks = [
 		{ path: "/", text: "Overview" },
-		// The instance's own word for its Features, never a hard-coded "Features".
-		{ path: "/features", text: getTerm(TERMINOLOGY_KEYS.FEATURES) },
+		...(hasLevelAbove
+			? [{ path: "/features", text: getTerm(TERMINOLOGY_KEYS.FEATURES) }]
+			: []),
 		{ path: "/reports", text: "Reports" },
 	];
 

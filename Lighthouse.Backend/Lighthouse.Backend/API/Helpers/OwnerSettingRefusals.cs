@@ -143,6 +143,9 @@ namespace Lighthouse.Backend.API.Helpers
                 detail: $"{featureWip} {refused.Reason}. Enter a whole number of {refused.Least} or more and save again. {NothingWasSaved}");
         }
 
+        /// <summary>A Portfolio create refused because the level above the Teams is removed, in this instance's word.</summary>
+        public ObjectResult LevelRemoved(ControllerBase controller) => controller.LevelRemoved(TheTermsThisInstanceUses().Portfolio);
+
         private string NounFor(SettingsOwnerKind kind) => kind.NounIn(TheTermsThisInstanceUses());
 
         private OwnerTerms TheTermsThisInstanceUses() => OwnerTerms.From(terminologyService.GetAll());

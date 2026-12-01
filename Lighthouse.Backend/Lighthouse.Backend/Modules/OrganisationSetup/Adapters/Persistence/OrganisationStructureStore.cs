@@ -70,8 +70,16 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
             await context.SaveChangesAsync(cancellationToken);
         }
 
-        private static void WriteLevels(OrganisationStructureRecord stored, OrganisationStructure structure)
+        private void WriteLevels(OrganisationStructureRecord stored, OrganisationStructure structure)
         {
+            // A level the structure no longer holds was removed; its record goes, and an add-back writes a new one.
+            var removed = stored.Levels.Where(record => structure.Levels.All(level => level.Id.Key != record.Key)).ToList();
+            foreach (var record in removed)
+            {
+                stored.Levels.Remove(record);
+                context.Remove(record);
+            }
+
             foreach (var level in structure.Levels)
             {
                 var record = stored.Levels.Find(candidate => candidate.Key == level.Id.Key);

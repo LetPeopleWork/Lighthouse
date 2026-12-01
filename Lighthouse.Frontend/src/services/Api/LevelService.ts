@@ -7,6 +7,9 @@ import {
 } from "../../models/Levels/UpgradeNotes";
 import { BaseApiService } from "./BaseApiService";
 
+// Lighthouse holds at most one level above the one where the work is done, and it is stored under this key.
+const LEVEL_ABOVE = "Portfolio";
+
 /** What the upgrade left for a System Admin to act on, and the dismissal of a type line. */
 export interface IUpgradeNotesService {
 	getUpgradeNotes(): Promise<IUpgradeNotes>;
@@ -42,15 +45,15 @@ export class LevelService extends BaseApiService implements ILevelService {
 	}
 
 	public removeLevelAbove(): Promise<void> {
-		return Promise.reject(
-			new Error("Removing the level above is not available yet."),
-		);
+		return this.withErrorHandling(async () => {
+			await this.apiService.delete(`/levels/${LEVEL_ABOVE}`);
+		});
 	}
 
 	public addLevelAbove(): Promise<void> {
-		return Promise.reject(
-			new Error("Adding the level above is not available yet."),
-		);
+		return this.withErrorHandling(async () => {
+			await this.apiService.post("/levels");
+		});
 	}
 
 	public getUpgradeNotes(): Promise<IUpgradeNotes> {

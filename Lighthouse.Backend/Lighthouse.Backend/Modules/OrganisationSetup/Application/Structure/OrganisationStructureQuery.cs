@@ -7,7 +7,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
         IOrganisationStructureStore structureStore,
         IConnectionMappingStore mappingStore,
         IUpgradeNoteSources noteSources,
-        IUpgradeNoteDismissalStore dismissalStore) : IOrganisationStructureQuery
+        IUpgradeNoteDismissalStore dismissalStore,
+        ILevelUnitCount unitCount) : IOrganisationStructureQuery
     {
         public async Task<StructureRead> Structure(CancellationToken cancellationToken)
         {
@@ -17,9 +18,17 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
                 return new StructureRead.NotMigrated();
             }
 
-            return new StructureRead.Migrated(new OrganisationStructureView([.. structure.Levels
-                .OrderBy(level => level.Ordinal)
-                .Select(level => new LevelView(level.Id.Key, level.Ordinal, level.UnitName.Singular, level.UnitName.Plural, level.ItemName.Singular, level.ItemName.Plural))]));
+            var levels = new List<LevelView>();
+            foreach (var level in structure.Levels.OrderBy(level => level.Ordinal))
+            {
+                var units = await unitCount.UnitsOn(level.Id, cancellationToken);
+                levels.Add(new LevelView(level.Id.Key, level.Ordinal, level.UnitName.Singular, level.UnitName.Plural, level.ItemName.Singular, level.ItemName.Plural)
+                {
+                    UnitCount = units,
+                });
+            }
+
+            return new StructureRead.Migrated(new OrganisationStructureView(levels));
         }
 
         public async Task<IReadOnlyList<ConnectionMappingView>> Mappings(CancellationToken cancellationToken)

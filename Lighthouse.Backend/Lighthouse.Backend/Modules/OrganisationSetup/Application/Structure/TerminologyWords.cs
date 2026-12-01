@@ -5,9 +5,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 {
     /// <summary>
     /// The eight Terminology words that name the two levels. An entry left empty means its default word, as the
-    /// screens have always read it.
+    /// screens have always read it. Portfolio and Feature are empty only for a structure without the level above.
     /// </summary>
-    public sealed record TerminologyWords(TermPair Team, TermPair WorkItem, TermPair Portfolio, TermPair Feature)
+    public sealed record TerminologyWords(TermPair Team, TermPair WorkItem, TermPair? Portfolio, TermPair? Feature)
     {
         private const string TeamKey = "team";
         private const string TeamsKey = "teams";
@@ -17,6 +17,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
         private const string PortfoliosKey = "portfolios";
         private const string FeatureKey = "feature";
         private const string FeaturesKey = "features";
+
+        private const string NoLevelAboveToSeed = "The words of a structure without the level above cannot seed one; seed from the Terminology rows with From.";
 
         private static readonly string[] TheTeamLevelKeys = [TeamKey, TeamsKey, WorkItemKey, WorkItemsKey];
 
@@ -61,25 +63,53 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
         public static TerminologyWords Of(OrganisationStructure structure)
         {
             var team = structure.Levels.Single(level => level.Id == LevelId.Team);
-            var portfolio = structure.Levels.Single(level => level.Id == LevelId.Portfolio);
-            return new TerminologyWords(team.UnitName, team.ItemName, portfolio.UnitName, portfolio.ItemName);
+            var portfolio = structure.Levels.SingleOrDefault(level => level.Id == LevelId.Portfolio);
+            return new TerminologyWords(team.UnitName, team.ItemName, portfolio?.UnitName, portfolio?.ItemName);
         }
 
-        /// <summary>The word an entry is answered with; only the eight level keys have one.</summary>
-        public string WordFor(string key) => key switch
+        /// <summary>
+        /// The words a level above is added back with: the default words of its four rows, whatever the rows were
+        /// set to before it was removed.
+        /// </summary>
+        public static LevelNames SeededLevelAbove(IEnumerable<TerminologyEntry> entries)
+        {
+            var defaults = entries.Where(entry => ThePortfolioLevelKeys.Contains(entry.Key, StringComparer.Ordinal))
+                .ToDictionary(entry => entry.Key, entry => entry.DefaultValue, StringComparer.Ordinal);
+
+            var missing = ThePortfolioLevelKeys.Where(key => !defaults.ContainsKey(key)).ToList();
+            if (missing.Count > 0)
+            {
+                throw new InvalidOperationException(
+                    $"The Terminology rows [{string.Join(", ", missing)}] are missing, so the level above cannot be added with its seeded words. "
+                    + "They are written by the Terminology seeder; start the application again so it seeds them, then add the level again.");
+            }
+
+            return new LevelNames(defaults[PortfolioKey], defaults[PortfoliosKey], defaults[FeatureKey], defaults[FeaturesKey]);
+        }
+
+        /// <summary>
+        /// The word an entry is answered with; only the eight level keys have one, and the keys of a level the
+        /// structure does not hold have none.
+        /// </summary>
+        public string? WordFor(string key) => key switch
         {
             TeamKey => Team.Singular,
             TeamsKey => Team.Plural,
             WorkItemKey => WorkItem.Singular,
             WorkItemsKey => WorkItem.Plural,
-            PortfolioKey => Portfolio.Singular,
-            PortfoliosKey => Portfolio.Plural,
-            FeatureKey => Feature.Singular,
-            FeaturesKey => Feature.Plural,
+            PortfolioKey => Portfolio?.Singular,
+            PortfoliosKey => Portfolio?.Plural,
+            FeatureKey => Feature?.Singular,
+            FeaturesKey => Feature?.Plural,
             _ => throw new ArgumentOutOfRangeException(nameof(key), key, $"Only the keys [{string.Join(", ", TheEightKeys)}] name a level; ask NamesALevel first."),
         };
 
-        public OrganisationStructure SeedTheStructure() => OrganisationStructure.Seed(Team, WorkItem, Portfolio, Feature);
+        public OrganisationStructure SeedTheStructure()
+            => OrganisationStructure.Seed(
+                Team,
+                WorkItem,
+                Portfolio ?? throw new InvalidOperationException(NoLevelAboveToSeed),
+                Feature ?? throw new InvalidOperationException(NoLevelAboveToSeed));
 
         private static string WordOf(TerminologyEntry entry)
             => string.IsNullOrWhiteSpace(entry.Value) ? entry.DefaultValue : entry.Value;

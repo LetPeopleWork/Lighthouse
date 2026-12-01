@@ -30,7 +30,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
                 Assert.That(plan.Levels, Is.EqualTo(new[]
                 {
                     new PlannedLevel(LevelId.Team, 1, Words.Team, Words.WorkItem),
-                    new PlannedLevel(LevelId.Portfolio, 2, Words.Portfolio, Words.Feature),
+                    new PlannedLevel(LevelId.Portfolio, 2, Words.Portfolio!, Words.Feature!),
                 }));
                 Assert.That(TerminologyWords.Of(plan.TheStructure()), Is.EqualTo(Words));
                 Assert.That(plan.Mappings, Is.Empty);

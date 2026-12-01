@@ -125,9 +125,20 @@ namespace Lighthouse.Backend.API
             var sizeGuess = portfolioSetting.ToDefaultSizeGuess();
             await defaultSizeGuessStore.StageForNewPortfolio(newPortfolio, sizeGuess, cancellationToken);
 
-            if (await unitLifecycle.CreatePortfolio(newPortfolio, cancellationToken) is UnitSaveOutcome.ItemTypeNotMapped refused)
+            var outcome = await unitLifecycle.CreatePortfolio(newPortfolio, cancellationToken);
+            if (outcome is UnitSaveOutcome.ItemTypeNotMapped refused)
             {
                 return this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused);
+            }
+
+            if (outcome is UnitSaveOutcome.LevelRemoved)
+            {
+                return ownerSettingRefusals.LevelRemoved(this);
+            }
+
+            if (outcome is UnitSaveOutcome.ChangedMeanwhile)
+            {
+                return this.LevelsChangedMeanwhile();
             }
 
             await rbacAdministrationService.EnsureCreatorPortfolioAdminAsync(User, newPortfolio.Id, cancellationToken);
