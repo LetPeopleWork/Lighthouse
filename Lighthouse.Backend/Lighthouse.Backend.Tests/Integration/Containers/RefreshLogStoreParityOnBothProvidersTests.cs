@@ -8,7 +8,6 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Application;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.Encryption;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
@@ -414,12 +413,14 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 var appSettings = new Mock<IAppSettingService>();
                 appSettings.Setup(settings => settings.GetRefreshLogRetentionRuns()).Returns(retention);
 
+                var unitReader = new Mock<IUnitReader>();
+                unitReader.Setup(reader => reader.AllUnitNamesAndCutoffs()).Returns([]);
+
                 var service = ActivatorUtilities.CreateInstance<RefreshLogService>(
                     scope.ServiceProvider,
                     PortOf(scope),
                     appSettings.Object,
-                    new Mock<IRepository<Team>>().Object,
-                    new Mock<IRepository<Portfolio>>().Object,
+                    unitReader.Object,
                     NullLogger<RefreshLogService>.Instance);
 
                 await ((IRefreshLogService)service).LogRefreshAsync(entry);
