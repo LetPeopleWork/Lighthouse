@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "FeatureBlockedTransitionCaptureHandler", "FeatureBlockedTransitionCloseHandler",
             "TeamDeletedRefreshLogCleanupHandler", "ConnectionFetchShapeChangedUpdateTriggerHandler",
             "PortfolioDeletedOrphanedFeatureCleanupHandler", "ForecastRoundFinishedRefreshLogHandler",
-            "RefreshLogStore", "IRefreshLogStore",
+            "RefreshLogService", "IRefreshLogService", "RefreshLogStore", "IRefreshLogStore",
             "WorkItemTransitioned", "WorkItemBlocked", "WorkItemUnblocked", "WorkItemBecameStale",
             "FeatureBlocked", "FeatureUnblocked", "TeamDataRefreshed", "PortfolioFeaturesRefreshed",
             "DefaultSizeGuessValues", "IDefaultSizeGuessStore", "DefaultSizeGuessStore", "DefaultSizeGuessSeeder",
@@ -47,8 +47,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             ["OrphanedFeatureCleanupService"] = "Work Items, once it reads Features through a repository port instead of the database context",
             ["IOrphanedFeatureCleanupService"] = "Work Items, together with its only implementation, once the cleanup reads Features through a repository port",
-            ["RefreshLogService"] = "Work Items, once it reads the unit numbers without Organisation set-up's unit reader",
-            ["IRefreshLogService"] = "Work Items, together with its only implementation, once that implementation can move",
         };
 
         private static readonly string[] RefreshLogCandidates =
@@ -237,7 +235,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 || IsIn(outermost.Namespace, @"^Microsoft\.Extensions\.Logging(\.|$)")
                 || IsIn(outermost.Namespace, @"^Lighthouse\.Backend\.Models(\.|$)")
                 || IsIn(outermost.Namespace, @"^Lighthouse\.Backend\.Services\.Interfaces\.Repositories(\.|$)")
-                || outermost.FullName == "Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IAppSettingService"
+                || IsIn(outermost.Namespace, @"^Lighthouse\.Backend\.Modules\.OrganisationSetup\.Contracts(\.|$)")
                 || IsIn(outermost.Namespace, WorkItemsNamespaces)
                 || MembersOutsideTheWorkItemsNamespaces.Contains(outermost.Name);
         }

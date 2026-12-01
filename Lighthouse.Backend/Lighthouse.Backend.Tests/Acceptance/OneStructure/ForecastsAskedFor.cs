@@ -36,10 +36,12 @@ using Moq;
 
 namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 {
-    /// <summary>The Portfolios asked to refresh again; the refresh itself does not run here, and a Team asked for is not recorded.</summary>
+    /// <summary>The Teams and Portfolios asked to refresh again, each kept in its own list; the refresh itself does not run here.</summary>
     internal sealed class ForecastsAskedFor : IUnitRefresh
     {
         private readonly List<int> portfolios = [];
+
+        private readonly List<int> teams = [];
 
         private readonly Lock guard = new();
 
@@ -54,17 +56,23 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             }
         }
 
+        public IReadOnlyList<int> Teams
+        {
+            get
+            {
+                lock (guard)
+                {
+                    return [.. teams];
+                }
+            }
+        }
+
         public void TriggerUpdate(UnitId unit)
         {
-            if (!unit.IsPortfolio)
-            {
-                return;
-            }
-
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(unit.Number);
             lock (guard)
             {
-                portfolios.Add(unit.Number);
+                (unit.IsPortfolio ? portfolios : teams).Add(unit.Number);
             }
         }
     }
