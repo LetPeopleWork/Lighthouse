@@ -326,13 +326,14 @@ external MCP client can auto-discover the IdP and run the browser OAuth flow. Au
 ## Upgrading the bundled PostgreSQL
 
 The chart's default `postgresql.image` moves to a new PostgreSQL major from time to time (it is
-`postgres:18-trixie` today). A PostgreSQL major cannot open the data files of the previous one, so the
+`postgres:19-trixie` today). A PostgreSQL major cannot open the data files of the previous one, so the
 chart carries the data across by itself: before the database starts on the new major, a step in the
 database pod upgrades a copy of the data and keeps the copy it read from beside it. This does not apply to an
 external database (`postgresql.enabled=false`); you upgrade that one the way your provider documents.
+Lighthouse's own backup runs the database programs of its image, so an `image.tag` pinned to a Lighthouse release built before Postgres 19 clients cannot back up a Postgres 19 database.
 
 The step runs on every start of the database, even when there is nothing to upgrade, so every start pulls
-`postgresql.upgrade.image` (the previous major, `postgres:17-trixie` today) as well as `postgresql.image`.
+`postgresql.upgrade.image` (the previous major, `postgres:18-trixie` today) as well as `postgresql.image`.
 If your cluster pulls through a mirror, mirror both. Both must be official `postgres` images from Docker
 Hub, or copies of them: the step starts as root and drops to the `postgres` user the way those images do,
 so a runtime that forbids running as root, such as OpenShift's `restricted` security context constraint,
@@ -352,13 +353,13 @@ data, give `--wait` the `--timeout 15m` shown here rather than Helm's default of
 the upgrade did with `kubectl logs l8e-lighthouse-postgres-0 -c pg-upgrade`:
 
 ```text
-lighthouse-postgres: upgrading the Postgres 17 data in pgdata to Postgres 18 in pgdata-18; pgdata is kept as it is
-lighthouse-postgres: upgrade finished: Postgres 18 starts on pgdata-18, and the Postgres 17 data stays in pgdata
+lighthouse-postgres: upgrading the Postgres 18 data in pgdata to Postgres 19 in pgdata-19; pgdata is kept as it is
+lighthouse-postgres: upgrade finished: Postgres 19 starts on pgdata-19, and the Postgres 18 data stays in pgdata
 ```
 
 Each chart release that moves the default image moves the data one major, from the copy the database runs
-on. A volume upgraded before runs on a copy such as `pgdata-18/`, and the next chart release on Postgres 19
-upgrades that copy into `pgdata-19/` the same way. If you skipped a chart release that moved the major,
+on. A volume upgraded before runs on a copy such as `pgdata-19/`, and the next chart release on Postgres 20
+upgrades that copy into `pgdata-20/` the same way. If you skipped a chart release that moved the major,
 upgrade to that release first: the upgrade is refused when the data is two or more majors behind (see
 [When an upgrade is refused](#when-an-upgrade-is-refused)).
 
@@ -366,7 +367,7 @@ upgrade to that release first: the upgrade is refused when the data is two or mo
 as well, so the database stays on its current major and nothing is upgraded. The install notes say so:
 
 ```text
-NOTE: The bundled Postgres (postgres:17) is behind this chart's default major (18); run helm upgrade --reset-then-reuse-values, or a plain helm upgrade, to move it - the data is carried across.
+NOTE: The bundled Postgres (postgres:18) is behind this chart's default major (19); run helm upgrade --reset-then-reuse-values, or a plain helm upgrade, to move it - the data is carried across.
 ```
 
 Settings made inside the database with `ALTER SYSTEM` are not carried across. Apply them again on the
@@ -392,10 +393,10 @@ upgrade:
 
 - `pgdata/` holds the previous major's data exactly as it was before the upgrade. It is kept so that a
   rollback still finds it.
-- `pgdata-18/` holds the upgraded database, the one Lighthouse uses from now on.
+- `pgdata-19/` holds the upgraded database, the one Lighthouse uses from now on.
 
-A later upgrade, say to Postgres 19, keeps `pgdata-18/`, the copy it read from, and builds `pgdata-19/`.
-Once `pgdata-19/` is in place, it removes the copy before that one (see
+A later upgrade, say to Postgres 20, keeps `pgdata-19/`, the copy it read from, and builds `pgdata-20/`.
+Once `pgdata-20/` is in place, it removes the copy before that one (see
 [Removing the old copy](#removing-the-old-copy)), so the volume keeps one older copy, not more.
 
 The `PGDATA` a `kubectl exec` shell sees is the image's default, not the folder the database was started
@@ -414,7 +415,7 @@ is built before anything older is removed. The upgrade checks for that room befo
 
 `helm rollback` to the revision of the previous chart (`helm history l8e` lists the revisions) always
 works: it starts the previous major on the copy the upgrade read from, the database as it was before the
-upgrade. After the first upgrade that is `pgdata/`, under chart 0.1.17 or earlier.
+upgrade. After the first upgrade that is `pgdata/`, under the chart on Postgres 18.
 **Everything written since the upgrade is discarded**: it lives only in the newer copy, which the previous
 major cannot open. Upgrading again afterwards redoes the copy from the one the rollback started on, so what
 was written between the rollback and the new upgrade comes across, and what was written before the
@@ -422,26 +423,26 @@ rollback still does not. The out-of-date newer copy is only removed once the new
 needs room for one more copy while it runs. The upgrade log says:
 
 ```text
-lighthouse-postgres: pgdata-18 is out of date: Postgres 17 has run on pgdata since that copy was made, so it is discarded and the upgrade redone from pgdata
+lighthouse-postgres: pgdata-19 is out of date: Postgres 18 has run on pgdata since that copy was made, so it is discarded and the upgrade redone from pgdata
 ```
 
 A rollback between two revisions of the new chart changes nothing about the database.
 
 Pinning the image back on the new chart, for example with
-`--reset-then-reuse-values --set postgresql.image=postgres:17-trixie`, does the same as a rollback: the
-database starts on `pgdata/` without what was written on 18, and moving to 18 again redoes the upgrade
+`--reset-then-reuse-values --set postgresql.image=postgres:18-trixie`, does the same as a rollback: the
+database starts on `pgdata/` without what was written on 19, and moving to 19 again redoes the upgrade
 from it. A chart that has the upgrade step logs one warning about it, after a pin or a rollback:
 
 ```text
-lighthouse-postgres: warning: starting Postgres 17 on pgdata, but a newer Postgres 18 copy of this database exists in pgdata-18; what was written on that copy is not in this database, and moving to Postgres 18 again redoes the upgrade from this copy, so those writes do not come back
+lighthouse-postgres: warning: starting Postgres 18 on pgdata, but a newer Postgres 19 copy of this database exists in pgdata-19; what was written on that copy is not in this database, and moving to Postgres 19 again redoes the upgrade from this copy, so those writes do not come back
 ```
 
-A rollback to chart 0.1.17 itself cannot print that warning: that chart has no upgrade step and does not
+A rollback to chart 0.1.17 or earlier cannot print that warning: those charts have no upgrade step and do not
 know the newer copy exists.
 
 **After a second upgrade, a rollback of two charts no longer works.** The copy it would start on was
-removed by the second upgrade. Say the database moved from chart 0.1.17 (Postgres 17) to this chart (18)
-and then to a chart on Postgres 19. A rollback to 0.1.17 fails loudly: the database pod does not become
+removed by the second upgrade. Say the database moved from chart 0.1.17 (Postgres 17) to a chart on 18
+and then to this chart (19). A rollback to 0.1.17 fails loudly: the database pod does not become
 Ready, and its `postgres` container logs
 
 ```text
@@ -449,10 +450,10 @@ initdb: error: directory "/var/lib/postgresql/data/pgdata" exists but is not emp
 ```
 
 A rollback of two charts to a chart that has the upgrade step, for example from a chart on Postgres 20 to
-the chart on 18, is refused instead:
+the chart on 19, is refused instead:
 
 ```text
-lighthouse-postgres: refusing to start Postgres 18: the data is Postgres 20, in pgdata-20, which is newer than this image, and no Postgres 18 copy of it is left to start on; set postgresql.image back to Postgres 20 or remove the pin on it, then run kubectl delete pod -n default l8e-lighthouse-postgres-0 so it starts again with the new values. Nothing was changed
+lighthouse-postgres: refusing to start Postgres 19: the data is Postgres 21, in pgdata-21, which is newer than this image, and no Postgres 19 copy of it is left to start on; set postgresql.image back to Postgres 21 or remove the pin on it, then run kubectl delete pod -n default l8e-lighthouse-postgres-0 so it starts again with the new values. Nothing was changed
 ```
 
 Neither starts an empty or out-of-date database. Upgrade to the chart you
@@ -465,7 +466,7 @@ A second or later upgrade removes the copy before the one it read from by itself
 place, and logs one line about it:
 
 ```text
-lighthouse-postgres: removed pgdata (Postgres 17), the copy before the one this upgrade read from; a rollback to a chart on Postgres 17 is no longer possible, a rollback to the chart on Postgres 18 still is
+lighthouse-postgres: removed pgdata (Postgres 18), the copy before the one this upgrade read from; a rollback to a chart on Postgres 18 is no longer possible, a rollback to the chart on Postgres 19 still is
 ```
 
 The copy the upgrade read from stays, for a rollback one chart back. Once you are sure you will not roll
@@ -477,7 +478,7 @@ kubectl exec l8e-lighthouse-postgres-0 -c postgres -- bash /lighthouse-postgres/
 
 It removes every copy older than the one the database runs on, and never touches that one. When `pgdata/`
 is among them, it empties it and leaves a single file in it, named after the major the database runs on,
-such as `UPGRADED-TO-18-see-kubernetes-docs`. It
+such as `UPGRADED-TO-19-see-kubernetes-docs`. It
 removes nothing, and exits with code 1, when the database runs on `pgdata/` (before any upgrade, or after a
 rollback or a pin to it). When there is nothing older to remove, it says so and succeeds. The placeholder
 file keeps a later rollback to chart 0.1.17 from creating a new, empty database in the emptied folder: that
@@ -498,14 +499,14 @@ the database again:
 
 ```sh
 kubectl scale statefulset l8e-lighthouse-postgres --replicas=0
-kubectl run pgdata-cleanup --image=postgres:18-trixie --restart=Never --overrides='{"spec":{"containers":[{"name":"pgdata-cleanup","image":"postgres:18-trixie","command":["sleep","infinity"],"volumeMounts":[{"name":"data","mountPath":"/var/lib/postgresql/data"},{"name":"scripts","mountPath":"/lighthouse-postgres"}]}],"volumes":[{"name":"data","persistentVolumeClaim":{"claimName":"data-l8e-lighthouse-postgres-0"}},{"name":"scripts","configMap":{"name":"l8e-lighthouse-postgres-upgrade"}}]}}'
+kubectl run pgdata-cleanup --image=postgres:19-trixie --restart=Never --overrides='{"spec":{"containers":[{"name":"pgdata-cleanup","image":"postgres:19-trixie","command":["sleep","infinity"],"volumeMounts":[{"name":"data","mountPath":"/var/lib/postgresql/data"},{"name":"scripts","mountPath":"/lighthouse-postgres"}]}],"volumes":[{"name":"data","persistentVolumeClaim":{"claimName":"data-l8e-lighthouse-postgres-0"}},{"name":"scripts","configMap":{"name":"l8e-lighthouse-postgres-upgrade"}}]}}'
 kubectl wait --for=condition=Ready pod/pgdata-cleanup --timeout=5m
 kubectl exec pgdata-cleanup -- bash /lighthouse-postgres/remove-old-copies.sh
 kubectl delete pod pgdata-cleanup
 kubectl scale statefulset l8e-lighthouse-postgres --replicas=1
 ```
 
-Use the image your `postgresql.image` is set to in both places where `postgres:18-trixie` appears. The same
+Use the image your `postgresql.image` is set to in both places where `postgres:19-trixie` appears. The same
 holds as for the command above: a rollback to an older chart is no longer possible afterwards. When the
 database starts again, a refused upgrade retries by itself.
 
@@ -516,7 +517,7 @@ A removal is safe to cut off at any point; what is left only takes room:
 - **The removal an upgrade does by itself** is finished by the next start of the database. Its log says so:
 
   ```text
-  lighthouse-postgres: finished removing pgdata (Postgres 17), which an earlier start left behind; Postgres 19 starts on pgdata-19
+  lighthouse-postgres: finished removing pgdata (Postgres 18), which an earlier start left behind; Postgres 20 starts on pgdata-20
   ```
 
 - **The command you ran**, cut off part-way, for instance because the connection dropped, is finished by
@@ -527,7 +528,7 @@ A removal is safe to cut off at any point; what is left only takes room:
   a newer copy is still current cannot be told. The start of the database refuses, naming the file:
 
   ```text
-  lighthouse-postgres: refusing to start Postgres 18: pgdata holds Postgres 17 data without a readable pgdata/global/pg_control, so whether the newer pgdata-18 is still current cannot be told; put that file back from a backup. Nothing was changed
+  lighthouse-postgres: refusing to start Postgres 19: pgdata holds Postgres 18 data without a readable pgdata/global/pg_control, so whether the newer pgdata-19 is still current cannot be told; put that file back from a backup. Nothing was changed
   ```
 
   The command refuses as well:
@@ -565,7 +566,7 @@ How the next retry picks up the fix depends on what the fix is:
 Too little room for the new copy:
 
 ```text
-lighthouse-postgres: refusing upgrade 17→18: need 2310 MiB, 1024 MiB free; grow the volume claim itself with kubectl patch pvc -n default data-l8e-lighthouse-postgres-0 (https://docs.lighthouse.letpeople.work/Installation/kubernetes.html#when-an-upgrade-is-refused shows how) or pin postgresql.image to postgres:17-trixie and then run kubectl delete pod -n default l8e-lighthouse-postgres-0 so it starts again with the new values. Nothing was changed
+lighthouse-postgres: refusing upgrade 18→19: need 2310 MiB, 1024 MiB free; grow the volume claim itself with kubectl patch pvc -n default data-l8e-lighthouse-postgres-0 (https://docs.lighthouse.letpeople.work/Installation/kubernetes.html#when-an-upgrade-is-refused shows how) or pin postgresql.image to postgres:18-trixie and then run kubectl delete pod -n default l8e-lighthouse-postgres-0 so it starts again with the new values. Nothing was changed
 ```
 
 There are two ways out, and a third on a volume that holds a copy older than the one the database runs on:
@@ -585,7 +586,7 @@ There are two ways out, and a third on a volume that holds a copy older than the
 - **Stay on the current major** by pinning the image the line names, then delete the stuck pod:
 
   ```sh
-  helm upgrade l8e letpeoplework/lighthouse --reset-then-reuse-values --set postgresql.image=postgres:17-trixie
+  helm upgrade l8e letpeoplework/lighthouse --reset-then-reuse-values --set postgresql.image=postgres:18-trixie
   kubectl delete pod l8e-lighthouse-postgres-0
   ```
 
@@ -599,10 +600,10 @@ Data two or more majors behind the image is refused with a line that names both 
 manual path below:
 
 ```text
-lighthouse-postgres: refusing to start Postgres 18: the database runs on Postgres 16 in pgdata, 2 majors behind Postgres 18, and the automatic upgrade moves one major per chart release, so this chart only upgrades data from Postgres 17; pin postgresql.image to postgres:16 to start pgdata again as it was, then run kubectl delete pod -n default l8e-lighthouse-postgres-0 so it starts again with the new values, then upgrade through each chart release that moved the major, one at a time, or move it by hand: https://docs.lighthouse.letpeople.work/Installation/kubernetes.html#moving-data-two-or-more-majors-behind-by-hand. Nothing was changed
+lighthouse-postgres: refusing to start Postgres 19: the database runs on Postgres 17 in pgdata, 2 majors behind Postgres 19, and the automatic upgrade moves one major per chart release, so this chart only upgrades data from Postgres 18; pin postgresql.image to postgres:17 to start pgdata again as it was, then run kubectl delete pod -n default l8e-lighthouse-postgres-0 so it starts again with the new values, then upgrade through each chart release that moved the major, one at a time, or move it by hand: https://docs.lighthouse.letpeople.work/Installation/kubernetes.html#moving-data-two-or-more-majors-behind-by-hand. Nothing was changed
 ```
 
-Pin `postgresql.image` to the data's major (here `postgres:16`) and delete the stuck pod to start the
+Pin `postgresql.image` to the data's major (here `postgres:17`) and delete the stuck pod to start the
 database again as it was. Then step through each chart release that moved the major, one at a time, or
 move the data with the manual path below.
 
@@ -610,15 +611,15 @@ Data newer than the image, with no copy of the image's major left to start on, i
 That happens when the image is pinned back after the old copy was removed:
 
 ```text
-lighthouse-postgres: refusing to start Postgres 17: the data is Postgres 18, in pgdata-18, which is newer than this image, and no Postgres 17 copy of it is left to start on; set postgresql.image back to Postgres 18 or remove the pin on it, then run kubectl delete pod -n default l8e-lighthouse-postgres-0 so it starts again with the new values. Nothing was changed
+lighthouse-postgres: refusing to start Postgres 18: the data is Postgres 19, in pgdata-19, which is newer than this image, and no Postgres 18 copy of it is left to start on; set postgresql.image back to Postgres 19 or remove the pin on it, then run kubectl delete pod -n default l8e-lighthouse-postgres-0 so it starts again with the new values. Nothing was changed
 ```
 
 When `postgresql.upgrade.image` does not provide the previous major's programs, or provides programs built
 for another operating system than `postgresql.image`, the line says which image to set it to:
 
 ```text
-lighthouse-postgres: refusing to upgrade Postgres 17 to 18: the upgrade-source image did not provide the Postgres 17 programs; set postgresql.upgrade.image to a Postgres 17 image, then run kubectl delete pod -n default l8e-lighthouse-postgres-0 so it starts again with the new values. Nothing was changed
-lighthouse-postgres: refusing to upgrade Postgres 17 to 18: the Postgres 17 programs in postgresql.upgrade.image are built for alpine 3.24.2 and cannot run beside the Postgres 18 image, built for debian 13; set postgresql.upgrade.image to postgres:17-trixie, then run kubectl delete pod -n default l8e-lighthouse-postgres-0 so it starts again with the new values. Nothing was changed
+lighthouse-postgres: refusing to upgrade Postgres 18 to 19: the upgrade-source image did not provide the Postgres 18 programs; set postgresql.upgrade.image to a Postgres 18 image, then run kubectl delete pod -n default l8e-lighthouse-postgres-0 so it starts again with the new values. Nothing was changed
+lighthouse-postgres: refusing to upgrade Postgres 18 to 19: the Postgres 18 programs in postgresql.upgrade.image are built for alpine 3.24.2 and cannot run beside the Postgres 19 image, built for debian 13; set postgresql.upgrade.image to postgres:18-trixie, then run kubectl delete pod -n default l8e-lighthouse-postgres-0 so it starts again with the new values. Nothing was changed
 ```
 
 ### Moving data two or more majors behind by hand

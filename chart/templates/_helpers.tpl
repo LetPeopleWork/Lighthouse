@@ -44,11 +44,11 @@ app.kubernetes.io/component: postgres
      major during an upgrade. Both are constants rather than values: `helm upgrade --reuse-values` renders
      with the previous chart's values, where neither exists. */}}
 {{- define "lighthouse.postgres.defaultMajor" -}}
-18
+19
 {{- end -}}
 
 {{- define "lighthouse.postgres.upgradeImage" -}}
-{{- dig "postgresql" "upgrade" "image" "" .Values.AsMap | default "postgres:17-trixie" -}}
+{{- dig "postgresql" "upgrade" "image" "" .Values.AsMap | default "postgres:18-trixie" -}}
 {{- end -}}
 
 {{/* The major in the bundled database image's tag, or empty when the reference has no numeric tag (a digest

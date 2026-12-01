@@ -53,7 +53,7 @@ postgresql:
   # database runs on. It keeps the copy it read from, so a rollback one chart back still works, and removes
   # the copy before that one. See "Upgrading the bundled PostgreSQL" in the Kubernetes docs for where the
   # copies sit, what they cost and how to remove them.
-  image: postgres:18-trixie
+  image: postgres:19-trixie
   upgrade:
     # -- The previous major's official image, on the same Debian release as `postgresql.image`; its
     # programs read the copy the database runs on during the upgrade. Move it together with
@@ -61,7 +61,7 @@ postgresql:
     # mirror it alongside `postgresql.image`. Both must be official postgres images: the upgrade step starts
     # as root and drops to the postgres user the way those images do, so a runtime that forbids root, such
     # as OpenShift's restricted SCC, cannot run the bundled database.
-    image: postgres:17-trixie
+    image: postgres:18-trixie
   auth:
     # -- Database name.
     database: lighthouse
