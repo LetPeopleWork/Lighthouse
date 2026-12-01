@@ -73,7 +73,7 @@ finish_run() {
 the_operation_started_by() {
   local what="$1" response code body
   shift
-  response="$(curl -sS -w '\n%{http_code}' "$@")" || fail "$what: the API could not be reached"
+  response="$(curl -sS -w '\n%{http_code}' "$@")" || setup_failed "$what: the API could not be reached through the port-forward"
   code="${response##*$'\n'}"
   body="${response%$'\n'*}"
   [[ "$code" == "202" ]] || fail "$what was not accepted (HTTP $code): $body"
@@ -91,7 +91,10 @@ wait_operation_completed() {
       Failed) fail "$what failed: $(jq -r '.failureReason // "no reason given"' <<<"$status")" ;;
       *) ;;
     esac
-    [[ $SECONDS -lt $deadline ]] || fail "$what did not finish within ${OPERATION_SECONDS}s (last state: ${state:-none})"
+    if [[ $SECONDS -ge $deadline ]]; then
+      [[ -n "$state" ]] || setup_failed "$what: the API gave no operation state within ${OPERATION_SECONDS}s"
+      fail "$what did not finish within ${OPERATION_SECONDS}s (last state: $state)"
+    fi
     sleep 2
   done
 }
@@ -102,7 +105,10 @@ take_backup() {
   operation="$(the_operation_started_by "the backup" -X POST -H 'Content-Type: application/json' \
     -d "{\"password\":\"$BACKUP_PASSWORD\"}" "$API_URL/$DATABASE_MANAGEMENT/backup")"
   wait_operation_completed "the backup" "$operation"
-  curl -fsS -o "$file" "$API_URL/$DATABASE_MANAGEMENT/backup/$operation" || fail "the backup file could not be downloaded"
+  local code
+  code="$(curl -sS -o "$file" -w '%{http_code}' "$API_URL/$DATABASE_MANAGEMENT/backup/$operation")" \
+    || setup_failed "the backup file could not be downloaded: the API could not be reached"
+  [[ "$code" == "200" ]] || fail "the backup file download answered HTTP $code"
   [[ -s "$file" ]] || fail "the downloaded backup file is empty"
   return $?
 }
@@ -117,21 +123,54 @@ restore_backup() {
 
 # --- what the operator sees afterwards -------------------------------------------------------------------
 
-assert_table_absent() {
-  local ns="$1" table="$2"
-  [[ "$(psql_in "$ns" "SELECT to_regclass('public.$table') IS NULL")" == "t" ]] \
-    || fail "the restore left $table in $ns, a table written after the backup"
-  return $?
+# Runs SQL in the database pod. A pod that cannot be reached is a harness problem, never a finding about
+# backup or restore.
+query_db() {
+  local ns="$1" sql="$2" out
+  out="$(psql_in "$ns" "$sql")" || setup_failed "the database pod in $ns could not be queried"
+  echo "$out"
+  return 0
 }
 
-# The database is what the backup held: the marker is back, every table has the rows it had, and what was
-# written after the backup is gone.
+# What the operator's data looks like: the marker, a fingerprint of the content of every bulk row, and the
+# row count of every table, as text so two readings compare.
+database_state() {
+  local ns="$1" counts marker fingerprint
+  counts="$(query_db "$ns" "SELECT table_name || '|' || (xpath('/row/c/text()',
+                   query_to_xml(format('SELECT count(*) AS c FROM %I.%I', table_schema, table_name), false, true, '')))[1]::text
+                 FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
+                 ORDER BY table_name")"
+  marker="$(query_db "$ns" "SELECT marker FROM upgrade_path_marker ORDER BY marker")"
+  fingerprint="$(query_db "$ns" "SELECT md5(string_agg(id::text || payload, ',' ORDER BY id)) FROM upgrade_path_bulk")"
+  printf 'marker=%s\nfingerprint=%s\n%s\n' "$marker" "$fingerprint" "$counts"
+  return 0
+}
+
+# Changes made after the backup that leave every row count as it was, so only the content differs.
+write_after_the_backup() {
+  local ns="$1"
+  query_db "$ns" "UPDATE upgrade_path_bulk SET payload = 'changed after the backup' WHERE id <= 100;
+                 UPDATE upgrade_path_marker SET marker = marker || '-changed'" >/dev/null
+  write_marker_table "$ns" "$AFTER_BACKUP_TABLE"
+  return 0
+}
+
+assert_table_absent() {
+  local ns="$1" table="$2" absent
+  absent="$(query_db "$ns" "SELECT to_regclass('public.$table') IS NULL")"
+  [[ "$absent" == "t" ]] || fail "the restore left $table in $ns, a table written after the backup"
+  return 0
+}
+
+# The database is what the backup held: marker, content and row counts are as at backup time, and the
+# table written after the backup is gone.
 assert_database_is_the_backed_up_one() {
-  local ns="$1" counts_at_backup="$2"
-  assert_marker_row "$ns"
-  assert_row_counts "$ns" "$counts_at_backup"
+  local ns="$1" state_at_backup="$2" state
+  state="$(database_state "$ns")"
+  [[ "$state" == "$state_at_backup" ]] \
+    || fail "the restored database in $ns differs from the backup: $(diff <(echo "$state_at_backup") <(echo "$state") || true)"
   assert_table_absent "$ns" "$AFTER_BACKUP_TABLE"
-  return $?
+  return 0
 }
 
 wait_database_and_api_ready() {
@@ -144,42 +183,42 @@ wait_database_and_api_ready() {
 # --- scenarios ---------------------------------------------------------------------------------------------
 
 backup_from_the_18_chart_restores_into_the_19_chart_and_replaces_later_writes() {
-  local ns="backup-18-into-19" file counts_at_backup
+  local ns="backup-18-into-19" file state_at_backup
   file="$(mktemp)"
   install_before_chart "$ns"
   wait_database_and_api_ready "$ns"
   assert_server_major "$ns" 18
   seed_marker_row "$ns"
-  counts_at_backup="$(public_row_counts "$ns")"
+  state_at_backup="$(database_state "$ns")"
   open_api "$ns"
   take_backup "$file"
   close_api
-  write_marker_table "$ns" "$AFTER_BACKUP_TABLE"
+  write_after_the_backup "$ns"
   upgrade_to_new_chart "$ns"
   wait_database_and_api_ready "$ns"
   assert_server_major "$ns" 19
   open_api "$ns"
   restore_backup "$file"
   close_api
-  assert_database_is_the_backed_up_one "$ns" "$counts_at_backup"
+  assert_database_is_the_backed_up_one "$ns" "$state_at_backup"
   rm -f "$file"
   return $?
 }
 
 fresh_backup_and_restore_on_the_19_chart_return_to_the_backup_state() {
-  local ns="backup-on-19" file counts_at_backup
+  local ns="backup-on-19" file state_at_backup
   file="$(mktemp)"
   install_new_chart "$ns"
   wait_database_and_api_ready "$ns"
   assert_server_major "$ns" 19
   seed_marker_row "$ns"
-  counts_at_backup="$(public_row_counts "$ns")"
+  state_at_backup="$(database_state "$ns")"
   open_api "$ns"
   take_backup "$file"
-  write_marker_table "$ns" "$AFTER_BACKUP_TABLE"
+  write_after_the_backup "$ns"
   restore_backup "$file"
   close_api
-  assert_database_is_the_backed_up_one "$ns" "$counts_at_backup"
+  assert_database_is_the_backed_up_one "$ns" "$state_at_backup"
   rm -f "$file"
   return $?
 }

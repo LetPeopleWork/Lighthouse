@@ -524,10 +524,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>On the previous chart release with data and a marker, the operator takes a backup in Settings &gt; Database Management and downloads it, writes one more table, upgrades the chart to Postgres 19 and restores the downloaded backup
+<pre><code>On the previous chart release with data and a marker, the operator takes a backup in Settings &gt; Database Management and downloads it, changes some row contents and writes one more table, upgrades the chart to Postgres 19 and restores the downloaded backup
 </code></pre>
 
-<pre><code>The restore completes; the marker and every table&#x27;s row count are as at backup time; the table written after the backup is gone
+<pre><code>The restore completes; the marker, a fingerprint of every bulk row&#x27;s content and every table&#x27;s row count are as at backup time; the table written after the backup is gone
 </code></pre>
 
 <pre><code>The operator keeps their data when restoring a pre-upgrade backup into the upgraded database
@@ -541,7 +541,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>backup_from_the_18_chart_restores_into_the_19_chart_and_replaces_later_writes</p>
 
-<pre><code>A restore that reports Completed but only adds rows without removing later writes is caught by the absent-table check; one that restores part of the data is caught by the row counts. Not caught: a restore that is correct in these tables but wrong in data not counted (row contents beyond the marker)
+<pre><code>A skipped or partial restore is caught by the content fingerprint, marker, counts and the absent table (a no-op restore turned it red on the fingerprint). Not caught: damage to data outside the bulk and marker tables
 </code></pre>
 
 <h6>Obligations</h6>
@@ -552,10 +552,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>On the upgraded chart with data and a marker, the operator takes a fresh backup, writes one more table and restores the backup
+<pre><code>On the upgraded chart with data and a marker, the operator takes a fresh backup, changes some row contents, writes one more table and restores the backup
 </code></pre>
 
-<pre><code>The restore completes; the marker and every table&#x27;s row count are as at backup time; the table written after the backup is gone
+<pre><code>The restore completes; the marker, the content fingerprint and every table&#x27;s row count are as at backup time; the table written after the backup is gone
 </code></pre>
 
 <pre><code>Backup and restore keep working on the Postgres 19 database
@@ -569,7 +569,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>fresh_backup_and_restore_on_the_19_chart_return_to_the_backup_state</p>
 
-<pre><code>A backup that is empty or incomplete would only be caught if it changes row counts or the marker after restore; row contents beyond the marker are not compared
+<pre><code>A skipped or partial restore is caught by the fingerprint, marker, counts and absent table. Not caught: damage to data outside the bulk and marker tables
 </code></pre>
 
 <h6>Obligations</h6>

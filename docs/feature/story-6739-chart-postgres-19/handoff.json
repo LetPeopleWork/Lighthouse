@@ -235,12 +235,12 @@
 "L3/F131",
 "T1"
 ],
-"still_passes_if": "F303",
+"still_passes_if": "F313",
 "test": "backup_from_the_18_chart_restores_into_the_19_chart_and_replaces_later_writes",
 "test_path": "chart/tests/upgrade-path/backup-restore.sh"
 },
-"expected": "F301",
-"stimulus": "F300",
+"expected": "F312",
+"stimulus": "F311",
 "user_result": "F302"
 },
 {
@@ -252,12 +252,12 @@
 "obligations": [
 "L4/F134"
 ],
-"still_passes_if": "F306",
+"still_passes_if": "F316",
 "test": "fresh_backup_and_restore_on_the_19_chart_return_to_the_backup_state",
 "test_path": "chart/tests/upgrade-path/backup-restore.sh"
 },
-"expected": "F301",
-"stimulus": "F304",
+"expected": "F315",
+"stimulus": "F314",
 "user_result": "F305"
 },
 {
@@ -279,7 +279,7 @@
 "B": 5,
 "D": 11,
 "E": 3,
-"F": 310,
+"F": 316,
 "K": 21,
 "L": 8,
 "P": 3,
@@ -1676,18 +1676,19 @@
 "F299": "falsifier: one pin left on -alpine gives a different tag",
 "F3": "Helm chart operator who runs helm upgrade to the new chart release gets the bundled PostgreSQL on major 19 (postgres:19-trixie), the same major CI and development already run, with the data they had on 18 still present and the application starting normally.",
 "F30": "Next Postgres major arrives as one PR instead of a split.",
-"F300": "On the previous chart release with data and a marker, the operator takes a backup in Settings > Database Management and downloads it, writes one more table, upgrades the chart to Postgres 19 and restores the downloaded backup",
-"F301": "The restore completes; the marker and every table's row count are as at backup time; the table written after the backup is gone",
 "F302": "The operator keeps their data when restoring a pre-upgrade backup into the upgraded database",
-"F303": "A restore that reports Completed but only adds rows without removing later writes is caught by the absent-table check; one that restores part of the data is caught by the row counts. Not caught: a restore that is correct in these tables but wrong in data not counted (row contents beyond the marker)",
-"F304": "On the upgraded chart with data and a marker, the operator takes a fresh backup, writes one more table and restores the backup",
 "F305": "Backup and restore keep working on the Postgres 19 database",
-"F306": "A backup that is empty or incomplete would only be caught if it changes row counts or the marker after restore; row contents beyond the marker are not compared",
 "F307": "The operator pins an app image older than Postgres 19 clients on the 19 chart and takes a backup",
 "F308": "The backup is refused loudly and the database is untouched",
 "F309": "The operator is told the backup cannot run instead of getting a partial backup",
 "F31": "Operator takes a backup on the 18 chart (Settings > Database Management), upgrades the chart to 19, restores that backup into the 19 database and sees their data; a fresh backup and restore also work on the 19 chart. Observed in the upgrade harness, not assumed.",
 "F310": "Needs an older released app image pinned on the chart; the design names this risk as unobserved and a candidate for a Kubernetes docs note",
+"F311": "On the previous chart release with data and a marker, the operator takes a backup in Settings > Database Management and downloads it, changes some row contents and writes one more table, upgrades the chart to Postgres 19 and restores the downloaded backup",
+"F312": "The restore completes; the marker, a fingerprint of every bulk row's content and every table's row count are as at backup time; the table written after the backup is gone",
+"F313": "A skipped or partial restore is caught by the content fingerprint, marker, counts and the absent table (a no-op restore turned it red on the fingerprint). Not caught: damage to data outside the bulk and marker tables",
+"F314": "On the upgraded chart with data and a marker, the operator takes a fresh backup, changes some row contents, writes one more table and restores the backup",
+"F315": "The restore completes; the marker, the content fingerprint and every table's row count are as at backup time; the table written after the backup is gone",
+"F316": "A skipped or partial restore is caught by the fingerprint, marker, counts and absent table. Not caught: damage to data outside the bulk and marker tables",
 "F32": "Operators keep a working recovery path across the major upgrade.",
 "F33": "If a backup from the 18 chart does not restore into 19, the restore fix is done inside this Story; the host stops and tells the maintainer before scope grows.",
 "F34": "No REINDEX or collation note in the example docs: the example is for new setups. The scope-out line about no REINDEX tooling stays.",

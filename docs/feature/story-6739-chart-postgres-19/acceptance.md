@@ -423,11 +423,11 @@ an example image Renovate reads but updates only after a later config change; a 
 P2
 
 ```text
-On the previous chart release with data and a marker, the operator takes a backup in Settings > Database Management and downloads it, writes one more table, upgrades the chart to Postgres 19 and restores the downloaded backup
+On the previous chart release with data and a marker, the operator takes a backup in Settings > Database Management and downloads it, changes some row contents and writes one more table, upgrades the chart to Postgres 19 and restores the downloaded backup
 ```
 
 ```text
-The restore completes; the marker and every table's row count are as at backup time; the table written after the backup is gone
+The restore completes; the marker, a fingerprint of every bulk row's content and every table's row count are as at backup time; the table written after the backup is gone
 ```
 
 ```text
@@ -443,7 +443,7 @@ chart\/tests\/upgrade\-path\/backup\-restore\.sh
 backup\_from\_the\_18\_chart\_restores\_into\_the\_19\_chart\_and\_replaces\_later\_writes
 
 ```text
-A restore that reports Completed but only adds rows without removing later writes is caught by the absent-table check; one that restores part of the data is caught by the row counts. Not caught: a restore that is correct in these tables but wrong in data not counted (row contents beyond the marker)
+A skipped or partial restore is caught by the content fingerprint, marker, counts and the absent table (a no-op restore turned it red on the fingerprint). Not caught: damage to data outside the bulk and marker tables
 ```
 
 ###### Obligations
@@ -455,11 +455,11 @@ A restore that reports Completed but only adds rows without removing later write
 P2
 
 ```text
-On the upgraded chart with data and a marker, the operator takes a fresh backup, writes one more table and restores the backup
+On the upgraded chart with data and a marker, the operator takes a fresh backup, changes some row contents, writes one more table and restores the backup
 ```
 
 ```text
-The restore completes; the marker and every table's row count are as at backup time; the table written after the backup is gone
+The restore completes; the marker, the content fingerprint and every table's row count are as at backup time; the table written after the backup is gone
 ```
 
 ```text
@@ -475,7 +475,7 @@ chart\/tests\/upgrade\-path\/backup\-restore\.sh
 fresh\_backup\_and\_restore\_on\_the\_19\_chart\_return\_to\_the\_backup\_state
 
 ```text
-A backup that is empty or incomplete would only be caught if it changes row counts or the marker after restore; row contents beyond the marker are not compared
+A skipped or partial restore is caught by the fingerprint, marker, counts and absent table. Not caught: damage to data outside the bulk and marker tables
 ```
 
 ###### Obligations
