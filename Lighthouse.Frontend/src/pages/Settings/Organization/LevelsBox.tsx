@@ -39,8 +39,12 @@ const HOW_MANY_LEVELS: Readonly<Record<number, string>> = {
 const COULD_NOT_LOAD_THE_LEVELS = "Could not load the levels.";
 
 // The level where the work is done is always level 1; every level above it groups the one below.
+const isWhereTheWorkIsDone = (level: ILevel): boolean => level.ordinal === 1;
+
 const whatTheLevelDoes = (level: ILevel): string =>
-	level.ordinal === 1 ? "Where the work is done" : "Groups the level below";
+	isWhereTheWorkIsDone(level)
+		? "Where the work is done"
+		: "Groups the level below";
 
 /** How a System Admin renames a level from its row; undefined for anybody else. */
 interface LevelRenaming {
@@ -86,7 +90,7 @@ const LevelRow: React.FC<{
 		{renaming && (
 			<TableCell align="right">
 				<EditLevel level={level} renaming={renaming} />
-				{removal && level.ordinal > 1 && (
+				{removal && !isWhereTheWorkIsDone(level) && (
 					<RemoveLevelButton level={level} removal={removal} />
 				)}
 			</TableCell>
@@ -197,7 +201,7 @@ const LevelsBox: React.FC = () => {
 		useLevelRenaming(isSystemAdmin, levels.askAgain);
 	const { removal, levelBeingRemoved, removeTheLevel, stopRemoving, adding } =
 		useLevelAboveChanges(isSystemAdmin, levels.askAgain);
-	const leaf = levels.answer?.find((level) => level.ordinal === 1);
+	const leaf = levels.answer?.find(isWhereTheWorkIsDone);
 
 	if (levels.isFailed) {
 		return (
