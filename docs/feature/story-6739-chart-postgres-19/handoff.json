@@ -135,13 +135,101 @@
 "stimulus": "F269",
 "user_result": "F270"
 }
+],
+"S2": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F274",
+"test": "Renovate reads Postgres images from exactly the eight pin files",
+"test_path": "tests/platform/renovate-postgres/one-pr-per-major.sh"
+},
+"expected": "F272",
+"stimulus": "F271",
+"user_result": "F273"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F278",
+"test": "Every pin Renovate reads carries the tag the chart ships",
+"test_path": "tests/platform/renovate-postgres/one-pr-per-major.sh"
+},
+"expected": "F276",
+"stimulus": "F275",
+"user_result": "F277"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F89",
+"L2/F90"
+],
+"still_passes_if": "F282",
+"test": "With the pins one major behind, every pin gets one update to the chart tag",
+"test_path": "tests/platform/renovate-postgres/one-pr-per-major.sh"
+},
+"expected": "F280",
+"stimulus": "F279",
+"user_result": "F281"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F286",
+"test": "The updates share one release time and open as one branch",
+"test_path": "tests/platform/renovate-postgres/one-pr-per-major.sh"
+},
+"expected": "F284",
+"stimulus": "F283",
+"user_result": "F285"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F86"
+],
+"still_passes_if": "F290",
+"test": "Renovate offers updates for no other image in the examples",
+"test_path": "tests/platform/renovate-postgres/one-pr-per-major.sh"
+},
+"expected": "F288",
+"stimulus": "F287",
+"user_result": "F289"
+}
 ]
 },
 "counters": {
 "B": 5,
 "D": 11,
 "E": 3,
-"F": 270,
+"F": 290,
 "K": 21,
 "L": 8,
 "P": 3,
@@ -1504,8 +1592,28 @@
 "F269": "A GitOps tool renders the new chart and applies the manifests over an install of the previous chart release holding data",
 "F27": "Maintainer reviews the single Renovate Postgres PR when every pin is ready and merges it",
 "F270": "Operators who deploy through GitOps get their data on PostgreSQL 19",
+"F271": "Renovate (renovate@45.6.4, platform local) extracts the candidate tree",
+"F272": "Postgres images are extracted from exactly chart/values.yaml, chart/values-enterprise.yaml, ci_verifypostgres.yml, PostgresContainerFixture.cs, appsettings.Development.json, Create-Migration.ps1, examples/postgres/docker-compose.yml and the perf README",
+"F273": "No Postgres pin is invisible to Renovate, so none stays behind when the next major arrives",
+"F274": "a ninth stray file also yields a pin is refused, but a pin file whose image is read twice by two managers would still pass",
+"F275": "Renovate extracts the candidate tree",
+"F276": "Every extracted Postgres pin except the chart upgrade source has exactly the chart's postgresql.image tag (<major>-trixie)",
+"F277": "All pins ripen together because they share one tag string",
+"F278": "a pin on the right major but another variant such as -alpine is refused; a pin with a minor like 19.0-trixie is refused too, but a pin file Renovate does not read at all would still pass here",
+"F279": "Renovate looks up the candidate with every pin on the bundled major rewound one major, against real Docker Hub tags",
 "F28": "Operator runs helm upgrade from the previous chart release (PostgreSQL 18) to the new one: the bundled database runs PostgreSQL 19, existing data is still there, Lighthouse starts; the upgrade harness covers 18 to 19 and the kubernetes install docs name 19.",
+"F280": "Each of the eight pins gets exactly one update, to the chart tag; a pin left on -alpine gets another tag and is refused",
+"F281": "The next major moves every pin to the same new tag",
+"F282": "a pin whose tracking was lost is refused by the file check instead; an upgrade-source pin offered a major update is not judged here",
+"F283": "Renovate looks up the rewound pins",
+"F284": "All pin updates carry one release timestamp, one readiness state and one branch name, and Renovate opens one branch",
+"F285": "The maintainer reviews one Postgres pull request, opened once every pin is ready",
+"F286": "pins missing from the lookup (the file check owns that); and because Renovate 45.6.4 reports no releaseTimestamp for docker tags, timestamp equality is vacuous and tag equality carries the ripening law",
+"F287": "Renovate looks up the rewound pins over the candidate examples folder",
+"F288": "Renovate reads the other example images and offers no update for any of them",
+"F289": "Tracking the example Postgres opens no unreviewed update for other example images",
 "F29": "Maintainer sees one Renovate Postgres group PR for the next major: every dev, test, CI, chart and example pin shares the same <major>-trixie tag so they ripen together, and examples/postgres/docker-compose.yml and the perf README are tracked by Renovate.",
+"F290": "an example image Renovate reads but updates only after a later config change; a lookup that returns nothing is setup_failed, not this",
 "F3": "Helm chart operator who runs helm upgrade to the new chart release gets the bundled PostgreSQL on major 19 (postgres:19-trixie), the same major CI and development already run, with the data they had on 18 still present and the application starting normally.",
 "F30": "Next Postgres major arrives as one PR instead of a split.",
 "F31": "Operator takes a backup on the 18 chart (Settings > Database Management), upgrades the chart to 19, restores that backup into the 19 database and sees their data; a fresh backup and restore also work on the 19 chart. Observed in the upgrade harness, not assumed.",

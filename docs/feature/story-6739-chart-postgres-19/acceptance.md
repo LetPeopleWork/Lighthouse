@@ -258,6 +258,164 @@ Data carried across while a stray extra copy is left on the volume, which this c
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P3
+
+```text
+Renovate (renovate@45.6.4, platform local) extracts the candidate tree
+```
+
+```text
+Postgres images are extracted from exactly chart/values.yaml, chart/values-enterprise.yaml, ci_verifypostgres.yml, PostgresContainerFixture.cs, appsettings.Development.json, Create-Migration.ps1, examples/postgres/docker-compose.yml and the perf README
+```
+
+```text
+No Postgres pin is invisible to Renovate, so none stays behind when the next major arrives
+```
+
+##### Disposition
+
+Tested
+
+tests\/platform\/renovate\-postgres\/one\-pr\-per\-major\.sh
+
+Renovate reads Postgres images from exactly the eight pin files
+
+```text
+a ninth stray file also yields a pin is refused, but a pin file whose image is read twice by two managers would still pass
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Renovate extracts the candidate tree
+```
+
+```text
+Every extracted Postgres pin except the chart upgrade source has exactly the chart's postgresql.image tag (<major>-trixie)
+```
+
+```text
+All pins ripen together because they share one tag string
+```
+
+##### Disposition
+
+Tested
+
+tests\/platform\/renovate\-postgres\/one\-pr\-per\-major\.sh
+
+Every pin Renovate reads carries the tag the chart ships
+
+```text
+a pin on the right major but another variant such as -alpine is refused; a pin with a minor like 19.0-trixie is refused too, but a pin file Renovate does not read at all would still pass here
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Renovate looks up the candidate with every pin on the bundled major rewound one major, against real Docker Hub tags
+```
+
+```text
+Each of the eight pins gets exactly one update, to the chart tag; a pin left on -alpine gets another tag and is refused
+```
+
+```text
+The next major moves every pin to the same new tag
+```
+
+##### Disposition
+
+Tested
+
+tests\/platform\/renovate\-postgres\/one\-pr\-per\-major\.sh
+
+With the pins one major behind\, every pin gets one update to the chart tag
+
+```text
+a pin whose tracking was lost is refused by the file check instead; an upgrade-source pin offered a major update is not judged here
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+Renovate looks up the rewound pins
+```
+
+```text
+All pin updates carry one release timestamp, one readiness state and one branch name, and Renovate opens one branch
+```
+
+```text
+The maintainer reviews one Postgres pull request, opened once every pin is ready
+```
+
+##### Disposition
+
+Tested
+
+tests\/platform\/renovate\-postgres\/one\-pr\-per\-major\.sh
+
+The updates share one release time and open as one branch
+
+```text
+pins missing from the lookup (the file check owns that); and because Renovate 45.6.4 reports no releaseTimestamp for docker tags, timestamp equality is vacuous and tag equality carries the ripening law
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Renovate looks up the rewound pins over the candidate examples folder
+```
+
+```text
+Renovate reads the other example images and offers no update for any of them
+```
+
+```text
+Tracking the example Postgres opens no unreviewed update for other example images
+```
+
+##### Disposition
+
+Tested
+
+tests\/platform\/renovate\-postgres\/one\-pr\-per\-major\.sh
+
+Renovate offers updates for no other image in the examples
+
+```text
+an example image Renovate reads but updates only after a later config change; a lookup that returns nothing is setup_failed, not this
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
