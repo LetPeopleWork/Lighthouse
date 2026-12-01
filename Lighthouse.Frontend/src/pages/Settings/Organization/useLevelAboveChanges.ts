@@ -1,4 +1,5 @@
 import { useContext, useState } from "react";
+import { useUnitListsChanged } from "../../../hooks/useUnitLists";
 import type { ILevel } from "../../../models/Levels/Level";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -16,8 +17,9 @@ export interface LevelRemoval {
 }
 
 /**
- * Lets a System Admin remove the empty level above and add it back. Every screen reads the levels again after
- * either, and a removal refused because the level holds units reads them again so the count shown is current.
+ * Lets a System Admin remove the empty level above and add it back. Every screen reads the levels, the words and
+ * the unit lists again after either, and a removal refused because the level holds units reads the levels again
+ * so the count shown is current.
  */
 export const useLevelAboveChanges = (
 	isSystemAdmin: boolean,
@@ -25,6 +27,7 @@ export const useLevelAboveChanges = (
 ) => {
 	const { levelService } = useContext(ApiServiceContext);
 	const { refetchTerminology } = useTerminology();
+	const unitListsChanged = useUnitListsChanged();
 	const reportUsage = useUsageDataReporter();
 	const [levelBeingRemoved, setLevelBeingRemoved] = useState<
 		ILevel | undefined
@@ -53,6 +56,7 @@ export const useLevelAboveChanges = (
 		}
 		refetchTerminology();
 		askForTheLevelsAgain();
+		fireAndForget(unitListsChanged());
 		reportUsage({ name: UsageDataEventName.LevelRemoved });
 	};
 
@@ -63,6 +67,7 @@ export const useLevelAboveChanges = (
 			await levelService.addLevelAbove();
 			refetchTerminology();
 			askForTheLevelsAgain();
+			fireAndForget(unitListsChanged());
 		} catch {
 			setAddFailed(true);
 		} finally {
