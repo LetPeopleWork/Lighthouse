@@ -14,7 +14,7 @@ import TranslateIcon from "@mui/icons-material/Translate";
 import VerifiedIcon from "@mui/icons-material/Verified";
 import type React from "react";
 import InputGroup from "../../components/Common/InputGroup/InputGroup";
-import type { SettingsTabSlug } from "../../models/Settings/settingsAreas";
+import type { SettingsTabSlug } from "../../models/Settings/SettingsTab";
 import ApiKeysSettings from "./ApiKeys/ApiKeysSettings";
 import ConnectionsSettings from "./Connections/ConnectionsSettings";
 import DatabaseManagementSettings from "./DatabaseManagement/DatabaseManagementSettings";

@@ -9,9 +9,9 @@ import type React from "react";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useRbac } from "../../../hooks/useRbac";
+import type { SettingsAccess } from "../../../models/Settings/SettingsAccess";
 import {
 	isSettingsPath,
-	type SettingsAccess,
 	settingsAreaPath,
 	visibleAreasOf,
 } from "../../../models/Settings/settingsAreas";

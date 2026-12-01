@@ -12,10 +12,10 @@ import type React from "react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useRbac } from "../../hooks/useRbac";
+import type { SettingsAreaSlug } from "../../models/Settings/SettingsArea";
+import type { SettingsTabSlug } from "../../models/Settings/SettingsTab";
 import {
 	areaBySlug,
-	type SettingsAreaSlug,
-	type SettingsTabSlug,
 	settingsTabPath,
 	visibleTabsOf,
 } from "../../models/Settings/settingsAreas";

@@ -1,48 +1,6 @@
-export type SettingsAreaSlug = "organization" | "access" | "system";
-
-export type SettingsTabSlug =
-	| "terminology"
-	| "calendar"
-	| "refresh-ordering"
-	| "system-wide"
-	| "api-keys"
-	| "connections"
-	| "demo-data"
-	| "database"
-	| "encryption"
-	| "usage-data"
-	| "system-info"
-	| "logs"
-	| "refresh-history"
-	| "license";
-
-/** The three facts about a person's access that decide what Settings shows them. */
-export interface SettingsAccess {
-	readonly isLoading: boolean;
-	readonly isSystemAdmin: boolean;
-	readonly isRbacEnabled: boolean;
-}
-
-type WhoMayOpen = "everyone" | "system-admin" | "system-admin-with-rbac";
-
-export interface SettingsArea {
-	readonly slug: SettingsAreaSlug;
-	readonly label: string;
-	/** One line saying whose area it is, shown beside the entry in the header menu. */
-	readonly description: string;
-	readonly menuTestId: string;
-}
-
-export interface SettingsTab {
-	readonly area: SettingsAreaSlug;
-	readonly slug: SettingsTabSlug;
-	readonly label: string;
-	readonly testId: string;
-	readonly panelTestId: string;
-	readonly whoMayOpen: WhoMayOpen;
-	/** Addresses this tab answered to before, which keep opening it. */
-	readonly earlierSlugs: readonly string[];
-}
+import type { SettingsAccess } from "./SettingsAccess";
+import type { SettingsArea, SettingsAreaSlug } from "./SettingsArea";
+import type { SettingsTab, SettingsTabSlug } from "./SettingsTab";
 
 const SETTINGS_ROOT = "/settings";
 

@@ -1,10 +1,9 @@
+import type { SettingsAccess } from "./SettingsAccess";
+import type { SettingsAreaSlug } from "./SettingsArea";
+import type { SettingsTab, SettingsTabSlug } from "./SettingsTab";
 import {
 	areaBySlug,
 	mayOpen,
-	type SettingsAccess,
-	type SettingsAreaSlug,
-	type SettingsTab,
-	type SettingsTabSlug,
 	settingsTabPath,
 	tabByAddress,
 	tabOfLegacyKey,

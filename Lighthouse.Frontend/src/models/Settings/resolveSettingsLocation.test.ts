@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolveSettingsLocation } from "./resolveSettingsLocation";
-import type { SettingsAccess } from "./settingsAreas";
+import type { SettingsAccess } from "./SettingsAccess";
 
 const systemAdmin: SettingsAccess = {
 	isLoading: false,
