@@ -1497,7 +1497,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 <p>AnsweredFrom</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/TerminologyService.cs:66</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/TerminologyService.cs:55</p>
 
 <p>Extend</p>
 
@@ -2570,7 +2570,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>Rename: PUT api/latest/levels/{level}/names body {unitSingular, unitPlural, itemSingular, itemPlural}. LevelAdministrationService.Rename loads for change, asks OrganisationStructure.Rename (names trimmed), writes the four Terminology rows of that level, saves by CAS, then publishes LevelRenamed(level). Answers: 204; 400 level-name-missing naming the first empty field (all empty fields listed); 404 level-not-found; 409 level-changed-meanwhile; 403 from the Premium and System Admin guards as for PUT terminology. The frontend calls refetchTerminology and invalidates the levels key after the 204 and reports usage LevelRenamed.
 </code></pre>
 
-<pre><code>PUT api/latest/terminology refuses any entry whose key names a level: 400 terminology-key-on-level listing every such key in the request and saying Rename a level with PUT api/latest/levels/{level}/names; nothing of the request is saved. TerminologyService.UpdateTerminology returns TerminologyUpdateOutcome {Updated, KeysNameALevel(keys)} (Application/TerminologyUpdateOutcome.cs) instead of void and its level-renaming path is removed. GET terminology/all marks each entry with namesALevel (from TerminologyWords.NamesALevel) and answers the eight keys from the level even when the row Value is empty; the Terminology list hides entries with namesALevel, so the frontend holds no copy of the eight keys.
+<pre><code>PUT api/latest/terminology refuses any entry whose key names a level once the levels exist (StructureRead Migrated): 400 terminology-key-on-level listing every such key in the request and saying Rename a level with PUT api/latest/levels/{level}/names; nothing of the request is saved. Before the upgrade has built the levels the eight rows are still the only owner of those words, so PUT terminology writes them as before (the start-up step then seeds the levels from them). TerminologyService.UpdateTerminology returns TerminologyUpdateOutcome {Updated, KeysNameALevel(keys)} (Application/TerminologyUpdateOutcome.cs) instead of void and its level-renaming path is removed. GET terminology/all marks each entry with namesALevel (from TerminologyWords.NamesALevel), a read-only mark: a value sent back on PUT is ignored. The Terminology list hides entries with namesALevel, so the frontend holds no copy of the eight keys.
 </code></pre>
 
 <pre><code>UI: an Edit button per level row in LevelsBox, shown only to System Admins (useRbac), disabled on the free tier with the same Premium explanation and component the Terminology list uses. RenameLevelDialog titled Rename level N with four fields prefilled from the row; an empty or blank field shows Needs a name under it and disables Save; saving disables Save; a failed save keeps the dialog open with Could not save. Try again. The dialog takes the level and an onSave so Epic 6455 can reuse it for Add level.

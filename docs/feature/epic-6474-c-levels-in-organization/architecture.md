@@ -1541,7 +1541,7 @@ The existing owner of this responsibility is extended: Registers levelService.
 
 AnsweredFrom
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/TerminologyService\.cs\:66
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/TerminologyService\.cs\:55
 
 Extend
 
@@ -2741,7 +2741,7 @@ Rename: PUT api/latest/levels/{level}/names body {unitSingular, unitPlural, item
 ```
 
 ```text
-PUT api/latest/terminology refuses any entry whose key names a level: 400 terminology-key-on-level listing every such key in the request and saying Rename a level with PUT api/latest/levels/{level}/names; nothing of the request is saved. TerminologyService.UpdateTerminology returns TerminologyUpdateOutcome {Updated, KeysNameALevel(keys)} (Application/TerminologyUpdateOutcome.cs) instead of void and its level-renaming path is removed. GET terminology/all marks each entry with namesALevel (from TerminologyWords.NamesALevel) and answers the eight keys from the level even when the row Value is empty; the Terminology list hides entries with namesALevel, so the frontend holds no copy of the eight keys.
+PUT api/latest/terminology refuses any entry whose key names a level once the levels exist (StructureRead Migrated): 400 terminology-key-on-level listing every such key in the request and saying Rename a level with PUT api/latest/levels/{level}/names; nothing of the request is saved. Before the upgrade has built the levels the eight rows are still the only owner of those words, so PUT terminology writes them as before (the start-up step then seeds the levels from them). TerminologyService.UpdateTerminology returns TerminologyUpdateOutcome {Updated, KeysNameALevel(keys)} (Application/TerminologyUpdateOutcome.cs) instead of void and its level-renaming path is removed. GET terminology/all marks each entry with namesALevel (from TerminologyWords.NamesALevel), a read-only mark: a value sent back on PUT is ignored. The Terminology list hides entries with namesALevel, so the frontend holds no copy of the eight keys.
 ```
 
 ```text
