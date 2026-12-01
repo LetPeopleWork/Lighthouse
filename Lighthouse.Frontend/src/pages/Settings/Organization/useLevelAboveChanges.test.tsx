@@ -17,11 +17,14 @@ vi.mock("../../../services/UsageData/usageDataReporter", async (original) => ({
 	useUsageDataReporter: () => vi.fn(),
 }));
 
-const portfolioListsAskedAgain = (invalidate: ReturnType<typeof vi.spyOn>) =>
+const portfolioListsAskedAgain = (invalidate: {
+	mock: { calls: unknown[][] };
+}): number =>
 	invalidate.mock.calls.filter(
-		([filters]) =>
-			JSON.stringify((filters as { queryKey?: unknown }).queryKey) ===
-			JSON.stringify(pageFreshQueryKey(["portfolios"])),
+		(call) =>
+			JSON.stringify(
+				(call[0] as { queryKey?: unknown } | undefined)?.queryKey,
+			) === JSON.stringify(pageFreshQueryKey(["portfolios"])),
 	).length;
 
 const theChanges = () => {
@@ -59,7 +62,7 @@ describe("useLevelAboveChanges", () => {
 	it("asks the Portfolios again after the level above is added back", async () => {
 		const { result, invalidate } = theChanges();
 
-		await act(async () => {
+		act(() => {
 			result.current.adding?.add();
 		});
 
