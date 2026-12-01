@@ -1,0 +1,2143 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
+     this stylesheet; the nwave_ai page builder takes the same stack from
+     manifest.json. Both carriers are pinned by tests. */
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
+   so the chips stay aligned regardless of name length --- */
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
+   and the full row is a click away instead of a table to search */
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
+
+<h1>Architecture brief: story-6739-chart-postgres-19</h1>
+
+<h2>Paradigm</h2>
+
+<p>procedural</p>
+
+<h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Paradigm procedural for this Request: every target is a shell script, Helm template, YAML or JSON config, Markdown or a one-literal C# fixture string; the project stays object_oriented and no C# behaviour changes unless S3 observes a failing restore, where the host stops and asks before scope grows.
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>Confirm no formal model (product Proposed decision confirmed): No model for the chart default pair: no shared state, protocol or crash window changes, only two constants and two values, checked by helm unittest. No model for the 18 to 19 upgrade state machine: its transitions are major-generic (upgrade.sh reads MAJOR and PG_MAJOR at run time) and unchanged since Story 6131; this Request re-executes all five harness legs at the shifted majors. No model for same tag means one Renovate PR: a function from config and tag timestamps, no concurrency or retry owned here; observed through Renovate itself. No model for backup across majors: external tool compatibility (pg_dump 19 client, PG18 and PG19 servers), observed empirically. Checker: none needed; quint 0.33.1 present, TLC and Apalache absent and not required.
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>No liveness claim: no step of this design must eventually happen under a scheduler it owns. Renovate scheduling belongs to the Renovate app; the chart upgrade is one bounded init-container run per pod start whose refusals are safety, already covered.
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>No ADR change: ADR-213 decides one major per chart release with an official-image pair on one Debian release; its 17 and 18 names are dated context and its known-limitation section already allows moving past 18 one major per release. 19-trixie with 18-trixie fits it unchanged.
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>No type or constructor change: the carriers are Helm values (postgresql.image, postgresql.upgrade.image), two Helm template constants (lighthouse.postgres.defaultMajor, lighthouse.postgres.upgradeImage in chart/templates/_helpers.tpl), Renovate config objects and bash harness functions; errors stay the existing one-line refusals of chart/files/postgres-upgrade/upgrade.sh and the database operation status of DatabaseOperationTracker.
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>Each slice owns its own oracle file: an approval covers oracle and support bytes, so no slice edits another slice oracle or supports. S1 adds a source guard to chart/tests/upgrade-path/run.sh so S3 can source its helpers from a new file.
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>Context map confirmed unchanged: no bounded context, term, domain event or UI surface; ADR-270 and ARCHITECTURE.md section 4 stay. No UI, so the loading and failure look rule and the visualization skill do not apply. The continuous-improvement-before-Epic check does not apply: Story without a parent Epic.
+</code></pre>
+
+<h4>D9</h4>
+
+<pre><code>Hand edits stay in the one Renovate PR (Confirmed by the maintainer 2026-12-01): the upgrade-source image, the two _helpers.tpl constants, the harness majors and the kubernetes.md samples stay manual edits inside the one Renovate Postgres PR, which stays red on the optional ci_chart.yml until they are done; this counts as one PR.
+</code></pre>
+<p>Governed slices: S2</p>
+
+<h4>D10</h4>
+
+<pre><code>S2 oracle may run Renovate on the host (Confirmed by the maintainer 2026-12-01): renovate --platform=local with Docker Hub lookups is allowed; the oracle stays as designed.
+</code></pre>
+<p>Governed slices: S2</p>
+
+<h4>D11</h4>
+
+<pre><code>Kind harness stays optional (Confirmed by the maintainer 2026-12-01): it stays in the optional ci_chart.yml with no test-time budget change; S3 scenarios extend it under that arrangement.
+</code></pre>
+<p>Governed slices: S1, S3</p>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>Every Renovate-tracked Postgres pin other than the chart upgrade source carries the exact tag string &lt;bundled major&gt;-trixie (bare major, no minor, no alpine).
+</code></pre>
+<p>Governed slices: S2</p>
+
+<h4>K2</h4>
+
+<pre><code>No CI guard on Postgres pin agreement (product scope out): the S2 oracle runs on the host only, outside every CI workflow and outside .github/scripts/*.test.mjs, which ci_workflow-scripts.yml runs.
+</code></pre>
+<p>Governed slices: S2</p>
+
+<h4>K3</h4>
+
+<pre><code>No change to the in-app backup and restore code unless the S3 oracle shows a restore failing; then the host stops and asks the maintainer first.
+</code></pre>
+<p>Governed slices: S3</p>
+
+<h4>K4</h4>
+
+<pre><code>Restore upload limit stays 512 MiB (RequestSizeLimit on DatabaseManagementController.RestoreBackup); harness backups are far below it. No bound changed.
+</code></pre>
+<p>Governed slices: S3</p>
+
+<h4>K5</h4>
+
+<pre><code>Chart version number is bumped by /release, not here; this Request adds the history comment for the next chart version in chart/Chart.yaml. version-guard.sh therefore runs at publish, not in slice verification.
+</code></pre>
+<p>Governed slices: S1</p>
+
+<h4>K6</h4>
+
+<pre><code>Bundled Postgres default is major 19 (postgres:19-trixie) and the upgrade source default is major 18 (postgres:18-trixie): exactly one major apart, same Debian release, per ADR-213.
+</code></pre>
+<p>Governed slices: S1, S3</p>
+
+<h4>K7</h4>
+
+<pre><code>No REINDEX or collation note in the example docs; ci_chart.yml stays an optional check and the host runs the upgrade harness locally before the push.
+</code></pre>
+<p>Governed slices: S1, S2</p>
+
+<h4>K8</h4>
+
+<pre><code>The kind harness is existing infrastructure outside the default CI suite (ci_chart.yml optional, run locally); S3 adds scenarios to it, not to any default suite.
+</code></pre>
+<p>Governed slices: S1, S3</p>
+
+<h4>K9</h4>
+
+<pre><code>D1 Chart moves to postgres:19-trixie, upgrade source postgres:18-trixie, via the Story 6131 mechanism (ADR-213).
+</code></pre>
+
+<h4>K10</h4>
+
+<pre><code>D2 No CI guard; Renovate config change so all pins use the &lt;major&gt;-trixie tag and arrive in one PR.
+</code></pre>
+
+<h4>K11</h4>
+
+<pre><code>D3 Renovate also tracks examples/postgres/docker-compose.yml and the perf README (alpine to trixie tag).
+</code></pre>
+
+<h4>K12</h4>
+
+<pre><code>D4 DISCOVER and DIVERGE skipped by the maintainer; Size M; host-led nwdes route; Story 6739, no parent Epic.
+</code></pre>
+
+<h4>K14</h4>
+
+<pre><code>Checklist RBAC impact: N/A, because no new action, page or data; backup/restore keeps its existing permission.
+</code></pre>
+
+<h4>K15</h4>
+
+<pre><code>Checklist Lighthouse-Clients CLI/MCP: N/A, because no API route or DTO changes; no client bump.
+</code></pre>
+
+<h4>K16</h4>
+
+<pre><code>Checklist website marketing surface: N/A, because an infrastructure major bump has no marketing line; no hot-linked asset changes.
+</code></pre>
+
+<h4>K17</h4>
+
+<pre><code>Checklist context map (ADR-270/271): touches no bounded context, adds no term, publishes or reacts to no domain event, has no UI surface; ADR-270 and ARCHITECTURE.md section 4 unchanged. Docs touched: docs/Installation/kubernetes.md, configuration.md.
+</code></pre>
+
+<h4>K18</h4>
+
+<pre><code>If a backup from the 18 chart does not restore into 19, the restore fix is done inside this Story; the host stops and tells the maintainer before scope grows.
+</code></pre>
+
+<h4>K19</h4>
+
+<pre><code>No REINDEX or collation note in the example docs: the example is for new setups. The scope-out line about no REINDEX tooling stays.
+</code></pre>
+
+<h4>K20</h4>
+
+<pre><code>ci_chart.yml stays an optional check; the host runs the upgrade harness locally before the push.
+</code></pre>
+
+<h4>K21</h4>
+
+<pre><code>Slicing: 3 slices, within the limit of 5; S1 is the walking skeleton (chart upgrade 18 to 19), S2 Renovate is independent of the chart, S3 backup/restore extends S1.
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>None.</p>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>None.</p>
+
+<h3>Boundaries</h3>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<p>None.</p>
+
+<h3>Equality</h3>
+
+<p>None.</p>
+
+<h3>Constructors</h3>
+
+<p>None.</p>
+
+<h3>Laws</h3>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<p>None.</p>
+
+<h3>States</h3>
+
+<p>None.</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<p>None.</p>
+
+<h3>Architectural tests</h3>
+
+<p>None.</p>
+
+<h3>Contract tests</h3>
+
+<p>None.</p>
+
+<h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>chart/values.yaml</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>chart/values-enterprise.yaml</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>chart/templates/_helpers.tpl</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>chart/Chart.yaml</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>chart/README.md</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>docs/Installation/kubernetes.md</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>chart/tests/upgrade-path/run.sh</p>
+
+<h4>Verification</h4>
+
+<pre><code>helm unittest -f &#x27;tests/unit/*.yaml&#x27; ./chart
+helm lint ./chart
+bash -c &#x27;kind get clusters | grep -qx upgrade-path-happy || kind create cluster --name upgrade-path-happy; chart/tests/upgrade-path/run.sh upgrade-path-happy happy&#x27;
+bash -c &#x27;kind get clusters | grep -qx upgrade-path-refusals || kind create cluster --name upgrade-path-refusals; chart/tests/upgrade-path/run.sh upgrade-path-refusals refusals&#x27;
+bash -c &#x27;kind get clusters | grep -qx upgrade-path-chain || kind create cluster --name upgrade-path-chain; chart/tests/upgrade-path/run.sh upgrade-path-chain chain&#x27;
+bash -c &#x27;kind get clusters | grep -qx upgrade-path-chain-refusals || kind create cluster --name upgrade-path-chain-refusals; chart/tests/upgrade-path/run.sh upgrade-path-chain-refusals chain-refusals&#x27;
+bash -c &#x27;kind get clusters | grep -qx upgrade-path-chain-cleanup || kind create cluster --name upgrade-path-chain-cleanup; chart/tests/upgrade-path/run.sh upgrade-path-chain-cleanup chain-cleanup&#x27;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>chart/tests/acceptance/upgrade-bundled-postgres.feature</p>
+
+<p>chart/tests/unit/postgres-upgrade_test.yaml</p>
+
+<p>chart/tests/unit/render_test.yaml</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Operator runs a plain helm upgrade from chart 0.1.26 (Postgres 18, with Lighthouse data and a marker row) to ./chart with the same values
+</code></pre>
+
+<pre><code>Bundled pod Ready with server_version_num 19xxxx on pgdata-19, every Lighthouse table row count and the marker as recorded before, Lighthouse /health/ready answers, pgdata 18 copy kept
+</code></pre>
+
+<pre><code>Defaults left at 18 (server stays 18) or upgrade source left at 17 (pg-upgrade refuses, pod never Ready) turns it red
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Move only defaults and constants: chart/values.yaml postgresql.image postgres:19-trixie and postgresql.upgrade.image postgres:18-trixie, chart/values-enterprise.yaml postgres:19-trixie, _helpers.tpl defaultMajor 19 and upgradeImage fallback postgres:18-trixie, chart/README.md regenerated with helm-docs, Chart.yaml history line, docs/Installation/kubernetes.md examples and refusal samples one major up.
+</code></pre>
+
+<pre><code>Before chart is docs/charts/lighthouse-0.1.26.tgz: it is the newest published chart, runs postgres:18-trixie with the 6131 upgrade step, and its app image 26.11.28.7 ships pg_dump 19.0, which both charts run in the harness.
+</code></pre>
+
+<pre><code>Every harness major moves up by one: scenarios on the chart default become 18 to 19; chain scenarios become 17 to 18 to 19 (CHAIN pins one up); refusal scenarios keep their shape (two majors behind, foreign OS source, too little room) at majors shifted by one; preload lists move accordingly. Rollback one chart back now lands on 0.1.26, which has the upgrade step, so the rollback scenario expects PG18 starting on its copy with the newer-copy warning, not the 0.1.17 placeholder failure.
+</code></pre>
+
+<pre><code>Harness prints one summary line per run with observed, assertions_failed and setup_failed counts, so a cluster, pull or port setup failure is told apart from a failed assertion; exit code alone is never the RED evidence.
+</code></pre>
+
+<pre><code>One-line backup note in the Kubernetes docs (Confirmed by the maintainer 2026-12-01): docs/Installation/kubernetes.md gets one line saying an image.tag pinned to a Lighthouse release built before Postgres 19 clients cannot back up a Postgres 19 database.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>lighthouse.postgres.defaultMajor</p>
+
+<p>chart/templates/_helpers.tpl:46</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the default major used by NOTES and the upgrade step under --reuse-values; value moves 18 to 19.
+</code></pre>
+
+<p>lighthouse.postgres.upgradeImage</p>
+
+<p>chart/templates/_helpers.tpl:50</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the fallback upgrade-source image when values lack the key; moves to postgres:18-trixie.
+</code></pre>
+
+<p>postgresql.image</p>
+
+<p>chart/values.yaml:56</p>
+
+<p>Extend</p>
+
+<pre><code>Single source of the bundled image; Renovate postgres-bundled manager reads it.
+</code></pre>
+
+<p>version-guard.sh</p>
+
+<p>chart/scripts/version-guard.sh:76</p>
+
+<p>Reuse</p>
+
+<pre><code>Already refuses a publish moving 18 to 19 without pg-upgrade, a skipped major or an upgrade source that is not 18. No edit.
+</code></pre>
+
+<p>postgres:17-trixie</p>
+
+<p>chart/values.yaml:64</p>
+
+<p>Extend</p>
+
+<pre><code>postgresql.upgrade.image: single source of the upgrade-source image; moves to postgres:18-trixie, the previous bundled major.
+</code></pre>
+
+<p>PG_MAJOR</p>
+
+<p>chart/files/postgres-upgrade/upgrade.sh:50</p>
+
+<p>Reuse</p>
+
+<pre><code>Upgrade step is major-generic: reads the image major from PG_MAJOR and the data major from PG_VERSION; refuses mismatched source, foreign OS and gaps before writing. No edit.
+</code></pre>
+
+<p>BEFORE_CHART</p>
+
+<p>chart/tests/upgrade-path/run.sh:17</p>
+
+<p>Extend</p>
+
+<pre><code>Existing kind harness of Story 6131 (acceptance designer owned): before chart becomes 0.1.26, majors move up one, source guard added.
+</code></pre>
+
+<p>postgres:18-trixie</p>
+
+<p>chart/values-enterprise.yaml:44</p>
+
+<p>Extend</p>
+
+<pre><code>Enterprise values pin the bundled image too; moves to 19-trixie with values.yaml.
+</code></pre>
+
+<p>postgresql.image</p>
+
+<p>chart/README.md:124</p>
+
+<p>Extend</p>
+
+<pre><code>Generated by helm-docs from values comments; regenerate, never hand-edit.
+</code></pre>
+
+<p>postgres:18-trixie</p>
+
+<p>docs/Installation/kubernetes.md:329</p>
+
+<p>Extend</p>
+
+<pre><code>Existing Upgrading the bundled PostgreSQL section; names and samples move one major up, no new section.
+</code></pre>
+
+<p>version</p>
+
+<p>chart/Chart.yaml:54</p>
+
+<p>Extend</p>
+
+<pre><code>Chart history comments live here; add the next-version line for the Postgres move, the version number is left to /release.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>config</p>
+
+<p>chart/values.yaml:56</p>
+
+<p>Changed</p>
+
+<pre><code>Postgres default pair moves 18/17 to 19/18.
+</code></pre>
+
+<p>config</p>
+
+<p>chart/values-enterprise.yaml:44</p>
+
+<p>Changed</p>
+
+<pre><code>Postgres default pair moves 18/17 to 19/18.
+</code></pre>
+
+<p>config</p>
+
+<p>chart/templates/_helpers.tpl:46</p>
+
+<p>Changed</p>
+
+<pre><code>Postgres default pair moves 18/17 to 19/18.
+</code></pre>
+
+<p>config</p>
+
+<p>chart/Chart.yaml:60</p>
+
+<p>Changed</p>
+
+<pre><code>Postgres default pair moves 18/17 to 19/18.
+</code></pre>
+
+<p>config</p>
+
+<p>chart/README.md:124</p>
+
+<p>Changed</p>
+
+<pre><code>Postgres default pair moves 18/17 to 19/18.
+</code></pre>
+
+<p>config</p>
+
+<p>docs/Installation/kubernetes.md:329</p>
+
+<p>Changed</p>
+
+<pre><code>Postgres default pair moves 18/17 to 19/18.
+</code></pre>
+
+<p>template-consumer</p>
+
+<p>chart/templates/NOTES.txt:17</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Reads defaultMajor; warns behind for an 18 image after the move.
+</code></pre>
+
+<p>template-consumer</p>
+
+<p>chart/templates/postgres-statefulset.yaml:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Renders images from values and the fallback constant.
+</code></pre>
+
+<p>ci-check</p>
+
+<p>.github/workflows/ci_chart.yml:60</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Defaults-agree step passes when values and constants move together.
+</code></pre>
+
+<p>publish-guard</p>
+
+<p>chart/scripts/version-guard.sh:76</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Published 0.1.26 is 18; new default 19 with upgrade source 18 passes its checks.
+</code></pre>
+
+<p>renovate-manager</p>
+
+<p>renovate.json:96</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Regex managers still match values.yaml keys.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>Chart default Postgres pair (postgresql.image, postgresql.upgrade.image, defaultMajor, upgradeImage fallback)</p>
+
+<p>chart/values.yaml:56</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves to 19-trixie / 18-trixie.
+</code></pre>
+
+<p>Chart default Postgres pair (postgresql.image, postgresql.upgrade.image, defaultMajor, upgradeImage fallback)</p>
+
+<p>chart/templates/_helpers.tpl:46</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Constants move with values in the same commit.
+</code></pre>
+
+<p>Chart default Postgres pair (postgresql.image, postgresql.upgrade.image, defaultMajor, upgradeImage fallback)</p>
+
+<p>chart/templates/postgres-statefulset.yaml:1</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Renders whatever the pair says.
+</code></pre>
+
+<p>Chart default Postgres pair (postgresql.image, postgresql.upgrade.image, defaultMajor, upgradeImage fallback)</p>
+
+<p>chart/scripts/version-guard.sh:76</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Compares the pair with the last published chart.
+</code></pre>
+
+<p>Chart default Postgres pair (postgresql.image, postgresql.upgrade.image, defaultMajor, upgradeImage fallback)</p>
+
+<p>docs/charts/lighthouse-0.1.26.tgz:1</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Values reused from 0.1.26 carry upgrade.image 17-trixie: plain --reuse-values stays on 18 with the behind notice; --reuse-values plus image 19 is refused before writing (upgrade.sh line 181).
+</code></pre>
+
+<p>Bundled volume layout (pgdata, pgdata-&lt;major&gt;, source stamp)</p>
+
+<p>chart/files/postgres-upgrade/upgrade.sh:1</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Writes pgdata-19 beside the 18 copy, same layout as 6131.
+</code></pre>
+
+<p>Bundled volume layout (pgdata, pgdata-&lt;major&gt;, source stamp)</p>
+
+<p>docs/charts/lighthouse-0.1.26.tgz:1</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>On rollback 0.1.26 reads the chain, starts 18 on its copy and warns about the newer copy (6131 slice 03).
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Per file: chart/values.yaml, chart/values-enterprise.yaml, chart/Chart.yaml (YAML), chart/templates/_helpers.tpl (Helm defines, no types), chart/README.md (generated by helm-docs from README.md.gotmpl), docs/Installation/kubernetes.md (prose): none holds a type, so no split-now move applies.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>helm upgrade of the Lighthouse release (Helm CLI or rendered manifests) against the kind cluster
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<p>None.</p>
+
+<pre><code>Chart values and template constants -&gt; StatefulSet init containers (pg-old-binaries, pg-upgrade) -&gt; official postgres images -&gt; volume; Lighthouse API depends on the database, never the reverse
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B4</p>
+
+<pre><code>Upgrade source image is not the data major (stale reused 17-trixie)
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>pg-upgrade one-line refusal naming postgresql.upgrade.image, pod not Ready, volume listing unchanged
+</code></pre>
+
+<p>####### B5</p>
+
+<pre><code>Postgres 19 cannot run the copied 18 programs (Debian release drift)
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>foreign-OS refusal line, nothing written
+</code></pre>
+
+<h5>Observations</h5>
+
+<pre><code>Server major of the bundled pod after the upgrade (SHOW server_version_num)
+</code></pre>
+
+<p>integer</p>
+
+<pre><code>minor releases within 19
+</code></pre>
+
+<pre><code>Per-table row counts of the Lighthouse database plus presence of the marker row
+</code></pre>
+
+<p>count-map</p>
+
+<pre><code>changed row contents with unchanged counts
+</code></pre>
+
+<pre><code>Which copy is live and which kept on the volume (pgdata, pgdata-19)
+</code></pre>
+
+<p>folder-set</p>
+
+<pre><code>byte contents of a kept copy beyond its row counts
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>database-state</p>
+
+<pre><code>Two databases are equal when every Lighthouse table has the same row count and the marker row is present in both.
+</code></pre>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L5</h6>
+
+<pre><code>A plain helm upgrade from chart 0.1.26 with Postgres 18 data brings the bundled database Ready on Postgres 19 with every Lighthouse table row count and the marker row unchanged, Lighthouse ready, and the 18 copy kept.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Infrastructure</p>
+
+<p>chart/files/postgres-upgrade/upgrade.sh</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>helm upgrade
+</code></pre>
+
+<pre><code>helm upgrade --reset-then-reuse-values
+</code></pre>
+
+<pre><code>rendered manifests applied (GitOps)
+</code></pre>
+
+<pre><code>Finite real-cluster cases: the observation is a real kind cluster, volume and Postgres images, not a broad generated domain.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L6</h6>
+
+<pre><code>The chart defaults name an upgrade source exactly one major below the bundled image on the same Debian release, and the template fallbacks equal them.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Infrastructure</p>
+
+<p>chart/templates/_helpers.tpl</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>default render: pg-old-binaries postgres:18-trixie, pg-upgrade postgres:19-trixie
+</code></pre>
+
+<pre><code>postgresql.upgrade null: fallback postgres:18-trixie
+</code></pre>
+
+<pre><code>Two constants and two values: a closed finite domain checked by render examples.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L7</h6>
+
+<pre><code>helm rollback to chart 0.1.26 after the upgrade starts Postgres 18 on its kept copy with the pre-upgrade rows.
+</code></pre>
+
+<p>Refinement</p>
+
+<p>Infrastructure</p>
+
+<p>chart/files/postgres-upgrade/upgrade.sh</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>rollback one chart back
+</code></pre>
+
+<pre><code>Finite real-cluster cases: the observation is a real kind cluster, volume and Postgres images, not a broad generated domain.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L8</h6>
+
+<pre><code>helm upgrade --reuse-values --set postgresql.image=postgres:19-trixie, keeping 0.1.26 upgrade.image postgres:17-trixie, is refused before anything is written and the volume is byte-for-byte unchanged.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Infrastructure</p>
+
+<p>chart/files/postgres-upgrade/upgrade.sh</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>reused 17-trixie source with image 19
+</code></pre>
+
+<pre><code>Finite real-cluster cases: the observation is a real kind cluster, volume and Postgres images, not a broad generated domain.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>Admitted</p>
+
+<pre><code>Volume with Postgres 18 live in pgdata (fresh 0.1.18+ install) or pgdata-18 (upgraded from 17), or an empty volume
+</code></pre>
+
+<p>chart/files/postgres-upgrade/upgrade.sh</p>
+
+<p>Excluded</p>
+
+<pre><code>Live copy two or more majors behind 19, or newer than 19 without a 19 copy: refused before writing
+</code></pre>
+
+<p>chart/files/postgres-upgrade/upgrade.sh</p>
+
+<p>Unknown</p>
+
+<pre><code>Volume first created with a custom non-trixie 18 image (for example alpine): expected refusal by the foreign-OS check, unobserved
+</code></pre>
+
+<p>maintainer</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>Upgrade 18 to 19 keeps data
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Refusals before writing reused from 6131 and re-run in the refusals and chain-refusals legs at shifted majors
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Upgrade 18 to 19 keeps data
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Defaults 19-trixie/18-trixie drive pg_upgrade --copy into pgdata-19; harness happy leg builds it
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Upgrade 18 to 19 keeps data
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>helm upgrade -&gt; StatefulSet init containers -&gt; postgres pod -&gt; API /health/ready
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y5</h6>
+
+<p>Stressor</p>
+
+<pre><code>Negates: upgrade scripts are major-generic. Postgres 19 changes initdb or pg_upgrade defaults
+</code></pre>
+
+<pre><code>Data in the 18 copy
+</code></pre>
+
+<pre><code>Refusal or failed upgrade with the 18 copy untouched
+</code></pre>
+
+<pre><code>Started 19 with missing rows
+</code></pre>
+
+<pre><code>Happy leg row-count comparison catches it before push
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h6>Y6</h6>
+
+<p>Bypass</p>
+
+<pre><code>Hand-moved pins outside Renovate: upgrade-source image, _helpers.tpl constants, harness majors, kubernetes.md examples, upgrade.sh message examples
+</code></pre>
+
+<pre><code>Defaults-agree step and version-guard at publish
+</code></pre>
+
+<pre><code>Group PR red until the maintainer moves them
+</code></pre>
+
+<pre><code>Publishing 20 with upgrade source not 19
+</code></pre>
+
+<pre><code>version-guard refuses the publish; ci_chart is optional so the merge itself is not blocked
+</code></pre>
+
+<p>maintainer</p>
+
+<h6>Y7</h6>
+
+<p>Stressor</p>
+
+<pre><code>Second stressor set (walkthrough, not executed): GitOps values file pinning upgrade.image 17; nearly full volume; 0.1.26 volume still holding pgdata 17 plus pgdata-18; Renovate PR merged with optional ci_chart red
+</code></pre>
+
+<pre><code>Data and one-step rollback
+</code></pre>
+
+<pre><code>Loud refusals with remedy
+</code></pre>
+
+<pre><code>Silent data loss or skipped major
+</code></pre>
+
+<pre><code>Each maps to an existing refusal (line 181, space check), chain cleanup of the copy before last, or version-guard at publish; no new residue found
+</code></pre>
+
+<p>nw-solution-architect</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T2</h6>
+
+<pre><code>Chart default pair law: upgrade source exactly one major below the bundled image, same Debian suffix, and the template fallback constants equal the values defaults
+</code></pre>
+
+<p>chart/tests/unit/postgres-upgrade_test.yaml</p>
+
+<pre><code>helm unittest -f &#x27;tests/unit/*.yaml&#x27; ./chart
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<h6>T3</h6>
+
+<pre><code>Rollback one chart back reads the volume the new chart wrote
+</code></pre>
+
+<p>Bundled volume layout (pgdata, pgdata-&lt;major&gt;, source stamp)</p>
+
+<p>new chart upgrade step writing pgdata-19</p>
+
+<p>published chart 0.1.26 upgrade step on helm rollback</p>
+
+<pre><code>After helm rollback to 0.1.26 the pod is Ready on server 18, the marker and pre-upgrade row counts are present, and the newer-copy warning is logged
+</code></pre>
+
+<p>chart/tests/upgrade-path/run.sh</p>
+
+<pre><code>chart/tests/upgrade-path/run.sh upgrade-path-happy happy
+</code></pre>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>renovate.json</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>.github/workflows/ci_verifypostgres.yml</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PostgresContainerFixture.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/appsettings.Development.json</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Create-Migration.ps1</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>examples/postgres/docker-compose.yml</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.EndToEndTests/perf/README.md</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>docs/Installation/configuration.md</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>tests/platform/renovate-postgres/one-pr-per-major.sh</p>
+
+<h4>Verification</h4>
+
+<pre><code>npx --yes --package renovate@45.6.4 -- renovate-config-validator --strict renovate.json
+bash tests/platform/renovate-postgres/one-pr-per-major.sh
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Renovate (renovate@45.6.4, platform local) runs over a scratch copy of the candidate, once as extract and once as lookup with every bundled pin rewound one major
+</code></pre>
+
+<pre><code>Extract: the eight files each yield postgres with the chart tag; lookup: one update per pin to the chart tag, one releaseTimestamp, one branchName
+</code></pre>
+
+<pre><code>Leaving any pin on -alpine, or the examples compose ignored, or the perf README untracked, turns it red
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Same tag, same readiness: minimumReleaseAge is judged on the tag timestamp, so every pin on the one string &lt;major&gt;-trixie ripens at the same instant and lands in the one Postgres group PR; this replaces the -alpine pins whose tag aged apart.
+</code></pre>
+
+<pre><code>Track the examples compose by un-ignoring examples only for Postgres: set ignorePaths to the config:recommended list without **/examples/**, plus a packageRule disabling every dep in examples/** except postgres, so other example images get no automerged PRs.
+</code></pre>
+
+<pre><code>Track the perf README and values-enterprise.yaml with the existing regex managers: the pin regex matches -trixie and adds Lighthouse.EndToEndTests/perf/README.md; the postgres-bundled manager adds chart/values-enterprise.yaml.
+</code></pre>
+
+<pre><code>Oracle runs Renovate itself (pinned renovate@45.6.4 via npx) on a scratch copy of the candidate: extract mode proves every expected file yields depName postgres, datasource docker, tag equal to the chart tag; lookup mode with pins rewound one major proves one update per pin to the same tag, same releaseTimestamp and same branchName. Lives in tests/platform (no CI workflow runs it, and Renovate ignores **/tests/**). Rejected: a .github/scripts test, which ci_workflow-scripts.yml runs and so would be the CI guard the maintainer declined.
+</code></pre>
+
+<pre><code>Upgrade source and template constants stay maintainer edits inside the same group PR: Renovate cannot set a value to the previous value of another dep, and the existing defaults-agree step and version-guard keep them honest.
+</code></pre>
+
+<pre><code>Apply the dependencyDashboard config migration (Confirmed by the maintainer 2026-12-01): renovate.json writes dependencyDashboard as an object with enabled false instead of the boolean, with the same behaviour, so renovate-config-validator --strict passes; the strict validator is the S2 verification.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>groupName</p>
+
+<p>renovate.json:48</p>
+
+<p>Reuse</p>
+
+<pre><code>Postgres group rule already groups datasource docker depName postgres with automerge false.
+</code></pre>
+
+<p>matchStrings</p>
+
+<p>renovate.json:83</p>
+
+<p>Extend</p>
+
+<pre><code>Pin regex manager: -alpine becomes -trixie, perf README added to its file patterns.
+</code></pre>
+
+<p>postgres-bundled</p>
+
+<p>renovate.json:93</p>
+
+<p>Extend</p>
+
+<pre><code>Bundled chart manager: add chart/values-enterprise.yaml, which the helm-values manager does not match.
+</code></pre>
+
+<p>config:recommended</p>
+
+<p>renovate.json:3</p>
+
+<p>Extend</p>
+
+<pre><code>Its ignorePaths include **/examples/**; override with the same list minus examples plus a rule disabling non-postgres example deps, so its docker-compose manager tracks the example.
+</code></pre>
+
+<p>postgres:19-alpine</p>
+
+<p>.github/workflows/ci_verifypostgres.yml:73</p>
+
+<p>Extend</p>
+
+<pre><code>CI database pin moves to 19-trixie.
+</code></pre>
+
+<p>postgres:19-alpine</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PostgresContainerFixture.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>Testcontainers pin moves to 19-trixie; one string literal.
+</code></pre>
+
+<p>postgres:19-alpine</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/appsettings.Development.json:28</p>
+
+<p>Extend</p>
+
+<pre><code>Local development command pin moves to 19-trixie.
+</code></pre>
+
+<p>postgres:19-alpine</p>
+
+<p>Lighthouse.Backend/Create-Migration.ps1:55</p>
+
+<p>Extend</p>
+
+<pre><code>Migration script pin moves to 19-trixie.
+</code></pre>
+
+<p>postgres:18-alpine</p>
+
+<p>examples/postgres/docker-compose.yml:5</p>
+
+<p>Extend</p>
+
+<pre><code>Example moves to 19-trixie for new setups; volume path already /var/lib/postgresql.
+</code></pre>
+
+<p>postgres:18-alpine</p>
+
+<p>Lighthouse.EndToEndTests/perf/README.md:47</p>
+
+<p>Extend</p>
+
+<pre><code>Perf README pin moves to 19-trixie and becomes Renovate-tracked.
+</code></pre>
+
+<p>PostgreSQL 18</p>
+
+<p>docs/Installation/configuration.md:175</p>
+
+<p>Extend</p>
+
+<pre><code>Example paragraph names the example major; moves to 19, no REINDEX note.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>pin</p>
+
+<p>renovate.json:1</p>
+
+<p>Changed</p>
+
+<pre><code>Pin or its tracking moves to &lt;major&gt;-trixie, major 19.
+</code></pre>
+
+<p>pin</p>
+
+<p>.github/workflows/ci_verifypostgres.yml:73</p>
+
+<p>Changed</p>
+
+<pre><code>Pin or its tracking moves to &lt;major&gt;-trixie, major 19.
+</code></pre>
+
+<p>pin</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PostgresContainerFixture.cs:9</p>
+
+<p>Changed</p>
+
+<pre><code>Pin or its tracking moves to &lt;major&gt;-trixie, major 19.
+</code></pre>
+
+<p>pin</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/appsettings.Development.json:28</p>
+
+<p>Changed</p>
+
+<pre><code>Pin or its tracking moves to &lt;major&gt;-trixie, major 19.
+</code></pre>
+
+<p>pin</p>
+
+<p>Lighthouse.Backend/Create-Migration.ps1:55</p>
+
+<p>Changed</p>
+
+<pre><code>Pin or its tracking moves to &lt;major&gt;-trixie, major 19.
+</code></pre>
+
+<p>pin</p>
+
+<p>examples/postgres/docker-compose.yml:5</p>
+
+<p>Changed</p>
+
+<pre><code>Pin or its tracking moves to &lt;major&gt;-trixie, major 19.
+</code></pre>
+
+<p>pin</p>
+
+<p>Lighthouse.EndToEndTests/perf/README.md:47</p>
+
+<p>Changed</p>
+
+<pre><code>Pin or its tracking moves to &lt;major&gt;-trixie, major 19.
+</code></pre>
+
+<p>pin</p>
+
+<p>docs/Installation/configuration.md:176</p>
+
+<p>Changed</p>
+
+<pre><code>Pin or its tracking moves to &lt;major&gt;-trixie, major 19.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>Renovate Postgres dep identity: depName postgres, datasource docker, tag &lt;major&gt;-trixie</p>
+
+<p>renovate.json:47</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Group rule and managers read the new tag form and files.
+</code></pre>
+
+<p>Renovate Postgres dep identity: depName postgres, datasource docker, tag &lt;major&gt;-trixie</p>
+
+<p>chart/values.yaml:56</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Pin written as 19-trixie.
+</code></pre>
+
+<p>Renovate Postgres dep identity: depName postgres, datasource docker, tag &lt;major&gt;-trixie</p>
+
+<p>chart/values-enterprise.yaml:44</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Pin written as 19-trixie.
+</code></pre>
+
+<p>Renovate Postgres dep identity: depName postgres, datasource docker, tag &lt;major&gt;-trixie</p>
+
+<p>.github/workflows/ci_verifypostgres.yml:73</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Pin written as 19-trixie.
+</code></pre>
+
+<p>Renovate Postgres dep identity: depName postgres, datasource docker, tag &lt;major&gt;-trixie</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PostgresContainerFixture.cs:9</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Pin written as 19-trixie.
+</code></pre>
+
+<p>Renovate Postgres dep identity: depName postgres, datasource docker, tag &lt;major&gt;-trixie</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/appsettings.Development.json:28</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Pin written as 19-trixie.
+</code></pre>
+
+<p>Renovate Postgres dep identity: depName postgres, datasource docker, tag &lt;major&gt;-trixie</p>
+
+<p>Lighthouse.Backend/Create-Migration.ps1:55</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Pin written as 19-trixie.
+</code></pre>
+
+<p>Renovate Postgres dep identity: depName postgres, datasource docker, tag &lt;major&gt;-trixie</p>
+
+<p>examples/postgres/docker-compose.yml:5</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Pin written as 19-trixie.
+</code></pre>
+
+<p>Renovate Postgres dep identity: depName postgres, datasource docker, tag &lt;major&gt;-trixie</p>
+
+<p>Lighthouse.EndToEndTests/perf/README.md:47</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Pin written as 19-trixie.
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>architectural_tests</p>
+
+<pre><code>No dependency, boundary or ownership law of the code is reachable: config pins and Renovate rules only.
+</code></pre>
+
+<p>contract_tests</p>
+
+<pre><code>Producer pins and the Renovate config change in the same commit of one repository; the slice oracle feeds the real files to the real Renovate.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>Per file: renovate.json, appsettings.Development.json (JSON), ci_verifypostgres.yml, docker-compose.yml (YAML), Create-Migration.ps1 (script, no types), perf/README.md and configuration.md (prose) hold no type; PostgresContainerFixture.cs holds one type (static class PostgresContainerFixture). No split-now move.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>Renovate run over the repository files (the maintainer receives its PR)
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<p>None.</p>
+
+<pre><code>renovate.json rules and managers read the pin files; pin files depend on nothing; the chart values stay the source of the major
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B1</p>
+
+<pre><code>Docker Hub unreachable or rate limited, or lookup returns no update
+</code></pre>
+
+<p>Indeterminate</p>
+
+<pre><code>Oracle reports setup_failed, never a pass
+</code></pre>
+
+<h5>Observations</h5>
+
+<pre><code>Renovate extract: per file, the postgres deps with currentValue, datasource, depType
+</code></pre>
+
+<p>dep-list</p>
+
+<pre><code>future Renovate behaviour changes
+</code></pre>
+
+<pre><code>Renovate lookup with pins rewound one major: per dep newValue, releaseTimestamp, branchName
+</code></pre>
+
+<p>update-list</p>
+
+<pre><code>Docker Hub retagging after the run
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L1</h6>
+
+<pre><code>Every Renovate-extracted postgres dep except the chart upgrade source has the tag of chart postgresql.image, and the set of files yielding one is exactly: chart/values.yaml, chart/values-enterprise.yaml, ci_verifypostgres.yml, PostgresContainerFixture.cs, appsettings.Development.json, Create-Migration.ps1, examples/postgres/docker-compose.yml, perf/README.md.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Infrastructure</p>
+
+<p>renovate.json</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>candidate tree, extract mode
+</code></pre>
+
+<pre><code>The pin set is a closed list of eight files.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L2</h6>
+
+<pre><code>When the newest Postgres major is one above the pins, every bundled-major pin gets one update to the same tag with the same releaseTimestamp and the same branchName, so they open as one PR.
+</code></pre>
+
+<p>Algebraic</p>
+
+<p>Infrastructure</p>
+
+<p>renovate.json</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>pins rewound to 18-trixie, lookup mode
+</code></pre>
+
+<pre><code>falsifier: one pin left on -alpine gives a different tag and timestamp
+</code></pre>
+
+<pre><code>One real registry lookup; the domain is the closed pin list against the real Docker Hub tags.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>Next major as one Renovate PR
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>No pin outside the one tag; extract oracle
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Next major as one Renovate PR
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Rewound lookup builds the grouped update set
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Next major as one Renovate PR
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Renovate run on the repository files is the maintainer-facing producer of the PR
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y1</h6>
+
+<p>Stressor</p>
+
+<pre><code>Negates: Renovate judges age per tag timestamp. Renovate changes age or grouping semantics
+</code></pre>
+
+<pre><code>One tag string across pins
+</code></pre>
+
+<pre><code>A split PR the maintainer merges together
+</code></pre>
+
+<pre><code>A pin silently left behind
+</code></pre>
+
+<pre><code>Oracle rerun on a Renovate upgrade shows it
+</code></pre>
+
+<p>maintainer</p>
+
+<h6>Y2</h6>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>Docker Hub availability for the lookup oracle
+</code></pre>
+
+<pre><code>Extract-mode half is offline
+</code></pre>
+
+<pre><code>Lookup half indeterminate
+</code></pre>
+
+<pre><code>Reporting pass without a lookup
+</code></pre>
+
+<pre><code>Host reruns later
+</code></pre>
+
+<p>host</p>
+
+<h6>Y3</h6>
+
+<p>Stressor</p>
+
+<pre><code>Negates: only postgres in examples gets tracked. The examples disable rule misses a dep
+</code></pre>
+
+<pre><code>Postgres tracked
+</code></pre>
+
+<pre><code>Extra example PR
+</code></pre>
+
+<pre><code>Automerged change to an example image nobody reviewed
+</code></pre>
+
+<pre><code>Extract output lists every examples dep; oracle asserts only postgres is enabled there
+</code></pre>
+
+<p>nw-acceptance-designer</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>None.</p>
+
+<p>chart/tests/upgrade-path/backup-restore.sh</p>
+
+<h4>Verification</h4>
+
+<pre><code>bash -c &#x27;kind get clusters | grep -qx upgrade-path-backup || kind create cluster --name upgrade-path-backup; chart/tests/upgrade-path/backup-restore.sh upgrade-path-backup&#x27;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>chart/tests/acceptance/backup-restore-across-postgres-major.feature</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>On chart 0.1.26 with data and marker A, POST backup and download it; write marker B; helm upgrade to the new chart; POST restore with that file; then on 19 POST backup, write marker C, POST restore
+</code></pre>
+
+<pre><code>Both restores Completed; after the first, marker A and backup-time row counts present and marker B absent; after the second, marker C absent and the 19 backup state present
+</code></pre>
+
+<pre><code>A restore that fails, or does not replace data (marker B or C still present), turns it red
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Observation slice: drive the real HTTP API (api/latest/database-management backup, backup/{id}, restore, operations/{id}) through kubectl port-forward to the API service and curl, chart auth off (oidc.enabled false), same encryption key on both charts. Scenarios live in a new chart/tests/upgrade-path/backup-restore.sh that sources run.sh helpers, with its scenario text in a new feature file; run.sh and the 6131 feature stay S1-owned.
+</code></pre>
+
+<pre><code>Restore must be shown to replace data: a marker written after the backup must be gone after the restore, and the backup-time marker present.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>None.</p>
+
+<h5>Impact</h5>
+
+<p>None.</p>
+
+<h5>Agreement</h5>
+
+<p>Backup artifact: zip holding a pg_dump custom-format dump</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/PostgresDatabaseManagementProvider.cs:103</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>pg_dump 19 client against a Postgres 18 server on the 0.1.26 chart.
+</code></pre>
+
+<p>Backup artifact: zip holding a pg_dump custom-format dump</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/PostgresDatabaseManagementProvider.cs:159</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>pg_restore 19 into Postgres 19 after drop and create; expected compatible, observed by the oracle.
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>reuse</p>
+
+<pre><code>No production target: the existing backup and restore (PostgresDatabaseManagementProvider) is observed, not changed; a failure stops the host before any target is added.
+</code></pre>
+
+<p>impact</p>
+
+<pre><code>No production target.
+</code></pre>
+
+<p>prefactoring</p>
+
+<pre><code>No production file touched.
+</code></pre>
+
+<p>architectural_tests</p>
+
+<pre><code>No code changes, so no layering or ownership law is reachable.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>Lighthouse HTTP API api/latest/database-management (backup, backup/{id}, restore, operations/{id})
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<p>None.</p>
+
+<pre><code>DatabaseManagementController -&gt; DatabaseManagementService -&gt; PostgresDatabaseManagementProvider -&gt; pg_dump, pg_restore, psql -&gt; bundled Postgres
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B2</p>
+
+<pre><code>pg_dump client older than the server (image.tag pinned to a release built before Postgres 19 clients)
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>Backup operation Failed with the pg_dump server version mismatch message; no artifact
+</code></pre>
+
+<p>####### B3</p>
+
+<pre><code>pg_restore fails on the 18-chart dump
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>Restore operation Failed; host stops and asks the maintainer before any fix
+</code></pre>
+
+<h5>Observations</h5>
+
+<pre><code>Database operation status from operations/{id} (Completed or Failed with message)
+</code></pre>
+
+<p>operation-status</p>
+
+<pre><code>partial restore that still reports Completed, hence the row checks
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L3</h6>
+
+<pre><code>Restoring on the 19 chart a backup taken on the 18 chart yields the backup-time database state (equality by row counts and marker) and removes rows written after the backup.
+</code></pre>
+
+<p>RoundTrip</p>
+
+<p>Adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/PostgresDatabaseManagementProvider.cs</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>18 backup restored into 19
+</code></pre>
+
+<pre><code>Finite real-cluster cases: the observation is a real kind cluster, volume and Postgres images, not a broad generated domain.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L4</h6>
+
+<pre><code>On the 19 chart, backup then change then restore returns to the backup-time state.
+</code></pre>
+
+<p>RoundTrip</p>
+
+<p>Adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/PostgresDatabaseManagementProvider.cs</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>fresh 19 backup and restore
+</code></pre>
+
+<pre><code>Finite real-cluster cases: the observation is a real kind cluster, volume and Postgres images, not a broad generated domain.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>Unknown</p>
+
+<pre><code>Backups from app releases whose image carried pg_dump 18, restored into 19: expected to work (newer pg_restore reads older dumps), unobserved
+</code></pre>
+
+<p>maintainer</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>Backup and restore across 18 to 19
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>Indeterminate</p>
+
+<pre><code>Code exists (pg_dump 19 in app image 26.11.28.7 probed; E2E passed on PG19) but the 18-chart backup into the 19 chart is not yet observed
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Backup and restore across 18 to 19
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>Indeterminate</p>
+
+<pre><code>HTTP API through port-forward on both charts
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y4</h6>
+
+<p>Stressor</p>
+
+<pre><code>Negates: the app pg_dump is at least the server major. Operator pins image.tag to an older release with the chart on 19
+</code></pre>
+
+<pre><code>Database untouched
+</code></pre>
+
+<pre><code>Backup refused loudly
+</code></pre>
+
+<pre><code>Silent or partial backup
+</code></pre>
+
+<pre><code>Unobserved for old app tags; candidate for a kubernetes.md note
+</code></pre>
+
+<p>maintainer</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<h6>T1</h6>
+
+<pre><code>A backup written on the 18 chart restores on the 19 chart
+</code></pre>
+
+<p>Backup artifact: zip holding a pg_dump custom-format dump</p>
+
+<p>POST backup on chart 0.1.26 (Postgres 18)</p>
+
+<p>POST restore on the new chart (Postgres 19)</p>
+
+<pre><code>Restore operation Completed; backup-time marker and row counts present; post-backup marker absent
+</code></pre>
+
+<p>chart/tests/upgrade-path/backup-restore.sh</p>
+
+<pre><code>bash -c &#x27;kind get clusters | grep -qx upgrade-path-backup || kind create cluster --name upgrade-path-backup; chart/tests/upgrade-path/backup-restore.sh upgrade-path-backup&#x27;
+</code></pre>
+
+<h2>ADRs</h2>
+
+<p>None.</p>
+
+</body></html>

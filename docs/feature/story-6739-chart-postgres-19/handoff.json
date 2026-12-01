@@ -1,0 +1,1555 @@
+{
+"counters": {
+"B": 5,
+"D": 11,
+"F": 234,
+"K": 21,
+"L": 8,
+"P": 3,
+"S": 3,
+"T": 3,
+"Y": 7
+},
+"design": {
+"paradigm": "procedural",
+"shared": {
+"constraints": [
+{
+"id": "K1",
+"slices": [
+"S2"
+],
+"text": "F44"
+},
+{
+"id": "K2",
+"slices": [
+"S2"
+],
+"text": "F45"
+},
+{
+"id": "K3",
+"slices": [
+"S3"
+],
+"text": "F46"
+},
+{
+"id": "K4",
+"slices": [
+"S3"
+],
+"text": "F47"
+},
+{
+"id": "K5",
+"slices": [
+"S1"
+],
+"text": "F48"
+},
+{
+"id": "K6",
+"slices": [
+"S1",
+"S3"
+],
+"text": "F49"
+},
+{
+"id": "K7",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F50"
+},
+{
+"id": "K8",
+"slices": [
+"S1",
+"S3"
+],
+"text": "F51"
+},
+{
+"id": "K9",
+"text": "F10"
+},
+{
+"id": "K10",
+"text": "F11"
+},
+{
+"id": "K11",
+"text": "F12"
+},
+{
+"id": "K12",
+"text": "F13"
+},
+{
+"id": "K14",
+"text": "F17"
+},
+{
+"id": "K15",
+"text": "F18"
+},
+{
+"id": "K16",
+"text": "F19"
+},
+{
+"id": "K17",
+"text": "F20"
+},
+{
+"id": "K18",
+"text": "F33"
+},
+{
+"id": "K19",
+"text": "F34"
+},
+{
+"id": "K20",
+"text": "F35"
+},
+{
+"id": "K21",
+"text": "F228"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F36"
+},
+{
+"id": "D2",
+"text": "F37"
+},
+{
+"id": "D3",
+"text": "F38"
+},
+{
+"id": "D4",
+"text": "F39"
+},
+{
+"id": "D5",
+"text": "F40"
+},
+{
+"id": "D6",
+"text": "F41"
+},
+{
+"id": "D7",
+"text": "F42"
+},
+{
+"id": "D9",
+"slices": [
+"S2"
+],
+"text": "F230"
+},
+{
+"id": "D10",
+"slices": [
+"S2"
+],
+"text": "F231"
+},
+{
+"id": "D11",
+"slices": [
+"S1",
+"S3"
+],
+"text": "F232"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "chart/tests/upgrade-path/run.sh",
+"public_oracle": {
+"expected": "F147",
+"falsifier": "F148",
+"promises": [
+"P1"
+],
+"stimulus": "F146"
+},
+"records": {
+"agreement": [
+{
+"contract": "Chart default Postgres pair (postgresql.image, postgresql.upgrade.image, defaultMajor, upgradeImage fallback)",
+"decision": "Migrated",
+"locator": "chart/values.yaml:56",
+"party": "Producer",
+"reason": "F170"
+},
+{
+"contract": "Chart default Postgres pair (postgresql.image, postgresql.upgrade.image, defaultMajor, upgradeImage fallback)",
+"decision": "Migrated",
+"locator": "chart/templates/_helpers.tpl:46",
+"party": "Producer",
+"reason": "F171"
+},
+{
+"contract": "Chart default Postgres pair (postgresql.image, postgresql.upgrade.image, defaultMajor, upgradeImage fallback)",
+"decision": "UnchangedCompatible",
+"locator": "chart/templates/postgres-statefulset.yaml:1",
+"party": "Consumer",
+"reason": "F172"
+},
+{
+"contract": "Chart default Postgres pair (postgresql.image, postgresql.upgrade.image, defaultMajor, upgradeImage fallback)",
+"decision": "UnchangedCompatible",
+"locator": "chart/scripts/version-guard.sh:76",
+"party": "Consumer",
+"reason": "F173"
+},
+{
+"contract": "Chart default Postgres pair (postgresql.image, postgresql.upgrade.image, defaultMajor, upgradeImage fallback)",
+"decision": "UnchangedCompatible",
+"locator": "docs/charts/lighthouse-0.1.26.tgz:1",
+"party": "Consumer",
+"reason": "F174"
+},
+{
+"contract": "Bundled volume layout (pgdata, pgdata-<major>, source stamp)",
+"decision": "UnchangedCompatible",
+"locator": "chart/files/postgres-upgrade/upgrade.sh:1",
+"party": "Producer",
+"reason": "F175"
+},
+{
+"contract": "Bundled volume layout (pgdata, pgdata-<major>, source stamp)",
+"decision": "UnchangedCompatible",
+"locator": "docs/charts/lighthouse-0.1.26.tgz:1",
+"party": "Consumer",
+"reason": "F176"
+}
+],
+"architectural_tests": [
+{
+"command": "helm unittest -f 'tests/unit/*.yaml' ./chart",
+"id": "T2",
+"obligation": "F225",
+"oracle": "chart/tests/unit/postgres-upgrade_test.yaml"
+}
+],
+"boundaries": {
+"dependency_direction": "F179",
+"driving_port": "F178",
+"failures": [
+{
+"condition": "F180",
+"id": "B4",
+"observation": "F181",
+"outcome": "Refusal"
+},
+{
+"condition": "F182",
+"id": "B5",
+"observation": "F183",
+"outcome": "Refusal"
+}
+]
+},
+"closure": [
+{
+"axis": "Safety",
+"basis": "F207",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F206"
+},
+{
+"axis": "Inhabitation",
+"basis": "F208",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F206"
+},
+{
+"axis": "PublicReachability",
+"basis": "F209",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F206"
+}
+],
+"contract_tests": [
+{
+"command": "chart/tests/upgrade-path/run.sh upgrade-path-happy happy",
+"consumer": "published chart 0.1.26 upgrade step on helm rollback",
+"contract": "Bundled volume layout (pgdata, pgdata-<major>, source stamp)",
+"id": "T3",
+"obligation": "F226",
+"observation": "F227",
+"oracle": "chart/tests/upgrade-path/run.sh",
+"producer": "new chart upgrade step writing pgdata-19"
+}
+],
+"decisions": [
+"F149",
+"F150",
+"F151",
+"F152",
+"F234"
+],
+"equality": [
+{
+"definition": "F190",
+"under": "database-state"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "config",
+"locator": "chart/values.yaml:56",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "config",
+"locator": "chart/values-enterprise.yaml:44",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "config",
+"locator": "chart/templates/_helpers.tpl:46",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "config",
+"locator": "chart/Chart.yaml:60",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "config",
+"locator": "chart/README.md:124",
+"reason": "F164"
+},
+{
+"decision": "Changed",
+"kind": "config",
+"locator": "docs/Installation/kubernetes.md:329",
+"reason": "F164"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "template-consumer",
+"locator": "chart/templates/NOTES.txt:17",
+"reason": "F165"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "template-consumer",
+"locator": "chart/templates/postgres-statefulset.yaml:1",
+"reason": "F166"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "ci-check",
+"locator": ".github/workflows/ci_chart.yml:60",
+"reason": "F167"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "publish-guard",
+"locator": "chart/scripts/version-guard.sh:76",
+"reason": "F168"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "renovate-manager",
+"locator": "renovate.json:96",
+"reason": "F169"
+}
+],
+"laws": [
+{
+"id": "L5",
+"kind": "Invariant",
+"layer": "Infrastructure",
+"owner": "chart/files/postgres-upgrade/upgrade.sh",
+"statement": "F191",
+"treatment": {
+"cases": [
+"F192",
+"F193",
+"F194"
+],
+"kind": "Finite",
+"reason": "F132"
+}
+},
+{
+"id": "L6",
+"kind": "Invariant",
+"layer": "Infrastructure",
+"owner": "chart/templates/_helpers.tpl",
+"statement": "F195",
+"treatment": {
+"cases": [
+"F196",
+"F197"
+],
+"kind": "Finite",
+"reason": "F198"
+}
+},
+{
+"id": "L7",
+"kind": "Refinement",
+"layer": "Infrastructure",
+"owner": "chart/files/postgres-upgrade/upgrade.sh",
+"statement": "F199",
+"treatment": {
+"cases": [
+"F200"
+],
+"kind": "Finite",
+"reason": "F132"
+}
+},
+{
+"id": "L8",
+"kind": "Invariant",
+"layer": "Infrastructure",
+"owner": "chart/files/postgres-upgrade/upgrade.sh",
+"statement": "F201",
+"treatment": {
+"cases": [
+"F202"
+],
+"kind": "Finite",
+"reason": "F132"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F177"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F185",
+"description": "F184",
+"result_type": "integer"
+},
+{
+"cannot_distinguish": "F187",
+"description": "F186",
+"result_type": "count-map"
+},
+{
+"cannot_distinguish": "F189",
+"description": "F188",
+"result_type": "folder-set"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "chart/templates/_helpers.tpl:46",
+"reason": "F153",
+"symbol": "lighthouse.postgres.defaultMajor"
+},
+{
+"decision": "Extend",
+"locator": "chart/templates/_helpers.tpl:50",
+"reason": "F154",
+"symbol": "lighthouse.postgres.upgradeImage"
+},
+{
+"decision": "Extend",
+"locator": "chart/values.yaml:56",
+"reason": "F155",
+"symbol": "postgresql.image"
+},
+{
+"decision": "Reuse",
+"locator": "chart/scripts/version-guard.sh:76",
+"reason": "F156",
+"symbol": "version-guard.sh"
+},
+{
+"decision": "Extend",
+"locator": "chart/values.yaml:64",
+"reason": "F157",
+"symbol": "postgres:17-trixie"
+},
+{
+"decision": "Reuse",
+"locator": "chart/files/postgres-upgrade/upgrade.sh:50",
+"reason": "F158",
+"symbol": "PG_MAJOR"
+},
+{
+"decision": "Extend",
+"locator": "chart/tests/upgrade-path/run.sh:17",
+"reason": "F159",
+"symbol": "BEFORE_CHART"
+},
+{
+"decision": "Extend",
+"locator": "chart/values-enterprise.yaml:44",
+"reason": "F160",
+"symbol": "postgres:18-trixie"
+},
+{
+"decision": "Extend",
+"locator": "chart/README.md:124",
+"reason": "F161",
+"symbol": "postgresql.image"
+},
+{
+"decision": "Extend",
+"locator": "docs/Installation/kubernetes.md:329",
+"reason": "F162",
+"symbol": "postgres:18-trixie"
+},
+{
+"decision": "Extend",
+"locator": "chart/Chart.yaml:54",
+"reason": "F163",
+"symbol": "version"
+}
+],
+"risks": [
+{
+"allowed": "F212",
+"forbidden": "F213",
+"id": "Y5",
+"kind": "Stressor",
+"owner": "nw-software-crafter",
+"preserved": "F211",
+"residue": "F214",
+"source": "F210"
+},
+{
+"allowed": "F217",
+"forbidden": "F218",
+"id": "Y6",
+"kind": "Bypass",
+"owner": "maintainer",
+"preserved": "F216",
+"residue": "F219",
+"source": "F215"
+},
+{
+"allowed": "F222",
+"forbidden": "F223",
+"id": "Y7",
+"kind": "Stressor",
+"owner": "nw-solution-architect",
+"preserved": "F221",
+"residue": "F224",
+"source": "F220"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "chart/files/postgres-upgrade/upgrade.sh",
+"state": "F203"
+},
+{
+"kind": "Excluded",
+"owner": "chart/files/postgres-upgrade/upgrade.sh",
+"state": "F204"
+},
+{
+"kind": "Unknown",
+"owner": "maintainer",
+"state": "F205"
+}
+]
+},
+"supports": [
+"chart/tests/acceptance/upgrade-bundled-postgres.feature",
+"chart/tests/unit/postgres-upgrade_test.yaml",
+"chart/tests/unit/render_test.yaml"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "chart/values.yaml"
+},
+{
+"change": "Extend",
+"path": "chart/values-enterprise.yaml"
+},
+{
+"change": "Extend",
+"path": "chart/templates/_helpers.tpl"
+},
+{
+"change": "Extend",
+"path": "chart/Chart.yaml"
+},
+{
+"change": "Extend",
+"path": "chart/README.md"
+},
+{
+"change": "Extend",
+"path": "docs/Installation/kubernetes.md"
+}
+],
+"verification": [
+"helm unittest -f 'tests/unit/*.yaml' ./chart",
+"helm lint ./chart",
+"bash -c 'kind get clusters | grep -qx upgrade-path-happy || kind create cluster --name upgrade-path-happy; chart/tests/upgrade-path/run.sh upgrade-path-happy happy'",
+"bash -c 'kind get clusters | grep -qx upgrade-path-refusals || kind create cluster --name upgrade-path-refusals; chart/tests/upgrade-path/run.sh upgrade-path-refusals refusals'",
+"bash -c 'kind get clusters | grep -qx upgrade-path-chain || kind create cluster --name upgrade-path-chain; chart/tests/upgrade-path/run.sh upgrade-path-chain chain'",
+"bash -c 'kind get clusters | grep -qx upgrade-path-chain-refusals || kind create cluster --name upgrade-path-chain-refusals; chart/tests/upgrade-path/run.sh upgrade-path-chain-refusals chain-refusals'",
+"bash -c 'kind get clusters | grep -qx upgrade-path-chain-cleanup || kind create cluster --name upgrade-path-chain-cleanup; chart/tests/upgrade-path/run.sh upgrade-path-chain-cleanup chain-cleanup'"
+]
+},
+"S2": {
+"oracle": "tests/platform/renovate-postgres/one-pr-per-major.sh",
+"public_oracle": {
+"expected": "F53",
+"falsifier": "F54",
+"promises": [
+"P3"
+],
+"stimulus": "F52"
+},
+"records": {
+"agreement": [
+{
+"contract": "Renovate Postgres dep identity: depName postgres, datasource docker, tag <major>-trixie",
+"decision": "Migrated",
+"locator": "renovate.json:47",
+"party": "Consumer",
+"reason": "F72"
+},
+{
+"contract": "Renovate Postgres dep identity: depName postgres, datasource docker, tag <major>-trixie",
+"decision": "Migrated",
+"locator": "chart/values.yaml:56",
+"party": "Producer",
+"reason": "F73"
+},
+{
+"contract": "Renovate Postgres dep identity: depName postgres, datasource docker, tag <major>-trixie",
+"decision": "Migrated",
+"locator": "chart/values-enterprise.yaml:44",
+"party": "Producer",
+"reason": "F73"
+},
+{
+"contract": "Renovate Postgres dep identity: depName postgres, datasource docker, tag <major>-trixie",
+"decision": "Migrated",
+"locator": ".github/workflows/ci_verifypostgres.yml:73",
+"party": "Producer",
+"reason": "F73"
+},
+{
+"contract": "Renovate Postgres dep identity: depName postgres, datasource docker, tag <major>-trixie",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PostgresContainerFixture.cs:9",
+"party": "Producer",
+"reason": "F73"
+},
+{
+"contract": "Renovate Postgres dep identity: depName postgres, datasource docker, tag <major>-trixie",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/appsettings.Development.json:28",
+"party": "Producer",
+"reason": "F73"
+},
+{
+"contract": "Renovate Postgres dep identity: depName postgres, datasource docker, tag <major>-trixie",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Create-Migration.ps1:55",
+"party": "Producer",
+"reason": "F73"
+},
+{
+"contract": "Renovate Postgres dep identity: depName postgres, datasource docker, tag <major>-trixie",
+"decision": "Migrated",
+"locator": "examples/postgres/docker-compose.yml:5",
+"party": "Producer",
+"reason": "F73"
+},
+{
+"contract": "Renovate Postgres dep identity: depName postgres, datasource docker, tag <major>-trixie",
+"decision": "Migrated",
+"locator": "Lighthouse.EndToEndTests/perf/README.md:47",
+"party": "Producer",
+"reason": "F73"
+}
+],
+"boundaries": {
+"dependency_direction": "F78",
+"driving_port": "F77",
+"failures": [
+{
+"condition": "F79",
+"id": "B1",
+"observation": "F80",
+"outcome": "Indeterminate"
+}
+]
+},
+"closure": [
+{
+"axis": "Safety",
+"basis": "F93",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F92"
+},
+{
+"axis": "Inhabitation",
+"basis": "F94",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F92"
+},
+{
+"axis": "PublicReachability",
+"basis": "F95",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F92"
+}
+],
+"decisions": [
+"F55",
+"F56",
+"F57",
+"F58",
+"F59",
+"F233"
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "pin",
+"locator": "renovate.json:1",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "pin",
+"locator": ".github/workflows/ci_verifypostgres.yml:73",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "pin",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PostgresContainerFixture.cs:9",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "pin",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/appsettings.Development.json:28",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "pin",
+"locator": "Lighthouse.Backend/Create-Migration.ps1:55",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "pin",
+"locator": "examples/postgres/docker-compose.yml:5",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "pin",
+"locator": "Lighthouse.EndToEndTests/perf/README.md:47",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "pin",
+"locator": "docs/Installation/configuration.md:176",
+"reason": "F71"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Invariant",
+"layer": "Infrastructure",
+"owner": "renovate.json",
+"statement": "F85",
+"treatment": {
+"cases": [
+"F86"
+],
+"kind": "Finite",
+"reason": "F87"
+}
+},
+{
+"id": "L2",
+"kind": "Algebraic",
+"layer": "Infrastructure",
+"owner": "renovate.json",
+"statement": "F88",
+"treatment": {
+"cases": [
+"F89",
+"F90"
+],
+"kind": "Finite",
+"reason": "F91"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "architectural_tests",
+"reason": "F74"
+},
+{
+"analysis": "contract_tests",
+"reason": "F75"
+},
+{
+"analysis": "prefactoring",
+"reason": "F76"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F82",
+"description": "F81",
+"result_type": "dep-list"
+},
+{
+"cannot_distinguish": "F84",
+"description": "F83",
+"result_type": "update-list"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "renovate.json:48",
+"reason": "F60",
+"symbol": "groupName"
+},
+{
+"decision": "Extend",
+"locator": "renovate.json:83",
+"reason": "F61",
+"symbol": "matchStrings"
+},
+{
+"decision": "Extend",
+"locator": "renovate.json:93",
+"reason": "F62",
+"symbol": "postgres-bundled"
+},
+{
+"decision": "Extend",
+"locator": "renovate.json:3",
+"reason": "F63",
+"symbol": "config:recommended"
+},
+{
+"decision": "Extend",
+"locator": ".github/workflows/ci_verifypostgres.yml:73",
+"reason": "F64",
+"symbol": "postgres:19-alpine"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PostgresContainerFixture.cs:9",
+"reason": "F65",
+"symbol": "postgres:19-alpine"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/appsettings.Development.json:28",
+"reason": "F66",
+"symbol": "postgres:19-alpine"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Create-Migration.ps1:55",
+"reason": "F67",
+"symbol": "postgres:19-alpine"
+},
+{
+"decision": "Extend",
+"locator": "examples/postgres/docker-compose.yml:5",
+"reason": "F68",
+"symbol": "postgres:18-alpine"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.EndToEndTests/perf/README.md:47",
+"reason": "F69",
+"symbol": "postgres:18-alpine"
+},
+{
+"decision": "Extend",
+"locator": "docs/Installation/configuration.md:175",
+"reason": "F70",
+"symbol": "PostgreSQL 18"
+}
+],
+"risks": [
+{
+"allowed": "F98",
+"forbidden": "F99",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "maintainer",
+"preserved": "F97",
+"residue": "F100",
+"source": "F96"
+},
+{
+"allowed": "F103",
+"forbidden": "F104",
+"id": "Y2",
+"kind": "SinglePointOfFailure",
+"owner": "host",
+"preserved": "F102",
+"residue": "F105",
+"source": "F101"
+},
+{
+"allowed": "F108",
+"forbidden": "F109",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "nw-acceptance-designer",
+"preserved": "F107",
+"residue": "F110",
+"source": "F106"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "renovate.json"
+},
+{
+"change": "Extend",
+"path": ".github/workflows/ci_verifypostgres.yml"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PostgresContainerFixture.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/appsettings.Development.json"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Create-Migration.ps1"
+},
+{
+"change": "Extend",
+"path": "examples/postgres/docker-compose.yml"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.EndToEndTests/perf/README.md"
+},
+{
+"change": "Extend",
+"path": "docs/Installation/configuration.md"
+}
+],
+"verification": [
+"npx --yes --package renovate@45.6.4 -- renovate-config-validator --strict renovate.json",
+"bash tests/platform/renovate-postgres/one-pr-per-major.sh"
+]
+},
+"S3": {
+"oracle": "chart/tests/upgrade-path/backup-restore.sh",
+"public_oracle": {
+"expected": "F112",
+"falsifier": "F113",
+"promises": [
+"P2"
+],
+"stimulus": "F111"
+},
+"records": {
+"agreement": [
+{
+"contract": "Backup artifact: zip holding a pg_dump custom-format dump",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/PostgresDatabaseManagementProvider.cs:103",
+"party": "Producer",
+"reason": "F116"
+},
+{
+"contract": "Backup artifact: zip holding a pg_dump custom-format dump",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/PostgresDatabaseManagementProvider.cs:159",
+"party": "Consumer",
+"reason": "F117"
+}
+],
+"boundaries": {
+"dependency_direction": "F123",
+"driving_port": "F122",
+"failures": [
+{
+"condition": "F124",
+"id": "B2",
+"observation": "F125",
+"outcome": "Refusal"
+},
+{
+"condition": "F126",
+"id": "B3",
+"observation": "F127",
+"outcome": "Refusal"
+}
+]
+},
+"closure": [
+{
+"axis": "Inhabitation",
+"basis": "F137",
+"design": "Pass",
+"runtime": "Indeterminate",
+"subject": "F136"
+},
+{
+"axis": "PublicReachability",
+"basis": "F138",
+"design": "Pass",
+"runtime": "Indeterminate",
+"subject": "F136"
+}
+],
+"contract_tests": [
+{
+"command": "bash -c 'kind get clusters | grep -qx upgrade-path-backup || kind create cluster --name upgrade-path-backup; chart/tests/upgrade-path/backup-restore.sh upgrade-path-backup'",
+"consumer": "POST restore on the new chart (Postgres 19)",
+"contract": "Backup artifact: zip holding a pg_dump custom-format dump",
+"id": "T1",
+"obligation": "F144",
+"observation": "F145",
+"oracle": "chart/tests/upgrade-path/backup-restore.sh",
+"producer": "POST backup on chart 0.1.26 (Postgres 18)"
+}
+],
+"decisions": [
+"F114",
+"F115"
+],
+"laws": [
+{
+"id": "L3",
+"kind": "RoundTrip",
+"layer": "Adapter",
+"owner": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/PostgresDatabaseManagementProvider.cs",
+"statement": "F130",
+"treatment": {
+"cases": [
+"F131"
+],
+"kind": "Finite",
+"reason": "F132"
+}
+},
+{
+"id": "L4",
+"kind": "RoundTrip",
+"layer": "Adapter",
+"owner": "Lighthouse.Backend/Lighthouse.Backend/Platform/DatabaseManagement/PostgresDatabaseManagementProvider.cs",
+"statement": "F133",
+"treatment": {
+"cases": [
+"F134"
+],
+"kind": "Finite",
+"reason": "F132"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "reuse",
+"reason": "F118"
+},
+{
+"analysis": "impact",
+"reason": "F119"
+},
+{
+"analysis": "prefactoring",
+"reason": "F120"
+},
+{
+"analysis": "architectural_tests",
+"reason": "F121"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F129",
+"description": "F128",
+"result_type": "operation-status"
+}
+],
+"risks": [
+{
+"allowed": "F141",
+"forbidden": "F142",
+"id": "Y4",
+"kind": "Stressor",
+"owner": "maintainer",
+"preserved": "F140",
+"residue": "F143",
+"source": "F139"
+}
+],
+"states": [
+{
+"kind": "Unknown",
+"owner": "maintainer",
+"state": "F135"
+}
+]
+},
+"supports": [
+"chart/tests/acceptance/backup-restore-across-postgres-major.feature"
+],
+"verification": [
+"bash -c 'kind get clusters | grep -qx upgrade-path-backup || kind create cluster --name upgrade-path-backup; chart/tests/upgrade-path/backup-restore.sh upgrade-path-backup'"
+]
+}
+}
+},
+"facts": {
+"F1": "we should convert the chart too and ensure backup restore also works (if not done yet). could we make sure renovate updates docker AND helm together next time? — no ci guard, rather I'd have renovate upgraded so next time they are in ONE pr when both are ready",
+"F10": "D1 Chart moves to postgres:19-trixie, upgrade source postgres:18-trixie, via the Story 6131 mechanism (ADR-213).",
+"F100": "Oracle rerun on a Renovate upgrade shows it",
+"F101": "Docker Hub availability for the lookup oracle",
+"F102": "Extract-mode half is offline",
+"F103": "Lookup half indeterminate",
+"F104": "Reporting pass without a lookup",
+"F105": "Host reruns later",
+"F106": "Negates: only postgres in examples gets tracked. The examples disable rule misses a dep",
+"F107": "Postgres tracked",
+"F108": "Extra example PR",
+"F109": "Automerged change to an example image nobody reviewed",
+"F11": "D2 No CI guard; Renovate config change so all pins use the <major>-trixie tag and arrive in one PR.",
+"F110": "Extract output lists every examples dep; oracle asserts only postgres is enabled there",
+"F111": "On chart 0.1.26 with data and marker A, POST backup and download it; write marker B; helm upgrade to the new chart; POST restore with that file; then on 19 POST backup, write marker C, POST restore",
+"F112": "Both restores Completed; after the first, marker A and backup-time row counts present and marker B absent; after the second, marker C absent and the 19 backup state present",
+"F113": "A restore that fails, or does not replace data (marker B or C still present), turns it red",
+"F114": "Observation slice: drive the real HTTP API (api/latest/database-management backup, backup/{id}, restore, operations/{id}) through kubectl port-forward to the API service and curl, chart auth off (oidc.enabled false), same encryption key on both charts. Scenarios live in a new chart/tests/upgrade-path/backup-restore.sh that sources run.sh helpers, with its scenario text in a new feature file; run.sh and the 6131 feature stay S1-owned.",
+"F115": "Restore must be shown to replace data: a marker written after the backup must be gone after the restore, and the backup-time marker present.",
+"F116": "pg_dump 19 client against a Postgres 18 server on the 0.1.26 chart.",
+"F117": "pg_restore 19 into Postgres 19 after drop and create; expected compatible, observed by the oracle.",
+"F118": "No production target: the existing backup and restore (PostgresDatabaseManagementProvider) is observed, not changed; a failure stops the host before any target is added.",
+"F119": "No production target.",
+"F12": "D3 Renovate also tracks examples/postgres/docker-compose.yml and the perf README (alpine to trixie tag).",
+"F120": "No production file touched.",
+"F121": "No code changes, so no layering or ownership law is reachable.",
+"F122": "Lighthouse HTTP API api/latest/database-management (backup, backup/{id}, restore, operations/{id})",
+"F123": "DatabaseManagementController -> DatabaseManagementService -> PostgresDatabaseManagementProvider -> pg_dump, pg_restore, psql -> bundled Postgres",
+"F124": "pg_dump client older than the server (image.tag pinned to a release built before Postgres 19 clients)",
+"F125": "Backup operation Failed with the pg_dump server version mismatch message; no artifact",
+"F126": "pg_restore fails on the 18-chart dump",
+"F127": "Restore operation Failed; host stops and asks the maintainer before any fix",
+"F128": "Database operation status from operations/{id} (Completed or Failed with message)",
+"F129": "partial restore that still reports Completed, hence the row checks",
+"F13": "D4 DISCOVER and DIVERGE skipped by the maintainer; Size M; host-led nwdes route; Story 6739, no parent Epic.",
+"F130": "Restoring on the 19 chart a backup taken on the 18 chart yields the backup-time database state (equality by row counts and marker) and removes rows written after the backup.",
+"F131": "18 backup restored into 19",
+"F132": "Finite real-cluster cases: the observation is a real kind cluster, volume and Postgres images, not a broad generated domain.",
+"F133": "On the 19 chart, backup then change then restore returns to the backup-time state.",
+"F134": "fresh 19 backup and restore",
+"F135": "Backups from app releases whose image carried pg_dump 18, restored into 19: expected to work (newer pg_restore reads older dumps), unobserved",
+"F136": "Backup and restore across 18 to 19",
+"F137": "Code exists (pg_dump 19 in app image 26.11.28.7 probed; E2E passed on PG19) but the 18-chart backup into the 19 chart is not yet observed",
+"F138": "HTTP API through port-forward on both charts",
+"F139": "Negates: the app pg_dump is at least the server major. Operator pins image.tag to an older release with the chart on 19",
+"F14": "Quint exploration judged not relevant: version bump plus pin alignment, no new operation with repetition, order or reversibility rules; backup/restore is existing behaviour observed, not redesigned.",
+"F140": "Database untouched",
+"F141": "Backup refused loudly",
+"F142": "Silent or partial backup",
+"F143": "Unobserved for old app tags; candidate for a kubernetes.md note",
+"F144": "A backup written on the 18 chart restores on the 19 chart",
+"F145": "Restore operation Completed; backup-time marker and row counts present; post-backup marker absent",
+"F146": "Operator runs a plain helm upgrade from chart 0.1.26 (Postgres 18, with Lighthouse data and a marker row) to ./chart with the same values",
+"F147": "Bundled pod Ready with server_version_num 19xxxx on pgdata-19, every Lighthouse table row count and the marker as recorded before, Lighthouse /health/ready answers, pgdata 18 copy kept",
+"F148": "Defaults left at 18 (server stays 18) or upgrade source left at 17 (pg-upgrade refuses, pod never Ready) turns it red",
+"F149": "Move only defaults and constants: chart/values.yaml postgresql.image postgres:19-trixie and postgresql.upgrade.image postgres:18-trixie, chart/values-enterprise.yaml postgres:19-trixie, _helpers.tpl defaultMajor 19 and upgradeImage fallback postgres:18-trixie, chart/README.md regenerated with helm-docs, Chart.yaml history line, docs/Installation/kubernetes.md examples and refusal samples one major up.",
+"F150": "Before chart is docs/charts/lighthouse-0.1.26.tgz: it is the newest published chart, runs postgres:18-trixie with the 6131 upgrade step, and its app image 26.11.28.7 ships pg_dump 19.0, which both charts run in the harness.",
+"F151": "Every harness major moves up by one: scenarios on the chart default become 18 to 19; chain scenarios become 17 to 18 to 19 (CHAIN pins one up); refusal scenarios keep their shape (two majors behind, foreign OS source, too little room) at majors shifted by one; preload lists move accordingly. Rollback one chart back now lands on 0.1.26, which has the upgrade step, so the rollback scenario expects PG18 starting on its copy with the newer-copy warning, not the 0.1.17 placeholder failure.",
+"F152": "Harness prints one summary line per run with observed, assertions_failed and setup_failed counts, so a cluster, pull or port setup failure is told apart from a failed assertion; exit code alone is never the RED evidence.",
+"F153": "Owns the default major used by NOTES and the upgrade step under --reuse-values; value moves 18 to 19.",
+"F154": "Owns the fallback upgrade-source image when values lack the key; moves to postgres:18-trixie.",
+"F155": "Single source of the bundled image; Renovate postgres-bundled manager reads it.",
+"F156": "Already refuses a publish moving 18 to 19 without pg-upgrade, a skipped major or an upgrade source that is not 18. No edit.",
+"F157": "postgresql.upgrade.image: single source of the upgrade-source image; moves to postgres:18-trixie, the previous bundled major.",
+"F158": "Upgrade step is major-generic: reads the image major from PG_MAJOR and the data major from PG_VERSION; refuses mismatched source, foreign OS and gaps before writing. No edit.",
+"F159": "Existing kind harness of Story 6131 (acceptance designer owned): before chart becomes 0.1.26, majors move up one, source guard added.",
+"F160": "Enterprise values pin the bundled image too; moves to 19-trixie with values.yaml.",
+"F161": "Generated by helm-docs from values comments; regenerate, never hand-edit.",
+"F162": "Existing Upgrading the bundled PostgreSQL section; names and samples move one major up, no new section.",
+"F163": "Chart history comments live here; add the next-version line for the Postgres move, the version number is left to /release.",
+"F164": "Postgres default pair moves 18/17 to 19/18.",
+"F165": "Reads defaultMajor; warns behind for an 18 image after the move.",
+"F166": "Renders images from values and the fallback constant.",
+"F167": "Defaults-agree step passes when values and constants move together.",
+"F168": "Published 0.1.26 is 18; new default 19 with upgrade source 18 passes its checks.",
+"F169": "Regex managers still match values.yaml keys.",
+"F17": "Checklist RBAC impact: N/A, because no new action, page or data; backup/restore keeps its existing permission.",
+"F170": "Moves to 19-trixie / 18-trixie.",
+"F171": "Constants move with values in the same commit.",
+"F172": "Renders whatever the pair says.",
+"F173": "Compares the pair with the last published chart.",
+"F174": "Values reused from 0.1.26 carry upgrade.image 17-trixie: plain --reuse-values stays on 18 with the behind notice; --reuse-values plus image 19 is refused before writing (upgrade.sh line 181).",
+"F175": "Writes pgdata-19 beside the 18 copy, same layout as 6131.",
+"F176": "On rollback 0.1.26 reads the chain, starts 18 on its copy and warns about the newer copy (6131 slice 03).",
+"F177": "Per file: chart/values.yaml, chart/values-enterprise.yaml, chart/Chart.yaml (YAML), chart/templates/_helpers.tpl (Helm defines, no types), chart/README.md (generated by helm-docs from README.md.gotmpl), docs/Installation/kubernetes.md (prose): none holds a type, so no split-now move applies.",
+"F178": "helm upgrade of the Lighthouse release (Helm CLI or rendered manifests) against the kind cluster",
+"F179": "Chart values and template constants -> StatefulSet init containers (pg-old-binaries, pg-upgrade) -> official postgres images -> volume; Lighthouse API depends on the database, never the reverse",
+"F18": "Checklist Lighthouse-Clients CLI/MCP: N/A, because no API route or DTO changes; no client bump.",
+"F180": "Upgrade source image is not the data major (stale reused 17-trixie)",
+"F181": "pg-upgrade one-line refusal naming postgresql.upgrade.image, pod not Ready, volume listing unchanged",
+"F182": "Postgres 19 cannot run the copied 18 programs (Debian release drift)",
+"F183": "foreign-OS refusal line, nothing written",
+"F184": "Server major of the bundled pod after the upgrade (SHOW server_version_num)",
+"F185": "minor releases within 19",
+"F186": "Per-table row counts of the Lighthouse database plus presence of the marker row",
+"F187": "changed row contents with unchanged counts",
+"F188": "Which copy is live and which kept on the volume (pgdata, pgdata-19)",
+"F189": "byte contents of a kept copy beyond its row counts",
+"F19": "Checklist website marketing surface: N/A, because an infrastructure major bump has no marketing line; no hot-linked asset changes.",
+"F190": "Two databases are equal when every Lighthouse table has the same row count and the marker row is present in both.",
+"F191": "A plain helm upgrade from chart 0.1.26 with Postgres 18 data brings the bundled database Ready on Postgres 19 with every Lighthouse table row count and the marker row unchanged, Lighthouse ready, and the 18 copy kept.",
+"F192": "helm upgrade",
+"F193": "helm upgrade --reset-then-reuse-values",
+"F194": "rendered manifests applied (GitOps)",
+"F195": "The chart defaults name an upgrade source exactly one major below the bundled image on the same Debian release, and the template fallbacks equal them.",
+"F196": "default render: pg-old-binaries postgres:18-trixie, pg-upgrade postgres:19-trixie",
+"F197": "postgresql.upgrade null: fallback postgres:18-trixie",
+"F198": "Two constants and two values: a closed finite domain checked by render examples.",
+"F199": "helm rollback to chart 0.1.26 after the upgrade starts Postgres 18 on its kept copy with the pre-upgrade rows.",
+"F2": "Helm chart users get Postgres 19, the major CI and development already run, carried across from their 18 data with backup and restore still working; and the next Postgres major arrives as one Renovate PR covering every pin.",
+"F20": "Checklist context map (ADR-270/271): touches no bounded context, adds no term, publishes or reacts to no domain event, has no UI surface; ADR-270 and ARCHITECTURE.md section 4 unchanged. Docs touched: docs/Installation/kubernetes.md, configuration.md.",
+"F200": "rollback one chart back",
+"F201": "helm upgrade --reuse-values --set postgresql.image=postgres:19-trixie, keeping 0.1.26 upgrade.image postgres:17-trixie, is refused before anything is written and the volume is byte-for-byte unchanged.",
+"F202": "reused 17-trixie source with image 19",
+"F203": "Volume with Postgres 18 live in pgdata (fresh 0.1.18+ install) or pgdata-18 (upgraded from 17), or an empty volume",
+"F204": "Live copy two or more majors behind 19, or newer than 19 without a 19 copy: refused before writing",
+"F205": "Volume first created with a custom non-trixie 18 image (for example alpine): expected refusal by the foreign-OS check, unobserved",
+"F206": "Upgrade 18 to 19 keeps data",
+"F207": "Refusals before writing reused from 6131 and re-run in the refusals and chain-refusals legs at shifted majors",
+"F208": "Defaults 19-trixie/18-trixie drive pg_upgrade --copy into pgdata-19; harness happy leg builds it",
+"F209": "helm upgrade -> StatefulSet init containers -> postgres pod -> API /health/ready",
+"F210": "Negates: upgrade scripts are major-generic. Postgres 19 changes initdb or pg_upgrade defaults",
+"F211": "Data in the 18 copy",
+"F212": "Refusal or failed upgrade with the 18 copy untouched",
+"F213": "Started 19 with missing rows",
+"F214": "Happy leg row-count comparison catches it before push",
+"F215": "Hand-moved pins outside Renovate: upgrade-source image, _helpers.tpl constants, harness majors, kubernetes.md examples, upgrade.sh message examples",
+"F216": "Defaults-agree step and version-guard at publish",
+"F217": "Group PR red until the maintainer moves them",
+"F218": "Publishing 20 with upgrade source not 19",
+"F219": "version-guard refuses the publish; ci_chart is optional so the merge itself is not blocked",
+"F220": "Second stressor set (walkthrough, not executed): GitOps values file pinning upgrade.image 17; nearly full volume; 0.1.26 volume still holding pgdata 17 plus pgdata-18; Renovate PR merged with optional ci_chart red",
+"F221": "Data and one-step rollback",
+"F222": "Loud refusals with remedy",
+"F223": "Silent data loss or skipped major",
+"F224": "Each maps to an existing refusal (line 181, space check), chain cleanup of the copy before last, or version-guard at publish; no new residue found",
+"F225": "Chart default pair law: upgrade source exactly one major below the bundled image, same Debian suffix, and the template fallback constants equal the values defaults",
+"F226": "Rollback one chart back reads the volume the new chart wrote",
+"F227": "After helm rollback to 0.1.26 the pod is Ready on server 18, the marker and pre-upgrade row counts are present, and the newer-copy warning is logged",
+"F228": "Slicing: 3 slices, within the limit of 5; S1 is the walking skeleton (chart upgrade 18 to 19), S2 Renovate is independent of the chart, S3 backup/restore extends S1.",
+"F229": "S2 (Renovate) can only be fully observed on the next major; proposed public observation: Renovate config validation plus a check that every pin carries the same <major>-trixie tag and sits in the Postgres group.",
+"F230": "Hand edits stay in the one Renovate PR (Confirmed by the maintainer 2026-12-01): the upgrade-source image, the two _helpers.tpl constants, the harness majors and the kubernetes.md samples stay manual edits inside the one Renovate Postgres PR, which stays red on the optional ci_chart.yml until they are done; this counts as one PR.",
+"F231": "S2 oracle may run Renovate on the host (Confirmed by the maintainer 2026-12-01): renovate --platform=local with Docker Hub lookups is allowed; the oracle stays as designed.",
+"F232": "Kind harness stays optional (Confirmed by the maintainer 2026-12-01): it stays in the optional ci_chart.yml with no test-time budget change; S3 scenarios extend it under that arrangement.",
+"F233": "Apply the dependencyDashboard config migration (Confirmed by the maintainer 2026-12-01): renovate.json writes dependencyDashboard as an object with enabled false instead of the boolean, with the same behaviour, so renovate-config-validator --strict passes; the strict validator is the S2 verification.",
+"F234": "One-line backup note in the Kubernetes docs (Confirmed by the maintainer 2026-12-01): docs/Installation/kubernetes.md gets one line saying an image.tag pinned to a Lighthouse release built before Postgres 19 clients cannot back up a Postgres 19 database.",
+"F24": "Operator reads the chart release, runs helm upgrade; the bundled database is carried from 18 to 19",
+"F25": "not supplied",
+"F26": "Operator opens Settings > Database Management, restores or takes a backup on the 19 database",
+"F27": "Maintainer reviews the single Renovate Postgres PR when every pin is ready and merges it",
+"F28": "Operator runs helm upgrade from the previous chart release (PostgreSQL 18) to the new one: the bundled database runs PostgreSQL 19, existing data is still there, Lighthouse starts; the upgrade harness covers 18 to 19 and the kubernetes install docs name 19.",
+"F29": "Maintainer sees one Renovate Postgres group PR for the next major: every dev, test, CI, chart and example pin shares the same <major>-trixie tag so they ripen together, and examples/postgres/docker-compose.yml and the perf README are tracked by Renovate.",
+"F3": "Helm chart operator who runs helm upgrade to the new chart release gets the bundled PostgreSQL on major 19 (postgres:19-trixie), the same major CI and development already run, with the data they had on 18 still present and the application starting normally.",
+"F30": "Next Postgres major arrives as one PR instead of a split.",
+"F31": "Operator takes a backup on the 18 chart (Settings > Database Management), upgrades the chart to 19, restores that backup into the 19 database and sees their data; a fresh backup and restore also work on the 19 chart. Observed in the upgrade harness, not assumed.",
+"F32": "Operators keep a working recovery path across the major upgrade.",
+"F33": "If a backup from the 18 chart does not restore into 19, the restore fix is done inside this Story; the host stops and tells the maintainer before scope grows.",
+"F34": "No REINDEX or collation note in the example docs: the example is for new setups. The scope-out line about no REINDEX tooling stays.",
+"F35": "ci_chart.yml stays an optional check; the host runs the upgrade harness locally before the push.",
+"F36": "Paradigm procedural for this Request: every target is a shell script, Helm template, YAML or JSON config, Markdown or a one-literal C# fixture string; the project stays object_oriented and no C# behaviour changes unless S3 observes a failing restore, where the host stops and asks before scope grows.",
+"F37": "Confirm no formal model (product Proposed decision confirmed): No model for the chart default pair: no shared state, protocol or crash window changes, only two constants and two values, checked by helm unittest. No model for the 18 to 19 upgrade state machine: its transitions are major-generic (upgrade.sh reads MAJOR and PG_MAJOR at run time) and unchanged since Story 6131; this Request re-executes all five harness legs at the shifted majors. No model for same tag means one Renovate PR: a function from config and tag timestamps, no concurrency or retry owned here; observed through Renovate itself. No model for backup across majors: external tool compatibility (pg_dump 19 client, PG18 and PG19 servers), observed empirically. Checker: none needed; quint 0.33.1 present, TLC and Apalache absent and not required.",
+"F38": "No liveness claim: no step of this design must eventually happen under a scheduler it owns. Renovate scheduling belongs to the Renovate app; the chart upgrade is one bounded init-container run per pod start whose refusals are safety, already covered.",
+"F39": "No ADR change: ADR-213 decides one major per chart release with an official-image pair on one Debian release; its 17 and 18 names are dated context and its known-limitation section already allows moving past 18 one major per release. 19-trixie with 18-trixie fits it unchanged.",
+"F4": "Operator can take a backup before or after the chart upgrade and restore it: a backup taken on the 18 chart restores into the 19 chart database, and backup and restore keep working on the 19 chart.",
+"F40": "No type or constructor change: the carriers are Helm values (postgresql.image, postgresql.upgrade.image), two Helm template constants (lighthouse.postgres.defaultMajor, lighthouse.postgres.upgradeImage in chart/templates/_helpers.tpl), Renovate config objects and bash harness functions; errors stay the existing one-line refusals of chart/files/postgres-upgrade/upgrade.sh and the database operation status of DatabaseOperationTracker.",
+"F41": "Each slice owns its own oracle file: an approval covers oracle and support bytes, so no slice edits another slice oracle or supports. S1 adds a source guard to chart/tests/upgrade-path/run.sh so S3 can source its helpers from a new file.",
+"F42": "Context map confirmed unchanged: no bounded context, term, domain event or UI surface; ADR-270 and ARCHITECTURE.md section 4 stay. No UI, so the loading and failure look rule and the visualization skill do not apply. The continuous-improvement-before-Epic check does not apply: Story without a parent Epic.",
+"F44": "Every Renovate-tracked Postgres pin other than the chart upgrade source carries the exact tag string <bundled major>-trixie (bare major, no minor, no alpine).",
+"F45": "No CI guard on Postgres pin agreement (product scope out): the S2 oracle runs on the host only, outside every CI workflow and outside .github/scripts/*.test.mjs, which ci_workflow-scripts.yml runs.",
+"F46": "No change to the in-app backup and restore code unless the S3 oracle shows a restore failing; then the host stops and asks the maintainer first.",
+"F47": "Restore upload limit stays 512 MiB (RequestSizeLimit on DatabaseManagementController.RestoreBackup); harness backups are far below it. No bound changed.",
+"F48": "Chart version number is bumped by /release, not here; this Request adds the history comment for the next chart version in chart/Chart.yaml. version-guard.sh therefore runs at publish, not in slice verification.",
+"F49": "Bundled Postgres default is major 19 (postgres:19-trixie) and the upgrade source default is major 18 (postgres:18-trixie): exactly one major apart, same Debian release, per ADR-213.",
+"F5": "Maintainer receives the next PostgreSQL major as ONE Renovate pull request covering every pin (chart, CI, test fixture, development config, examples, perf README), opened once all pins are ready, with no CI guard added.",
+"F50": "No REINDEX or collation note in the example docs; ci_chart.yml stays an optional check and the host runs the upgrade harness locally before the push.",
+"F51": "The kind harness is existing infrastructure outside the default CI suite (ci_chart.yml optional, run locally); S3 adds scenarios to it, not to any default suite.",
+"F52": "Renovate (renovate@45.6.4, platform local) runs over a scratch copy of the candidate, once as extract and once as lookup with every bundled pin rewound one major",
+"F53": "Extract: the eight files each yield postgres with the chart tag; lookup: one update per pin to the chart tag, one releaseTimestamp, one branchName",
+"F54": "Leaving any pin on -alpine, or the examples compose ignored, or the perf README untracked, turns it red",
+"F55": "Same tag, same readiness: minimumReleaseAge is judged on the tag timestamp, so every pin on the one string <major>-trixie ripens at the same instant and lands in the one Postgres group PR; this replaces the -alpine pins whose tag aged apart.",
+"F56": "Track the examples compose by un-ignoring examples only for Postgres: set ignorePaths to the config:recommended list without **/examples/**, plus a packageRule disabling every dep in examples/** except postgres, so other example images get no automerged PRs.",
+"F57": "Track the perf README and values-enterprise.yaml with the existing regex managers: the pin regex matches -trixie and adds Lighthouse.EndToEndTests/perf/README.md; the postgres-bundled manager adds chart/values-enterprise.yaml.",
+"F58": "Oracle runs Renovate itself (pinned renovate@45.6.4 via npx) on a scratch copy of the candidate: extract mode proves every expected file yields depName postgres, datasource docker, tag equal to the chart tag; lookup mode with pins rewound one major proves one update per pin to the same tag, same releaseTimestamp and same branchName. Lives in tests/platform (no CI workflow runs it, and Renovate ignores **/tests/**). Rejected: a .github/scripts test, which ci_workflow-scripts.yml runs and so would be the CI guard the maintainer declined.",
+"F59": "Upgrade source and template constants stay maintainer edits inside the same group PR: Renovate cannot set a value to the previous value of another dep, and the existing defaults-agree step and version-guard keep them honest.",
+"F6": "Chart postgres:19-trixie with upgrade source postgres:18-trixie; upgrade harness and acceptance feature moved to 18 to 19; kubernetes docs; Renovate config plus pin alignment to <major>-trixie; Renovate tracking of examples compose and perf README.",
+"F60": "Postgres group rule already groups datasource docker depName postgres with automerge false.",
+"F61": "Pin regex manager: -alpine becomes -trixie, perf README added to its file patterns.",
+"F62": "Bundled chart manager: add chart/values-enterprise.yaml, which the helm-values manager does not match.",
+"F63": "Its ignorePaths include **/examples/**; override with the same list minus examples plus a rule disabling non-postgres example deps, so its docker-compose manager tracks the example.",
+"F64": "CI database pin moves to 19-trixie.",
+"F65": "Testcontainers pin moves to 19-trixie; one string literal.",
+"F66": "Local development command pin moves to 19-trixie.",
+"F67": "Migration script pin moves to 19-trixie.",
+"F68": "Example moves to 19-trixie for new setups; volume path already /var/lib/postgresql.",
+"F69": "Perf README pin moves to 19-trixie and becomes Renovate-tracked.",
+"F7": "No CI guard that fails when Postgres pins disagree, because the maintainer chose a Renovate configuration change instead.",
+"F70": "Example paragraph names the example major; moves to 19, no REINDEX note.",
+"F71": "Pin or its tracking moves to <major>-trixie, major 19.",
+"F72": "Group rule and managers read the new tag form and files.",
+"F73": "Pin written as 19-trixie.",
+"F74": "No dependency, boundary or ownership law of the code is reachable: config pins and Renovate rules only.",
+"F75": "Producer pins and the Renovate config change in the same commit of one repository; the slice oracle feeds the real files to the real Renovate.",
+"F76": "Per file: renovate.json, appsettings.Development.json (JSON), ci_verifypostgres.yml, docker-compose.yml (YAML), Create-Migration.ps1 (script, no types), perf/README.md and configuration.md (prose) hold no type; PostgresContainerFixture.cs holds one type (static class PostgresContainerFixture). No split-now move.",
+"F77": "Renovate run over the repository files (the maintainer receives its PR)",
+"F78": "renovate.json rules and managers read the pin files; pin files depend on nothing; the chart values stay the source of the major",
+"F79": "Docker Hub unreachable or rate limited, or lookup returns no update",
+"F8": "No change to the in-app backup/restore feature itself beyond observing it works across 18 to 19; no change to chart upgrade mechanism design (ADR-213 one major per release stays).",
+"F80": "Oracle reports setup_failed, never a pass",
+"F81": "Renovate extract: per file, the postgres deps with currentValue, datasource, depType",
+"F82": "future Renovate behaviour changes",
+"F83": "Renovate lookup with pins rewound one major: per dep newValue, releaseTimestamp, branchName",
+"F84": "Docker Hub retagging after the run",
+"F85": "Every Renovate-extracted postgres dep except the chart upgrade source has the tag of chart postgresql.image, and the set of files yielding one is exactly: chart/values.yaml, chart/values-enterprise.yaml, ci_verifypostgres.yml, PostgresContainerFixture.cs, appsettings.Development.json, Create-Migration.ps1, examples/postgres/docker-compose.yml, perf/README.md.",
+"F86": "candidate tree, extract mode",
+"F87": "The pin set is a closed list of eight files.",
+"F88": "When the newest Postgres major is one above the pins, every bundled-major pin gets one update to the same tag with the same releaseTimestamp and the same branchName, so they open as one PR.",
+"F89": "pins rewound to 18-trixie, lookup mode",
+"F9": "Automatic REINDEX or data migration tooling for compose volumes created on alpine; only a docs note is under discussion (Open question).",
+"F90": "falsifier: one pin left on -alpine gives a different tag and timestamp",
+"F91": "One real registry lookup; the domain is the closed pin list against the real Docker Hub tags.",
+"F92": "Next major as one Renovate PR",
+"F93": "No pin outside the one tag; extract oracle",
+"F94": "Rewound lookup builds the grouped update set",
+"F95": "Renovate run on the repository files is the maintainer-facing producer of the PR",
+"F96": "Negates: Renovate judges age per tag timestamp. Renovate changes age or grouping semantics",
+"F97": "One tag string across pins",
+"F98": "A split PR the maintainer merges together",
+"F99": "A pin silently left behind"
+},
+"product": {
+"decisions": [
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F10"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F11"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F12"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F13"
+},
+{
+"status": {
+"kind": "Proposed"
+},
+"text": "F14"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F228"
+},
+{
+"status": {
+"kind": "Proposed"
+},
+"text": "F229"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F17"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F18"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F19"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F20"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F33"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F34"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F35"
+}
+],
+"journey": [
+{
+"emotion": "F25",
+"step": "F24"
+},
+{
+"emotion": "F25",
+"step": "F26"
+},
+{
+"emotion": "F25",
+"step": "F27"
+}
+],
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+}
+],
+"scope_in": [
+"F6"
+],
+"scope_out": [
+"F7",
+"F8",
+"F9"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F28",
+"promises": [
+"P1"
+]
+},
+{
+"id": "S2",
+"observation": "F29",
+"promises": [
+"P3"
+],
+"work": {
+"size": "S",
+"value": "F30"
+}
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S3",
+"observation": "F31",
+"promises": [
+"P2"
+],
+"work": {
+"size": "S",
+"value": "F32"
+}
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6739-chart-postgres-19",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}
