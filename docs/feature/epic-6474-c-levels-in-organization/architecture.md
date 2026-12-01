@@ -3006,6 +3006,46 @@ Changed
 New file; its only reader is LevelsController PUT levels/{level}/names; LevelNames stays the application carrier, and the wire field names (unitSingular, unitPlural, itemSingular, itemPlural) are unchanged
 ```
 
+acceptance test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/TwoLevelsFromTerminologyTest\.cs\:1
+
+Migrated
+
+```text
+Its rename through Terminology after the upgrade now goes through the levels, since PUT terminology refuses the structure keys once the levels exist; its promise (same words on every screen) is unchanged
+```
+
+unit test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Application\/Structure\/LevelAdministrationServiceTest\.cs\:1
+
+Migrated
+
+```text
+Follows the Rename signature and its outcomes (NameMissing, ChangedMeanwhile, NotFound)
+```
+
+unit test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Application\/Structure\/TerminologyWordsTest\.cs\:1
+
+Migrated
+
+```text
+Tests of the removed TerminologyWords.With and RenameTheLevelsOf are deleted with them
+```
+
+unit test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Domain\/Structure\/OrganisationStructureTest\.cs\:1
+
+Migrated
+
+```text
+Follows the new Rename and NameMissing signatures
+```
+
 ##### Agreement
 
 PUT api\/latest\/terminology

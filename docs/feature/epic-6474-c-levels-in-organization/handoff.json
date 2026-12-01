@@ -832,7 +832,7 @@
 "C": 2,
 "D": 14,
 "E": 15,
-"F": 730,
+"F": 734,
 "K": 8,
 "L": 10,
 "N": 5,
@@ -2429,6 +2429,30 @@
 "kind": "http request body",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/LevelRenameRequest.cs:1",
 "reason": "F723"
+},
+{
+"decision": "Migrated",
+"kind": "acceptance test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/TwoLevelsFromTerminologyTest.cs:1",
+"reason": "F731"
+},
+{
+"decision": "Migrated",
+"kind": "unit test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelAdministrationServiceTest.cs:1",
+"reason": "F732"
+},
+{
+"decision": "Migrated",
+"kind": "unit test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/TerminologyWordsTest.cs:1",
+"reason": "F733"
+},
+{
+"decision": "Migrated",
+"kind": "unit test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/Structure/OrganisationStructureTest.cs:1",
+"reason": "F734"
 }
 ],
 "laws": [
@@ -3857,6 +3881,10 @@
 "F729": "A word equal to its default answered as its default text instead of empty, if screens read both alike; the test compares value and default.",
 "F73": "500 from the host; the transaction rolls back; the UI keeps the dialog with Could not save. Try again.",
 "F730": "PUT api/latest/terminology refuses any entry whose key names a level once the levels exist (StructureRead Migrated): 400 terminology-key-on-level listing every such key in the request and saying Rename a level with PUT api/latest/levels/{level}/names; nothing of the request is saved. Before the upgrade has built the levels the eight rows are still the only owner of those words, so PUT terminology writes them as before (the start-up step then seeds the levels from them). TerminologyService.UpdateTerminology returns TerminologyUpdateOutcome {Updated, KeysNameALevel(keys)} (Application/TerminologyUpdateOutcome.cs) instead of void and its level-renaming path is removed. GET terminology/all marks each entry with namesALevel (from TerminologyWords.NamesALevel), a read-only mark: a value sent back on PUT is ignored. The Terminology list hides entries with namesALevel, so the frontend holds no copy of the eight keys.",
+"F731": "Its rename through Terminology after the upgrade now goes through the levels, since PUT terminology refuses the structure keys once the levels exist; its promise (same words on every screen) is unchanged",
+"F732": "Follows the Rename signature and its outcomes (NameMissing, ChangedMeanwhile, NotFound)",
+"F733": "Tests of the removed TerminologyWords.With and RenameTheLevelsOf are deleted with them",
+"F734": "Follows the new Rename and NameMissing signatures",
 "F74": "GET levels before the structure exists (NotMigrated)",
 "F75": "503 levels-not-built with a message saying the start-up step builds them; the box shows its failure look",
 "F76": "GET api/latest/levels: the ordered list of levels with key, ordinal, unit singular/plural, item singular/plural (and from S4 the count of units on the level)",
