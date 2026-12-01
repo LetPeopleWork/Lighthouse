@@ -12,24 +12,12 @@ export interface IUpgradeNotesService {
 	dismissTypeOnBothLevels(connectionId: number, type: string): Promise<void>;
 }
 
-/**
- * The levels, and the upgrade notes where the service offers them: a level service that offers no notes, such as
- * a double that only answers the levels, has nothing for the After the upgrade box to show.
- */
-export interface ILevelService extends Partial<IUpgradeNotesService> {
+/** The levels of the organisation's structure, and what the upgrade left for a System Admin to act on. */
+export interface ILevelService extends IUpgradeNotesService {
 	getLevels(): Promise<ILevel[]>;
 }
 
-export const offersUpgradeNotes = (
-	levelService: ILevelService,
-): levelService is ILevelService & IUpgradeNotesService =>
-	levelService.getUpgradeNotes !== undefined &&
-	levelService.dismissTypeOnBothLevels !== undefined;
-
-export class LevelService
-	extends BaseApiService
-	implements ILevelService, IUpgradeNotesService
-{
+export class LevelService extends BaseApiService implements ILevelService {
 	public getLevels(): Promise<ILevel[]> {
 		return this.withErrorHandling(async () => {
 			const response = await this.apiService.get<unknown>("/levels");

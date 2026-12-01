@@ -15,10 +15,7 @@ import type {
 } from "../../../models/Levels/UpgradeNotes";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import {
-	type IUpgradeNotesService,
-	offersUpgradeNotes,
-} from "../../../services/Api/LevelService";
+import type { IUpgradeNotesService } from "../../../services/Api/LevelService";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { fireAndForget } from "../../../utils/fireAndForget";
 
@@ -180,12 +177,7 @@ const UpgradeNotesOfASystemAdmin: React.FC<{
 const UpgradeNotesBox: React.FC = () => {
 	const rbac = useRbac();
 	const { levelService } = useContext(ApiServiceContext);
-	if (
-		rbac.isLoading ||
-		rbac.loadFailed ||
-		!rbac.isSystemAdmin ||
-		!offersUpgradeNotes(levelService)
-	) {
+	if (rbac.isLoading || rbac.loadFailed || !rbac.isSystemAdmin) {
 		return null;
 	}
 
