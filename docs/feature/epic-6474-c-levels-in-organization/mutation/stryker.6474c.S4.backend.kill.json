@@ -1,0 +1,41 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs",
+      "**/Modules/OrganisationSetup/Domain/Structure/LevelRemovalOutcome.cs",
+      "**/Modules/OrganisationSetup/Domain/Structure/LevelAddOutcome.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/LevelAddBack.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/LevelTerminologyRows.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/TerminologyWords.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQuery.cs",
+      "**/Modules/OrganisationSetup/Application/TerminologyService.cs",
+      "**/Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/LevelUnitCount.cs",
+      "**/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigrator.cs",
+      "**/API/LevelsController.cs",
+      "**/API/Helpers/UnitRefusals.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Lighthouse.Backend.Tests.Acceptance.OneStructure|FullyQualifiedName~Lighthouse.Backend.Tests.API.Helpers.UnitRefusalsTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup|FullyQualifiedName~Lighthouse.Backend.Tests.API.LevelsControllerTest|FullyQualifiedName~Lighthouse.Backend.Tests.API.LevelsControllerLevelAboveTest|FullyQualifiedName~Lighthouse.Backend.Tests.API.PortfoliosControllerTest|FullyQualifiedName~Lighthouse.Backend.Tests.Contracts.LevelRemovedWireContractTest)&FullyQualifiedName!~IntegrationTest&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Tests.Architecture&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
