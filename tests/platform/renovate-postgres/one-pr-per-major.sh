@@ -51,30 +51,34 @@ SCRATCH=""
 # --- reporting ------------------------------------------------------------------------------------------------
 
 fail_check() { # WHAT WHY HOW
-  echo "  FAIL: $1"
-  echo "        why it matters: $2"
-  echo "        to fix: $3"
+  local what="$1" why="$2" how="$3"
+  echo "  FAIL: $what"
+  echo "        why it matters: $why"
+  echo "        to fix: $how"
   ASSERTIONS_FAILED=$((ASSERTIONS_FAILED + 1))
   SCENARIO_FAILED=1
 }
 
 setup_failed() { # WHAT
-  echo "  SETUP FAILED: $1"
+  local what="$1"
+  echo "  SETUP FAILED: $what"
   SETUP_FAILED=$((SETUP_FAILED + 1))
   SCENARIO_FAILED=1
 }
 
 scenario() { # TITLE
+  local title="$1"
   SCENARIO_FAILED=0
   BODY_RAN=0
-  echo "scenario: $1"
+  echo "scenario: $title"
 }
 
 # A scenario counts as observed only when its checks ran and every one passed.
 check() { # READY CHECK_FUNCTION
-  [[ $1 -eq 1 ]] || return 0
+  local ready="$1" check_function="$2"
+  [[ $ready -eq 1 ]] || return 0
   BODY_RAN=1
-  "$2"
+  "$check_function"
 }
 
 end_scenario() {
@@ -99,25 +103,26 @@ need_tools() {
 }
 
 copy_candidate_into() { # DIR  (every file of the candidate tree, tracked or new, none ignored)
+  local dir="$1"
   (
     cd "$ROOT" || exit 1
     git ls-files --cached --others --exclude-standard -z \
       | while IFS= read -r -d '' file; do [[ -e "$file" ]] && printf '%s\0' "$file"; done \
       | tar --null -T - -cf -
-  ) | tar -C "$1" -xf -
+  ) | tar -C "$dir" -xf -
 }
 
 copy_candidate_for_lookup_into() { # DIR  (only what the lookup needs: the config, the pin files, the examples)
-  local file
-  mkdir -p "$1"
+  local dir="$1" file
+  mkdir -p "$dir"
   for file in renovate.json "${PIN_FILES[@]}"; do
     [[ -f "$SCRATCH/candidate/$file" ]] || continue
-    mkdir -p "$1/$(dirname "$file")"
-    cp "$SCRATCH/candidate/$file" "$1/$file"
+    mkdir -p "$dir/$(dirname "$file")"
+    cp "$SCRATCH/candidate/$file" "$dir/$file"
   done
   if [[ -d "$SCRATCH/candidate/examples" ]]; then
-    mkdir -p "$1/examples"
-    cp -R "$SCRATCH/candidate/examples/." "$1/examples/"
+    mkdir -p "$dir/examples"
+    cp -R "$SCRATCH/candidate/examples/." "$dir/examples/"
   fi
 }
 
@@ -126,17 +131,17 @@ chart_postgres_tag() { # the tag of postgresql.image, the source of the bundled 
 }
 
 rewind_every_pin_one_major() { # DIR MAJOR  (a pin on the bundled major moves to the major below, its variant kept)
-  local file
+  local dir="$1" major="$2" file
   for file in "${PIN_FILES[@]}"; do
-    [[ -f "$1/$file" ]] && sed -i -E "s/postgres:$2-([a-z]+)/postgres:$(($2 - 1))-\\1/g" "$1/$file"
+    [[ -f "$dir/$file" ]] && sed -i -E "s/postgres:$major-([a-z]+)/postgres:$((major - 1))-\\1/g" "$dir/$file"
   done
 }
 
 run_renovate() { # DIR MODE LOGFILE
-  local var
+  local dir="$1" mode="$2" log="$3" var
   for var in $(env | awk -F= '/^RENOVATE_/ { print $1 }') GITHUB_COM_TOKEN; do unset "$var"; done
-  (cd "$1" && LOG_LEVEL=debug LOG_FORMAT=json npx --yes --package "$RENOVATE_VERSION" -- \
-    renovate --platform=local --dry-run="$2" >"$3" 2>"$3.err")
+  (cd "$dir" && LOG_LEVEL=debug LOG_FORMAT=json npx --yes --package "$RENOVATE_VERSION" -- \
+    renovate --platform=local --dry-run="$mode" >"$log" 2>"$log.err")
   # Renovate exits non-zero on a host Node it has not been released for, so the log, not the exit code, is the evidence.
 }
 
@@ -169,8 +174,8 @@ EXAMPLE_IMAGES_BEYOND_POSTGRES='select(.msg=="packageFiles with updates") | .con
   | .value[] | select(.packageFile | startswith("examples/")) | .packageFile as $f | .deps[]
   | select(.depName != "postgres") | [$f, .depName] | @tsv'
 
-pins_in() { jq -r "$EXTRACTED_PINS" "$1"; }
-lookups_in() { jq -r "$LOOKED_UP_PINS" "$1"; }
+pins_in() { local log="$1"; jq -r "$EXTRACTED_PINS" "$log"; }
+lookups_in() { local log="$1"; jq -r "$LOOKED_UP_PINS" "$log"; }
 
 lookup_could_not_be_done() { # LOGFILE -> prints the reason, returns 0 when the lookup is not a usable observation
   local log="$1" lines

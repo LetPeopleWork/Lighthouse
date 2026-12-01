@@ -463,9 +463,12 @@ carries a `// biome-ignore lint/plugin: <reason>`.
   maintainer chose not to add a cross-file check.
 - **A new top-level directory of non-C# scripts goes into `sonar.exclusions`** (`ci_backend.yml`).
   The backend scanner indexes everything that is not excluded, so a Python or shell helper can fail the
-  backend gate. `.ps1` files under `Lighthouse.Backend/` are still analysed: use `Write-Output`,
+  backend gate. `tests/` is **not** excluded: a shell script there is analysed, and Sonar's S7679 wants
+  every positional parameter (`$1`, `$2`) copied into a named `local` first (`local dir="$1"`) before
+  use. `.ps1` files under `Lighthouse.Backend/` are still analysed: use `Write-Output`,
   `$null -eq $x`, no trailing whitespace, and invoke hyphenated binaries via `& $name`. Not automated
-  because: no local PowerShell analyzer matches Sonar's.
+  because: no local PowerShell or shell analyzer matches Sonar's, and a `$1` regex is noisy (it hits
+  echo lines Sonar accepts and misses the `sed`/`jq` lines it flags).
 - **A new real-API test suite is path-scoped**: add `classify_x` in `path-classifier.sh`,
   `[Category("XIntegration")]`, the output in `ci_changes.yml` and the input in `ci_backend.yml`, and
   mirror it in `dev-test.{sh,ps1}`. Not automated because: it is wiring across workflow files.
