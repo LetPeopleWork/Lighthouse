@@ -1,0 +1,38 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/LevelNames.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/TerminologyWords.cs",
+      "**/Modules/OrganisationSetup/Application/TerminologyService.cs",
+      "**/Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs",
+      "**/Modules/OrganisationSetup/Domain/Structure/RenameOutcome.cs",
+      "**/Modules/OrganisationSetup/Domain/Structure/TermPair.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs",
+      "**/API/LevelsController.cs",
+      "**/API/TerminologyController.cs",
+      "**/API/DTO/LevelRenameRequest.cs",
+      "**/Models/TerminologyEntry.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Lighthouse.Backend.Tests.Acceptance.OneStructure.RenameLevelTest|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup|FullyQualifiedName~Lighthouse.Backend.Tests.API.LevelsControllerTest|FullyQualifiedName~Lighthouse.Backend.Tests.API.TerminologyControllerTest|FullyQualifiedName~Lighthouse.Backend.Tests.Models.TerminologyEntryTest|FullyQualifiedName~Lighthouse.Backend.Tests.Contracts.TerminologyKeyOnLevelWireContractTest)&FullyQualifiedName!~IntegrationTest&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Tests.Architecture&FullyQualifiedName!~Integration.Containers",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
