@@ -1,0 +1,25 @@
+{
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "vitest": {
+    "configFile": "../docs/feature/epic-6474-c-levels-in-organization/mutation/vitest.stryker.mutation.S2.ts"
+  },
+  "reporters": ["clear-text", "progress", "json"],
+  "coverageAnalysis": "perTest",
+  "concurrency": 2,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "disableTypeChecks": false,
+  "ignorePatterns": ["/dist", "/coverage", "/playwright-report", "/reports"],
+  "mutate": [
+    "src/pages/Settings/Organization/UpgradeNotesBox.tsx",
+    "src/models/Levels/UpgradeNotes.ts",
+    "src/services/Api/LevelService.ts:28-47"
+  ],
+  "thresholds": { "high": 90, "low": 80, "break": 0 },
+  "jsonReporter": { "fileName": "reports/mutation/stryker-6474c-S2-frontend.json" },
+  "incremental": true,
+  "incrementalFile": "reports/mutation/stryker-incremental-6474c-S2.json",
+  "tempDirName": ".stryker-tmp-6474c-S2"
+}
