@@ -141,14 +141,16 @@ const useLevelRenaming = (askForTheLevelsAgain: () => void) => {
 	const { levelService } = useContext(ApiServiceContext);
 	const { refetchTerminology } = useTerminology();
 	const reportUsage = useUsageDataReporter();
-	const [renamed, setRenamed] = useState<ILevel | undefined>(undefined);
+	const [levelBeingRenamed, setLevelBeingRenamed] = useState<
+		ILevel | undefined
+	>(undefined);
 
 	const isSystemAdmin =
 		!rbac.isLoading && !rbac.loadFailed && rbac.isSystemAdmin;
 	const renaming: LevelRenaming | undefined = isSystemAdmin
 		? {
 				isPremium: licenseStatus?.canUsePremiumFeatures ?? true,
-				onEdit: setRenamed,
+				onEdit: setLevelBeingRenamed,
 			}
 		: undefined;
 
@@ -161,18 +163,17 @@ const useLevelRenaming = (askForTheLevelsAgain: () => void) => {
 
 	return {
 		renaming,
-		renamed,
+		levelBeingRenamed,
 		saveTheRename,
-		stopRenaming: () => setRenamed(undefined),
+		stopRenaming: () => setLevelBeingRenamed(undefined),
 	};
 };
 
 /** The levels Lighthouse holds, in the words the organisation gave them; a System Admin renames them here. */
 const LevelsBox: React.FC = () => {
 	const levels = useLevels();
-	const { renaming, renamed, saveTheRename, stopRenaming } = useLevelRenaming(
-		levels.askAgain,
-	);
+	const { renaming, levelBeingRenamed, saveTheRename, stopRenaming } =
+		useLevelRenaming(levels.askAgain);
 
 	if (levels.isFailed) {
 		return (
@@ -193,10 +194,10 @@ const LevelsBox: React.FC = () => {
 				)}
 				<LevelTable levels={levels.answer ?? []} renaming={renaming} />
 			</WidgetBody>
-			{renamed && (
+			{levelBeingRenamed && (
 				<RenameLevelDialog
-					level={renamed}
-					onSave={(names) => saveTheRename(renamed, names)}
+					level={levelBeingRenamed}
+					onSave={(names) => saveTheRename(levelBeingRenamed, names)}
 					onClose={stopRenaming}
 				/>
 			)}
