@@ -3,7 +3,8 @@
 "B": 3,
 "C": 2,
 "D": 14,
-"F": 442,
+"E": 15,
+"F": 472,
 "K": 8,
 "L": 10,
 "N": 5,
@@ -2152,6 +2153,130 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F444",
+"promises": [
+"P1"
+],
+"text": "F443"
+},
+{
+"id": "E2",
+"lacuna": "F446",
+"promises": [
+"P1"
+],
+"text": "F445"
+},
+{
+"id": "E3",
+"lacuna": "F448",
+"promises": [
+"P1"
+],
+"text": "F447"
+},
+{
+"id": "E4",
+"lacuna": "F450",
+"promises": [
+"P1"
+],
+"text": "F449"
+},
+{
+"id": "E5",
+"lacuna": "F452",
+"promises": [
+"P2"
+],
+"text": "F451"
+},
+{
+"id": "E6",
+"lacuna": "F454",
+"promises": [
+"P2"
+],
+"text": "F453"
+},
+{
+"id": "E7",
+"lacuna": "F456",
+"promises": [
+"P2"
+],
+"text": "F455"
+},
+{
+"id": "E8",
+"lacuna": "F458",
+"promises": [
+"P3"
+],
+"text": "F457"
+},
+{
+"id": "E9",
+"lacuna": "F460",
+"promises": [
+"P3"
+],
+"text": "F459"
+},
+{
+"id": "E10",
+"lacuna": "F462",
+"promises": [
+"P3"
+],
+"text": "F461"
+},
+{
+"id": "E11",
+"lacuna": "F464",
+"promises": [
+"P3"
+],
+"text": "F463"
+},
+{
+"id": "E12",
+"lacuna": "F466",
+"promises": [
+"P4"
+],
+"text": "F465"
+},
+{
+"id": "E13",
+"lacuna": "F468",
+"promises": [
+"P4"
+],
+"text": "F467"
+},
+{
+"id": "E14",
+"lacuna": "F470",
+"promises": [
+"P4"
+],
+"text": "F469"
+},
+{
+"id": "E15",
+"lacuna": "F472",
+"promises": [
+"P4"
+],
+"text": "F471"
+}
+]
+},
 "facts": {
 "F1": "Epic 6474 feature C: slices 05, 05b, 06 and 15 of docs/feature/epic-6474-one-structure, as agreed in the slice walk-through of 2026-11-27 (feature-delta.md, 'Slice walk-through at the start of DELIVER'). Organization shows the two levels on a tab renamed 'Structure & terms'; System Admins see an 'After the upgrade' notice; a System Admin with Premium renames a level's unit and item there; an empty level 2 can be removed and added back.",
 "F10": "Maintainer, 2026-11-27: Teams only is removing the empty level 2, not a switch; the hidden-level API of A-D17 (404 level-switched-off), refresh pauses for hidden units and the off-level row on Connection mapping fall away.",
@@ -2531,9 +2656,39 @@
 "F440": "one transaction per attempt: insert the Portfolio and ExecuteUpdate the token, rolled back unless one row is affected; on a lost CAS the next attempt re-reads token and level 2 (at most 2 retries, MAX_RETRIES), then 409 level-changed-meanwhile; level 2 gone refuses 409 level-removed",
 "F441": "Portfolio create retry re-reads the token but keeps the level 2 it read first: quint run finds a Portfolio while level 2 is removed (mutants/level_removal_retry_stale_level.qnt).",
 "F442": "With the bounded create retry modelled: quint run 20000 samples and quint verify to 8 steps found no violation of noPortfolioWithoutLevel2 and retriesBounded; all three mutants (create without CAS, removal without CAS, retry with a stale level read) are found violating.",
+"F443": "As a signed-in user I open Organization and see the tab named 'Structure & terms' (no longer 'Terminology'), with a Levels box above the Terminology list saying 'Your organization has two levels.'",
+"F444": "An oracle on the box text does not see tab naming, order of box versus list, or what a non-admin user sees.",
+"F445": "Each level row shows its number, unit (singular · plural), item (singular · plural) in my configured words, and 'Where the work is done' for level 1 or 'Groups the level below' for level 2; there is no types column and, for a read-only viewer, no Edit.",
+"F446": "Does not see custom terminology renders, or that words stay the configured ones rather than defaults.",
+"F447": "While levels load the box is dimmed under a small spinner and shows no level names; if loading fails it reads 'Could not load the levels.' with a Try again that works.",
+"F448": "Does not see a slow connection showing stale or empty-looking names, or that Try again actually recovers.",
+"F449": "Any signed-in user, not only admins, can read the levels from GET /api/latest/levels.",
 "F45": "Already computes the types on both levels of a connection; the upgrade notes read it instead of recording the overlap at upgrade.",
+"F450": "Does not see access for a non-admin, non-premium user or an unauthenticated refusal.",
+"F451": "A System Admin sees an 'After the upgrade' box on Structure & terms above Levels; a unit reading no item types gives a line naming unit and connection with a button to that unit's settings, which disappears by itself once a type is ticked and has no dismiss.",
+"F452": "Does not see the line leaving after ticking a type in the real settings, or lack of a Dismiss control.",
+"F453": "A type that sits on both levels of a connection gives the line 'On {connection}, {type} is a {work item} type and a {feature} type...' in configured words; Dismiss hides it for all admins, not just me.",
+"F454": "Does not see a second admin's view after dismiss, or exact wording with renamed terms.",
+"F455": "With no lines, or while loading, there is no box; if the notes fail to load a single line reads 'Could not load the upgrade notes.' with Try again; non-admin users never see the box.",
+"F456": "Does not see a non-admin session, or the loading look versus an empty box.",
+"F457": "A Premium System Admin clicks Edit on a level row, gets a 'Rename level N' dialog with unit and item singular and plural; one save publishes one LevelRenamed and every screen then shows the new words.",
+"F458": "Does not see screens beyond the Levels box adopting the words, or exactly one event per save.",
+"F459": "In the rename dialog an empty field disables Save with 'Needs a name'; a failed save keeps the dialog open showing 'Could not save. Try again.'",
 "F46": "Feature B stores the needs-item-types mark and every save clears it; the notes derive their needs-a-type lines from it, so a line leaves by itself without a second record.",
+"F460": "Does not see whether typed input survives the failed save.",
+"F461": "On the free tier Edit is disabled with the same Premium explanation the Terminology list shows; users who are not System Admins see no Edit at all.",
+"F462": "Does not see explanation text parity with the Terminology list or role-based hiding for a Premium non-admin.",
+"F463": "The Terminology list no longer lists Team(s), Work Item(s), Portfolio(s), Feature(s); PUT /terminology refuses those eight terms; level names are written via PUT /levels/{id}/names, requiring Premium and System Admin.",
+"F464": "Does not see direct API refusal for each of the eight terms, or refusal for non-admin and free-tier callers on the levels endpoint.",
+"F465": "A System Admin on any licence sees Remove for level 2; while it holds Portfolios Remove is disabled with 'Delete the {n} {Portfolios} first to remove this level.' using the right count and configured word.",
+"F466": "Does not see free-tier admins, or count updating after deleting Portfolios.",
+"F467": "With level 2 empty, Remove asks 'Remove the {Portfolio} level? Lighthouse then shows {Teams} only.'; cancelling changes nothing; confirming leaves the Levels box showing level 1 only.",
+"F468": "Does not see that cancel leaves state unchanged after reload.",
+"F469": "After removal the box offers '+ Add a level above {Teams}', free on every licence, and using it brings back level 2 with Portfolio, Portfolios, Feature, Features.",
 "F47": "LevelFreshnessService is the closest owner of level writes but answers freshness only and is also the scheduler policy (IDataFreshnessPolicy); folding naming and the level lifecycle into it would mix two reasons to change. No other service writes the structure.",
+"F470": "Does not see a free-tier add, or seeded names versus previously renamed words.",
+"F471": "While level 2 is removed no screen offers Portfolios, Features or Deliveries, creating a Portfolio is refused, and Teams keep throughput, flow metrics and forecasts unchanged.",
+"F472": "Does not see every screen and navigation entry, nor numeric equality of Team metrics before and after.",
 "F48": "AppSettingStore holds one string per key; a set of (connection, type) pairs encoded into one string would need parsing and a read-modify-write race. A small table with a unique index makes a second dismissal a no-op.",
 "F49": "TerminologyController serves terms, not levels; levels are a resource of their own (GET, PUT names, DELETE, POST) and a separate controller keeps each under one route.",
 "F5": "A System Admin with Premium renames a level: an Edit button per level row opens a 'Rename level N' dialog with the unit and the item, each singular and plural; one save per level publishes one LevelRenamed and every screen then shows the new words. An empty field disables Save with 'Needs a name'; a failed save keeps the dialog open with 'Could not save. Try again.' On the free tier the Edit button is disabled with the same Premium explanation the Terminology list shows; users who are not System Admins see no Edit. The Terminology list no longer lists the eight structure terms (Team, Teams, Work Item, Work Items, Portfolio, Portfolios, Feature, Features), and PUT /terminology refuses them; level names are written through PUT /levels/{id}/names, Premium and System Admin (slice 06, ADO Story 6488).",
