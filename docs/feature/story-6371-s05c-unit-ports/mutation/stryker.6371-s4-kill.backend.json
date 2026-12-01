@@ -1,0 +1,31 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/APIHelpers.cs",
+      "**/API/TeamController.cs",
+      "**/API/TeamsController.cs",
+      "**/API/PortfolioController.cs",
+      "**/API/PortfoliosController.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTestInIsolation",
+    "test-case-filter": "(FullyQualifiedName~Tests.API.TeamControllerTest|FullyQualifiedName~Tests.API.TeamsControllerTest|FullyQualifiedName~Tests.API.PortfolioControllerTest|FullyQualifiedName~Tests.API.PortfoliosControllerTest|FullyQualifiedName~Tests.API.Helpers.ApiHelpersTest)&FullyQualifiedName!~Lighthouse.Backend.Tests.API.Integration&FullyQualifiedName!~Integration.Containers&FullyQualifiedName!~Lighthouse.Backend.Tests.Acceptance&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

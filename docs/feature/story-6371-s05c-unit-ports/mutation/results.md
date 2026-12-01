@@ -100,3 +100,28 @@ All 95 survivors and the 46 uncovered mutants are in old logic S3 moved behaviou
 - `DeliveryForecastPublishingHandler.cs`: 1 survived.
 
 They are left for the Story that next changes that logic.
+
+## S4 — the Team, Portfolio, forecast, metrics and demo controllers
+
+Run 2026-12-01 against `210f1f2a3` (S4 craft, review rework and review record), in a separate checkout of that
+commit, then one kill round on the working tree. Gate: 80 % on the backend lines the slice changed. The frontend is
+N/A because S4 changes no frontend file.
+
+| run | config | score | tested | killed | survived | no coverage |
+| --- | --- | --- | --- | --- | --- | --- |
+| S4, the 13 API files | `stryker.6371-s4.backend.json` | 59.82 % (whole files) | 607 | 460 | 147 | 105 |
+| kill round, 5 of those files | `stryker.6371-s4-kill.backend.json` | 72.63 % (whole files, 5 test classes) | 164 | 130 | 34 | — |
+
+**Lines the slice changed: 22 of 22 killed after the kill round** (14 of 22 in the first run). S4 only swapped which
+port these lines call, but the swap exposed old gaps: no test checked that a sent concurrency token is applied when
+Team or Portfolio settings are saved, the owning Team's name when the caller cannot read that Team, the Portfolio
+settings handed to the tracker for validation, the CSV-Team check against a mix of CSV and other Teams, or the
+asynchronous Portfolio-by-id helper. Eight tests now pin them. The kill round shows `APIHelpers.cs:31` as uncovered
+only because its filter leaves out the metrics controller tests, which killed it in the first run.
+
+### Survivors outside the slice's lines
+
+The survivors and uncovered mutants are in old logic the slice did not rewrite, mostly the metrics controllers'
+request validation and mapping (`TeamMetricsController.cs`, `PortfolioMetricsController.cs`), the forecast and
+suggestion controllers, and `TeamFeatureSizeMetricsController.cs`, which no test reaches. They are left for the Story
+that next changes that logic.
