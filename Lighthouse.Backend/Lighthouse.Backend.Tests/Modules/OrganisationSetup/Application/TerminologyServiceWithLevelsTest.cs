@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
@@ -24,8 +25,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
             rows = [.. TheEightKeys.Select((key, index) => new TerminologyEntry { Id = index + 1, Key = key, Value = $"Row {key}", DefaultValue = $"Default {key}" })];
             repository = new Mock<IRepository<TerminologyEntry>>();
             repository.Setup(r => r.GetAll()).Returns(() => rows);
-            repository.Setup(r => r.GetByPredicate(It.IsAny<Func<TerminologyEntry, bool>>()))
-                .Returns((Func<TerminologyEntry, bool> predicate) => rows.SingleOrDefault(predicate));
+            repository.Setup(r => r.GetByPredicate(It.IsAny<Expression<Func<TerminologyEntry, bool>>>()))
+                .Returns((Expression<Func<TerminologyEntry, bool>> predicate) => rows.SingleOrDefault(predicate.Compile()));
             structureStore = new Mock<IOrganisationStructureStore>();
         }
 

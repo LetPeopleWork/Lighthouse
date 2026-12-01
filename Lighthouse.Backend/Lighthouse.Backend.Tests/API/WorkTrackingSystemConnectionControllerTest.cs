@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Linq.Expressions;
+using System.Text.Json;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
@@ -218,8 +219,8 @@ namespace Lighthouse.Backend.Tests.API
         public async Task DeleteWorkTrackingSystemConnection_ReferencedByTeam_ReturnsConflictAsync()
         {
             repositoryMock.Setup(x => x.Exists(12)).Returns(true);
-            teamRepositoryMock.Setup(x => x.Exists(It.IsAny<Func<Team, bool>>())).Returns(true);
-            portfolioRepositoryMock.Setup(x => x.Exists(It.IsAny<Func<Portfolio, bool>>())).Returns(false);
+            teamRepositoryMock.Setup(x => x.Exists(It.IsAny<Expression<Func<Team, bool>>>())).Returns(true);
+            portfolioRepositoryMock.Setup(x => x.Exists(It.IsAny<Expression<Func<Portfolio, bool>>>())).Returns(false);
 
             var subject = CreateSubject();
 
@@ -240,8 +241,8 @@ namespace Lighthouse.Backend.Tests.API
         public async Task DeleteWorkTrackingSystemConnection_ReferencedByPortfolio_ReturnsConflictAsync()
         {
             repositoryMock.Setup(x => x.Exists(12)).Returns(true);
-            teamRepositoryMock.Setup(x => x.Exists(It.IsAny<Func<Team, bool>>())).Returns(false);
-            portfolioRepositoryMock.Setup(x => x.Exists(It.IsAny<Func<Portfolio, bool>>())).Returns(true);
+            teamRepositoryMock.Setup(x => x.Exists(It.IsAny<Expression<Func<Team, bool>>>())).Returns(false);
+            portfolioRepositoryMock.Setup(x => x.Exists(It.IsAny<Expression<Func<Portfolio, bool>>>())).Returns(true);
 
             var subject = CreateSubject();
 

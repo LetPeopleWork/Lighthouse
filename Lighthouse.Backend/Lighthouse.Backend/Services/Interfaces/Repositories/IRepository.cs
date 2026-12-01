@@ -13,7 +13,7 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
 
         T? GetById(int id);
 
-        T? GetByPredicate(Func<T, bool> predicate);
+        T? GetByPredicate(Expression<Func<T, bool>> predicate);
 
         IQueryable<T> GetAllByPredicate(Expression<Func<T, bool>> predicate);
 
@@ -27,6 +27,6 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
 
         bool Exists(int id);
 
-        bool Exists(Func<T, bool> predicate);
+        bool Exists(Expression<Func<T, bool>> predicate);
     }
 }

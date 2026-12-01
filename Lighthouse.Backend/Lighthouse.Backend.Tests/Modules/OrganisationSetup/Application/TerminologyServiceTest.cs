@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Services.Implementation;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -26,8 +27,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
                 .Returns(terminologyEntries.AsQueryable());
 
 
-            repositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Func<TerminologyEntry, bool>>()))
-                .Returns((Func<TerminologyEntry, bool> predicate) => terminologyEntries.SingleOrDefault(predicate));
+            repositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<TerminologyEntry, bool>>>()))
+                .Returns((Expression<Func<TerminologyEntry, bool>> predicate) => terminologyEntries.SingleOrDefault(predicate.Compile()));
 
             terminologyService = new TerminologyService(repositoryMock.Object);
         }

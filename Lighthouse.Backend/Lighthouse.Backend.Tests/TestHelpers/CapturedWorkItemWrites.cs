@@ -85,7 +85,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
         public WorkItem? GetById(int id) => inner.GetById(id);
 
-        public WorkItem? GetByPredicate(Func<WorkItem, bool> predicate) => inner.GetByPredicate(predicate);
+        public WorkItem? GetByPredicate(Expression<Func<WorkItem, bool>> predicate) => inner.GetByPredicate(predicate);
 
         public void Remove(int id) => inner.Remove(id);
 
@@ -105,7 +105,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
         public bool Exists(int id) => inner.Exists(id);
 
-        public bool Exists(Func<WorkItem, bool> predicate) => inner.Exists(predicate);
+        public bool Exists(Expression<Func<WorkItem, bool>> predicate) => inner.Exists(predicate);
 
         public Task Save() => inner.Save();
     }

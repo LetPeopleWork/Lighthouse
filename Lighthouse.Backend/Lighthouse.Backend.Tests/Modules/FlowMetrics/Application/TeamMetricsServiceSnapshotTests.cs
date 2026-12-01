@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Models.Metrics;
@@ -80,9 +81,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             features = new List<Feature>();
             workItemRepositoryMock.AnswersTeamReadsFrom(workItems);
             featureRepositoryMock
-                .Setup(x => x.GetByPredicate(It.IsAny<Func<Feature, bool>>()))
-                .Returns((Func<Feature, bool> pred) =>
-                    features.FirstOrDefault(pred));
+                .Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<Feature, bool>>>()))
+                .Returns((Expression<Func<Feature, bool>> pred) =>
+                    features.FirstOrDefault(pred.Compile()));
         }
 
         [TearDown]

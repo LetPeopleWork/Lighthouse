@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
@@ -272,8 +273,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var saves = 0;
             var racingRepository = new Mock<IPercentilesOverTimeSnapshotRepository>();
             racingRepository
-                .Setup(store => store.GetByPredicate(It.IsAny<Func<PercentilesOverTimeSnapshot, bool>>()))
-                .Returns((Func<PercentilesOverTimeSnapshot, bool> predicate) => storedByTheOtherCopy.Find(row => predicate(row)));
+                .Setup(store => store.GetByPredicate(It.IsAny<Expression<Func<PercentilesOverTimeSnapshot, bool>>>()))
+                .Returns((Expression<Func<PercentilesOverTimeSnapshot, bool>> predicate) => storedByTheOtherCopy.Find(row => predicate.Compile()(row)));
             racingRepository
                 .Setup(store => store.Save())
                 .Returns(() => ++saves == 1

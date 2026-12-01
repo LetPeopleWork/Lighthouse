@@ -113,8 +113,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             workItemRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>()))
                 .Returns((Expression<Func<WorkItem, bool>> predicate) => workItems.Where(predicate.Compile()).AsQueryable());
-            workItemRepositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Func<WorkItem, bool>>()))
-                .Returns((Func<WorkItem, bool> predicate) => workItems.SingleOrDefault(predicate));
+            workItemRepositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>()))
+                .Returns((Expression<Func<WorkItem, bool>> predicate) => workItems.SingleOrDefault(predicate.Compile()));
             workItemRepositoryMock.Setup(x => x.Add(It.IsAny<WorkItem>()))
                 .Callback((WorkItem item) => workItems.Add(item));
             teamRepositoryMock.Setup(x => x.GetAll()).Returns(() => teams);
@@ -268,7 +268,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
 
-            featureRepositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Func<Feature, bool>>())).Returns((Func<Feature, bool> predicate) => features.SingleOrDefault(predicate));
+            featureRepositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<Feature, bool>>>())).Returns((Expression<Func<Feature, bool>> predicate) => features.SingleOrDefault(predicate.Compile()));
 
             var subject = CreateSubject();
             await subject.UpdateFeaturesForPortfolio(Known(project));
@@ -992,7 +992,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var feature = new Feature(team, 12) { ReferenceId = "12", ParentReferenceId = "1886" };
             var parentFeature = new Feature { ReferenceId = "1886" };
 
-            featureRepositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Func<Feature, bool>>())).Returns((Func<Feature, bool> _) => null);
+            featureRepositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<Feature, bool>>>())).Returns((Expression<Func<Feature, bool>> _) => null);
 
             SetupWorkForFeature(feature, 1, 0, team);
 
@@ -1015,7 +1015,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var feature = new Feature(team, 12) { ReferenceId = "12", ParentReferenceId = "1886" };
             var parentFeature = new Feature { ReferenceId = "1886" };
 
-            featureRepositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Func<Feature, bool>>())).Returns((Func<Feature, bool> predicate) => new List<Feature> { parentFeature }.SingleOrDefault(predicate));
+            featureRepositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<Feature, bool>>>())).Returns((Expression<Func<Feature, bool>> predicate) => new List<Feature> { parentFeature }.SingleOrDefault(predicate.Compile()));
 
             SetupWorkForFeature(feature, 1, 0, team);
 
@@ -2400,8 +2400,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             theStoredIssueAbove.IsParentFeature = true;
             List<Feature> everythingStored = [theStoredFeature, theStoredIssueAbove];
             featureRepositoryMock
-                .Setup(repository => repository.GetByPredicate(It.IsAny<Func<Feature, bool>>()))
-                .Returns((Func<Feature, bool> predicate) => everythingStored.SingleOrDefault(predicate));
+                .Setup(repository => repository.GetByPredicate(It.IsAny<Expression<Func<Feature, bool>>>()))
+                .Returns((Expression<Func<Feature, bool>> predicate) => everythingStored.SingleOrDefault(predicate.Compile()));
 
             TheTrackerCanBeScanned();
 
@@ -2448,8 +2448,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             theStoredIssueAbove.IsParentFeature = true;
             List<Feature> everythingStored = [theStoredFeature, theStoredIssueAbove];
             featureRepositoryMock
-                .Setup(repository => repository.GetByPredicate(It.IsAny<Func<Feature, bool>>()))
-                .Returns((Func<Feature, bool> predicate) => everythingStored.SingleOrDefault(predicate));
+                .Setup(repository => repository.GetByPredicate(It.IsAny<Expression<Func<Feature, bool>>>()))
+                .Returns((Expression<Func<Feature, bool>> predicate) => everythingStored.SingleOrDefault(predicate.Compile()));
 
             TheTrackerCannotBeScannedOnThisConnection();
 
@@ -2487,8 +2487,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             portfolio.OwnParentOverride(TheFieldThatNamesTheLinkType);
             var stored = TheFeaturesTheRefreshStores();
             featureRepositoryMock
-                .Setup(repository => repository.GetByPredicate(It.IsAny<Func<Feature, bool>>()))
-                .Returns((Func<Feature, bool> predicate) => stored.SingleOrDefault(predicate));
+                .Setup(repository => repository.GetByPredicate(It.IsAny<Expression<Func<Feature, bool>>>()))
+                .Returns((Expression<Func<Feature, bool>> predicate) => stored.SingleOrDefault(predicate.Compile()));
             featureRepositoryMock
                 .SetupSequence(repository => repository.GetStoredFeatureCreatedDates())
                 .Returns(new StoredFeatures(new Dictionary<string, DateTime?>()))
@@ -2996,8 +2996,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 new() { FeatureId = storedFeature.Id, FromState = "To Do", ToState = "In Progress", TransitionedAt = TheShiftedTime },
             };
             GivenTheFeatureTransitionsStoredAre(storedFeatureTransitions);
-            featureRepositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Func<Feature, bool>>()))
-                .Returns((Func<Feature, bool> predicate) => new List<Feature> { storedFeature }.SingleOrDefault(predicate));
+            featureRepositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<Feature, bool>>>()))
+                .Returns((Expression<Func<Feature, bool>> predicate) => new List<Feature> { storedFeature }.SingleOrDefault(predicate.Compile()));
 
             var incoming = new Feature(team, 1)
             {
@@ -3082,8 +3082,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .Select(t => new FeatureStateTransition { FeatureId = storedFeature.Id, FromState = t.FromState, ToState = t.ToState, TransitionedAt = t.At })
                 .ToList();
             GivenTheFeatureTransitionsStoredAre(storedFeatureTransitions);
-            featureRepositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Func<Feature, bool>>()))
-                .Returns((Func<Feature, bool> predicate) => new List<Feature> { storedFeature }.SingleOrDefault(predicate));
+            featureRepositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<Feature, bool>>>()))
+                .Returns((Expression<Func<Feature, bool>> predicate) => new List<Feature> { storedFeature }.SingleOrDefault(predicate.Compile()));
 
             var incoming = new Feature(team, 1)
             {

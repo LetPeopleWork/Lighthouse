@@ -48,9 +48,9 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             return GetFeatures().SingleOrDefault(f => f.Id == id);
         }
 
-        public override Feature? GetByPredicate(Func<Feature, bool> predicate)
+        public override Feature? GetByPredicate(Expression<Func<Feature, bool>> predicate)
         {
-            return GetFeatures().AsEnumerable().SingleOrDefault(predicate);
+            return GetFeatures().SingleOrDefault(predicate);
         }
 
         public IReadOnlyCollection<string> GetAllReferenceIds()

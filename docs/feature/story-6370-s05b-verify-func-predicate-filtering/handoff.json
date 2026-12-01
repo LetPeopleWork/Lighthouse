@@ -1,0 +1,802 @@
+{
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F47",
+"L1/F51",
+"L2/F55",
+"L2/F56"
+],
+"still_passes_if": "F102",
+"test": "A_snapshot_looked_up_by_a_condition_is_the_only_snapshot_read_and_tracked",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs"
+},
+"expected": "F100",
+"stimulus": "F99",
+"user_result": "F101"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F50",
+"L2/F55",
+"L2/F56"
+],
+"still_passes_if": "F106",
+"test": "A_Feature_looked_up_by_a_condition_reads_and_tracks_only_its_own_graph",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs"
+},
+"expected": "F104",
+"stimulus": "F103",
+"user_result": "F105"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F52",
+"L2/F55",
+"L2/F56"
+],
+"still_passes_if": "F110",
+"test": "Asking_whether_a_blocked_transition_exists_reads_and_tracks_only_the_match",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs"
+},
+"expected": "F108",
+"stimulus": "F107",
+"user_result": "F109"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F48"
+],
+"still_passes_if": "F114",
+"test": "A_blocked_transition_is_reported_missing_when_no_row_matches",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs"
+},
+"expected": "F112",
+"stimulus": "F111",
+"user_result": "F113"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F48"
+],
+"still_passes_if": "F117",
+"test": "A_snapshot_looked_up_by_a_condition_nobody_meets_gives_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs"
+},
+"expected": "F116",
+"stimulus": "F115",
+"user_result": "F113"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F49"
+],
+"still_passes_if": "F121",
+"test": "A_condition_that_two_snapshots_meet_is_refused",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs"
+},
+"expected": "F119",
+"stimulus": "F118",
+"user_result": "F120"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F49"
+],
+"still_passes_if": "F123",
+"test": "Asking_about_a_condition_that_two_blocked_transitions_meet_is_refused",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs"
+},
+"expected": "F119",
+"stimulus": "F122",
+"user_result": "F120"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F57"
+],
+"still_passes_if": "F127",
+"test": "Snapshots_read_as_a_query_still_send_their_condition_to_the_database",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs"
+},
+"expected": "F125",
+"stimulus": "F124",
+"user_result": "F126"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F131",
+"test": "NoPublicMemberOfARepositoryTakesADelegateCondition",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditionsAreExpressionsArchUnitTest.cs"
+},
+"expected": "F129",
+"stimulus": "F128",
+"user_result": "F130"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F135",
+"test": "ARepositoryMemberTakingAFuncIsFound",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditionsAreExpressionsArchUnitTest.cs"
+},
+"expected": "F133",
+"stimulus": "F132",
+"user_result": "F134"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F139",
+"test": "ARepositoryMemberTakingAnExpressionIsNotFlagged",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditionsAreExpressionsArchUnitTest.cs"
+},
+"expected": "F137",
+"stimulus": "F136",
+"user_result": "F138"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F144",
+"test": "A_condition_the_database_cannot_translate_is_refused_instead_of_read_from_the_whole_table",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs"
+},
+"expected": "F142",
+"stimulus": "F141",
+"user_result": "F143"
+}
+]
+},
+"counters": {
+"B": 1,
+"C": 1,
+"E": 6,
+"F": 144,
+"L": 2,
+"P": 3,
+"S": 1,
+"T": 1,
+"Y": 3
+},
+"design": {
+"paradigm": "object_oriented",
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs",
+"public_oracle": {
+"expected": "F15",
+"falsifier": "F16",
+"promises": [
+"P1",
+"P2",
+"P3"
+],
+"stimulus": "F140"
+},
+"records": {
+"agreement": [
+{
+"contract": "IRepository<T>.GetByPredicate and Exists(condition)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RepositoryBase.cs:56",
+"party": "Producer",
+"reason": "F32"
+},
+{
+"contract": "IRepository<T>.GetByPredicate and Exists(condition)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:51",
+"party": "Producer",
+"reason": "F33"
+},
+{
+"contract": "IRepository<T>.GetByPredicate and Exists(condition)",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:168",
+"party": "Consumer",
+"reason": "F34"
+},
+{
+"contract": "IRepository<T>.GetByPredicate and Exists(condition)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs:1",
+"party": "Consumer",
+"reason": "F35"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~RepositoryConditionsAreExpressionsArchUnitTest",
+"id": "T1",
+"obligation": "F86",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditionsAreExpressionsArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F40",
+"driven_ports": [
+"F39"
+],
+"driving_port": "F38",
+"failures": [
+{
+"condition": "F41",
+"id": "B1",
+"observation": "F42",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F61",
+"bypass": "F63",
+"constructor": "IRepository.GetByPredicate",
+"consumer": "application services and controllers",
+"harm": "F60",
+"id": "C1",
+"owner": "IRepository",
+"proposition": "F59",
+"public_observation": "F62"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F66",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F65"
+},
+{
+"axis": "PublicReachability",
+"basis": "F68",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F67"
+},
+{
+"axis": "Inhabitation",
+"basis": "F69",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F67"
+},
+{
+"axis": "Liveness",
+"basis": "F70",
+"design": "Pass",
+"runtime": "Observed",
+"subject": "F67"
+}
+],
+"constraints": [
+"F19"
+],
+"decisions": [
+"F17",
+"F18"
+],
+"equality": [
+{
+"definition": "F45",
+"under": "lookup"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IRepository.cs:16",
+"reason": "F26"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RepositoryBase.cs:41",
+"reason": "F27"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:51",
+"reason": "F28"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "production-callers",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:168",
+"reason": "F29"
+},
+{
+"decision": "Migrated",
+"kind": "test-setups",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs:1",
+"reason": "F30"
+},
+{
+"decision": "Changed",
+"kind": "docs",
+"locator": "ARCHITECTURE.md:1",
+"reason": "F31"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "RepositoryBase",
+"statement": "F46",
+"treatment": {
+"cases": [
+"F47",
+"F48",
+"F49",
+"F50",
+"F51",
+"F52"
+],
+"kind": "Finite",
+"reason": "F53"
+}
+},
+{
+"id": "L2",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "RepositoryBase",
+"statement": "F54",
+"treatment": {
+"cases": [
+"F55",
+"F56",
+"F57"
+],
+"kind": "Finite",
+"reason": "F58"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F36"
+},
+{
+"analysis": "prefactoring",
+"reason": "F37"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F44",
+"description": "F43",
+"result_type": "statement list, tracked entity count, T?, bool, exception type"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RepositoryBase.cs:61",
+"reason": "F20",
+"symbol": "GetAllByPredicate"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:138",
+"reason": "F21",
+"symbol": "WholeFeaturesWhere"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RepositoryBase.cs:56",
+"reason": "F22",
+"symbol": "GetByPredicate"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/SharedPostgresContainer.cs:12",
+"reason": "F23",
+"symbol": "SharedPostgresContainer"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:25",
+"reason": "F24",
+"symbol": "RepositoryLeakRatchetArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IRepository.cs:16",
+"reason": "F25",
+"symbol": "IRepository"
+}
+],
+"risks": [
+{
+"allowed": "F73",
+"forbidden": "F74",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "crafter (compile and caller tests)",
+"preserved": "F72",
+"residue": "F75",
+"source": "F71"
+},
+{
+"allowed": "F78",
+"forbidden": "F79",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "acceptance designer (parity cases)",
+"preserved": "F77",
+"residue": "F80",
+"source": "F76"
+},
+{
+"allowed": "F83",
+"forbidden": "F84",
+"id": "Y3",
+"kind": "Bypass",
+"owner": "RepositoryConditionsAreExpressionsArchUnitTest",
+"preserved": "F82",
+"residue": "F85",
+"source": "F81"
+}
+],
+"states": [
+{
+"kind": "Excluded",
+"owner": "RepositoryConditionsAreExpressionsArchUnitTest",
+"state": "F64"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditionsAreExpressionsArchUnitTest.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IRepository.cs",
+"reason": "F11"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RepositoryBase.cs",
+"reason": "F12"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs",
+"reason": "F13"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~RepositoryConditionLookupOnBothProvidersTests",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~RepositoryConditionsAreExpressionsArchUnitTest"
+]
+}
+}
+},
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"isolated": "no",
+"lacuna": "F88",
+"promises": [
+"P1"
+],
+"text": "F87"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"isolated": "no",
+"lacuna": "F90",
+"promises": [
+"P1"
+],
+"text": "F89"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"isolated": "no",
+"lacuna": "F92",
+"promises": [
+"P2"
+],
+"text": "F91"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"isolated": "no",
+"lacuna": "F94",
+"promises": [
+"P2"
+],
+"text": "F93"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"isolated": "no",
+"lacuna": "F96",
+"promises": [
+"P2"
+],
+"text": "F95"
+},
+{
+"blocking": "yes",
+"id": "E6",
+"isolated": "no",
+"lacuna": "F98",
+"promises": [
+"P3"
+],
+"text": "F97"
+}
+]
+},
+"facts": {
+"F1": "Story #6370 S05b: the shared repository members GetByPredicate and Exists take a Func condition, so every lookup reads and tracks the whole table (the Feature lookup reads every Feature with its graph). Change them to take an Expression so the database filters (fix F1 of the DESIGN record), prove it on SQLite and Postgres, and stop a Func condition from coming back.",
+"F10": "A lookup by condition reads one row on both providers, gives the same answers as before, and a guard stops Func conditions coming back",
+"F100": "One statement carries a WHERE and only the matching snapshot is tracked",
+"F101": "A lookup reads one row, not the whole table",
+"F102": "A lookup that filters in memory after reading every row, returning the right row",
+"F103": "Look up one Feature by its reference on both providers",
+"F104": "Statement filters by reference; one Feature with only its Portfolios and forecasts tracked",
+"F105": "Looking up a Feature reads that Feature's graph only",
+"F106": "Filtering the Feature root but still loading and tracking every Feature graph",
+"F107": "Ask whether a blocked transition exists for a work item on both providers",
+"F108": "Answer true; WHERE sent; only the matching row tracked",
+"F109": "The existence question reads one row",
+"F11": "GetByPredicate and Exists(condition) take Expression<Func<T,bool>>",
+"F110": "Exists answering true after reading and tracking the whole table",
+"F111": "Ask for a work item that was never blocked",
+"F112": "Answer false",
+"F113": "Same answer as before: none",
+"F114": "Answering true for any non-empty table",
+"F115": "Look up a snapshot owner nobody has",
+"F116": "No row (null)",
+"F117": "Returning the first row when nothing matches",
+"F118": "Look up an owner that has a Team and a Portfolio snapshot",
+"F119": "InvalidOperationException",
+"F12": "Both members build one Queryable so the provider translates the condition",
+"F120": "Same error as before when two rows match",
+"F121": "Taking the first of two matches",
+"F122": "Ask about a work item with two blocked transitions",
+"F123": "Answering true without refusing",
+"F124": "Read snapshots as a filtered query",
+"F125": "WHERE sent, one row tracked (control)",
+"F126": "Filtered queries still reach the database filtered",
+"F127": "A recording that never shows a WHERE, making the other checks vacuous",
+"F128": "Scan the repository contract and its implementers",
+"F129": "No public member takes a Func",
+"F13": "Override filters in the query and keeps its includes, so only the matching Feature's graph is read",
+"F130": "A delegate condition cannot return unnoticed",
+"F131": "Only checking the two known members by name",
+"F132": "Run the rule over a made-up member taking a Func",
+"F133": "Member is reported",
+"F134": "The guard can fail",
+"F135": "A rule that scans nothing",
+"F136": "Run the rule over a made-up member taking an Expression",
+"F137": "Nothing reported",
+"F138": "Expression conditions are allowed",
+"F139": "A rule that flags every condition parameter",
+"F140": "Call IRepository<T>.GetByPredicate and Exists(condition) with an inline condition on a SQLite database file and on the shared Postgres container: Feature, snapshot and blocked-transition rows, a duplicate match, no match. Run the architecture rule over IRepository<T> and its implementers.",
+"F141": "Look up a snapshot with a condition that calls a method the database cannot run (declared failure B1)",
+"F142": "InvalidOperationException on both providers, no silent whole-table read",
+"F143": "An untranslatable condition is refused instead of silently reading everything",
+"F144": "Evaluating the condition in memory over the whole table and returning the matching row",
+"F15": "Each lookup sends one statement with a WHERE and tracks exactly the matching row (for Feature only that Feature's graph); no match returns null, Exists answers true or false, two matches throw InvalidOperationException, identically on both providers; the rule finds no public member taking System.Func.",
+"F16": "The Func form reads and tracks the whole table (no WHERE, all rows tracked), a provider returns a different row or error, or a Func-taking public member is added and the rule stays green.",
+"F17": "Layers: Domain unchanged. Application and ports: IRepository<T> lookup takes Expression, outcomes T?, bool or InvalidOperationException. Adapter: RepositoryBase and FeatureRepository build one Queryable; Feature keeps its includes. Infrastructure: SQLite and Postgres translate to WHERE. Paradigm object_oriented: the decision stays in the repository that owns the table, no service decides it. Fix F1 of the DESIGN record is confirmed; F2 and F3 are not taken.",
+"F18": "Checker mapping: no state-machine, temporal or proof claim exists, so Quint, TLA+ and Agda are not used; each claim is covered by the provider test (finite cases) and the architecture rule. Liveness is not applicable. quint exists on PATH, tlc does not; neither is needed. Type strength: C# compiler rejects a Func argument at the port; invalid state is a Func-taking public member, excluded by the rule.",
+"F19": "No bound on condition shape or row count is stated by the authority; the lookup keeps the single-row contract (more than one match throws). Scope out: other callers moving to ports (S05c, S05e), making GetAllByPredicate protected (S05g), and a shared statement-recording helper.",
+"F2": "Looking up one row by a condition reads one row from the database, so lookups on tables that grow with use (Features, snapshots, blocked transitions) stop getting slower and stop filling the change tracker.",
+"F20": "Already filters with Where(Expression); GetByPredicate and Exists follow the same shape, no new owner",
+"F21": "Already loads whole Features by expression with the graph includes; the GetByPredicate override reuses it instead of AsEnumerable",
+"F22": "Owner of the single-row lookup; its parameter type changes, behaviour (SingleOrDefault, throws on two matches) stays",
+"F23": "Provider test uses the shared Postgres container, no second container",
+"F24": "Its rules are by-name ratchets over call sites; a no-Func signature rule is a different law with no list, so it gets a sibling file",
+"F25": "The one port for the lookup; two members change parameter type, no new interface",
+"F26": "GetByPredicate and Exists(condition) change parameter type",
+"F27": "Exists and GetByPredicate become Queryable",
+"F28": "Override drops AsEnumerable",
+"F29": "Callers pass inline lambdas, which compile unchanged to Expression; a caller that does not compile is added as a target",
+"F3": "Looking up one row by a condition through the shared repository members (GetByPredicate, Exists) sends the condition to the database and reads and tracks only the matching row, on SQLite and on Postgres; the Feature lookup reads the matching Feature's graph only.",
+"F30": "About 30 test files naming It.IsAny<Func<T,bool>>() move to Expression and stubs call Compile(); mechanical, found by grep GetByPredicate",
+"F31": "Section 8 (Persistence) gets one bullet saying the members filter in the database; written at finalize",
+"F32": "Now takes an expression tree",
+"F33": "Override matches the new signature",
+"F34": "Inline lambda compiles to the expression",
+"F35": "Mock matchers and stubs retyped",
+"F36": "Producer and every consumer ship in one deployable and change in the same commit; the provider test already runs the real repository against real providers.",
+"F37": "IRepository.cs, RepositoryBase.cs and FeatureRepository.cs each hold one type (new test files hold one type); nothing moves, and the change is the signature itself.",
+"F38": "IRepository<T>.GetByPredicate(Expression<Func<T,bool>>) and Exists(Expression<Func<T,bool>>), called by application services and controllers",
+"F39": "LighthouseAppContext DbSet<T> through EF Core (SQLite, Npgsql)",
+"F4": "Every caller gets the same answer as before: the same row (or none), the same exists answer, and the same error when two rows match.",
+"F40": "Callers depend on IRepository<T>; repositories depend on EF Core; the condition crosses the port as an expression tree, never a delegate",
+"F41": "A condition EF cannot translate",
+"F42": "The provider throws InvalidOperationException when the query runs; no silent whole-table read",
+"F43": "Recorded SQL statements and the number and kind of tracked entities after a lookup, plus the returned row, Exists answer or thrown exception",
+"F44": "Row-level locking, query plan, and timing",
+"F45": "Two repositories are equal when, for the same condition and data, they return the same row or null, the same Exists answer and the same exception type",
+"F46": "For a condition c and a table, GetByPredicate(c) returns the single row matching c, null when none, and throws InvalidOperationException when two match; Exists(c) is GetByPredicate(c) != null; the result is unchanged from the Func form and equal on SQLite and Postgres.",
+"F47": "one match",
+"F48": "no match",
+"F49": "two matches",
+"F5": "A shared repository member that takes a Func condition cannot come back unnoticed: an architecture test fails if one is added.",
+"F50": "Feature with graph",
+"F51": "snapshot table",
+"F52": "blocked-transition table",
+"F53": "Finite domain of seeded rows per provider; no property test",
+"F54": "A lookup by condition sends a statement with a WHERE and tracks only the matching row; for Feature, only the matching Feature's graph.",
+"F55": "SQLite statement and tracked count",
+"F56": "Postgres statement and tracked count",
+"F57": "control: a Func-free read still shows a WHERE",
+"F58": "Observed by recording statements and the change tracker",
+"F59": "A shared repository member cannot take a delegate condition",
+"F6": "IRepository<T>.GetByPredicate and Exists(condition), RepositoryBase, the FeatureRepository override, their 20 production callers and the test set-ups that name them",
+"F60": "A Func condition silently reads and tracks the whole table",
+"F61": "Expression<Func<T,bool>> from inline lambdas",
+"F62": "Compile error for a non-expression argument; architecture rule for any new Func member",
+"F63": "A Func hidden in a new public member of an implementer is caught by the rule; a lambda calling a non-translatable method fails at runtime on the provider, not at compile time",
+"F64": "A public repository member with a Func condition parameter",
+"F65": "Expression conditions on shared repository members",
+"F66": "Type signature plus architecture rule exclude Func; no state model, so no formal checker claim",
+"F67": "Lookup by condition",
+"F68": "Caller inline lambda to IRepository to RepositoryBase to DbSet in the oracle",
+"F69": "Seeded row is returned through RepositoryBase.GetByPredicate",
+"F7": "Moving the remaining callers onto role-specific ports (S05c #6371, S05e #6373) and making GetAllByPredicate protected (S05g #6375)",
+"F70": "Not applicable: synchronous single query, no progress or fairness claim",
+"F71": "Assumption: every caller condition translates to SQL",
+"F72": "Same row, same exists answer, same duplicate error",
+"F73": "A caller adjusts its condition",
+"F74": "Silent client-side evaluation or changed answer",
+"F75": "Untranslatable condition throws at run time on first call",
+"F76": "Assumption: provider semantics match (string case, null)",
+"F77": "Same answers on SQLite and Postgres",
+"F78": "None",
+"F79": "Different row per provider",
+"F8": "Extracting the private statement-recording interceptor copies in the tests into one shared helper (a separate improvement item)",
+"F80": "Collation differences on string conditions",
+"F81": "A new Func member added on an implementer",
+"F82": "No Func condition on shared members",
+"F83": "Private or protected Func use (the constructor)",
+"F84": "Public Func parameter",
+"F85": "Non-repository code is out of the rule",
+"F86": "No public member of IRepository<T> or of any type implementing it takes a System.Func<,> parameter; a member added later is caught.",
+"F87": "Looking up one row by a condition on SQLite and on Postgres brings only the matching row back into the application.",
+"F88": "Returned rows cannot show whether non-matching rows were read and tracked internally; the oracle sees results, not the query or tracked set.",
+"F89": "A Feature lookup loads only the matching Feature's graph, not the graphs of other Features.",
+"F9": "Any change to routes, response shapes or what a user sees",
+"F90": "Returned Feature data cannot show whether other Features' graph rows were loaded or tracked when the lookup ran.",
+"F91": "A lookup by condition returns the same single row, or none, as it did before the change.",
+"F92": "Checks the returned value only; does not show the query shape or whether the no-match case is pinned on both providers.",
+"F93": "An exists check by condition returns the same yes or no answer as before the change.",
+"F94": "Checks the boolean answer only; cannot show the database work used to reach it.",
+"F95": "When two rows match a lookup by condition, the caller gets the same error as before the change.",
+"F96": "Does not show whether the exact error type and message are preserved, only that an error occurs.",
+"F97": "Adding a shared repository member that takes a Func condition makes an architecture test fail.",
+"F98": "The architecture test covers only the members it names; it cannot prove no unnamed member takes a Func condition, and no user can observe it.",
+"F99": "Look up one snapshot by owner on SQLite and Postgres"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+}
+],
+"scope_in": [
+"F6"
+],
+"scope_out": [
+"F7",
+"F8",
+"F9"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F10",
+"promises": [
+"P1",
+"P2",
+"P3"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6370-s05b-verify-func-predicate-filtering",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}

@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
@@ -360,7 +361,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             var throwingRepo = new Mock<IPercentilesOverTimeSnapshotRepository>();
             throwingRepo
-                .Setup(x => x.GetByPredicate(It.IsAny<Func<PercentilesOverTimeSnapshot, bool>>()))
+                .Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<PercentilesOverTimeSnapshot, bool>>>()))
                 .Throws(new InvalidOperationException("repo boom"));
 
             using var context = CreateContext();

@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Application.Policies;
@@ -95,7 +96,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             var repository = new Mock<IWorkItemBlockedTransitionRepository>();
             WorkItemBlockedTransition? captured = null;
             repository
-                .Setup(r => r.GetByPredicate(It.IsAny<Func<WorkItemBlockedTransition, bool>>()))
+                .Setup(r => r.GetByPredicate(It.IsAny<Expression<Func<WorkItemBlockedTransition, bool>>>()))
                 .Returns((WorkItemBlockedTransition?)null);
             repository
                 .Setup(r => r.Add(It.IsAny<WorkItemBlockedTransition>()))

@@ -341,3 +341,42 @@ AFTER a fix (not built):  ...--Expression--> RepositoryBase --Queryable--> SELEC
 - Why: 6474 slice 3 adds Moq set-ups and changes the four snapshot repositories (E11b), so a signature change now
   would collide with its 44 test files; the measurement alone has little value.
 - ADO #6370 goes back to Next. Next in parallel with 6474: #6723.
+
+## Wave: DEVOPS (2026-12-01, AFK)
+
+- **Platform risk**: none. No new workflow, environment, deployment or observability need. The change is internal to the
+  persistence adapters; CI already runs both providers (SQLite and the shared Postgres container).
+- **Usage-data event**: N/A, because the change is behaviour-free for users: no screen, route or workflow is added, and
+  nothing new could be counted as "used".
+
+## Wave: DELIVER / [REF] Start (2026-12-01, AFK)
+
+**Resumed after the park** (Epic 6474 features A and B are on `origin/main`, finalize `0ac5b22a1`). The fix is **F1**
+as the parked decision names it. Maintainer entry options: per-slice wrap-up refactor + review + mutation, per-slice
+push with CI watched, rigor **standard** (builders `sonnet`, reviewers and examiner `haiku`), rebase before a push
+allowed when trunk moved.
+
+**Re-count at resume (E6, E7, E10; production project, grep):**
+
+| Measure | 2026-11-29 | 2026-12-01 | Why it changed |
+|---|---|---|---|
+| `.GetByPredicate(` sites | 35 in 19 files | **18 in 13 files** | S05h moved AppSetting, OptionalFeature, OAuthCredential (and the licence store) onto their own ports |
+| `Exists(Func)` on a repository | 2 in 1 file | **2** in 1 file (`WorkTrackingSystemConnectionController.cs:168-169`) | unchanged |
+| By type | — | blocked-count snapshots 4, Feature 4, blocked transitions 3, process-behaviour snapshots 2, percentile snapshots 2, within-SLE snapshots 1, terminology 1, verdicts 1; Team 1, Portfolio 1 (`Exists`) | 16 of 20 sites are on tables that grow with usage |
+| Test files naming the members | 44 | **30** | same reason |
+| Overrides | `FeatureRepository.GetByPredicate` | same (`FeatureRepository.cs:51`) | — |
+
+**UI sketch walk-through**: N/A, because nothing a user sees changes.
+
+**Slices (one nwdes feature, `story-6370-s05b-verify-func-predicate-filtering`):**
+
+| Slice | Delivers |
+|---|---|
+| S1 | A lookup of one row by a condition (and "does any row match") asks the database for that row only, on SQLite and Postgres, instead of reading and tracking the whole table; the Feature lookup reads one Feature's graph, not all of them. A guard stops a `Func` condition coming back on the shared repository members. |
+
+One slice: the signature change, its provider test and the guard are one behaviour and cannot ship apart (the guard
+has nothing to guard before the change; the change without its provider test is unproven).
+
+**Leave-it-better rule for the ~30 test files**: the edit there is mechanical (Moq matcher type, `.Compile()` in
+stubs). The crafter applies the rule to the rows it actually rewrites (a stub row that can move to the port or unit
+level does), not to whole classes it only retypes. Recorded here so a reviewer does not read it as a silent skip.

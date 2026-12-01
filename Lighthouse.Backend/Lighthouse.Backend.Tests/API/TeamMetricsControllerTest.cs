@@ -1987,8 +1987,8 @@ namespace Lighthouse.Backend.Tests.API
                 new() { OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = targetDate, BlockedCount = 3 },
             };
             blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetByPredicate(It.IsAny<Func<BlockedCountSnapshot, bool>>()))
-                .Returns((Func<BlockedCountSnapshot, bool> p) => snapshots.FirstOrDefault(p));
+                .Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<BlockedCountSnapshot, bool>>>()))
+                .Returns((Expression<Func<BlockedCountSnapshot, bool>> p) => snapshots.FirstOrDefault(p.Compile()));
 
             var subject = CreateSubject();
             subject.GetBlockedItemsAtDate(1, pastDate);
@@ -2076,7 +2076,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Setup(x => x.GetAll())
                 .Returns(new List<WorkItemBlockedTransition>());
             blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetByPredicate(It.IsAny<Func<BlockedCountSnapshot, bool>>()))
+                .Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<BlockedCountSnapshot, bool>>>()))
                 .Returns(new BlockedCountSnapshot { OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = targetDate, BlockedCount = 1 });
 
             var subject = CreateSubject();

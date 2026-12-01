@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence;
@@ -637,7 +638,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var saveGate = new TaskCompletionSource();
             var snapshotRepositoryMock = new Mock<IBlockedCountSnapshotRepository>();
             snapshotRepositoryMock
-                .Setup(x => x.GetByPredicate(It.IsAny<Func<BlockedCountSnapshot, bool>>()))
+                .Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<BlockedCountSnapshot, bool>>>()))
                 .Returns((BlockedCountSnapshot?)null);
             snapshotRepositoryMock.Setup(x => x.Save()).Returns(saveGate.Task);
 

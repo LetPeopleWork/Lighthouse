@@ -487,8 +487,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
             var storage = new Mock<IFeatureRepository>();
 
             storage
-                .Setup(repository => repository.GetByPredicate(It.IsAny<Func<Feature, bool>>()))
-                .Returns((Func<Feature, bool> matches) => whatStorageHoldsForTheFeatures.Find(feature => matches(feature)));
+                .Setup(repository => repository.GetByPredicate(It.IsAny<Expression<Func<Feature, bool>>>()))
+                .Returns((Expression<Func<Feature, bool>> matches) => whatStorageHoldsForTheFeatures.Find(feature => matches.Compile()(feature)));
 
             storage
                 .Setup(repository => repository.Add(It.IsAny<Feature>()))
