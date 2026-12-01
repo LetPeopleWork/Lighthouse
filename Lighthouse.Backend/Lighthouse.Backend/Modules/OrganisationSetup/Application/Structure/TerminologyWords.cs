@@ -18,11 +18,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
         private const string FeatureKey = "feature";
         private const string FeaturesKey = "features";
 
-        private static readonly string[] TheEightKeys = [TeamKey, TeamsKey, WorkItemKey, WorkItemsKey, PortfolioKey, PortfoliosKey, FeatureKey, FeaturesKey];
+        private static readonly string[] TheTeamLevelKeys = [TeamKey, TeamsKey, WorkItemKey, WorkItemsKey];
 
-        private static readonly string[] TheKeysOfLevelOne = [TeamKey, TeamsKey, WorkItemKey, WorkItemsKey];
+        private static readonly string[] ThePortfolioLevelKeys = [PortfolioKey, PortfoliosKey, FeatureKey, FeaturesKey];
 
-        private static readonly string[] TheKeysOfLevelTwo = [PortfolioKey, PortfoliosKey, FeatureKey, FeaturesKey];
+        private static readonly string[] TheEightKeys = [.. TheTeamLevelKeys, .. ThePortfolioLevelKeys];
 
         public static bool NamesALevel(string key) => TheEightKeys.Contains(key, StringComparer.Ordinal);
 
@@ -31,11 +31,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
         {
             if (level == LevelId.Team)
             {
-                return TheKeysOfLevelOne;
+                return TheTeamLevelKeys;
             }
 
             return level == LevelId.Portfolio
-                ? TheKeysOfLevelTwo
+                ? ThePortfolioLevelKeys
                 : throw new ArgumentOutOfRangeException(nameof(level), level.Key, $"Only the levels {LevelId.Team.Key} and {LevelId.Portfolio.Key} have Terminology rows.");
         }
 
