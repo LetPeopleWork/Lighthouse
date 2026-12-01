@@ -1,5 +1,6 @@
 ﻿using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence;
 using Lighthouse.Backend.Modules.FlowMetrics.Application.Policies;
@@ -22,8 +23,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         private Mock<ICryptoService> cryptoServiceMock = null!;
         private Mock<ILogger<LighthouseAppContext>> appContextLoggerMock = null!;
 
-        private Mock<Lighthouse.Backend.Services.Interfaces.Repositories.IRepository<Team>> teamRepositoryMock = null!;
-        private Mock<Lighthouse.Backend.Services.Interfaces.Repositories.IRepository<Portfolio>> portfolioRepositoryMock = null!;
+        private Mock<IUnitReader> unitReaderMock = null!;
         private Mock<Lighthouse.Backend.Services.Interfaces.Repositories.IRepository<WorkTrackingSystemConnection>> connectionRepositoryMock = null!;
 
         private static readonly int[] ExpectedHorizons = [30, 60, 90];
@@ -45,8 +45,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             cryptoServiceMock = new Mock<ICryptoService>();
             appContextLoggerMock = new Mock<ILogger<LighthouseAppContext>>();
 
-            teamRepositoryMock = new Mock<Lighthouse.Backend.Services.Interfaces.Repositories.IRepository<Team>>();
-            portfolioRepositoryMock = new Mock<Lighthouse.Backend.Services.Interfaces.Repositories.IRepository<Portfolio>>();
+            unitReaderMock = new Mock<IUnitReader>();
             connectionRepositoryMock = new Mock<Lighthouse.Backend.Services.Interfaces.Repositories.IRepository<WorkTrackingSystemConnection>>();
         }
 
@@ -64,8 +63,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
                 context, Mock.Of<ILogger<ProcessBehaviorSnapshotRepository>>());
 
             return new DemoPercentilesBackfillHandler(
-                teamRepositoryMock.Object,
-                portfolioRepositoryMock.Object,
+                unitReaderMock.Object,
                 connectionRepositoryMock.Object,
                 snapshotRepo,
                 processBehaviorRepo,
@@ -97,14 +95,14 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         private Team ArrangeTeam(int teamId, int connectionId)
         {
             var team = new Team { Id = teamId, Name = $"Team {teamId}", WorkTrackingSystemConnectionId = connectionId };
-            teamRepositoryMock.Setup(x => x.GetById(teamId)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(teamId)).Returns(team);
             return team;
         }
 
         private Portfolio ArrangePortfolio(int portfolioId, int connectionId)
         {
             var portfolio = new Portfolio { Id = portfolioId, Name = $"Portfolio {portfolioId}", WorkTrackingSystemConnectionId = connectionId };
-            portfolioRepositoryMock.Setup(x => x.GetById(portfolioId)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindPortfolio(portfolioId)).Returns(portfolio);
             return portfolio;
         }
 
@@ -199,7 +197,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         [Test]
         public async Task HandlePortfolioRefreshed_NullPortfolio_DoesNothing()
         {
-            portfolioRepositoryMock.Setup(x => x.GetById(404)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(x => x.FindPortfolio(404)).Returns((Portfolio?)null);
 
             using var context = CreateContext();
             var subject = CreateSubject(context);

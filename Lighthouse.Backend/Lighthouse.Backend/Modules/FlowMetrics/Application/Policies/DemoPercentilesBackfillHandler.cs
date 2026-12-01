@@ -1,4 +1,5 @@
 ﻿using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
@@ -35,8 +36,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         private static readonly int[] WorkItemAgeHorizons = [PercentilesOverTimeSnapshot.NoHorizon];
 
-        private readonly IRepository<Team> teamRepository;
-        private readonly IRepository<Portfolio> portfolioRepository;
+        private readonly IUnitReader unitReader;
         private readonly IRepository<WorkTrackingSystemConnection> connectionRepository;
         private readonly IPercentilesOverTimeSnapshotRepository snapshotRepository;
         private readonly IProcessBehaviorSnapshotRepository processBehaviorSnapshotRepository;
@@ -44,16 +44,14 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
         private readonly ILogger<DemoPercentilesBackfillHandler> logger;
 
         public DemoPercentilesBackfillHandler(
-            IRepository<Team> teamRepository,
-            IRepository<Portfolio> portfolioRepository,
+            IUnitReader unitReader,
             IRepository<WorkTrackingSystemConnection> connectionRepository,
             IPercentilesOverTimeSnapshotRepository snapshotRepository,
             IProcessBehaviorSnapshotRepository processBehaviorSnapshotRepository,
             ILighthouseClock clock,
             ILogger<DemoPercentilesBackfillHandler> logger)
         {
-            this.teamRepository = teamRepository;
-            this.portfolioRepository = portfolioRepository;
+            this.unitReader = unitReader;
             this.connectionRepository = connectionRepository;
             this.snapshotRepository = snapshotRepository;
             this.processBehaviorSnapshotRepository = processBehaviorSnapshotRepository;
@@ -63,7 +61,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         public async Task HandleAsync(TeamDataRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            var team = teamRepository.GetById(domainEvent.TeamId);
+            var team = unitReader.FindTeam(domainEvent.TeamId);
             if (team == null || !IsDemoOwner(team))
             {
                 return;
@@ -74,7 +72,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         public async Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            var portfolio = portfolioRepository.GetById(domainEvent.PortfolioId);
+            var portfolio = unitReader.FindPortfolio(domainEvent.PortfolioId);
             if (portfolio == null || !IsDemoOwner(portfolio))
             {
                 return;

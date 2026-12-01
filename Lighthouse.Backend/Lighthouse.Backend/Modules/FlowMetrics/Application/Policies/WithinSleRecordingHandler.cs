@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.Events;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
@@ -12,8 +13,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
     public sealed class WithinSleRecordingHandler(
         ITeamMetricsService teamMetricsService,
         IPortfolioMetricsService portfolioMetricsService,
-        IRepository<Team> teamRepository,
-        IRepository<Portfolio> portfolioRepository,
+        IUnitReader unitReader,
         IWithinSleSnapshotWriter snapshotWriter,
         ILighthouseClock clock,
         ILogger<WithinSleRecordingHandler> logger)
@@ -25,7 +25,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         public async Task HandleAsync(TeamDataRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            var team = teamRepository.GetById(domainEvent.TeamId);
+            var team = unitReader.FindTeam(domainEvent.TeamId);
             if (team == null)
             {
                 return;
@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         public async Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            var portfolio = portfolioRepository.GetById(domainEvent.PortfolioId);
+            var portfolio = unitReader.FindPortfolio(domainEvent.PortfolioId);
             if (portfolio == null)
             {
                 return;

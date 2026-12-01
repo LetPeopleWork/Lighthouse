@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.Events;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
@@ -19,8 +20,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
         private Mock<ITeamMetricsService> teamMetrics = null!;
         private Mock<IPortfolioMetricsService> portfolioMetrics = null!;
-        private Mock<IRepository<Team>> teams = null!;
-        private Mock<IRepository<Portfolio>> portfolios = null!;
+        private Mock<IUnitReader> units = null!;
         private Mock<IWithinSleSnapshotWriter> writer = null!;
         private Mock<ILogger<WithinSleRecordingHandler>> logger = null!;
 
@@ -29,8 +29,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         {
             teamMetrics = new Mock<ITeamMetricsService>();
             portfolioMetrics = new Mock<IPortfolioMetricsService>();
-            teams = new Mock<IRepository<Team>>();
-            portfolios = new Mock<IRepository<Portfolio>>();
+            units = new Mock<IUnitReader>();
             writer = new Mock<IWithinSleSnapshotWriter>();
             logger = new Mock<ILogger<WithinSleRecordingHandler>>();
 
@@ -43,7 +42,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamRefresh_WhenTheWriterFails_LogsAnErrorDropsTheReadCacheAndLetsTheRefreshFinish()
         {
             var team = new Team { Id = 7, Name = "Team" };
-            teams.Setup(repository => repository.GetById(7)).Returns(team);
+            units.Setup(reader => reader.FindTeam(7)).Returns(team);
 
             await HandlingIsQuiet(() => CreateSubject().HandleAsync(new TeamDataRefreshed(7), CancellationToken.None));
 
@@ -58,7 +57,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioRefresh_WhenTheWriterFails_LogsAnErrorDropsTheReadCacheAndLetsTheRefreshFinish()
         {
             var portfolio = new Portfolio { Id = 9, Name = "Portfolio" };
-            portfolios.Setup(repository => repository.GetById(9)).Returns(portfolio);
+            units.Setup(reader => reader.FindPortfolio(9)).Returns(portfolio);
 
             await HandlingIsQuiet(() => CreateSubject().HandleAsync(new PortfolioFeaturesRefreshed(9), CancellationToken.None));
 
@@ -74,8 +73,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             return new WithinSleRecordingHandler(
                 teamMetrics.Object,
                 portfolioMetrics.Object,
-                teams.Object,
-                portfolios.Object,
+                units.Object,
                 writer.Object,
                 new FakeLighthouseClock(new DateTimeOffset(2026, 11, 27, 12, 0, 0, TimeSpan.Zero)),
                 logger.Object);

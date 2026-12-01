@@ -7,19 +7,18 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 {
     public class BlackoutConfigurationChangedMetricsInvalidationHandler(
-        IRepository<Team> teamRepository,
-        IRepository<Portfolio> portfolioRepository,
+        IUnitReader unitReader,
         ITeamMetricsService teamMetricsService,
         IPortfolioMetricsService portfolioMetricsService) : IDomainEventHandler<BlackoutConfigurationChanged>
     {
         public Task HandleAsync(BlackoutConfigurationChanged domainEvent, CancellationToken cancellationToken)
         {
-            foreach (var team in teamRepository.GetAll())
+            foreach (var team in unitReader.AllTeams())
             {
                 teamMetricsService.InvalidateTeamMetrics(team);
             }
 
-            foreach (var portfolio in portfolioRepository.GetAll())
+            foreach (var portfolio in unitReader.AllPortfolios())
             {
                 portfolioMetricsService.InvalidatePortfolioMetrics(portfolio);
             }

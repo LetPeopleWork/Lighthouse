@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
@@ -260,11 +261,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 .Setup(repository => repository.GetAllByPredicate(It.IsAny<Expression<Func<Feature, bool>>>()))
                 .Returns((Expression<Func<Feature, bool>> predicate) => (deliveries ?? []).AsQueryable().Where(predicate));
 
-            var teams = new Mock<IRepository<Team>>();
-            teams.Setup(repository => repository.GetById(OwnerId)).Returns(team);
-
-            var portfolios = new Mock<IRepository<Portfolio>>();
-            portfolios.Setup(repository => repository.GetById(OwnerId)).Returns(portfolio);
+            var units = new Mock<IUnitReader>();
+            units.Setup(reader => reader.FindTeam(OwnerId)).Returns(team);
+            units.Setup(reader => reader.FindPortfolio(OwnerId)).Returns(portfolio);
 
             var limitWriter = new Mock<IProcessBehaviorSnapshotWriter>();
             limitWriter.Setup(writer => writer.FamiliesFor(It.IsAny<Team>())).Returns(limitFamilies ?? []);
@@ -273,8 +272,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var anHourLaterInLosAngeles = new DateTimeOffset(SeenInTheEvening.AddHours(1));
 
             return new ServiceCollection()
-                .AddSingleton(teams.Object)
-                .AddSingleton(portfolios.Object)
+                .AddSingleton(units.Object)
                 .AddSingleton(teamMetrics ?? Mock.Of<ITeamMetricsService>())
                 .AddSingleton(portfolioMetrics ?? Mock.Of<IPortfolioMetricsService>())
                 .AddSingleton(storedItems.Object)

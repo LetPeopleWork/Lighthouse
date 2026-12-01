@@ -434,6 +434,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             services.AddScoped<IRepository<Team>, TeamRepository>();
             services.AddScoped<IPortfolioRepository, PortfolioRepository>();
             services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<IPortfolioRepository>());
+            services.AddScoped<IUnitReader, UnitReader>();
             services.AddScoped<IFeatureRepository, FeatureRepository>();
             services.AddScoped<IWorkItemRepository, WorkItemRepository>();
             services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();

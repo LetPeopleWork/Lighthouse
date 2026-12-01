@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Application.Policies;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
@@ -9,13 +10,13 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 {
     public class TeamDataRefreshedTeamMetricsUpdateHandlerTest
     {
-        private Mock<IRepository<Team>> teamRepositoryMock;
+        private Mock<IUnitReader> unitReaderMock;
         private Mock<ITeamMetricsService> teamMetricsServiceMock;
 
         [SetUp]
         public void SetUp()
         {
-            teamRepositoryMock = new Mock<IRepository<Team>>();
+            unitReaderMock = new Mock<IUnitReader>();
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
         }
 
@@ -23,7 +24,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task HandleAsync_UpdatesMetricsForTheTeamCarriedByTheEvent()
         {
             var team = new Team { Id = 12, Name = "Team" };
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
 
             var subject = CreateSubject();
             await subject.HandleAsync(new TeamDataRefreshed(team.Id), CancellationToken.None);
@@ -34,7 +35,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         [Test]
         public async Task HandleAsync_TeamNoLongerExists_DoesNotUpdateMetrics()
         {
-            teamRepositoryMock.Setup(x => x.GetById(It.IsAny<int>())).Returns((Team?)null);
+            unitReaderMock.Setup(x => x.FindTeam(It.IsAny<int>())).Returns((Team?)null);
 
             var subject = CreateSubject();
             await subject.HandleAsync(new TeamDataRefreshed(99), CancellationToken.None);
@@ -44,7 +45,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
         private TeamDataRefreshedTeamMetricsUpdateHandler CreateSubject()
         {
-            return new TeamDataRefreshedTeamMetricsUpdateHandler(teamRepositoryMock.Object, teamMetricsServiceMock.Object);
+            return new TeamDataRefreshedTeamMetricsUpdateHandler(unitReaderMock.Object, teamMetricsServiceMock.Object);
         }
     }
 }

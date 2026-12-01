@@ -29,11 +29,13 @@ namespace Lighthouse.Backend.Tests.Architecture
             "OrganisationSetup:IDataFreshnessPolicy",
             "OrganisationSetup:IFeatureOrdering",
             "OrganisationSetup:IOrganisationStructureQuery",
+            "OrganisationSetup:IUnitReader",
             "OrganisationSetup:LevelView",
             "OrganisationSetup:NeedsItemTypesNote",
             "OrganisationSetup:OrganisationStructureView",
             "OrganisationSetup:StructureRead",
             "OrganisationSetup:TypeOnBothLevelsNote",
+            "OrganisationSetup:UnitOwnedFields",
             "OrganisationSetup:UnitView",
             "OrganisationSetup:UpgradeNotesView",
         ];

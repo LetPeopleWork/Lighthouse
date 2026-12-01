@@ -9,21 +9,19 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 {
     public class BlackoutConfigurationChangedMetricsInvalidationHandlerTest
     {
-        private Mock<IRepository<Team>> teamRepositoryMock;
-        private Mock<IRepository<Portfolio>> portfolioRepositoryMock;
+        private Mock<IUnitReader> unitReaderMock;
         private Mock<ITeamMetricsService> teamMetricsServiceMock;
         private Mock<IPortfolioMetricsService> portfolioMetricsServiceMock;
 
         [SetUp]
         public void SetUp()
         {
-            teamRepositoryMock = new Mock<IRepository<Team>>();
-            portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
+            unitReaderMock = new Mock<IUnitReader>();
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
             portfolioMetricsServiceMock = new Mock<IPortfolioMetricsService>();
 
-            teamRepositoryMock.Setup(x => x.GetAll()).Returns(Array.Empty<Team>().AsQueryable());
-            portfolioRepositoryMock.Setup(x => x.GetAll()).Returns(Array.Empty<Portfolio>().AsQueryable());
+            unitReaderMock.Setup(x => x.AllTeams()).Returns([]);
+            unitReaderMock.Setup(x => x.AllPortfolios()).Returns([]);
         }
 
         [Test]
@@ -31,7 +29,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         {
             var teamA = new Team { Id = 1, Name = "Alpha" };
             var teamB = new Team { Id = 2, Name = "Beta" };
-            teamRepositoryMock.Setup(x => x.GetAll()).Returns(new[] { teamA, teamB }.AsQueryable());
+            unitReaderMock.Setup(x => x.AllTeams()).Returns([teamA, teamB]);
 
             var subject = CreateSubject();
             await subject.HandleAsync(new BlackoutConfigurationChanged(), CancellationToken.None);
@@ -48,7 +46,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         {
             var portfolioA = new Portfolio { Id = 10, Name = "Release 1" };
             var portfolioB = new Portfolio { Id = 11, Name = "Release 2" };
-            portfolioRepositoryMock.Setup(x => x.GetAll()).Returns(new[] { portfolioA, portfolioB }.AsQueryable());
+            unitReaderMock.Setup(x => x.AllPortfolios()).Returns([portfolioA, portfolioB]);
 
             var subject = CreateSubject();
             await subject.HandleAsync(new BlackoutConfigurationChanged(), CancellationToken.None);
@@ -76,8 +74,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         private BlackoutConfigurationChangedMetricsInvalidationHandler CreateSubject()
         {
             return new BlackoutConfigurationChangedMetricsInvalidationHandler(
-                teamRepositoryMock.Object,
-                portfolioRepositoryMock.Object,
+                unitReaderMock.Object,
                 teamMetricsServiceMock.Object,
                 portfolioMetricsServiceMock.Object);
         }

@@ -2,6 +2,7 @@ using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Platform.UpdateQueue;
 using System.Linq.Expressions;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Background;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
@@ -47,13 +48,12 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
 
         private readonly List<Feature> storedDeliveries = [];
 
-        private Mock<IRepository<Portfolio>> portfolioRepositoryMock = null!;
+        private Mock<IUnitReader> unitReaderMock = null!;
 
         private Mock<IFeatureRepository> deliveryRepositoryMock = null!;
 
         private Portfolio? portfolio;
 
-        private Mock<IRepository<Team>> teamRepositoryMock = null!;
 
         private Mock<ITeamMetricsService> teamMetricsMock = null!;
 
@@ -75,9 +75,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
             storedItems.Clear();
             storedDeliveries.Clear();
 
-            portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
+            unitReaderMock = new Mock<IUnitReader>();
             deliveryRepositoryMock = new Mock<IFeatureRepository>();
-            teamRepositoryMock = new Mock<IRepository<Team>>();
             teamMetricsMock = new Mock<ITeamMetricsService>();
             workItemRepositoryMock = new Mock<IWorkItemRepository>();
             percentileWriterMock = new Mock<IPercentileSnapshotWriter>();
@@ -94,9 +93,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
             limitWriterMock.Setup(writer => writer.FamiliesFor(It.IsAny<Portfolio>())).Returns([]);
 
             services = new ServiceCollection()
-                .AddSingleton(teamRepositoryMock.Object)
+                .AddSingleton(unitReaderMock.Object)
                 .AddSingleton(teamMetricsMock.Object)
-                .AddSingleton(portfolioRepositoryMock.Object)
                 .AddSingleton(deliveryRepositoryMock.Object)
                 .AddSingleton(Mock.Of<IPortfolioMetricsService>())
                 .AddSingleton(workItemRepositoryMock.Object)
@@ -133,7 +131,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
             subject.AskFor(RequestFor(turnedAway, Today));
             await subject.DrainAsync(CancellationToken.None);
 
-            teamRepositoryMock.Verify(repository => repository.GetById(turnedAway), Times.Once);
+            unitReaderMock.Verify(repository => repository.FindTeam(turnedAway), Times.Once);
         }
 
         /// <summary>
@@ -174,8 +172,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
         {
             const int stillWaiting = TeamId + 1;
             using var shutdown = new CancellationTokenSource();
-            teamRepositoryMock
-                .Setup(repository => repository.GetById(TeamId))
+            unitReaderMock
+                .Setup(repository => repository.FindTeam(TeamId))
                 .Callback(() => shutdown.Cancel())
                 .Returns((Team?)null);
 
@@ -183,7 +181,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
             subject.AskFor(RequestFor(stillWaiting, Today));
             await subject.DrainAsync(shutdown.Token);
 
-            teamRepositoryMock.Verify(repository => repository.GetById(stillWaiting), Times.Never);
+            unitReaderMock.Verify(repository => repository.FindTeam(stillWaiting), Times.Never);
         }
 
         /// <summary>
@@ -245,7 +243,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
                     "The restore was let in while a pass was writing, so nothing here was ever waiting.");
                 percentileWriterMock.Verify(writer => writer.SaveFilledDay(), Times.Once,
                     "The pass carried on to its next day while the operator was waiting.");
-                teamRepositoryMock.Verify(repository => repository.GetById(stillWaiting), Times.Never,
+                unitReaderMock.Verify(repository => repository.FindTeam(stillWaiting), Times.Never,
                     "The next waiting pass started, and loaded its owner, while the operator was waiting.");
                 Assert.That(triedAgain.Acquired, Is.True,
                     $"Trying again after the pass stood down was refused: {triedAgain.BlockedReason}");
@@ -259,7 +257,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
             subject.AskFor(RequestFor(TeamId, Today.AddDays(-1)));
             await subject.DrainAsync(CancellationToken.None);
 
-            teamRepositoryMock.Verify(repository => repository.GetById(TeamId), Times.Once);
+            unitReaderMock.Verify(repository => repository.FindTeam(TeamId), Times.Once);
         }
 
         [Test]
@@ -271,15 +269,15 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
             subject.AskFor(RequestFor(TeamId, Today));
             await subject.DrainAsync(CancellationToken.None);
 
-            teamRepositoryMock.Verify(repository => repository.GetById(TeamId), Times.Exactly(2));
+            unitReaderMock.Verify(repository => repository.FindTeam(TeamId), Times.Exactly(2));
         }
 
         [Test]
         public async Task APassThatFails_IsLoggedWithItsCause_AndTheNextOwnerWaitingIsStillTaken()
         {
             const int stillWaiting = TeamId + 1;
-            teamRepositoryMock
-                .Setup(repository => repository.GetById(TeamId))
+            unitReaderMock
+                .Setup(repository => repository.FindTeam(TeamId))
                 .Throws(new InvalidOperationException("the owner could not be loaded"));
 
             subject.AskFor(RequestFor(TeamId, Today));
@@ -290,7 +288,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
             {
                 Assert.That(logger.Everything.Any(entry => entry.Level == LogLevel.Error && entry.Failure is InvalidOperationException), Is.True,
                     "The failed pass left nothing in the log to say why.");
-                teamRepositoryMock.Verify(repository => repository.GetById(stillWaiting), Times.Once,
+                unitReaderMock.Verify(repository => repository.FindTeam(stillWaiting), Times.Once,
                     "One failed pass stopped the owners queued behind it from being filled.");
             }
         }
@@ -307,7 +305,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(backup.Acquired, Is.True);
-                teamRepositoryMock.Verify(repository => repository.GetById(TeamId), Times.Never);
+                unitReaderMock.Verify(repository => repository.FindTeam(TeamId), Times.Never);
             }
         }
 
@@ -324,7 +322,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(restore.Acquired, Is.True);
-                teamRepositoryMock.Verify(repository => repository.GetById(TeamId), Times.Never,
+                unitReaderMock.Verify(repository => repository.FindTeam(TeamId), Times.Never,
                     "The pass loaded its owner from a database a restore is replacing.");
                 percentileWriterMock.Verify(writer => writer.SaveFilledDay(), Times.Never,
                     "The pass wrote a day while a restore was replacing the database under it.");
@@ -621,15 +619,15 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
 
             await subject.StopAsync(CancellationToken.None);
 
-            teamRepositoryMock.Verify(repository => repository.GetById(TeamId), Times.Once);
+            unitReaderMock.Verify(repository => repository.FindTeam(TeamId), Times.Once);
         }
 
         [Test]
         public async Task ARunningFiller_TakesAnAskOnItsOwn_AndStopsItsReaderWhenStopped()
         {
             var taken = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            teamRepositoryMock
-                .Setup(repository => repository.GetById(TeamId))
+            unitReaderMock
+                .Setup(repository => repository.FindTeam(TeamId))
                 .Callback(() => taken.TrySetResult())
                 .Returns((Team?)null);
 
@@ -674,7 +672,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
         private void GivenAPortfolioLastObservedOn(DateOnly day)
         {
             portfolio = new Portfolio { Id = PortfolioId, DoneItemsCutoffDays = 0, UpdateTime = day.ToDateTime(new TimeOnly(9, 0), DateTimeKind.Utc) };
-            portfolioRepositoryMock.Setup(repository => repository.GetById(PortfolioId)).Returns(portfolio);
+            unitReaderMock.Setup(repository => repository.FindPortfolio(PortfolioId)).Returns(portfolio);
         }
 
         private void GivenThePortfolioFinishedADeliveryOn(DateOnly day)
@@ -687,7 +685,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
         private Team GivenATeamLastObservedOn(DateOnly day)
         {
             var team = new Team { Id = TeamId, UpdateTime = day.ToDateTime(new TimeOnly(9, 0), DateTimeKind.Utc) };
-            teamRepositoryMock.Setup(repository => repository.GetById(TeamId)).Returns(team);
+            unitReaderMock.Setup(repository => repository.FindTeam(TeamId)).Returns(team);
 
             return team;
         }

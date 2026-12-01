@@ -270,6 +270,57 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The architecture scan reads every Flow metrics handler and query for how it reaches Teams and Portfolios
+</code></pre>
+
+<pre><code>No Flow metrics type reads or writes a Team or a Portfolio through a repository, including an inherited member of the portfolio repository; the scan names any that does
+</code></pre>
+
+<pre><code>Flow metrics keeps reading units only through the unit reader, so a handler cannot build its own query on the Team and Portfolio tables
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsReadsUnitsThroughThePortsArchUnitTest.cs</p>
+
+<p>No_flow_metrics_type_reads_a_team_or_portfolio_through_a_repository</p>
+
+<pre><code>A handler that reads units through a repository but sits outside the Flow metrics namespace, or one that only holds the repository without calling it, is not covered; recognition of constructor, generic-argument, concrete and inherited-member dependencies is pinned by the shared recognition controls in the earlier slice
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The existing Flow metrics handler, query and numbers-stay-the-same tests run after the move
+</code></pre>
+
+<pre><code>They pass unchanged in meaning: same rows, order and numbers as before
+</code></pre>
+
+<pre><code>Every Flow metrics number a user sees stays the same
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Already satisfied by the existing Flow metrics test classes; the move adds no new observation, so they are rerun as the green proof and not rewritten
+</code></pre>
+
+<p>S2 crafter</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

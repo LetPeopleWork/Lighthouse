@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Platform.Host;
@@ -41,7 +42,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         private static OverTimeFillTarget? ForTeam(IServiceProvider services, int teamId)
         {
-            var team = services.GetRequiredService<IRepository<Team>>().GetById(teamId);
+            var team = services.GetRequiredService<IUnitReader>().FindTeam(teamId);
             if (team is null)
             {
                 return null;
@@ -67,7 +68,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         private static OverTimeFillTarget? ForPortfolio(IServiceProvider services, int portfolioId)
         {
-            var portfolio = services.GetRequiredService<IRepository<Portfolio>>().GetById(portfolioId);
+            var portfolio = services.GetRequiredService<IUnitReader>().FindPortfolio(portfolioId);
             if (portfolio is null)
             {
                 return null;

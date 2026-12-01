@@ -1,11 +1,12 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Domain;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 {
-    public sealed class WithinSleOverTimeSeriesQuery(IWithinSleSnapshotRepository snapshots, IRepository<Team> teams, IRepository<Portfolio> portfolios) : IWithinSleOverTimeSeriesQuery
+    public sealed class WithinSleOverTimeSeriesQuery(IWithinSleSnapshotRepository snapshots, IUnitReader units) : IWithinSleOverTimeSeriesQuery
     {
         public WithinSleOverTimeDto GetSeries(int ownerId, OwnerType ownerType, int horizon, DateOnly? from, DateOnly? to)
         {
@@ -34,7 +35,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         private ServiceLevelExpectation? CurrentSleOf(int ownerId, OwnerType ownerType)
         {
-            WorkTrackingSystemOptionsOwner? owner = ownerType == OwnerType.Team ? teams.GetById(ownerId) : portfolios.GetById(ownerId);
+            WorkTrackingSystemOptionsOwner? owner = ownerType == OwnerType.Team ? units.FindTeam(ownerId) : units.FindPortfolio(ownerId);
 
             return owner is null ? null : ServiceLevelExpectation.For(owner);
         }

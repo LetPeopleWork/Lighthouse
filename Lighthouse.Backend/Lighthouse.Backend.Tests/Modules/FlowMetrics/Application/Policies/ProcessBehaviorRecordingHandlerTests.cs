@@ -1,6 +1,7 @@
 ﻿using System.Linq.Expressions;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence;
@@ -78,8 +79,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
         private Mock<ITeamMetricsService> teamMetricsServiceMock = null!;
         private Mock<IPortfolioMetricsService> portfolioMetricsServiceMock = null!;
-        private Mock<IRepository<Team>> teamRepositoryMock = null!;
-        private Mock<IRepository<Portfolio>> portfolioRepositoryMock = null!;
+        private Mock<IUnitReader> unitReaderMock = null!;
         private Mock<ILogger<ProcessBehaviorRecordingHandler>> handlerLoggerMock = null!;
 
         [SetUp]
@@ -94,8 +94,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
             portfolioMetricsServiceMock = new Mock<IPortfolioMetricsService>();
-            teamRepositoryMock = new Mock<IRepository<Team>>();
-            portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
+            unitReaderMock = new Mock<IUnitReader>();
             handlerLoggerMock = new Mock<ILogger<ProcessBehaviorRecordingHandler>>();
 
             // An unstubbed family reads as "no baseline" rather than null: a test that stubs one
@@ -129,8 +128,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             return new ProcessBehaviorRecordingHandler(
                 teamMetricsServiceMock.Object,
                 portfolioMetricsServiceMock.Object,
-                teamRepositoryMock.Object,
-                portfolioRepositoryMock.Object,
+                unitReaderMock.Object,
                 snapshotRepo,
                 new ProcessBehaviorSnapshotWriter(
                     teamMetricsServiceMock.Object, portfolioMetricsServiceMock.Object, snapshotRepo, Clock),
@@ -363,7 +361,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_ReadyBaseline_RecordsTodaysThroughputLimits()
         {
             var team = CreateTeam(42);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamThroughputChart(team, ReadyChart(unpl: 14, average: 9, lnpl: 4));
 
             using var context = CreateContext();
@@ -388,7 +386,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_ReadyBaseline_RecordsTodaysThroughputLimits()
         {
             var portfolio = CreatePortfolio(7);
-            portfolioRepositoryMock.Setup(x => x.GetById(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
             SetupPortfolioThroughputChart(portfolio, ReadyChart(unpl: 21, average: 13, lnpl: 5));
 
             using var context = CreateContext();
@@ -418,7 +416,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_BaselineNotReady_WritesNoRow(BaselineStatus status)
         {
             var team = CreateTeam(1);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamThroughputChart(team, ProcessBehaviourChart.NotReady(status, "not ready"));
 
             using var context = CreateContext();
@@ -436,7 +434,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_BaselineNotReady_WritesNoRow(BaselineStatus status)
         {
             var portfolio = CreatePortfolio(7);
-            portfolioRepositoryMock.Setup(x => x.GetById(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
             SetupPortfolioThroughputChart(portfolio, ProcessBehaviourChart.NotReady(status, "not ready"));
 
             using var context = CreateContext();
@@ -463,7 +461,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_NotReadyChartCarryingALiveBand_WritesNoRow(BaselineStatus status)
         {
             var team = CreateTeam(1);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamThroughputChart(team, ReadyChart(unpl: 14, average: 9, lnpl: 4) with { Status = status });
 
             using var context = CreateContext();
@@ -488,7 +486,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_ReadyChartWithFullyCollapsedBand_WritesNoRow()
         {
             var team = CreateTeam(1);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamThroughputChart(team, ReadyChart(unpl: 0, average: 0, lnpl: 0));
 
             using var context = CreateContext();
@@ -504,7 +502,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_ReadyChartWithFullyCollapsedBand_WritesNoRow()
         {
             var portfolio = CreatePortfolio(7);
-            portfolioRepositoryMock.Setup(x => x.GetById(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
             SetupPortfolioThroughputChart(portfolio, ReadyChart(unpl: 0, average: 0, lnpl: 0));
 
             using var context = CreateContext();
@@ -525,7 +523,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_ReadyChartWithPartiallyZeroedBand_StillRecords(int unpl, int average, int lnpl)
         {
             var team = CreateTeam(5);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamThroughputChart(team, ReadyChart(unpl, average, lnpl));
 
             using var context = CreateContext();
@@ -549,7 +547,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_SameDayReRefreshReadsBackACollapsedBand_KeepsTheRecordedReading()
         {
             var team = CreateTeam(1);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamThroughputChart(team, ReadyChart(unpl: 12, average: 8, lnpl: 4));
 
             using var context = CreateContext();
@@ -578,7 +576,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_SameDayReRefresh_OverwritesInPlace()
         {
             var team = CreateTeam(1);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamThroughputChart(team, ReadyChart(unpl: 10, average: 6, lnpl: 2));
 
             using var context = CreateContext();
@@ -604,7 +602,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_ForeignOwnerRowSameDay_AddsOwnRow_LeavesForeignRowUntouched()
         {
             var team = CreateTeam(42);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
 
             const int foreignOwnerId = 999;
             using (var seedContext = CreateContext())
@@ -648,7 +646,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_ChartReadThrows_DoesNotRethrow_AndLogsProcessBehaviorFamily()
         {
             var team = CreateTeam(1);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             teamMetricsServiceMock
                 .Setup(x => x.GetThroughputProcessBehaviourChart(
                     It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
@@ -670,7 +668,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_RepositoryThrows_DoesNotRethrow_AndLogsProcessBehaviorFamily()
         {
             var portfolio = CreatePortfolio(7);
-            portfolioRepositoryMock.Setup(x => x.GetById(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
             SetupPortfolioThroughputChart(portfolio, ReadyChart(unpl: 5, average: 3, lnpl: 1));
 
             var throwingRepo = new Mock<IProcessBehaviorSnapshotRepository>();
@@ -697,7 +695,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_SnapshotFlushThrows_DoesNotRethrow_AndLogsProcessBehaviorFamily()
         {
             var team = CreateTeam(1);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamThroughputChart(team, ReadyChart(unpl: 9, average: 6, lnpl: 3));
 
             var throwingRepo = new Mock<IProcessBehaviorSnapshotRepository>();
@@ -731,7 +729,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_InvalidatesTeamMetricsCache(bool chartReadThrows)
         {
             var team = CreateTeam(1);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
 
             if (chartReadThrows)
             {
@@ -761,7 +759,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_InvalidatesPortfolioMetricsCache(bool chartReadThrows)
         {
             var portfolio = CreatePortfolio(7);
-            portfolioRepositoryMock.Setup(x => x.GetById(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
 
             if (chartReadThrows)
             {
@@ -792,7 +790,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         [Test]
         public async Task TeamDataRefreshed_NullTeam_ReturnsWithoutRecording()
         {
-            teamRepositoryMock.Setup(x => x.GetById(999)).Returns((Team?)null);
+            unitReaderMock.Setup(x => x.FindTeam(999)).Returns((Team?)null);
 
             using var context = CreateContext();
             var subject = CreateSubject(context);
@@ -806,7 +804,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         [Test]
         public async Task PortfolioFeaturesRefreshed_NullPortfolio_ReturnsWithoutRecording()
         {
-            portfolioRepositoryMock.Setup(x => x.GetById(999)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(x => x.FindPortfolio(999)).Returns((Portfolio?)null);
 
             using var context = CreateContext();
             var subject = CreateSubject(context);
@@ -838,7 +836,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_ReadsTheSameAsOfTodayWindowTheWidgetUses()
         {
             var team = CreateTeam(3);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamThroughputChart(team, ReadyChart(unpl: 2, average: 1, lnpl: 0));
 
             using var context = CreateContext();
@@ -857,7 +855,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_ReadsTheSameAsOfTodayWindowTheWidgetUses()
         {
             var portfolio = CreatePortfolio(4);
-            portfolioRepositoryMock.Setup(x => x.GetById(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
             SetupPortfolioThroughputChart(portfolio, ReadyChart(unpl: 2, average: 1, lnpl: 0));
 
             using var context = CreateContext();
@@ -884,7 +882,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             team.UseFixedDatesForThroughput = true;
             team.ThroughputHistoryStartDate = TodayDate.AddDays(-90);
             team.ThroughputHistoryEndDate = TodayDate.AddDays(-10);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
 
             teamMetricsServiceMock
                 .Setup(x => x.GetThroughputProcessBehaviourChart(
@@ -956,7 +954,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_ReadyBaselines_RecordsOneDistinguishableRowPerTeamFamily()
         {
             var team = CreateTeam(42);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamChartsForAllFamilies(team);
 
             using var context = CreateContext();
@@ -979,7 +977,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_ReadyBaselines_RecordsOneDistinguishableRowPerPortfolioFamily()
         {
             var portfolio = CreatePortfolio(7);
-            portfolioRepositoryMock.Setup(x => x.GetById(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
             SetupPortfolioChartsForAllFamilies(portfolio);
 
             using var context = CreateContext();
@@ -1007,7 +1005,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_OneFamilyThrows_StillRecordsTheOtherFamilies_AndLogsExactlyOneFailure()
         {
             var team = CreateTeam(42);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamChartsForAllFamilies(team);
             SetupTeamChartThrows(team, ThrowingFamily, new InvalidOperationException("work item age boom"));
 
@@ -1037,7 +1035,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_OneFamilyReadyButFullyCollapsed_RecordsOnlyTheFamiliesWithAProcess()
         {
             var team = CreateTeam(42);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamChartsForAllFamilies(team);
             SetupTeamChart(team, CollapsedFamily, ReadyChart(unpl: 0, average: 0, lnpl: 0));
 
@@ -1062,7 +1060,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_SameDayReRefresh_UpsertsEveryFamilyInPlace()
         {
             var team = CreateTeam(42);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamChartsForAllFamilies(team);
 
             using var context = CreateContext();

@@ -1,4 +1,5 @@
 ﻿using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Application.Policies;
@@ -29,8 +30,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         private readonly ITeamMetricsService teamMetricsService;
         private readonly IPortfolioMetricsService portfolioMetricsService;
-        private readonly IRepository<Team> teamRepository;
-        private readonly IRepository<Portfolio> portfolioRepository;
+        private readonly IUnitReader unitReader;
         private readonly IRepository<WorkTrackingSystemConnection> connectionRepository;
         private readonly IBlockedItemService blockedItemService;
         private readonly IWorkItemBlockedTransitionRepository transitionRepository;
@@ -43,8 +43,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
         public DemoBlockedHistoryBackfillHandler(
             ITeamMetricsService teamMetricsService,
             IPortfolioMetricsService portfolioMetricsService,
-            IRepository<Team> teamRepository,
-            IRepository<Portfolio> portfolioRepository,
+            IUnitReader unitReader,
             IRepository<WorkTrackingSystemConnection> connectionRepository,
             IBlockedItemService blockedItemService,
             IWorkItemBlockedTransitionRepository transitionRepository,
@@ -56,8 +55,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
         {
             this.teamMetricsService = teamMetricsService;
             this.portfolioMetricsService = portfolioMetricsService;
-            this.teamRepository = teamRepository;
-            this.portfolioRepository = portfolioRepository;
+            this.unitReader = unitReader;
             this.connectionRepository = connectionRepository;
             this.blockedItemService = blockedItemService;
             this.transitionRepository = transitionRepository;
@@ -69,7 +67,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         public async Task HandleAsync(TeamDataRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            var team = teamRepository.GetById(domainEvent.TeamId);
+            var team = unitReader.FindTeam(domainEvent.TeamId);
             if (team == null || !IsDemoOwner(team))
             {
                 return;
@@ -86,7 +84,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         public async Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            var portfolio = portfolioRepository.GetById(domainEvent.PortfolioId);
+            var portfolio = unitReader.FindPortfolio(domainEvent.PortfolioId);
             if (portfolio == null || !IsDemoOwner(portfolio))
             {
                 return;

@@ -1,5 +1,6 @@
 ﻿using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence;
 using Lighthouse.Backend.Modules.FlowMetrics.Application.Policies;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
@@ -32,8 +33,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
         private Mock<ITeamMetricsService> teamMetricsServiceMock = null!;
         private Mock<IPortfolioMetricsService> portfolioMetricsServiceMock = null!;
-        private Mock<Lighthouse.Backend.Services.Interfaces.Repositories.IRepository<Team>> teamRepositoryMock = null!;
-        private Mock<Lighthouse.Backend.Services.Interfaces.Repositories.IRepository<Portfolio>> portfolioRepositoryMock = null!;
+        private Mock<IUnitReader> unitReaderMock = null!;
         private Mock<Lighthouse.Backend.Services.Interfaces.Repositories.IRepository<WorkTrackingSystemConnection>> connectionRepositoryMock = null!;
         private Mock<IBlockedItemService> blockedItemServiceMock = null!;
 
@@ -49,8 +49,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
             portfolioMetricsServiceMock = new Mock<IPortfolioMetricsService>();
-            teamRepositoryMock = new Mock<Lighthouse.Backend.Services.Interfaces.Repositories.IRepository<Team>>();
-            portfolioRepositoryMock = new Mock<Lighthouse.Backend.Services.Interfaces.Repositories.IRepository<Portfolio>>();
+            unitReaderMock = new Mock<IUnitReader>();
             connectionRepositoryMock = new Mock<Lighthouse.Backend.Services.Interfaces.Repositories.IRepository<WorkTrackingSystemConnection>>();
             blockedItemServiceMock = new Mock<IBlockedItemService>();
 
@@ -73,8 +72,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             return new DemoBlockedHistoryBackfillHandler(
                 teamMetricsServiceMock.Object,
                 portfolioMetricsServiceMock.Object,
-                teamRepositoryMock.Object,
-                portfolioRepositoryMock.Object,
+                unitReaderMock.Object,
                 connectionRepositoryMock.Object,
                 blockedItemServiceMock.Object,
                 transitionRepo,
@@ -108,7 +106,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         private Team ArrangeTeam(int teamId, int connectionId, IReadOnlyList<WorkItem> blockedItems)
         {
             var team = new Team { Id = teamId, Name = $"Team {teamId}", WorkTrackingSystemConnectionId = connectionId };
-            teamRepositoryMock.Setup(x => x.GetById(teamId)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(teamId)).Returns(team);
             teamMetricsServiceMock.Setup(x => x.GetBlockedEligibleItemsForTeam(team)).Returns(blockedItems);
             return team;
         }

@@ -57,6 +57,38 @@
 "stimulus": "F183",
 "user_result": "F185"
 }
+],
+"S2": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F190",
+"test": "No_flow_metrics_type_reads_a_team_or_portfolio_through_a_repository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsReadsUnitsThroughThePortsArchUnitTest.cs"
+},
+"expected": "F188",
+"stimulus": "F187",
+"user_result": "F189"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "S2 crafter",
+"reason": "F194"
+},
+"expected": "F192",
+"stimulus": "F191",
+"user_result": "F193"
+}
 ]
 },
 "counters": {
@@ -64,7 +96,7 @@
 "C": 1,
 "D": 13,
 "E": 8,
-"F": 186,
+"F": 194,
 "K": 6,
 "L": 2,
 "P": 3,
@@ -1998,7 +2030,15 @@
 "F184": "The answer is 409 conflict, not a server error; one Team still answers 409",
 "F185": "Deleting a connection that is in use is refused with the documented message",
 "F186": "Answering 409 only for exactly one user, or for none, would still pass the single-Team row",
+"F187": "The architecture scan reads every Flow metrics handler and query for how it reaches Teams and Portfolios",
+"F188": "No Flow metrics type reads or writes a Team or a Portfolio through a repository, including an inherited member of the portfolio repository; the scan names any that does",
+"F189": "Flow metrics keeps reading units only through the unit reader, so a handler cannot build its own query on the Team and Portfolio tables",
 "F19": "D-5 The port rule: no production type reads or writes a Team or a Portfolio through IRepository<Team>, IRepository<Portfolio>, TeamRepository or PortfolioRepository, including through an inherited member of IPortfolioRepository. Only Program.cs, the repositories folder and the two adapters may. The four Forecasting files that use only the own named reads of IPortfolioRepository (TeamIdsOf, OneWithoutForecasts, AllIds, GetPortfolioIdsForTeam) stay; they are looked at in S05g. The IL scan must count a call to an inherited member as a dependency; the S1 oracle includes a fixture for it.",
+"F190": "A handler that reads units through a repository but sits outside the Flow metrics namespace, or one that only holds the repository without calling it, is not covered; recognition of constructor, generic-argument, concrete and inherited-member dependencies is pinned by the shared recognition controls in the earlier slice",
+"F191": "The existing Flow metrics handler, query and numbers-stay-the-same tests run after the move",
+"F192": "They pass unchanged in meaning: same rows, order and numbers as before",
+"F193": "Every Flow metrics number a user sees stays the same",
+"F194": "Already satisfied by the existing Flow metrics test classes; the move adds no new observation, so they are rerun as the green proof and not rewritten",
 "F2": "Every module reads and writes Teams and Portfolios through two intention-revealing unit ports with named members, so no caller can read a unit table by an ad-hoc condition and the unit model can change behind one adapter.",
 "F20": "D-6 Concurrency and save scope are kept by delegation: UnitStore.ApplyConcurrencyTokenForEdit calls the same repository member, the token advances only on the human-edit path, LighthouseAppContext.SaveWithRetry is untouched, SaveChanges() is the scoped context save as Save() is today, and a queued delete resolves IUnitStore from the queue own scope. Ports key units by UnitId; no adapter or consumer adds a cache keyed by a bare id.",
 "F21": "D-7 AnyOnConnection is an existence query (Any), and the connection delete check uses it. Deleting a connection that two or more Teams or Portfolios use answers the documented 409 instead of throwing from SingleOrDefault. This is the only intended behaviour difference; it ships in S1 as its own commit with its own test, separate from the move (maintainer answered yes).",

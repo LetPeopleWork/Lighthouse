@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence;
@@ -35,8 +36,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
         private Mock<ITeamMetricsService> teamMetricsServiceMock = null!;
         private Mock<IPortfolioMetricsService> portfolioMetricsServiceMock = null!;
-        private Mock<IRepository<Team>> teamRepositoryMock = null!;
-        private Mock<IRepository<Portfolio>> portfolioRepositoryMock = null!;
+        private Mock<IUnitReader> unitReaderMock = null!;
         private Mock<ILogger<PercentilesOverTimeRecordingHandler>> handlerLoggerMock = null!;
 
         [SetUp]
@@ -51,8 +51,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
             portfolioMetricsServiceMock = new Mock<IPortfolioMetricsService>();
-            teamRepositoryMock = new Mock<IRepository<Team>>();
-            portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
+            unitReaderMock = new Mock<IUnitReader>();
             handlerLoggerMock = new Mock<ILogger<PercentilesOverTimeRecordingHandler>>();
         }
 
@@ -73,8 +72,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             return new PercentilesOverTimeRecordingHandler(
                 teamMetricsServiceMock.Object,
                 portfolioMetricsServiceMock.Object,
-                teamRepositoryMock.Object,
-                portfolioRepositoryMock.Object,
+                unitReaderMock.Object,
                 snapshotRepo,
                 new PercentileSnapshotWriter(snapshotRepo, Clock),
                 handlerLoggerMock.Object);
@@ -195,7 +193,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_RecordsOneRowPerHorizon_WithHorizonScopedPercentiles()
         {
             var team = CreateTeam(42);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
 
             // Each horizon reads an as-of-today window [today-H, today] and yields
             // horizon-specific percentile values so we can prove the right window is used.
@@ -243,7 +241,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_RecordsOneRowPerHorizon_WithHorizonScopedPercentiles()
         {
             var portfolio = CreatePortfolio(7);
-            portfolioRepositoryMock.Setup(x => x.GetById(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
 
             teamMetricsServiceMock.Reset();
             portfolioMetricsServiceMock
@@ -282,7 +280,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_SameDayReRefresh_OverwritesInPlace()
         {
             var team = CreateTeam(1);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
 
             SetupTeamPercentiles(team, h30: Percentiles(1, 1, 1, 1), h60: Percentiles(2, 2, 2, 2), h90: Percentiles(3, 3, 3, 3));
 
@@ -309,7 +307,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_RecordsOnlyToday_NeverFabricatesEarlierDays()
         {
             var team = CreateTeam(1);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamPercentiles(team, h30: Percentiles(1, 1, 1, 1), h60: Percentiles(2, 2, 2, 2), h90: Percentiles(3, 3, 3, 3));
 
             using var context = CreateContext();
@@ -333,7 +331,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_MetricsReadThrows_DoesNotRethrow_AndLogsStructuredError()
         {
             var team = CreateTeam(1);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             teamMetricsServiceMock
                 .Setup(x => x.GetCycleTimePercentilesForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Throws(new InvalidOperationException("metrics boom"));
@@ -354,7 +352,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_RepositoryThrows_DoesNotRethrow_AndLogsStructuredError()
         {
             var portfolio = CreatePortfolio(7);
-            portfolioRepositoryMock.Setup(x => x.GetById(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
             portfolioMetricsServiceMock
                 .Setup(x => x.GetCycleTimePercentilesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns(Percentiles(1, 2, 3, 4));
@@ -381,7 +379,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         [Test]
         public async Task TeamDataRefreshed_NullTeam_ReturnsWithoutRecording()
         {
-            teamRepositoryMock.Setup(x => x.GetById(999)).Returns((Team?)null);
+            unitReaderMock.Setup(x => x.FindTeam(999)).Returns((Team?)null);
 
             using var context = CreateContext();
             var subject = CreateSubject(context);
@@ -395,7 +393,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         [Test]
         public async Task PortfolioFeaturesRefreshed_NullPortfolio_ReturnsWithoutRecording()
         {
-            portfolioRepositoryMock.Setup(x => x.GetById(999)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(x => x.FindPortfolio(999)).Returns((Portfolio?)null);
 
             using var context = CreateContext();
             var subject = CreateSubject(context);
@@ -409,7 +407,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         [Test]
         public async Task TeamDataRefreshed_NullTeam_ReadsNoMetrics_AndLeavesTheCacheAlone()
         {
-            teamRepositoryMock.Setup(x => x.GetById(999)).Returns((Team?)null);
+            unitReaderMock.Setup(x => x.FindTeam(999)).Returns((Team?)null);
 
             using var context = CreateContext();
             var subject = CreateSubject(context);
@@ -422,7 +420,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         [Test]
         public async Task PortfolioFeaturesRefreshed_NullPortfolio_ReadsNoMetrics_AndLeavesTheCacheAlone()
         {
-            portfolioRepositoryMock.Setup(x => x.GetById(999)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(x => x.FindPortfolio(999)).Returns((Portfolio?)null);
 
             using var context = CreateContext();
             var subject = CreateSubject(context);
@@ -436,7 +434,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_SaveThrows_DoesNotRethrow_AndLogsStructuredError()
         {
             var team = CreateTeam(1);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             teamMetricsServiceMock
                 .Setup(x => x.GetCycleTimePercentilesForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns(Percentiles(1, 2, 3, 4));
@@ -463,7 +461,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_ReadingOmitsAPercentile_RecordsZeroForIt_WithoutThrowing()
         {
             var team = CreateTeam(3);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
 
             // The reader returns only P50/P70/P85 for every horizon — P95 is absent.
             static List<PercentileValue> PartialReading() =>
@@ -502,7 +500,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_ForeignOwnerRowSameDayAndHorizon_AddsOwnRow_LeavesForeignRowUntouched()
         {
             var team = CreateTeam(42);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
 
             const int foreignOwnerId = 999;
             using (var seedContext = CreateContext())
@@ -553,7 +551,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_AfterRecording_InvalidatesTeamMetricsCache()
         {
             var team = CreateTeam(1);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamPercentiles(team, h30: Percentiles(1, 1, 1, 1), h60: Percentiles(2, 2, 2, 2), h90: Percentiles(3, 3, 3, 3));
 
             using var context = CreateContext();
@@ -571,7 +569,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_MetricsReadThrows_StillInvalidatesTeamMetricsCache()
         {
             var team = CreateTeam(1);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             teamMetricsServiceMock
                 .Setup(x => x.GetCycleTimePercentilesForTeam(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Throws(new InvalidOperationException("metrics boom"));
@@ -591,7 +589,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_AfterRecording_InvalidatesPortfolioMetricsCache()
         {
             var portfolio = CreatePortfolio(7);
-            portfolioRepositoryMock.Setup(x => x.GetById(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
             portfolioMetricsServiceMock
                 .Setup(x => x.GetCycleTimePercentilesForPortfolio(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns(Percentiles(1, 2, 3, 4));
@@ -616,7 +614,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_RecordsTodaysWorkItemAgePercentiles_AsASingleHorizonlessRow()
         {
             var team = CreateTeam(42);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamPercentiles(team, h30: Percentiles(1, 1, 1, 1), h60: Percentiles(2, 2, 2, 2), h90: Percentiles(3, 3, 3, 3));
             teamMetricsServiceMock
                 .Setup(x => x.GetWorkItemAgePercentilesForTeam(team, TodayDate))
@@ -649,7 +647,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task PortfolioFeaturesRefreshed_RecordsTodaysWorkItemAgePercentiles_AsASingleHorizonlessRow()
         {
             var portfolio = CreatePortfolio(7);
-            portfolioRepositoryMock.Setup(x => x.GetById(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
             portfolioMetricsServiceMock
                 .Setup(x => x.GetCycleTimePercentilesForPortfolio(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns(Percentiles(1, 2, 3, 4));
@@ -680,7 +678,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_SameDayReRefresh_OverwritesTheWorkItemAgeRowInPlace()
         {
             var team = CreateTeam(1);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamPercentiles(team, h30: Percentiles(1, 1, 1, 1), h60: Percentiles(2, 2, 2, 2), h90: Percentiles(3, 3, 3, 3));
             teamMetricsServiceMock
                 .Setup(x => x.GetWorkItemAgePercentilesForTeam(team, TodayDate))
@@ -710,7 +708,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_WorkItemAgeReadThrows_KeepsCycleTimeRows_LogsError_AndStillInvalidatesCache()
         {
             var team = CreateTeam(5);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamPercentiles(team, h30: Percentiles(1, 1, 1, 1), h60: Percentiles(2, 2, 2, 2), h90: Percentiles(3, 3, 3, 3));
             teamMetricsServiceMock
                 .Setup(x => x.GetWorkItemAgePercentilesForTeam(It.IsAny<Team>(), It.IsAny<DateTime>()))
@@ -748,7 +746,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task TeamDataRefreshed_AfterRecordingAgePercentiles_StillInvalidatesTeamMetricsCacheExactlyOnce()
         {
             var team = CreateTeam(9);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             SetupTeamPercentiles(team, h30: Percentiles(1, 1, 1, 1), h60: Percentiles(2, 2, 2, 2), h90: Percentiles(3, 3, 3, 3));
             teamMetricsServiceMock
                 .Setup(x => x.GetWorkItemAgePercentilesForTeam(team, TodayDate))

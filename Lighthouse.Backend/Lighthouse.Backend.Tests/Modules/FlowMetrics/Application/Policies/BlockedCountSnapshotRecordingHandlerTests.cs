@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Application.Policies;
@@ -28,8 +29,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
         private Mock<ITeamMetricsService> teamMetricsServiceMock = null!;
         private Mock<IPortfolioMetricsService> portfolioMetricsServiceMock = null!;
-        private Mock<IRepository<Team>> teamRepositoryMock = null!;
-        private Mock<IRepository<Portfolio>> portfolioRepositoryMock = null!;
+        private Mock<IUnitReader> unitReaderMock = null!;
         private Mock<IBlockedItemService> blockedItemServiceMock = null!;
         private Mock<ILogger<BlockedCountSnapshotRecordingHandler>> handlerLoggerMock = null!;
 
@@ -45,8 +45,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
             portfolioMetricsServiceMock = new Mock<IPortfolioMetricsService>();
-            teamRepositoryMock = new Mock<IRepository<Team>>();
-            portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
+            unitReaderMock = new Mock<IUnitReader>();
             blockedItemServiceMock = new Mock<IBlockedItemService>();
             handlerLoggerMock = new Mock<ILogger<BlockedCountSnapshotRecordingHandler>>();
         }
@@ -67,8 +66,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             return new BlockedCountSnapshotRecordingHandler(
                 teamMetricsServiceMock.Object,
                 portfolioMetricsServiceMock.Object,
-                teamRepositoryMock.Object,
-                portfolioRepositoryMock.Object,
+                unitReaderMock.Object,
                 blockedItemServiceMock.Object,
                 snapshotRepo,
                 Clock,
@@ -178,7 +176,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var unblockedItem = CreateWorkItem(20, team.Id);
             var workItems = new List<WorkItem> { blockedItem, unblockedItem };
 
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             teamMetricsServiceMock
                 .Setup(x => x.GetBlockedEligibleItemsForTeam(It.IsAny<Team>()))
                 .Returns(workItems);
@@ -210,7 +208,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var workItem = CreateWorkItem(10, team.Id);
             var workItems = new List<WorkItem> { workItem };
 
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             teamMetricsServiceMock
                 .Setup(x => x.GetBlockedEligibleItemsForTeam(It.IsAny<Team>()))
                 .Returns(workItems);
@@ -244,7 +242,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var itemC = CreateWorkItem(30, team.Id);
             var workItems = new List<WorkItem> { itemA, itemB, itemC };
 
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             teamMetricsServiceMock
                 .Setup(x => x.GetBlockedEligibleItemsForTeam(It.IsAny<Team>()))
                 .Returns(workItems);
@@ -285,7 +283,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var workItem = CreateWorkItem(10, team.Id);
             var workItems = new List<WorkItem> { workItem };
 
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             teamMetricsServiceMock
                 .Setup(x => x.GetBlockedEligibleItemsForTeam(It.IsAny<Team>()))
                 .Returns(workItems);
@@ -323,7 +321,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var unblockedFeature = CreateFeature(200, portfolios: [portfolio]);
             var features = new List<Feature> { blockedFeature, unblockedFeature };
 
-            portfolioRepositoryMock.Setup(x => x.GetById(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
             portfolioMetricsServiceMock
                 .Setup(x => x.GetBlockedEligibleFeaturesForPortfolio(It.IsAny<Portfolio>()))
                 .Returns(features);
@@ -352,7 +350,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         [Test]
         public async Task TeamDataRefreshed_NullTeam_ReturnsWithoutRecording()
         {
-            teamRepositoryMock.Setup(x => x.GetById(999)).Returns((Team?)null);
+            unitReaderMock.Setup(x => x.FindTeam(999)).Returns((Team?)null);
 
             using var context = CreateContext();
             var subject = CreateSubject(context);
@@ -366,7 +364,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         [Test]
         public async Task PortfolioFeaturesRefreshed_NullPortfolio_ReturnsWithoutRecording()
         {
-            portfolioRepositoryMock.Setup(x => x.GetById(999)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(x => x.FindPortfolio(999)).Returns((Portfolio?)null);
 
             using var context = CreateContext();
             var subject = CreateSubject(context);
@@ -387,7 +385,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
                 CreateWorkItem(20, team.Id),
             };
 
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             teamMetricsServiceMock
                 .Setup(x => x.GetBlockedEligibleItemsForTeam(It.IsAny<Team>()))
                 .Returns(workItems);
@@ -411,7 +409,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var team = CreateTeam(1);
             var workItems = Enumerable.Range(1, 10).Select(i => CreateWorkItem(i, team.Id)).ToList();
 
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             teamMetricsServiceMock
                 .Setup(x => x.GetBlockedEligibleItemsForTeam(It.IsAny<Team>()))
                 .Returns(workItems);
@@ -435,7 +433,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var team = CreateTeam(1);
             var workItems = new List<WorkItem>();
 
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             teamMetricsServiceMock
                 .Setup(x => x.GetBlockedEligibleItemsForTeam(It.IsAny<Team>()))
                 .Returns(workItems);
@@ -456,7 +454,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var portfolio = CreatePortfolio(7);
             var features = new List<Feature>();
 
-            portfolioRepositoryMock.Setup(x => x.GetById(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
             portfolioMetricsServiceMock
                 .Setup(x => x.GetBlockedEligibleFeaturesForPortfolio(It.IsAny<Portfolio>()))
                 .Returns(features);
@@ -478,7 +476,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var team2 = CreateTeam(2);
             var workItem = CreateWorkItem(10, team1.Id);
 
-            teamRepositoryMock.Setup(x => x.GetById(team1.Id)).Returns(team1);
+            unitReaderMock.Setup(x => x.FindTeam(team1.Id)).Returns(team1);
             teamMetricsServiceMock
                 .Setup(x => x.GetBlockedEligibleItemsForTeam(It.IsAny<Team>()))
                 .Returns(new List<WorkItem> { workItem });
@@ -520,7 +518,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var workItem2 = CreateWorkItem(20, team.Id);
             var workItem3 = CreateWorkItem(30, team.Id);
 
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             teamMetricsServiceMock
                 .Setup(x => x.GetBlockedEligibleItemsForTeam(It.IsAny<Team>()))
                 .Returns(new List<WorkItem> { workItem1, workItem2, workItem3 });
@@ -563,7 +561,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var team = CreateTeam(1);
             var inProgressBlocked = CreateWorkItem(10, team.Id);
 
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
 
             // The blocked-eligible set already excludes Done items — a Done blocked
             // item never reaches the recorder, so the count derives from To Do +
@@ -594,7 +592,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var portfolio = CreatePortfolio(7);
             var inProgressBlocked = CreateFeature(100, portfolios: [portfolio]);
 
-            portfolioRepositoryMock.Setup(x => x.GetById(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
 
             portfolioMetricsServiceMock
                 .Setup(x => x.GetBlockedEligibleFeaturesForPortfolio(It.IsAny<Portfolio>()))
@@ -630,7 +628,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task HandleAsync_DoesNotCompleteUntilTheSnapshotSaveCompletes()
         {
             var team = CreateTeam(1);
-            teamRepositoryMock.Setup(x => x.GetById(team.Id)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(team.Id)).Returns(team);
             teamMetricsServiceMock
                 .Setup(x => x.GetBlockedEligibleItemsForTeam(It.IsAny<Team>()))
                 .Returns(new List<WorkItem>());
@@ -645,8 +643,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var subject = new BlockedCountSnapshotRecordingHandler(
                 teamMetricsServiceMock.Object,
                 portfolioMetricsServiceMock.Object,
-                teamRepositoryMock.Object,
-                portfolioRepositoryMock.Object,
+                unitReaderMock.Object,
                 blockedItemServiceMock.Object,
                 snapshotRepositoryMock.Object,
                 Clock,

@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
@@ -15,8 +16,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
     {
         private readonly ITeamMetricsService teamMetricsService;
         private readonly IPortfolioMetricsService portfolioMetricsService;
-        private readonly IRepository<Team> teamRepository;
-        private readonly IRepository<Portfolio> portfolioRepository;
+        private readonly IUnitReader unitReader;
         private readonly IBlockedItemService blockedItemService;
         private readonly IBlockedCountSnapshotRepository snapshotRepository;
         private readonly ILighthouseClock clock;
@@ -26,8 +26,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
         public BlockedCountSnapshotRecordingHandler(
             ITeamMetricsService teamMetricsService,
             IPortfolioMetricsService portfolioMetricsService,
-            IRepository<Team> teamRepository,
-            IRepository<Portfolio> portfolioRepository,
+            IUnitReader unitReader,
             IBlockedItemService blockedItemService,
             IBlockedCountSnapshotRepository snapshotRepository,
             ILighthouseClock clock,
@@ -36,8 +35,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
         {
             this.teamMetricsService = teamMetricsService;
             this.portfolioMetricsService = portfolioMetricsService;
-            this.teamRepository = teamRepository;
-            this.portfolioRepository = portfolioRepository;
+            this.unitReader = unitReader;
             this.blockedItemService = blockedItemService;
             this.snapshotRepository = snapshotRepository;
             this.clock = clock;
@@ -49,7 +47,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             // Stryker disable once all: diagnostic log text is not behaviour
             logger.LogDebug("Recording blocked-item snapshot for Team {TeamId}", domainEvent.TeamId);
 
-            var team = teamRepository.GetById(domainEvent.TeamId);
+            var team = unitReader.FindTeam(domainEvent.TeamId);
             if (team == null)
             {
                 return;
@@ -67,7 +65,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             // Stryker disable once all: diagnostic log text is not behaviour
             logger.LogDebug("Recording blocked-item snapshot for Portfolio {PortfolioId}", domainEvent.PortfolioId);
 
-            var portfolio = portfolioRepository.GetById(domainEvent.PortfolioId);
+            var portfolio = unitReader.FindPortfolio(domainEvent.PortfolioId);
             if (portfolio == null)
             {
                 return;

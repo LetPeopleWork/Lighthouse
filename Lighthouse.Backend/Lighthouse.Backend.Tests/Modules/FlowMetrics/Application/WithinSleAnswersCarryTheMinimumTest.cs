@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -34,8 +35,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var query = new WithinSleOverTimeSeriesQuery(
                 Mock.Of<IWithinSleSnapshotRepository>(snapshots =>
                     snapshots.GetSeries(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<int>(), It.IsAny<DateOnly?>(), It.IsAny<DateOnly?>()) == new List<WithinSleSnapshot>()),
-                Mock.Of<IRepository<Team>>(),
-                Mock.Of<IRepository<Portfolio>>());
+                Mock.Of<IUnitReader>());
 
             var answer = query.GetSeries(1, OwnerType.Team, 30, null, null);
 

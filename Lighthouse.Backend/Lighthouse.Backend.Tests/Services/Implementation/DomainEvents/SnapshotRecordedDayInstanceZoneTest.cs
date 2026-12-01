@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence;
@@ -74,8 +75,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
 
         private Mock<ITeamMetricsService> teamMetricsServiceMock = null!;
         private Mock<IPortfolioMetricsService> portfolioMetricsServiceMock = null!;
-        private Mock<IRepository<Team>> teamRepositoryMock = null!;
-        private Mock<IRepository<Portfolio>> portfolioRepositoryMock = null!;
+        private Mock<IUnitReader> unitReaderMock = null!;
         private Mock<IBlockedItemService> blockedItemServiceMock = null!;
 
         private Team team = null!;
@@ -100,12 +100,11 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
 
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
             portfolioMetricsServiceMock = new Mock<IPortfolioMetricsService>();
-            teamRepositoryMock = new Mock<IRepository<Team>>();
-            portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
+            unitReaderMock = new Mock<IUnitReader>();
             blockedItemServiceMock = new Mock<IBlockedItemService>();
 
             team = CreateTeam();
-            teamRepositoryMock.Setup(repository => repository.GetById(TeamId)).Returns(team);
+            unitReaderMock.Setup(repository => repository.FindTeam(TeamId)).Returns(team);
         }
 
         [TearDown]
@@ -284,8 +283,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
             var handler = new BlockedCountSnapshotRecordingHandler(
                 teamMetricsServiceMock.Object,
                 portfolioMetricsServiceMock.Object,
-                teamRepositoryMock.Object,
-                portfolioRepositoryMock.Object,
+                unitReaderMock.Object,
                 blockedItemServiceMock.Object,
                 new BlockedCountSnapshotRepository(context, Mock.Of<ILogger<BlockedCountSnapshotRepository>>()),
                 clock,
@@ -316,8 +314,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
             var handler = new PercentilesOverTimeRecordingHandler(
                 teamMetricsServiceMock.Object,
                 portfolioMetricsServiceMock.Object,
-                teamRepositoryMock.Object,
-                portfolioRepositoryMock.Object,
+                unitReaderMock.Object,
                 snapshotRepository,
                 new PercentileSnapshotWriter(snapshotRepository, clock),
                 Mock.Of<ILogger<PercentilesOverTimeRecordingHandler>>());
@@ -345,8 +342,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
             var handler = new ProcessBehaviorRecordingHandler(
                 teamMetricsServiceMock.Object,
                 portfolioMetricsServiceMock.Object,
-                teamRepositoryMock.Object,
-                portfolioRepositoryMock.Object,
+                unitReaderMock.Object,
                 snapshotRepository,
                 new ProcessBehaviorSnapshotWriter(
                     teamMetricsServiceMock.Object, portfolioMetricsServiceMock.Object, snapshotRepository, clock),

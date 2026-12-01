@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
@@ -19,8 +20,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         private readonly ITeamMetricsService teamMetricsService;
         private readonly IPortfolioMetricsService portfolioMetricsService;
-        private readonly IRepository<Team> teamRepository;
-        private readonly IRepository<Portfolio> portfolioRepository;
+        private readonly IUnitReader unitReader;
         private readonly IPercentilesOverTimeSnapshotRepository snapshotRepository;
         private readonly IPercentileSnapshotWriter snapshotWriter;
         private readonly ILogger<PercentilesOverTimeRecordingHandler> logger;
@@ -28,16 +28,14 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
         public PercentilesOverTimeRecordingHandler(
             ITeamMetricsService teamMetricsService,
             IPortfolioMetricsService portfolioMetricsService,
-            IRepository<Team> teamRepository,
-            IRepository<Portfolio> portfolioRepository,
+            IUnitReader unitReader,
             IPercentilesOverTimeSnapshotRepository snapshotRepository,
             IPercentileSnapshotWriter snapshotWriter,
             ILogger<PercentilesOverTimeRecordingHandler> logger)
         {
             this.teamMetricsService = teamMetricsService;
             this.portfolioMetricsService = portfolioMetricsService;
-            this.teamRepository = teamRepository;
-            this.portfolioRepository = portfolioRepository;
+            this.unitReader = unitReader;
             this.snapshotRepository = snapshotRepository;
             this.snapshotWriter = snapshotWriter;
             this.logger = logger;
@@ -45,7 +43,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         public async Task HandleAsync(TeamDataRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            var team = teamRepository.GetById(domainEvent.TeamId);
+            var team = unitReader.FindTeam(domainEvent.TeamId);
             if (team == null)
             {
                 return;
@@ -60,7 +58,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         public async Task HandleAsync(PortfolioFeaturesRefreshed domainEvent, CancellationToken cancellationToken)
         {
-            var portfolio = portfolioRepository.GetById(domainEvent.PortfolioId);
+            var portfolio = unitReader.FindPortfolio(domainEvent.PortfolioId);
             if (portfolio == null)
             {
                 return;

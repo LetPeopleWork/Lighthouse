@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Application.Policies;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
@@ -9,13 +10,13 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 {
     public class PortfolioFeaturesRefreshedMetricsInvalidationHandlerTest
     {
-        private Mock<IRepository<Portfolio>> portfolioRepositoryMock;
+        private Mock<IUnitReader> unitReaderMock;
         private Mock<IPortfolioMetricsService> portfolioMetricsServiceMock;
 
         [SetUp]
         public void SetUp()
         {
-            portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
+            unitReaderMock = new Mock<IUnitReader>();
             portfolioMetricsServiceMock = new Mock<IPortfolioMetricsService>();
         }
 
@@ -23,7 +24,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         public async Task HandleAsync_InvalidatesMetricsForThePortfolioCarriedByTheEvent()
         {
             var portfolio = new Portfolio { Id = 17, Name = "Release 1" };
-            portfolioRepositoryMock.Setup(x => x.GetById(portfolio.Id)).Returns(portfolio);
+            unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
 
             var subject = CreateSubject();
             await subject.HandleAsync(new PortfolioFeaturesRefreshed(portfolio.Id), CancellationToken.None);
@@ -34,7 +35,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         [Test]
         public async Task HandleAsync_PortfolioNoLongerExists_DoesNotInvalidate()
         {
-            portfolioRepositoryMock.Setup(x => x.GetById(It.IsAny<int>())).Returns((Portfolio?)null);
+            unitReaderMock.Setup(x => x.FindPortfolio(It.IsAny<int>())).Returns((Portfolio?)null);
 
             var subject = CreateSubject();
             await subject.HandleAsync(new PortfolioFeaturesRefreshed(99), CancellationToken.None);
@@ -44,7 +45,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
         private PortfolioFeaturesRefreshedMetricsInvalidationHandler CreateSubject()
         {
-            return new PortfolioFeaturesRefreshedMetricsInvalidationHandler(portfolioRepositoryMock.Object, portfolioMetricsServiceMock.Object);
+            return new PortfolioFeaturesRefreshedMetricsInvalidationHandler(unitReaderMock.Object, portfolioMetricsServiceMock.Object);
         }
     }
 }

@@ -98,6 +98,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             Seed("LevelView", "OrganisationSetup", "Application.Structure"),
             Seed("OrganisationStructureView", "OrganisationSetup", "Application.Structure"),
             Seed("StructureRead", "OrganisationSetup", "Application.Structure"),
+            Seed("IUnitReader", "OrganisationSetup", "Application"),
+            Closure("UnitOwnedFields", "OrganisationSetup", "Application"),
             Seed("UnitView", "OrganisationSetup", "Application.Units"),
             Closure("UpgradeNotesView", "OrganisationSetup", "Application.Structure"),
             Closure("NeedsItemTypesNote", "OrganisationSetup", "Application.Structure"),

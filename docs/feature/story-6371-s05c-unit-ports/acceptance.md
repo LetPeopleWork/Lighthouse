@@ -132,6 +132,65 @@ Answering 409 only for exactly one user, or for none, would still pass the singl
 
 None.
 
+### S2
+
+##### Covers
+
+P1
+
+```text
+The architecture scan reads every Flow metrics handler and query for how it reaches Teams and Portfolios
+```
+
+```text
+No Flow metrics type reads or writes a Team or a Portfolio through a repository, including an inherited member of the portfolio repository; the scan names any that does
+```
+
+```text
+Flow metrics keeps reading units only through the unit reader, so a handler cannot build its own query on the Team and Portfolio tables
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FlowMetricsReadsUnitsThroughThePortsArchUnitTest\.cs
+
+No\_flow\_metrics\_type\_reads\_a\_team\_or\_portfolio\_through\_a\_repository
+
+```text
+A handler that reads units through a repository but sits outside the Flow metrics namespace, or one that only holds the repository without calling it, is not covered; recognition of constructor, generic-argument, concrete and inherited-member dependencies is pinned by the shared recognition controls in the earlier slice
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The existing Flow metrics handler, query and numbers-stay-the-same tests run after the move
+```
+
+```text
+They pass unchanged in meaning: same rows, order and numbers as before
+```
+
+```text
+Every Flow metrics number a user sees stays the same
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Already satisfied by the existing Flow metrics test classes; the move adds no new observation, so they are rerun as the green proof and not rewritten
+```
+
+S2 crafter
+
 ## Expectations
 
 ### Rows
