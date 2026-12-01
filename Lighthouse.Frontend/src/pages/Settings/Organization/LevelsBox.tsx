@@ -11,6 +11,7 @@ import type React from "react";
 import { useContext, useState } from "react";
 import { LicenseTooltip } from "../../../components/App/License/LicenseToolTip";
 import InputGroup from "../../../components/Common/InputGroup/InputGroup";
+import { TERMINOLOGY_PREMIUM_EXPLANATION } from "../../../components/TerminologyConfiguration";
 import { useLevels } from "../../../hooks/useLevels";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { useRbac } from "../../../hooks/useRbac";
@@ -33,10 +34,6 @@ const COULD_NOT_LOAD_THE_LEVELS = "Could not load the levels.";
 const whatTheLevelDoes = (level: ILevel): string =>
 	level.ordinal === 1 ? "Where the work is done" : "Groups the level below";
 
-// Naming the levels is Premium, as Terminology is, so the same explanation is shown.
-const PREMIUM_EXPLANATION =
-	"Please obtain a premium license to customize terminology.";
-
 /** How a System Admin renames a level from its row; undefined for anybody else. */
 interface LevelRenaming {
 	readonly isPremium: boolean;
@@ -50,7 +47,7 @@ const EditLevel: React.FC<{
 	<LicenseTooltip
 		canUseFeature={renaming.isPremium}
 		defaultTooltip=""
-		premiumExtraInfo={PREMIUM_EXPLANATION}
+		premiumExtraInfo={TERMINOLOGY_PREMIUM_EXPLANATION}
 	>
 		<span>
 			<Button

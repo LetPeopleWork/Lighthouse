@@ -16,6 +16,10 @@ import { useTerminology } from "../services/TerminologyContext";
 import FeedbackDialog from "./App/Header/FeedbackDialog";
 import { LicenseTooltip } from "./App/License/LicenseToolTip";
 
+/** Shown wherever a word the organisation names its work with is locked behind Premium. */
+export const TERMINOLOGY_PREMIUM_EXPLANATION =
+	"Please obtain a premium license to customize terminology.";
+
 interface TerminologyConfigurationProps {
 	onClose?: () => void;
 }
@@ -194,7 +198,7 @@ export const TerminologyConfiguration: React.FC<
 				<LicenseTooltip
 					canUseFeature={isPremium}
 					defaultTooltip=""
-					premiumExtraInfo="Please obtain a premium license to customize terminology."
+					premiumExtraInfo={TERMINOLOGY_PREMIUM_EXPLANATION}
 				>
 					<span>
 						<Button
