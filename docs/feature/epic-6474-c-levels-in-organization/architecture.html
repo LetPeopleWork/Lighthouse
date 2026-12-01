@@ -2508,6 +2508,13 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>The four names of a rename
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/LevelRenameRequest.cs</p>
+
+<p>Create</p>
+
+<pre><code>Wire body of PUT levels/{level}/names with nullable names, mapped to LevelNames with null as empty, so an empty name reaches OrganisationStructure.Rename and is answered 400 level-name-missing naming the field instead of the framework implicit required-member validation problem
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs</p>
 
 <h4>Verification</h4>
@@ -2790,6 +2797,15 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <p>Changed</p>
 
 <pre><code>New file, no existing consumer: read by LevelAdministrationService, LevelsController and the oracle.
+</code></pre>
+
+<p>http request body</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/LevelRenameRequest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file; its only reader is LevelsController PUT levels/{level}/names; LevelNames stays the application carrier, and the wire field names (unitSingular, unitPlural, itemSingular, itemPlural) are unchanged
 </code></pre>
 
 <h5>Agreement</h5>

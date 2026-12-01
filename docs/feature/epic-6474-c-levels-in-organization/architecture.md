@@ -2669,6 +2669,14 @@ Create
 The four names of a rename
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/LevelRenameRequest\.cs
+
+Create
+
+```text
+Wire body of PUT levels/{level}/names with nullable names, mapped to LevelNames with null as empty, so an empty name reaches OrganisationStructure.Rename and is answered 400 level-name-missing naming the field instead of the framework implicit required-member validation problem
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RenameLevelTest\.cs
 
 #### Verification
@@ -2986,6 +2994,16 @@ Changed
 
 ```text
 New file, no existing consumer: read by LevelAdministrationService, LevelsController and the oracle.
+```
+
+http request body
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/LevelRenameRequest\.cs\:1
+
+Changed
+
+```text
+New file; its only reader is LevelsController PUT levels/{level}/names; LevelNames stays the application carrier, and the wire field names (unitSingular, unitPlural, itemSingular, itemPlural) are unchanged
 ```
 
 ##### Agreement

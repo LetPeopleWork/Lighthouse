@@ -1117,6 +1117,542 @@ Already passes: the mapping to 400 came with the signature step; message wording
 
 None.
 
+### S3
+
+##### Covers
+
+P3
+
+```text
+A System Admin renames level 1 from Team, Teams, Work Item, Work Items to Squad, Squads, Task, Tasks.
+```
+
+```text
+The rename is done; the levels answer Squad, Squads, Task, Tasks for level 1 and level 2 unchanged; Terminology shows the same four words; the four Terminology rows of level 1 hold them; level 1 is announced as renamed exactly once.
+```
+
+```text
+Every screen, and a previous release rolled back to, shows Squad and Task; a rename is counted once.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RenameLevelTest\.cs
+
+An\_admin\_renames\_level\_one\_and\_the\_levels\_and\_Terminology\_answer\_the\_new\_words
+
+```text
+The announcement is published before the save, so a lost save is still announced; the overtaken-rename row catches that.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A System Admin renames level 1 leaving each of the 15 combinations of the four names empty or spaces only.
+```
+
+```text
+Each rename is refused naming exactly the empty or blank fields; the levels and Terminology are unchanged; nothing is announced.
+```
+
+```text
+An admin who leaves a name empty is told which names are missing and nothing changes.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RenameLevelTest\.cs
+
+A\_rename\_with\_a\_field\_left\_empty\_is\_refused\_naming\_every\_empty\_field\_and\_nothing\_changes
+
+```text
+The Terminology rows of the level are written before the refusal while the answered words stay from the level; rows are not read on a refusal.
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P3
+
+```text
+A System Admin renames a level Epic, which Lighthouse does not hold.
+```
+
+```text
+The rename is refused as not found; levels and Terminology are unchanged; nothing is announced.
+```
+
+```text
+A rename of a level that is gone says so instead of looking saved.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RenameLevelTest\.cs
+
+A\_rename\_of\_a\_level\_that\_does\_not\_exist\_is\_refused\_and\_nothing\_changes
+
+```text
+Rows of an unknown level written somewhere invisible to Terminology.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A System Admin renames level 1 to Squad while another admin renames it to Crew between the first admin's read and save.
+```
+
+```text
+The rename is refused as changed meanwhile; level 1 keeps Crew, Crews, Job, Jobs; nothing is announced.
+```
+
+```text
+Two admins renaming at once never overwrite each other silently; the second sees the new state.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RenameLevelTest\.cs
+
+A\_rename\_that\_another\_admin\_overtook\_is\_refused\_and\_keeps\_the\_other\_admins\_words
+
+```text
+A compare-and-set that fails but leaves the overtaken Terminology rows written; Terminology answers from the level so rows are not observed.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+For 100 seeded cases, a System Admin renames level 1 or 2 to four names drawn from letters, digits, punctuation, accents and spaces, some padded with spaces, some equal to the defaults or differing only in case, with the level's rows empty or holding other words before.
+```
+
+```text
+Each rename is done; the levels answer the four names trimmed; Terminology shows the four names trimmed for that level's keys; the other level is unchanged; the level is announced once.
+```
+
+```text
+Whatever names an admin types, every screen shows exactly those names, and the other level keeps its own.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RenameLevelTest\.cs
+
+Any\_four\_names\_are\_answered\_trimmed\_by\_the\_levels\_and\_by\_Terminology\_and\_the\_other\_level\_keeps\_its\_words
+
+```text
+Names trimmed on the level but stored untrimmed in the Terminology rows, which Terminology does not answer while the level exists.
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+Terminology is changed with team set to Squad and cycleTime set to Lead Time.
+```
+
+```text
+The change is refused naming exactly team; no Terminology row changes, cycleTime included.
+```
+
+```text
+A structure word cannot be changed in Terminology, and the refusal does not half-save the other words.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RenameLevelTest\.cs
+
+A\_Terminology\_change\_holding\_a\_word\_that\_names\_a\_level\_is\_refused\_whole
+
+```text
+A refusal that names the keys in another order or casing than sent.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+For 100 seeded cases, Terminology is changed with 1 to 10 of its keys and random values: only structure keys, only other keys, and mixes.
+```
+
+```text
+A change holding a structure key is refused naming every structure key in it and saves nothing; any other change is saved, changing exactly the given keys.
+```
+
+```text
+Terminology changes are saved whole or not at all, and a refusal names every word to drop.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RenameLevelTest\.cs
+
+A\_Terminology\_change\_is\_saved\_whole\_or\_refused\_whole\_naming\_every\_word\_that\_names\_a\_level
+
+```text
+Values saved after trimming or normalising, for values that have no surrounding spaces.
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+On the wire, a System Admin with Premium sends PUT terminology with team and cycleTime.
+```
+
+```text
+400 with code terminology-key-on-level, naming team and PUT api/latest/levels/{level}/names; cycleTime is not saved.
+```
+
+```text
+A client script changing a structure word learns to rename the level instead.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/TerminologyKeyOnLevelWireContractTest\.cs
+
+Changing\_a\_word\_that\_names\_a\_level\_through\_Terminology\_is\_refused\_pointing\_to\_the\_level\_rename
+
+```text
+A body naming team only in its message text and not as a listed key.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+On the wire, a System Admin with Premium sends PUT levels/Team/names with Squad, Squads, Task, Tasks, then reads GET terminology/all.
+```
+
+```text
+204; Terminology answers team as Squad with namesALevel true, and cycleTime with namesALevel false.
+```
+
+```text
+A client renames a level and reads the new word back, and can tell which words name a level.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/TerminologyKeyOnLevelWireContractTest\.cs
+
+A\_System\_Admin\_with\_Premium\_renames\_a\_level\_and\_Terminology\_then\_reads\_the\_new\_word
+
+```text
+namesALevel set on structure keys but omitted rather than false on others; the cycleTime assertion catches the omission.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+On the wire, renames with an empty item plural, of level Epic, and overtaken by another admin.
+```
+
+```text
+400 level-name-missing naming itemPlural; 404 level-not-found; 409 level-changed-meanwhile.
+```
+
+```text
+A client tells a missing name, an unknown level and a concurrent change apart by their codes.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/TerminologyKeyOnLevelWireContractTest\.cs
+
+A\_rename\_with\_an\_empty\_name\_is\_refused\_with\_level\_name\_missing\_naming\_the\_field\; A\_rename\_of\_a\_level\_that\_does\_not\_exist\_is\_refused\_with\_level\_not\_found\; A\_rename\_another\_admin\_overtook\_is\_refused\_with\_level\_changed\_meanwhile
+
+```text
+Only the first empty field named when several are empty; the port row on every combination catches that.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+On the wire, a viewer, and a System Admin without Premium, send PUT levels/Team/names.
+```
+
+```text
+Both are answered 403.
+```
+
+```text
+Only a System Admin with Premium renames a level.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/TerminologyKeyOnLevelWireContractTest\.cs
+
+A\_user\_who\_is\_no\_System\_Admin\_cannot\_rename\_a\_level\; A\_System\_Admin\_without\_Premium\_cannot\_rename\_a\_level
+
+```text
+A 403 that saved the rename anyway; no read follows the refusal.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A Premium System Admin opens Rename level 1 from the Levels box, clears Work Items and sets Teams to spaces.
+```
+
+```text
+The dialog opens titled Rename level 1 with Team, Teams, Work Item, Work Items; both fields show Needs a name; Save is disabled; nothing is sent.
+```
+
+```text
+An admin cannot save a level with a missing name and sees which field needs one.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/RenameLevelDialog\.test\.tsx
+
+opens with the level\'s names and refuses to save while a name is empty or blank
+
+```text
+Needs a name shown before the field is touched.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A Premium System Admin renames level 1 to Squad, Squads, Task, Tasks and saves.
+```
+
+```text
+The rename is sent once for Team with the four names; the dialog closes; LevelRenamed is reported once; another screen reads Squad for the Team word; the Levels box shows Squad · Squads.
+```
+
+```text
+After saving, every screen shows the new words and the rename is counted once.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/RenameLevelDialog\.test\.tsx
+
+saves the new names once\, closes\, counts the rename and every screen reads the new words
+
+```text
+Usage reported before the save answered; the failed-save row catches that.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A Premium System Admin saves a rename and the save fails.
+```
+
+```text
+Save is disabled while saving; then the dialog stays open with Could not save. Try again., keeps the typed names, Save is enabled again, nothing is reported.
+```
+
+```text
+A failed save loses nothing the admin typed and says to try again.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/RenameLevelDialog\.test\.tsx
+
+keeps the dialog and what was typed when the save fails\, and disables Save while it saves
+
+```text
+A dialog that closes and reopens with the typed names.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A System Admin without Premium opens Structure & terms and points at Edit of level 1.
+```
+
+```text
+Edit is disabled and its tooltip reads This feature requires a premium license.
+```
+
+```text
+A free-tier admin sees why renaming is not available.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/RenameLevelDialog\.test\.tsx
+
+disables Edit without Premium and explains it with the Premium explanation
+
+```text
+A different extra sentence after the shared Premium explanation.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A Team admin who is no System Admin opens Structure & terms.
+```
+
+```text
+Once the levels, Terminology and permissions have arrived, level 1's row offers no Edit.
+```
+
+```text
+Only System Admins are offered renaming.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/RenameLevelDialog\.test\.tsx
+
+shows no Edit to someone who is no System Admin
+
+```text
+An Edit shown elsewhere than in the level's row.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A System Admin opens Structure & terms where Terminology marks the eight structure words as naming a level.
+```
+
+```text
+The Terminology list offers Cycle Time and none of Team, Teams, Work Item, Work Items, Portfolio, Portfolios, Feature, Features.
+```
+
+```text
+Structure words are renamed in one place, the Levels box.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/RenameLevelDialog\.test\.tsx
+
+leaves the words that name a level out of the Terminology list
+
+```text
+A list that hides the eight words by a copy of their keys rather than by namesALevel; both pass here.
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

@@ -1131,6 +1131,474 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A System Admin renames level 1 from Team, Teams, Work Item, Work Items to Squad, Squads, Task, Tasks.
+</code></pre>
+
+<pre><code>The rename is done; the levels answer Squad, Squads, Task, Tasks for level 1 and level 2 unchanged; Terminology shows the same four words; the four Terminology rows of level 1 hold them; level 1 is announced as renamed exactly once.
+</code></pre>
+
+<pre><code>Every screen, and a previous release rolled back to, shows Squad and Task; a rename is counted once.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs</p>
+
+<p>An_admin_renames_level_one_and_the_levels_and_Terminology_answer_the_new_words</p>
+
+<pre><code>The announcement is published before the save, so a lost save is still announced; the overtaken-rename row catches that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A System Admin renames level 1 leaving each of the 15 combinations of the four names empty or spaces only.
+</code></pre>
+
+<pre><code>Each rename is refused naming exactly the empty or blank fields; the levels and Terminology are unchanged; nothing is announced.
+</code></pre>
+
+<pre><code>An admin who leaves a name empty is told which names are missing and nothing changes.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs</p>
+
+<p>A_rename_with_a_field_left_empty_is_refused_naming_every_empty_field_and_nothing_changes</p>
+
+<pre><code>The Terminology rows of the level are written before the refusal while the answered words stay from the level; rows are not read on a refusal.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A System Admin renames a level Epic, which Lighthouse does not hold.
+</code></pre>
+
+<pre><code>The rename is refused as not found; levels and Terminology are unchanged; nothing is announced.
+</code></pre>
+
+<pre><code>A rename of a level that is gone says so instead of looking saved.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs</p>
+
+<p>A_rename_of_a_level_that_does_not_exist_is_refused_and_nothing_changes</p>
+
+<pre><code>Rows of an unknown level written somewhere invisible to Terminology.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A System Admin renames level 1 to Squad while another admin renames it to Crew between the first admin&#x27;s read and save.
+</code></pre>
+
+<pre><code>The rename is refused as changed meanwhile; level 1 keeps Crew, Crews, Job, Jobs; nothing is announced.
+</code></pre>
+
+<pre><code>Two admins renaming at once never overwrite each other silently; the second sees the new state.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs</p>
+
+<p>A_rename_that_another_admin_overtook_is_refused_and_keeps_the_other_admins_words</p>
+
+<pre><code>A compare-and-set that fails but leaves the overtaken Terminology rows written; Terminology answers from the level so rows are not observed.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>For 100 seeded cases, a System Admin renames level 1 or 2 to four names drawn from letters, digits, punctuation, accents and spaces, some padded with spaces, some equal to the defaults or differing only in case, with the level&#x27;s rows empty or holding other words before.
+</code></pre>
+
+<pre><code>Each rename is done; the levels answer the four names trimmed; Terminology shows the four names trimmed for that level&#x27;s keys; the other level is unchanged; the level is announced once.
+</code></pre>
+
+<pre><code>Whatever names an admin types, every screen shows exactly those names, and the other level keeps its own.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs</p>
+
+<p>Any_four_names_are_answered_trimmed_by_the_levels_and_by_Terminology_and_the_other_level_keeps_its_words</p>
+
+<pre><code>Names trimmed on the level but stored untrimmed in the Terminology rows, which Terminology does not answer while the level exists.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Terminology is changed with team set to Squad and cycleTime set to Lead Time.
+</code></pre>
+
+<pre><code>The change is refused naming exactly team; no Terminology row changes, cycleTime included.
+</code></pre>
+
+<pre><code>A structure word cannot be changed in Terminology, and the refusal does not half-save the other words.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs</p>
+
+<p>A_Terminology_change_holding_a_word_that_names_a_level_is_refused_whole</p>
+
+<pre><code>A refusal that names the keys in another order or casing than sent.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>For 100 seeded cases, Terminology is changed with 1 to 10 of its keys and random values: only structure keys, only other keys, and mixes.
+</code></pre>
+
+<pre><code>A change holding a structure key is refused naming every structure key in it and saves nothing; any other change is saved, changing exactly the given keys.
+</code></pre>
+
+<pre><code>Terminology changes are saved whole or not at all, and a refusal names every word to drop.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs</p>
+
+<p>A_Terminology_change_is_saved_whole_or_refused_whole_naming_every_word_that_names_a_level</p>
+
+<pre><code>Values saved after trimming or normalising, for values that have no surrounding spaces.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>On the wire, a System Admin with Premium sends PUT terminology with team and cycleTime.
+</code></pre>
+
+<pre><code>400 with code terminology-key-on-level, naming team and PUT api/latest/levels/{level}/names; cycleTime is not saved.
+</code></pre>
+
+<pre><code>A client script changing a structure word learns to rename the level instead.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/TerminologyKeyOnLevelWireContractTest.cs</p>
+
+<p>Changing_a_word_that_names_a_level_through_Terminology_is_refused_pointing_to_the_level_rename</p>
+
+<pre><code>A body naming team only in its message text and not as a listed key.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>On the wire, a System Admin with Premium sends PUT levels/Team/names with Squad, Squads, Task, Tasks, then reads GET terminology/all.
+</code></pre>
+
+<pre><code>204; Terminology answers team as Squad with namesALevel true, and cycleTime with namesALevel false.
+</code></pre>
+
+<pre><code>A client renames a level and reads the new word back, and can tell which words name a level.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/TerminologyKeyOnLevelWireContractTest.cs</p>
+
+<p>A_System_Admin_with_Premium_renames_a_level_and_Terminology_then_reads_the_new_word</p>
+
+<pre><code>namesALevel set on structure keys but omitted rather than false on others; the cycleTime assertion catches the omission.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>On the wire, renames with an empty item plural, of level Epic, and overtaken by another admin.
+</code></pre>
+
+<pre><code>400 level-name-missing naming itemPlural; 404 level-not-found; 409 level-changed-meanwhile.
+</code></pre>
+
+<pre><code>A client tells a missing name, an unknown level and a concurrent change apart by their codes.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/TerminologyKeyOnLevelWireContractTest.cs</p>
+
+<p>A_rename_with_an_empty_name_is_refused_with_level_name_missing_naming_the_field; A_rename_of_a_level_that_does_not_exist_is_refused_with_level_not_found; A_rename_another_admin_overtook_is_refused_with_level_changed_meanwhile</p>
+
+<pre><code>Only the first empty field named when several are empty; the port row on every combination catches that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>On the wire, a viewer, and a System Admin without Premium, send PUT levels/Team/names.
+</code></pre>
+
+<pre><code>Both are answered 403.
+</code></pre>
+
+<pre><code>Only a System Admin with Premium renames a level.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/TerminologyKeyOnLevelWireContractTest.cs</p>
+
+<p>A_user_who_is_no_System_Admin_cannot_rename_a_level; A_System_Admin_without_Premium_cannot_rename_a_level</p>
+
+<pre><code>A 403 that saved the rename anyway; no read follows the refusal.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A Premium System Admin opens Rename level 1 from the Levels box, clears Work Items and sets Teams to spaces.
+</code></pre>
+
+<pre><code>The dialog opens titled Rename level 1 with Team, Teams, Work Item, Work Items; both fields show Needs a name; Save is disabled; nothing is sent.
+</code></pre>
+
+<pre><code>An admin cannot save a level with a missing name and sees which field needs one.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/RenameLevelDialog.test.tsx</p>
+
+<p>opens with the level&#x27;s names and refuses to save while a name is empty or blank</p>
+
+<pre><code>Needs a name shown before the field is touched.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A Premium System Admin renames level 1 to Squad, Squads, Task, Tasks and saves.
+</code></pre>
+
+<pre><code>The rename is sent once for Team with the four names; the dialog closes; LevelRenamed is reported once; another screen reads Squad for the Team word; the Levels box shows Squad · Squads.
+</code></pre>
+
+<pre><code>After saving, every screen shows the new words and the rename is counted once.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/RenameLevelDialog.test.tsx</p>
+
+<p>saves the new names once, closes, counts the rename and every screen reads the new words</p>
+
+<pre><code>Usage reported before the save answered; the failed-save row catches that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A Premium System Admin saves a rename and the save fails.
+</code></pre>
+
+<pre><code>Save is disabled while saving; then the dialog stays open with Could not save. Try again., keeps the typed names, Save is enabled again, nothing is reported.
+</code></pre>
+
+<pre><code>A failed save loses nothing the admin typed and says to try again.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/RenameLevelDialog.test.tsx</p>
+
+<p>keeps the dialog and what was typed when the save fails, and disables Save while it saves</p>
+
+<pre><code>A dialog that closes and reopens with the typed names.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A System Admin without Premium opens Structure &amp; terms and points at Edit of level 1.
+</code></pre>
+
+<pre><code>Edit is disabled and its tooltip reads This feature requires a premium license.
+</code></pre>
+
+<pre><code>A free-tier admin sees why renaming is not available.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/RenameLevelDialog.test.tsx</p>
+
+<p>disables Edit without Premium and explains it with the Premium explanation</p>
+
+<pre><code>A different extra sentence after the shared Premium explanation.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A Team admin who is no System Admin opens Structure &amp; terms.
+</code></pre>
+
+<pre><code>Once the levels, Terminology and permissions have arrived, level 1&#x27;s row offers no Edit.
+</code></pre>
+
+<pre><code>Only System Admins are offered renaming.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/RenameLevelDialog.test.tsx</p>
+
+<p>shows no Edit to someone who is no System Admin</p>
+
+<pre><code>An Edit shown elsewhere than in the level&#x27;s row.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A System Admin opens Structure &amp; terms where Terminology marks the eight structure words as naming a level.
+</code></pre>
+
+<pre><code>The Terminology list offers Cycle Time and none of Team, Teams, Work Item, Work Items, Portfolio, Portfolios, Feature, Features.
+</code></pre>
+
+<pre><code>Structure words are renamed in one place, the Levels box.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/RenameLevelDialog.test.tsx</p>
+
+<p>leaves the words that name a level out of the Terminology list</p>
+
+<pre><code>A list that hides the eight words by a copy of their keys rather than by namesALevel; both pass here.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
