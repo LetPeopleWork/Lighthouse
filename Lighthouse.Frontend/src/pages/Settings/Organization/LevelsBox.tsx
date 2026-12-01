@@ -135,7 +135,6 @@ const LevelsFrame: React.FC<
 );
 
 /** Lets a System Admin rename a level; every screen reads the new words once the rename is saved. */
-/** Lets a System Admin rename a level; every screen reads the new words once the rename is saved. */
 const useLevelRenaming = (askForTheLevelsAgain: () => void) => {
 	const rbac = useRbac();
 	const { licenseStatus } = useLicenseRestrictions();
