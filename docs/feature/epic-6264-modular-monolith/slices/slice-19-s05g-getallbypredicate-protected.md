@@ -42,3 +42,12 @@ and the others found at pick-up) stop extending it, so a caller of a role port n
 `GetByPredicate` for free. `IRepository<T>` is then deleted, or kept internal to the persistence adapters as the base
 of `RepositoryBase`. After that, the Epic DoD line "no production code depends on generic `IRepository<T>`" holds.
 Hard: S05h (the small tables) first. Size grows to M–L; DESIGN re-sizes it and may split it.
+
+## Update 2026-12-01 — the four Forecasting readers of `IPortfolioRepository` (from S05c)
+
+S05c (#6371) left four Forecasting files on `IPortfolioRepository`, because they use only its own named reads
+(`TeamIdsOf`, `OneWithoutForecasts`, `AllIds`, `GetPortfolioIdsForTeam`), not the inherited `IRepository<T>` members.
+When this Story stops `IPortfolioRepository` from extending `IRepository<T>`, decide at its DESIGN whether those reads
+move to a Forecasting read port (they read the Portfolio graph for forecasting, not the unit). The maintainer chose
+on 2026-12-01 to look at them here rather than in S05c. See S05c's record, OQ-2:
+`docs/feature/story-6371-s05c-unit-ports/feature-delta.md`.

@@ -1,0 +1,2016 @@
+{
+"counters": {
+"B": 1,
+"C": 1,
+"D": 13,
+"F": 154,
+"K": 6,
+"L": 2,
+"P": 3,
+"S": 5,
+"T": 5,
+"Y": 7
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"agreement": [
+{
+"contract": "IUnitReader and IUnitStore",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:1",
+"party": "Producer",
+"reason": "F37"
+},
+{
+"contract": "IUnitReader and IUnitStore",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs:1",
+"party": "Consumer",
+"reason": "F38"
+},
+{
+"contract": "IRepository<T> for other entities",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IRepository.cs:1",
+"party": "Producer",
+"reason": "F39"
+},
+{
+"contract": "IUnitRefresh.TriggerUpdate",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Background/UnitUpdater.cs:1",
+"party": "Producer",
+"reason": "F40"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.OrganisationSetupReadsUnitsThroughThePortsArchUnitTest\"",
+"id": "T1",
+"obligation": "F111",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupReadsUnitsThroughThePortsArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.FlowMetricsReadsUnitsThroughThePortsArchUnitTest\"",
+"id": "T2",
+"obligation": "F112",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsReadsUnitsThroughThePortsArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.OtherModulesReadUnitsThroughThePortsArchUnitTest\"",
+"id": "T3",
+"obligation": "F113",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OtherModulesReadUnitsThroughThePortsArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.ApiReadsUnitsThroughThePortsArchUnitTest\"",
+"id": "T4",
+"obligation": "F114",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ApiReadsUnitsThroughThePortsArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.NoOneReachesTheUnitTablesExceptThePortsArchUnitTest\"",
+"id": "T5",
+"obligation": "F115",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoOneReachesTheUnitTablesExceptThePortsArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F46",
+"driven_ports": [
+"F43",
+"F44",
+"F45"
+],
+"driving_port": "F42",
+"failures": [
+{
+"condition": "F47",
+"id": "B1",
+"observation": "F48",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F69",
+"bypass": "F71",
+"constructor": "UnitReader and UnitStore, built by the container",
+"consumer": "the 47 production consumers named in the slices",
+"harm": "F68",
+"id": "C1",
+"owner": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs",
+"proposition": "F67",
+"public_observation": "F70"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F76",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F75"
+},
+{
+"axis": "Inhabitation",
+"basis": "F77",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F75"
+},
+{
+"axis": "PublicReachability",
+"basis": "F78",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F75"
+},
+{
+"axis": "Liveness",
+"basis": "F79",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F75"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"text": "F28"
+},
+{
+"id": "K2",
+"text": "F29"
+},
+{
+"id": "K3",
+"text": "F30"
+},
+{
+"id": "K4",
+"text": "F31"
+},
+{
+"id": "K5",
+"text": "F32"
+},
+{
+"id": "K6",
+"text": "F33"
+}
+],
+"constructors": [
+{
+"name": "UnitReader and UnitStore",
+"signature": "UnitReader(IRepository<Team>, IPortfolioRepository) : IUnitReader; UnitStore(IRepository<Team>, IPortfolioRepository) : IUnitStore; both scoped, registered in OrganisationSetupModule"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F15"
+},
+{
+"id": "D2",
+"text": "F16"
+},
+{
+"id": "D3",
+"text": "F17"
+},
+{
+"id": "D4",
+"text": "F18"
+},
+{
+"id": "D5",
+"text": "F19"
+},
+{
+"id": "D6",
+"text": "F20"
+},
+{
+"id": "D7",
+"text": "F21"
+},
+{
+"id": "D8",
+"text": "F22"
+},
+{
+"id": "D9",
+"text": "F23"
+},
+{
+"id": "D10",
+"text": "F24"
+},
+{
+"id": "D11",
+"text": "F25"
+},
+{
+"id": "D12",
+"text": "F26"
+},
+{
+"id": "D13",
+"text": "F27"
+}
+],
+"equality": [
+{
+"definition": "F51",
+"under": "a port member and the repository member it replaces"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Refinement",
+"layer": "Adapter",
+"owner": "Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs",
+"statement": "F52",
+"treatment": {
+"falsifier": "F59",
+"generator": {
+"domain": "F53",
+"must_include": [
+"F54",
+"F55",
+"F56"
+],
+"seed_policy": "System.Random seeded per case from a printed base seed; the seed is in the failure message for replay",
+"shrinking": "F57",
+"size_bound": "40 units and 20 Features per case, at most 200 cases"
+},
+"independent_observation": "F58",
+"kind": "Broad"
+}
+},
+{
+"id": "L2",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoOneReachesTheUnitTablesExceptThePortsArchUnitTest.cs",
+"statement": "F60",
+"treatment": {
+"cases": [
+"F61",
+"F62",
+"F63",
+"F64",
+"F65"
+],
+"kind": "Finite",
+"reason": "F66"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F41"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F50",
+"description": "F49",
+"result_type": "Team, Portfolio, IReadOnlyList, IReadOnlyDictionary, bool, string, Task"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IUnitRefresh.cs:1",
+"reason": "F34",
+"symbol": "IUnitRefresh"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1",
+"reason": "F35",
+"symbol": "RepositoryLeakRatchetArchUnitTest"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitDirectory.cs:1",
+"reason": "F36",
+"symbol": "IUnitDirectory"
+}
+],
+"risks": [
+{
+"allowed": "F82",
+"forbidden": "F83",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "S05c crafter",
+"preserved": "F81",
+"residue": "F84",
+"source": "F80"
+},
+{
+"allowed": "F82",
+"forbidden": "F87",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "S05c crafter",
+"preserved": "F86",
+"residue": "F88",
+"source": "F85"
+},
+{
+"allowed": "F82",
+"forbidden": "F91",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "Organisation set-up",
+"preserved": "F90",
+"residue": "F92",
+"source": "F89"
+},
+{
+"allowed": "F95",
+"forbidden": "F96",
+"id": "Y4",
+"kind": "SinglePointOfFailure",
+"owner": "Organisation set-up",
+"preserved": "F94",
+"residue": "F97",
+"source": "F93"
+},
+{
+"allowed": "F82",
+"forbidden": "F100",
+"id": "Y5",
+"kind": "Bypass",
+"owner": "S05c crafter",
+"preserved": "F99",
+"residue": "F101",
+"source": "F98"
+},
+{
+"allowed": "F104",
+"forbidden": "F105",
+"id": "Y6",
+"kind": "Stressor",
+"owner": "Organisation set-up",
+"preserved": "F103",
+"residue": "F106",
+"source": "F102"
+},
+{
+"allowed": "F82",
+"forbidden": "F109",
+"id": "Y7",
+"kind": "Stressor",
+"owner": "Organisation set-up",
+"preserved": "F108",
+"residue": "F110",
+"source": "F107"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "Organisation set-up",
+"state": "F72"
+},
+{
+"kind": "Excluded",
+"owner": "Organisation set-up",
+"state": "F73"
+},
+{
+"kind": "Unknown",
+"owner": "S05g",
+"state": "F74"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupReadsUnitsThroughThePortsArchUnitTest.cs",
+"public_oracle": {
+"expected": "F123",
+"falsifier": "F124",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F122"
+},
+"records": {
+"impact": [
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:1",
+"reason": "F116"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitStore.cs:1",
+"reason": "F117"
+},
+{
+"decision": "Changed",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:1",
+"reason": "F118"
+},
+{
+"decision": "Changed",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs:1",
+"reason": "F119"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:1",
+"reason": "F120"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/WorkTrackingSystemConnectionUsage.cs:1",
+"reason": "F120"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitDirectory.cs:1",
+"reason": "F120"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs:1",
+"reason": "F120"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs:1",
+"reason": "F120"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:1",
+"reason": "F120"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:1",
+"reason": "F120"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1",
+"reason": "F121"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F125"
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:1",
+"reason": "F116",
+"symbol": "IUnitReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitStore.cs:1",
+"reason": "F117",
+"symbol": "IUnitStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:1",
+"reason": "F118",
+"symbol": "UnitReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs:1",
+"reason": "F119",
+"symbol": "UnitStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:1",
+"reason": "F120",
+"symbol": "ConnectionSaveService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/WorkTrackingSystemConnectionUsage.cs:1",
+"reason": "F120",
+"symbol": "WorkTrackingSystemConnectionUsage"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitDirectory.cs:1",
+"reason": "F120",
+"symbol": "UnitDirectory"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs:1",
+"reason": "F120",
+"symbol": "UnitLifecycleService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs:1",
+"reason": "F120",
+"symbol": "UnitSettingsService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:1",
+"reason": "F120",
+"symbol": "OrganisationSetupModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:1",
+"reason": "F120",
+"symbol": "WorkTrackingSystemConnectionController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1",
+"reason": "F121",
+"symbol": "RepositoryLeakRatchetArchUnitTest"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UnitRepositoryRecognition.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitReaderTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitStoreTest.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs",
+"reason": "F116"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitStore.cs",
+"reason": "F117"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs",
+"reason": "F118"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs",
+"reason": "F119"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs",
+"reason": "F120"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/WorkTrackingSystemConnectionUsage.cs",
+"reason": "F120"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitDirectory.cs",
+"reason": "F120"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs",
+"reason": "F120"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs",
+"reason": "F120"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs",
+"reason": "F120"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs",
+"reason": "F120"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs",
+"reason": "F121"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.OrganisationSetupReadsUnitsThroughThePortsArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistence\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.API.WorkTrackingSystemConnectionControllerTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Acceptance.OneStructure\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Architecture\""
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsReadsUnitsThroughThePortsArchUnitTest.cs",
+"public_oracle": {
+"expected": "F128",
+"falsifier": "F129",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F127"
+},
+"records": {
+"impact": [
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:1",
+"reason": "F126"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleOverTimeSeriesQuery.cs:1",
+"reason": "F126"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlackoutConfigurationChangedMetricsInvalidationHandler.cs:1",
+"reason": "F126"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs:1",
+"reason": "F126"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs:1",
+"reason": "F126"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandler.cs:1",
+"reason": "F126"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs:1",
+"reason": "F126"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PortfolioFeaturesRefreshedMetricsInvalidationHandler.cs:1",
+"reason": "F126"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs:1",
+"reason": "F126"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/TeamDataRefreshedTeamMetricsUpdateHandler.cs:1",
+"reason": "F126"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs:1",
+"reason": "F126"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F130"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:1",
+"reason": "F126",
+"symbol": "OverTimeFillTarget"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleOverTimeSeriesQuery.cs:1",
+"reason": "F126",
+"symbol": "WithinSleOverTimeSeriesQuery"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlackoutConfigurationChangedMetricsInvalidationHandler.cs:1",
+"reason": "F126",
+"symbol": "BlackoutConfigurationChangedMetricsInvalidationHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs:1",
+"reason": "F126",
+"symbol": "BlockedCountSnapshotRecordingHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs:1",
+"reason": "F126",
+"symbol": "DemoBlockedHistoryBackfillHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandler.cs:1",
+"reason": "F126",
+"symbol": "DemoPercentilesBackfillHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs:1",
+"reason": "F126",
+"symbol": "PercentilesOverTimeRecordingHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PortfolioFeaturesRefreshedMetricsInvalidationHandler.cs:1",
+"reason": "F126",
+"symbol": "PortfolioFeaturesRefreshedMetricsInvalidationHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs:1",
+"reason": "F126",
+"symbol": "ProcessBehaviorRecordingHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/TeamDataRefreshedTeamMetricsUpdateHandler.cs:1",
+"reason": "F126",
+"symbol": "TeamDataRefreshedTeamMetricsUpdateHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs:1",
+"reason": "F126",
+"symbol": "WithinSleRecordingHandler"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UnitRepositoryRecognition.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs",
+"reason": "F126"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleOverTimeSeriesQuery.cs",
+"reason": "F126"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlackoutConfigurationChangedMetricsInvalidationHandler.cs",
+"reason": "F126"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs",
+"reason": "F126"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs",
+"reason": "F126"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandler.cs",
+"reason": "F126"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs",
+"reason": "F126"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PortfolioFeaturesRefreshedMetricsInvalidationHandler.cs",
+"reason": "F126"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs",
+"reason": "F126"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/TeamDataRefreshedTeamMetricsUpdateHandler.cs",
+"reason": "F126"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs",
+"reason": "F126"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.FlowMetricsReadsUnitsThroughThePortsArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Architecture\""
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OtherModulesReadUnitsThroughThePortsArchUnitTest.cs",
+"public_oracle": {
+"expected": "F134",
+"falsifier": "F135",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F133"
+},
+"records": {
+"impact": [
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportOwnerLookup.cs:1",
+"reason": "F131"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/TeamReportMetricSeries.cs:1",
+"reason": "F131"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/PortfolioReportMetricSeries.cs:1",
+"reason": "F131"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/RefinementViewQuery.cs:1",
+"reason": "F131"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/SizingLogCommands.cs:1",
+"reason": "F131"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryForecastPublishingHandler.cs:1",
+"reason": "F131"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/UpdateQueue/UpdateTaskNaming.cs:1",
+"reason": "F131"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs:1",
+"reason": "F131"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListOwners.cs:1",
+"reason": "F131"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Seeding/CategoryListNormalisationSeeder.cs:1",
+"reason": "F131"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:1",
+"reason": "F131"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:1",
+"reason": "F131"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs:1",
+"reason": "F131"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneBoundariesArchUnitTest.cs:1",
+"reason": "F132"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F136"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportOwnerLookup.cs:1",
+"reason": "F131",
+"symbol": "ReportOwnerLookup"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/TeamReportMetricSeries.cs:1",
+"reason": "F131",
+"symbol": "TeamReportMetricSeries"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/PortfolioReportMetricSeries.cs:1",
+"reason": "F131",
+"symbol": "PortfolioReportMetricSeries"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/RefinementViewQuery.cs:1",
+"reason": "F131",
+"symbol": "RefinementViewQuery"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/SizingLogCommands.cs:1",
+"reason": "F131",
+"symbol": "SizingLogCommands"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryForecastPublishingHandler.cs:1",
+"reason": "F131",
+"symbol": "DeliveryForecastPublishingHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/UpdateQueue/UpdateTaskNaming.cs:1",
+"reason": "F131",
+"symbol": "UpdateTaskNaming"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs:1",
+"reason": "F131",
+"symbol": "DemoDataService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListOwners.cs:1",
+"reason": "F131",
+"symbol": "FeatureListOwners"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Seeding/CategoryListNormalisationSeeder.cs:1",
+"reason": "F131",
+"symbol": "CategoryListNormalisationSeeder"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:1",
+"reason": "F131",
+"symbol": "DeliveriesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:1",
+"reason": "F131",
+"symbol": "DeliveryRulesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs:1",
+"reason": "F131",
+"symbol": "DeliverySourcesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneBoundariesArchUnitTest.cs:1",
+"reason": "F132",
+"symbol": "PlatformLaneBoundariesArchUnitTest"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UnitRepositoryRecognition.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportOwnerLookup.cs",
+"reason": "F131"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/TeamReportMetricSeries.cs",
+"reason": "F131"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/PortfolioReportMetricSeries.cs",
+"reason": "F131"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/RefinementViewQuery.cs",
+"reason": "F131"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/SizingLogCommands.cs",
+"reason": "F131"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryForecastPublishingHandler.cs",
+"reason": "F131"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/UpdateQueue/UpdateTaskNaming.cs",
+"reason": "F131"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs",
+"reason": "F131"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListOwners.cs",
+"reason": "F131"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Seeding/CategoryListNormalisationSeeder.cs",
+"reason": "F131"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs",
+"reason": "F131"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs",
+"reason": "F131"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs",
+"reason": "F131"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneBoundariesArchUnitTest.cs",
+"reason": "F132"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.OtherModulesReadUnitsThroughThePortsArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Reports\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Refinement\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Promises\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Platform\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Services.Implementation.Seeding\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.API.DeliveriesControllerTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.API.DeliveryRulesControllerTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.API.DeliverySourcesControllerTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Architecture\""
+]
+},
+"S4": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ApiReadsUnitsThroughThePortsArchUnitTest.cs",
+"public_oracle": {
+"expected": "F140",
+"falsifier": "F141",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F139"
+},
+"records": {
+"impact": [
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:1",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:1",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:1",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DemoController.cs:1",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs:1",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ForecastRealityCheckController.cs:1",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/SuggestionsController.cs:1",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:1",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:1",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs:1",
+"reason": "F137"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/APIHelpers.cs:1",
+"reason": "F137"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1",
+"reason": "F138"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F143"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:1",
+"reason": "F137",
+"symbol": "TeamController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:1",
+"reason": "F137",
+"symbol": "TeamsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:1",
+"reason": "F137",
+"symbol": "PortfolioController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1",
+"reason": "F137",
+"symbol": "PortfoliosController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DemoController.cs:1",
+"reason": "F137",
+"symbol": "DemoController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs:1",
+"reason": "F137",
+"symbol": "ForecastController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ForecastRealityCheckController.cs:1",
+"reason": "F137",
+"symbol": "ForecastRealityCheckController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/SuggestionsController.cs:1",
+"reason": "F137",
+"symbol": "SuggestionsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1",
+"reason": "F137",
+"symbol": "TeamMetricsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:1",
+"reason": "F137",
+"symbol": "PortfolioMetricsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:1",
+"reason": "F137",
+"symbol": "TeamFeatureSizeMetricsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs:1",
+"reason": "F137",
+"symbol": "PortfolioExtensions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1",
+"reason": "F138",
+"symbol": "RepositoryLeakRatchetArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/APIHelpers.cs:1",
+"reason": "F142",
+"symbol": "ApiHelpers"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UnitRepositoryRecognition.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DemoController.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/ForecastRealityCheckController.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/SuggestionsController.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/APIHelpers.cs",
+"reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs",
+"reason": "F138"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.ApiReadsUnitsThroughThePortsArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.API.TeamControllerTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.API.PortfolioControllerTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.API.ForecastControllerTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.API.SuggestionsControllerTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.API.TeamMetricsControllerTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.API.PortfolioMetricsControllerTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Architecture\""
+]
+},
+"S5": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoOneReachesTheUnitTablesExceptThePortsArchUnitTest.cs",
+"public_oracle": {
+"expected": "F151",
+"falsifier": "F152",
+"promises": [
+"P1",
+"P2",
+"P3"
+],
+"stimulus": "F150"
+},
+"records": {
+"impact": [
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Background/UnitUpdater.cs:1",
+"reason": "F144"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshLogService.cs:1",
+"reason": "F144"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
+"reason": "F144"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs:1",
+"reason": "F144"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:1",
+"reason": "F144"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/ConnectionFetchShapeChangedUpdateTriggerHandler.cs:1",
+"reason": "F144"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandler.cs:1",
+"reason": "F144"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:1",
+"reason": "F144"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1",
+"reason": "F144"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Update/ITeamUpdater.cs:1",
+"reason": "F145"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Update/IPortfolioUpdater.cs:1",
+"reason": "F145"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneMembership.cs:1",
+"reason": "F146"
+},
+{
+"decision": "Changed",
+"kind": "doc",
+"locator": "ARCHITECTURE.md:1",
+"reason": "F147"
+},
+{
+"decision": "Changed",
+"kind": "doc",
+"locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:1",
+"reason": "F148"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs:1",
+"reason": "F149"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DemoController.cs:1",
+"reason": "F149"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:1",
+"reason": "F149"
+},
+{
+"decision": "Migrated",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1",
+"reason": "F149"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F154"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Background/UnitUpdater.cs:1",
+"reason": "F144",
+"symbol": "UnitUpdater"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshLogService.cs:1",
+"reason": "F144",
+"symbol": "RefreshLogService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
+"reason": "F144",
+"symbol": "WorkItemService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs:1",
+"reason": "F144",
+"symbol": "TeamUpdater"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:1",
+"reason": "F144",
+"symbol": "PortfolioUpdater"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/ConnectionFetchShapeChangedUpdateTriggerHandler.cs:1",
+"reason": "F144",
+"symbol": "ConnectionFetchShapeChangedUpdateTriggerHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandler.cs:1",
+"reason": "F144",
+"symbol": "TeamDeletedForecastRetriggerHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:1",
+"reason": "F144",
+"symbol": "WorkItemsModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1",
+"reason": "F144",
+"symbol": "Program"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Update/ITeamUpdater.cs:1",
+"reason": "F145",
+"symbol": "ITeamUpdater"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Update/IPortfolioUpdater.cs:1",
+"reason": "F145",
+"symbol": "IPortfolioUpdater"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneMembership.cs:1",
+"reason": "F146",
+"symbol": "PlatformLaneMembership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs:1",
+"reason": "F149",
+"symbol": "UnitSettingsService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DemoController.cs:1",
+"reason": "F149",
+"symbol": "DemoController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:1",
+"reason": "F149",
+"symbol": "TeamsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1",
+"reason": "F149",
+"symbol": "PortfoliosController"
+},
+{
+"decision": "Extend",
+"locator": "ARCHITECTURE.md:1",
+"reason": "F153",
+"symbol": "Persistence"
+},
+{
+"decision": "Extend",
+"locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:1",
+"reason": "F148",
+"symbol": "Organisation set-up"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UnitRepositoryRecognition.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Background/UnitUpdater.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshLogService.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/ConnectionFetchShapeChangedUpdateTriggerHandler.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandler.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Update/ITeamUpdater.cs",
+"reason": "F145"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Update/IPortfolioUpdater.cs",
+"reason": "F145"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneMembership.cs",
+"reason": "F146"
+},
+{
+"change": "Extend",
+"path": "ARCHITECTURE.md",
+"reason": "F147"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
+"reason": "F148"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs",
+"reason": "F149"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DemoController.cs",
+"reason": "F149"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs",
+"reason": "F149"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs",
+"reason": "F149"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.NoOneReachesTheUnitTablesExceptThePortsArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Modules.WorkItems\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Update\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Acceptance.OneStructure\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Lighthouse.Backend.Tests.Architecture\""
+]
+}
+}
+},
+"facts": {
+"F1": "Story #6371 S05c: move the remaining IRepository<Team> and IRepository<Portfolio> consumers onto new IUnitReader / IUnitStore ports (Organisation set-up contracts) and remove ITeamUpdater and IPortfolioUpdater, per the DESIGN record docs/feature/story-6371-s05c-unit-ports/feature-delta.md.",
+"F10": "The unit reader and store exist; Organisation set-up and the connection delete check use them, and deleting a connection two Teams use answers 409",
+"F100": "A hidden generic path to the unit tables",
+"F101": "Generic helpers are replaced by UnitId dispatch in S1 and S5; the guard fixtures include a generic argument case",
+"F102": "Second stressor set: the change lands while a later Epic makes Team and Portfolio one Unit entity",
+"F103": "Consumer answers",
+"F104": "Adapters and typed finders change",
+"F105": "Consumers change",
+"F106": "None: consumers depend only on the ports",
+"F107": "Second stressor set: a queued delete runs in a separate scope",
+"F108": "Delete removes the unit and publishes UnitDeleted once",
+"F109": "A store from another scope",
+"F11": "Flow metrics reads Teams and Portfolios through the unit reader",
+"F110": "IUnitStore is scoped and resolved from the queue scope as the repository is today; walked, not executed",
+"F111": "No Organisation set-up Application type and not WorkTrackingSystemConnectionController depends on a unit repository; both ports exist with no IQueryable, Expression, Func or Action in a public signature; an inherited-member call counts as a dependency",
+"F112": "No Flow metrics type depends on a unit repository",
+"F113": "No Reports, Refinement or Promises type, no Platform demo-data or update-queue naming type, no FeatureListOwners, seeder or Delivery controller depends on a unit repository",
+"F114": "No API type depends on a unit repository",
+"F115": "Over the whole production assembly only Program, the repositories folder and the two adapters depend on a unit repository; no type named ITeamUpdater or IPortfolioUpdater exists; only UnitUpdater triggers a refresh-steps type",
+"F116": "New read port; no existing type owns reads of both unit levels without IQueryable or Expression (IUnitDirectory returns views and is async)",
+"F117": "New write port for Add, Remove, SaveChanges and the concurrency token; no existing port offers writes by role",
+"F118": "Adapter by delegation to TeamRepository and PortfolioRepository; keeps their includes, tracking and order; the only holder of the connection lookups",
+"F119": "Adapter by delegation to the repositories for Add, Remove (cascade of Team FeatureWork kept), SaveChanges and ApplyConcurrencyTokenForEdit",
+"F12": "Reports, Refinement, Promises, demo data, the seeder and the Delivery controllers read units through the reader",
+"F120": "Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection",
+"F121": "Inline allow-list loses ConnectionSaveService, WorkTrackingSystemConnectionUsage and ReportOwnerLookup entries as their queries move into the adapter (12 to 9); lists only shrink",
+"F122": "dotnet test the OrganisationSetupReadsUnitsThroughThePortsArchUnitTest class (an IL scan of the production assembly), then the UnitReaderTest and UnitStoreTest adapter classes on SQLite in memory, then the WorkTrackingSystemConnectionControllerTest delete rows",
+"F123": "The scan lists no Organisation set-up Application type and not WorkTrackingSystemConnectionController as dependent on a unit repository; IUnitReader and IUnitStore exist with no IQueryable, Expression, Func or Action in a public signature; each adapter member returns the seeded rows (a Team, a Portfolio and a Feature with number 7 stay apart); AnyOnConnection is true when two Teams use the connection and the delete answers 409",
+"F124": "Injecting IRepository<Team> back into UnitDirectory, calling GetById through IPortfolioRepository in UnitLifecycleService, answering AnyOnConnection with SingleOrDefault, or looking a Portfolio up in the Team table, each turns a named test red",
+"F125": "Per file, each holds one top-level type: ConnectionSaveService, WorkTrackingSystemConnectionUsage (one private nested record, not a second type), UnitDirectory, UnitLifecycleService, UnitSettingsService, OrganisationSetupModule, WorkTrackingSystemConnectionController, RepositoryLeakRatchetArchUnitTest (fixtures live in a separate namespace block of the same file and are not touched); nothing to split. The new ports and adapters are new code, one type per file. The move-then-edit order is a commit order inside the slice, not a preserving prefactoring of existing code.",
+"F126": "Moves from IRepository<Team> and IRepository<Portfolio> to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept",
+"F127": "dotnet test the FlowMetricsReadsUnitsThroughThePortsArchUnitTest class, then the Flow metrics unit-test namespace",
+"F128": "The scan lists no Flow metrics type dependent on a unit repository; the eleven handler and query test classes and the numbers-stay-the-same acceptance test pass unchanged in meaning",
+"F129": "Re-injecting IRepository<Team> into WithinSleRecordingHandler fails the scan and names it",
+"F13": "The Team, Portfolio and metrics controllers read and write units through the reader and the store",
+"F130": "Per file, each of the 11 Flow metrics files holds one top-level type; nothing to split; no preserving move precedes the consumer move.",
+"F131": "Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them",
+"F132": "TheLanesEdgesIntoServices loses or moves the entries of UpdateTaskNaming and DemoDataService as their edge goes to Organisation set-up Contracts; lists only shrink",
+"F133": "dotnet test the OtherModulesReadUnitsThroughThePortsArchUnitTest class, then the Reports, Refinement, Promises, Platform, Seeding and Delivery controller test classes",
+"F134": "The scan lists none of the 13 listed types as dependent on a unit repository; their test classes pass; the two Platform edges leave the lane edges list",
+"F135": "Re-injecting IRepository<Portfolio> into DeliveryRulesController or DemoDataService fails the scan and names the type",
+"F136": "Per file: the 13 consumers and PlatformLaneBoundariesArchUnitTest each hold one top-level type (private nested records in DemoDataService, SizingLogCommands, DeliveriesController and CategoryListNormalisationSeeder are nested, not variants of a sum type); nothing to split.",
+"F137": "Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept",
+"F138": "ApiTypesThatDependOnARepository loses the types that depend on no other repository after the move; lists only shrink",
+"F139": "dotnet test the ApiReadsUnitsThroughThePortsArchUnitTest class, then the controller test classes of the touched controllers",
+"F14": "The refresh pipeline reads units through the reader, the two updater interfaces are gone, and a global guard keeps every type off the unit tables except the ports",
+"F140": "No API type depends on a unit repository; token handling rows of TeamControllerTest and PortfolioControllerTest and the controller tests pass; the ApiTypesThatDependOnARepository list lost exactly the types that depend on no other repository",
+"F141": "Re-injecting IRepository<Team> into TeamController or calling ApplyConcurrencyTokenForEdit on a repository from it fails the scan or the token row",
+"F142": "The generic helper keeps other entity types; Team and Portfolio call sites use IUnitReader variants; behaviour kept",
+"F143": "Per file: the 12 API files each hold one top-level type (ForecastController nests two public input classes, which stay nested); nothing to split.",
+"F144": "Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept",
+"F145": "Interface deleted; its single member TriggerUpdate(int) is replaced by IUnitRefresh.TriggerUpdate(UnitId)",
+"F146": "The two interface names leave the membership list",
+"F147": "Section 4 Organisation set-up row, section 6 allow-list count, section 7 and 8 lines record the ports",
+"F148": "Decision 1 Organisation set-up row and open-host edge record units reached through IUnitReader and IUnitStore",
+"F149": "Only the updater line changes: ITeamUpdater and IPortfolioUpdater fields become one IUnitRefresh and TriggerUpdate(UnitId) is called; behaviour kept",
+"F15": "D-1 Two ports in Organisation set-up Contracts, IUnitReader (reads) and IUnitStore (writes), with adapters UnitReader and UnitStore in Modules/OrganisationSetup/Adapters/Persistence, scoped, registered in OrganisationSetupModule. Members are typed by role where the entity is needed (FindTeam, FindPortfolio) and take a UnitId where it is not (Exists, NameOf, Remove), so a Team id, a Portfolio id and a Feature id cannot be confused. Synchronous like the repository members. Rejected: per-role pairs (built only to be merged), async members (rewrites 47 call chains), a generic IUnitRepository of T (a renamed IRepository of T).",
+"F150": "dotnet test the NoOneReachesTheUnitTablesExceptThePortsArchUnitTest class, then the Work Items, update-pipeline, Forecasting policy, Organisation set-up unit and OneStructure acceptance tests",
+"F151": "Over the whole production assembly only Program, the repositories folder and the two adapters depend on a unit repository; no ITeamUpdater or IPortfolioUpdater type exists; callers verify TriggerUpdate(UnitId) on IUnitRefresh; existing refresh tests pass",
+"F152": "Adding GetRequiredService of IRepository<Team> anywhere, or restoring ITeamUpdater, fails the guard naming the type",
+"F153": "Section 4 Organisation set-up row, section 6 allow-list count, sections 7 and 8 lines record the ports",
+"F154": "Per file: each touched file holds one top-level type (WorkItemService has private nested records only); Program.cs is top-level statements; the two updater interfaces are deleted whole; ARCHITECTURE.md and the ADR are documents; nothing to split.",
+"F16": "D-2 The ports grow by consumer need, slice by slice: S1 creates them with only what Organisation set-up needs; each later slice adds only the members its group needs.",
+"F17": "D-3 Port public members carry no IQueryable, Expression, Func or Action. Condition lookups live inside the adapter and call the Expression members of the repositories, so they translate to a WHERE; the ports expose named members (TeamsStoredOnConnection, PortfoliosStoredOnConnection, AnyOnConnection) instead of conditions.",
+"F18": "D-4 Target members: IUnitReader FindTeam(int), FindPortfolio(int) tracked as GetById; AllTeams(), AllPortfolios() as GetAll().ToList(); TeamIds(), PortfolioIds() id projections; Exists(UnitId); NameOf(UnitId) name projection; Summaries() id, name and DoneItemsCutoffDays projection; TeamsStoredOnConnection(int) and PortfoliosStoredOnConnection(int) untracked, materialised, with the connection AdditionalFieldDefinitions; AnyOnConnection(int); TeamCountsByConnection(), PortfolioCountsByConnection() column-level group counts; AllUnits() bare rows of both levels. IUnitStore Add(Team), Add(Portfolio), Remove(UnitId), SaveChanges(), ApplyConcurrencyTokenForEdit(IConcurrencyTokenEntity, Guid). Each is a delegation to the repository member it replaces with the loading shape its caller had.",
+"F19": "D-5 The port rule: no production type reads or writes a Team or a Portfolio through IRepository<Team>, IRepository<Portfolio>, TeamRepository or PortfolioRepository, including through an inherited member of IPortfolioRepository. Only Program.cs, the repositories folder and the two adapters may. The four Forecasting files that use only the own named reads of IPortfolioRepository (TeamIdsOf, OneWithoutForecasts, AllIds, GetPortfolioIdsForTeam) stay; they are looked at in S05g. The IL scan must count a call to an inherited member as a dependency; the S1 oracle includes a fixture for it.",
+"F2": "Every module reads and writes Teams and Portfolios through two intention-revealing unit ports with named members, so no caller can read a unit table by an ad-hoc condition and the unit model can change behind one adapter.",
+"F20": "D-6 Concurrency and save scope are kept by delegation: UnitStore.ApplyConcurrencyTokenForEdit calls the same repository member, the token advances only on the human-edit path, LighthouseAppContext.SaveWithRetry is untouched, SaveChanges() is the scoped context save as Save() is today, and a queued delete resolves IUnitStore from the queue own scope. Ports key units by UnitId; no adapter or consumer adds a cache keyed by a bare id.",
+"F21": "D-7 AnyOnConnection is an existence query (Any), and the connection delete check uses it. Deleting a connection that two or more Teams or Portfolios use answers the documented 409 instead of throwing from SingleOrDefault. This is the only intended behaviour difference; it ships in S1 as its own commit with its own test, separate from the move (maintainer answered yes).",
+"F22": "D-8 IUnitDirectory stays and is re-implemented over IUnitReader in S1 with the same signature; removing it is not in scope.",
+"F23": "D-9 Updater removal: callers of ITeamUpdater and IPortfolioUpdater call IUnitRefresh.TriggerUpdate(UnitId); both interfaces are deleted; TeamUpdater and PortfolioUpdater stay as the IUnitRefreshSteps implementations and are registered by their class in Program.cs and WorkItemsModule.",
+"F24": "D-10 Moves separate from edits: in every slice, commit one adds port members and adapter code with adapter tests, commit two moves the consumers (injected type and call names only) and rewires their unit tests, commit three tidies. Existing unit-test classes of the moved consumers change with them (Mock of IRepository<Team|Portfolio> becomes Mock of IUnitReader or IUnitStore); rows a slice rewrites on a class listed in HostUsersStillToMove move to the service port or unit level where cheap.",
+"F25": "D-11 Layers. Domain: Team, Portfolio, UnitId and WorkTrackingSystemOptionsOwner are unchanged and keep every decision about one unit data. Application and ports: IUnitReader answers found, absent (null) or empty list and never throws for an absent unit; IUnitStore.Remove of an absent unit is as the repository today; refusals stay in the existing services. Adapter: UnitReader and UnitStore hold the two repositories and translate UnitId to the level table; no business decision lives in them. Infrastructure: one scoped LighthouseAppContext, a failed save surfaces as the repository save does today; no new timeout, retry or recovery path.",
+"F26": "D-12 Claim-to-checker. Port member equals the repository member it delegates to: no model (no shared state, protocol, concurrency or crash window is added); adapter tests with independent expectations and a seeded broad generator. Dependency law: IL-scan architecture tests, one fixture per way of depending (constructor, generic argument, lambda, async, inherited member). Token and save scope: unchanged code, existing tests. Liveness: no liveness claim, the refresh trigger is the same enqueue on the same instance. No Quint, TLA+ or Agda model is needed; nothing here was executed by DESIGN.",
+"F27": "D-13 Test substrate: runner dotnet test (NUnit, ArchUnitNET 0.13.5, Mono.Cecil through IlDependencies, Moq, Microsoft.EntityFrameworkCore sqlite in memory as FeaturesWithReferenceIdsRelationalTest); no new package. Default per-test budgets apply; no derogation requested. No property-testing library exists in the test project: the broad law uses a seeded System.Random generator with the seed in the failure message; shrinking is not available and is not simulated.",
+"F28": "Behaviour-free: same rows, order, loaded data, tracked or untracked state, concurrency-token checks and save scope for every caller. The one exception is the connection delete answering 409 instead of a server error when two or more units use the connection.",
+"F29": "Input bounds: unit ids are integers per level; UnitId.Level is only Team or Portfolio (any other level makes UnitId.Role throw); there is no bound on the number of units and none is introduced; no schema change, no migration, no route or response change.",
+"F3": "Outside the composition root and the persistence adapters, no production type reads or writes a Team or a Portfolio through IRepository<Team>, IRepository<Portfolio>, their repositories or an inherited member of IPortfolioRepository; it uses IUnitReader or IUnitStore, whose public members take and return no IQueryable, Expression, Func or Action.",
+"F30": "Port public members take and return no IQueryable, Expression, Func or Action; returned collections are materialised (IReadOnlyList or IReadOnlyDictionary).",
+"F31": "Ratchet lists (RepositoryLeakRatchetArchUnitTest, PlatformLaneBoundariesArchUnitTest TheLanesEdgesIntoServices, PlatformLaneMembership, per-module boundary lists) only shrink; the GetAllByPredicate allow-list goes from 12 to 9 entries.",
+"F32": "Out of scope: the four Forecasting files that use only IPortfolioRepository own named reads, Delivery repositories, RecordableDeliveries, connection ports and making GetAllByPredicate protected.",
+"F33": "Tests: new scenarios start at the application-service port or are architecture and adapter tests; no host test is added; no nWave scenario tags; time is FakeLighthouseClock where a clock is used.",
+"F34": "Already offers TriggerUpdate(UnitId) with the same effect as the two updater interfaces",
+"F35": "The new architecture rules reuse its inline-list comparison and IL dependency scan instead of a second scanner",
+"F36": "Kept as is (no consumer); IUnitReader is not merged into it because it answers views, not entities, and is async",
+"F37": "Producer is the new adapter pair over the existing repositories; the unit tables had no other port",
+"F38": "Consumer moves from IRepository<Team> and IRepository<Portfolio> to IUnitReader in S2; the other 46 consumers are recorded in their slices",
+"F39": "Unchanged; used by the adapters and by other entity types",
+"F4": "ITeamUpdater and IPortfolioUpdater no longer exist; their callers trigger a unit refresh through IUnitRefresh, and an architecture guard fails if any type reaches the unit tables except through the ports.",
+"F40": "Unchanged; becomes the only trigger for unit refreshes when the two updater interfaces are deleted in S5",
+"F41": "Producer and every consumer sit in one deployable and change in the same commits, and no wire or persisted data changes; the architecture rules and consumer tests are the primary oracle",
+"F42": "Architecture rules that read the compiled production assembly (Mono.Cecil IL scan, as RepositoryLeakRatchetArchUnitTest does) and adapter tests that call IUnitReader and IUnitStore directly on SQLite in memory; consumers are reached through their existing public ports, which do not change",
+"F43": "IUnitReader (Modules/OrganisationSetup/Contracts)",
+"F44": "IUnitStore (Modules/OrganisationSetup/Contracts)",
+"F45": "IUnitRefresh (Modules/WorkItems/Contracts, existing)",
+"F46": "Every consumer in every module and in API depends on IUnitReader/IUnitStore in Organisation set-up Contracts; the adapters UnitReader and UnitStore in Organisation set-up Adapters/Persistence depend on the existing TeamRepository and PortfolioRepository (through IRepository<Team> and IPortfolioRepository), which depend on LighthouseAppContext; Models kernel (Team, Portfolio, UnitId) is at the bottom. Only Program.cs, the repositories folder and the two adapters may name a unit repository.",
+"F47": "Delete of a connection used by two or more Teams or two or more Portfolios",
+"F48": "HTTP 409 Conflict with the message that the connection is used by one or more teams or portfolios, instead of an unhandled exception",
+"F49": "What a caller reads from IUnitReader or IUnitStore: the unit rows (same entities, order, loaded includes, tracked or untracked state as the repository member it replaces), the ids, names and counts, existence by UnitId, and the saved result",
+"F5": "Every caller gets the same answers as before: same rows, order, loaded data, tracking, concurrency-token checks and save scope; the one exception is that deleting a connection used by two or more Teams or Portfolios now answers the documented 409 instead of a server error.",
+"F50": "Which repository member or SQL statement produced the rows; the observation cannot tell a delegation from a re-implementation that returns the same rows",
+"F51": "Two answers are equal when they hold the same units (same level and number), in the same order, with the same loaded connection data and the same tracked or untracked state, for the same stored rows; compared on a seeded set that includes a Team, a Portfolio and a Feature with the same number",
+"F52": "For every stored set of Teams and Portfolios, each IUnitReader member answers equal (as defined) to the repository member it delegates to, and Exists, NameOf and Remove address only the table of the UnitId level",
+"F53": "Seeded sets of 0 to 20 Teams and 0 to 20 Portfolios with ids drawn from an overlapping range, some on the same connection, plus 0 to 20 Features sharing those numbers",
+"F54": "a Team and a Portfolio with the same number",
+"F55": "two Teams on one connection",
+"F56": "an empty store",
+"F57": "Not available: the test project has no property-testing library; the failure prints the seed and the case index, shrinking is not simulated",
+"F58": "Expected answers built from the seed in a dictionary keyed by UnitId, not from the repositories",
+"F59": "An adapter that looks a Portfolio up in the Team table, or answers AnyOnConnection with SingleOrDefault, fails the overlapping-number and two-Teams cases",
+"F6": "The 47 production consumers of IRepository<Team>/IRepository<Portfolio> (inherited members of IPortfolioRepository included), ITeamUpdater and IPortfolioUpdater, their tests and the ratchets, as listed in the DESIGN record",
+"F60": "No production type except Program.cs, the repositories folder and the two adapters depends on IRepository<Team>, IRepository<Portfolio>, TeamRepository or PortfolioRepository, an inherited-member call through IPortfolioRepository included; IUnitReader and IUnitStore public members name no IQueryable, Expression, Func or Action",
+"F61": "constructor parameter",
+"F62": "generic argument of GetRequiredService",
+"F63": "lambda",
+"F64": "async method",
+"F65": "inherited member called through IPortfolioRepository",
+"F66": "A structural property of compiled IL over a finite set of ways of depending; one fixture per way, and the real assembly scan",
+"F67": "After the change no consumer can read a unit table by an ad-hoc condition or write a unit except through IUnitStore",
+"F68": "A caller builds a query or a whole-table read on Team or Portfolio, or a second writer bypasses the token and save scope",
+"F69": "UnitId of level Team or Portfolio and integer ids; a UnitId of another level reaches Role and throws as today",
+"F7": "The four Forecasting files that use only IPortfolioRepository's own named reads (looked at in S05g #6375)",
+"F70": "the architecture guard lists no dependent and the existing consumer tests stay green",
+"F71": "reflection, a service locator resolving the repository by a non-literal type, and a new generic IRepository<T> helper called with a unit repository; the guard names the concrete repositories and closed generic uses, the remaining bypass is owned by the crafter of any later change to Program.cs",
+"F72": "Team and Portfolio rows read and written through the ports with the repository semantics of today",
+"F73": "A production type outside Program.cs, the repositories folder and the two adapters holding a unit repository; a port member that takes a condition",
+"F74": "The four Forecasting files that use only IPortfolioRepository own named reads",
+"F75": "unit ports",
+"F76": "The guard excludes the dependency by IL scan once built; port signatures exclude the banned types by test",
+"F77": "UnitReader and UnitStore are built from the two existing registered repositories; adapter tests build them on SQLite in memory",
+"F78": "Each consumer constructor receives the port from the container (OrganisationSetupModule registration) and reaches the adapter and the existing repositories; the architecture tests and the consumer test classes name the stimuli",
+"F79": "No liveness claim: the refresh trigger is the same enqueue call on the same registered instance and no scheduling, retry or fairness assumption is added",
+"F8": "Delivery repositories, RecordableDeliveries, connection ports (S05e) and making GetAllByPredicate protected (S05g)",
+"F80": "Assumption: a Team id, a Portfolio id and a Feature id never need to be told apart; negated: they collide",
+"F81": "Each answer addresses the table of its level",
+"F82": "none",
+"F83": "A lookup answering from the wrong table",
+"F84": "FindTeam(int) and FindPortfolio(int) take a bare int, typed by name; a caller passing a Feature id still compiles",
+"F85": "Assumption: id-only callers are cheap; negated: they read whole unit graphs",
+"F86": "RefreshLogService and report owner rows keep their column-level reads",
+"F87": "AllTeams() used where only ids or summaries are needed",
+"F88": "Cost is not visible to a behaviour test; the adapter test asserts the statement for TeamIds reads no included table",
+"F89": "Assumption: the token advances only on the human-edit path; negated: a system save advances it",
+"F9": "Any schema change, route or response change other than the connection-delete 409",
+"F90": "Concurrent human edits still answer 409",
+"F91": "A token advanced by SaveChanges or a background save",
+"F92": "None added: ApplyConcurrencyTokenForEdit is a one-line delegation",
+"F93": "UnitReader and UnitStore are the single address of the unit tables",
+"F94": "Every consumer answer",
+"F95": "An adapter defect fails every consumer test that runs through it",
+"F96": "A silent wrong answer",
+"F97": "Adapter tests with independent expectations",
+"F98": "Generic helpers over IRepository<TUnit> and a scope-resolved IRepository<Team> hide the repository from a text search",
+"F99": "The guard result"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+}
+],
+"scope_in": [
+"F6"
+],
+"scope_out": [
+"F7",
+"F8",
+"F9"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F10",
+"promises": [
+"P1",
+"P3"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F11",
+"promises": [
+"P1",
+"P3"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S3",
+"observation": "F12",
+"promises": [
+"P1",
+"P3"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S4",
+"observation": "F13",
+"promises": [
+"P1",
+"P3"
+]
+},
+{
+"depends_on": [
+"S2",
+"S3",
+"S4"
+],
+"id": "S5",
+"observation": "F14",
+"promises": [
+"P1",
+"P2",
+"P3"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6371-s05c-unit-ports",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "L",
+"value": "F2"
+}
+}

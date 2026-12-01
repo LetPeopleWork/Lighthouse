@@ -342,3 +342,12 @@ Test-writing skill last lines, read in full mode, fresh: `End of SKILL.md` and `
   on 2026-12-01; per-slice wrap-up refactor + review + mutation; per-slice push with CI watched; rebase before a push
   allowed.
 - UI sketch walk-through: N/A, because nothing a user sees changes.
+
+## Wave: DELIVER / [REF] Maintainer answers (2026-12-01, 09:25)
+
+- **OQ-1: yes.** F1 (connection delete with two or more Teams or Portfolios on the connection throws instead of
+  answering 409) is fixed inside S1 as its own commit with its own test; D-7 stands.
+- **OQ-2: the four Forecasting files stay in S05c** and are looked at in S05g #6375, which opens `IPortfolioRepository`
+  anyway (pick-up note added to its brief, slice-19).
+- **S05b test-time warning** (`RepositoryConditionLookupOnBothProvidersTests` 35.4 s against the 34 s class budget):
+  left as is.

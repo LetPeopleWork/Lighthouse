@@ -1,0 +1,3171 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
+     this stylesheet; the nwave_ai page builder takes the same stack from
+     manifest.json. Both carriers are pinned by tests. */
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
+   so the chips stay aligned regardless of name length --- */
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
+   and the full row is a click away instead of a table to search */
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
+
+<h1>Architecture brief: story-6371-s05c-unit-ports</h1>
+
+<h2>Paradigm</h2>
+
+<p>object_oriented</p>
+
+<h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>D-1 Two ports in Organisation set-up Contracts, IUnitReader (reads) and IUnitStore (writes), with adapters UnitReader and UnitStore in Modules/OrganisationSetup/Adapters/Persistence, scoped, registered in OrganisationSetupModule. Members are typed by role where the entity is needed (FindTeam, FindPortfolio) and take a UnitId where it is not (Exists, NameOf, Remove), so a Team id, a Portfolio id and a Feature id cannot be confused. Synchronous like the repository members. Rejected: per-role pairs (built only to be merged), async members (rewrites 47 call chains), a generic IUnitRepository of T (a renamed IRepository of T).
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>D-2 The ports grow by consumer need, slice by slice: S1 creates them with only what Organisation set-up needs; each later slice adds only the members its group needs.
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>D-3 Port public members carry no IQueryable, Expression, Func or Action. Condition lookups live inside the adapter and call the Expression members of the repositories, so they translate to a WHERE; the ports expose named members (TeamsStoredOnConnection, PortfoliosStoredOnConnection, AnyOnConnection) instead of conditions.
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>D-4 Target members: IUnitReader FindTeam(int), FindPortfolio(int) tracked as GetById; AllTeams(), AllPortfolios() as GetAll().ToList(); TeamIds(), PortfolioIds() id projections; Exists(UnitId); NameOf(UnitId) name projection; Summaries() id, name and DoneItemsCutoffDays projection; TeamsStoredOnConnection(int) and PortfoliosStoredOnConnection(int) untracked, materialised, with the connection AdditionalFieldDefinitions; AnyOnConnection(int); TeamCountsByConnection(), PortfolioCountsByConnection() column-level group counts; AllUnits() bare rows of both levels. IUnitStore Add(Team), Add(Portfolio), Remove(UnitId), SaveChanges(), ApplyConcurrencyTokenForEdit(IConcurrencyTokenEntity, Guid). Each is a delegation to the repository member it replaces with the loading shape its caller had.
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>D-5 The port rule: no production type reads or writes a Team or a Portfolio through IRepository&lt;Team&gt;, IRepository&lt;Portfolio&gt;, TeamRepository or PortfolioRepository, including through an inherited member of IPortfolioRepository. Only Program.cs, the repositories folder and the two adapters may. The four Forecasting files that use only the own named reads of IPortfolioRepository (TeamIdsOf, OneWithoutForecasts, AllIds, GetPortfolioIdsForTeam) stay; they are looked at in S05g. The IL scan must count a call to an inherited member as a dependency; the S1 oracle includes a fixture for it.
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>D-6 Concurrency and save scope are kept by delegation: UnitStore.ApplyConcurrencyTokenForEdit calls the same repository member, the token advances only on the human-edit path, LighthouseAppContext.SaveWithRetry is untouched, SaveChanges() is the scoped context save as Save() is today, and a queued delete resolves IUnitStore from the queue own scope. Ports key units by UnitId; no adapter or consumer adds a cache keyed by a bare id.
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>D-7 AnyOnConnection is an existence query (Any), and the connection delete check uses it. Deleting a connection that two or more Teams or Portfolios use answers the documented 409 instead of throwing from SingleOrDefault. This is the only intended behaviour difference; it ships in S1 as its own commit with its own test, separate from the move (maintainer answered yes).
+</code></pre>
+
+<h4>D8</h4>
+
+<pre><code>D-8 IUnitDirectory stays and is re-implemented over IUnitReader in S1 with the same signature; removing it is not in scope.
+</code></pre>
+
+<h4>D9</h4>
+
+<pre><code>D-9 Updater removal: callers of ITeamUpdater and IPortfolioUpdater call IUnitRefresh.TriggerUpdate(UnitId); both interfaces are deleted; TeamUpdater and PortfolioUpdater stay as the IUnitRefreshSteps implementations and are registered by their class in Program.cs and WorkItemsModule.
+</code></pre>
+
+<h4>D10</h4>
+
+<pre><code>D-10 Moves separate from edits: in every slice, commit one adds port members and adapter code with adapter tests, commit two moves the consumers (injected type and call names only) and rewires their unit tests, commit three tidies. Existing unit-test classes of the moved consumers change with them (Mock of IRepository&lt;Team|Portfolio&gt; becomes Mock of IUnitReader or IUnitStore); rows a slice rewrites on a class listed in HostUsersStillToMove move to the service port or unit level where cheap.
+</code></pre>
+
+<h4>D11</h4>
+
+<pre><code>D-11 Layers. Domain: Team, Portfolio, UnitId and WorkTrackingSystemOptionsOwner are unchanged and keep every decision about one unit data. Application and ports: IUnitReader answers found, absent (null) or empty list and never throws for an absent unit; IUnitStore.Remove of an absent unit is as the repository today; refusals stay in the existing services. Adapter: UnitReader and UnitStore hold the two repositories and translate UnitId to the level table; no business decision lives in them. Infrastructure: one scoped LighthouseAppContext, a failed save surfaces as the repository save does today; no new timeout, retry or recovery path.
+</code></pre>
+
+<h4>D12</h4>
+
+<pre><code>D-12 Claim-to-checker. Port member equals the repository member it delegates to: no model (no shared state, protocol, concurrency or crash window is added); adapter tests with independent expectations and a seeded broad generator. Dependency law: IL-scan architecture tests, one fixture per way of depending (constructor, generic argument, lambda, async, inherited member). Token and save scope: unchanged code, existing tests. Liveness: no liveness claim, the refresh trigger is the same enqueue on the same instance. No Quint, TLA+ or Agda model is needed; nothing here was executed by DESIGN.
+</code></pre>
+
+<h4>D13</h4>
+
+<pre><code>D-13 Test substrate: runner dotnet test (NUnit, ArchUnitNET 0.13.5, Mono.Cecil through IlDependencies, Moq, Microsoft.EntityFrameworkCore sqlite in memory as FeaturesWithReferenceIdsRelationalTest); no new package. Default per-test budgets apply; no derogation requested. No property-testing library exists in the test project: the broad law uses a seeded System.Random generator with the seed in the failure message; shrinking is not available and is not simulated.
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>Behaviour-free: same rows, order, loaded data, tracked or untracked state, concurrency-token checks and save scope for every caller. The one exception is the connection delete answering 409 instead of a server error when two or more units use the connection.
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>Input bounds: unit ids are integers per level; UnitId.Level is only Team or Portfolio (any other level makes UnitId.Role throw); there is no bound on the number of units and none is introduced; no schema change, no migration, no route or response change.
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>Port public members take and return no IQueryable, Expression, Func or Action; returned collections are materialised (IReadOnlyList or IReadOnlyDictionary).
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>Ratchet lists (RepositoryLeakRatchetArchUnitTest, PlatformLaneBoundariesArchUnitTest TheLanesEdgesIntoServices, PlatformLaneMembership, per-module boundary lists) only shrink; the GetAllByPredicate allow-list goes from 12 to 9 entries.
+</code></pre>
+
+<h4>K5</h4>
+
+<pre><code>Out of scope: the four Forecasting files that use only IPortfolioRepository own named reads, Delivery repositories, RecordableDeliveries, connection ports and making GetAllByPredicate protected.
+</code></pre>
+
+<h4>K6</h4>
+
+<pre><code>Tests: new scenarios start at the application-service port or are architecture and adapter tests; no host test is added; no nWave scenario tags; time is FakeLighthouseClock where a clock is used.
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>IUnitRefresh</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IUnitRefresh.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Already offers TriggerUpdate(UnitId) with the same effect as the two updater interfaces
+</code></pre>
+
+<p>RepositoryLeakRatchetArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>The new architecture rules reuse its inline-list comparison and IL dependency scan instead of a second scanner
+</code></pre>
+
+<p>IUnitDirectory</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitDirectory.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Kept as is (no consumer); IUnitReader is not merged into it because it answers views, not entities, and is async
+</code></pre>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>IUnitReader and IUnitStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Producer is the new adapter pair over the existing repositories; the unit tables had no other port
+</code></pre>
+
+<p>IUnitReader and IUnitStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Consumer moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader in S2; the other 46 consumers are recorded in their slices
+</code></pre>
+
+<p>IRepository&lt;T&gt; for other entities</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IRepository.cs:1</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Unchanged; used by the adapters and by other entity types
+</code></pre>
+
+<p>IUnitRefresh.TriggerUpdate</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Background/UnitUpdater.cs:1</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Unchanged; becomes the only trigger for unit refreshes when the two updater interfaces are deleted in S5
+</code></pre>
+
+<h3>Not applicable</h3>
+
+<p>contract_tests</p>
+
+<pre><code>Producer and every consumer sit in one deployable and change in the same commits, and no wire or persisted data changes; the architecture rules and consumer tests are the primary oracle
+</code></pre>
+
+<h3>Boundaries</h3>
+
+<pre><code>Architecture rules that read the compiled production assembly (Mono.Cecil IL scan, as RepositoryLeakRatchetArchUnitTest does) and adapter tests that call IUnitReader and IUnitStore directly on SQLite in memory; consumers are reached through their existing public ports, which do not change
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>IUnitReader (Modules/OrganisationSetup/Contracts)
+</code></pre>
+
+<pre><code>IUnitStore (Modules/OrganisationSetup/Contracts)
+</code></pre>
+
+<pre><code>IUnitRefresh (Modules/WorkItems/Contracts, existing)
+</code></pre>
+
+<pre><code>Every consumer in every module and in API depends on IUnitReader/IUnitStore in Organisation set-up Contracts; the adapters UnitReader and UnitStore in Organisation set-up Adapters/Persistence depend on the existing TeamRepository and PortfolioRepository (through IRepository&lt;Team&gt; and IPortfolioRepository), which depend on LighthouseAppContext; Models kernel (Team, Portfolio, UnitId) is at the bottom. Only Program.cs, the repositories folder and the two adapters may name a unit repository.
+</code></pre>
+
+<h4>Failures</h4>
+
+<h5>B1</h5>
+
+<pre><code>Delete of a connection used by two or more Teams or two or more Portfolios
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>HTTP 409 Conflict with the message that the connection is used by one or more teams or portfolios, instead of an unhandled exception
+</code></pre>
+
+<h3>Observations</h3>
+
+<pre><code>What a caller reads from IUnitReader or IUnitStore: the unit rows (same entities, order, loaded includes, tracked or untracked state as the repository member it replaces), the ids, names and counts, existence by UnitId, and the saved result
+</code></pre>
+
+<p>Team, Portfolio, IReadOnlyList, IReadOnlyDictionary, bool, string, Task</p>
+
+<pre><code>Which repository member or SQL statement produced the rows; the observation cannot tell a delegation from a re-implementation that returns the same rows
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>a port member and the repository member it replaces</p>
+
+<pre><code>Two answers are equal when they hold the same units (same level and number), in the same order, with the same loaded connection data and the same tracked or untracked state, for the same stored rows; compared on a seeded set that includes a Team, a Portfolio and a Feature with the same number
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>UnitReader and UnitStore</p>
+
+<p>UnitReader(IRepository&lt;Team&gt;, IPortfolioRepository) : IUnitReader; UnitStore(IRepository&lt;Team&gt;, IPortfolioRepository) : IUnitStore; both scoped, registered in OrganisationSetupModule</p>
+
+<h3>Laws</h3>
+
+<h4>L1</h4>
+
+<pre><code>For every stored set of Teams and Portfolios, each IUnitReader member answers equal (as defined) to the repository member it delegates to, and Exists, NameOf and Remove address only the table of the UnitId level
+</code></pre>
+
+<p>Refinement</p>
+
+<p>Adapter</p>
+
+<p>Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs</p>
+
+<h5>Treatment</h5>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>Seeded sets of 0 to 20 Teams and 0 to 20 Portfolios with ids drawn from an overlapping range, some on the same connection, plus 0 to 20 Features sharing those numbers
+</code></pre>
+
+<p>40 units and 20 Features per case, at most 200 cases</p>
+
+<p>System.Random seeded per case from a printed base seed; the seed is in the failure message for replay</p>
+
+<h6>Must include</h6>
+
+<pre><code>a Team and a Portfolio with the same number
+</code></pre>
+
+<pre><code>two Teams on one connection
+</code></pre>
+
+<pre><code>an empty store
+</code></pre>
+
+<p>None.</p>
+
+<pre><code>Not available: the test project has no property-testing library; the failure prints the seed and the case index, shrinking is not simulated
+</code></pre>
+
+<pre><code>Expected answers built from the seed in a dictionary keyed by UnitId, not from the repositories
+</code></pre>
+
+<pre><code>An adapter that looks a Portfolio up in the Team table, or answers AnyOnConnection with SingleOrDefault, fails the overlapping-number and two-Teams cases
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L2</h4>
+
+<pre><code>No production type except Program.cs, the repositories folder and the two adapters depends on IRepository&lt;Team&gt;, IRepository&lt;Portfolio&gt;, TeamRepository or PortfolioRepository, an inherited-member call through IPortfolioRepository included; IUnitReader and IUnitStore public members name no IQueryable, Expression, Func or Action
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoOneReachesTheUnitTablesExceptThePortsArchUnitTest.cs</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>constructor parameter
+</code></pre>
+
+<pre><code>generic argument of GetRequiredService
+</code></pre>
+
+<pre><code>lambda
+</code></pre>
+
+<pre><code>async method
+</code></pre>
+
+<pre><code>inherited member called through IPortfolioRepository
+</code></pre>
+
+<pre><code>A structural property of compiled IL over a finite set of ways of depending; one fixture per way, and the real assembly scan
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<h4>C1</h4>
+
+<pre><code>After the change no consumer can read a unit table by an ad-hoc condition or write a unit except through IUnitStore
+</code></pre>
+
+<pre><code>A caller builds a query or a whole-table read on Team or Portfolio, or a second writer bypasses the token and save scope
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs</p>
+
+<pre><code>UnitId of level Team or Portfolio and integer ids; a UnitId of another level reaches Role and throws as today
+</code></pre>
+
+<p>UnitReader and UnitStore, built by the container</p>
+
+<p>the 47 production consumers named in the slices</p>
+
+<pre><code>the architecture guard lists no dependent and the existing consumer tests stay green
+</code></pre>
+
+<pre><code>reflection, a service locator resolving the repository by a non-literal type, and a new generic IRepository&lt;T&gt; helper called with a unit repository; the guard names the concrete repositories and closed generic uses, the remaining bypass is owned by the crafter of any later change to Program.cs
+</code></pre>
+
+<h3>States</h3>
+
+<p>Admitted</p>
+
+<pre><code>Team and Portfolio rows read and written through the ports with the repository semantics of today
+</code></pre>
+
+<p>Organisation set-up</p>
+
+<p>Excluded</p>
+
+<pre><code>A production type outside Program.cs, the repositories folder and the two adapters holding a unit repository; a port member that takes a condition
+</code></pre>
+
+<p>Organisation set-up</p>
+
+<p>Unknown</p>
+
+<pre><code>The four Forecasting files that use only IPortfolioRepository own named reads
+</code></pre>
+
+<p>S05g</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<pre><code>unit ports
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>The guard excludes the dependency by IL scan once built; port signatures exclude the banned types by test
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>unit ports
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>UnitReader and UnitStore are built from the two existing registered repositories; adapter tests build them on SQLite in memory
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>unit ports
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Each consumer constructor receives the port from the container (OrganisationSetupModule registration) and reaches the adapter and the existing repositories; the architecture tests and the consumer test classes name the stimuli
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>unit ports
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>No liveness claim: the refresh trigger is the same enqueue call on the same registered instance and no scheduling, retry or fairness assumption is added
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: a Team id, a Portfolio id and a Feature id never need to be told apart; negated: they collide
+</code></pre>
+
+<pre><code>Each answer addresses the table of its level
+</code></pre>
+
+<pre><code>none
+</code></pre>
+
+<pre><code>A lookup answering from the wrong table
+</code></pre>
+
+<pre><code>FindTeam(int) and FindPortfolio(int) take a bare int, typed by name; a caller passing a Feature id still compiles
+</code></pre>
+
+<p>S05c crafter</p>
+
+<h4>Y2</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: id-only callers are cheap; negated: they read whole unit graphs
+</code></pre>
+
+<pre><code>RefreshLogService and report owner rows keep their column-level reads
+</code></pre>
+
+<pre><code>none
+</code></pre>
+
+<pre><code>AllTeams() used where only ids or summaries are needed
+</code></pre>
+
+<pre><code>Cost is not visible to a behaviour test; the adapter test asserts the statement for TeamIds reads no included table
+</code></pre>
+
+<p>S05c crafter</p>
+
+<h4>Y3</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: the token advances only on the human-edit path; negated: a system save advances it
+</code></pre>
+
+<pre><code>Concurrent human edits still answer 409
+</code></pre>
+
+<pre><code>none
+</code></pre>
+
+<pre><code>A token advanced by SaveChanges or a background save
+</code></pre>
+
+<pre><code>None added: ApplyConcurrencyTokenForEdit is a one-line delegation
+</code></pre>
+
+<p>Organisation set-up</p>
+
+<h4>Y4</h4>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>UnitReader and UnitStore are the single address of the unit tables
+</code></pre>
+
+<pre><code>Every consumer answer
+</code></pre>
+
+<pre><code>An adapter defect fails every consumer test that runs through it
+</code></pre>
+
+<pre><code>A silent wrong answer
+</code></pre>
+
+<pre><code>Adapter tests with independent expectations
+</code></pre>
+
+<p>Organisation set-up</p>
+
+<h4>Y5</h4>
+
+<p>Bypass</p>
+
+<pre><code>Generic helpers over IRepository&lt;TUnit&gt; and a scope-resolved IRepository&lt;Team&gt; hide the repository from a text search
+</code></pre>
+
+<pre><code>The guard result
+</code></pre>
+
+<pre><code>none
+</code></pre>
+
+<pre><code>A hidden generic path to the unit tables
+</code></pre>
+
+<pre><code>Generic helpers are replaced by UnitId dispatch in S1 and S5; the guard fixtures include a generic argument case
+</code></pre>
+
+<p>S05c crafter</p>
+
+<h4>Y6</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second stressor set: the change lands while a later Epic makes Team and Portfolio one Unit entity
+</code></pre>
+
+<pre><code>Consumer answers
+</code></pre>
+
+<pre><code>Adapters and typed finders change
+</code></pre>
+
+<pre><code>Consumers change
+</code></pre>
+
+<pre><code>None: consumers depend only on the ports
+</code></pre>
+
+<p>Organisation set-up</p>
+
+<h4>Y7</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second stressor set: a queued delete runs in a separate scope
+</code></pre>
+
+<pre><code>Delete removes the unit and publishes UnitDeleted once
+</code></pre>
+
+<pre><code>none
+</code></pre>
+
+<pre><code>A store from another scope
+</code></pre>
+
+<pre><code>IUnitStore is scoped and resolved from the queue scope as the repository is today; walked, not executed
+</code></pre>
+
+<p>Organisation set-up</p>
+
+<h3>Architectural tests</h3>
+
+<h4>T1</h4>
+
+<pre><code>No Organisation set-up Application type and not WorkTrackingSystemConnectionController depends on a unit repository; both ports exist with no IQueryable, Expression, Func or Action in a public signature; an inherited-member call counts as a dependency
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupReadsUnitsThroughThePortsArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.OrganisationSetupReadsUnitsThroughThePortsArchUnitTest&quot;
+</code></pre>
+
+<h4>T2</h4>
+
+<pre><code>No Flow metrics type depends on a unit repository
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsReadsUnitsThroughThePortsArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.FlowMetricsReadsUnitsThroughThePortsArchUnitTest&quot;
+</code></pre>
+
+<h4>T3</h4>
+
+<pre><code>No Reports, Refinement or Promises type, no Platform demo-data or update-queue naming type, no FeatureListOwners, seeder or Delivery controller depends on a unit repository
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OtherModulesReadUnitsThroughThePortsArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.OtherModulesReadUnitsThroughThePortsArchUnitTest&quot;
+</code></pre>
+
+<h4>T4</h4>
+
+<pre><code>No API type depends on a unit repository
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ApiReadsUnitsThroughThePortsArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.ApiReadsUnitsThroughThePortsArchUnitTest&quot;
+</code></pre>
+
+<h4>T5</h4>
+
+<pre><code>Over the whole production assembly only Program, the repositories folder and the two adapters depend on a unit repository; no type named ITeamUpdater or IPortfolioUpdater exists; only UnitUpdater triggers a refresh-steps type
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoOneReachesTheUnitTablesExceptThePortsArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.NoOneReachesTheUnitTablesExceptThePortsArchUnitTest&quot;
+</code></pre>
+
+<h3>Contract tests</h3>
+
+<p>None.</p>
+
+<h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs</p>
+
+<p>Create</p>
+
+<pre><code>New read port; no existing type owns reads of both unit levels without IQueryable or Expression (IUnitDirectory returns views and is async)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitStore.cs</p>
+
+<p>Create</p>
+
+<pre><code>New write port for Add, Remove, SaveChanges and the concurrency token; no existing port offers writes by role
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs</p>
+
+<p>Create</p>
+
+<pre><code>Adapter by delegation to TeamRepository and PortfolioRepository; keeps their includes, tracking and order; the only holder of the connection lookups
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs</p>
+
+<p>Create</p>
+
+<pre><code>Adapter by delegation to the repositories for Add, Remove (cascade of Team FeatureWork kept), SaveChanges and ApplyConcurrencyTokenForEdit
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/WorkTrackingSystemConnectionUsage.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitDirectory.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Inline allow-list loses ConnectionSaveService, WorkTrackingSystemConnectionUsage and ReportOwnerLookup entries as their queries move into the adapter (12 to 9); lists only shrink
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupReadsUnitsThroughThePortsArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.OrganisationSetupReadsUnitsThroughThePortsArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistence&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.API.WorkTrackingSystemConnectionControllerTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Acceptance.OneStructure&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Architecture&quot;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UnitRepositoryRecognition.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitReaderTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitStoreTest.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>dotnet test the OrganisationSetupReadsUnitsThroughThePortsArchUnitTest class (an IL scan of the production assembly), then the UnitReaderTest and UnitStoreTest adapter classes on SQLite in memory, then the WorkTrackingSystemConnectionControllerTest delete rows
+</code></pre>
+
+<pre><code>The scan lists no Organisation set-up Application type and not WorkTrackingSystemConnectionController as dependent on a unit repository; IUnitReader and IUnitStore exist with no IQueryable, Expression, Func or Action in a public signature; each adapter member returns the seeded rows (a Team, a Portfolio and a Feature with number 7 stay apart); AnyOnConnection is true when two Teams use the connection and the delete answers 409
+</code></pre>
+
+<pre><code>Injecting IRepository&lt;Team&gt; back into UnitDirectory, calling GetById through IPortfolioRepository in UnitLifecycleService, answering AnyOnConnection with SingleOrDefault, or looking a Portfolio up in the Team table, each turns a named test red
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>IUnitReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New read port; no existing type owns reads of both unit levels without IQueryable or Expression (IUnitDirectory returns views and is async)
+</code></pre>
+
+<p>IUnitStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>New write port for Add, Remove, SaveChanges and the concurrency token; no existing port offers writes by role
+</code></pre>
+
+<p>UnitReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Adapter by delegation to TeamRepository and PortfolioRepository; keeps their includes, tracking and order; the only holder of the connection lookups
+</code></pre>
+
+<p>UnitStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Adapter by delegation to the repositories for Add, Remove (cascade of Team FeatureWork kept), SaveChanges and ApplyConcurrencyTokenForEdit
+</code></pre>
+
+<p>ConnectionSaveService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection
+</code></pre>
+
+<p>WorkTrackingSystemConnectionUsage</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/WorkTrackingSystemConnectionUsage.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection
+</code></pre>
+
+<p>UnitDirectory</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitDirectory.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection
+</code></pre>
+
+<p>UnitLifecycleService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection
+</code></pre>
+
+<p>UnitSettingsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection
+</code></pre>
+
+<p>OrganisationSetupModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection
+</code></pre>
+
+<p>WorkTrackingSystemConnectionController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection
+</code></pre>
+
+<p>RepositoryLeakRatchetArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Inline allow-list loses ConnectionSaveService, WorkTrackingSystemConnectionUsage and ReportOwnerLookup entries as their queries move into the adapter (12 to 9); lists only shrink
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>interface</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New read port; no existing type owns reads of both unit levels without IQueryable or Expression (IUnitDirectory returns views and is async)
+</code></pre>
+
+<p>interface</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New write port for Add, Remove, SaveChanges and the concurrency token; no existing port offers writes by role
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Adapter by delegation to TeamRepository and PortfolioRepository; keeps their includes, tracking and order; the only holder of the connection lookups
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Adapter by delegation to the repositories for Add, Remove (cascade of Team FeatureWork kept), SaveChanges and ApplyConcurrencyTokenForEdit
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/WorkTrackingSystemConnectionUsage.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitDirectory.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitLifecycleService.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (module registration for OrganisationSetupModule); behaviour kept; the connection delete check also uses AnyOnConnection
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Inline allow-list loses ConnectionSaveService, WorkTrackingSystemConnectionUsage and ReportOwnerLookup entries as their queries move into the adapter (12 to 9); lists only shrink
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Per file, each holds one top-level type: ConnectionSaveService, WorkTrackingSystemConnectionUsage (one private nested record, not a second type), UnitDirectory, UnitLifecycleService, UnitSettingsService, OrganisationSetupModule, WorkTrackingSystemConnectionController, RepositoryLeakRatchetArchUnitTest (fixtures live in a separate namespace block of the same file and are not touched); nothing to split. The new ports and adapters are new code, one type per file. The move-then-edit order is a commit order inside the slice, not a preserving prefactoring of existing code.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleOverTimeSeriesQuery.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlackoutConfigurationChangedMetricsInvalidationHandler.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandler.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PortfolioFeaturesRefreshedMetricsInvalidationHandler.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/TeamDataRefreshedTeamMetricsUpdateHandler.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsReadsUnitsThroughThePortsArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.FlowMetricsReadsUnitsThroughThePortsArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Modules.FlowMetrics&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Architecture&quot;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UnitRepositoryRecognition.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>dotnet test the FlowMetricsReadsUnitsThroughThePortsArchUnitTest class, then the Flow metrics unit-test namespace
+</code></pre>
+
+<pre><code>The scan lists no Flow metrics type dependent on a unit repository; the eleven handler and query test classes and the numbers-stay-the-same acceptance test pass unchanged in meaning
+</code></pre>
+
+<pre><code>Re-injecting IRepository&lt;Team&gt; into WithinSleRecordingHandler fails the scan and names it
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>OverTimeFillTarget</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>WithinSleOverTimeSeriesQuery</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleOverTimeSeriesQuery.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>BlackoutConfigurationChangedMetricsInvalidationHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlackoutConfigurationChangedMetricsInvalidationHandler.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>BlockedCountSnapshotRecordingHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>DemoBlockedHistoryBackfillHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>DemoPercentilesBackfillHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandler.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>PercentilesOverTimeRecordingHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>PortfolioFeaturesRefreshedMetricsInvalidationHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PortfolioFeaturesRefreshedMetricsInvalidationHandler.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>ProcessBehaviorRecordingHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>TeamDataRefreshedTeamMetricsUpdateHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/TeamDataRefreshedTeamMetricsUpdateHandler.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>WithinSleRecordingHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleOverTimeSeriesQuery.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlackoutConfigurationChangedMetricsInvalidationHandler.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandler.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandler.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/PortfolioFeaturesRefreshedMetricsInvalidationHandler.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandler.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/TeamDataRefreshedTeamMetricsUpdateHandler.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/WithinSleRecordingHandler.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from IRepository&lt;Team&gt; and IRepository&lt;Portfolio&gt; to IUnitReader (FindTeam, FindPortfolio, TeamIds, PortfolioIds); read-only, behaviour kept
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Per file, each of the 11 Flow metrics files holds one top-level type; nothing to split; no preserving move precedes the consumer move.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportOwnerLookup.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/TeamReportMetricSeries.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/PortfolioReportMetricSeries.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/RefinementViewQuery.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/SizingLogCommands.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryForecastPublishingHandler.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/UpdateQueue/UpdateTaskNaming.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListOwners.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Seeding/CategoryListNormalisationSeeder.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>TheLanesEdgesIntoServices loses or moves the entries of UpdateTaskNaming and DemoDataService as their edge goes to Organisation set-up Contracts; lists only shrink
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OtherModulesReadUnitsThroughThePortsArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.OtherModulesReadUnitsThroughThePortsArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Reports&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Refinement&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Promises&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Platform&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Services.Implementation.Seeding&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.API.DeliveriesControllerTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.API.DeliveryRulesControllerTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.API.DeliverySourcesControllerTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Architecture&quot;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UnitRepositoryRecognition.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>dotnet test the OtherModulesReadUnitsThroughThePortsArchUnitTest class, then the Reports, Refinement, Promises, Platform, Seeding and Delivery controller test classes
+</code></pre>
+
+<pre><code>The scan lists none of the 13 listed types as dependent on a unit repository; their test classes pass; the two Platform edges leave the lane edges list
+</code></pre>
+
+<pre><code>Re-injecting IRepository&lt;Portfolio&gt; into DeliveryRulesController or DemoDataService fails the scan and names the type
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>ReportOwnerLookup</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportOwnerLookup.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>TeamReportMetricSeries</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/TeamReportMetricSeries.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>PortfolioReportMetricSeries</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/PortfolioReportMetricSeries.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>RefinementViewQuery</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/RefinementViewQuery.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>SizingLogCommands</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/SizingLogCommands.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>DeliveryForecastPublishingHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryForecastPublishingHandler.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>UpdateTaskNaming</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/UpdateQueue/UpdateTaskNaming.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>DemoDataService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>FeatureListOwners</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListOwners.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>CategoryListNormalisationSeeder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Seeding/CategoryListNormalisationSeeder.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>DeliveriesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>DeliveryRulesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>DeliverySourcesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>PlatformLaneBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneBoundariesArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>TheLanesEdgesIntoServices loses or moves the entries of UpdateTaskNaming and DemoDataService as their edge goes to Organisation set-up Contracts; lists only shrink
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportOwnerLookup.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/TeamReportMetricSeries.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/PortfolioReportMetricSeries.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/RefinementViewQuery.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/SizingLogCommands.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryForecastPublishingHandler.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/UpdateQueue/UpdateTaskNaming.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/FeatureListOwners.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Seeding/CategoryListNormalisationSeeder.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader (and IUnitStore for demo data); behaviour kept; members added to the port only as this group needs them
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneBoundariesArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>TheLanesEdgesIntoServices loses or moves the entries of UpdateTaskNaming and DemoDataService as their edge goes to Organisation set-up Contracts; lists only shrink
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Per file: the 13 consumers and PlatformLaneBoundariesArchUnitTest each hold one top-level type (private nested records in DemoDataService, SizingLogCommands, DeliveriesController and CategoryListNormalisationSeeder are nested, not variants of a sum type); nothing to split.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S4</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DemoController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastRealityCheckController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/SuggestionsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/APIHelpers.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ApiTypesThatDependOnARepository loses the types that depend on no other repository after the move; lists only shrink
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ApiReadsUnitsThroughThePortsArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.ApiReadsUnitsThroughThePortsArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.API.TeamControllerTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.API.PortfolioControllerTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.API.ForecastControllerTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.API.SuggestionsControllerTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.API.TeamMetricsControllerTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.API.PortfolioMetricsControllerTests&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Architecture&quot;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UnitRepositoryRecognition.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>dotnet test the ApiReadsUnitsThroughThePortsArchUnitTest class, then the controller test classes of the touched controllers
+</code></pre>
+
+<pre><code>No API type depends on a unit repository; token handling rows of TeamControllerTest and PortfolioControllerTest and the controller tests pass; the ApiTypesThatDependOnARepository list lost exactly the types that depend on no other repository
+</code></pre>
+
+<pre><code>Re-injecting IRepository&lt;Team&gt; into TeamController or calling ApplyConcurrencyTokenForEdit on a repository from it fails the scan or the token row
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>TeamController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>TeamsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>PortfolioController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>PortfoliosController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>DemoController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DemoController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>ForecastController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>ForecastRealityCheckController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastRealityCheckController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>SuggestionsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/SuggestionsController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>TeamMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>PortfolioMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>TeamFeatureSizeMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>PortfolioExtensions</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>RepositoryLeakRatchetArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>ApiTypesThatDependOnARepository loses the types that depend on no other repository after the move; lists only shrink
+</code></pre>
+
+<p>ApiHelpers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/APIHelpers.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>The generic helper keeps other entity types; Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamController.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioController.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DemoController.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastRealityCheckController.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/SuggestionsController.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Helpers/PortfolioExtensions.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/APIHelpers.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the unit repositories to IUnitReader and IUnitStore (token handling by delegation); the generic helper keeps other entity types and Team and Portfolio call sites use IUnitReader variants; behaviour kept
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>ApiTypesThatDependOnARepository loses the types that depend on no other repository after the move; lists only shrink
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Per file: the 12 API files each hold one top-level type (ForecastController nests two public input classes, which stay nested); nothing to split.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S5</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Background/UnitUpdater.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshLogService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/ConnectionFetchShapeChangedUpdateTriggerHandler.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandler.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Update/ITeamUpdater.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Interface deleted; its single member TriggerUpdate(int) is replaced by IUnitRefresh.TriggerUpdate(UnitId)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Update/IPortfolioUpdater.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Interface deleted; its single member TriggerUpdate(int) is replaced by IUnitRefresh.TriggerUpdate(UnitId)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The two interface names leave the membership list
+</code></pre>
+
+<p>ARCHITECTURE.md</p>
+
+<p>Extend</p>
+
+<pre><code>Section 4 Organisation set-up row, section 6 allow-list count, section 7 and 8 lines record the ports
+</code></pre>
+
+<p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md</p>
+
+<p>Extend</p>
+
+<pre><code>Decision 1 Organisation set-up row and open-host edge record units reached through IUnitReader and IUnitStore
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Only the updater line changes: ITeamUpdater and IPortfolioUpdater fields become one IUnitRefresh and TriggerUpdate(UnitId) is called; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DemoController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Only the updater line changes: ITeamUpdater and IPortfolioUpdater fields become one IUnitRefresh and TriggerUpdate(UnitId) is called; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Only the updater line changes: ITeamUpdater and IPortfolioUpdater fields become one IUnitRefresh and TriggerUpdate(UnitId) is called; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Only the updater line changes: ITeamUpdater and IPortfolioUpdater fields become one IUnitRefresh and TriggerUpdate(UnitId) is called; behaviour kept
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/NoOneReachesTheUnitTablesExceptThePortsArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Architecture.NoOneReachesTheUnitTablesExceptThePortsArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Modules.WorkItems&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Update&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Acceptance.OneStructure&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~Lighthouse.Backend.Tests.Architecture&quot;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/UnitRepositoryRecognition.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>dotnet test the NoOneReachesTheUnitTablesExceptThePortsArchUnitTest class, then the Work Items, update-pipeline, Forecasting policy, Organisation set-up unit and OneStructure acceptance tests
+</code></pre>
+
+<pre><code>Over the whole production assembly only Program, the repositories folder and the two adapters depend on a unit repository; no ITeamUpdater or IPortfolioUpdater type exists; callers verify TriggerUpdate(UnitId) on IUnitRefresh; existing refresh tests pass
+</code></pre>
+
+<pre><code>Adding GetRequiredService of IRepository&lt;Team&gt; anywhere, or restoring ITeamUpdater, fails the guard naming the type
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>UnitUpdater</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Background/UnitUpdater.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>RefreshLogService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshLogService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>WorkItemService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>TeamUpdater</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>PortfolioUpdater</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>ConnectionFetchShapeChangedUpdateTriggerHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/ConnectionFetchShapeChangedUpdateTriggerHandler.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>TeamDeletedForecastRetriggerHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandler.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>WorkItemsModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>Program</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>ITeamUpdater</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Update/ITeamUpdater.cs:1</p>
+
+<p>Replace</p>
+
+<pre><code>Interface deleted; its single member TriggerUpdate(int) is replaced by IUnitRefresh.TriggerUpdate(UnitId)
+</code></pre>
+
+<p>IPortfolioUpdater</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Update/IPortfolioUpdater.cs:1</p>
+
+<p>Replace</p>
+
+<pre><code>Interface deleted; its single member TriggerUpdate(int) is replaced by IUnitRefresh.TriggerUpdate(UnitId)
+</code></pre>
+
+<p>PlatformLaneMembership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneMembership.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>The two interface names leave the membership list
+</code></pre>
+
+<p>UnitSettingsService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Only the updater line changes: ITeamUpdater and IPortfolioUpdater fields become one IUnitRefresh and TriggerUpdate(UnitId) is called; behaviour kept
+</code></pre>
+
+<p>DemoController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DemoController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Only the updater line changes: ITeamUpdater and IPortfolioUpdater fields become one IUnitRefresh and TriggerUpdate(UnitId) is called; behaviour kept
+</code></pre>
+
+<p>TeamsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Only the updater line changes: ITeamUpdater and IPortfolioUpdater fields become one IUnitRefresh and TriggerUpdate(UnitId) is called; behaviour kept
+</code></pre>
+
+<p>PortfoliosController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Only the updater line changes: ITeamUpdater and IPortfolioUpdater fields become one IUnitRefresh and TriggerUpdate(UnitId) is called; behaviour kept
+</code></pre>
+
+<p>Persistence</p>
+
+<p>ARCHITECTURE.md:1</p>
+
+<p>Extend</p>
+
+<pre><code>Section 4 Organisation set-up row, section 6 allow-list count, sections 7 and 8 lines record the ports
+</code></pre>
+
+<p>Organisation set-up</p>
+
+<p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:1</p>
+
+<p>Extend</p>
+
+<pre><code>Decision 1 Organisation set-up row and open-host edge record units reached through IUnitReader and IUnitStore
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Background/UnitUpdater.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshLogService.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/ConnectionFetchShapeChangedUpdateTriggerHandler.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/TeamDeletedForecastRetriggerHandler.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves the refresh pipeline from the unit repositories to IUnitReader and IUnitStore, and the updater callers and registrations from ITeamUpdater and IPortfolioUpdater to IUnitRefresh; behaviour kept
+</code></pre>
+
+<p>interface</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Update/ITeamUpdater.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Interface deleted; its single member TriggerUpdate(int) is replaced by IUnitRefresh.TriggerUpdate(UnitId)
+</code></pre>
+
+<p>interface</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Update/IPortfolioUpdater.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Interface deleted; its single member TriggerUpdate(int) is replaced by IUnitRefresh.TriggerUpdate(UnitId)
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneMembership.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>The two interface names leave the membership list
+</code></pre>
+
+<p>doc</p>
+
+<p>ARCHITECTURE.md:1</p>
+
+<p>Changed</p>
+
+<pre><code>Section 4 Organisation set-up row, section 6 allow-list count, section 7 and 8 lines record the ports
+</code></pre>
+
+<p>doc</p>
+
+<p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:1</p>
+
+<p>Changed</p>
+
+<pre><code>Decision 1 Organisation set-up row and open-host edge record units reached through IUnitReader and IUnitStore
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Only the updater line changes: ITeamUpdater and IPortfolioUpdater fields become one IUnitRefresh and TriggerUpdate(UnitId) is called; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DemoController.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Only the updater line changes: ITeamUpdater and IPortfolioUpdater fields become one IUnitRefresh and TriggerUpdate(UnitId) is called; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Only the updater line changes: ITeamUpdater and IPortfolioUpdater fields become one IUnitRefresh and TriggerUpdate(UnitId) is called; behaviour kept
+</code></pre>
+
+<p>class</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Only the updater line changes: ITeamUpdater and IPortfolioUpdater fields become one IUnitRefresh and TriggerUpdate(UnitId) is called; behaviour kept
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Per file: each touched file holds one top-level type (WorkItemService has private nested records only); Program.cs is top-level statements; the two updater interfaces are deleted whole; ARCHITECTURE.md and the ADR are documents; nothing to split.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h2>ADRs</h2>
+
+<p>None.</p>
+
+</body></html>
