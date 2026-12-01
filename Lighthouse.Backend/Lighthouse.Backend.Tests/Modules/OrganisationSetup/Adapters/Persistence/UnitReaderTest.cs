@@ -1,9 +1,8 @@
-using System.Collections;
-using System.Reflection;
-using System.Runtime.ExceptionServices;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
@@ -21,7 +20,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
     /// <summary>
     /// What Organisation set-up and the connection delete read about Teams and Portfolios: the rows of a real
     /// database, a Team and a Portfolio that share a number kept apart, and a connection that two Teams use
-    /// answering "in use" instead of failing. The reader is taken from the container by its public contract.
+    /// answering "in use" instead of failing. The reader is taken from the container by its contract.
     /// </summary>
     [TestFixture]
     public class UnitReaderTest
@@ -57,8 +56,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
 
             using var scope = harness.NewScope();
             var reader = UnitPorts.Reader(scope);
-            var team = (Team?)await reader.Ask("FindTeam", SharedNumber);
-            var portfolio = (Portfolio?)await reader.Ask("FindPortfolio", SharedNumber);
+            var team = reader.FindTeam(SharedNumber);
+            var portfolio = reader.FindPortfolio(SharedNumber);
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
 
             using (Assert.EnterMultipleScope())
@@ -79,8 +78,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
 
             using var scope = harness.NewScope();
             var reader = UnitPorts.Reader(scope);
-            var portfolio = await reader.Ask("FindPortfolio", SharedNumber);
-            var otherTeam = await reader.Ask("FindTeam", 404);
+            var portfolio = reader.FindPortfolio(SharedNumber);
+            var otherTeam = reader.FindTeam(404);
 
             using (Assert.EnterMultipleScope())
             {
@@ -101,8 +100,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
 
             using var scope = harness.NewScope();
             var reader = UnitPorts.Reader(scope);
-            var teams = ((IEnumerable)(await reader.Ask("AllTeams"))!).Cast<Team>().Select(team => $"{team.Id} {team.Name}");
-            var portfolios = ((IEnumerable)(await reader.Ask("AllPortfolios"))!).Cast<Portfolio>().Select(portfolio => $"{portfolio.Id} {portfolio.Name}");
+            var teams = reader.AllTeams().Select(team => $"{team.Id} {team.Name}");
+            var portfolios = reader.AllPortfolios().Select(portfolio => $"{portfolio.Id} {portfolio.Name}");
 
             using (Assert.EnterMultipleScope())
             {
@@ -124,8 +123,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
 
             using var scope = harness.NewScope();
             var reader = UnitPorts.Reader(scope);
-            var teams = ((IEnumerable)(await reader.Ask("TeamsStoredOnConnection", connection))!).Cast<Team>().ToList();
-            var portfolios = ((IEnumerable)(await reader.Ask("PortfoliosStoredOnConnection", connection))!).Cast<Portfolio>().ToList();
+            var teams = reader.TeamsStoredOnConnection(connection).ToList();
+            var portfolios = reader.PortfoliosStoredOnConnection(connection).ToList();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
 
             using (Assert.EnterMultipleScope())
@@ -148,7 +147,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
             await UnitPorts.AUnitsStoredOn(harness, asked, teams, portfolios);
 
             using var scope = harness.NewScope();
-            var inUse = Convert.ToBoolean(await UnitPorts.Reader(scope).Ask("AnyOnConnection", asked));
+            var inUse = UnitPorts.Reader(scope).AnyOnConnection(asked);
 
             Assert.That(inUse, Is.EqualTo(expected), $"WHAT: a connection stored by {teams} Teams and {portfolios} Portfolios answered in use = {inUse}. WHY: the delete check must say yes for one or more units and no for none, and another connection's units are not this one's. HOW: answer with an existence query on this connection.");
         }
@@ -168,7 +167,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
             });
 
             using var scope = harness.NewScope();
-            var exists = Convert.ToBoolean(await UnitPorts.Reader(scope).Ask("Exists", new UnitId(level, number)));
+            var exists = UnitPorts.Reader(scope).Exists(new UnitId(level, number));
 
             Assert.That(exists, Is.EqualTo(expected), $"WHAT: the {level} unit {number} answered exists = {exists}. WHY: a Team, a Portfolio and a Feature may share a number, so the level decides the table. HOW: look the unit up on its own level only.");
         }
@@ -200,18 +199,14 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
             }
         }
 
-        /// <summary>Takes the two ports from a container by their public contract and drives them by member name, so a test compiles whether or not the port is in the product yet.</summary>
+        /// <summary>The container of a test: the real repositories and the two unit ports as the module registers them.</summary>
         internal static class UnitPorts
         {
-            private const string ContractsNamespace = "Lighthouse.Backend.Modules.OrganisationSetup.Contracts";
-
-            private const string AdaptersNamespace = "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence";
-
             public static ServicePortHarness NewHarness() => new(Register);
 
-            public static Port Reader(IServiceScope scope) => TheContract(scope, "IUnitReader");
+            public static IUnitReader Reader(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<IUnitReader>();
 
-            public static Port Store(IServiceScope scope) => TheContract(scope, "IUnitStore");
+            public static IUnitStore Store(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<IUnitStore>();
 
             public static Team ATeam(int number, string name, int connectionId)
                 => new() { Id = number, Name = name, WorkTrackingSystemConnectionId = connectionId, DataRetrievalValue = "project = PAY" };
@@ -264,62 +259,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
                 services.AddSingleton(new Moq.Mock<IWorkTrackingConnectorFactory>().Object);
                 services.AddSingleton(new Moq.Mock<IConnectionSaveService>().Object);
 
-                foreach (var port in new[] { "Reader", "Store" })
-                {
-                    var contract = typeof(Team).Assembly.GetType($"{ContractsNamespace}.IUnit{port}");
-                    var adapter = typeof(Team).Assembly.GetType($"{AdaptersNamespace}.Unit{port}");
-                    if (contract is not null && adapter is not null)
-                    {
-                        services.AddScoped(contract, provider => ActivatorUtilities.CreateInstance(provider, adapter));
-                    }
-                }
-            }
-
-            private static Port TheContract(IServiceScope scope, string contractName)
-            {
-                var contract = typeof(Team).Assembly.GetType($"{ContractsNamespace}.{contractName}");
-                var instance = contract is null ? null : scope.ServiceProvider.GetService(contract);
-
-                return instance is null
-                    ? throw new AssertionException($"WHAT: {contractName} cannot be taken from the container. WHY: Organisation set-up reads and writes Teams and Portfolios through this port, not through a repository. HOW: add {ContractsNamespace}.{contractName} and its adapter under {AdaptersNamespace}, and register it in the Organisation set-up module.")
-                    : new Port(contract!, instance);
-            }
-
-            internal sealed class Port(Type contract, object instance)
-            {
-                public async Task<object?> Ask(string member, params object[] arguments)
-                {
-                    var method = contract.GetMethods().FirstOrDefault(candidate => candidate.Name == member && Accepts(candidate, arguments))
-                        ?? throw new AssertionException($"WHAT: {contract.Name} has no member {member} taking {arguments.Length} argument(s) of the kind given. WHY: Organisation set-up asks for exactly this. HOW: add {member} to {contract.Name}.");
-
-                    object? result;
-                    try
-                    {
-                        result = method.Invoke(instance, arguments);
-                    }
-                    catch (TargetInvocationException failure)
-                    {
-                        ExceptionDispatchInfo.Capture(failure.InnerException!).Throw();
-                        throw;
-                    }
-
-                    if (result is not Task task)
-                    {
-                        return result;
-                    }
-
-                    await task;
-
-                    return task.GetType().IsGenericType ? task.GetType().GetProperty("Result")!.GetValue(task) : null;
-                }
-
-                private static bool Accepts(MethodInfo method, object[] arguments)
-                {
-                    var parameters = method.GetParameters();
-
-                    return parameters.Length == arguments.Length
-                        && parameters.Zip(arguments).All(pair => pair.First.ParameterType.IsInstanceOfType(pair.Second));
-                }
+                services.AddScoped<IUnitReader, UnitReader>();
+                services.AddScoped<IUnitStore, UnitStore>();
             }
         }
     }

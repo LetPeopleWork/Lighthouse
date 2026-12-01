@@ -11,7 +11,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
     /// <summary>
     /// What Organisation set-up and the demo data write about Teams and Portfolios: a unit added, a unit removed
     /// by its level, a save that keeps a stale edit out, over the rows of a real database. The store is taken
-    /// from the container by its public contract.
+    /// from the container by its contract.
     /// </summary>
     [TestFixture]
     public class UnitStoreTest
@@ -38,8 +38,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
             using (var scope = harness.NewScope())
             {
                 var store = UnitPorts.Store(scope);
-                await store.Ask("Add", UnitPorts.ATeam(0, "Payments Crew", connection));
-                await store.Ask("SaveChanges");
+                store.Add(UnitPorts.ATeam(0, "Payments Crew", connection));
+                await store.SaveChanges();
             }
 
             var stored = await ReadStored(context => context.Teams.AsNoTracking().Select(team => $"{team.Name} on {team.WorkTrackingSystemConnectionId}").ToListAsync());
@@ -55,8 +55,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
             using (var scope = harness.NewScope())
             {
                 var store = UnitPorts.Store(scope);
-                await store.Ask("Add", UnitPorts.APortfolio(0, "Checkout Revamp", connection));
-                await store.Ask("SaveChanges");
+                store.Add(UnitPorts.APortfolio(0, "Checkout Revamp", connection));
+                await store.SaveChanges();
             }
 
             var stored = await ReadStored(context => context.Portfolios.AsNoTracking().Select(portfolio => $"{portfolio.Name} on {portfolio.WorkTrackingSystemConnectionId}").ToListAsync());
@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
 
             using (var scope = harness.NewScope())
             {
-                await UnitPorts.Store(scope).Ask("Add", UnitPorts.ATeam(0, "Payments Crew", connection));
+                UnitPorts.Store(scope).Add(UnitPorts.ATeam(0, "Payments Crew", connection));
             }
 
             var stored = await ReadStored(context => context.Teams.AsNoTracking().CountAsync());
@@ -94,8 +94,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
             using (var scope = harness.NewScope())
             {
                 var store = UnitPorts.Store(scope);
-                await store.Ask("Remove", UnitId.ForTeam(SharedNumber));
-                await store.Ask("SaveChanges");
+                store.Remove(UnitId.ForTeam(SharedNumber));
+                await store.SaveChanges();
             }
 
             var left = await ReadStored(async context => (
@@ -126,8 +126,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
             using (var scope = harness.NewScope())
             {
                 var store = UnitPorts.Store(scope);
-                await store.Ask("Remove", UnitId.ForPortfolio(SharedNumber));
-                await store.Ask("SaveChanges");
+                store.Remove(UnitId.ForPortfolio(SharedNumber));
+                await store.SaveChanges();
             }
 
             var left = await ReadStored(async context => (
@@ -149,12 +149,12 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
 
             using (var scope = harness.NewScope())
             {
-                var team = (Team)(await UnitPorts.Reader(scope).Ask("FindTeam", SharedNumber))!;
+                var team = UnitPorts.Reader(scope).FindTeam(SharedNumber)!;
                 team.Name = "Renamed Crew";
                 var store = UnitPorts.Store(scope);
-                await store.Ask("ApplyConcurrencyTokenForEdit", team, Guid.NewGuid());
+                store.ApplyConcurrencyTokenForEdit(team, Guid.NewGuid());
 
-                await Assert.ThatAsync(() => store.Ask("SaveChanges"), Throws.TypeOf<DbUpdateConcurrencyException>(), "WHAT: an edit made against a token that is no longer the stored one was saved. WHY: two people editing one Team must not overwrite each other silently. HOW: make the stored token the condition of the update.");
+                await Assert.ThatAsync(() => store.SaveChanges(), Throws.TypeOf<DbUpdateConcurrencyException>(), "WHAT: an edit made against a token that is no longer the stored one was saved. WHY: two people editing one Team must not overwrite each other silently. HOW: make the stored token the condition of the update.");
             }
 
             var name = await ReadStored(context => context.Teams.AsNoTracking().Select(team => team.Name).SingleAsync());
@@ -171,11 +171,11 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
 
             using (var scope = harness.NewScope())
             {
-                var team = (Team)(await UnitPorts.Reader(scope).Ask("FindTeam", SharedNumber))!;
+                var team = UnitPorts.Reader(scope).FindTeam(SharedNumber)!;
                 team.Name = "Renamed Crew";
                 var store = UnitPorts.Store(scope);
-                await store.Ask("ApplyConcurrencyTokenForEdit", team, before);
-                await store.Ask("SaveChanges");
+                store.ApplyConcurrencyTokenForEdit(team, before);
+                await store.SaveChanges();
             }
 
             var after = await ReadStored(context => context.Teams.AsNoTracking().Select(team => $"{team.Name}|{team.ConcurrencyToken != before}").SingleAsync());

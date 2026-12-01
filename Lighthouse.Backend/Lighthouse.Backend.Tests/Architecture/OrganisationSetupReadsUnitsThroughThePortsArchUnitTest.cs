@@ -1,7 +1,9 @@
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Text.RegularExpressions;
+using Lighthouse.Backend.API;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Mono.Cecil;
 
 namespace Lighthouse.Backend.Tests.Architecture
@@ -33,7 +35,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         public void No_set_up_service_and_not_the_connection_controller_reads_or_writes_a_team_or_portfolio_through_a_repository()
         {
             var dependents = UnitRepositoryRecognition.DependentsIn(ProductionModule.Value, SetUpApplicationNamespace())
-                .Concat(UnitRepositoryRecognition.DependentsIn(ProductionModule.Value, ApiNamespace).Where(type => type.EndsWith(".WorkTrackingSystemConnectionController", StringComparison.Ordinal)))
+                .Concat(UnitRepositoryRecognition.DependentsIn(ProductionModule.Value, ApiNamespace).Where(type => type == typeof(WorkTrackingSystemConnectionController).FullName))
                 .ToList();
 
             Assert.That(
@@ -44,25 +46,18 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "Make each type take the unit reader to read and the unit store to add, remove and save instead.");
         }
 
-        [TestCase("IUnitReader")]
-        [TestCase("IUnitStore")]
-        public void A_unit_port_hands_out_answers_and_no_query_or_delegate(string portName)
+        [TestCase(typeof(IUnitReader))]
+        [TestCase(typeof(IUnitStore))]
+        public void A_unit_port_hands_out_answers_and_no_query_or_delegate(Type port)
         {
-            var port = typeof(Team).Assembly.GetTypes().SingleOrDefault(type => type.Name == portName && type.Namespace?.EndsWith(".OrganisationSetup.Contracts", StringComparison.Ordinal) == true);
-
-            Assert.That(
-                port,
-                Is.Not.Null.And.Property(nameof(Type.IsInterface)).True,
-                $"There is no interface {portName} in the Organisation set-up contracts. Organisation set-up and every later reader of Teams and Portfolios need one narrow port to take instead of a repository: add it to the Organisation set-up contracts.");
-
-            var leaks = port!.GetMethods()
+            var leaks = port.GetMethods()
                 .SelectMany(method => TypesOnTheSignature(method).Where(IsQueryOrDelegate).Select(type => $"{method.Name} mentions {type.Name}"))
                 .ToList();
 
             Assert.That(
                 leaks,
                 Is.Empty,
-                $"{portName} leaks what a caller could compose a query from or hand logic to: {string.Join(", ", leaks)}. " +
+                $"{port.Name} leaks what a caller could compose a query from or hand logic to: {string.Join(", ", leaks)}. " +
                 "A port with a condition or a query in its signature reopens every repository question, and a named member cannot. " +
                 "Replace each by a named member that returns the answer.");
         }
