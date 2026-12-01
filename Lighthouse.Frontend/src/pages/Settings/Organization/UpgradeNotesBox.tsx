@@ -18,6 +18,7 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IUpgradeNotesService } from "../../../services/Api/LevelService";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { fireAndForget } from "../../../utils/fireAndForget";
+import { needsItemTypesSentence } from "./needsItemTypesSentence";
 
 const UPGRADE_NOTES = ["levels", "upgrade-notes"] as const;
 
@@ -55,7 +56,7 @@ const NeedsItemTypesLine: React.FC<{ note: INeedsItemTypesNote }> = ({
 	return (
 		<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
 			<Typography variant="body2">
-				{`${note.unitName} (${note.connectionName}) reads no ${getTerm(TERMINOLOGY_KEYS.WORK_ITEM)} types and is not refreshed until one is ticked.`}
+				{needsItemTypesSentence(note, getTerm(TERMINOLOGY_KEYS.WORK_ITEM))}
 			</Typography>
 			<Button size="small" component={RouterLink} to={settingsPathOf(note)}>
 				Open settings

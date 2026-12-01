@@ -102,14 +102,31 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         }
 
         [Test]
-        public async Task A_unit_whose_connection_has_no_name_is_named_with_an_empty_connection_name()
+        public async Task A_unit_whose_connection_no_longer_exists_reads_with_no_connection_name()
         {
             GivenTheLevelsAreBuilt();
             GivenTheConnections(new Dictionary<int, string>(), [new UnitReadingNoTypes("Team", 3, "Platform", 9)]);
 
             var notes = await Subject().UpgradeNotes(CancellationToken.None);
 
-            Assert.That(notes.NeedsItemTypes, Is.EqualTo(new[] { new NeedsItemTypesNote("Team", 3, "Platform", string.Empty) }));
+            Assert.That(notes.NeedsItemTypes, Is.EqualTo(new[] { new NeedsItemTypesNote("Team", 3, "Platform", null) }),
+                "WHAT: a unit whose connection 9 is gone was named with a connection name. WHY: the box would then read empty brackets after the unit. HOW: leave the connection name out (null) when the connection no longer exists.");
+        }
+
+        [Test]
+        public async Task A_type_on_both_levels_of_a_connection_that_no_longer_exists_is_not_a_note()
+        {
+            GivenTheLevelsAreBuilt();
+            GivenTheConnections(
+                new Dictionary<int, string> { [4] = "Jira" },
+                [],
+                ConnectionMapping.From(4, new Dictionary<LevelId, IReadOnlyList<string>> { [LevelId.Team] = ["Epic"], [LevelId.Portfolio] = ["Epic"] }),
+                ConnectionMapping.From(9, new Dictionary<LevelId, IReadOnlyList<string>> { [LevelId.Team] = ["Story"], [LevelId.Portfolio] = ["Story"] }));
+
+            var notes = await Subject().UpgradeNotes(CancellationToken.None);
+
+            Assert.That(notes.TypesOnBothLevels, Is.EqualTo(new[] { new TypeOnBothLevelsNote(4, "Jira", "Epic") }),
+                "WHAT: connection 9 is gone and still had a line for Story. WHY: the box would read \"On , Story is ...\" about a connection nobody can open. HOW: leave out the type lines of a connection that no longer exists.");
         }
 
         [Test]

@@ -41,16 +41,18 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             }
 
             var connectionNames = await noteSources.ConnectionNames(cancellationToken);
-            string NameOf(int connectionId) => connectionNames.GetValueOrDefault(connectionId, string.Empty);
 
             var unitsReadingNoTypes = await noteSources.UnitsReadingNoTypes(cancellationToken);
-            var needsItemTypes = unitsReadingNoTypes.Select(unit => new NeedsItemTypesNote(unit.Level, unit.Id, unit.Name, NameOf(unit.ConnectionId)));
+            var needsItemTypes = unitsReadingNoTypes.Select(unit => new NeedsItemTypesNote(unit.Level, unit.Id, unit.Name, connectionNames.GetValueOrDefault(unit.ConnectionId)));
 
             var dismissed = await dismissalStore.All(cancellationToken);
             var mappings = await mappingStore.All(cancellationToken);
-            var typesOnBothLevels = mappings.SelectMany(mapping => mapping.TypesOnBothLevelsIn(structure)
-                .Where(type => !dismissed.Any(pair => pair.ConnectionId == mapping.ConnectionId && ItemTypeSpelling.AreSame(pair.Type, type)))
-                .Select(type => new TypeOnBothLevelsNote(mapping.ConnectionId, NameOf(mapping.ConnectionId), type)));
+            // A connection that no longer exists cannot be opened to fix its mapping, so its type lines are not shown.
+            var typesOnBothLevels = mappings
+                .Where(mapping => connectionNames.ContainsKey(mapping.ConnectionId))
+                .SelectMany(mapping => mapping.TypesOnBothLevelsIn(structure)
+                    .Where(type => !dismissed.Any(pair => pair.ConnectionId == mapping.ConnectionId && ItemTypeSpelling.AreSame(pair.Type, type)))
+                    .Select(type => new TypeOnBothLevelsNote(mapping.ConnectionId, connectionNames[mapping.ConnectionId], type)));
 
             return new UpgradeNotesView(
                 [.. needsItemTypes.OrderBy(note => note.ConnectionName, StringComparer.Ordinal).ThenBy(note => note.UnitName, StringComparer.Ordinal)],

@@ -106,6 +106,16 @@ describe("LevelService upgrade notes", () => {
 		expect(mockedAxios.get).toHaveBeenCalledWith("/levels/upgrade-notes");
 	});
 
+	it("reads a unit whose connection no longer exists with no connection name", async () => {
+		const notes = {
+			needsItemTypes: [{ ...roadmapCrewReadsNoTypes, connectionName: null }],
+			typesOnBothLevels: [],
+		};
+		mockedAxios.get.mockResolvedValueOnce({ data: notes });
+
+		expect(await levelService.getUpgradeNotes()).toEqual(notes);
+	});
+
 	it.each([
 		[
 			"a unit on a level that is neither Team nor Portfolio",
