@@ -726,7 +726,7 @@ describe("the three settings area pages", () => {
 			address: "/settings",
 			ends: "/settings/organization/terminology",
 			heading: "Settings › Organization",
-			tabs: ["Terminology", "Calendar", "Refresh & ordering"],
+			tabs: ["Structure & terms", "Calendar", "Refresh & ordering"],
 			panel: "terminology panel content",
 		},
 		{
@@ -911,7 +911,7 @@ describe("the three settings area pages", () => {
 		await theHeading("Settings › Organization");
 		await theEndOfThe("/settings/organization/terminology");
 		expect(theTabNames()).toEqual([
-			"Terminology",
+			"Structure & terms",
 			"Calendar",
 			"Refresh & ordering",
 		]);

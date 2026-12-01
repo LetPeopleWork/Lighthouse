@@ -61,15 +61,15 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
         private OrganisationStructure? LoadTheStructure()
             => structureStore?.Load(CancellationToken.None).GetAwaiter().GetResult();
 
-        // An empty Value means "use the default word", and screens read it that way, so it is answered empty as
-        // before; the level holds the word in use either way.
+        // The level holds the word in use, also where the row was left empty: answering an empty row empty would
+        // make a screen fall back to the default word and hide a rename of the level.
         private static TerminologyEntry AnsweredFrom(TerminologyEntry entry, TerminologyWords? words) => new()
         {
             Id = entry.Id,
             Key = entry.Key,
             Description = entry.Description,
             DefaultValue = entry.DefaultValue,
-            Value = string.IsNullOrWhiteSpace(entry.Value) ? entry.Value : words?.WordFor(entry.Key) ?? entry.Value,
+            Value = words?.WordFor(entry.Key) ?? entry.Value,
         };
     }
 }

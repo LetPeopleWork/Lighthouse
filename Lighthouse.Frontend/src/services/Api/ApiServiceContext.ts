@@ -26,6 +26,7 @@ import {
 } from "./EncryptionService";
 import { FeatureService, type IFeatureService } from "./FeatureService";
 import { ForecastService, type IForecastService } from "./ForecastService";
+import { type ILevelService, LevelService } from "./LevelService";
 import { type ILicensingService, LicensingService } from "./LicensingService";
 import { type ILogService, LogService } from "./LogService";
 import type {
@@ -95,6 +96,7 @@ export interface IApiServiceContext {
 	featureService: IFeatureService;
 	terminologyService: ITerminologyService;
 	licensingService: ILicensingService;
+	levelService: ILevelService;
 	rbacService: IRbacService;
 	demoDataService: IDemoDataService;
 	deliveryService: IDeliveryService;
@@ -131,6 +133,7 @@ const defaultServices: IApiServiceContext = {
 	featureService: new FeatureService(),
 	terminologyService: new TerminologyService(),
 	licensingService: new LicensingService(),
+	levelService: new LevelService(),
 	rbacService: new RbacService(),
 	demoDataService: new DemoDataService(),
 	deliveryService: new DeliveryService(),

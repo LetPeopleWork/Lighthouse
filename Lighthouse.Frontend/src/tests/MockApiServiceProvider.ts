@@ -6,6 +6,7 @@ import type { IConnectionHealthService } from "../services/Api/ConnectionHealthS
 import type { IDeliveryService } from "../services/Api/DeliveryService";
 import type { IEncryptionService } from "../services/Api/EncryptionService";
 import type { IFeatureService } from "../services/Api/FeatureService";
+import type { ILevelService } from "../services/Api/LevelService";
 import type { ILicensingService } from "../services/Api/LicensingService";
 import type { ILogService } from "../services/Api/LogService";
 import type {
@@ -60,6 +61,7 @@ export const createMockApiServiceContext = (
 		terminologyService:
 			null as unknown as IApiServiceContext["terminologyService"],
 		licensingService: null as unknown as IApiServiceContext["licensingService"],
+		levelService: createMockLevelService(),
 		rbacService: createMockRbacService(),
 		demoDataService: null as unknown as IApiServiceContext["demoDataService"],
 		deliveryService: createMockDeliveryService(),
@@ -166,6 +168,31 @@ export const createMockConnectionHealthService =
 			testConnection: vi.fn(),
 		};
 	};
+
+// The two levels a fresh install holds, in their seeded words, so a test that forgets to override this
+// gets the structure every installation starts with.
+export const createMockLevelService = (): ILevelService => {
+	return {
+		getLevels: vi.fn().mockResolvedValue([
+			{
+				level: "Team",
+				ordinal: 1,
+				unitSingular: "Team",
+				unitPlural: "Teams",
+				itemSingular: "Work Item",
+				itemPlural: "Work Items",
+			},
+			{
+				level: "Portfolio",
+				ordinal: 2,
+				unitSingular: "Portfolio",
+				unitPlural: "Portfolios",
+				itemSingular: "Feature",
+				itemPlural: "Features",
+			},
+		]),
+	};
+};
 
 export const createMockTerminologyService = (): ITerminologyService => {
 	return {

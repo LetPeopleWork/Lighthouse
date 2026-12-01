@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
             {
                 Assert.That(answered.Select(entry => entry.Key), Is.EqualTo(TheEightKeys.Prepend("wip")));
                 Assert.That(answered[0].Value, Is.EqualTo("Load"));
-                Assert.That(answered[1].Value, Is.EqualTo(" "), "an empty row is answered empty, meaning its default word");
+                Assert.That(answered[1].Value, Is.EqualTo("Crew"), "an empty row is answered with the word its level holds, so a rename of the level shows");
                 Assert.That(answered[1].DefaultValue, Is.EqualTo("Default team"));
                 Assert.That(answered.Skip(2).Select(entry => entry.Value), Is.EqualTo(TheLevelWordsAfterTheTeam));
             }

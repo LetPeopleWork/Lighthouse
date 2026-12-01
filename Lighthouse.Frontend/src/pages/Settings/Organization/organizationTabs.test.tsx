@@ -249,22 +249,22 @@ afterEach(() => {
 });
 
 // ---------------------------------------------------------------------------------------------
-// Organization: Terminology, Calendar, Refresh & ordering
+// Organization: Structure & terms, Calendar, Refresh & ordering
 // ---------------------------------------------------------------------------------------------
 
 describe("Organization holds only how the organisation works", () => {
-	it("offers Terminology, Calendar and Refresh & ordering with their icons, opens on Terminology and keeps the other tabs' sections out of it", async () => {
+	it("offers Structure & terms, Calendar and Refresh & ordering with their icons, opens on Structure & terms and keeps the other tabs' sections out of it", async () => {
 		openSettingsAt("/settings/organization", aHealthyInstance());
 
 		expect(await screen.findByText("Terminology Configuration")).toBeVisible();
 		expect(
 			theTabNames(),
 			"Organization lists exactly these three tabs, in this order, because the old Configuration tab held three separate jobs",
-		).toEqual(["Terminology", "Calendar", "Refresh & ordering"]);
-		expect(theSelectedTab()).toEqual(["Terminology"]);
+		).toEqual(["Structure & terms", "Calendar", "Refresh & ordering"]);
+		expect(theSelectedTab()).toEqual(["Structure & terms"]);
 		expect(whereWeAre()).toBe("/settings/organization/terminology");
 		expect(
-			within(theTab("Terminology")).getByTestId("TranslateIcon"),
+			within(theTab("Structure & terms")).getByTestId("TranslateIcon"),
 		).toBeInTheDocument();
 		expect(
 			within(theTab("Calendar")).getByTestId("EventBusyIcon"),
@@ -279,14 +279,14 @@ describe("Organization holds only how the organisation works", () => {
 		expect(screen.queryByText("Never send usage data")).toBeNull();
 	});
 
-	it("the old Configuration link opens Terminology, with the address replaced", async () => {
+	it("the old Configuration link opens Structure & terms, with the address replaced", async () => {
 		openSettingsAt("/settings?tab=configuration", aHealthyInstance());
 
 		expect(await screen.findByText("Terminology Configuration")).toBeVisible();
 		await waitFor(() =>
 			expect(whereWeAre()).toBe("/settings/organization/terminology"),
 		);
-		expect(theSelectedTab()).toEqual(["Terminology"]);
+		expect(theSelectedTab()).toEqual(["Structure & terms"]);
 		expect(screen.getByTestId("how-we-got-there").textContent).toBe("REPLACE");
 	});
 });

@@ -30,7 +30,7 @@ export const SETTINGS_TABS: readonly SettingsTab[] = [
 	{
 		area: "organization",
 		slug: "terminology",
-		label: "Terminology",
+		label: "Structure & terms",
 		testId: "terminology-tab",
 		panelTestId: "terminology-panel",
 		whoMayOpen: "system-admin",
