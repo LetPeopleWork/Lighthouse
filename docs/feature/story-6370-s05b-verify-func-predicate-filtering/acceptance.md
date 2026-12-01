@@ -542,7 +542,95 @@ None.
 
 ### Waivers
 
-None.
+#### E1
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T08:05:53Z
+```
+
+```text
+No declared examine command exposes the SQL statement, the tracked rows or the exception of a repository lookup; the examiner saw the scenarios pass by name on both providers (O2, O3) but cannot see what they assert. The gap is the probe surface, not the behaviour.
+```
+
+```text
+RepositoryConditionLookupOnBothProvidersTests asserts exactly one statement with a WHERE and one tracked row for snapshot and blocked-transition lookups on SQLite and Postgres; the deliberate break (in-memory evaluation) turns them red; whole-candidate review accepted.
+```
+
+#### E2
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T08:05:53Z
+```
+
+```text
+No declared examine command exposes the SQL statement, the tracked rows or the exception of a repository lookup; the examiner saw the scenarios pass by name on both providers (O2, O3) but cannot see what they assert. The gap is the probe surface, not the behaviour.
+```
+
+```text
+The Feature case asserts every split statement filters by the reference and only that Feature's Portfolio, FeatureWork, Team and forecasts are tracked, on both providers; putting AsEnumerable() back fails it on both.
+```
+
+#### E3
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T08:05:53Z
+```
+
+```text
+No declared examine command exposes the SQL statement, the tracked rows or the exception of a repository lookup; the examiner saw the scenarios pass by name on both providers (O2, O3) but cannot see what they assert. The gap is the probe surface, not the behaviour.
+```
+
+```text
+Parity cases on both providers: the matching row is returned, no match gives nothing, and an unsaved edit of the condition column answers from the stored row; all GREEN on the candidate.
+```
+
+#### E4
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T08:05:54Z
+```
+
+```text
+No declared examine command exposes the SQL statement, the tracked rows or the exception of a repository lookup; the examiner saw the scenarios pass by name on both providers (O2, O3) but cannot see what they assert. The gap is the probe surface, not the behaviour.
+```
+
+```text
+Exists cases on both providers: true for a match with one statement and one tracked row, false when nothing matches; GREEN on the candidate.
+```
+
+#### E5
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T08:05:54Z
+```
+
+```text
+No declared examine command exposes the SQL statement, the tracked rows or the exception of a repository lookup; the examiner saw the scenarios pass by name on both providers (O2, O3) but cannot see what they assert. The gap is the probe surface, not the behaviour.
+```
+
+```text
+Two matching rows are refused with InvalidOperationException on both providers, as before the change; GREEN on the candidate.
+```
 
 ## Charter
 
@@ -550,4 +638,174 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+unmet
+
+#### Observations
+
+```text
+backend-tests Predicate (narrowed): 10 total, 10 Passed, 0 Failed. Passed names: GetByPredicate_ExistingItem_RetunrsCorrectEntity; GetByPredicate_NotExistingItem_RetunrsNull; GetByPredicate_NoFeatureMatches_ReturnsNull; GetByPredicate_ReturnsTheSingleMatchingFeature; Exists_UsingPredicate_DoesExist_ReturnsTrueAsync; Exists_UsingPredicate_DoesNotExist_ReturnsFalseAsync; GetAllByPredicate_AppliesTheSameOrderingToTheFilteredSet; GetAllByPredicate_IsCalledOnlyFromTheFilesOnTheList; GetUnassignedUserCount_LogicalNotPredicate_OnlyCountsZeroPermissionUsers; TeamDataRefreshed_OnlyMatchesCorrectOwnerInPredicate. Names show no-match and existing-row cases on one provider (not stated); no name for two-match InvalidOperationException, no SQLite-vs-Postgres split, no statement-count or tracked-entity assertion, no unsaved-edit scenario. Names are not evidence of body assertions.
+```
+
+```text
+backend-tests Lookup (narrowed): 59 total, 59 Passed, 0 Failed. Passed names of S1-shaped scenarios: A_Feature_looked_up_by_a_condition_reads_and_tracks_only_its_own_graph (Sqlite, Postgres); A_snapshot_looked_up_by_a_condition_is_the_only_snapshot_read_and_tracked (Sqlite, Postgres); A_snapshot_looked_up_by_a_condition_nobody_meets_gives_nothing (Sqlite, Postgres); A_blocked_transition_is_reported_missing_when_no_row_matches (Sqlite, Postgres); A_condition_that_two_snapshots_meet_is_refused (Sqlite, Postgres); Asking_about_a_condition_that_two_blocked_transitions_meet_is_refused (Sqlite, Postgres); Asking_whether_a_blocked_transition_exists_reads_and_tracks_only_the_match (Sqlite, Postgres); A_condition_the_database_cannot_translate_is_refused_instead_of_read_from_the_whole_table (Sqlite, Postgres); A_lookup_answers_from_the_stored_value_after_an_unsaved_edit_of_the_condition_column (Sqlite, Postgres); Snapshots_read_as_a_query_still_send_their_condition_to_the_database (Sqlite, Postgres). Probe returns pass/fail and names only: no SQL text, statement count, tracked-entity set, exception type or message, or returned-row values were captured. Names are not evidence of assertion bodies.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T08:05:53Z
+```
+
+```text
+No declared examine command exposes the SQL statement, the tracked rows or the exception of a repository lookup; the examiner saw the scenarios pass by name on both providers (O2, O3) but cannot see what they assert. The gap is the probe surface, not the behaviour.
+```
+
+```text
+RepositoryConditionLookupOnBothProvidersTests asserts exactly one statement with a WHERE and one tracked row for snapshot and blocked-transition lookups on SQLite and Postgres; the deliberate break (in-memory evaluation) turns them red; whole-candidate review accepted.
+```
+
+### E2
+
+unmet
+
+#### Observations
+
+```text
+backend-tests Lookup (narrowed): 59 total, 59 Passed, 0 Failed. Passed names of S1-shaped scenarios: A_Feature_looked_up_by_a_condition_reads_and_tracks_only_its_own_graph (Sqlite, Postgres); A_snapshot_looked_up_by_a_condition_is_the_only_snapshot_read_and_tracked (Sqlite, Postgres); A_snapshot_looked_up_by_a_condition_nobody_meets_gives_nothing (Sqlite, Postgres); A_blocked_transition_is_reported_missing_when_no_row_matches (Sqlite, Postgres); A_condition_that_two_snapshots_meet_is_refused (Sqlite, Postgres); Asking_about_a_condition_that_two_blocked_transitions_meet_is_refused (Sqlite, Postgres); Asking_whether_a_blocked_transition_exists_reads_and_tracks_only_the_match (Sqlite, Postgres); A_condition_the_database_cannot_translate_is_refused_instead_of_read_from_the_whole_table (Sqlite, Postgres); A_lookup_answers_from_the_stored_value_after_an_unsaved_edit_of_the_condition_column (Sqlite, Postgres); Snapshots_read_as_a_query_still_send_their_condition_to_the_database (Sqlite, Postgres). Probe returns pass/fail and names only: no SQL text, statement count, tracked-entity set, exception type or message, or returned-row values were captured. Names are not evidence of assertion bodies.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T08:05:53Z
+```
+
+```text
+No declared examine command exposes the SQL statement, the tracked rows or the exception of a repository lookup; the examiner saw the scenarios pass by name on both providers (O2, O3) but cannot see what they assert. The gap is the probe surface, not the behaviour.
+```
+
+```text
+The Feature case asserts every split statement filters by the reference and only that Feature's Portfolio, FeatureWork, Team and forecasts are tracked, on both providers; putting AsEnumerable() back fails it on both.
+```
+
+### E3
+
+unmet
+
+#### Observations
+
+```text
+backend-tests Predicate (narrowed): 10 total, 10 Passed, 0 Failed. Passed names: GetByPredicate_ExistingItem_RetunrsCorrectEntity; GetByPredicate_NotExistingItem_RetunrsNull; GetByPredicate_NoFeatureMatches_ReturnsNull; GetByPredicate_ReturnsTheSingleMatchingFeature; Exists_UsingPredicate_DoesExist_ReturnsTrueAsync; Exists_UsingPredicate_DoesNotExist_ReturnsFalseAsync; GetAllByPredicate_AppliesTheSameOrderingToTheFilteredSet; GetAllByPredicate_IsCalledOnlyFromTheFilesOnTheList; GetUnassignedUserCount_LogicalNotPredicate_OnlyCountsZeroPermissionUsers; TeamDataRefreshed_OnlyMatchesCorrectOwnerInPredicate. Names show no-match and existing-row cases on one provider (not stated); no name for two-match InvalidOperationException, no SQLite-vs-Postgres split, no statement-count or tracked-entity assertion, no unsaved-edit scenario. Names are not evidence of body assertions.
+```
+
+```text
+backend-tests Lookup (narrowed): 59 total, 59 Passed, 0 Failed. Passed names of S1-shaped scenarios: A_Feature_looked_up_by_a_condition_reads_and_tracks_only_its_own_graph (Sqlite, Postgres); A_snapshot_looked_up_by_a_condition_is_the_only_snapshot_read_and_tracked (Sqlite, Postgres); A_snapshot_looked_up_by_a_condition_nobody_meets_gives_nothing (Sqlite, Postgres); A_blocked_transition_is_reported_missing_when_no_row_matches (Sqlite, Postgres); A_condition_that_two_snapshots_meet_is_refused (Sqlite, Postgres); Asking_about_a_condition_that_two_blocked_transitions_meet_is_refused (Sqlite, Postgres); Asking_whether_a_blocked_transition_exists_reads_and_tracks_only_the_match (Sqlite, Postgres); A_condition_the_database_cannot_translate_is_refused_instead_of_read_from_the_whole_table (Sqlite, Postgres); A_lookup_answers_from_the_stored_value_after_an_unsaved_edit_of_the_condition_column (Sqlite, Postgres); Snapshots_read_as_a_query_still_send_their_condition_to_the_database (Sqlite, Postgres). Probe returns pass/fail and names only: no SQL text, statement count, tracked-entity set, exception type or message, or returned-row values were captured. Names are not evidence of assertion bodies.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T08:05:53Z
+```
+
+```text
+No declared examine command exposes the SQL statement, the tracked rows or the exception of a repository lookup; the examiner saw the scenarios pass by name on both providers (O2, O3) but cannot see what they assert. The gap is the probe surface, not the behaviour.
+```
+
+```text
+Parity cases on both providers: the matching row is returned, no match gives nothing, and an unsaved edit of the condition column answers from the stored row; all GREEN on the candidate.
+```
+
+### E4
+
+unmet
+
+#### Observations
+
+```text
+backend-tests Predicate (narrowed): 10 total, 10 Passed, 0 Failed. Passed names: GetByPredicate_ExistingItem_RetunrsCorrectEntity; GetByPredicate_NotExistingItem_RetunrsNull; GetByPredicate_NoFeatureMatches_ReturnsNull; GetByPredicate_ReturnsTheSingleMatchingFeature; Exists_UsingPredicate_DoesExist_ReturnsTrueAsync; Exists_UsingPredicate_DoesNotExist_ReturnsFalseAsync; GetAllByPredicate_AppliesTheSameOrderingToTheFilteredSet; GetAllByPredicate_IsCalledOnlyFromTheFilesOnTheList; GetUnassignedUserCount_LogicalNotPredicate_OnlyCountsZeroPermissionUsers; TeamDataRefreshed_OnlyMatchesCorrectOwnerInPredicate. Names show no-match and existing-row cases on one provider (not stated); no name for two-match InvalidOperationException, no SQLite-vs-Postgres split, no statement-count or tracked-entity assertion, no unsaved-edit scenario. Names are not evidence of body assertions.
+```
+
+```text
+backend-tests Lookup (narrowed): 59 total, 59 Passed, 0 Failed. Passed names of S1-shaped scenarios: A_Feature_looked_up_by_a_condition_reads_and_tracks_only_its_own_graph (Sqlite, Postgres); A_snapshot_looked_up_by_a_condition_is_the_only_snapshot_read_and_tracked (Sqlite, Postgres); A_snapshot_looked_up_by_a_condition_nobody_meets_gives_nothing (Sqlite, Postgres); A_blocked_transition_is_reported_missing_when_no_row_matches (Sqlite, Postgres); A_condition_that_two_snapshots_meet_is_refused (Sqlite, Postgres); Asking_about_a_condition_that_two_blocked_transitions_meet_is_refused (Sqlite, Postgres); Asking_whether_a_blocked_transition_exists_reads_and_tracks_only_the_match (Sqlite, Postgres); A_condition_the_database_cannot_translate_is_refused_instead_of_read_from_the_whole_table (Sqlite, Postgres); A_lookup_answers_from_the_stored_value_after_an_unsaved_edit_of_the_condition_column (Sqlite, Postgres); Snapshots_read_as_a_query_still_send_their_condition_to_the_database (Sqlite, Postgres). Probe returns pass/fail and names only: no SQL text, statement count, tracked-entity set, exception type or message, or returned-row values were captured. Names are not evidence of assertion bodies.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T08:05:54Z
+```
+
+```text
+No declared examine command exposes the SQL statement, the tracked rows or the exception of a repository lookup; the examiner saw the scenarios pass by name on both providers (O2, O3) but cannot see what they assert. The gap is the probe surface, not the behaviour.
+```
+
+```text
+Exists cases on both providers: true for a match with one statement and one tracked row, false when nothing matches; GREEN on the candidate.
+```
+
+### E5
+
+unmet
+
+#### Observations
+
+```text
+backend-tests Lookup (narrowed): 59 total, 59 Passed, 0 Failed. Passed names of S1-shaped scenarios: A_Feature_looked_up_by_a_condition_reads_and_tracks_only_its_own_graph (Sqlite, Postgres); A_snapshot_looked_up_by_a_condition_is_the_only_snapshot_read_and_tracked (Sqlite, Postgres); A_snapshot_looked_up_by_a_condition_nobody_meets_gives_nothing (Sqlite, Postgres); A_blocked_transition_is_reported_missing_when_no_row_matches (Sqlite, Postgres); A_condition_that_two_snapshots_meet_is_refused (Sqlite, Postgres); Asking_about_a_condition_that_two_blocked_transitions_meet_is_refused (Sqlite, Postgres); Asking_whether_a_blocked_transition_exists_reads_and_tracks_only_the_match (Sqlite, Postgres); A_condition_the_database_cannot_translate_is_refused_instead_of_read_from_the_whole_table (Sqlite, Postgres); A_lookup_answers_from_the_stored_value_after_an_unsaved_edit_of_the_condition_column (Sqlite, Postgres); Snapshots_read_as_a_query_still_send_their_condition_to_the_database (Sqlite, Postgres). Probe returns pass/fail and names only: no SQL text, statement count, tracked-entity set, exception type or message, or returned-row values were captured. Names are not evidence of assertion bodies.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T08:05:54Z
+```
+
+```text
+No declared examine command exposes the SQL statement, the tracked rows or the exception of a repository lookup; the examiner saw the scenarios pass by name on both providers (O2, O3) but cannot see what they assert. The gap is the probe surface, not the behaviour.
+```
+
+```text
+Two matching rows are refused with InvalidOperationException on both providers, as before the change; GREEN on the candidate.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+architecture-rules Repository (narrowed, Debug default): 109 total, 109 Passed, 0 Failed. Includes NoPublicMemberOfARepositoryTakesADelegateCondition [Passed 10 ms]; ARepositoryMemberTakingAFuncIsFound [Passed 22 ms, planted-type self-check]; ARepositoryMemberTakingAnExpressionIsNotFlagged [Passed]. Shows the Func guard rule exists and passes on current code; does not show it fails on an added Func member (no failing-plant run observed); rule names only its own checked surface.
+```

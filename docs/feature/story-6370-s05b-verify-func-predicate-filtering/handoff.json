@@ -229,7 +229,7 @@
 "B": 1,
 "C": 1,
 "E": 6,
-"F": 154,
+"F": 166,
 "L": 2,
 "P": 3,
 "S": 1,
@@ -559,6 +559,82 @@
 }
 }
 },
+"examination": {
+"E1": {
+"class": "observation_gap",
+"observations": [
+"F164",
+"F165"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F155",
+"coverage": "F158",
+"reason": "F157",
+"waived_at": "F156"
+}
+},
+"E2": {
+"class": "observation_gap",
+"observations": [
+"F165"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F155",
+"coverage": "F159",
+"reason": "F157",
+"waived_at": "F156"
+}
+},
+"E3": {
+"class": "observation_gap",
+"observations": [
+"F164",
+"F165"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F155",
+"coverage": "F160",
+"reason": "F157",
+"waived_at": "F156"
+}
+},
+"E4": {
+"class": "observation_gap",
+"observations": [
+"F164",
+"F165"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F155",
+"coverage": "F162",
+"reason": "F157",
+"waived_at": "F161"
+}
+},
+"E5": {
+"class": "observation_gap",
+"observations": [
+"F165"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F155",
+"coverage": "F163",
+"reason": "F157",
+"waived_at": "F161"
+}
+},
+"E6": {
+"observations": [
+"F166"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -621,7 +697,39 @@
 ],
 "text": "F97"
 }
-]
+],
+"waivers": {
+"E1": {
+"by": "F155",
+"coverage": "F158",
+"reason": "F157",
+"waived_at": "F156"
+},
+"E2": {
+"by": "F155",
+"coverage": "F159",
+"reason": "F157",
+"waived_at": "F156"
+},
+"E3": {
+"by": "F155",
+"coverage": "F160",
+"reason": "F157",
+"waived_at": "F156"
+},
+"E4": {
+"by": "F155",
+"coverage": "F162",
+"reason": "F157",
+"waived_at": "F161"
+},
+"E5": {
+"by": "F155",
+"coverage": "F163",
+"reason": "F157",
+"waived_at": "F161"
+}
+}
 },
 "facts": {
 "F1": "Story #6370 S05b: the shared repository members GetByPredicate and Exists take a Func condition, so every lookup reads and tracks the whole table (the Feature lookup reads every Feature with its graph). Change them to take an Expression so the database filters (fix F1 of the DESIGN record), prove it on SQLite and Postgres, and stop a Func condition from coming back.",
@@ -682,6 +790,18 @@
 "F152": "The same row is returned, answered from the stored value, on both providers",
 "F153": "A lookup answers from what is stored, not from an unsaved edit",
 "F154": "Evaluating the condition in memory over tracked rows, which finds no open transition after the edit",
+"F155": "Benjamin Huser-Berta (maintainer)",
+"F156": "2026-12-01T08:05:53Z",
+"F157": "No declared examine command exposes the SQL statement, the tracked rows or the exception of a repository lookup; the examiner saw the scenarios pass by name on both providers (O2, O3) but cannot see what they assert. The gap is the probe surface, not the behaviour.",
+"F158": "RepositoryConditionLookupOnBothProvidersTests asserts exactly one statement with a WHERE and one tracked row for snapshot and blocked-transition lookups on SQLite and Postgres; the deliberate break (in-memory evaluation) turns them red; whole-candidate review accepted.",
+"F159": "The Feature case asserts every split statement filters by the reference and only that Feature's Portfolio, FeatureWork, Team and forecasts are tracked, on both providers; putting AsEnumerable() back fails it on both.",
+"F160": "Parity cases on both providers: the matching row is returned, no match gives nothing, and an unsaved edit of the condition column answers from the stored row; all GREEN on the candidate.",
+"F161": "2026-12-01T08:05:54Z",
+"F162": "Exists cases on both providers: true for a match with one statement and one tracked row, false when nothing matches; GREEN on the candidate.",
+"F163": "Two matching rows are refused with InvalidOperationException on both providers, as before the change; GREEN on the candidate.",
+"F164": "backend-tests Predicate (narrowed): 10 total, 10 Passed, 0 Failed. Passed names: GetByPredicate_ExistingItem_RetunrsCorrectEntity; GetByPredicate_NotExistingItem_RetunrsNull; GetByPredicate_NoFeatureMatches_ReturnsNull; GetByPredicate_ReturnsTheSingleMatchingFeature; Exists_UsingPredicate_DoesExist_ReturnsTrueAsync; Exists_UsingPredicate_DoesNotExist_ReturnsFalseAsync; GetAllByPredicate_AppliesTheSameOrderingToTheFilteredSet; GetAllByPredicate_IsCalledOnlyFromTheFilesOnTheList; GetUnassignedUserCount_LogicalNotPredicate_OnlyCountsZeroPermissionUsers; TeamDataRefreshed_OnlyMatchesCorrectOwnerInPredicate. Names show no-match and existing-row cases on one provider (not stated); no name for two-match InvalidOperationException, no SQLite-vs-Postgres split, no statement-count or tracked-entity assertion, no unsaved-edit scenario. Names are not evidence of body assertions.",
+"F165": "backend-tests Lookup (narrowed): 59 total, 59 Passed, 0 Failed. Passed names of S1-shaped scenarios: A_Feature_looked_up_by_a_condition_reads_and_tracks_only_its_own_graph (Sqlite, Postgres); A_snapshot_looked_up_by_a_condition_is_the_only_snapshot_read_and_tracked (Sqlite, Postgres); A_snapshot_looked_up_by_a_condition_nobody_meets_gives_nothing (Sqlite, Postgres); A_blocked_transition_is_reported_missing_when_no_row_matches (Sqlite, Postgres); A_condition_that_two_snapshots_meet_is_refused (Sqlite, Postgres); Asking_about_a_condition_that_two_blocked_transitions_meet_is_refused (Sqlite, Postgres); Asking_whether_a_blocked_transition_exists_reads_and_tracks_only_the_match (Sqlite, Postgres); A_condition_the_database_cannot_translate_is_refused_instead_of_read_from_the_whole_table (Sqlite, Postgres); A_lookup_answers_from_the_stored_value_after_an_unsaved_edit_of_the_condition_column (Sqlite, Postgres); Snapshots_read_as_a_query_still_send_their_condition_to_the_database (Sqlite, Postgres). Probe returns pass/fail and names only: no SQL text, statement count, tracked-entity set, exception type or message, or returned-row values were captured. Names are not evidence of assertion bodies.",
+"F166": "architecture-rules Repository (narrowed, Debug default): 109 total, 109 Passed, 0 Failed. Includes NoPublicMemberOfARepositoryTakesADelegateCondition [Passed 10 ms]; ARepositoryMemberTakingAFuncIsFound [Passed 22 ms, planted-type self-check]; ARepositoryMemberTakingAnExpressionIsNotFlagged [Passed]. Shows the Func guard rule exists and passes on current code; does not show it fails on an added Func member (no failing-plant run observed); rule names only its own checked surface.",
 "F17": "Layers: Domain unchanged. Application and ports: IRepository<T> lookup takes Expression, outcomes T?, bool or InvalidOperationException. Adapter: RepositoryBase and FeatureRepository build one Queryable; Feature keeps its includes. Infrastructure: SQLite and Postgres translate to WHERE. Paradigm object_oriented: the decision stays in the repository that owns the table, no service decides it. Fix F1 of the DESIGN record is confirmed; F2 and F3 are not taken.",
 "F18": "Checker mapping: no state-machine, temporal or proof claim exists, so Quint, TLA+ and Agda are not used; each claim is covered by the provider test (finite cases) and the architecture rule. Liveness is not applicable. quint exists on PATH, tlc does not; neither is needed. Type strength: C# compiler rejects a Func argument at the port; invalid state is a Func-taking public member, excluded by the rule.",
 "F19": "No bound on condition shape or row count is stated by the authority; the lookup keeps the single-row contract (more than one match throws). Scope out: other callers moving to ports (S05c, S05e), making GetAllByPredicate protected (S05g), and a shared statement-recording helper.",
