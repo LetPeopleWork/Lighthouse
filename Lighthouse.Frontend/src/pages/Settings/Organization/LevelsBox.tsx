@@ -14,7 +14,6 @@ import type { ILevel } from "../../../models/Levels/Level";
 import { WidgetBody } from "../../Common/MetricsView/WidgetShell";
 
 const HOW_MANY_LEVELS: Readonly<Record<number, string>> = {
-	1: "Your organization has one level.",
 	2: "Your organization has two levels.",
 };
 
