@@ -24,7 +24,7 @@ Governed slices: S1, S3, S4
 #### D3
 
 ```text
-One truth for the structure words: the stored levels (Levels table via IOrganisationStructureStore) own the eight structure words. GET /api/latest/levels answers LevelView names from them; TerminologyService.GetAll answers the eight keys from the level whenever that level exists, also for rows whose Value is empty (today an empty row is answered empty and the screens fall back to the default word, which would hide a rename), and from the row while the level is removed. The frontend Levels box renders LevelView names; every other screen keeps getTerm from useTerminology(). Any level write invalidates both TanStack keys, the page-fresh levels key and terminology-database, so every screen shows the new words. The four Terminology rows of a level are still written on a rename and an add-back, so a previous release rolled back to shows the same words.
+One truth for the structure words: the stored levels (Levels table via IOrganisationStructureStore) own the eight structure words. GET /api/latest/levels answers LevelView names from them. TerminologyService.GetAll answers each of the eight keys so that its rendered word (Value, or DefaultValue where Value is empty, as getTerm reads it) is the level word: while the level exists, Value is empty when the level word equals the row DefaultValue (a word nobody changed keeps its empty answer, as feature A promised and the Terminology list shows) and is the level word otherwise, whatever the row holds (so a renamed level is never hidden by an empty or stale row); while the level is removed, the row is answered as stored. The frontend Levels box renders LevelView names; every other screen keeps getTerm from useTerminology(). Any level write invalidates both TanStack keys, the page-fresh levels key and terminology-database, so every screen shows the new words. The four Terminology rows of a level are still written on a rename and an add-back, so a previous release rolled back to shows the same words.
 ```
 Governed slices: S1, S3, S4
 
@@ -643,6 +643,18 @@ After PUT levels names, the level holds the new word but GetAll answers the empt
 
 ```text
 row team Value empty; rename level 1 to Squad; GET terminology/all answers Value empty, the screen says Team
+```
+
+```text
+TerminologyService answers every structure key with the level word as its Value.
+```
+
+```text
+It conflates the rendered word with the stored override: an unchanged word must keep its empty Value, which feature A promised (TwoLevelsFromTerminologyTest) and the Terminology list reads as not overridden. The carrier distinction is Value (override, may be empty) versus rendered word (Value or DefaultValue).
+```
+
+```text
+workItem row Value empty, DefaultValue Work Item, level 1 item Work Item: the answer Value Work Item fails The_eight_words_of_Terminology_read_the_same_after_the_upgrade on Sqlite and Postgres
 ```
 
 ### Claims
@@ -1366,7 +1378,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Applicatio
 Extend
 
 ```text
-GetAll answers the eight structure keys from the level whenever it exists, also for a row whose Value is empty (AnsweredFrom), so the words every screen renders come from the levels the box shows
+AnsweredFrom answers a structure key with empty Value when the level word equals the row DefaultValue, and with the level word otherwise (also for an empty or stale row), so Value-or-DefaultValue always equals the level word
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LevelsShownTest\.cs
@@ -1646,7 +1658,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Applicatio
 Changed
 
 ```text
-GET terminology/all answers the level word for an empty structure row; screens read the same word they read today unless a level was renamed; TerminologyServiceWithLevelsTest rows that pin an empty answer move to the level word
+GET terminology/all changes only where a level word differs from the default and the row is empty or stale; an unchanged word keeps its empty Value, so TwoLevelsFromTerminologyTest (The_eight_words_of_Terminology_read_the_same_after_the_upgrade, Renaming_through_Terminology_after_the_upgrade_lands_on_the_level) and TerminologyServiceWithLevelsTest stay as they are
 ```
 
 ##### Agreement
@@ -1704,14 +1716,14 @@ None.
 ###### L10
 
 ```text
-The levels answered by GET levels equal, name for name, the words GET terminology/all answers for the eight structure keys while both levels exist.
+For every structure key, the word GET terminology/all renders (Value, or DefaultValue where Value is empty) equals the word GET levels answers for that key while both levels exist; Value is empty exactly when that word equals the row DefaultValue.
 ```
 
 Refinement
 
 Application
 
-OrganisationStructureQuery
+TerminologyService
 
 ###### Treatment
 
@@ -1720,23 +1732,27 @@ Broad
 ###### Generator
 
 ```text
-four non-empty names per level from letters, digits, spaces and accented letters, trimmed length 1..40, plus rows whose stored Value is empty
+four non-empty names per level from letters, digits, spaces and accented letters, trimmed length 1..40, plus rows whose stored Value is empty or another generated name
 ```
 
 100 cases per run
 
-fixed seed per run printed in the test name\; NUnit TestCaseSource from a seeded System\.Random \(no PBT library in the backend tests\)
+fixed seed 6474 per run printed in the test name\; NUnit TestCaseSource from a seeded System\.Random \(no PBT library in the backend tests\)
 
 ###### Must include
 
 ```text
-row Value empty with a renamed level
+case 0: every row empty with renamed levels
+```
+
+```text
+a level word equal to its default with an empty row (example in TwoLevelsFromTerminologyTest)
 ```
 
 None.
 
 ```text
-none (no library); a failing case prints its seed and four names for replay
+none (no library); a failing case prints its seed and names for replay
 ```
 
 ```text
@@ -1744,7 +1760,7 @@ GET terminology/all through TerminologyService.GetAll
 ```
 
 ```text
-An empty row answered empty while the level holds a renamed word
+An empty row answered empty while the level holds a renamed word; or an unchanged word answered with a filled Value
 ```
 
 ###### Evidence

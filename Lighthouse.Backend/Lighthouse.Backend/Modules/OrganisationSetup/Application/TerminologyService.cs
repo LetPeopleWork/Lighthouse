@@ -61,15 +61,19 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
         private OrganisationStructure? LoadTheStructure()
             => structureStore?.Load(CancellationToken.None).GetAwaiter().GetResult();
 
-        // The level holds the word in use, also where the row was left empty: answering an empty row empty would
-        // make a screen fall back to the default word and hide a rename of the level.
+        // The level holds the word in use, also where the row was left empty, so a rename of the level shows. A word
+        // still at its default is answered empty, as before the levels existed, because screens read empty as "use
+        // the default word".
         private static TerminologyEntry AnsweredFrom(TerminologyEntry entry, TerminologyWords? words) => new()
         {
             Id = entry.Id,
             Key = entry.Key,
             Description = entry.Description,
             DefaultValue = entry.DefaultValue,
-            Value = words?.WordFor(entry.Key) ?? entry.Value,
+            Value = words is null ? entry.Value : AnsweredWord(words.WordFor(entry.Key), entry.DefaultValue),
         };
+
+        private static string AnsweredWord(string levelWord, string defaultWord)
+            => string.Equals(levelWord, defaultWord, StringComparison.Ordinal) ? string.Empty : levelWord;
     }
 }
