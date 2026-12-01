@@ -3643,6 +3643,10 @@ Refusal bodies keep the RefusedWithCode shape (code discriminates, the sentence 
 Removal order in LevelAdministrationService.RemoveLevelAbove: LoadForChange (no level above: NotFound), count the units on level 2 through IUnitDirectory, ask OrganisationStructure.RemoveLevelAbove(count) (a count above 0: StillHoldsUnits), then SaveIfUnchanged; a lost compare-and-set answers ChangedMeanwhile without retry (D6). So a Portfolio create committed before the count yields StillHoldsUnits and one committed between the count and the compare-and-set yields ChangedMeanwhile; both refuse and keep the Portfolio, which is the invariant the model checks, and the oracle may accept either.
 ```
 
+```text
+Frontend LevelSchema.unitCount is optional (z.number().int().nonnegative().optional()) so the approved S3 fixtures without it still type-check; the backend always sends it. An absent unitCount means not known: Remove stays disabled for that level rather than treating it as empty, and the backend refusal (level-holds-units) stays the authority.
+```
+
 ##### Constraints
 
 None.

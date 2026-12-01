@@ -1481,7 +1481,7 @@
 "C": 2,
 "D": 14,
 "E": 15,
-"F": 893,
+"F": 894,
 "K": 8,
 "L": 10,
 "N": 5,
@@ -3369,7 +3369,8 @@
 "F613",
 "F739",
 "F740",
-"F741"
+"F741",
+"F894"
 ],
 "impact": [
 {
@@ -4718,6 +4719,7 @@
 "F891": "POST portfolios overtaken by a rename of level 1 on all three attempts.",
 "F892": "409 code level-changed-meanwhile with the same detail; no Portfolio stored.",
 "F893": "A client sees the create refused cleanly and can retry.",
+"F894": "Frontend LevelSchema.unitCount is optional (z.number().int().nonnegative().optional()) so the approved S3 fixtures without it still type-check; the backend always sends it. An absent unitCount means not known: Remove stays disabled for that level rather than treating it as empty, and the backend refusal (level-holds-units) stays the authority.",
 "F9": "Maintainer, 2026-11-27: renaming levels stays Premium and System Admin only, like the rest of Terminology (reverses M7 and D16). Removing level 2 and adding it back are free on every licence, System Admin only.",
 "F90": "Two levels and three operations form a finite state space; the cases cover every transition.",
 "F91": "No Portfolio exists while level 2 is removed, under any interleaving of removes, Portfolio creates, Portfolio deletes and add-backs.",
