@@ -68,34 +68,43 @@ const CouldNotLoadTheLevels: React.FC<{ onTryAgain: () => void }> = ({
 	</Box>
 );
 
+const LevelsFrame: React.FC<
+	Readonly<{
+		status: "loading" | "ready" | "error";
+		children: React.ReactNode;
+	}>
+> = ({ status, children }) => (
+	<InputGroup title="Levels" initiallyExpanded={true}>
+		<Box data-widget-status={status} sx={{ width: "100%" }}>
+			{children}
+		</Box>
+	</InputGroup>
+);
+
 /** The levels Lighthouse holds, read-only, in the words the organisation gave them. */
 const LevelsBox: React.FC = () => {
 	const levels = useLevels();
 
 	if (levels.isFailed) {
 		return (
-			<InputGroup title="Levels" initiallyExpanded={true}>
-				<Box data-widget-status="error" sx={{ width: "100%" }}>
-					<CouldNotLoadTheLevels onTryAgain={levels.askAgain} />
-				</Box>
-			</InputGroup>
+			<LevelsFrame status="error">
+				<CouldNotLoadTheLevels onTryAgain={levels.askAgain} />
+			</LevelsFrame>
 		);
 	}
 
 	const status = levels.answer === undefined ? "loading" : "ready";
 	return (
-		<InputGroup title="Levels" initiallyExpanded={true}>
-			<Box data-widget-status={status} sx={{ width: "100%" }}>
-				<WidgetBody widgetKey="levels" status={status} hasContentToDim={true}>
-					{levels.answer !== undefined && (
-						<Typography variant="body1" sx={{ mb: 1 }}>
-							{HOW_MANY_LEVELS[levels.answer.length]}
-						</Typography>
-					)}
-					<LevelTable levels={levels.answer ?? []} />
-				</WidgetBody>
-			</Box>
-		</InputGroup>
+		<LevelsFrame status={status}>
+			<WidgetBody widgetKey="levels" status={status} hasContentToDim={true}>
+				{levels.answer !== undefined && (
+					<Typography variant="body1" sx={{ mb: 1 }}>
+						{HOW_MANY_LEVELS[levels.answer.length]}
+					</Typography>
+				)}
+				<LevelTable levels={levels.answer ?? []} />
+			</WidgetBody>
+		</LevelsFrame>
 	);
 };
 
