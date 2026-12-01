@@ -10,16 +10,17 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
     {
         public async Task<OrganisationStructure?> Load(CancellationToken cancellationToken)
         {
-            var stored = await context.OrganisationStructures
-                .AsNoTracking()
-                .Include(structure => structure.Levels)
-                .SingleOrDefaultAsync(structure => structure.Id == OrganisationStructureRecord.TheOnlyKey, cancellationToken);
-
-            return stored is null
-                ? null
-                : new OrganisationStructure([.. stored.Levels.Select(level => new Level(
-                    new LevelId(level.Key), level.Ordinal, new TermPair(level.UnitSingular, level.UnitPlural), new TermPair(level.ItemSingular, level.ItemPlural), FreshnessOf(level)))]);
+            var stored = await StoredRecord(cancellationToken);
+            return stored is null ? null : StructureOf(stored);
         }
+
+        public async Task<StructureForChange?> LoadForChange(CancellationToken cancellationToken)
+        {
+            var stored = await StoredRecord(cancellationToken);
+            return stored is null ? null : new StructureForChange(StructureOf(stored), stored.ConcurrencyToken);
+        }
+
+        public Task<bool> SaveIfUnchanged(StructureForChange change, CancellationToken cancellationToken) => Task.FromResult(false);
 
         public async Task Save(OrganisationStructure structure, CancellationToken cancellationToken)
         {
@@ -56,6 +57,16 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
 
             await context.SaveChangesAsync(cancellationToken);
         }
+
+        private Task<OrganisationStructureRecord?> StoredRecord(CancellationToken cancellationToken)
+            => context.OrganisationStructures
+                .AsNoTracking()
+                .Include(structure => structure.Levels)
+                .SingleOrDefaultAsync(structure => structure.Id == OrganisationStructureRecord.TheOnlyKey, cancellationToken);
+
+        private static OrganisationStructure StructureOf(OrganisationStructureRecord stored)
+            => new([.. stored.Levels.Select(level => new Level(
+                new LevelId(level.Key), level.Ordinal, new TermPair(level.UnitSingular, level.UnitPlural), new TermPair(level.ItemSingular, level.ItemPlural), FreshnessOf(level)))]);
 
         // A stored value below 1 minute can only come from a hand-edited database; the level is then treated as
         // having none, so the start-up step gives it one again.

@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string FixtureHttpNamespace = "Lighthouse.Backend.Modules.AccessHttpFixtures.Http";
 
-        private const int TheMeasuredNumberOfGuardedActions = 257;
+        private const int TheMeasuredNumberOfGuardedActions = 258;
 
         private static readonly string[] TheFourAttributeNames = ["RbacGuardAttribute", "AccessMarkerAttribute", "SignedInOnlyAttribute", "CheckedInHandlerAttribute"];
 

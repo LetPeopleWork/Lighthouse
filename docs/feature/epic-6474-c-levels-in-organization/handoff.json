@@ -521,6 +521,292 @@
 "stimulus": "F636",
 "user_result": "F638"
 }
+],
+"S3": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F651",
+"test": "An_admin_renames_level_one_and_the_levels_and_Terminology_answer_the_new_words",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs"
+},
+"expected": "F649",
+"stimulus": "F648",
+"user_result": "F650"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6",
+"L6/F305",
+"L6/F306"
+],
+"still_passes_if": "F655",
+"test": "A_rename_with_a_field_left_empty_is_refused_naming_every_empty_field_and_nothing_changes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs"
+},
+"expected": "F653",
+"stimulus": "F652",
+"user_result": "F654"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F659",
+"test": "A_rename_of_a_level_that_does_not_exist_is_refused_and_nothing_changes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs"
+},
+"expected": "F657",
+"stimulus": "F656",
+"user_result": "F658"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F663",
+"test": "A_rename_that_another_admin_overtook_is_refused_and_keeps_the_other_admins_words",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs"
+},
+"expected": "F661",
+"stimulus": "F660",
+"user_result": "F662"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F300"
+],
+"still_passes_if": "F667",
+"test": "Any_four_names_are_answered_trimmed_by_the_levels_and_by_Terminology_and_the_other_level_keeps_its_words",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs"
+},
+"expected": "F665",
+"stimulus": "F664",
+"user_result": "F666"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7"
+],
+"still_passes_if": "F671",
+"test": "A_Terminology_change_holding_a_word_that_names_a_level_is_refused_whole",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs"
+},
+"expected": "F669",
+"stimulus": "F668",
+"user_result": "F670"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7",
+"L7/F310"
+],
+"still_passes_if": "F675",
+"test": "A_Terminology_change_is_saved_whole_or_refused_whole_naming_every_word_that_names_a_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs"
+},
+"expected": "F673",
+"stimulus": "F672",
+"user_result": "F674"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F679",
+"test": "Changing_a_word_that_names_a_level_through_Terminology_is_refused_pointing_to_the_level_rename",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/TerminologyKeyOnLevelWireContractTest.cs"
+},
+"expected": "F677",
+"stimulus": "F676",
+"user_result": "F678"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F683",
+"test": "A_System_Admin_with_Premium_renames_a_level_and_Terminology_then_reads_the_new_word",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/TerminologyKeyOnLevelWireContractTest.cs"
+},
+"expected": "F681",
+"stimulus": "F680",
+"user_result": "F682"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F687",
+"test": "A_rename_with_an_empty_name_is_refused_with_level_name_missing_naming_the_field; A_rename_of_a_level_that_does_not_exist_is_refused_with_level_not_found; A_rename_another_admin_overtook_is_refused_with_level_changed_meanwhile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/TerminologyKeyOnLevelWireContractTest.cs"
+},
+"expected": "F685",
+"stimulus": "F684",
+"user_result": "F686"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F691",
+"test": "A_user_who_is_no_System_Admin_cannot_rename_a_level; A_System_Admin_without_Premium_cannot_rename_a_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/TerminologyKeyOnLevelWireContractTest.cs"
+},
+"expected": "F689",
+"stimulus": "F688",
+"user_result": "F690"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"still_passes_if": "F695",
+"test": "opens with the level's names and refuses to save while a name is empty or blank",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/RenameLevelDialog.test.tsx"
+},
+"expected": "F693",
+"stimulus": "F692",
+"user_result": "F694"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F699",
+"test": "saves the new names once, closes, counts the rename and every screen reads the new words",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/RenameLevelDialog.test.tsx"
+},
+"expected": "F697",
+"stimulus": "F696",
+"user_result": "F698"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F703",
+"test": "keeps the dialog and what was typed when the save fails, and disables Save while it saves",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/RenameLevelDialog.test.tsx"
+},
+"expected": "F701",
+"stimulus": "F700",
+"user_result": "F702"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F707",
+"test": "disables Edit without Premium and explains it with the Premium explanation",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/RenameLevelDialog.test.tsx"
+},
+"expected": "F705",
+"stimulus": "F704",
+"user_result": "F706"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F711",
+"test": "shows no Edit to someone who is no System Admin",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/RenameLevelDialog.test.tsx"
+},
+"expected": "F709",
+"stimulus": "F708",
+"user_result": "F710"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7"
+],
+"still_passes_if": "F715",
+"test": "leaves the words that name a level out of the Terminology list",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/RenameLevelDialog.test.tsx"
+},
+"expected": "F713",
+"stimulus": "F712",
+"user_result": "F714"
+}
 ]
 },
 "counters": {
@@ -528,7 +814,7 @@
 "C": 2,
 "D": 14,
 "E": 15,
-"F": 647,
+"F": 721,
 "K": 8,
 "L": 10,
 "N": 5,
@@ -1915,11 +2201,12 @@
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Frontend/src/services/Api/UsageDataService.test.ts",
-"move": "F266",
-"preserved": "F267",
+"move": "F717",
+"preserved": "F718",
 "verification": [
 "pnpm --dir Lighthouse.Frontend exec vitest run src/services/Api/UsageDataService.test.ts",
-"pnpm --dir Lighthouse.Frontend exec tsc -b"
+"pnpm --dir Lighthouse.Frontend exec tsc -b",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~TerminologyServiceWithLevelsTest|FullyQualifiedName~TwoLevelsFromTerminologyTest|FullyQualifiedName~LevelsShownTest"
 ]
 },
 "public_oracle": {
@@ -1976,7 +2263,9 @@
 "decisions": [
 "F268",
 "F269",
-"F270"
+"F270",
+"F719",
+"F720"
 ],
 "impact": [
 {
@@ -2110,6 +2399,12 @@
 "kind": "docs",
 "locator": "docs/settings/usagedata.md:1",
 "reason": "F292"
+},
+{
+"decision": "Changed",
+"kind": "backend module",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelNames.cs:1",
+"reason": "F721"
 }
 ],
 "laws": [
@@ -2291,11 +2586,16 @@
 "change": "Extend",
 "path": "docs/settings/usagedata.md",
 "reason": "F262"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelNames.cs",
+"reason": "F716"
 }
 ],
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~RenameLevelTest|FullyQualifiedName~TerminologyKeyOnLevelWireContractTest",
-"pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/RenameLevelDialog.test.tsx src/components/TerminologyConfiguration.test.tsx"
+"pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/RenameLevelDialog.test.tsx"
 ]
 },
 "S4": {
@@ -3036,8 +3336,6 @@
 "F263": "Backend: through ILevelAdministration.Rename, rename level Team to Squad/Squads, Task/Tasks; then rename with an empty item plural; then call ITerminologyService.UpdateTerminology with entries team and cycleTime. Frontend: open Rename level 1 as a Premium System Admin, clear a field, save successfully, save with a failing service; render as a free-tier System Admin and as a non-admin.",
 "F264": "GET levels and GET terminology/all both answer Squad, Squads, Task, Tasks; exactly one LevelRenamed(Team) was published. The empty field is refused naming ItemPlural, nothing changes and no event. The terminology update is refused naming team, and cycleTime is not saved either. Frontend: Needs a name and Save disabled for the empty field; a successful save closes the dialog, reports LevelRenamed and every getTerm(team) reads Squad; a failed save keeps the dialog with Could not save. Try again.; the free tier shows Edit disabled with the Premium explanation; a non-admin sees no Edit; the Terminology list shows none of the eight structure terms.",
 "F265": "A rename that GET terminology/all does not reflect, two events for one save, a partial terminology save, an Edit enabled on the free tier.",
-"F266": "L1 file layout, one decision per touched file. services/Api/UsageDataService.ts holds several types that are not variants of one sum type (the UsageDataEventName name map with its type, IUsageDataEvent, IUsageDataService, UsageDataService): split-now, moving UsageDataEventName (const and type) to services/Api/UsageDataEventName.ts and IUsageDataEvent to services/Api/UsageDataEvent.ts, updating importers, in a separate refactor commit before LevelRenamed is appended to the map. Every other touched file holds one type or one sum type with its variants and is not-applicable: LevelAdministrationService.cs, ILevelAdministration.cs, IOrganisationStructureStore.cs, OrganisationStructureStore.cs, TerminologyService.cs, ITerminologyService.cs, TerminologyWords.cs, TerminologyEntry.cs, TerminologyController.cs, LevelsController.cs, UsageDataEventName.cs (one enum), LevelWriteOutcome.cs (sum type), LevelsBox.tsx, LevelService.ts, TerminologyConfiguration.tsx (component with its props), models/Terminology.ts (type with its schema).",
-"F267": "Every usage event name and value and every report call unchanged",
 "F268": "Rename: PUT api/latest/levels/{level}/names body {unitSingular, unitPlural, itemSingular, itemPlural}. LevelAdministrationService.Rename loads for change, asks OrganisationStructure.Rename (names trimmed), writes the four Terminology rows of that level, saves by CAS, then publishes LevelRenamed(level). Answers: 204; 400 level-name-missing naming the first empty field (all empty fields listed); 404 level-not-found; 409 level-changed-meanwhile; 403 from the Premium and System Admin guards as for PUT terminology. The frontend calls refetchTerminology and invalidates the levels key after the 204 and reports usage LevelRenamed.",
 "F269": "PUT api/latest/terminology refuses any entry whose key names a level: 400 terminology-key-on-level listing every such key in the request and saying Rename a level with PUT api/latest/levels/{level}/names; nothing of the request is saved. TerminologyService.UpdateTerminology returns TerminologyUpdateOutcome {Updated, KeysNameALevel(keys)} (Application/TerminologyUpdateOutcome.cs) instead of void and its level-renaming path is removed. GET terminology/all marks each entry with namesALevel (from TerminologyWords.NamesALevel) and answers the eight keys from the level even when the row Value is empty; the Terminology list hides entries with namesALevel, so the frontend holds no copy of the eight keys.",
 "F27": "Usage data: UsageDataEventName.LevelRenamed = 34 (S3) and LevelRemoved = 35 (S4), name-only, appended to Lighthouse.Backend/Lighthouse.Backend/Models/UsageData/UsageDataEventName.cs and to the frontend UsageDataService name map, reported by the frontend through reportUsage after the 204 of the write, as every other name-only event is; each listed in docs/settings/usagedata.md by its slice. If trunk has taken 34 or 35 by build time, the slice takes the next free integer.",
@@ -3442,13 +3740,87 @@
 "F645": "New port; one implementation, one consumer (OrganisationStructureQuery); test doubles in OrganisationStructureQueryTest",
 "F646": "New adapter; reads Teams, Portfolios and connections without tracking; RepositoryLeakRatchetArchUnitTest and OrganisationSetupModuleBoundariesArchUnitTest cover it as an adapter",
 "F647": "New member beside TypesOnBothLevels; existing callers of TypesOnBothLevels (OrganisationStructureQuery.Mappings) unchanged",
+"F648": "A System Admin renames level 1 from Team, Teams, Work Item, Work Items to Squad, Squads, Task, Tasks.",
+"F649": "The rename is done; the levels answer Squad, Squads, Task, Tasks for level 1 and level 2 unchanged; Terminology shows the same four words; the four Terminology rows of level 1 hold them; level 1 is announced as renamed exactly once.",
 "F65": "IUpgradeNoteDismissalStore (Adapters/Persistence/UpgradeNoteDismissalStore.cs, new)",
+"F650": "Every screen, and a previous release rolled back to, shows Squad and Task; a rename is counted once.",
+"F651": "The announcement is published before the save, so a lost save is still announced; the overtaken-rename row catches that.",
+"F652": "A System Admin renames level 1 leaving each of the 15 combinations of the four names empty or spaces only.",
+"F653": "Each rename is refused naming exactly the empty or blank fields; the levels and Terminology are unchanged; nothing is announced.",
+"F654": "An admin who leaves a name empty is told which names are missing and nothing changes.",
+"F655": "The Terminology rows of the level are written before the refusal while the answered words stay from the level; rows are not read on a refusal.",
+"F656": "A System Admin renames a level Epic, which Lighthouse does not hold.",
+"F657": "The rename is refused as not found; levels and Terminology are unchanged; nothing is announced.",
+"F658": "A rename of a level that is gone says so instead of looking saved.",
+"F659": "Rows of an unknown level written somewhere invisible to Terminology.",
 "F66": "IUnitDirectory (unit counts and units needing item types)",
+"F660": "A System Admin renames level 1 to Squad while another admin renames it to Crew between the first admin's read and save.",
+"F661": "The rename is refused as changed meanwhile; level 1 keeps Crew, Crews, Job, Jobs; nothing is announced.",
+"F662": "Two admins renaming at once never overwrite each other silently; the second sees the new state.",
+"F663": "A compare-and-set that fails but leaves the overtaken Terminology rows written; Terminology answers from the level so rows are not observed.",
+"F664": "For 100 seeded cases, a System Admin renames level 1 or 2 to four names drawn from letters, digits, punctuation, accents and spaces, some padded with spaces, some equal to the defaults or differing only in case, with the level's rows empty or holding other words before.",
+"F665": "Each rename is done; the levels answer the four names trimmed; Terminology shows the four names trimmed for that level's keys; the other level is unchanged; the level is announced once.",
+"F666": "Whatever names an admin types, every screen shows exactly those names, and the other level keeps its own.",
+"F667": "Names trimmed on the level but stored untrimmed in the Terminology rows, which Terminology does not answer while the level exists.",
+"F668": "Terminology is changed with team set to Squad and cycleTime set to Lead Time.",
+"F669": "The change is refused naming exactly team; no Terminology row changes, cycleTime included.",
 "F67": "IRepository<TerminologyEntry> (rows dual-written)",
+"F670": "A structure word cannot be changed in Terminology, and the refusal does not half-save the other words.",
+"F671": "A refusal that names the keys in another order or casing than sent.",
+"F672": "For 100 seeded cases, Terminology is changed with 1 to 10 of its keys and random values: only structure keys, only other keys, and mixes.",
+"F673": "A change holding a structure key is refused naming every structure key in it and saves nothing; any other change is saved, changing exactly the given keys.",
+"F674": "Terminology changes are saved whole or not at all, and a refusal names every word to drop.",
+"F675": "Values saved after trimming or normalising, for values that have no surrounding spaces.",
+"F676": "On the wire, a System Admin with Premium sends PUT terminology with team and cycleTime.",
+"F677": "400 with code terminology-key-on-level, naming team and PUT api/latest/levels/{level}/names; cycleTime is not saved.",
+"F678": "A client script changing a structure word learns to rename the level instead.",
+"F679": "A body naming team only in its message text and not as a listed key.",
 "F68": "IDomainEventDispatcher (LevelRenamed, LevelRemoved)",
+"F680": "On the wire, a System Admin with Premium sends PUT levels/Team/names with Squad, Squads, Task, Tasks, then reads GET terminology/all.",
+"F681": "204; Terminology answers team as Squad with namesALevel true, and cycleTime with namesALevel false.",
+"F682": "A client renames a level and reads the new word back, and can tell which words name a level.",
+"F683": "namesALevel set on structure keys but omitted rather than false on others; the cycleTime assertion catches the omission.",
+"F684": "On the wire, renames with an empty item plural, of level Epic, and overtaken by another admin.",
+"F685": "400 level-name-missing naming itemPlural; 404 level-not-found; 409 level-changed-meanwhile.",
+"F686": "A client tells a missing name, an unknown level and a concurrent change apart by their codes.",
+"F687": "Only the first empty field named when several are empty; the port row on every combination catches that.",
+"F688": "On the wire, a viewer, and a System Admin without Premium, send PUT levels/Team/names.",
+"F689": "Both are answered 403.",
 "F69": "API controllers -> Modules/OrganisationSetup Contracts and Application ports -> Domain/Structure; adapters implement Application ports; Domain reaches only the shared kernel; no other module reaches OrganisationSetup internals (OrganisationSetupModuleBoundariesArchUnitTest).",
+"F690": "Only a System Admin with Premium renames a level.",
+"F691": "A 403 that saved the rename anyway; no read follows the refusal.",
+"F692": "A Premium System Admin opens Rename level 1 from the Levels box, clears Work Items and sets Teams to spaces.",
+"F693": "The dialog opens titled Rename level 1 with Team, Teams, Work Item, Work Items; both fields show Needs a name; Save is disabled; nothing is sent.",
+"F694": "An admin cannot save a level with a missing name and sees which field needs one.",
+"F695": "Needs a name shown before the field is touched.",
+"F696": "A Premium System Admin renames level 1 to Squad, Squads, Task, Tasks and saves.",
+"F697": "The rename is sent once for Team with the four names; the dialog closes; LevelRenamed is reported once; another screen reads Squad for the Team word; the Levels box shows Squad · Squads.",
+"F698": "After saving, every screen shows the new words and the rename is counted once.",
+"F699": "Usage reported before the save answered; the failed-save row catches that.",
 "F7": "The first-run 'Teams only' choice in the set-up (slice 11, feature D); item types and Connection mapping (slices 08, 08b, 09); a third level (Epic 6455); clients' commands for levels (slice 14).",
+"F700": "A Premium System Admin saves a rename and the save fails.",
+"F701": "Save is disabled while saving; then the dialog stays open with Could not save. Try again., keeps the typed names, Save is enabled again, nothing is reported.",
+"F702": "A failed save loses nothing the admin typed and says to try again.",
+"F703": "A dialog that closes and reopens with the typed names.",
+"F704": "A System Admin without Premium opens Structure & terms and points at Edit of level 1.",
+"F705": "Edit is disabled and its tooltip reads This feature requires a premium license.",
+"F706": "A free-tier admin sees why renaming is not available.",
+"F707": "A different extra sentence after the shared Premium explanation.",
+"F708": "A Team admin who is no System Admin opens Structure & terms.",
+"F709": "Once the levels, Terminology and permissions have arrived, level 1's row offers no Edit.",
+"F710": "Only System Admins are offered renaming.",
+"F711": "An Edit shown elsewhere than in the level's row.",
+"F712": "A System Admin opens Structure & terms where Terminology marks the eight structure words as naming a level.",
+"F713": "The Terminology list offers Cycle Time and none of Team, Teams, Work Item, Work Items, Portfolio, Portfolios, Feature, Features.",
+"F714": "Structure words are renamed in one place, the Levels box.",
+"F715": "A list that hides the eight words by a copy of their keys rather than by namesALevel; both pass here.",
+"F716": "The four names of a rename",
+"F717": "Two behaviour-free commits before the oracle RED. (1) L1 file layout, one decision per touched file: services/Api/UsageDataService.ts holds several types that are not variants of one sum type (the UsageDataEventName name map with its type, IUsageDataEvent, IUsageDataService, UsageDataService): split-now, moving UsageDataEventName (const and type) to services/Api/UsageDataEventName.ts and IUsageDataEvent to services/Api/UsageDataEvent.ts, updating importers. Every other touched file holds one type or one sum type with its variants and is not-applicable: LevelAdministrationService.cs, ILevelAdministration.cs, LevelNames.cs, IOrganisationStructureStore.cs, StructureForChange.cs, OrganisationStructureStore.cs, TerminologyService.cs, ITerminologyService.cs, TerminologyWords.cs, TerminologyEntry.cs, TerminologyController.cs, LevelsController.cs, UsageDataEventName.cs (one enum), LevelWriteOutcome.cs and TerminologyUpdateOutcome.cs (sum types), LevelRenamed.cs, LevelsBox.tsx, LevelService.ts, TerminologyConfiguration.tsx (component with its props), models/Terminology.ts (type with its schema). (2) Signature step (see the S3 decision): LevelNames, StructureForChange, LevelRenamed and TerminologyUpdateOutcome as declared; ILevelAdministration.Rename with LevelAdministrationService.Rename answering NotFound; LevelWriteOutcome.NameMissing and ChangedMeanwhile; IOrganisationStructureStore.LoadForChange answering the loaded structure with its token and SaveIfUnchanged answering false and writing nothing; ITerminologyService.UpdateTerminology returning TerminologyUpdateOutcome.Updated after today behaviour and TerminologyController answering 200 for it; LevelsController PUT levels/{level}/names with its Premium and System Admin guards mapping Done to 204, NameMissing to 400 level-name-missing, NotFound to 404 level-not-found and ChangedMeanwhile to 409 level-changed-meanwhile; RenameLevelDialog.tsx and LevelService.renameLevel as an empty dialog and a call that rejects. Follow-up: the oracle compiles and fails on the renamed words, the refusals and the event.",
+"F718": "Every usage event name, value and report call; every Terminology read and write and every existing endpoint answer as before",
+"F719": "Signatures the S3 oracle compiles against (production code, owned by the crafter): LevelNames(string UnitSingular, string UnitPlural, string ItemSingular, string ItemPlural) record in Application/Structure/LevelNames.cs; ILevelAdministration.Rename(string level, LevelNames names) returning Task<LevelWriteOutcome>, no CancellationToken like DismissTypeOnBothLevels; LevelWriteOutcome gains NameMissing(IReadOnlyList<string> Fields), Fields naming every empty field in the order UnitSingular, UnitPlural, ItemSingular, ItemPlural, and ChangedMeanwhile without parameters (NotFound answers a level key the structure does not hold); LevelRenamed(string Level) : IDomainEvent in Contracts/LevelRenamed.cs; TerminologyUpdateOutcome in Application/TerminologyUpdateOutcome.cs (namespace Lighthouse.Backend.Modules.OrganisationSetup.Application), an abstract record with nested Updated (no parameters) and KeysNameALevel(IReadOnlyList<string> Keys) listing every structure key of the request in request order; ITerminologyService.UpdateTerminology returning Task<TerminologyUpdateOutcome>; StructureForChange(OrganisationStructure Structure, Guid ReadToken) record in Application/Structure/StructureForChange.cs; IOrganisationStructureStore.LoadForChange(CancellationToken) returning Task<StructureForChange?> (null before the upgrade built the structure) and SaveIfUnchanged(StructureForChange change, CancellationToken) returning Task<bool>, true when the stored ConcurrencyToken still equals ReadToken and the write committed, false when nothing was written.",
 "F72": "The database is unreachable during a level write",
+"F720": "Refusal bodies use the existing RefusedWithCode problem shape (code, title, detail) and add no member: the 400 terminology-key-on-level detail names every offending key, comma-separated in request order, and says to rename a level with PUT api/latest/levels/{level}/names; the 400 level-name-missing detail names every empty field with the four field names above. Clients tell refusals apart by code; the listed names are in detail only. Rename dialog fields, in this order, are labelled Unit (singular), Unit (plural), Item (singular), Item (plural). The disabled Edit on the free tier is wrapped in the same LicenseTooltip with the same premiumExtraInfo the Terminology list uses (Please obtain a premium license to customize terminology.), so it shows the same Premium explanation and adds no sentence of its own.",
+"F721": "New file, no existing consumer: read by LevelAdministrationService, LevelsController and the oracle.",
 "F73": "500 from the host; the transaction rolls back; the UI keeps the dialog with Could not save. Try again.",
 "F74": "GET levels before the structure exists (NotMigrated)",
 "F75": "503 levels-not-built with a message saying the start-up step builds them; the box shows its failure look",

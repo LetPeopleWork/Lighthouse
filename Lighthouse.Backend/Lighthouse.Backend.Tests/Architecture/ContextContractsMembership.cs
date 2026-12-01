@@ -88,6 +88,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Event("FeatureOrderingPolicyChanged", "OrganisationSetup"),
             Event("FeatureRankChanged", "OrganisationSetup"),
             Event("LevelFreshnessChanged", "OrganisationSetup"),
+            Event("LevelRenamed", "OrganisationSetup"),
             Event("UnitCreated", "OrganisationSetup"),
             Event("UnitDeleted", "OrganisationSetup"),
             Event("UnitRefreshRequested", "OrganisationSetup"),

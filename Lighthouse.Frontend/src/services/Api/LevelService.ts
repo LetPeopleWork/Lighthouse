@@ -15,6 +15,11 @@ export interface IUpgradeNotesService {
 /** The levels of the organisation's structure, and what the upgrade left for a System Admin to act on. */
 export interface ILevelService extends IUpgradeNotesService {
 	getLevels(): Promise<ILevel[]>;
+	/** Renames the level with the stored key `level` (Team, Portfolio) to the four names given. */
+	renameLevel(
+		level: string,
+		names: Omit<ILevel, "level" | "ordinal">,
+	): Promise<void>;
 }
 
 export class LevelService extends BaseApiService implements ILevelService {
@@ -23,6 +28,13 @@ export class LevelService extends BaseApiService implements ILevelService {
 			const response = await this.apiService.get<unknown>("/levels");
 			return BaseApiService.parse(z.array(LevelSchema), response.data);
 		});
+	}
+
+	public renameLevel(
+		_level: string,
+		_names: Omit<ILevel, "level" | "ordinal">,
+	): Promise<void> {
+		return Promise.reject(new Error("Renaming a level is not built yet."));
 	}
 
 	public getUpgradeNotes(): Promise<IUpgradeNotes> {

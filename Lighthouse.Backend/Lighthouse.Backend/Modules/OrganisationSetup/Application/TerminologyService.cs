@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
             return [.. entries.Select(entry => TerminologyWords.NamesALevel(entry.Key) ? AnsweredFrom(entry, words) : entry)];
         }
 
-        public async Task UpdateTerminology(IEnumerable<TerminologyEntry> terminology)
+        public async Task<TerminologyUpdateOutcome> UpdateTerminology(IEnumerable<TerminologyEntry> terminology)
         {
             var structure = structureStore is null ? null : await structureStore.Load(CancellationToken.None);
             var words = structure is null ? null : TerminologyWords.Of(structure);
@@ -55,6 +55,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
             }
 
             await repository.Save();
+            return new TerminologyUpdateOutcome.Updated();
         }
 
         // GetAll is synchronous on its port; the read is one small query on the request's own context.

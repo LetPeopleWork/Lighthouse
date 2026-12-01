@@ -95,7 +95,7 @@ namespace Lighthouse.Backend.Tests.API
                 new() { Key = "story", Description = "A small work item", DefaultValue = "Task" }
             };
             
-            terminologyServiceMock.Setup(x => x.UpdateTerminology(terminologyData)).Returns(Task.CompletedTask);
+            terminologyServiceMock.Setup(x => x.UpdateTerminology(terminologyData)).ReturnsAsync(new TerminologyUpdateOutcome.Updated());
 
             var result = await subject.UpdateTerminology(terminologyData);
 

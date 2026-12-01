@@ -201,6 +201,7 @@ export const createMockLevelService = (): ILevelService => {
 			.fn()
 			.mockResolvedValue({ needsItemTypes: [], typesOnBothLevels: [] }),
 		dismissTypeOnBothLevels: vi.fn().mockResolvedValue(undefined),
+		renameLevel: vi.fn().mockResolvedValue(undefined),
 	};
 };
 

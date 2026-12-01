@@ -2661,13 +2661,21 @@ Extend
 Lists LevelRenamed
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/LevelNames\.cs
+
+Create
+
+```text
+The four names of a rename
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RenameLevelTest\.cs
 
 #### Verification
 
 ```text
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~RenameLevelTest|FullyQualifiedName~TerminologyKeyOnLevelWireContractTest
-pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/RenameLevelDialog.test.tsx src/components/TerminologyConfiguration.test.tsx
+pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/RenameLevelDialog.test.tsx
 ```
 
 #### Supports
@@ -2699,11 +2707,11 @@ P3
 #### Prefactoring
 
 ```text
-L1 file layout, one decision per touched file. services/Api/UsageDataService.ts holds several types that are not variants of one sum type (the UsageDataEventName name map with its type, IUsageDataEvent, IUsageDataService, UsageDataService): split-now, moving UsageDataEventName (const and type) to services/Api/UsageDataEventName.ts and IUsageDataEvent to services/Api/UsageDataEvent.ts, updating importers, in a separate refactor commit before LevelRenamed is appended to the map. Every other touched file holds one type or one sum type with its variants and is not-applicable: LevelAdministrationService.cs, ILevelAdministration.cs, IOrganisationStructureStore.cs, OrganisationStructureStore.cs, TerminologyService.cs, ITerminologyService.cs, TerminologyWords.cs, TerminologyEntry.cs, TerminologyController.cs, LevelsController.cs, UsageDataEventName.cs (one enum), LevelWriteOutcome.cs (sum type), LevelsBox.tsx, LevelService.ts, TerminologyConfiguration.tsx (component with its props), models/Terminology.ts (type with its schema).
+Two behaviour-free commits before the oracle RED. (1) L1 file layout, one decision per touched file: services/Api/UsageDataService.ts holds several types that are not variants of one sum type (the UsageDataEventName name map with its type, IUsageDataEvent, IUsageDataService, UsageDataService): split-now, moving UsageDataEventName (const and type) to services/Api/UsageDataEventName.ts and IUsageDataEvent to services/Api/UsageDataEvent.ts, updating importers. Every other touched file holds one type or one sum type with its variants and is not-applicable: LevelAdministrationService.cs, ILevelAdministration.cs, LevelNames.cs, IOrganisationStructureStore.cs, StructureForChange.cs, OrganisationStructureStore.cs, TerminologyService.cs, ITerminologyService.cs, TerminologyWords.cs, TerminologyEntry.cs, TerminologyController.cs, LevelsController.cs, UsageDataEventName.cs (one enum), LevelWriteOutcome.cs and TerminologyUpdateOutcome.cs (sum types), LevelRenamed.cs, LevelsBox.tsx, LevelService.ts, TerminologyConfiguration.tsx (component with its props), models/Terminology.ts (type with its schema). (2) Signature step (see the S3 decision): LevelNames, StructureForChange, LevelRenamed and TerminologyUpdateOutcome as declared; ILevelAdministration.Rename with LevelAdministrationService.Rename answering NotFound; LevelWriteOutcome.NameMissing and ChangedMeanwhile; IOrganisationStructureStore.LoadForChange answering the loaded structure with its token and SaveIfUnchanged answering false and writing nothing; ITerminologyService.UpdateTerminology returning TerminologyUpdateOutcome.Updated after today behaviour and TerminologyController answering 200 for it; LevelsController PUT levels/{level}/names with its Premium and System Admin guards mapping Done to 204, NameMissing to 400 level-name-missing, NotFound to 404 level-not-found and ChangedMeanwhile to 409 level-changed-meanwhile; RenameLevelDialog.tsx and LevelService.renameLevel as an empty dialog and a call that rejects. Follow-up: the oracle compiles and fails on the renamed words, the refusals and the event.
 ```
 
 ```text
-Every usage event name and value and every report call unchanged
+Every usage event name, value and report call; every Terminology read and write and every existing endpoint answer as before
 ```
 
 Lighthouse\.Frontend\/src\/services\/Api\/UsageDataService\.test\.ts
@@ -2713,6 +2721,7 @@ Lighthouse\.Frontend\/src\/services\/Api\/UsageDataService\.test\.ts
 ```text
 pnpm --dir Lighthouse.Frontend exec vitest run src/services/Api/UsageDataService.test.ts
 pnpm --dir Lighthouse.Frontend exec tsc -b
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~TerminologyServiceWithLevelsTest|FullyQualifiedName~TwoLevelsFromTerminologyTest|FullyQualifiedName~LevelsShownTest
 ```
 
 #### Records
@@ -2729,6 +2738,14 @@ PUT api/latest/terminology refuses any entry whose key names a level: 400 termin
 
 ```text
 UI: an Edit button per level row in LevelsBox, shown only to System Admins (useRbac), disabled on the free tier with the same Premium explanation and component the Terminology list uses. RenameLevelDialog titled Rename level N with four fields prefilled from the row; an empty or blank field shows Needs a name under it and disables Save; saving disables Save; a failed save keeps the dialog open with Could not save. Try again. The dialog takes the level and an onSave so Epic 6455 can reuse it for Add level.
+```
+
+```text
+Signatures the S3 oracle compiles against (production code, owned by the crafter): LevelNames(string UnitSingular, string UnitPlural, string ItemSingular, string ItemPlural) record in Application/Structure/LevelNames.cs; ILevelAdministration.Rename(string level, LevelNames names) returning Task<LevelWriteOutcome>, no CancellationToken like DismissTypeOnBothLevels; LevelWriteOutcome gains NameMissing(IReadOnlyList<string> Fields), Fields naming every empty field in the order UnitSingular, UnitPlural, ItemSingular, ItemPlural, and ChangedMeanwhile without parameters (NotFound answers a level key the structure does not hold); LevelRenamed(string Level) : IDomainEvent in Contracts/LevelRenamed.cs; TerminologyUpdateOutcome in Application/TerminologyUpdateOutcome.cs (namespace Lighthouse.Backend.Modules.OrganisationSetup.Application), an abstract record with nested Updated (no parameters) and KeysNameALevel(IReadOnlyList<string> Keys) listing every structure key of the request in request order; ITerminologyService.UpdateTerminology returning Task<TerminologyUpdateOutcome>; StructureForChange(OrganisationStructure Structure, Guid ReadToken) record in Application/Structure/StructureForChange.cs; IOrganisationStructureStore.LoadForChange(CancellationToken) returning Task<StructureForChange?> (null before the upgrade built the structure) and SaveIfUnchanged(StructureForChange change, CancellationToken) returning Task<bool>, true when the stored ConcurrencyToken still equals ReadToken and the write committed, false when nothing was written.
+```
+
+```text
+Refusal bodies use the existing RefusedWithCode problem shape (code, title, detail) and add no member: the 400 terminology-key-on-level detail names every offending key, comma-separated in request order, and says to rename a level with PUT api/latest/levels/{level}/names; the 400 level-name-missing detail names every empty field with the four field names above. Clients tell refusals apart by code; the listed names are in detail only. Rename dialog fields, in this order, are labelled Unit (singular), Unit (plural), Item (singular), Item (plural). The disabled Edit on the free tier is wrapped in the same LicenseTooltip with the same premiumExtraInfo the Terminology list uses (Please obtain a premium license to customize terminology.), so it shows the same Premium explanation and adds no sentence of its own.
 ```
 
 ##### Constraints
@@ -2959,6 +2976,16 @@ Changed
 
 ```text
 Lists the new name-only usage event, as every emitting slice does.
+```
+
+backend module
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/LevelNames\.cs\:1
+
+Changed
+
+```text
+New file, no existing consumer: read by LevelAdministrationService, LevelsController and the oracle.
 ```
 
 ##### Agreement

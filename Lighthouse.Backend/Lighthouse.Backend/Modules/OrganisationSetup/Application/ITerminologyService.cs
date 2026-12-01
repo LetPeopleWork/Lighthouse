@@ -6,6 +6,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
     {
         IEnumerable<TerminologyEntry> GetAll();
 
-        Task UpdateTerminology(IEnumerable<TerminologyEntry> terminology);
+        Task<TerminologyUpdateOutcome> UpdateTerminology(IEnumerable<TerminologyEntry> terminology);
     }
 }

@@ -7,6 +7,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
         IConnectionMappingStore mappingStore,
         IUpgradeNoteDismissalStore dismissalStore) : ILevelAdministration
     {
+        public Task<LevelWriteOutcome> Rename(string level, LevelNames names)
+            => Task.FromResult<LevelWriteOutcome>(new LevelWriteOutcome.NotFound());
+
         public async Task<LevelWriteOutcome> DismissTypeOnBothLevels(int connectionId, string type)
         {
             var structure = await structureStore.Load(CancellationToken.None);
