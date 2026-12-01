@@ -825,6 +825,534 @@
 "stimulus": "F712",
 "user_result": "F714"
 }
+],
+"S4": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F89"
+],
+"still_passes_if": "F746",
+"test": "Level_two_cannot_be_removed_while_it_holds_Portfolios_and_nothing_changes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs"
+},
+"expected": "F744",
+"stimulus": "F743",
+"user_result": "F745"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F750",
+"test": "An_admin_removes_the_empty_level_two_and_Lighthouse_holds_Teams_only",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs"
+},
+"expected": "F748",
+"stimulus": "F747",
+"user_result": "F749"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F87"
+],
+"still_passes_if": "F754",
+"test": "Removing_level_two_again_once_it_is_gone_is_refused_as_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs"
+},
+"expected": "F752",
+"stimulus": "F751",
+"user_result": "F753"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F758",
+"test": "Creating_a_Portfolio_while_level_two_is_removed_is_refused_and_stores_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs"
+},
+"expected": "F756",
+"stimulus": "F755",
+"user_result": "F757"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9/F390"
+],
+"still_passes_if": "F762",
+"test": "A_Teams_numbers_stay_the_same_through_removal_and_add_back",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs"
+},
+"expected": "F760",
+"stimulus": "F759",
+"user_result": "F761"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F385",
+"L8/F386",
+"L8/F387"
+],
+"still_passes_if": "F766",
+"test": "Adding_level_two_back_brings_the_seeded_words_whatever_it_was_called_before",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs"
+},
+"expected": "F764",
+"stimulus": "F763",
+"user_result": "F765"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F88"
+],
+"still_passes_if": "F770",
+"test": "Adding_level_two_while_it_is_there_is_refused_and_nothing_changes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs"
+},
+"expected": "F768",
+"stimulus": "F767",
+"user_result": "F769"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F774",
+"test": "A_removal_another_admin_overtook_is_refused_and_level_two_stays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs"
+},
+"expected": "F772",
+"stimulus": "F771",
+"user_result": "F773"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F93"
+],
+"still_passes_if": "F778",
+"test": "A_removal_overtaken_by_a_Portfolio_create_is_refused_and_the_new_Portfolio_keeps_its_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs"
+},
+"expected": "F776",
+"stimulus": "F775",
+"user_result": "F777"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F782",
+"test": "A_Portfolio_create_overtaken_by_a_rename_is_tried_again_and_stored_once",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs"
+},
+"expected": "F780",
+"stimulus": "F779",
+"user_result": "F781"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F770",
+"test": "A_Portfolio_create_overtaken_three_times_is_refused_and_stores_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs"
+},
+"expected": "F784",
+"stimulus": "F783",
+"user_result": "F785"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F92"
+],
+"still_passes_if": "F770",
+"test": "A_Portfolio_create_overtaken_by_the_removal_of_level_two_is_refused_and_stores_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs"
+},
+"expected": "F787",
+"stimulus": "F786",
+"user_result": "F788"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F770",
+"test": "Type_lines_leave_the_upgrade_notes_while_level_two_is_removed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs"
+},
+"expected": "F790",
+"stimulus": "F789",
+"user_result": "F791"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F770",
+"test": "The_undismissed_type_lines_come_back_when_level_two_is_added_back",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs"
+},
+"expected": "F793",
+"stimulus": "F792",
+"user_result": "F794"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F770",
+"test": "A_start_that_finds_Portfolios_without_level_two_adds_it_back_with_the_seeded_words",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs"
+},
+"expected": "F796",
+"stimulus": "F795",
+"user_result": "F797"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F770",
+"test": "Removing_level_two_while_it_holds_Portfolios_is_refused_with_level_holds_units_naming_how_many",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelRemovedWireContractTest.cs"
+},
+"expected": "F799",
+"stimulus": "F798",
+"user_result": "F800"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F770",
+"test": "A_System_Admin_on_the_free_tier_removes_the_empty_level_two_and_the_levels_read_lists_the_Teams_only",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelRemovedWireContractTest.cs"
+},
+"expected": "F802",
+"stimulus": "F801",
+"user_result": "F803"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F807",
+"test": "Removing_level_two_once_it_is_gone_is_refused_with_level_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelRemovedWireContractTest.cs"
+},
+"expected": "F805",
+"stimulus": "F804",
+"user_result": "F806"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F770",
+"test": "Removing_the_Team_level_is_refused_with_leaf_level_cannot_be_removed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelRemovedWireContractTest.cs"
+},
+"expected": "F809",
+"stimulus": "F808",
+"user_result": "F810"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F770",
+"test": "Creating_a_Portfolio_while_level_two_is_removed_is_refused_with_level_removed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelRemovedWireContractTest.cs"
+},
+"expected": "F812",
+"stimulus": "F811",
+"user_result": "F813"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F770",
+"test": "A_System_Admin_on_the_free_tier_adds_level_two_back_and_gets_it_in_its_seeded_words",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelRemovedWireContractTest.cs"
+},
+"expected": "F815",
+"stimulus": "F814",
+"user_result": "F816"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F770",
+"test": "Adding_level_two_while_it_is_there_is_refused_with_level_exists",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelRemovedWireContractTest.cs"
+},
+"expected": "F818",
+"stimulus": "F817",
+"user_result": "F819"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F770",
+"test": "A_user_who_is_no_System_Admin_can_neither_remove_nor_add_a_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelRemovedWireContractTest.cs"
+},
+"expected": "F821",
+"stimulus": "F820",
+"user_result": "F822"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F826",
+"test": "disables Remove on a level holding Portfolios and says how many to delete first, on the free tier too",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx"
+},
+"expected": "F824",
+"stimulus": "F823",
+"user_result": "F825"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F770",
+"test": "asks before removing an empty level and changes nothing when the admin cancels",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx"
+},
+"expected": "F828",
+"stimulus": "F827",
+"user_result": "F829"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F833",
+"test": "removes the empty level once confirmed, reports it, and then shows one level",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx"
+},
+"expected": "F831",
+"stimulus": "F830",
+"user_result": "F832"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F770",
+"test": "keeps the confirmation open with Could not save. Try again. when the removal fails",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx"
+},
+"expected": "F835",
+"stimulus": "F834",
+"user_result": "F836"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F770",
+"test": "shows level 1 only with one level and adds the level above back, without reporting usage",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx"
+},
+"expected": "F838",
+"stimulus": "F837",
+"user_result": "F839"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F770",
+"test": "offers a viewer neither Remove nor Add a level above",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx"
+},
+"expected": "F841",
+"stimulus": "F840",
+"user_result": "F822"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F845",
+"test": "offers no Features link once the levels say there is one level",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx"
+},
+"expected": "F843",
+"stimulus": "F842",
+"user_result": "F844"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F849",
+"test": "keeps the Features link while the levels %s",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx"
+},
+"expected": "F847",
+"stimulus": "F846",
+"user_result": "F848"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F853",
+"test": "shows no Portfolios and no Add Portfolio once the levels say there is one level",
+"test_path": "Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.levels.test.tsx"
+},
+"expected": "F851",
+"stimulus": "F850",
+"user_result": "F852"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F857",
+"test": "keeps Portfolios and Add Portfolio while the levels %s",
+"test_path": "Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.levels.test.tsx"
+},
+"expected": "F855",
+"stimulus": "F854",
+"user_result": "F856"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F86"
+],
+"still_passes_if": "F770",
+"test": "Level_two_added_back_can_be_removed_again",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs"
+},
+"expected": "F859",
+"stimulus": "F858",
+"user_result": "F860"
+}
 ]
 },
 "counters": {
@@ -832,7 +1360,7 @@
 "C": 2,
 "D": 14,
 "E": 15,
-"F": 742,
+"F": 860,
 "K": 8,
 "L": 10,
 "N": 5,
@@ -3908,19 +4436,137 @@
 "F740": "Refusal bodies keep the RefusedWithCode shape (code discriminates, the sentence a person reads is detail), in the configured words: 409 level-holds-units, detail Delete the {n} {Portfolios} first to remove this level.; 409 level-removed on POST portfolios, detail There is no {Portfolio} level. A System Admin adds it back in Organization, Structure & terms.; 409 level-exists, detail The level above {Teams} exists already.; 404 level-not-found on DELETE levels/Portfolio with no level above, detail There is no level above {Teams} to remove.; 400 leaf-level-cannot-be-removed on DELETE levels/Team, detail The level where the work is done cannot be removed.; 409 level-changed-meanwhile, detail Someone changed the levels meanwhile. Load them again and retry. The disabled Remove shows its reason (Delete the {n} {Portfolios} first to remove this level.) in a tooltip, as the Premium Edit does. The confirmation dialog buttons are named Remove and Cancel.",
 "F741": "Removal order in LevelAdministrationService.RemoveLevelAbove: LoadForChange (no level above: NotFound), count the units on level 2 through IUnitDirectory, ask OrganisationStructure.RemoveLevelAbove(count) (a count above 0: StillHoldsUnits), then SaveIfUnchanged; a lost compare-and-set answers ChangedMeanwhile without retry (D6). So a Portfolio create committed before the count yields StillHoldsUnits and one committed between the count and the compare-and-set yields ChangedMeanwhile; both refuse and keep the Portfolio, which is the invariant the model checks, and the oracle may accept either.",
 "F742": "Every frontend test using the mock gets the two calls and unitCount 0 by default; no test changes behaviour",
+"F743": "A System Admin removes level 2 while it still holds 2, then 1, of the organisation's Initiatives.",
+"F744": "The removal is refused naming the count and the word Initiatives; both levels stay, the levels read counts 5 Squads and the Initiatives left; nothing is announced as removed.",
+"F745": "An admin learns how many Initiatives to delete first, and nothing changes.",
+"F746": "The refusal counts the units of level 1 instead of level 2; the two counts differ (5 against 2 or 1).",
+"F747": "A System Admin removes level 2 after both Initiatives were deleted.",
+"F748": "The removal is done; the levels read answers level 1 only (Squads, 5 units); level 2 is announced as removed exactly once; Terminology still answers all eight structure words, Squad and Squads for level 1.",
+"F749": "Lighthouse holds the Teams only, and every screen keeps its words.",
 "F75": "503 levels-not-built with a message saying the start-up step builds them; the box shows its failure look",
+"F750": "The removal is announced before the save; the overtaken-removal rows catch an announcement of a lost save.",
+"F751": "A System Admin removes level 2 a second time after it is gone.",
+"F752": "Refused as not found; level 1 only; still one announcement.",
+"F753": "A removal of a level that is gone says so instead of looking saved.",
+"F754": "Any refusal other than not found would fail; none known.",
+"F755": "Someone creates a Portfolio while level 2 is removed.",
+"F756": "The create is refused as level removed; no Portfolio is stored; no unit is announced as created; the levels stay level 1 only.",
+"F757": "Nobody can create a Portfolio while the organisation works with Teams only.",
+"F758": "The Portfolio is inserted and then deleted again; the stored count is read after the request so a transient row is not seen.",
+"F759": "The Payments Squad is refreshed, then level 2 is removed, and in a second case removed and added back.",
 "F76": "GET api/latest/levels: the ordered list of levels with key, ordinal, unit singular/plural, item singular/plural (and from S4 the count of units on the level)",
+"F760": "Payments shows the same daily throughput over 30 days, total Work Item Age, Work Item Age and cycle time percentiles and When forecast for 10 items (50/70/85/95) before and after.",
+"F761": "Teams keep their throughput, flow metrics and forecasts through removal and add-back.",
+"F762": "A change to a metric not read here (a process behaviour chart) would pass; the forecast and the throughput it reads are covered.",
+"F763": "On an empty install, level 2 is removed and added back: with default words, after a rename to Program/Programs/Initiative/Initiatives, and after level 1 was renamed Squad/Squads/Task/Tasks.",
+"F764": "Add back is done; the levels read answers level 1 as it was and level 2 as Portfolio, Portfolios, Feature, Features with 0 units; Terminology shows the seeded words for the four keys; the four rows of level 2 hold the empty default; one removal announced and nothing for the add-back.",
+"F765": "Level 2 comes back with the seeded words whatever it was called before, and the leaf keeps its words.",
+"F766": "Seeded words taken from a hard-coded list instead of the rows' default; equal on every install the seeder wrote.",
+"F767": "A System Admin adds a level above the Teams while level 2 exists.",
+"F768": "Refused as already there; the levels are unchanged (Initiatives keep their name).",
+"F769": "Lighthouse never holds a third level or overwrites level 2.",
 "F77": "which request wrote the names, whether a name equals its default, the freshness value, the connection mappings",
+"F770": "None known.",
+"F771": "A removal of the empty level 2 is overtaken by another admin renaming level 1 between its read and its save.",
+"F772": "Refused as changed meanwhile; both levels stay; nothing announced as removed.",
+"F773": "An admin who decided on an old structure sees the new one before anything goes.",
+"F774": "None known; a save without compare-and-set removes the level.",
+"F775": "A removal of the empty level 2 is overtaken by someone creating a Portfolio between its read and its save.",
+"F776": "Refused, by count or as changed meanwhile; the new Portfolio is stored and level 2 stays; nothing announced.",
+"F777": "No Portfolio is ever left without its level.",
+"F778": "Counting the units after the read catches the race without compare-and-set; the Quint model covers the interleaving where the count is read first.",
+"F779": "A Portfolio create is overtaken once, then twice, by a rename of level 1 between its read and its save.",
 "F78": "GET api/latest/terminology/all: the eight structure keys answered with the words of their level (namesALevel true from S3)",
+"F780": "The create is saved and the Portfolio is stored once (3 Portfolios with the 2 of the install).",
+"F781": "Creating a Portfolio succeeds even when an admin renames a level at the same moment.",
+"F782": "A create that never compares and sets saves too; the three-times row and the removal-race row catch it.",
+"F783": "A Portfolio create is overtaken three times by a rename of level 1.",
+"F784": "Refused as changed meanwhile; no Portfolio added (2 stored).",
+"F785": "A create that cannot get a quiet moment gives up cleanly instead of storing half.",
+"F786": "A Portfolio create is overtaken by the removal of the empty level 2 between its read and its save.",
+"F787": "Refused as level removed; no Portfolio stored; levels read level 1 only.",
+"F788": "No Portfolio is ever created on a level that is gone.",
+"F789": "Jira lists Epic and Initiative on both levels with Initiative dismissed; level 2 is removed.",
 "F79": "whether a word came from the level or the row while the level exists",
+"F790": "The upgrade notes list no type line.",
+"F791": "After removing level 2 the box does not talk about a level that is gone.",
+"F792": "Same mapping and dismissal; level 2 removed, then added back.",
+"F793": "The upgrade notes list Epic on the Jira connection only.",
+"F794": "Adding level 2 back brings back the undismissed type lines and keeps a dismissal.",
+"F795": "Level 2 is removed, a previous release stores a Portfolio, and Lighthouse starts again.",
+"F796": "The levels read answers level 2 back as Portfolio, Portfolios, Feature, Features with 1 unit.",
+"F797": "After a rollback and upgrade no Portfolio is ever without its level.",
+"F798": "On the free tier a System Admin sends DELETE levels/Portfolio with 2 Portfolios stored.",
+"F799": "409 code level-holds-units, detail Delete the 2 Portfolios first to remove this level.; both levels stay.",
 "F8": "Maintainer, 2026-12-01: a level 2 added back after removal gets the seeded names (Portfolio, Portfolios, Feature, Features), not the names it had before.",
 "F80": "Write outcome of a level write: HTTP status and problem code (level-name-missing, level-not-found, level-holds-units, level-changed-meanwhile, level-exists, leaf-level-cannot-be-removed, level-removed, terminology-key-on-level) with the facts the message needs",
+"F800": "A client sees the refusal and how many units are left, in the organisation's word.",
+"F801": "On the free tier a System Admin sends DELETE levels/Portfolio with no Portfolio.",
+"F802": "204; GET levels lists Team only with unitCount 0.",
+"F803": "A client removes level 2 on any licence and reads the unit count.",
+"F804": "DELETE levels/Portfolio once level 2 is gone.",
+"F805": "404 code level-not-found, detail There is no level above Teams to remove.",
+"F806": "A client learns the level is gone.",
+"F807": "A removal answering 404 while level 2 exists; the 204 row catches it.",
+"F808": "DELETE levels/Team.",
+"F809": "400 code leaf-level-cannot-be-removed, detail The level where the work is done cannot be removed.; both levels stay.",
 "F81": "a refusal before reading from one after reading; both leave the store unchanged",
+"F810": "The level where the work is done can never be removed.",
+"F811": "POST portfolios with a valid Portfolio while level 2 is removed.",
+"F812": "409 code level-removed, detail There is no Portfolio level. A System Admin adds it back in Organization, Structure & terms.; no Portfolio stored.",
+"F813": "A client sees the refused create and where to add the level back.",
+"F814": "On the free tier a System Admin sends POST levels with level 2 removed.",
+"F815": "201 with Portfolio 2 Portfolio, Portfolios, Feature, Features; GET levels lists both.",
+"F816": "A client adds level 2 back on any licence.",
+"F817": "POST levels while level 2 exists.",
+"F818": "409 code level-exists, detail The level above Teams exists already.",
+"F819": "A client cannot add a third level.",
 "F82": "Domain events published on the dispatcher: LevelRenamed(level), LevelRemoved(level)",
+"F820": "A viewer sends DELETE levels/Portfolio and POST levels.",
+"F821": "Both 403; levels unchanged.",
+"F822": "Only a System Admin shapes the structure.",
+"F823": "A free-tier System Admin opens the Levels box where level 2 holds 2 Portfolios and points at its Remove.",
+"F824": "Remove is shown on level 2 only and disabled; its tooltip reads Delete the 2 Portfolios first to remove this level.",
+"F825": "An admin on any licence sees why level 2 cannot be removed yet.",
+"F826": "The reason shown inline instead of in the tooltip; the test finds the text either way.",
+"F827": "With level 2 empty, the admin clicks Remove, then Cancel.",
+"F828": "The dialog asks Remove the Portfolio level? Lighthouse then shows Teams only.; on Cancel it closes, nothing is called or reported, level 2 still shows.",
+"F829": "Cancelling changes nothing.",
 "F83": "the names written",
+"F830": "With level 2 empty, the admin clicks Remove and confirms.",
+"F831": "The removal is called once, LevelRemoved is reported, and the box shows Your organization has one level. without level 2.",
+"F832": "The admin sees Teams only right after confirming; the removal is counted.",
+"F833": "Reporting before the 204; the failed-removal row asserts no report.",
+"F834": "The admin confirms a removal that fails.",
+"F835": "The confirmation stays open with Could not save. Try again.; nothing is reported.",
+"F836": "A failed removal is visible and can be tried again.",
+"F837": "A free-tier System Admin opens the box with one level and clicks + Add a level above Teams.",
+"F838": "The box reads Your organization has one level. with level 1; the add-back is called once; nothing is reported.",
+"F839": "An admin on any licence brings level 2 back from the box.",
 "F84": "Two structures are equal when GET levels answers the same ordered keys and names; freshness, record ids and the token are not observed.",
+"F840": "A viewer opens the box with one level.",
+"F841": "No Add a level above and no Remove.",
+"F842": "The header renders once the levels say there is one level.",
+"F843": "No Features link.",
+"F844": "With Teams only, no screen offers Features.",
+"F845": "Hiding the link during loading as well; the loading rows catch it.",
+"F846": "The header renders while the levels are on their way, and when they could not be read.",
+"F847": "The Features link shows as today.",
+"F848": "An installation with two levels never flashes a Teams-only header, and a failed read hides nothing.",
+"F849": "A header that never reads the levels shows the link too; the call to the levels read is asserted.",
 "F85": "The structure always holds exactly one leaf level (ordinal 1) and zero or one level above it (ordinal 2), for every sequence of Rename, RemoveLevelAbove and AddLevelAbove.",
+"F850": "The Overview of an install with one Team and no Portfolio renders once the levels say there is one level.",
+"F851": "No Portfolios heading and no Add Portfolio; Add Team shows.",
+"F852": "With Teams only, the Overview offers no Portfolios.",
+"F853": "Hiding them during loading as well; the loading rows catch it.",
+"F854": "The same Overview renders while the levels are on their way, and when they could not be read.",
+"F855": "Portfolios and Add Portfolio show as today.",
+"F856": "A two-level install never flashes a Teams-only Overview, and a failed read hides nothing.",
+"F857": "An Overview that hides after the failed read settles later than the check; the read is asserted called, the settling is not awaited.",
+"F858": "On an empty install level 2 is removed, added back, and removed again.",
+"F859": "The second removal is done; the levels read answers level 1 only; level 2 is announced as removed twice, once per removal.",
 "F86": "seed, remove, add, remove again",
+"F860": "An organisation can go back to Teams only after adding level 2 back.",
 "F87": "remove when absent gives NoLevelAbove",
 "F88": "add when present gives AlreadyThere",
 "F89": "remove with 1 unit gives StillHoldsUnits(1) and keeps the level",

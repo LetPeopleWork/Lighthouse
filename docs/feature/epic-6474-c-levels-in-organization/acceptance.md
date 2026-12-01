@@ -1685,6 +1685,1082 @@ A list that hides the eight words by a copy of their keys rather than by namesAL
 ###### Obligations
 
 
+### S4
+
+##### Covers
+
+P4
+
+```text
+A System Admin removes level 2 while it still holds 2, then 1, of the organisation's Initiatives.
+```
+
+```text
+The removal is refused naming the count and the word Initiatives; both levels stay, the levels read counts 5 Squads and the Initiatives left; nothing is announced as removed.
+```
+
+```text
+An admin learns how many Initiatives to delete first, and nothing changes.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RemoveLevelAboveTest\.cs
+
+Level\_two\_cannot\_be\_removed\_while\_it\_holds\_Portfolios\_and\_nothing\_changes
+
+```text
+The refusal counts the units of level 1 instead of level 2; the two counts differ (5 against 2 or 1).
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A System Admin removes level 2 after both Initiatives were deleted.
+```
+
+```text
+The removal is done; the levels read answers level 1 only (Squads, 5 units); level 2 is announced as removed exactly once; Terminology still answers all eight structure words, Squad and Squads for level 1.
+```
+
+```text
+Lighthouse holds the Teams only, and every screen keeps its words.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RemoveLevelAboveTest\.cs
+
+An\_admin\_removes\_the\_empty\_level\_two\_and\_Lighthouse\_holds\_Teams\_only
+
+```text
+The removal is announced before the save; the overtaken-removal rows catch an announcement of a lost save.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A System Admin removes level 2 a second time after it is gone.
+```
+
+```text
+Refused as not found; level 1 only; still one announcement.
+```
+
+```text
+A removal of a level that is gone says so instead of looking saved.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RemoveLevelAboveTest\.cs
+
+Removing\_level\_two\_again\_once\_it\_is\_gone\_is\_refused\_as\_not\_found
+
+```text
+Any refusal other than not found would fail; none known.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Someone creates a Portfolio while level 2 is removed.
+```
+
+```text
+The create is refused as level removed; no Portfolio is stored; no unit is announced as created; the levels stay level 1 only.
+```
+
+```text
+Nobody can create a Portfolio while the organisation works with Teams only.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RemoveLevelAboveTest\.cs
+
+Creating\_a\_Portfolio\_while\_level\_two\_is\_removed\_is\_refused\_and\_stores\_nothing
+
+```text
+The Portfolio is inserted and then deleted again; the stored count is read after the request so a transient row is not seen.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+The Payments Squad is refreshed, then level 2 is removed, and in a second case removed and added back.
+```
+
+```text
+Payments shows the same daily throughput over 30 days, total Work Item Age, Work Item Age and cycle time percentiles and When forecast for 10 items (50/70/85/95) before and after.
+```
+
+```text
+Teams keep their throughput, flow metrics and forecasts through removal and add-back.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RemoveLevelAboveTest\.cs
+
+A\_Teams\_numbers\_stay\_the\_same\_through\_removal\_and\_add\_back
+
+```text
+A change to a metric not read here (a process behaviour chart) would pass; the forecast and the throughput it reads are covered.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+On an empty install, level 2 is removed and added back: with default words, after a rename to Program/Programs/Initiative/Initiatives, and after level 1 was renamed Squad/Squads/Task/Tasks.
+```
+
+```text
+Add back is done; the levels read answers level 1 as it was and level 2 as Portfolio, Portfolios, Feature, Features with 0 units; Terminology shows the seeded words for the four keys; the four rows of level 2 hold the empty default; one removal announced and nothing for the add-back.
+```
+
+```text
+Level 2 comes back with the seeded words whatever it was called before, and the leaf keeps its words.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RemoveLevelAboveTest\.cs
+
+Adding\_level\_two\_back\_brings\_the\_seeded\_words\_whatever\_it\_was\_called\_before
+
+```text
+Seeded words taken from a hard-coded list instead of the rows' default; equal on every install the seeder wrote.
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P4
+
+```text
+A System Admin adds a level above the Teams while level 2 exists.
+```
+
+```text
+Refused as already there; the levels are unchanged (Initiatives keep their name).
+```
+
+```text
+Lighthouse never holds a third level or overwrites level 2.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RemoveLevelAboveTest\.cs
+
+Adding\_level\_two\_while\_it\_is\_there\_is\_refused\_and\_nothing\_changes
+
+```text
+None known.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A removal of the empty level 2 is overtaken by another admin renaming level 1 between its read and its save.
+```
+
+```text
+Refused as changed meanwhile; both levels stay; nothing announced as removed.
+```
+
+```text
+An admin who decided on an old structure sees the new one before anything goes.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RemoveLevelAboveTest\.cs
+
+A\_removal\_another\_admin\_overtook\_is\_refused\_and\_level\_two\_stays
+
+```text
+None known; a save without compare-and-set removes the level.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A removal of the empty level 2 is overtaken by someone creating a Portfolio between its read and its save.
+```
+
+```text
+Refused, by count or as changed meanwhile; the new Portfolio is stored and level 2 stays; nothing announced.
+```
+
+```text
+No Portfolio is ever left without its level.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RemoveLevelAboveTest\.cs
+
+A\_removal\_overtaken\_by\_a\_Portfolio\_create\_is\_refused\_and\_the\_new\_Portfolio\_keeps\_its\_level
+
+```text
+Counting the units after the read catches the race without compare-and-set; the Quint model covers the interleaving where the count is read first.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A Portfolio create is overtaken once, then twice, by a rename of level 1 between its read and its save.
+```
+
+```text
+The create is saved and the Portfolio is stored once (3 Portfolios with the 2 of the install).
+```
+
+```text
+Creating a Portfolio succeeds even when an admin renames a level at the same moment.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RemoveLevelAboveTest\.cs
+
+A\_Portfolio\_create\_overtaken\_by\_a\_rename\_is\_tried\_again\_and\_stored\_once
+
+```text
+A create that never compares and sets saves too; the three-times row and the removal-race row catch it.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A Portfolio create is overtaken three times by a rename of level 1.
+```
+
+```text
+Refused as changed meanwhile; no Portfolio added (2 stored).
+```
+
+```text
+A create that cannot get a quiet moment gives up cleanly instead of storing half.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RemoveLevelAboveTest\.cs
+
+A\_Portfolio\_create\_overtaken\_three\_times\_is\_refused\_and\_stores\_nothing
+
+```text
+None known.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A Portfolio create is overtaken by the removal of the empty level 2 between its read and its save.
+```
+
+```text
+Refused as level removed; no Portfolio stored; levels read level 1 only.
+```
+
+```text
+No Portfolio is ever created on a level that is gone.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RemoveLevelAboveTest\.cs
+
+A\_Portfolio\_create\_overtaken\_by\_the\_removal\_of\_level\_two\_is\_refused\_and\_stores\_nothing
+
+```text
+None known.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Jira lists Epic and Initiative on both levels with Initiative dismissed; level 2 is removed.
+```
+
+```text
+The upgrade notes list no type line.
+```
+
+```text
+After removing level 2 the box does not talk about a level that is gone.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RemoveLevelAboveTest\.cs
+
+Type\_lines\_leave\_the\_upgrade\_notes\_while\_level\_two\_is\_removed
+
+```text
+None known.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Same mapping and dismissal; level 2 removed, then added back.
+```
+
+```text
+The upgrade notes list Epic on the Jira connection only.
+```
+
+```text
+Adding level 2 back brings back the undismissed type lines and keeps a dismissal.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RemoveLevelAboveTest\.cs
+
+The\_undismissed\_type\_lines\_come\_back\_when\_level\_two\_is\_added\_back
+
+```text
+None known.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Level 2 is removed, a previous release stores a Portfolio, and Lighthouse starts again.
+```
+
+```text
+The levels read answers level 2 back as Portfolio, Portfolios, Feature, Features with 1 unit.
+```
+
+```text
+After a rollback and upgrade no Portfolio is ever without its level.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RemoveLevelAboveTest\.cs
+
+A\_start\_that\_finds\_Portfolios\_without\_level\_two\_adds\_it\_back\_with\_the\_seeded\_words
+
+```text
+None known.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+On the free tier a System Admin sends DELETE levels/Portfolio with 2 Portfolios stored.
+```
+
+```text
+409 code level-holds-units, detail Delete the 2 Portfolios first to remove this level.; both levels stay.
+```
+
+```text
+A client sees the refusal and how many units are left, in the organisation's word.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/LevelRemovedWireContractTest\.cs
+
+Removing\_level\_two\_while\_it\_holds\_Portfolios\_is\_refused\_with\_level\_holds\_units\_naming\_how\_many
+
+```text
+None known.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+On the free tier a System Admin sends DELETE levels/Portfolio with no Portfolio.
+```
+
+```text
+204; GET levels lists Team only with unitCount 0.
+```
+
+```text
+A client removes level 2 on any licence and reads the unit count.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/LevelRemovedWireContractTest\.cs
+
+A\_System\_Admin\_on\_the\_free\_tier\_removes\_the\_empty\_level\_two\_and\_the\_levels\_read\_lists\_the\_Teams\_only
+
+```text
+None known.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+DELETE levels/Portfolio once level 2 is gone.
+```
+
+```text
+404 code level-not-found, detail There is no level above Teams to remove.
+```
+
+```text
+A client learns the level is gone.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/LevelRemovedWireContractTest\.cs
+
+Removing\_level\_two\_once\_it\_is\_gone\_is\_refused\_with\_level\_not\_found
+
+```text
+A removal answering 404 while level 2 exists; the 204 row catches it.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+DELETE levels/Team.
+```
+
+```text
+400 code leaf-level-cannot-be-removed, detail The level where the work is done cannot be removed.; both levels stay.
+```
+
+```text
+The level where the work is done can never be removed.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/LevelRemovedWireContractTest\.cs
+
+Removing\_the\_Team\_level\_is\_refused\_with\_leaf\_level\_cannot\_be\_removed
+
+```text
+None known.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+POST portfolios with a valid Portfolio while level 2 is removed.
+```
+
+```text
+409 code level-removed, detail There is no Portfolio level. A System Admin adds it back in Organization, Structure & terms.; no Portfolio stored.
+```
+
+```text
+A client sees the refused create and where to add the level back.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/LevelRemovedWireContractTest\.cs
+
+Creating\_a\_Portfolio\_while\_level\_two\_is\_removed\_is\_refused\_with\_level\_removed
+
+```text
+None known.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+On the free tier a System Admin sends POST levels with level 2 removed.
+```
+
+```text
+201 with Portfolio 2 Portfolio, Portfolios, Feature, Features; GET levels lists both.
+```
+
+```text
+A client adds level 2 back on any licence.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/LevelRemovedWireContractTest\.cs
+
+A\_System\_Admin\_on\_the\_free\_tier\_adds\_level\_two\_back\_and\_gets\_it\_in\_its\_seeded\_words
+
+```text
+None known.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+POST levels while level 2 exists.
+```
+
+```text
+409 code level-exists, detail The level above Teams exists already.
+```
+
+```text
+A client cannot add a third level.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/LevelRemovedWireContractTest\.cs
+
+Adding\_level\_two\_while\_it\_is\_there\_is\_refused\_with\_level\_exists
+
+```text
+None known.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A viewer sends DELETE levels/Portfolio and POST levels.
+```
+
+```text
+Both 403; levels unchanged.
+```
+
+```text
+Only a System Admin shapes the structure.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/LevelRemovedWireContractTest\.cs
+
+A\_user\_who\_is\_no\_System\_Admin\_can\_neither\_remove\_nor\_add\_a\_level
+
+```text
+None known.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A free-tier System Admin opens the Levels box where level 2 holds 2 Portfolios and points at its Remove.
+```
+
+```text
+Remove is shown on level 2 only and disabled; its tooltip reads Delete the 2 Portfolios first to remove this level.
+```
+
+```text
+An admin on any licence sees why level 2 cannot be removed yet.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.removeLevel\.test\.tsx
+
+disables Remove on a level holding Portfolios and says how many to delete first\, on the free tier too
+
+```text
+The reason shown inline instead of in the tooltip; the test finds the text either way.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+With level 2 empty, the admin clicks Remove, then Cancel.
+```
+
+```text
+The dialog asks Remove the Portfolio level? Lighthouse then shows Teams only.; on Cancel it closes, nothing is called or reported, level 2 still shows.
+```
+
+```text
+Cancelling changes nothing.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.removeLevel\.test\.tsx
+
+asks before removing an empty level and changes nothing when the admin cancels
+
+```text
+None known.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+With level 2 empty, the admin clicks Remove and confirms.
+```
+
+```text
+The removal is called once, LevelRemoved is reported, and the box shows Your organization has one level. without level 2.
+```
+
+```text
+The admin sees Teams only right after confirming; the removal is counted.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.removeLevel\.test\.tsx
+
+removes the empty level once confirmed\, reports it\, and then shows one level
+
+```text
+Reporting before the 204; the failed-removal row asserts no report.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+The admin confirms a removal that fails.
+```
+
+```text
+The confirmation stays open with Could not save. Try again.; nothing is reported.
+```
+
+```text
+A failed removal is visible and can be tried again.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.removeLevel\.test\.tsx
+
+keeps the confirmation open with Could not save\. Try again\. when the removal fails
+
+```text
+None known.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A free-tier System Admin opens the box with one level and clicks + Add a level above Teams.
+```
+
+```text
+The box reads Your organization has one level. with level 1; the add-back is called once; nothing is reported.
+```
+
+```text
+An admin on any licence brings level 2 back from the box.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.removeLevel\.test\.tsx
+
+shows level 1 only with one level and adds the level above back\, without reporting usage
+
+```text
+None known.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+A viewer opens the box with one level.
+```
+
+```text
+No Add a level above and no Remove.
+```
+
+```text
+Only a System Admin shapes the structure.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.removeLevel\.test\.tsx
+
+offers a viewer neither Remove nor Add a level above
+
+```text
+None known.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+The header renders once the levels say there is one level.
+```
+
+```text
+No Features link.
+```
+
+```text
+With Teams only, no screen offers Features.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.removeLevel\.test\.tsx
+
+offers no Features link once the levels say there is one level
+
+```text
+Hiding the link during loading as well; the loading rows catch it.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+The header renders while the levels are on their way, and when they could not be read.
+```
+
+```text
+The Features link shows as today.
+```
+
+```text
+An installation with two levels never flashes a Teams-only header, and a failed read hides nothing.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.removeLevel\.test\.tsx
+
+keeps the Features link while the levels \%s
+
+```text
+A header that never reads the levels shows the link too; the call to the levels read is asserted.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+The Overview of an install with one Team and no Portfolio renders once the levels say there is one level.
+```
+
+```text
+No Portfolios heading and no Add Portfolio; Add Team shows.
+```
+
+```text
+With Teams only, the Overview offers no Portfolios.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Overview\/OverviewDashboard\.levels\.test\.tsx
+
+shows no Portfolios and no Add Portfolio once the levels say there is one level
+
+```text
+Hiding them during loading as well; the loading rows catch it.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+The same Overview renders while the levels are on their way, and when they could not be read.
+```
+
+```text
+Portfolios and Add Portfolio show as today.
+```
+
+```text
+A two-level install never flashes a Teams-only Overview, and a failed read hides nothing.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Overview\/OverviewDashboard\.levels\.test\.tsx
+
+keeps Portfolios and Add Portfolio while the levels \%s
+
+```text
+An Overview that hides after the failed read settles later than the check; the read is asserted called, the settling is not awaited.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+On an empty install level 2 is removed, added back, and removed again.
+```
+
+```text
+The second removal is done; the levels read answers level 1 only; level 2 is announced as removed twice, once per removal.
+```
+
+```text
+An organisation can go back to Teams only after adding level 2 back.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RemoveLevelAboveTest\.cs
+
+Level\_two\_added\_back\_can\_be\_removed\_again
+
+```text
+None known.
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

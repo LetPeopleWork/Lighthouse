@@ -63,3 +63,6 @@ least `LevelRenamed`, `LevelRemoved`) and who reacts. ADR-270 and `ARCHITECTURE.
   it), in case a later Epic changes the same screens; the rest of the finalize checklist runs for C before D starts.
 - Maintainer, 2026-12-01: website N/A for the whole of Epic 6474; the next website story is n-level hierarchies, which
   comes with the next Epic.
+- AFK (S4, from DESIGN): the disabled Remove shows its reason in a tooltip, as the Premium Edit does; the confirmation
+  buttons read "Remove" and "Cancel"; refusals carry their sentence in `detail` (for example "Delete the 2 Portfolios
+  first to remove this level.").
