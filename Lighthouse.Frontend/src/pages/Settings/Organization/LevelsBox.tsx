@@ -343,7 +343,7 @@ const LevelsBox: React.FC = () => {
 					renaming={renaming}
 					removal={removal}
 				/>
-				{adding && leaf && levels.answer?.length === 1 && (
+				{adding && leaf && !levels.hasLevelAbove && (
 					<AddLevelAbove
 						leaf={leaf}
 						isAdding={adding.isAdding}
