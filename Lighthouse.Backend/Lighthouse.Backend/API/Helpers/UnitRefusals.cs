@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.API.Helpers
                 StatusCodes.Status409Conflict,
                 LevelsController.LevelChangedMeanwhileCode,
                 "Levels changed meanwhile",
-                "Someone changed the levels meanwhile. Load them again and retry.");
+                LevelsController.LevelsChangedMeanwhileDetail);
 
         public static ObjectResult NeedsItemTypes(this ControllerBase controller)
             => controller.RefusedWithCode(

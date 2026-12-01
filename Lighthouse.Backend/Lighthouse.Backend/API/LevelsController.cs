@@ -26,6 +26,8 @@ namespace Lighthouse.Backend.API
 
         internal const string LevelChangedMeanwhileCode = "level-changed-meanwhile";
 
+        internal const string LevelsChangedMeanwhileDetail = "Someone changed the levels meanwhile. Load them again and retry.";
+
         internal const string LevelHoldsUnitsCode = "level-holds-units";
 
         internal const string LevelExistsCode = "level-exists";
@@ -171,7 +173,7 @@ namespace Lighthouse.Backend.API
                 StatusCodes.Status409Conflict,
                 LevelChangedMeanwhileCode,
                 "The levels were not changed.",
-                "Someone changed the levels meanwhile. Load them again and retry.");
+                LevelsChangedMeanwhileDetail);
 
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         [HttpGet("upgrade-notes")]
