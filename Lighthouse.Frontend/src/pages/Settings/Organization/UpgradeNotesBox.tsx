@@ -28,13 +28,15 @@ const COULD_NOT_LOAD_THE_NOTES = "Could not load the upgrade notes.";
 const COULD_NOT_SAVE = "Could not save. Try again.";
 
 // A unit's settings are where a type is ticked; the stored level key says which kind of page holds them.
-const SETTINGS_PAGE_OF: Readonly<Record<string, string>> = {
+const SETTINGS_PAGE_OF: Readonly<
+	Record<INeedsItemTypesNote["unitKind"], string>
+> = {
 	Team: "teams",
 	Portfolio: "portfolios",
 };
 
 const settingsPathOf = (note: INeedsItemTypesNote): string =>
-	`/${SETTINGS_PAGE_OF[note.unitKind] ?? "teams"}/${note.unitId}/settings`;
+	`/${SETTINGS_PAGE_OF[note.unitKind]}/${note.unitId}/settings`;
 
 const NotesFrame: React.FC<
 	Readonly<{ status: "ready" | "error"; children: React.ReactNode }>

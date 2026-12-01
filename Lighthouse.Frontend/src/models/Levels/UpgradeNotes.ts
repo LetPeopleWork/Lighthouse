@@ -5,7 +5,7 @@ import { z } from "zod";
  * Portfolio) the unit's settings page is found by.
  */
 export const NeedsItemTypesNoteSchema = z.object({
-	unitKind: z.string(),
+	unitKind: z.enum(["Team", "Portfolio"]),
 	unitId: z.number().int(),
 	unitName: z.string(),
 	connectionName: z.string(),
