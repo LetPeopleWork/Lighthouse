@@ -814,6 +814,78 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             forecastServiceMock.Verify(x => x.UpdateForecastsForPortfolio(portfolio, It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
         }
 
+        // In a bulk refresh the forecast a team hands over can reach the queue before the refresh of its own
+        // Portfolio does. That refresh asks for a forecast as soon as it has read the Features, so forecasting
+        // first would draw a date the refresh replaces moments later, and announce the Portfolio twice.
+        [Test]
+        public async Task TriggerUpdate_ShouldForecastOnce_WhenThePortfoliosOwnRefreshJoinsTheQueueBehindTheForecast()
+        {
+            var team = new Team { Name = "Last Team To Refresh", Id = 42 };
+            var portfolio = CreatePortfolioWorkedOnBy(team);
+            forecastInputsMock.Setup(x => x.OneWithoutForecasts(portfolio.Id)).Returns(portfolio);
+
+            using var updateQueue = CreateRealUpdateQueue();
+            var subject = CreateSubject(inProcessUpdateStatusStore, updateQueue);
+
+            var teamIsRefreshing = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var teamMayFinish = new TaskCompletionSource();
+            updateQueue.EnqueueUpdate(UpdateType.Team, team.Id, async _ =>
+            {
+                teamIsRefreshing.SetResult();
+                await teamMayFinish.Task;
+            });
+            await teamIsRefreshing.Task.WaitAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
+
+            subject.TriggerUpdate(portfolio.Id);
+            updateQueue.EnqueueUpdate(UpdateType.Features, portfolio.Id, _ =>
+            {
+                subject.TriggerUpdate(portfolio.Id);
+                return Task.CompletedTask;
+            });
+
+            teamMayFinish.SetResult();
+
+            await WaitUntilVerified(() => forecastServiceMock.Verify(x => x.UpdateForecastsForPortfolio(portfolio, It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()), Times.AtLeastOnce()));
+            await WaitUntilNothingIsQueuedOrRunning();
+
+            forecastServiceMock.Verify(x => x.UpdateForecastsForPortfolio(portfolio, It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Test]
+        public void TriggerImmediateUpdate_ShouldForecastAtOnce_WhenThePortfoliosOwnRefreshIsStillQueued_AndLeaveTheNextRequestToWaitForIt()
+        {
+            var portfolio = CreatePortfolio();
+            forecastInputsMock.Setup(x => x.OneWithoutForecasts(portfolio.Id)).Returns(portfolio);
+
+            updateStatusStoreMock
+                .Setup(x => x.HasQueuedWork(It.Is<IReadOnlyCollection<UpdateKey>>(keys => keys.Contains(new UpdateKey(UpdateType.Features, portfolio.Id)))))
+                .Returns(true);
+
+            var subject = CreateSubject();
+
+            subject.TriggerImmediateUpdate(portfolio.Id);
+            subject.TriggerUpdate(portfolio.Id);
+
+            using (Assert.EnterMultipleScope())
+            {
+                forecastServiceMock.Verify(x => x.UpdateForecastsForPortfolio(portfolio, It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()), Times.Once);
+                Mock.Get(UpdateQueueService).Verify(x => x.HoldUntilQueuedWorkClears(
+                    new UpdateKey(UpdateType.Forecasts, portfolio.Id),
+                    It.Is<IReadOnlyCollection<UpdateKey>>(keys => keys.Contains(new UpdateKey(UpdateType.Features, portfolio.Id))),
+                    It.IsAny<Action>()), Times.Once);
+            }
+        }
+
+        private async Task WaitUntilNothingIsQueuedOrRunning()
+        {
+            var deadline = DateTime.UtcNow.AddSeconds(10);
+            while (inProcessUpdateStatusStore.HasActiveWork())
+            {
+                Assert.That(DateTime.UtcNow, Is.LessThan(deadline), "The update queue never went quiet, so how often the Portfolio was forecast cannot be read yet.");
+                await Task.Delay(10, CancellationToken.None);
+            }
+        }
+
         [Test]
         public void Update_ShouldRecordASkippedSuccessfulRefreshAndSaySo_WhenTheInputsAreConfirmedUnchanged()
         {

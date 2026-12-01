@@ -11,6 +11,7 @@ using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Update;
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using Lighthouse.Backend.Services.Implementation.BackgroundServices.Update;
 using Lighthouse.Backend.Platform.Host;
@@ -31,6 +32,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
     {
         private readonly IServiceScopeFactory scopeFactory = serviceScopeFactory;
         private readonly IUpdateQueueService queueService = updateQueueService;
+        private readonly ConcurrentDictionary<int, byte> forecastsAskedForByHand = new();
 
         /// <summary>
         /// During a bulk refresh every team that finishes asks for a forecast, and the first one to finish
@@ -70,6 +72,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
         /// </summary>
         public void TriggerImmediateUpdate(int id)
         {
+            forecastsAskedForByHand[id] = 0;
             base.TriggerUpdate(id);
         }
 
@@ -142,6 +145,27 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
             return new UpdateKey(UpdateType.Forecasts, portfolioId);
         }
 
+        /// <summary>
+        /// In a bulk refresh the forecast a team hands over can reach the queue before the refresh of its own
+        /// Portfolio does. That refresh asks for a forecast once it has read the Features, so forecasting now
+        /// would draw a date the refresh replaces moments later and announce the Portfolio twice. The run waits
+        /// for the refresh instead, the same hand-over as waiting for a team: if the refresh fails and never
+        /// asks, the forecast still runs once it has left the queue. A forecast asked for by hand never waits.
+        /// </summary>
+        private bool WaitsForThePortfoliosOwnRefresh(int portfolioId)
+        {
+            var askedForByHand = forecastsAskedForByHand.TryRemove(portfolioId, out _);
+            var portfolioRefresh = new UpdateKey(UpdateType.Features, portfolioId);
+
+            if (askedForByHand || !updateStatusStore.HasQueuedWork([portfolioRefresh]))
+            {
+                return false;
+            }
+
+            HoldTheForecastUntil(portfolioId, [portfolioRefresh]);
+            return true;
+        }
+
         protected override RefreshSettings GetRefreshSettings()
         {
             throw new NotSupportedException("Forecast Update Service does not support periodic refresh");
@@ -160,6 +184,11 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
         /// </summary>
         protected override async Task Update(int id, IServiceProvider serviceProvider)
         {
+            if (WaitsForThePortfoliosOwnRefresh(id))
+            {
+                return;
+            }
+
             var lane = serviceProvider.GetRequiredService<ForecastLane>();
             var operatorStop = cancellationContext.Current;
             var lighthouseStopping = serviceProvider.GetService<IHostApplicationLifetime>()?.ApplicationStopping ?? CancellationToken.None;
