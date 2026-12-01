@@ -66,3 +66,10 @@ least `LevelRenamed`, `LevelRemoved`) and who reacts. ADR-270 and `ARCHITECTURE.
 - AFK (S4, from DESIGN): the disabled Remove shows its reason in a tooltip, as the Premium Edit does; the confirmation
   buttons read "Remove" and "Cancel"; refusals carry their sentence in `detail` (for example "Delete the 2 Portfolios
   first to remove this level.").
+- Host record (S4 slice review, finding 3): the S4 craft changed seven tests outside its oracle. The constructor, count
+  and membership edits (LevelAdministrationServiceTest, OrganisationStructureQueryTest,
+  OrganisationStructureMigrationPlanTest, AccessHttpAdaptersLayoutArchUnitTest, ContextContractsMembership) are forced by
+  the new signatures. `OrganisationStructureTest`'s "one level is refused" became "a level above without the level where
+  the work is done is refused", because S4's promise makes a Teams-only structure valid. `TwoLevelsFromTerminologyTest`
+  expects the real unit counts (5 and 2) because S4 reports them; the acceptance designer made that change. All three are
+  accepted by the host as owned by S4.
