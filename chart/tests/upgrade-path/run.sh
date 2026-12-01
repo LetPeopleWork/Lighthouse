@@ -1240,7 +1240,7 @@ newer_data_without_kept_copy_refuses() {
 
 readonly BALLAST_ROWS=1000000
 readonly COPY_STARTED="Restoring database schemas in the new cluster"
-readonly DISCARDED_PARTIAL="removing pgdata-18.partial, left by an earlier attempt that did not finish"
+readonly DISCARDED_PARTIAL="removing pgdata-19.partial, left by an earlier attempt that did not finish"
 
 # About 300 MB in a table of the harness's own, so copying it and syncing the copy to disk take long
 # enough for the pod to be deleted before the finished copy is renamed into place.
@@ -1370,7 +1370,7 @@ assert_stopped_cleanup_refuses() {
   return $?
 }
 
-# pgdata loses its control file while the database runs on pgdata-18. Every removal takes a copy's PG_VERSION
+# pgdata loses its control file while the database runs on pgdata-19. Every removal takes a copy's PG_VERSION
 # before anything else, so a pgdata that still has one did not lose the file to a removal: this is damage, and
 # without that file whether pgdata-19 is still current cannot be told. Putting the file back is the way out.
 unreadable_original_copy_beside_upgraded_copy_is_refused() {
@@ -1853,7 +1853,7 @@ chain_cut_off_cleanup_is_finished_by_running_again() {
 }
 
 # A Postgres 17 volume upgraded once to 18 by the new chart, in a namespace of its own. Any extra
-# arguments are a command run against the namespace while it is still on Postgres 16.
+# arguments are a command run against the namespace while it is still on Postgres 17.
 upgrade_17_to_18_in() {
   local ns="$1"
   install_with_data "$ns" --set postgresql.image=postgres:17-trixie
@@ -1961,8 +1961,8 @@ chain_interrupted_second_upgrade_removes_nothing() {
   kubectl -n "$ns" delete pod "$POSTGRES_POD" --grace-period=1 --wait >/dev/null
 
   entries="$(on_volume "$ns" 'cat /volume/pgdata/PG_VERSION; ls -1A /volume | tr "\n" " "')"
-  [[ "$entries" == $'17\npgdata pgdata-18 pgdata-18.partial ' ]] \
-    || fail "the interrupted upgrade in $ns left $entries rather than the Postgres 17 pgdata, pgdata-18 and an unfinished pgdata-18.partial"
+  [[ "$entries" == $'17\npgdata pgdata-18 pgdata-19.partial ' ]] \
+    || fail "the interrupted upgrade in $ns left $entries rather than the Postgres 17 pgdata, pgdata-18 and an unfinished pgdata-19.partial"
   open_kept_copy "$ns" postgres:17-trixie pgdata
   [[ "$(public_row_counts "$ns" kept-copy)" == "$counts_on_17" ]] \
     || fail "the original Postgres 17 copy in $ns no longer holds the recorded row counts after the interrupted upgrade"
@@ -2191,7 +2191,7 @@ chain_cleanup_refuses_past_unreadable_copy_not_started() {
 }
 
 # pgdata-18 has lost PG_VERSION, so it no longer counts as a copy and the walk up the copies ends at pgdata,
-# yet pgdata-18 holds every write made on Postgres 17. An upgrade from pgdata would set it aside as out of
+# yet pgdata-18 holds every write made on Postgres 18. An upgrade from pgdata would set it aside as out of
 # date and delete it, so the start is refused instead, and the older major's programs are not handed over.
 chain_newer_copy_that_no_longer_counts_is_never_set_aside() {
   local ns="chain-uncounted-copy" line handover
