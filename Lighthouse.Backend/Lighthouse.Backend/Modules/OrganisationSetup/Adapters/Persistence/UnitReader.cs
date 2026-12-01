@@ -64,6 +64,14 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
 
         public IReadOnlyDictionary<int, int> PortfolioCountsByConnection() => CountByConnection(portfolios);
 
+        public IReadOnlyList<UnitNameAndCutoff> AllUnitNamesAndCutoffs()
+            => [.. teams.GetAllByPredicate(_ => true)
+                    .OrderBy(team => team.Id)
+                    .Select(team => new UnitNameAndCutoff(UnitId.ForTeam(team.Id), team.Name, team.DoneItemsCutoffDays)),
+                .. portfolios.GetAllByPredicate(_ => true)
+                    .OrderBy(portfolio => portfolio.Id)
+                    .Select(portfolio => new UnitNameAndCutoff(UnitId.ForPortfolio(portfolio.Id), portfolio.Name, portfolio.DoneItemsCutoffDays))];
+
         public IReadOnlyList<WorkTrackingSystemOptionsOwner> AllUnits()
             => [.. teams.GetAllByPredicate(_ => true).AsEnumerable<WorkTrackingSystemOptionsOwner>()
                 .Concat(portfolios.GetAllByPredicate(_ => true).AsEnumerable<WorkTrackingSystemOptionsOwner>())];

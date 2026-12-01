@@ -22,7 +22,10 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             var units = new Mock<IUnitReader>();
             units.Setup(reader => reader.FindTeam(SharedId)).Returns(team);
             units.Setup(reader => reader.FindPortfolio(SharedId)).Returns(portfolio);
-            units.Setup(reader => reader.AllUnits()).Returns(new WorkTrackingSystemOptionsOwner[] { team, portfolio });
+            units.Setup(reader => reader.AllUnitNamesAndCutoffs()).Returns([
+                new UnitNameAndCutoff(UnitId.ForTeam(SharedId), "Team Lightspeed", 180),
+                new UnitNameAndCutoff(UnitId.ForPortfolio(SharedId), "Project Apollo", 365),
+            ]);
 
             subject = new ReportOwnerLookup(units.Object);
         }
@@ -40,7 +43,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         }
 
         [Test]
-        public void Every_owner_is_listed_with_its_kind_id_name_and_cutoff_from_the_bare_unit_rows()
+        public void Every_owner_is_listed_with_its_kind_id_name_and_cutoff_from_the_units_names_and_cutoffs()
         {
             Assert.That(subject.All(), Is.EqualTo(new[]
             {

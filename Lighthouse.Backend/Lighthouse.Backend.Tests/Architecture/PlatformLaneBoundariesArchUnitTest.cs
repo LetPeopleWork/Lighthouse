@@ -31,21 +31,13 @@ namespace Lighthouse.Backend.Tests.Architecture
         // The edges from the platform lane into code still in Services, as the compiled code shows them. The list only shrinks.
         private static readonly string[] TheLanesEdgesIntoServices =
         [
-            "Lighthouse.Backend.Platform.DemoData.DemoDataService -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IUnitReader",
-            "Lighthouse.Backend.Platform.DemoData.DemoDataService -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IUnitStore",
             "Lighthouse.Backend.Platform.DemoData.DemoDataService -> Lighthouse.Backend.Services.Interfaces.Repositories.IDeliveryMetricSnapshotRepository",
             "Lighthouse.Backend.Platform.DemoData.DemoDataService -> Lighthouse.Backend.Services.Interfaces.Repositories.IDeliveryRepository",
             "Lighthouse.Backend.Platform.DemoData.DemoDataService -> Lighthouse.Backend.Services.Interfaces.Repositories.IRepository`1",
             "Lighthouse.Backend.Platform.DemoData.DemoDataService -> Lighthouse.Backend.Services.Interfaces.Repositories.ISizingLogRepository",
-            "Lighthouse.Backend.Platform.Host.SystemInfoService -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IAppSettingService",
-            "Lighthouse.Backend.Platform.Seeding.InstallTimestampSeeder -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IAppSettingService",
-            "Lighthouse.Backend.Platform.UpdateQueue.UpdateTaskNaming -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IUnitReader",
             "Lighthouse.Backend.Platform.UsageData.UsageDataConsentPruningService -> Lighthouse.Backend.Services.Interfaces.Repositories.IUsageDataConsentRepository",
-            "Lighthouse.Backend.Platform.UsageData.UsageDataConsentService -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IAppSettingService",
             "Lighthouse.Backend.Platform.UsageData.UsageDataConsentService -> Lighthouse.Backend.Services.Interfaces.Repositories.IUsageDataConsentRepository",
-            "Lighthouse.Backend.Platform.UsageData.UsageDataGate -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOptionalFeatureReader",
             "Lighthouse.Backend.Platform.UsageData.UsageDataGate -> Lighthouse.Backend.Services.Interfaces.Repositories.IUsageDataConsentRepository",
-            "Lighthouse.Backend.Platform.UsageData.UsageDataMasterSwitch -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOptionalFeatureReader",
         ];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(Feature).Assembly));
@@ -60,7 +52,8 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static string TheServices => @"^Lighthouse\.Backend\.Services(\.|$)";
 
-        private static string TheServicesAndOrganisationSetUp => @"^Lighthouse\.Backend\.Services(\.|$)|^Lighthouse\.Backend\.Modules\.OrganisationSetup(\.|$)";
+        // Organisation set-up's published Contracts are the surface other contexts are meant to use, so an edge into them is not counted.
+        private static string TheServicesAndOrganisationSetUp => @"^Lighthouse\.Backend\.Services(\.|$)|^Lighthouse\.Backend\.Modules\.OrganisationSetup(?!\.Contracts(\.|$))(\.|$)";
 
         private static string MadeUpRoot => typeof(AnEndpoint).Namespace![..^".API".Length];
 

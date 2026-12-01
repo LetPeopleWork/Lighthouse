@@ -111,6 +111,41 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
         }
 
         [Test]
+        public async Task The_name_and_cutoff_of_every_team_then_every_portfolio_are_listed_in_number_order_keeping_a_shared_number_apart()
+        {
+            var connection = await UnitPorts.AConnection(harness);
+            var searchCrew = UnitPorts.ATeam(9, "Search Crew", connection);
+            searchCrew.DoneItemsCutoffDays = 90;
+            var paymentsCrew = UnitPorts.ATeam(SharedNumber, "Payments Crew", connection);
+            paymentsCrew.DoneItemsCutoffDays = 180;
+            var checkoutRevamp = UnitPorts.APortfolio(SharedNumber, "Checkout Revamp", connection);
+            checkoutRevamp.DoneItemsCutoffDays = 365;
+            await UnitPorts.Stored(harness, context =>
+            {
+                context.Teams.AddRange(searchCrew, paymentsCrew);
+                context.Portfolios.Add(checkoutRevamp);
+            });
+
+            using var scope = harness.NewScope();
+            var listed = UnitPorts.Reader(scope).AllUnitNamesAndCutoffs();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(
+                    listed,
+                    Is.EqualTo(new[]
+                    {
+                        new UnitNameAndCutoff(UnitId.ForTeam(SharedNumber), "Payments Crew", 180),
+                        new UnitNameAndCutoff(UnitId.ForTeam(9), "Search Crew", 90),
+                        new UnitNameAndCutoff(UnitId.ForPortfolio(SharedNumber), "Checkout Revamp", 365),
+                    }),
+                    "WHAT: the units listed with their name and cutoff are not the Teams then the Portfolio, in number order, each with its own cutoff. WHY: the report owner list shows each owner under its level and its own cutoff. HOW: project the Team table, then the Portfolio table, into UnitNameAndCutoff.");
+                Assert.That(context.ChangeTracker.Entries(), Is.Empty, "WHAT: listing the names and cutoffs loaded unit rows into the context. WHY: the list is read as a few columns, not as whole units. HOW: project the columns in the query instead of loading the entities.");
+            }
+        }
+
+        [Test]
         public async Task The_units_stored_on_a_connection_are_only_that_connections_and_come_untracked_with_its_field_definitions()
         {
             var connection = await UnitPorts.AConnection(harness, "Story Points");

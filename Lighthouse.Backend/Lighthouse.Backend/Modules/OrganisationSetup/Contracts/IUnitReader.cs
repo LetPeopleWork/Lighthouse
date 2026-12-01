@@ -43,6 +43,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         /// <summary>How many Portfolios are stored on each connection that has one.</summary>
         IReadOnlyDictionary<int, int> PortfolioCountsByConnection();
 
+        /// <summary>The name and done-items cutoff of every Team, then of every Portfolio, in number order, read as a few columns.</summary>
+        IReadOnlyList<UnitNameAndCutoff> AllUnitNamesAndCutoffs();
+
         /// <summary>Every Team and every Portfolio as a bare row, tracked and without its graph.</summary>
         IReadOnlyList<WorkTrackingSystemOptionsOwner> AllUnits();
     }

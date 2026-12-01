@@ -34,16 +34,6 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "Services/Implementation/Connections/ConnectionSaveService.cs",
                 NewApplicationFolder + "Connections/ConnectionSaveService.cs"),
 
-            // Edges into set-up listed by other contexts; the move renames their target.
-            new(Architecture + "PlatformLaneBoundariesArchUnitTest.cs",
-                "Lighthouse.Backend.Platform.Host.SystemInfoService -> Lighthouse.Backend.Services.Interfaces.IAppSettingService",
-                "Lighthouse.Backend.Platform.Host.SystemInfoService -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IAppSettingService"),
-            new(Architecture + "PlatformLaneBoundariesArchUnitTest.cs",
-                "Lighthouse.Backend.Platform.Seeding.InstallTimestampSeeder -> Lighthouse.Backend.Services.Interfaces.IAppSettingService",
-                "Lighthouse.Backend.Platform.Seeding.InstallTimestampSeeder -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IAppSettingService"),
-            new(Architecture + "PlatformLaneBoundariesArchUnitTest.cs",
-                "Lighthouse.Backend.Platform.UsageData.UsageDataConsentService -> Lighthouse.Backend.Services.Interfaces.IAppSettingService",
-                "Lighthouse.Backend.Platform.UsageData.UsageDataConsentService -> Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IAppSettingService"),
             new(Architecture + "PromisesModuleBoundariesArchUnitTest.cs",
                 "Lighthouse.Backend.Services.Interfaces.IAppSettingService",
                 "Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IAppSettingService", MayLeave: true),

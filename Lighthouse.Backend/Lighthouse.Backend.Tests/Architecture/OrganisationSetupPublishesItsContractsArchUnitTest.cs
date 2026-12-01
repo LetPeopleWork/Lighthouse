@@ -35,6 +35,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "OrganisationSetup:OrganisationStructureView",
             "OrganisationSetup:StructureRead",
             "OrganisationSetup:TypeOnBothLevelsNote",
+            "OrganisationSetup:UnitNameAndCutoff",
             "OrganisationSetup:UnitOwnedFields",
             "OrganisationSetup:UnitView",
             "OrganisationSetup:UpgradeNotesView",
