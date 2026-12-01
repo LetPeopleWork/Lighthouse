@@ -29,8 +29,12 @@ import type { IVersionService } from "../services/Api/VersionService";
 import type { IWorkTrackingSystemService } from "../services/Api/WorkTrackingSystemService";
 import type { IUpdateSubscriptionService } from "../services/UpdateSubscriptionService";
 
+type MockApiServiceOverrides = Partial<
+	Omit<IApiServiceContext, "levelService">
+> & { levelService?: Partial<ILevelService> };
+
 export const createMockApiServiceContext = (
-	overrides: Partial<IApiServiceContext>,
+	overrides: MockApiServiceOverrides,
 ): IApiServiceContext => {
 	return {
 		authService: null as unknown as IApiServiceContext["authService"],
@@ -61,7 +65,6 @@ export const createMockApiServiceContext = (
 		terminologyService:
 			null as unknown as IApiServiceContext["terminologyService"],
 		licensingService: null as unknown as IApiServiceContext["licensingService"],
-		levelService: createMockLevelService(),
 		rbacService: createMockRbacService(),
 		demoDataService: null as unknown as IApiServiceContext["demoDataService"],
 		deliveryService: createMockDeliveryService(),
@@ -83,6 +86,9 @@ export const createMockApiServiceContext = (
 		sizingLogService: null as unknown as IApiServiceContext["sizingLogService"],
 		reportService: null as unknown as IApiServiceContext["reportService"],
 		...overrides,
+		// A test that answers only the levels read still gets an upgrade notes read with no notes, so the notes box
+		// stays hidden instead of failing beside the levels it is not about.
+		levelService: { ...createMockLevelService(), ...overrides.levelService },
 	};
 };
 
