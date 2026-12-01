@@ -3,8 +3,7 @@ import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import type React from "react";
 import type { ILevel } from "../../../models/Levels/Level";
-
-const COULD_NOT_SAVE = "Could not save. Try again.";
+import { COULD_NOT_SAVE } from "./couldNotSave";
 
 /** Adds the level above back while the organisation works with the level where the work is done alone. */
 const AddLevelAboveButton: React.FC<

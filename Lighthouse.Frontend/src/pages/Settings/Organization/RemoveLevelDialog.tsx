@@ -8,8 +8,7 @@ import type React from "react";
 import { useId, useState } from "react";
 import type { ILevel } from "../../../models/Levels/Level";
 import { fireAndForget } from "../../../utils/fireAndForget";
-
-const COULD_NOT_SAVE = "Could not save. Try again.";
+import { COULD_NOT_SAVE } from "./couldNotSave";
 
 interface RemoveLevelDialogProps {
 	readonly level: ILevel;

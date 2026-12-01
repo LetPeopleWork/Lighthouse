@@ -18,6 +18,7 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IUpgradeNotesService } from "../../../services/Api/LevelService";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { fireAndForget } from "../../../utils/fireAndForget";
+import { COULD_NOT_SAVE } from "./couldNotSave";
 import { needsItemTypesSentence } from "./needsItemTypesSentence";
 
 const UPGRADE_NOTES = ["levels", "upgrade-notes"] as const;
@@ -25,8 +26,6 @@ const UPGRADE_NOTES = ["levels", "upgrade-notes"] as const;
 const AFTER_THE_UPGRADE = "After the upgrade";
 
 const COULD_NOT_LOAD_THE_NOTES = "Could not load the upgrade notes.";
-
-const COULD_NOT_SAVE = "Could not save. Try again.";
 
 // A unit's settings are where a type is ticked; the stored level key says which kind of page holds them.
 const SETTINGS_PAGE_OF: Readonly<

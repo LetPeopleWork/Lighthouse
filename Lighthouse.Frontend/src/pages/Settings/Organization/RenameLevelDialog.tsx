@@ -11,10 +11,9 @@ import { useId, useState } from "react";
 import type { ILevel } from "../../../models/Levels/Level";
 import type { ILevelNames } from "../../../models/Levels/LevelNames";
 import { fireAndForget } from "../../../utils/fireAndForget";
+import { COULD_NOT_SAVE } from "./couldNotSave";
 
 const NEEDS_A_NAME = "Needs a name";
-
-const COULD_NOT_SAVE = "Could not save. Try again.";
 
 const THE_FOUR_NAMES: readonly { field: keyof ILevelNames; label: string }[] = [
 	{ field: "unitSingular", label: "Unit (singular)" },
