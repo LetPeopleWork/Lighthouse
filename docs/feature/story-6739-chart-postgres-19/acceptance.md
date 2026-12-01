@@ -2,7 +2,261 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+```text
+Operator with Lighthouse data and a marker row on the previous chart release (PostgreSQL 18) runs a plain helm upgrade to the new chart with the same values
+```
+
+```text
+Bundled database Ready on PostgreSQL 19 on the new 19 copy, every Lighthouse table row count and the marker as before, Lighthouse ready, the 18 copy kept beside it and nothing else on the volume, database credentials unchanged
+```
+
+```text
+Operator finds Lighthouse back on PostgreSQL 19 with all their data
+```
+
+##### Disposition
+
+Tested
+
+chart\/tests\/upgrade\-path\/run\.sh
+
+upgrade\_plain\_helm\_upgrade\_keeps\_every\_row
+
+```text
+A 19 copy whose row contents changed while every table count stayed the same
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+Operator upgrades from the previous chart release with helm upgrade --reset-then-reuse-values
+```
+
+```text
+Bundled database Ready on PostgreSQL 19 with every row count and the marker as before, and the 19 copy noted as upgraded from 18
+```
+
+```text
+Operators who reuse their values the recommended way get their data on PostgreSQL 19
+```
+
+##### Disposition
+
+Tested
+
+chart\/tests\/upgrade\-path\/run\.sh
+
+upgrade\_with\_reset\_then\_reuse\_values\_keeps\_every\_row
+
+```text
+Data carried across while a stray extra copy is left on the volume, which this case does not list
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The chart is rendered with its defaults, with the enterprise values file, with the upgrade setting missing as in values of older charts, and its install notes with database images of major 18 and 19
+```
+
+```text
+Database and upgrade step run postgres:19-trixie, upgrade source postgres:18-trixie, the missing setting falls back to postgres:18-trixie, the notes say behind for 18 and stay quiet for 19
+```
+
+```text
+Operator gets a matched PostgreSQL 19 and 18 image pair whichever values they render with, and is told when their database is still behind
+```
+
+##### Disposition
+
+Tested
+
+chart\/tests\/unit\/postgres\-upgrade\_test\.yaml
+
+by default the upgrade source is Postgres 18 and the upgrade runs the Postgres 19 image the database runs
+
+```text
+A mirrored upgrade-source image on another Debian release that the operator sets themselves
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P1
+
+```text
+After the upgrade and a row written on PostgreSQL 19, operator runs helm rollback to the previous chart release
+```
+
+```text
+Database Ready on PostgreSQL 18 on the kept 18 copy, marker present, the row written on 19 absent, one warning line naming the newer 19 copy and that its writes are not in this database
+```
+
+```text
+Operator can roll back one chart release and gets their pre-upgrade data, told what is missing
+```
+
+##### Disposition
+
+Tested
+
+chart\/tests\/upgrade\-path\/run\.sh
+
+rollback\_starts\_18\_on\_pre\_upgrade\_data
+
+```text
+A warning line that names the newer copy but words the remedy differently
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+Operator runs helm upgrade --reuse-values to the new chart and sets only the database image to PostgreSQL 19, keeping the previous release's PostgreSQL 17 upgrade source
+```
+
+```text
+Database not Ready and retrying, one refusal line saying the upgrade source did not provide the PostgreSQL 18 programs and to set postgresql.upgrade.image to an 18 image, every file on the volume unchanged
+```
+
+```text
+Operator is told exactly which value to fix and loses nothing
+```
+
+##### Disposition
+
+Tested
+
+chart\/tests\/upgrade\-path\/run\.sh
+
+reused\_older\_upgrade\_source\_refuses\_and\_touches\_nothing
+
+```text
+The same refusal reached for another cause that also lacks the 18 programs, such as an 18 source image without its server program
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Operator upgrades to the new chart with an upgrade-source image built on another operating system than the PostgreSQL 19 image
+```
+
+```text
+Database not Ready, one refusal line saying the PostgreSQL 18 programs cannot run beside the PostgreSQL 19 image, every file on the volume unchanged
+```
+
+```text
+Operator is told the image pair does not match before any data is touched
+```
+
+##### Disposition
+
+Tested
+
+chart\/tests\/upgrade\-path\/run\.sh
+
+foreign\_upgrade\_source\_refuses\_and\_touches\_nothing
+
+```text
+A refusal naming the right majors but suggesting an image tag on the wrong Debian release
+```
+
+###### Obligations
+
 None.
+
+##### Covers
+
+P1
+
+```text
+Operator installs the new chart on an empty cluster
+```
+
+```text
+Database Ready on PostgreSQL 19, Lighthouse ready, log says nothing to upgrade, volume holds a single copy
+```
+
+```text
+New operators start directly on PostgreSQL 19
+```
+
+##### Disposition
+
+Tested
+
+chart\/tests\/upgrade\-path\/run\.sh
+
+fresh\_install\_starts\_19\_without\_upgrading
+
+```text
+A fresh install that still pulls the unused 18 upgrade-source image on every start
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A GitOps tool renders the new chart and applies the manifests over an install of the previous chart release holding data
+```
+
+```text
+Bundled database Ready on PostgreSQL 19 with every row count and the marker as before, and the 19 copy noted as upgraded from 18
+```
+
+```text
+Operators who deploy through GitOps get their data on PostgreSQL 19
+```
+
+##### Disposition
+
+Tested
+
+chart\/tests\/upgrade\-path\/run\.sh
+
+upgrade\_by\_rendered\_manifests\_keeps\_every\_row
+
+```text
+Data carried across while a stray extra copy is left on the volume, which this case does not list
+```
+
+###### Obligations
+
 
 ## Expectations
 

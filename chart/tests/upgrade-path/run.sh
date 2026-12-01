@@ -11,10 +11,16 @@
 #             its own cluster
 #   SCENARIO  optional subset of the group's scenario functions, run in the order given
 #
-# The "before" chart is the committed package, so no network access to the Helm repo is needed.
+# Every run ends with one summary line, "upgrade-path summary: group=G observed=N assertions_failed=A
+# setup_failed=S". observed counts the scenarios whose every check passed. A failed check of what the chart
+# does counts in assertions_failed; a cluster, image pull, chart install or other harness step that could
+# not be done counts in setup_failed, so a broken setup is never read as the chart failing.
+#
+# The "before" chart is the committed package, so no network access to the Helm repo is needed. Sourcing
+# this file defines its steps and scenarios without running any.
 set -euo pipefail
 
-readonly BEFORE_CHART="docs/charts/lighthouse-0.1.17.tgz"
+readonly BEFORE_CHART="docs/charts/lighthouse-0.1.26.tgz"
 readonly NEW_CHART="./chart"
 
 readonly RELEASE="l8e"
@@ -27,7 +33,7 @@ readonly MOUNT="/var/lib/postgresql/data"
 readonly WAIT_SECONDS=600
 readonly CRASH_LOOP_RESTARTS=3
 readonly NOTHING_TO_UPGRADE="nothing to upgrade"
-readonly UPGRADING_17_TO_18="upgrading the Postgres 17 data in pgdata-17 to Postgres 18 in pgdata-18"
+readonly UPGRADING_18_TO_19="upgrading the Postgres 18 data in pgdata-18 to Postgres 19 in pgdata-19"
 
 # Both charts run the "before" chart's app. A newer app seeds rows of its own when it first starts, and
 # those would read as rows the database upgrade added; the harness checks the database, not the app.
@@ -47,9 +53,60 @@ readonly VALUES=(
 MARKER="upgrade-path-$(date +%s)-$RANDOM"
 readonly MARKER
 
+# Where each failure is noted. A file rather than a variable, because a failed check often runs in a
+# command substitution, whose subshell cannot change a variable of the run.
+FAILURES_FILE=""
+
+note_failure() {
+  local kind="$1"
+  if [[ -n "$FAILURES_FILE" ]]; then
+    echo "$kind" >>"$FAILURES_FILE"
+  fi
+  return 0
+}
+
+# A check of what the chart does has failed.
 fail() {
   echo "✗ upgrade-path: $*" >&2
+  note_failure assertion
   exit 1
+}
+
+# A step the scenario needs before it can observe anything could not be done.
+setup_failed() {
+  echo "✗ upgrade-path setup: $*" >&2
+  note_failure setup
+  exit 1
+}
+
+OBSERVED=0
+RUN_GROUP=""
+
+failures_of_kind() {
+  local kind="$1"
+  grep -cx "$kind" "$FAILURES_FILE" || true
+  return 0
+}
+
+# Any other command that failed under set -e stopped the run without a check saying why, so it counts as a
+# setup failure.
+print_summary() {
+  local status=$? assertions setups
+  assertions="$(failures_of_kind assertion)"
+  setups="$(failures_of_kind setup)"
+  if [[ $status -ne 0 && $assertions -eq 0 && $setups -eq 0 ]]; then
+    setups=1
+  fi
+  echo "upgrade-path summary: group=${RUN_GROUP:-none} observed=$OBSERVED assertions_failed=$assertions setup_failed=$setups"
+  rm -f "$FAILURES_FILE"
+  return $status
+}
+
+begin_run() {
+  RUN_GROUP="$1"
+  FAILURES_FILE="$(mktemp)"
+  trap print_summary EXIT
+  return 0
 }
 
 # --- shared steps ------------------------------------------------------------------------------------
@@ -73,26 +130,27 @@ preload_images() {
   )
   case "$group" in
     happy | refusals)
-      images+=(postgres:16 postgres:17 postgres:17-trixie postgres:17-alpine postgres:18-trixie busybox:1.37) ;;
+      images+=(postgres:17 postgres:17-trixie postgres:18-trixie postgres:18-alpine postgres:19-trixie busybox:1.37) ;;
     chain | chain-cleanup)
-      images+=(postgres:16-trixie postgres:17-trixie postgres:18-trixie) ;;
+      images+=(postgres:17-trixie postgres:18-trixie postgres:19-trixie) ;;
     chain-refusals)
-      images+=(postgres:15-bookworm postgres:16-bookworm postgres:16-trixie postgres:17-trixie postgres:18-trixie) ;;
+      images+=(postgres:16-trixie postgres:17-trixie postgres:18-trixie postgres:19-trixie) ;;
     *) ;;
   esac
   # `kind load docker-image` exports every platform of a multi-platform image and fails on the ones
-  # Docker never pulled, so only the node's own platform is exported.
+  # Docker never pulled, so only the node's own platform is exported. An image that cannot be pulled or
+  # loaded stops the run as a setup failure: the node would pull it from the same place, and a pod stuck on
+  # the pull would read as a database that never became Ready.
   local platform node
   platform="$(docker version --format '{{.Server.Os}}/{{.Server.Arch}}')"
   for image in "${images[@]}"; do
     if ! docker image inspect "$image" >/dev/null 2>&1; then
-      docker pull --quiet --platform "$platform" "$image" >/dev/null \
-        || { echo "  (could not pull $image; the node pulls it)"; continue; }
+      docker pull --quiet --platform "$platform" "$image" >/dev/null || setup_failed "could not pull $image"
     fi
     for node in $(kind get nodes --name "$cluster"); do
       docker save --platform "$platform" "$image" \
         | docker exec -i "$node" ctr --namespace=k8s.io images import --platform "$platform" --digests --snapshotter=overlayfs - >/dev/null \
-        || echo "  (could not preload $image; the node pulls it)"
+        || setup_failed "could not load $image into the kind node $node"
     done
   done
   return $?
@@ -119,7 +177,7 @@ install_before_chart() {
   local ns="$1"
   fresh_namespace "$ns"
   helm install "$RELEASE" "$BEFORE_CHART" -n "$ns" "${VALUES[@]}" "${@:2}" --wait --timeout 10m >/dev/null \
-    || { dump_diagnostics "$ns"; fail "chart 0.1.17 did not install in $ns"; }
+    || { dump_diagnostics "$ns"; setup_failed "chart 0.1.26 did not install in $ns"; }
   return $?
 }
 
@@ -309,12 +367,12 @@ the_one_upgrade_log_line() {
 on_volume() {
   local ns="$1" script="$2" overrides
   overrides="$(jq -cn --arg script "$script" --arg claim "data-$POSTGRES_POD" '{spec: {
-    containers: [{name: "on-volume", image: "postgres:18-trixie", command: ["bash", "-c", $script],
+    containers: [{name: "on-volume", image: "postgres:19-trixie", command: ["bash", "-c", $script],
       volumeMounts: [{name: "data", mountPath: "/volume", readOnly: true}]}],
     volumes: [{name: "data", persistentVolumeClaim: {claimName: $claim}}]}}')"
   # Read from the finished pod's log rather than attached: a short-lived pod can finish before the attach,
   # and the log stream kubectl falls back to then may end early.
-  kubectl -n "$ns" run on-volume --restart=Never --image=postgres:18-trixie --overrides="$overrides" >/dev/null
+  kubectl -n "$ns" run on-volume --restart=Never --image=postgres:19-trixie --overrides="$overrides" >/dev/null
   kubectl -n "$ns" wait --for=jsonpath='{.status.phase}'=Succeeded pod/on-volume --timeout=300s >/dev/null \
     || { kubectl -n "$ns" logs on-volume >&2 || true; fail "reading the database volume in $ns failed"; }
   kubectl -n "$ns" logs on-volume
@@ -330,9 +388,9 @@ volume_fingerprint() {
   return $?
 }
 
-# Stops the Postgres 17 server process from the kind node, so it can neither shut down cleanly nor be
+# Stops the Postgres 18 server process from the kind node, so it can neither shut down cleanly nor be
 # restarted in place. The upgrade that follows replaces the pod; the kubelet's SIGTERM never gets an
-# answer and the grace period ends in SIGKILL, which is how a busy 0.1.17 pod usually goes down.
+# answer and the grace period ends in SIGKILL, which is how a busy 0.1.26 pod usually goes down.
 freeze_postgres_server() {
   local ns="$1" pid
   pid="$(container_pid "$ns" containerStatuses postgres)"
@@ -381,7 +439,7 @@ install_with_data() {
 assert_carried_across() {
   local ns="$1" counts="$2"
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 18
+  assert_server_major "$ns" 19
   wait_api_ready "$ns"
   assert_row_counts "$ns" "$counts"
   assert_marker_row "$ns"
@@ -410,12 +468,12 @@ given_upgraded() {
 }
 
 given_rolled_back() {
-  if [[ -z "$ROLLED_BACK" ]]; then rollback_starts_17_on_pre_upgrade_data; fi
+  if [[ -z "$ROLLED_BACK" ]]; then rollback_starts_18_on_pre_upgrade_data; fi
   return $?
 }
 
 given_fresh_install() {
-  if [[ -z "$FRESH_INSTALLED" ]]; then fresh_install_starts_18_without_upgrading; fi
+  if [[ -z "$FRESH_INSTALLED" ]]; then fresh_install_starts_19_without_upgrading; fi
   return $?
 }
 
@@ -503,8 +561,8 @@ assert_data_directory() {
 
 assert_upgrade_note() {
   local ns="$1"
-  volume_file "$ns" pgdata-18/.lighthouse-upgrade | grep -qx "source_major=17" \
-    || fail "pgdata-18 in $ns carries no note saying it was upgraded from Postgres 17"
+  volume_file "$ns" pgdata-19/.lighthouse-upgrade | grep -qx "source_major=18" \
+    || fail "pgdata-19 in $ns carries no note saying it was upgraded from Postgres 18"
   return $?
 }
 
@@ -522,9 +580,9 @@ apply_rendered() {
 
 # Starts Postgres on a copy of a kept folder taken from the volume, mounted read-only, so opening the kept
 # data cannot change a byte of it: any start of Postgres on the volume itself rewrites pg_control. The
-# image defaults to Postgres 17 and the folder to pgdata, the copy a first upgrade from 17 keeps.
+# image defaults to Postgres 18 and the folder to pgdata, the copy a first upgrade from 18 keeps.
 open_kept_copy() {
-  local ns="$1" image="${2:-postgres:17-trixie}" folder="${3:-pgdata}" script overrides deadline=$((SECONDS + 300))
+  local ns="$1" image="${2:-postgres:18-trixie}" folder="${3:-pgdata}" script overrides deadline=$((SECONDS + 300))
   script="cp -a /volume/$folder /copy/kept && chown -R postgres:postgres /copy/kept && chmod 0700 /copy/kept && exec gosu postgres postgres -D /copy/kept"
   overrides="$(jq -cn --arg script "$script" --arg claim "data-$POSTGRES_POD" --arg image "$image" '{spec: {
     containers: [{name: "postgres", image: $image, command: ["bash", "-c", $script],
@@ -549,12 +607,12 @@ close_kept_copy() {
 
 # --- group: happy, in the order the scenarios chain ---------------------------------------------------
 
-fresh_install_starts_18_without_upgrading() {
+fresh_install_starts_19_without_upgrading() {
   local ns="$FRESH_NS"
   install_new_chart "$ns"
 
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 18
+  assert_server_major "$ns" 19
   wait_api_ready "$ns"
   assert_upgrade_log_says "$ns" "$NOTHING_TO_UPGRADE"
   [[ "$(volume_entries "$ns")" == "pgdata" ]] \
@@ -574,8 +632,11 @@ upgrade_plain_helm_upgrade_keeps_every_row() {
   UPGRADE_REVISION="$(current_revision "$ns")"
 
   assert_carried_across "$ns" "$counts"
+  assert_data_directory "$ns" pgdata-19
+  [[ "$(volume_entries "$ns" | tr '\n' ' ')" == "pgdata pgdata-19 " ]] \
+    || fail "the volume in $ns holds $(volume_entries "$ns" | tr '\n' ' ')rather than the kept pgdata and the new pgdata-19"
   [[ "$(secret_fingerprint "$ns")" == "$secret" ]] || fail "the database Secret in $ns changed"
-  [[ "$(volume_file "$ns" pgdata/PG_VERSION)" == "17" ]] || fail "pgdata/PG_VERSION in $ns no longer reads 17"
+  [[ "$(volume_file "$ns" pgdata/PG_VERSION)" == "18" ]] || fail "pgdata/PG_VERSION in $ns no longer reads 18"
   RECORDED_COUNTS[$ns]="$counts"
   return $?
 }
@@ -597,8 +658,8 @@ restart_after_upgrade_does_not_upgrade_again() {
   [[ $((delay - baseline)) -lt 5000 ]] \
     || fail "the database in $ns started ${delay} ms after its pod was created, ${baseline} ms on a fresh install"
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 18
-  assert_data_directory "$ns" pgdata-18
+  assert_server_major "$ns" 19
+  assert_data_directory "$ns" pgdata-19
   assert_row_counts "$ns" "${RECORDED_COUNTS[$ns]}"
   return $?
 }
@@ -608,7 +669,7 @@ rollback_between_new_chart_revisions_changes_nothing() {
   given_upgraded
   helm upgrade "$RELEASE" "$NEW_CHART" -n "$ns" "${VALUES[@]}" --set shutdownTimeoutSeconds=45 >/dev/null
   wait_api_ready "$ns"
-  write_marker_table "$ns" upgrade_path_written_on_18
+  write_marker_table "$ns" upgrade_path_written_on_19
 
   helm rollback "$RELEASE" "$UPGRADE_REVISION" -n "$ns" >/dev/null
   # The changed setting reaches only the API, so the rollback leaves the database running. Restarting it
@@ -616,10 +677,10 @@ rollback_between_new_chart_revisions_changes_nothing() {
   restart_database "$ns"
 
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 18
+  assert_server_major "$ns" 19
   assert_upgrade_log_says "$ns" "$NOTHING_TO_UPGRADE"
-  [[ "$(marker_rows_in "$ns" upgrade_path_written_on_18)" == "1" ]] \
-    || fail "the row written on Postgres 18 in $ns is gone after the rollback"
+  [[ "$(marker_rows_in "$ns" upgrade_path_written_on_19)" == "1" ]] \
+    || fail "the row written on Postgres 19 in $ns is gone after the rollback"
   wait_api_ready "$ns"
   return $?
 }
@@ -641,7 +702,7 @@ kept_copy_holds_pre_upgrade_rows() {
   start_database "$ns"
   wait_postgres_ready "$ns"
   assert_upgrade_log_says "$ns" "$NOTHING_TO_UPGRADE"
-  assert_server_major "$ns" 18
+  assert_server_major "$ns" 19
   return $?
 }
 
@@ -651,7 +712,7 @@ table_count() {
   return $?
 }
 
-rollback_starts_17_on_pre_upgrade_data() {
+rollback_starts_18_on_pre_upgrade_data() {
   local ns="$UPGRADED_NS"
   given_upgraded
   write_marker_table "$ns" upgrade_path_before_rollback
@@ -659,11 +720,13 @@ rollback_starts_17_on_pre_upgrade_data() {
   helm rollback "$RELEASE" "$BEFORE_REVISION" -n "$ns" >/dev/null
 
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 17
+  assert_server_major "$ns" 18
+  assert_data_directory "$ns" pgdata
   wait_api_ready "$ns"
   assert_marker_row "$ns"
   [[ "$(table_count "$ns" upgrade_path_before_rollback)" == "0" ]] \
-    || fail "the row written on Postgres 18 in $ns is still there after the rollback to Postgres 17"
+    || fail "the row written on Postgres 19 in $ns is still there after the rollback to Postgres 18"
+  assert_newer_copy_warning "$ns" 19
   ROLLED_BACK=1
   return $?
 }
@@ -676,12 +739,12 @@ upgrade_again_after_rollback_starts_afresh() {
   upgrade_to_new_chart "$ns"
 
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 18
+  assert_server_major "$ns" 19
   assert_upgrade_log_says "$ns" "out of date"
   [[ "$(marker_rows_in "$ns" upgrade_path_after_rollback)" == "1" ]] \
-    || fail "the row written on Postgres 17 after the rollback in $ns did not reach Postgres 18"
+    || fail "the row written on Postgres 18 after the rollback in $ns did not reach Postgres 19"
   [[ "$(table_count "$ns" upgrade_path_before_rollback)" == "0" ]] \
-    || fail "the row written on Postgres 18 before the rollback in $ns came back"
+    || fail "the row written on Postgres 19 before the rollback in $ns came back"
   assert_marker_row "$ns"
   wait_api_ready "$ns"
   return $?
@@ -692,21 +755,21 @@ pin_back_after_upgrade_starts_on_kept_copy_and_warns() {
   given_upgraded
   write_marker_table "$ns" upgrade_path_before_pin
 
-  helm upgrade "$RELEASE" "$NEW_CHART" -n "$ns" "${VALUES[@]}" --set postgresql.image=postgres:17-trixie >/dev/null
-  echo "  pinned to Postgres 17 at revision $(current_revision "$ns")"
+  helm upgrade "$RELEASE" "$NEW_CHART" -n "$ns" "${VALUES[@]}" --set postgresql.image=postgres:18-trixie >/dev/null
+  echo "  pinned to Postgres 18 at revision $(current_revision "$ns")"
 
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 17
+  assert_server_major "$ns" 18
   assert_data_directory "$ns" pgdata
   assert_marker_row "$ns"
   [[ "$(table_count "$ns" upgrade_path_before_pin)" == "0" ]] \
-    || fail "the row written on Postgres 18 in $ns is there after pinning to Postgres 17"
+    || fail "the row written on Postgres 19 in $ns is there after pinning to Postgres 18"
   log="$(kubectl -n "$ns" logs "$POSTGRES_POD" --all-containers)"
-  warning="$(the_one_line_with "newer Postgres 18 copy" "$log")" \
+  warning="$(the_one_line_with "newer Postgres 19 copy" "$log")" \
     || { dump_diagnostics "$ns"; fail "the database log in $ns does not carry exactly one warning about the newer copy"; }
   echo "  $warning"
   if ! grep -qF "not in this database" <<<"$warning" || ! grep -qF "redoes the upgrade from this copy" <<<"$warning"; then
-    fail "the warning in $ns does not say what is missing and what moving to Postgres 18 again does: $warning"
+    fail "the warning in $ns does not say what is missing and what moving to Postgres 19 again does: $warning"
   fi
   wait_api_ready "$ns"
   write_marker_table "$ns" upgrade_path_during_pin
@@ -715,26 +778,26 @@ pin_back_after_upgrade_starts_on_kept_copy_and_warns() {
   echo "  pin removed at revision $(current_revision "$ns")"
 
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 18
+  assert_server_major "$ns" 19
   assert_upgrade_log_says "$ns" "out of date"
   [[ "$(marker_rows_in "$ns" upgrade_path_during_pin)" == "1" ]] \
-    || fail "the row written on Postgres 17 during the pin in $ns did not reach Postgres 18"
+    || fail "the row written on Postgres 18 during the pin in $ns did not reach Postgres 19"
   [[ "$(table_count "$ns" upgrade_path_before_pin)" == "0" ]] \
-    || fail "the row written on Postgres 18 before the pin in $ns came back"
+    || fail "the row written on Postgres 19 before the pin in $ns came back"
   assert_marker_row "$ns"
   wait_api_ready "$ns"
   return $?
 }
 
-# --reuse-values keeps the 0.1.17 image value, so the database stays on 17 and only the notes speak up.
-reuse_values_stays_on_17_and_says_so() {
+# --reuse-values keeps the 0.1.26 image value, so the database stays on 18 and only the notes speak up.
+reuse_values_stays_on_18_and_says_so() {
   local ns="reuse-values" output line
   install_with_data "$ns"
 
   output="$(helm upgrade "$RELEASE" "$NEW_CHART" -n "$ns" --reuse-values)"
 
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 17
+  assert_server_major "$ns" 18
   assert_upgrade_log_says "$ns" "$NOTHING_TO_UPGRADE"
   wait_api_ready "$ns"
   assert_marker_row "$ns"
@@ -743,6 +806,22 @@ reuse_values_stays_on_17_and_says_so() {
   echo "  $line"
   grep -qF -- "--reset-then-reuse-values" <<<"$line" \
     || fail "the behind line in $ns does not say how to move the database: $line"
+  return $?
+}
+
+# Values reused from chart 0.1.26 still name its Postgres 17 image as the upgrade source, which cannot read the
+# Postgres 18 data when the operator moves only the database image to 19.
+reused_older_upgrade_source_refuses_and_touches_nothing() {
+  local ns="reused-upgrade-source" line
+  install_with_data "$ns"
+
+  fingerprint_then_upgrade "$ns" --reuse-values --set postgresql.image=postgres:19-trixie
+
+  line="$(refusal_line "$ns")"
+  echo "  $line"
+  assert_line_says "$ns" "$line" "refusing to upgrade Postgres 18 to 19" \
+    "did not provide the Postgres 18 programs" "set postgresql.upgrade.image to a Postgres 18 image"
+  assert_volume_unchanged "$ns" "$FINGERPRINT"
   return $?
 }
 
@@ -979,8 +1058,8 @@ grown_volume_lets_refused_upgrade_proceed() {
 
   kubectl -n "$ns" wait --for=condition=Ready "pod/$POSTGRES_POD" --timeout="${WAIT_SECONDS}s" >/dev/null \
     || { dump_diagnostics "$ns"; fail "the database in $ns did not become Ready after the volume grew"; }
-  assert_server_major "$ns" 18
-  assert_data_directory "$ns" pgdata-18
+  assert_server_major "$ns" 19
+  assert_data_directory "$ns" pgdata-19
   wait_api_ready "$ns"
   assert_row_counts "$ns" "$SMALL_COUNTS"
   assert_marker_row "$ns"
@@ -990,9 +1069,9 @@ grown_volume_lets_refused_upgrade_proceed() {
 readonly DOCS_PAGE="https://docs.lighthouse.letpeople.work/Installation/kubernetes.html"
 readonly MANUAL_PATH="$DOCS_PAGE#moving-data-two-or-more-majors-behind-by-hand"
 readonly KUBERNETES_DOCS="docs/Installation/kubernetes.md"
-readonly DATA16_NS="data-16"
+readonly DATA17_NS="data-17"
 readonly CLEANED_NS="old-copy-removed"
-DATA16_REFUSED=""
+DATA17_REFUSED=""
 CLEANED_COUNTS=""
 
 # Waits until the StatefulSet has replaced the database pod with uid $2.
@@ -1023,30 +1102,30 @@ delete_stuck_pod() {
 }
 
 two_majors_behind_refuses_and_touches_nothing() {
-  local ns="$DATA16_NS" line
-  install_with_data "$ns" --set postgresql.image=postgres:16
+  local ns="$DATA17_NS" line
+  install_with_data "$ns" --set postgresql.image=postgres:17
 
   fingerprint_then_upgrade "$ns"
 
   line="$(refusal_line "$ns")"
   echo "  $line"
-  assert_line_says "$ns" "$line" "Postgres 16" "Postgres 18" "$MANUAL_PATH" "kubectl delete pod -n $ns $POSTGRES_POD"
+  assert_line_says "$ns" "$line" "Postgres 17" "Postgres 19" "$MANUAL_PATH" "kubectl delete pod -n $ns $POSTGRES_POD"
   assert_volume_unchanged "$ns" "$FINGERPRINT"
-  DATA16_REFUSED=1
+  DATA17_REFUSED=1
   return $?
 }
 
 pinning_to_data_major_starts_without_other_step() {
-  local ns="$DATA16_NS" old_uid
-  if [[ -z "$DATA16_REFUSED" ]]; then two_majors_behind_refuses_and_touches_nothing; fi
+  local ns="$DATA17_NS" old_uid
+  if [[ -z "$DATA17_REFUSED" ]]; then two_majors_behind_refuses_and_touches_nothing; fi
   old_uid="$(pod_uid "$ns")"
 
-  upgrade_to_new_chart "$ns" --set postgresql.image=postgres:16
+  upgrade_to_new_chart "$ns" --set postgresql.image=postgres:17
   delete_stuck_pod "$ns"
 
   wait_pod_replaced "$ns" "$old_uid"
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 16
+  assert_server_major "$ns" 17
   assert_upgrade_log_says "$ns" "$NOTHING_TO_UPGRADE"
   assert_marker_row "$ns"
   return $?
@@ -1104,44 +1183,12 @@ stopped_database_cleanup_as_documented() {
 }
 
 given_old_copy_removed() {
-  if [[ -z "$CLEANED_COUNTS" ]]; then cleanup_then_rollback_refuses_empty_database; fi
+  if [[ -z "$CLEANED_COUNTS" ]]; then cleanup_then_rollback_refuses_and_touches_nothing; fi
   return $?
 }
 
-postgres_restarts() {
-  local ns="$1"
-  pod_field "$ns" '{.status.containerStatuses[?(@.name=="postgres")].restartCount}'
-  return $?
-}
-
-# After $3, a rollback to chart 0.1.17, its Postgres $2 finds pgdata holding only the placeholder and fails
-# on it again and again rather than creating an empty database there. Waits for that, prints the line of
-# its log that says so, and checks pgdata still holds the placeholder alone.
-assert_rolled_back_postgres_fails_on_placeholder() {
-  local ns="$1" major="$2" rollback="$3" deadline log=""
-  deadline=$((SECONDS + WAIT_SECONDS))
-  until [[ "$(postgres_restarts "$ns")" -ge 1 ]] 2>/dev/null; do
-    [[ $SECONDS -lt $deadline ]] || { dump_diagnostics "$ns"; fail "Postgres $major in $ns neither failed nor restarted after $rollback"; }
-    sleep 2
-  done
-  assert_not_ready "$ns" "the database in $ns became Ready after $rollback"
-  # The container restarts every few seconds, so its last run's log is read from whichever of the current
-  # and previous container still has it.
-  deadline=$((SECONDS + 120))
-  until grep -qF "exists but is not empty" <<<"$log"; do
-    [[ $SECONDS -lt $deadline ]] \
-      || { dump_diagnostics "$ns"; fail "the rolled-back database log in $ns does not say the data folder is not empty"; }
-    log="$(kubectl -n "$ns" logs "$POSTGRES_POD" -c postgres 2>/dev/null || true; kubectl -n "$ns" logs "$POSTGRES_POD" -c postgres --previous 2>/dev/null || true)"
-    sleep 1
-  done
-  echo "  $(grep -F "exists but is not empty" <<<"$log" | head -1)"
-  [[ "$(on_volume "$ns" 'ls -1A /volume/pgdata')" == "UPGRADED-TO-18-see-kubernetes-docs" ]] \
-    || fail "$rollback in $ns created something in pgdata"
-  return $?
-}
-
-cleanup_then_rollback_refuses_empty_database() {
-  local ns="$CLEANED_NS" counts before_revision old_uid
+cleanup_then_rollback_refuses_and_touches_nothing() {
+  local ns="$CLEANED_NS" counts before_revision old_uid line
   install_with_data "$ns"
   before_revision="$(current_revision "$ns")"
   counts="$(public_row_counts "$ns")"
@@ -1149,19 +1196,24 @@ cleanup_then_rollback_refuses_empty_database() {
   assert_carried_across "$ns" "$counts"
 
   remove_old_copy_as_documented "$ns"
-  [[ "$(in_postgres "$ns" ls -1A "$MOUNT/pgdata")" == "UPGRADED-TO-18-see-kubernetes-docs" ]] \
+  [[ "$(in_postgres "$ns" ls -1A "$MOUNT/pgdata")" == "UPGRADED-TO-19-see-kubernetes-docs" ]] \
     || fail "pgdata in $ns holds more than the placeholder after the documented cleanup"
   restart_database "$ns"
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 18
-  assert_data_directory "$ns" pgdata-18
-  echo "  a restart after the cleanup starts Postgres 18 on pgdata-18"
+  assert_server_major "$ns" 19
+  assert_data_directory "$ns" pgdata-19
+  echo "  a restart after the cleanup starts Postgres 19 on pgdata-19"
 
-  old_uid="$(pod_uid "$ns")"
+  stop_database "$ns"
+  FINGERPRINT="$(volume_fingerprint "$ns")"
   helm rollback "$RELEASE" "$before_revision" -n "$ns" >/dev/null
+  start_database "$ns"
 
-  wait_pod_replaced "$ns" "$old_uid"
-  assert_rolled_back_postgres_fails_on_placeholder "$ns" 17 "the rollback"
+  line="$(refusal_line "$ns")"
+  echo "  $line"
+  assert_line_says "$ns" "$line" "refusing to start Postgres 18" "the data is Postgres 19, in pgdata-19" \
+    "no Postgres 18 copy of it is left to start on" "kubectl delete pod -n $ns $POSTGRES_POD"
+  assert_volume_unchanged "$ns" "$FINGERPRINT"
 
   old_uid="$(pod_uid "$ns")"
   upgrade_to_new_chart "$ns"
@@ -1177,11 +1229,11 @@ newer_data_without_kept_copy_refuses() {
   local ns="$CLEANED_NS" line
   given_old_copy_removed
 
-  fingerprint_then_upgrade "$ns" --set postgresql.image=postgres:17-trixie
+  fingerprint_then_upgrade "$ns" --set postgresql.image=postgres:18-trixie
 
   line="$(refusal_line "$ns")"
   echo "  $line"
-  assert_line_says "$ns" "$line" "refusing to start Postgres 17" "the data is Postgres 18"
+  assert_line_says "$ns" "$line" "refusing to start Postgres 18" "the data is Postgres 19"
   assert_volume_unchanged "$ns" "$FINGERPRINT"
   return $?
 }
@@ -1242,9 +1294,9 @@ interrupted_upgrade_is_redone_from_start() {
   grep -qF -- "$DISCARDED_PARTIAL" <<<"$log" \
     || { dump_diagnostics "$ns"; fail "the start after the delete in $ns did not find a partial copy, so the delete did not land mid-copy"; }
   grep -qF -- "upgrade finished" <<<"$log" || { dump_diagnostics "$ns"; fail "the upgrade in $ns was not redone to the end"; }
-  assert_server_major "$ns" 18
-  assert_data_directory "$ns" pgdata-18
-  [[ "$(volume_entries "$ns" | tr '\n' ' ')" == "pgdata pgdata-18 " ]] \
+  assert_server_major "$ns" 19
+  assert_data_directory "$ns" pgdata-19
+  [[ "$(volume_entries "$ns" | tr '\n' ' ')" == "pgdata pgdata-19 " ]] \
     || fail "the volume in $ns holds $(volume_entries "$ns" | tr '\n' ' ')after the redone upgrade"
   wait_api_ready "$ns"
   assert_row_counts "$ns" "$counts"
@@ -1252,7 +1304,7 @@ interrupted_upgrade_is_redone_from_start() {
 
   stop_database "$ns"
   open_kept_copy "$ns"
-  [[ "$(public_row_counts "$ns" kept-copy)" == "$counts" ]] || fail "the kept Postgres 17 copy in $ns differs from before the upgrade"
+  [[ "$(public_row_counts "$ns" kept-copy)" == "$counts" ]] || fail "the kept Postgres 18 copy in $ns differs from before the upgrade"
   assert_marker_row "$ns" kept-copy
   close_kept_copy "$ns"
   return $?
@@ -1262,11 +1314,11 @@ foreign_upgrade_source_refuses_and_touches_nothing() {
   local ns="foreign-source" line
   install_with_data "$ns"
 
-  fingerprint_then_upgrade "$ns" --set postgresql.upgrade.image=postgres:17-alpine
+  fingerprint_then_upgrade "$ns" --set postgresql.upgrade.image=postgres:18-alpine
 
   line="$(refusal_line "$ns")"
   echo "  $line"
-  assert_line_says "$ns" "$line" "the Postgres 17 programs" "cannot run beside the Postgres 18 image"
+  assert_line_says "$ns" "$line" "the Postgres 18 programs" "cannot run beside the Postgres 19 image"
   assert_volume_unchanged "$ns" "$FINGERPRINT"
   return $?
 }
@@ -1320,14 +1372,14 @@ assert_stopped_cleanup_refuses() {
 
 # pgdata loses its control file while the database runs on pgdata-18. Every removal takes a copy's PG_VERSION
 # before anything else, so a pgdata that still has one did not lose the file to a removal: this is damage, and
-# without that file whether pgdata-18 is still current cannot be told. Putting the file back is the way out.
+# without that file whether pgdata-19 is still current cannot be told. Putting the file back is the way out.
 unreadable_original_copy_beside_upgraded_copy_is_refused() {
   local ns="unreadable-original" counts line
   install_with_data "$ns"
   counts="$(public_row_counts "$ns")"
   upgrade_to_new_chart "$ns"
   assert_carried_across "$ns" "$counts"
-  write_marker_table "$ns" upgrade_path_written_on_18
+  write_marker_table "$ns" upgrade_path_written_on_19
   counts="$(public_row_counts "$ns")"
   set_control_file_aside "$ns" pgdata
 
@@ -1337,7 +1389,7 @@ unreadable_original_copy_beside_upgraded_copy_is_refused() {
 
   line="$(refusal_line "$ns")"
   echo "  $line"
-  assert_unreadable_control_refusal "$ns" "$line" pgdata 17 pgdata-18
+  assert_unreadable_control_refusal "$ns" "$line" pgdata 18 pgdata-19
   assert_volume_unchanged "$ns" "$FINGERPRINT"
 
   assert_stopped_cleanup_refuses "$ns" pgdata
@@ -1345,16 +1397,16 @@ unreadable_original_copy_beside_upgraded_copy_is_refused() {
   put_control_file_back "$ns" pgdata
   start_database "$ns"
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 18
-  assert_data_directory "$ns" pgdata-18
+  assert_server_major "$ns" 19
+  assert_data_directory "$ns" pgdata-19
   wait_api_ready "$ns"
   assert_row_counts "$ns" "$counts"
   assert_marker_row "$ns"
   return $?
 }
 
-# After a rollback to chart 0.1.17, Postgres 17 runs on pgdata again, so pgdata holds the newest rows and
-# pgdata-18 is out of date, though it still counts as a copy. pgdata losing its control file then must never
+# After a rollback to chart 0.1.26, Postgres 18 runs on pgdata again, so pgdata holds the newest rows and
+# pgdata-19 is out of date, though it still counts as a copy. pgdata losing its control file then must never
 # lead the start or the cleanup to remove pgdata as an old copy.
 rolled_back_copy_without_control_file_keeps_its_rows() {
   local ns="unreadable-rolled-back" counts before_revision line
@@ -1365,9 +1417,9 @@ rolled_back_copy_without_control_file_keeps_its_rows() {
   assert_carried_across "$ns" "$counts"
   helm rollback "$RELEASE" "$before_revision" -n "$ns" >/dev/null
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 17
+  assert_server_major "$ns" 18
   assert_data_directory "$ns" pgdata
-  write_marker_table "$ns" upgrade_path_written_on_17_after_rollback
+  write_marker_table "$ns" upgrade_path_written_on_18_after_rollback
   stop_database "$ns"
   set_control_file_aside "$ns" pgdata
   FINGERPRINT="$(volume_fingerprint "$ns")"
@@ -1377,36 +1429,35 @@ rolled_back_copy_without_control_file_keeps_its_rows() {
 
   line="$(refusal_line "$ns")"
   echo "  $line"
-  assert_unreadable_control_refusal "$ns" "$line" pgdata 17 pgdata-18
+  assert_unreadable_control_refusal "$ns" "$line" pgdata 18 pgdata-19
   assert_volume_unchanged "$ns" "$FINGERPRINT"
 
   assert_stopped_cleanup_refuses "$ns" pgdata
 
   put_control_file_back "$ns" pgdata
-  open_kept_copy "$ns" postgres:17-trixie pgdata
-  [[ "$(marker_rows_in "$ns" upgrade_path_written_on_17_after_rollback kept-copy)" == "1" ]] \
-    || fail "the row written on Postgres 17 after the rollback in $ns is no longer in pgdata"
+  open_kept_copy "$ns" postgres:18-trixie pgdata
+  [[ "$(marker_rows_in "$ns" upgrade_path_written_on_18_after_rollback kept-copy)" == "1" ]] \
+    || fail "the row written on Postgres 18 after the rollback in $ns is no longer in pgdata"
   close_kept_copy "$ns"
-  echo "  pgdata still opens on Postgres 17 with the row written after the rollback"
+  echo "  pgdata still opens on Postgres 18 with the row written after the rollback"
   return
 }
 
 # --- group: chain, in the order the scenarios build on each other --------------------------------------
-# A Postgres 16 volume upgraded to 17 by the new chart pinned to 17, then to 18 by the chart's defaults,
-# because no Postgres 19 image exists yet.
+# A Postgres 17 volume upgraded to 18 by the new chart pinned to 18, then to 19 by the chart's defaults.
 
-readonly CHAIN_NS="chain-16-17"
-readonly CHAIN_PIN_17=(--set postgresql.image=postgres:17-trixie --set postgresql.upgrade.image=postgres:16-trixie)
-# The rollback and the pin-back leave the database on the Postgres 17 copy with the Postgres 18 copy out of
-# date beside it, and the cleanup leaves no Postgres 17 copy at all: volumes no later Given starts from, so
+readonly CHAIN_NS="chain-17-18"
+readonly CHAIN_PIN_18=(--set postgresql.image=postgres:18-trixie --set postgresql.upgrade.image=postgres:17-trixie)
+# The rollback and the pin-back leave the database on the Postgres 18 copy with the Postgres 19 copy out of
+# date beside it, and the cleanup leaves no Postgres 18 copy at all: volumes no later Given starts from, so
 # they clear every mark and the next scenario that needs an upgraded volume builds the namespace again from
 # the start.
 CHAIN_UPGRADED_ONCE=""
 CHAIN_UPGRADED_TWICE=""
 CHAIN_ROLLED_BACK_ONE_CHART=""
-CHAIN_REVISION_ON_16=""
 CHAIN_REVISION_ON_17=""
-CHAIN_COUNTS_ON_17=""
+CHAIN_REVISION_ON_18=""
+CHAIN_COUNTS_ON_18=""
 
 given_chain_upgraded_once() {
   if [[ -z "$CHAIN_UPGRADED_ONCE" ]]; then chain_first_upgrade_removes_nothing; fi
@@ -1473,58 +1524,51 @@ assert_nothing_removed() {
 assert_two_copies_beside_placeholder() {
   local ns="$1" entries
   entries="$(volume_entries "$ns" | tr '\n' ' ')"
-  [[ "$entries" == "pgdata pgdata-17 pgdata-18 " ]] \
-    || fail "the volume in $ns holds ${entries}rather than pgdata, pgdata-17 and pgdata-18"
+  [[ "$entries" == "pgdata pgdata-18 pgdata-19 " ]] \
+    || fail "the volume in $ns holds ${entries}rather than pgdata, pgdata-18 and pgdata-19"
   entries="$(in_postgres "$ns" ls -1A "$MOUNT/pgdata" | tr '\n' ' ')"
-  [[ "$entries" == "UPGRADED-TO-18-see-kubernetes-docs " ]] \
-    || fail "pgdata in $ns holds ${entries}rather than only the placeholder saying the data was upgraded to Postgres 18"
+  [[ "$entries" == "UPGRADED-TO-19-see-kubernetes-docs " ]] \
+    || fail "pgdata in $ns holds ${entries}rather than only the placeholder saying the data was upgraded to Postgres 19"
   return $?
 }
 
-# The one line the upgrade log carries about removing the Postgres 16 copy, checked for what it says about
+# The one line the upgrade log carries about removing the Postgres 17 copy, checked for what it says about
 # rolling back.
 removal_line() {
   local ns="$1" line
-  line="$(the_one_upgrade_log_line "$ns" "removed pgdata (Postgres 16)" "naming the removed pgdata (Postgres 16)")" || return 1
-  assert_line_says "$ns" "$line" "a rollback to a chart on Postgres 16 is no longer possible" \
-    "a rollback to the chart on Postgres 17 still is"
+  line="$(the_one_upgrade_log_line "$ns" "removed pgdata (Postgres 17)" "naming the removed pgdata (Postgres 17)")" || return 1
+  assert_line_says "$ns" "$line" "a rollback to a chart on Postgres 17 is no longer possible" \
+    "a rollback to the chart on Postgres 18 still is"
   echo "$line"
   return
 }
 
-# The type, mode, owner and content of every file of the two copies the database can still run on.
-copies_fingerprint() {
-  local ns="$1"
-  on_volume "$ns" 'cd /volume && find pgdata-17 pgdata-18 -printf "%y %m %u %g %p\n" | sort && find pgdata-17 pgdata-18 -type f -print0 | sort -z | xargs -0 -r sha256sum'
-  return $?
-}
-
-# The first link of the chain: 0.1.17 on Postgres 16, then the new chart pinned to 17 with 16 as the
+# The first link of the chain: 0.1.26 on Postgres 17, then the new chart pinned to 18 with 17 as the
 # upgrade source. It must behave exactly as a first upgrade always has.
 chain_first_upgrade_removes_nothing() {
   local ns="$CHAIN_NS" counts
-  install_with_data "$ns" --set postgresql.image=postgres:16-trixie
-  CHAIN_REVISION_ON_16="$(current_revision "$ns")"
+  install_with_data "$ns" --set postgresql.image=postgres:17-trixie
+  CHAIN_REVISION_ON_17="$(current_revision "$ns")"
   CHAIN_ROLLED_BACK_ONE_CHART=""
   counts="$(public_row_counts "$ns")"
 
-  upgrade_to_new_chart "$ns" "${CHAIN_PIN_17[@]}"
-  CHAIN_REVISION_ON_17="$(current_revision "$ns")"
+  upgrade_to_new_chart "$ns" "${CHAIN_PIN_18[@]}"
+  CHAIN_REVISION_ON_18="$(current_revision "$ns")"
 
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 17
-  assert_data_directory "$ns" pgdata-17
+  assert_server_major "$ns" 18
+  assert_data_directory "$ns" pgdata-18
   wait_api_ready "$ns"
   assert_row_counts "$ns" "$counts"
   assert_marker_row "$ns"
-  assert_upgrade_log_says "$ns" "upgrading the Postgres 16 data in pgdata to Postgres 17 in pgdata-17; pgdata is kept as it is"
+  assert_upgrade_log_says "$ns" "upgrading the Postgres 17 data in pgdata to Postgres 18 in pgdata-18; pgdata is kept as it is"
   assert_nothing_removed "$ns"
-  assert_note_names_source "$ns" pgdata-17 16 pgdata
+  assert_note_names_source "$ns" pgdata-18 17 pgdata
 
   stop_database "$ns"
-  open_kept_copy "$ns" postgres:16-trixie pgdata
+  open_kept_copy "$ns" postgres:17-trixie pgdata
   [[ "$(public_row_counts "$ns" kept-copy)" == "$counts" ]] \
-    || fail "the kept Postgres 16 copy in $ns no longer holds the recorded row counts"
+    || fail "the kept Postgres 17 copy in $ns no longer holds the recorded row counts"
   close_kept_copy "$ns"
   start_database "$ns"
   wait_postgres_ready "$ns"
@@ -1536,26 +1580,26 @@ chain_first_upgrade_removes_nothing() {
 chain_second_upgrade_keeps_every_row() {
   local ns="$CHAIN_NS" counts line
   given_chain_upgraded_once
-  write_marker_table "$ns" upgrade_path_written_on_17
+  write_marker_table "$ns" upgrade_path_written_on_18
   counts="$(public_row_counts "$ns")"
-  CHAIN_COUNTS_ON_17="$counts"
+  CHAIN_COUNTS_ON_18="$counts"
 
   upgrade_to_new_chart "$ns" --reset-values
 
   assert_carried_across "$ns" "$counts"
-  assert_data_directory "$ns" pgdata-18
-  [[ "$(marker_rows_in "$ns" upgrade_path_written_on_17)" == "1" ]] \
-    || fail "the row written on Postgres 17 in $ns did not reach Postgres 18"
-  line="$(the_one_upgrade_log_line "$ns" "$UPGRADING_17_TO_18" \
-    "naming pgdata-17 as source and pgdata-18 as target")"
+  assert_data_directory "$ns" pgdata-19
+  [[ "$(marker_rows_in "$ns" upgrade_path_written_on_18)" == "1" ]] \
+    || fail "the row written on Postgres 18 in $ns did not reach Postgres 19"
+  line="$(the_one_upgrade_log_line "$ns" "$UPGRADING_18_TO_19" \
+    "naming pgdata-18 as source and pgdata-19 as target")"
   echo "  $line"
-  grep -qF "pgdata-17 is kept" <<<"$line" || fail "the upgrade line in $ns does not say pgdata-17 is kept: $line"
-  assert_note_names_source "$ns" pgdata-18 17 pgdata-17
+  grep -qF "pgdata-18 is kept" <<<"$line" || fail "the upgrade line in $ns does not say pgdata-18 is kept: $line"
+  assert_note_names_source "$ns" pgdata-19 18 pgdata-18
   CHAIN_UPGRADED_TWICE=1
   return $?
 }
 
-# The kept copy is opened while the database runs on pgdata-18: nothing runs on pgdata-17, and the copy is
+# The kept copy is opened while the database runs on pgdata-19: nothing runs on pgdata-18, and the copy is
 # taken from a read-only mount.
 chain_second_upgrade_removes_copy_before_last() {
   local ns="$CHAIN_NS" line
@@ -1564,11 +1608,11 @@ chain_second_upgrade_removes_copy_before_last() {
   assert_two_copies_beside_placeholder "$ns"
   line="$(removal_line "$ns")"
   echo "  $line"
-  open_kept_copy "$ns" postgres:17-trixie pgdata-17
-  [[ "$(public_row_counts "$ns" kept-copy)" == "$CHAIN_COUNTS_ON_17" ]] \
-    || fail "the kept Postgres 17 copy in $ns no longer holds the rows it had before the second upgrade"
-  [[ "$(marker_rows_in "$ns" upgrade_path_written_on_17 kept-copy)" == "1" ]] \
-    || fail "the kept Postgres 17 copy in $ns lacks the row written on Postgres 17"
+  open_kept_copy "$ns" postgres:18-trixie pgdata-18
+  [[ "$(public_row_counts "$ns" kept-copy)" == "$CHAIN_COUNTS_ON_18" ]] \
+    || fail "the kept Postgres 18 copy in $ns no longer holds the rows it had before the second upgrade"
+  [[ "$(marker_rows_in "$ns" upgrade_path_written_on_18 kept-copy)" == "1" ]] \
+    || fail "the kept Postgres 18 copy in $ns lacks the row written on Postgres 18"
   close_kept_copy "$ns"
   return $?
 }
@@ -1595,8 +1639,8 @@ chain_restart_after_second_upgrade_does_nothing() {
   [[ $((delay - baseline)) -lt 5000 ]] \
     || fail "the database in $ns started ${delay} ms after its pod was created, ${baseline} ms on a fresh install"
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 18
-  assert_data_directory "$ns" pgdata-18
+  assert_server_major "$ns" 19
+  assert_data_directory "$ns" pgdata-19
   assert_row_counts "$ns" "$counts"
   return $?
 }
@@ -1604,43 +1648,43 @@ chain_restart_after_second_upgrade_does_nothing() {
 chain_rollback_one_chart_starts_previous_major_and_warns() {
   local ns="$CHAIN_NS"
   given_chain_upgraded_twice
-  write_marker_table "$ns" upgrade_path_on_18_before_rollback
+  write_marker_table "$ns" upgrade_path_on_19_before_rollback
 
-  helm rollback "$RELEASE" "$CHAIN_REVISION_ON_17" -n "$ns" >/dev/null
+  helm rollback "$RELEASE" "$CHAIN_REVISION_ON_18" -n "$ns" >/dev/null
   forget_chain_volume
 
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 17
-  assert_data_directory "$ns" pgdata-17
-  [[ "$(marker_rows_in "$ns" upgrade_path_written_on_17)" == "1" ]] \
-    || fail "the row written on Postgres 17 before the second upgrade in $ns is missing after the rollback"
-  [[ "$(table_count "$ns" upgrade_path_on_18_before_rollback)" == "0" ]] \
-    || fail "the row written on Postgres 18 in $ns is there after the rollback to Postgres 17"
-  assert_newer_copy_warning "$ns" 18
+  assert_server_major "$ns" 18
+  assert_data_directory "$ns" pgdata-18
+  [[ "$(marker_rows_in "$ns" upgrade_path_written_on_18)" == "1" ]] \
+    || fail "the row written on Postgres 18 before the second upgrade in $ns is missing after the rollback"
+  [[ "$(table_count "$ns" upgrade_path_on_19_before_rollback)" == "0" ]] \
+    || fail "the row written on Postgres 19 in $ns is there after the rollback to Postgres 18"
+  assert_newer_copy_warning "$ns" 19
   wait_api_ready "$ns"
   CHAIN_ROLLED_BACK_ONE_CHART=1
   return $?
 }
 
-# Redone from pgdata-17, the upgrade leaves the same volume as the second upgrade did, so the scenarios
+# Redone from pgdata-18, the upgrade leaves the same volume as the second upgrade did, so the scenarios
 # after it start from it as from that upgrade.
 chain_upgrade_again_after_one_chart_rollback_starts_afresh() {
   local ns="$CHAIN_NS"
   given_chain_rolled_back_one_chart
-  write_marker_table "$ns" upgrade_path_on_17_after_rollback
+  write_marker_table "$ns" upgrade_path_on_18_after_rollback
 
   upgrade_to_new_chart "$ns" --reset-values
   CHAIN_ROLLED_BACK_ONE_CHART=""
 
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 18
-  assert_data_directory "$ns" pgdata-18
-  assert_upgrade_log_says "$ns" "$UPGRADING_17_TO_18"
-  assert_upgrade_log_says "$ns" "pgdata-18 is out of date"
-  [[ "$(marker_rows_in "$ns" upgrade_path_on_17_after_rollback)" == "1" ]] \
-    || fail "the row written on Postgres 17 after the rollback in $ns did not reach Postgres 18"
-  [[ "$(table_count "$ns" upgrade_path_on_18_before_rollback)" == "0" ]] \
-    || fail "the row written on Postgres 18 before the rollback in $ns came back"
+  assert_server_major "$ns" 19
+  assert_data_directory "$ns" pgdata-19
+  assert_upgrade_log_says "$ns" "$UPGRADING_18_TO_19"
+  assert_upgrade_log_says "$ns" "pgdata-19 is out of date"
+  [[ "$(marker_rows_in "$ns" upgrade_path_on_18_after_rollback)" == "1" ]] \
+    || fail "the row written on Postgres 18 after the rollback in $ns did not reach Postgres 19"
+  [[ "$(table_count "$ns" upgrade_path_on_19_before_rollback)" == "0" ]] \
+    || fail "the row written on Postgres 19 before the rollback in $ns came back"
   assert_marker_row "$ns"
   assert_nothing_removed "$ns"
   assert_two_copies_beside_placeholder "$ns"
@@ -1663,36 +1707,36 @@ pin_image_and_replace_pod() {
 chain_pin_back_one_major_starts_kept_copy_and_warns() {
   local ns="$CHAIN_NS"
   given_chain_upgraded_twice
-  write_marker_table "$ns" upgrade_path_on_18_before_pin
+  write_marker_table "$ns" upgrade_path_on_19_before_pin
 
-  pin_image_and_replace_pod "$ns" postgres:17-trixie
+  pin_image_and_replace_pod "$ns" postgres:18-trixie
   forget_chain_volume
 
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 17
-  assert_data_directory "$ns" pgdata-17
+  assert_server_major "$ns" 18
+  assert_data_directory "$ns" pgdata-18
   assert_marker_row "$ns"
-  [[ "$(table_count "$ns" upgrade_path_on_18_before_pin)" == "0" ]] \
-    || fail "the row written on Postgres 18 in $ns is there after pinning to Postgres 17"
-  assert_newer_copy_warning "$ns" 18
+  [[ "$(table_count "$ns" upgrade_path_on_19_before_pin)" == "0" ]] \
+    || fail "the row written on Postgres 19 in $ns is there after pinning to Postgres 18"
+  assert_newer_copy_warning "$ns" 19
   wait_api_ready "$ns"
   return $?
 }
 
 # The refusal line says to set the image back and delete the pod; doing so ends the scenario, so the volume is
-# on Postgres 18 again for the scenarios after it.
+# on Postgres 19 again for the scenarios after it.
 chain_pin_back_two_majors_refuses_and_touches_nothing() {
   local ns="$CHAIN_NS" line old_uid
   given_chain_upgraded_twice
 
-  fingerprint_then_upgrade "$ns" --set postgresql.image=postgres:16-trixie
+  fingerprint_then_upgrade "$ns" --set postgresql.image=postgres:17-trixie
 
   line="$(refusal_line "$ns")"
   echo "  $line"
-  assert_line_says "$ns" "$line" "refusing to start Postgres 16" \
-    "the data is Postgres 18, in pgdata-18, which is newer than this image" \
-    "no Postgres 16 copy of it is left to start on" \
-    "set postgresql.image back to Postgres 18 or remove the pin on it" \
+  assert_line_says "$ns" "$line" "refusing to start Postgres 17" \
+    "the data is Postgres 19, in pgdata-19, which is newer than this image" \
+    "no Postgres 17 copy of it is left to start on" \
+    "set postgresql.image back to Postgres 19 or remove the pin on it" \
     "kubectl delete pod -n $ns $POSTGRES_POD"
   assert_volume_unchanged "$ns" "$FINGERPRINT"
 
@@ -1701,26 +1745,28 @@ chain_pin_back_two_majors_refuses_and_touches_nothing() {
   delete_stuck_pod "$ns"
   wait_pod_replaced "$ns" "$old_uid"
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 18
-  assert_data_directory "$ns" pgdata-18
+  assert_server_major "$ns" 19
+  assert_data_directory "$ns" pgdata-19
   return $?
 }
 
-chain_rollback_two_charts_fails_loudly() {
-  local ns="$CHAIN_NS" counts copies old_uid
+# Chart 0.1.26 runs the same upgrade step, so two charts back it finds no Postgres 17 copy left to start on.
+chain_rollback_two_charts_refuses_and_touches_nothing() {
+  local ns="$CHAIN_NS" counts line old_uid
   given_chain_upgraded_twice
   counts="$(public_row_counts "$ns")"
   stop_database "$ns"
-  copies="$(copies_fingerprint "$ns")"
+  FINGERPRINT="$(volume_fingerprint "$ns")"
 
-  helm rollback "$RELEASE" "$CHAIN_REVISION_ON_16" -n "$ns" >/dev/null
+  helm rollback "$RELEASE" "$CHAIN_REVISION_ON_17" -n "$ns" >/dev/null
   start_database "$ns"
 
-  wait_pod_replaced "$ns" ""
-  assert_rolled_back_postgres_fails_on_placeholder "$ns" 16 "the rollback to chart 0.1.17"
-  [[ "$(copies_fingerprint "$ns")" == "$copies" ]] \
-    || fail "the rollback to chart 0.1.17 in $ns changed pgdata-17 or pgdata-18"
-  echo "  pgdata-17 and pgdata-18 unchanged: $(sha256sum <<<"$copies" | cut -c1-16)"
+  line="$(refusal_line "$ns")"
+  echo "  $line"
+  assert_line_says "$ns" "$line" "refusing to start Postgres 17" \
+    "the data is Postgres 19, in pgdata-19, which is newer than this image" \
+    "no Postgres 17 copy of it is left to start on" "kubectl delete pod -n $ns $POSTGRES_POD"
+  assert_volume_unchanged "$ns" "$FINGERPRINT"
 
   old_uid="$(pod_uid "$ns")"
   upgrade_to_new_chart "$ns" --reset-values
@@ -1728,7 +1774,7 @@ chain_rollback_two_charts_fails_loudly() {
 
   wait_pod_replaced "$ns" "$old_uid"
   assert_carried_across "$ns" "$counts"
-  assert_data_directory "$ns" pgdata-18
+  assert_data_directory "$ns" pgdata-19
   return $?
 }
 
@@ -1750,73 +1796,73 @@ chain_cleanup_removes_every_older_copy_and_reruns() {
   output="$(remove_old_copy_as_documented "$ns")"
   forget_chain_volume
   echo "  $output"
-  assert_placeholder_beside "$ns" UPGRADED-TO-18-see-kubernetes-docs pgdata-18
+  assert_placeholder_beside "$ns" UPGRADED-TO-19-see-kubernetes-docs pgdata-19
 
   output="$(remove_old_copy_as_documented "$ns")"
   echo "  run again: $output"
   grep -qF -- "nothing to remove" <<<"$output" || fail "the cleanup run again in $ns did not say it had nothing to remove: $output"
-  assert_placeholder_beside "$ns" UPGRADED-TO-18-see-kubernetes-docs pgdata-18
+  assert_placeholder_beside "$ns" UPGRADED-TO-19-see-kubernetes-docs pgdata-19
 
   restart_database "$ns"
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 18
-  assert_data_directory "$ns" pgdata-18
+  assert_server_major "$ns" 19
+  assert_data_directory "$ns" pgdata-19
   wait_api_ready "$ns"
   assert_row_counts "$ns" "$counts"
   assert_marker_row "$ns"
   return $?
 }
 
-# The start after $2 found pgdata-18 current: it upgraded nothing and started on pgdata-18 as it was.
+# The start after $2 found pgdata-19 current: it upgraded nothing and started on pgdata-19 as it was.
 assert_started_without_upgrading() {
   local ns="$1" what="$2" log
   log="$(upgrade_log "$ns")"
   grep -qF -- "$NOTHING_TO_UPGRADE" <<<"$log" \
-    || { dump_diagnostics "$ns"; fail "the start after $what in $ns did not start on pgdata-18 as it was"; }
+    || { dump_diagnostics "$ns"; fail "the start after $what in $ns did not start on pgdata-19 as it was"; }
   ! grep -qF -- "upgrading the Postgres" <<<"$log" || fail "the start after $what in $ns upgraded again"
   return $?
 }
 
-# The cleanup is cut off as a removal leaves it once it has started on the Postgres 17 copy: the placeholder
-# the second upgrade left is in pgdata, and pgdata-17 has lost PG_VERSION, its first file to go. A start does
-# not finish what only the cleanup takes, so pgdata-17 is still there until the cleanup runs again.
+# The cleanup is cut off as a removal leaves it once it has started on the Postgres 18 copy: the placeholder
+# the second upgrade left is in pgdata, and pgdata-18 has lost PG_VERSION, its first file to go. A start does
+# not finish what only the cleanup takes, so pgdata-18 is still there until the cleanup runs again.
 chain_cut_off_cleanup_is_finished_by_running_again() {
   local ns="$CHAIN_NS" counts output
   given_chain_upgraded_twice
   counts="$(public_row_counts "$ns")"
-  in_postgres "$ns" test -e "$MOUNT/pgdata/UPGRADED-TO-18-see-kubernetes-docs" \
+  in_postgres "$ns" test -e "$MOUNT/pgdata/UPGRADED-TO-19-see-kubernetes-docs" \
     || fail "pgdata in $ns holds no placeholder after the second upgrade"
-  in_postgres "$ns" rm "$MOUNT/pgdata-17/PG_VERSION"
+  in_postgres "$ns" rm "$MOUNT/pgdata-18/PG_VERSION"
   forget_chain_volume
 
   restart_database "$ns"
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 18
-  assert_data_directory "$ns" pgdata-18
+  assert_server_major "$ns" 19
+  assert_data_directory "$ns" pgdata-19
   assert_started_without_upgrading "$ns" "the cut-off cleanup"
   wait_api_ready "$ns"
   assert_row_counts "$ns" "$counts"
   assert_marker_row "$ns"
-  [[ "$(volume_entries "$ns" | tr '\n' ' ')" == "pgdata pgdata-17 pgdata-18 " ]] \
-    || fail "the start after the cut-off cleanup in $ns left $(volume_entries "$ns" | tr '\n' ' ')rather than the half-removed pgdata-17 for the cleanup"
+  [[ "$(volume_entries "$ns" | tr '\n' ' ')" == "pgdata pgdata-18 pgdata-19 " ]] \
+    || fail "the start after the cut-off cleanup in $ns left $(volume_entries "$ns" | tr '\n' ' ')rather than the half-removed pgdata-18 for the cleanup"
 
   output="$(remove_old_copy_as_documented "$ns")"
   echo "  $output"
-  assert_placeholder_beside "$ns" UPGRADED-TO-18-see-kubernetes-docs pgdata-18
+  assert_placeholder_beside "$ns" UPGRADED-TO-19-see-kubernetes-docs pgdata-19
   return $?
 }
 
-# A Postgres 16 volume upgraded once to 17 by the new chart, in a namespace of its own. Any extra
+# A Postgres 17 volume upgraded once to 18 by the new chart, in a namespace of its own. Any extra
 # arguments are a command run against the namespace while it is still on Postgres 16.
-upgrade_16_to_17_in() {
+upgrade_17_to_18_in() {
   local ns="$1"
-  install_with_data "$ns" --set postgresql.image=postgres:16-trixie
+  install_with_data "$ns" --set postgresql.image=postgres:17-trixie
   if [[ $# -gt 1 ]]; then
     "${@:2}" "$ns"
   fi
-  upgrade_to_new_chart "$ns" "${CHAIN_PIN_17[@]}"
+  upgrade_to_new_chart "$ns" "${CHAIN_PIN_18[@]}"
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 17
+  assert_server_major "$ns" 18
   wait_api_ready "$ns"
   return $?
 }
@@ -1852,21 +1898,21 @@ freeze_once_removal_starts() {
   return $?
 }
 
-# The one line the upgrade log carries about finishing the removal of the Postgres 16 copy. A removal cut
+# The one line the upgrade log carries about finishing the removal of the Postgres 17 copy. A removal cut
 # off before PG_VERSION went still names its major; one cut off after can only name the folder.
 finishing_line() {
   local ns="$1" line
   line="$(the_one_upgrade_log_line "$ns" "finished removing" "saying it finished removing a copy")" || return 1
-  [[ "$line" =~ finished\ removing\ (pgdata\ \(Postgres\ 16\)|what\ was\ left\ of\ pgdata)[,\;] ]] \
-    || fail "the finishing line in $ns names something other than the Postgres 16 copy in pgdata: $line"
+  [[ "$line" =~ finished\ removing\ (pgdata\ \(Postgres\ 17\)|what\ was\ left\ of\ pgdata)[,\;] ]] \
+    || fail "the finishing line in $ns names something other than the Postgres 17 copy in pgdata: $line"
   echo "$line"
   return
 }
 
 chain_interrupted_removal_is_finished_by_next_start() {
   local ns="chain-interrupted-removal" counts entries line
-  upgrade_16_to_17_in "$ns" seed_bulk_data
-  write_marker_table "$ns" upgrade_path_written_on_17
+  upgrade_17_to_18_in "$ns" seed_bulk_data
+  write_marker_table "$ns" upgrade_path_written_on_18
   counts="$(public_row_counts "$ns")"
 
   upgrade_to_new_chart "$ns" --reset-values
@@ -1874,15 +1920,15 @@ chain_interrupted_removal_is_finished_by_next_start() {
   kubectl -n "$ns" scale statefulset "$POSTGRES_STATEFULSET" --replicas=0 >/dev/null
   kubectl -n "$ns" delete pod "$POSTGRES_POD" --grace-period=1 --ignore-not-found --wait >/dev/null
 
-  entries="$(on_volume "$ns" 'ls -1A /volume | tr "\n" " "; echo; ls -1A /volume/pgdata | grep -vx UPGRADED-TO-18-see-kubernetes-docs | tr "\n" " "; echo; ls /volume/pgdata/UPGRADED-TO-18-see-kubernetes-docs')"
+  entries="$(on_volume "$ns" 'ls -1A /volume | tr "\n" " "; echo; ls -1A /volume/pgdata | grep -vx UPGRADED-TO-19-see-kubernetes-docs | tr "\n" " "; echo; ls /volume/pgdata/UPGRADED-TO-19-see-kubernetes-docs')"
   echo "  cut off with: ${entries//$'\n'/ | }"
-  [[ "$entries" =~ ^pgdata\ pgdata-17\ pgdata-18\ $'\n'[^$'\n']+$'\n'/volume/pgdata/UPGRADED-TO-18-see-kubernetes-docs$ ]] \
+  [[ "$entries" =~ ^pgdata\ pgdata-18\ pgdata-19\ $'\n'[^$'\n']+$'\n'/volume/pgdata/UPGRADED-TO-19-see-kubernetes-docs$ ]] \
     || fail "the delete in $ns did not land mid-removal: the volume holds $entries"
 
   start_database "$ns"
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 18
-  assert_data_directory "$ns" pgdata-18
+  assert_server_major "$ns" 19
+  assert_data_directory "$ns" pgdata-19
   assert_started_without_upgrading "$ns" "the cut-off removal"
   line="$(finishing_line "$ns")"
   echo "  $line"
@@ -1896,13 +1942,13 @@ chain_interrupted_removal_is_finished_by_next_start() {
 # The database is held at no replicas while the frozen pod goes, so the volume can be read as the
 # interrupted upgrade left it before the next start redoes the upgrade.
 chain_interrupted_second_upgrade_removes_nothing() {
-  local ns="chain-interrupted-copy" counts_on_16 counts entries log finished removed copying
-  install_with_data "$ns" --set postgresql.image=postgres:16-trixie
+  local ns="chain-interrupted-copy" counts_on_17 counts entries log finished removed copying
+  install_with_data "$ns" --set postgresql.image=postgres:17-trixie
   seed_bulk_data "$ns"
-  counts_on_16="$(public_row_counts "$ns")"
-  upgrade_to_new_chart "$ns" "${CHAIN_PIN_17[@]}"
+  counts_on_17="$(public_row_counts "$ns")"
+  upgrade_to_new_chart "$ns" "${CHAIN_PIN_18[@]}"
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 17
+  assert_server_major "$ns" 18
   wait_api_ready "$ns"
   counts="$(public_row_counts "$ns")"
 
@@ -1915,30 +1961,30 @@ chain_interrupted_second_upgrade_removes_nothing() {
   kubectl -n "$ns" delete pod "$POSTGRES_POD" --grace-period=1 --wait >/dev/null
 
   entries="$(on_volume "$ns" 'cat /volume/pgdata/PG_VERSION; ls -1A /volume | tr "\n" " "')"
-  [[ "$entries" == $'16\npgdata pgdata-17 pgdata-18.partial ' ]] \
-    || fail "the interrupted upgrade in $ns left $entries rather than the Postgres 16 pgdata, pgdata-17 and an unfinished pgdata-18.partial"
-  open_kept_copy "$ns" postgres:16-trixie pgdata
-  [[ "$(public_row_counts "$ns" kept-copy)" == "$counts_on_16" ]] \
-    || fail "the original Postgres 16 copy in $ns no longer holds the recorded row counts after the interrupted upgrade"
+  [[ "$entries" == $'17\npgdata pgdata-18 pgdata-18.partial ' ]] \
+    || fail "the interrupted upgrade in $ns left $entries rather than the Postgres 17 pgdata, pgdata-18 and an unfinished pgdata-18.partial"
+  open_kept_copy "$ns" postgres:17-trixie pgdata
+  [[ "$(public_row_counts "$ns" kept-copy)" == "$counts_on_17" ]] \
+    || fail "the original Postgres 17 copy in $ns no longer holds the recorded row counts after the interrupted upgrade"
   close_kept_copy "$ns"
-  echo "  after the interruption pgdata still opens on Postgres 16 with every row"
+  echo "  after the interruption pgdata still opens on Postgres 17 with every row"
 
   start_database "$ns"
   wait_postgres_ready "$ns"
   log="$(upgrade_log "$ns")"
   grep -qF -- "$DISCARDED_PARTIAL" <<<"$log" \
     || { dump_diagnostics "$ns"; fail "the start after the delete in $ns did not find a partial copy, so the delete did not land mid-copy"; }
-  grep -qF -- "$UPGRADING_17_TO_18" <<<"$log" \
-    || { dump_diagnostics "$ns"; fail "the next start in $ns did not begin the upgrade again from pgdata-17"; }
-  assert_server_major "$ns" 18
-  assert_data_directory "$ns" pgdata-18
+  grep -qF -- "$UPGRADING_18_TO_19" <<<"$log" \
+    || { dump_diagnostics "$ns"; fail "the next start in $ns did not begin the upgrade again from pgdata-18"; }
+  assert_server_major "$ns" 19
+  assert_data_directory "$ns" pgdata-19
   wait_api_ready "$ns"
   assert_row_counts "$ns" "$counts"
   assert_marker_row "$ns"
   finished="$(grep -nF "upgrade finished" <<<"$log" | cut -d: -f1 || true)"
-  removed="$(grep -nF "removed pgdata (Postgres 16)" <<<"$log" | cut -d: -f1 || true)"
+  removed="$(grep -nF "removed pgdata (Postgres 17)" <<<"$log" | cut -d: -f1 || true)"
   [[ -n "$finished" && -n "$removed" && "$removed" -gt "$finished" ]] \
-    || { dump_diagnostics "$ns"; fail "the Postgres 16 copy in $ns was not removed after the redone upgrade finished"; }
+    || { dump_diagnostics "$ns"; fail "the Postgres 17 copy in $ns was not removed after the redone upgrade finished"; }
   echo "  $(sed -n "${removed}p" <<<"$log")"
   assert_two_copies_beside_placeholder "$ns"
   return $?
@@ -1948,32 +1994,32 @@ readonly CHAIN_SMALL_NS="chain-small-volume"
 readonly STOPPED_CLEANUP_DOCS="$DOCS_PAGE#removing-old-copies-while-the-database-is-stopped"
 
 # Shrinks the tmpfs under a volume upgraded once so that the next copy does not fit beside the two it
-# holds, by half the room the Postgres 16 copy takes, while the first upgrade, which needed $2 MiB in all,
-# would still have fitted. Removing the Postgres 16 copy then frees enough for the next copy.
+# holds, by half the room the Postgres 17 copy takes, while the first upgrade, which needed $2 MiB in all,
+# would still have fitted. Removing the Postgres 17 copy then frees enough for the next copy.
 shrink_below_next_copy() {
   local ns="$1" first_needed_mib="$2" used old_mib needed small_mib
   used="$(volume_used_mib "$ns")"
   old_mib=$(($(in_postgres "$ns" du -sk "$MOUNT/pgdata" | cut -f1) / 1024))
-  needed="$(copy_needs_mib "$ns" pgdata-17)"
+  needed="$(copy_needs_mib "$ns" pgdata-18)"
   small_mib=$((used + needed - old_mib / 2))
   [[ $small_mib -ge $first_needed_mib ]] \
     || fail "a ${small_mib} MiB volume in $ns would not have held the first upgrade, which needed ${first_needed_mib} MiB"
   resize_small_volume "$ns" "$small_mib"
   [[ "$(mount_size_mib "$ns")" == "$small_mib" ]] \
     || fail "the database in $ns sees a ${MOUNT} of $(mount_size_mib "$ns") MiB, expected the ${small_mib} MiB tmpfs"
-  echo "  volume: the first upgrade needed ${first_needed_mib} MiB in all; now ${used} MiB used, the Postgres 16 copy takes ${old_mib} MiB and the next copy needs about ${needed} MiB; sized to ${small_mib} MiB"
+  echo "  volume: the first upgrade needed ${first_needed_mib} MiB in all; now ${used} MiB used, the Postgres 17 copy takes ${old_mib} MiB and the next copy needs about ${needed} MiB; sized to ${small_mib} MiB"
   return
 }
 
 chain_too_little_room_names_cleanup_and_touches_nothing() {
   local ns="$CHAIN_SMALL_NS" first_needed counts line commands output
   provide_small_volume "$ns"
-  install_with_data "$ns" "${SMALL_VALUES[@]}" --set postgresql.image=postgres:16-trixie
+  install_with_data "$ns" "${SMALL_VALUES[@]}" --set postgresql.image=postgres:17-trixie
   first_needed=$(($(volume_used_mib "$ns") + $(copy_needs_mib "$ns" pgdata)))
-  upgrade_to_new_chart "$ns" "${SMALL_VALUES[@]}" "${CHAIN_PIN_17[@]}"
+  upgrade_to_new_chart "$ns" "${SMALL_VALUES[@]}" "${CHAIN_PIN_18[@]}"
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 17
-  assert_data_directory "$ns" pgdata-17
+  assert_server_major "$ns" 18
+  assert_data_directory "$ns" pgdata-18
   wait_api_ready "$ns"
   shrink_below_next_copy "$ns" "$first_needed"
   counts="$(public_row_counts "$ns")"
@@ -1982,7 +2028,7 @@ chain_too_little_room_names_cleanup_and_touches_nothing() {
 
   line="$(refusal_line "$ns")"
   echo "  $line"
-  assert_line_says "$ns" "$line" "refusing upgrade 17→18" "MiB free" "need " "$STOPPED_CLEANUP_DOCS"
+  assert_line_says "$ns" "$line" "refusing upgrade 18→19" "MiB free" "need " "$STOPPED_CLEANUP_DOCS"
   assert_volume_unchanged "$ns" "$FINGERPRINT"
 
   commands="$(stopped_database_cleanup_as_documented)"
@@ -1990,93 +2036,91 @@ chain_too_little_room_names_cleanup_and_touches_nothing() {
   echo "  $(grep -F "lighthouse-postgres:" <<<"$output")"
 
   assert_carried_across "$ns" "$counts"
-  assert_data_directory "$ns" pgdata-18
-  assert_upgrade_log_says "$ns" "$UPGRADING_17_TO_18"
-  assert_placeholder_beside "$ns" UPGRADED-TO-17-see-kubernetes-docs pgdata-17 pgdata-18
+  assert_data_directory "$ns" pgdata-19
+  assert_upgrade_log_says "$ns" "$UPGRADING_18_TO_19"
+  assert_placeholder_beside "$ns" UPGRADED-TO-18-see-kubernetes-docs pgdata-18 pgdata-19
   return $?
 }
 
 chain_cleaned_volume_moves_on_and_removes_nothing() {
   local ns="chain-cleaned" counts output
-  upgrade_16_to_17_in "$ns"
+  upgrade_17_to_18_in "$ns"
   output="$(remove_old_copy_as_documented "$ns")"
   echo "  $output"
-  assert_placeholder_beside "$ns" UPGRADED-TO-17-see-kubernetes-docs pgdata-17
+  assert_placeholder_beside "$ns" UPGRADED-TO-18-see-kubernetes-docs pgdata-18
   counts="$(public_row_counts "$ns")"
 
   upgrade_to_new_chart "$ns" --reset-values
 
   assert_carried_across "$ns" "$counts"
-  assert_data_directory "$ns" pgdata-18
-  assert_upgrade_log_says "$ns" "$UPGRADING_17_TO_18"
+  assert_data_directory "$ns" pgdata-19
+  assert_upgrade_log_says "$ns" "$UPGRADING_18_TO_19"
   assert_nothing_removed "$ns"
-  assert_placeholder_beside "$ns" UPGRADED-TO-17-see-kubernetes-docs pgdata-17 pgdata-18
+  assert_placeholder_beside "$ns" UPGRADED-TO-18-see-kubernetes-docs pgdata-18 pgdata-19
   return $?
 }
 
-# Postgres 16 running again on pgdata after the rollback rewrites its pg_control, so pgdata-17 no longer
+# Postgres 17 running again on pgdata after the rollback rewrites its pg_control, so pgdata-18 no longer
 # matches the note it was made with and pgdata is where the newest data is.
 chain_out_of_date_copy_counts_as_older_major_and_refuses() {
   local ns="chain-out-of-date" before_revision line
-  install_with_data "$ns" --set postgresql.image=postgres:16-trixie
+  install_with_data "$ns" --set postgresql.image=postgres:17-trixie
   before_revision="$(current_revision "$ns")"
-  upgrade_to_new_chart "$ns" "${CHAIN_PIN_17[@]}"
+  upgrade_to_new_chart "$ns" "${CHAIN_PIN_18[@]}"
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 17
+  assert_server_major "$ns" 18
   helm rollback "$RELEASE" "$before_revision" -n "$ns" >/dev/null
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 16
+  assert_server_major "$ns" 17
   assert_data_directory "$ns" pgdata
 
   fingerprint_then_upgrade "$ns" --reset-values
 
   line="$(refusal_line "$ns")"
   echo "  $line"
-  assert_line_says "$ns" "$line" "refusing to start Postgres 18" "Postgres 16 in pgdata, 2 majors behind Postgres 18" \
-    "pgdata-17 is out of date because Postgres 16 ran after it was made" "one major per chart release" "$MANUAL_PATH"
-  if grep -qE 'postgres:17|start pgdata-17' <<<"$line"; then
-    fail "the refusal line in $ns offers the out-of-date pgdata-17 as a way back: $line"
+  assert_line_says "$ns" "$line" "refusing to start Postgres 19" "Postgres 17 in pgdata, 2 majors behind Postgres 19" \
+    "pgdata-18 is out of date because Postgres 17 ran after it was made" "one major per chart release" "$MANUAL_PATH"
+  if grep -qE 'postgres:18|start pgdata-18' <<<"$line"; then
+    fail "the refusal line in $ns offers the out-of-date pgdata-18 as a way back: $line"
   fi
   assert_volume_unchanged "$ns" "$FINGERPRINT"
   return $?
 }
 
-# The bookworm pair stands in for a Postgres 15 to 16 upgrade by the new chart, because there is no
-# postgres:15-trixie image.
 chain_gap_from_a_copy_refuses_and_touches_nothing() {
   local ns="chain-gap-from-copy" line
-  install_with_data "$ns" --set postgresql.image=postgres:15-bookworm
-  upgrade_to_new_chart "$ns" --set postgresql.image=postgres:16-bookworm --set postgresql.upgrade.image=postgres:15-bookworm
+  install_with_data "$ns" --set postgresql.image=postgres:16-trixie
+  upgrade_to_new_chart "$ns" --set postgresql.image=postgres:17-trixie --set postgresql.upgrade.image=postgres:16-trixie
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 16
-  assert_data_directory "$ns" pgdata-16
+  assert_server_major "$ns" 17
+  assert_data_directory "$ns" pgdata-17
 
   fingerprint_then_upgrade "$ns" --reset-values
 
   line="$(refusal_line "$ns")"
   echo "  $line"
-  assert_line_says "$ns" "$line" "refusing to start Postgres 18" "Postgres 16 in pgdata-16" \
+  assert_line_says "$ns" "$line" "refusing to start Postgres 19" "Postgres 17 in pgdata-17" \
     "one major per chart release" "one at a time" "$MANUAL_PATH" "kubectl delete pod -n $ns $POSTGRES_POD"
   assert_volume_unchanged "$ns" "$FINGERPRINT"
   return $?
 }
 
-# The database runs on pgdata-17, so its control file is taken away from the kind node while it is stopped:
+# The database runs on pgdata-18, so its control file is taken away from the kind node while it is stopped:
 # a running server would rewrite it on its way down.
 chain_unreadable_live_copy_refuses_before_writing() {
   local ns="chain-unreadable-live" line
-  upgrade_16_to_17_in "$ns"
+  upgrade_17_to_18_in "$ns"
   stop_database "$ns"
-  on_node rm "$(node_volume_dir "$ns")/pgdata-17/global/pg_control"
+  on_node rm "$(node_volume_dir "$ns")/pgdata-18/global/pg_control"
   FINGERPRINT="$(volume_fingerprint "$ns")"
   upgrade_to_new_chart "$ns" --reset-values
   start_database "$ns"
 
   line="$(refusal_line "$ns")"
   echo "  $line"
-  assert_line_says "$ns" "$line" "refusing to upgrade Postgres 17 to 18" \
-    "pgdata-17 holds Postgres 17 data without a readable pgdata-17/global/pg_control" \
-    "Postgres 17 cannot open it" "put that file back from a backup"
+  assert_line_says "$ns" "$line" "refusing to upgrade Postgres 18 to 19" \
+    "pgdata-18 holds Postgres 18 data without a readable pgdata-18/global/pg_control" \
+    "Postgres 18 cannot open it" "put that file back from a backup"
   assert_volume_unchanged "$ns" "$FINGERPRINT"
   return $?
 }
@@ -2091,18 +2135,18 @@ every_container_log() {
   return $?
 }
 
-# Without pgdata's control file the note in pgdata-17 cannot be checked, so whether the database last ran on
-# pgdata or on pgdata-17 cannot be told.
+# Without pgdata's control file the note in pgdata-18 cannot be checked, so whether the database last ran on
+# pgdata or on pgdata-18 cannot be told.
 chain_unfollowable_chain_is_refused_once_by_upgrade_step() {
   local ns="chain-unreadable-original" line all_logs handover exit_code
-  upgrade_16_to_17_in "$ns"
+  upgrade_17_to_18_in "$ns"
   in_postgres "$ns" rm "$MOUNT/pgdata/global/pg_control"
 
   fingerprint_then_upgrade "$ns" --reset-values
 
   line="$(refusal_line "$ns")"
   echo "  $line"
-  assert_unreadable_control_refusal "$ns" "$line" pgdata 16 pgdata-17
+  assert_unreadable_control_refusal "$ns" "$line" pgdata 17 pgdata-18
   all_logs="$(every_container_log "$ns")"
   the_one_line_with "refusing" "$all_logs" >/dev/null \
     || { dump_diagnostics "$ns"; fail "the logs of every container in $ns do not carry exactly one refusal line"; }
@@ -2121,8 +2165,8 @@ chain_unfollowable_chain_is_refused_once_by_upgrade_step() {
 # file gone as well, only damage leaves this volume, so the start and the cleanup both refuse.
 chain_cleanup_refuses_past_unreadable_copy_even_with_placeholder() {
   local ns="chain-cleanup-past-unreadable" line
-  upgrade_16_to_17_in "$ns"
-  in_postgres "$ns" touch "$MOUNT/pgdata/UPGRADED-TO-17-see-kubernetes-docs"
+  upgrade_17_to_18_in "$ns"
+  in_postgres "$ns" touch "$MOUNT/pgdata/UPGRADED-TO-18-see-kubernetes-docs"
   in_postgres "$ns" rm "$MOUNT/pgdata/global/pg_control"
   stop_database "$ns"
   FINGERPRINT="$(volume_fingerprint "$ns")"
@@ -2130,14 +2174,14 @@ chain_cleanup_refuses_past_unreadable_copy_even_with_placeholder() {
 
   line="$(refusal_line "$ns")"
   echo "  $line"
-  assert_unreadable_control_refusal "$ns" "$line" pgdata 16 pgdata-17
+  assert_unreadable_control_refusal "$ns" "$line" pgdata 17 pgdata-18
   assert_volume_unchanged "$ns" "$FINGERPRINT"
 
   assert_stopped_cleanup_refuses "$ns" pgdata
   return $?
 }
 
-# Starts from the volume the refusal before it left: pgdata without its control file beside pgdata-17, and the
+# Starts from the volume the refusal before it left: pgdata without its control file beside pgdata-18, and the
 # database refused under the chart's defaults.
 chain_cleanup_refuses_past_unreadable_copy_not_started() {
   local ns="chain-unreadable-original"
@@ -2146,21 +2190,21 @@ chain_cleanup_refuses_past_unreadable_copy_not_started() {
   return $?
 }
 
-# pgdata-17 has lost PG_VERSION, so it no longer counts as a copy and the walk up the copies ends at pgdata,
-# yet pgdata-17 holds every write made on Postgres 17. An upgrade from pgdata would set it aside as out of
+# pgdata-18 has lost PG_VERSION, so it no longer counts as a copy and the walk up the copies ends at pgdata,
+# yet pgdata-18 holds every write made on Postgres 17. An upgrade from pgdata would set it aside as out of
 # date and delete it, so the start is refused instead, and the older major's programs are not handed over.
 chain_newer_copy_that_no_longer_counts_is_never_set_aside() {
   local ns="chain-uncounted-copy" line handover
-  upgrade_16_to_17_in "$ns"
-  write_marker_table "$ns" upgrade_path_written_on_17
+  upgrade_17_to_18_in "$ns"
+  write_marker_table "$ns" upgrade_path_written_on_18
   stop_database "$ns"
-  on_node rm "$(node_volume_dir "$ns")/pgdata-17/PG_VERSION"
+  on_node rm "$(node_volume_dir "$ns")/pgdata-18/PG_VERSION"
   FINGERPRINT="$(volume_fingerprint "$ns")"
   start_database "$ns"
 
   line="$(refusal_line "$ns")"
   echo "  $line"
-  assert_line_says "$ns" "$line" "refusing to start Postgres 17" "found Postgres 16 data in pgdata and pgdata-17" \
+  assert_line_says "$ns" "$line" "refusing to start Postgres 18" "found Postgres 17 data in pgdata and pgdata-18" \
     "cannot start on or upgrade by itself"
   handover="$(kubectl -n "$ns" logs "$POSTGRES_POD" -c pg-old-binaries)" \
     || fail "the log of the step handing over the older programs in $ns could not be read"
@@ -2170,32 +2214,32 @@ chain_newer_copy_that_no_longer_counts_is_never_set_aside() {
 }
 
 # The documented cleanup is cut off right after it writes the placeholder, as if the pod running it was
-# killed there: pgdata still holds PG_VERSION and every file, so it still counts as the Postgres 16 copy.
+# killed there: pgdata still holds PG_VERSION and every file, so it still counts as the Postgres 17 copy.
 chain_pin_back_after_cut_off_cleanup_keeps_pinned_data() {
   local ns="chain-pin-after-cut-cleanup" restart
-  upgrade_16_to_17_in "$ns"
-  in_postgres "$ns" touch "$MOUNT/pgdata/UPGRADED-TO-17-see-kubernetes-docs"
+  upgrade_17_to_18_in "$ns"
+  in_postgres "$ns" touch "$MOUNT/pgdata/UPGRADED-TO-18-see-kubernetes-docs"
 
-  pin_image_and_replace_pod "$ns" postgres:16-trixie
+  pin_image_and_replace_pod "$ns" postgres:17-trixie
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 16
+  assert_server_major "$ns" 17
   assert_data_directory "$ns" pgdata
-  assert_newer_copy_warning "$ns" 17
+  assert_newer_copy_warning "$ns" 18
   assert_nothing_removed "$ns"
-  write_marker_table "$ns" upgrade_path_written_on_16_after_pin
+  write_marker_table "$ns" upgrade_path_written_on_17_after_pin
 
   for restart in 1 2; do
     restart_database "$ns"
     wait_postgres_ready "$ns"
-    assert_server_major "$ns" 16
+    assert_server_major "$ns" 17
     assert_data_directory "$ns" pgdata
-    [[ "$(marker_rows_in "$ns" upgrade_path_written_on_16_after_pin)" == "1" ]] \
-      || fail "the row written on Postgres 16 in $ns is gone after restart $restart"
+    [[ "$(marker_rows_in "$ns" upgrade_path_written_on_17_after_pin)" == "1" ]] \
+      || fail "the row written on Postgres 17 in $ns is gone after restart $restart"
     assert_nothing_removed "$ns"
   done
-  [[ "$(volume_entries "$ns" | tr '\n' ' ')" == "pgdata pgdata-17 " ]] \
-    || fail "the volume in $ns holds $(volume_entries "$ns" | tr '\n' ' ')rather than pgdata and pgdata-17"
-  echo "  pgdata still opens on Postgres 16 with the row written after the pin; pgdata-17 is still there"
+  [[ "$(volume_entries "$ns" | tr '\n' ' ')" == "pgdata pgdata-18 " ]] \
+    || fail "the volume in $ns holds $(volume_entries "$ns" | tr '\n' ' ')rather than pgdata and pgdata-18"
+  echo "  pgdata still opens on Postgres 17 with the row written after the pin; pgdata-18 is still there"
   return
 }
 
@@ -2203,35 +2247,35 @@ chain_pin_back_after_cut_off_cleanup_keeps_pinned_data() {
 # as; the mark is taken off again before the scenario ends, so the namespace can be deleted.
 chain_unremovable_leftover_never_stops_the_start() {
   local ns="chain-unremovable-leftover" counts leftover line
-  upgrade_16_to_17_in "$ns"
+  upgrade_17_to_18_in "$ns"
   counts="$(public_row_counts "$ns")"
   leftover="$(node_volume_dir "$ns")/pgdata/postgresql.conf"
   on_node chattr +i "$leftover"
 
   upgrade_to_new_chart "$ns" --reset-values
   wait_postgres_ready "$ns"
-  assert_server_major "$ns" 18
-  assert_data_directory "$ns" pgdata-18
+  assert_server_major "$ns" 19
+  assert_data_directory "$ns" pgdata-19
   wait_api_ready "$ns"
   assert_row_counts "$ns" "$counts"
   assert_marker_row "$ns"
   line="$(the_one_upgrade_log_line "$ns" "could not be fully removed" "warning that a copy could not be fully removed")"
   echo "  $line"
-  assert_line_says "$ns" "$line" "warning: pgdata (Postgres 16) could not be fully removed" "Postgres 18 starts on pgdata-18"
+  assert_line_says "$ns" "$line" "warning: pgdata (Postgres 17) could not be fully removed" "Postgres 19 starts on pgdata-19"
   on_node test -e "$leftover" || fail "the immutable file in $ns is gone"
 
   restart_database "$ns"
   wait_postgres_ready "$ns"
-  assert_data_directory "$ns" pgdata-18
+  assert_data_directory "$ns" pgdata-19
   line="$(the_one_line_with "could not be fully removed" "$(upgrade_log "$ns")")" \
     || { dump_diagnostics "$ns"; fail "the restart in $ns did not try the removal again"; }
   echo "  $line"
-  assert_line_says "$ns" "$line" "pgdata" "Postgres 18 starts on pgdata-18"
+  assert_line_says "$ns" "$line" "pgdata" "Postgres 19 starts on pgdata-19"
 
   on_node chattr -i "$leftover"
   restart_database "$ns"
   wait_postgres_ready "$ns"
-  assert_data_directory "$ns" pgdata-18
+  assert_data_directory "$ns" pgdata-19
   line="$(finishing_line "$ns")"
   echo "  $line"
   assert_two_copies_beside_placeholder "$ns"
@@ -2242,28 +2286,29 @@ chain_unremovable_leftover_never_stops_the_start() {
 # one before it. The legs are split by running time, about ten minutes each on a laptop, well inside the CI
 # job's limit; a scenario on a volume of its own can move to any leg that loads its images.
 readonly HAPPY=(
-  fresh_install_starts_18_without_upgrading
+  fresh_install_starts_19_without_upgrading
   upgrade_plain_helm_upgrade_keeps_every_row
   restart_after_upgrade_does_not_upgrade_again
   rollback_between_new_chart_revisions_changes_nothing
   kept_copy_holds_pre_upgrade_rows
-  rollback_starts_17_on_pre_upgrade_data
+  rollback_starts_18_on_pre_upgrade_data
   upgrade_again_after_rollback_starts_afresh
   upgrade_with_reset_then_reuse_values_keeps_every_row
   upgrade_by_rendered_manifests_keeps_every_row
   pin_back_after_upgrade_starts_on_kept_copy_and_warns
-  reuse_values_stays_on_17_and_says_so
+  reuse_values_stays_on_18_and_says_so
   upgrade_after_unclean_stop_keeps_every_row
   interrupted_upgrade_is_redone_from_start
   foreign_upgrade_source_refuses_and_touches_nothing
 )
 
 readonly REFUSALS=(
+  reused_older_upgrade_source_refuses_and_touches_nothing
   too_little_room_refuses_and_touches_nothing
   grown_volume_lets_refused_upgrade_proceed
   two_majors_behind_refuses_and_touches_nothing
   pinning_to_data_major_starts_without_other_step
-  cleanup_then_rollback_refuses_empty_database
+  cleanup_then_rollback_refuses_and_touches_nothing
   newer_data_without_kept_copy_refuses
   unreadable_original_copy_beside_upgraded_copy_is_refused
   rolled_back_copy_without_control_file_keeps_its_rows
@@ -2278,7 +2323,7 @@ readonly CHAIN=(
   chain_upgrade_again_after_one_chart_rollback_starts_afresh
   chain_pin_back_one_major_starts_kept_copy_and_warns
   chain_pin_back_two_majors_refuses_and_touches_nothing
-  chain_rollback_two_charts_fails_loudly
+  chain_rollback_two_charts_refuses_and_touches_nothing
   chain_interrupted_second_upgrade_removes_nothing
   chain_unremovable_leftover_never_stops_the_start
 )
@@ -2297,7 +2342,7 @@ readonly CHAIN_REFUSALS=(
 )
 
 # The documented cleanup and the removals an upgrade makes by itself, on volumes the new chart upgraded. Each
-# scenario that removes the Postgres 17 copy leaves a volume the next one has to build again.
+# scenario that removes the Postgres 18 copy leaves a volume the next one has to build again.
 readonly CHAIN_CLEANUP=(
   chain_cleanup_removes_every_older_copy_and_reruns
   chain_cut_off_cleanup_is_finished_by_running_again
@@ -2311,19 +2356,20 @@ readonly CHAIN_CLEANUP=(
 namespaces_of() {
   local scenario="$1"
   case "$scenario" in
-    fresh_install_starts_18_without_upgrading) echo "$FRESH_NS" ;;
+    fresh_install_starts_19_without_upgrading) echo "$FRESH_NS" ;;
     restart_after_upgrade_does_not_upgrade_again) echo "$FRESH_NS $UPGRADED_NS" ;;
     upgrade_plain_helm_upgrade_keeps_every_row | rollback_between_new_chart_revisions_changes_nothing \
-      | kept_copy_holds_pre_upgrade_rows | rollback_starts_17_on_pre_upgrade_data \
+      | kept_copy_holds_pre_upgrade_rows | rollback_starts_18_on_pre_upgrade_data \
       | upgrade_again_after_rollback_starts_afresh | pin_back_after_upgrade_starts_on_kept_copy_and_warns)
       echo "$UPGRADED_NS" ;;
     upgrade_with_reset_then_reuse_values_keeps_every_row) echo reset-then-reuse ;;
     upgrade_by_rendered_manifests_keeps_every_row) echo rendered-manifests ;;
-    reuse_values_stays_on_17_and_says_so) echo reuse-values ;;
+    reuse_values_stays_on_18_and_says_so) echo reuse-values ;;
     upgrade_after_unclean_stop_keeps_every_row) echo unclean-stop ;;
     too_little_room_refuses_and_touches_nothing | grown_volume_lets_refused_upgrade_proceed) echo "$SMALL_NS" ;;
-    two_majors_behind_refuses_and_touches_nothing | pinning_to_data_major_starts_without_other_step) echo "$DATA16_NS" ;;
-    cleanup_then_rollback_refuses_empty_database | newer_data_without_kept_copy_refuses) echo "$CLEANED_NS" ;;
+    two_majors_behind_refuses_and_touches_nothing | pinning_to_data_major_starts_without_other_step) echo "$DATA17_NS" ;;
+    cleanup_then_rollback_refuses_and_touches_nothing | newer_data_without_kept_copy_refuses) echo "$CLEANED_NS" ;;
+    reused_older_upgrade_source_refuses_and_touches_nothing) echo reused-upgrade-source ;;
     foreign_upgrade_source_refuses_and_touches_nothing) echo foreign-source ;;
     interrupted_upgrade_is_redone_from_start) echo interrupted-upgrade ;;
     unreadable_original_copy_beside_upgraded_copy_is_refused) echo unreadable-original ;;
@@ -2331,7 +2377,7 @@ namespaces_of() {
     chain_first_upgrade_removes_nothing | chain_second_upgrade_keeps_every_row \
       | chain_second_upgrade_removes_copy_before_last | chain_rollback_one_chart_starts_previous_major_and_warns \
       | chain_upgrade_again_after_one_chart_rollback_starts_afresh | chain_pin_back_one_major_starts_kept_copy_and_warns \
-      | chain_pin_back_two_majors_refuses_and_touches_nothing | chain_rollback_two_charts_fails_loudly \
+      | chain_pin_back_two_majors_refuses_and_touches_nothing | chain_rollback_two_charts_refuses_and_touches_nothing \
       | chain_cleanup_removes_every_older_copy_and_reruns | chain_cut_off_cleanup_is_finished_by_running_again)
       echo "$CHAIN_NS" ;;
     chain_restart_after_second_upgrade_does_nothing) echo "$FRESH_NS $CHAIN_NS" ;;
@@ -2373,13 +2419,14 @@ delete_namespaces_done_with() {
 main() {
   local cluster="${1:-}"
   local group="${2:-}"
-  [[ -n "$cluster" && -n "$group" ]] || fail "usage: run.sh CLUSTER GROUP [SCENARIO...]"
+  begin_run "$group"
+  [[ -n "$cluster" && -n "$group" ]] || setup_failed "usage: run.sh CLUSTER GROUP [SCENARIO...]"
   shift 2
 
-  kind get clusters | grep -qx "$cluster" || fail "no kind cluster named $cluster"
-  [[ -f "$BEFORE_CHART" ]] || fail "$BEFORE_CHART is missing; run from the repository root"
-  [[ -d "$NEW_CHART" ]] || fail "$NEW_CHART is missing; run from the repository root"
-  kubectl config use-context "kind-$cluster" >/dev/null
+  kind get clusters | grep -qx "$cluster" || setup_failed "no kind cluster named $cluster"
+  [[ -f "$BEFORE_CHART" ]] || setup_failed "$BEFORE_CHART is missing; run from the repository root"
+  [[ -d "$NEW_CHART" ]] || setup_failed "$NEW_CHART is missing; run from the repository root"
+  kubectl config use-context "kind-$cluster" >/dev/null || setup_failed "could not switch kubectl to kind-$cluster"
 
   local scenarios=()
   case "$group" in
@@ -2388,7 +2435,7 @@ main() {
     chain) scenarios=("${CHAIN[@]}") ;;
     chain-refusals) scenarios=("${CHAIN_REFUSALS[@]}") ;;
     chain-cleanup) scenarios=("${CHAIN_CLEANUP[@]}") ;;
-    *) fail "unknown group $group (happy | refusals | chain | chain-refusals | chain-cleanup)" ;;
+    *) setup_failed "unknown group $group (happy | refusals | chain | chain-refusals | chain-cleanup)" ;;
   esac
   if [[ $# -gt 0 ]]; then
     scenarios=("$@")
@@ -2398,7 +2445,7 @@ main() {
 
   local scenario index started
   for scenario in "${scenarios[@]}"; do
-    declare -F "$scenario" >/dev/null || fail "unknown scenario $scenario"
+    declare -F "$scenario" >/dev/null || setup_failed "unknown scenario $scenario"
   done
   for index in "${!scenarios[@]}"; do
     scenario="${scenarios[$index]}"
@@ -2406,9 +2453,12 @@ main() {
     echo "▶ $scenario"
     "$scenario"
     delete_namespaces_done_with "$scenario" "${scenarios[@]:index+1}"
+    OBSERVED=$((OBSERVED + 1))
     echo "✓ $scenario ($((SECONDS - started)) s)"
   done
   return 0
 }
 
-main "$@"
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  main "$@"
+fi

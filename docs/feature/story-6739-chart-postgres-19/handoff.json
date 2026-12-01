@@ -1,9 +1,147 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F192",
+"L5"
+],
+"still_passes_if": "F244",
+"test": "upgrade_plain_helm_upgrade_keeps_every_row",
+"test_path": "chart/tests/upgrade-path/run.sh"
+},
+"expected": "F242",
+"stimulus": "F241",
+"user_result": "F243"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F193"
+],
+"still_passes_if": "F248",
+"test": "upgrade_with_reset_then_reuse_values_keeps_every_row",
+"test_path": "chart/tests/upgrade-path/run.sh"
+},
+"expected": "F246",
+"stimulus": "F245",
+"user_result": "F247"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F196",
+"L6/F197",
+"T2"
+],
+"still_passes_if": "F252",
+"test": "by default the upgrade source is Postgres 18 and the upgrade runs the Postgres 19 image the database runs",
+"test_path": "chart/tests/unit/postgres-upgrade_test.yaml"
+},
+"expected": "F250",
+"stimulus": "F249",
+"user_result": "F251"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F200",
+"T3"
+],
+"still_passes_if": "F256",
+"test": "rollback_starts_18_on_pre_upgrade_data",
+"test_path": "chart/tests/upgrade-path/run.sh"
+},
+"expected": "F254",
+"stimulus": "F253",
+"user_result": "F255"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F202"
+],
+"still_passes_if": "F260",
+"test": "reused_older_upgrade_source_refuses_and_touches_nothing",
+"test_path": "chart/tests/upgrade-path/run.sh"
+},
+"expected": "F258",
+"stimulus": "F257",
+"user_result": "F259"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F264",
+"test": "foreign_upgrade_source_refuses_and_touches_nothing",
+"test_path": "chart/tests/upgrade-path/run.sh"
+},
+"expected": "F262",
+"stimulus": "F261",
+"user_result": "F263"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F268",
+"test": "fresh_install_starts_19_without_upgrading",
+"test_path": "chart/tests/upgrade-path/run.sh"
+},
+"expected": "F266",
+"stimulus": "F265",
+"user_result": "F267"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F194"
+],
+"still_passes_if": "F248",
+"test": "upgrade_by_rendered_manifests_keeps_every_row",
+"test_path": "chart/tests/upgrade-path/run.sh"
+},
+"expected": "F246",
+"stimulus": "F269",
+"user_result": "F270"
+}
+]
+},
 "counters": {
 "B": 5,
 "D": 11,
 "E": 3,
-"F": 240,
+"F": 270,
 "K": 21,
 "L": 8,
 "P": 3,
@@ -1333,9 +1471,39 @@
 "F239": "When the next PostgreSQL major is released, the maintainer sees one single Renovate pull request that moves every pin together (chart, CI, test fixture, development config, examples, perf README), and no new CI guard check appears.",
 "F24": "Operator reads the chart release, runs helm upgrade; the bundled database is carried from 18 to 19",
 "F240": "Renovate grouping behaviour and its timing (opened only once all pins are ready) cannot be seen from the current files; a static pin list cannot show a pin missed or a split into several PRs, and absence of a guard is only partly observable.",
+"F241": "Operator with Lighthouse data and a marker row on the previous chart release (PostgreSQL 18) runs a plain helm upgrade to the new chart with the same values",
+"F242": "Bundled database Ready on PostgreSQL 19 on the new 19 copy, every Lighthouse table row count and the marker as before, Lighthouse ready, the 18 copy kept beside it and nothing else on the volume, database credentials unchanged",
+"F243": "Operator finds Lighthouse back on PostgreSQL 19 with all their data",
+"F244": "A 19 copy whose row contents changed while every table count stayed the same",
+"F245": "Operator upgrades from the previous chart release with helm upgrade --reset-then-reuse-values",
+"F246": "Bundled database Ready on PostgreSQL 19 with every row count and the marker as before, and the 19 copy noted as upgraded from 18",
+"F247": "Operators who reuse their values the recommended way get their data on PostgreSQL 19",
+"F248": "Data carried across while a stray extra copy is left on the volume, which this case does not list",
+"F249": "The chart is rendered with its defaults, with the enterprise values file, with the upgrade setting missing as in values of older charts, and its install notes with database images of major 18 and 19",
 "F25": "not supplied",
+"F250": "Database and upgrade step run postgres:19-trixie, upgrade source postgres:18-trixie, the missing setting falls back to postgres:18-trixie, the notes say behind for 18 and stay quiet for 19",
+"F251": "Operator gets a matched PostgreSQL 19 and 18 image pair whichever values they render with, and is told when their database is still behind",
+"F252": "A mirrored upgrade-source image on another Debian release that the operator sets themselves",
+"F253": "After the upgrade and a row written on PostgreSQL 19, operator runs helm rollback to the previous chart release",
+"F254": "Database Ready on PostgreSQL 18 on the kept 18 copy, marker present, the row written on 19 absent, one warning line naming the newer 19 copy and that its writes are not in this database",
+"F255": "Operator can roll back one chart release and gets their pre-upgrade data, told what is missing",
+"F256": "A warning line that names the newer copy but words the remedy differently",
+"F257": "Operator runs helm upgrade --reuse-values to the new chart and sets only the database image to PostgreSQL 19, keeping the previous release's PostgreSQL 17 upgrade source",
+"F258": "Database not Ready and retrying, one refusal line saying the upgrade source did not provide the PostgreSQL 18 programs and to set postgresql.upgrade.image to an 18 image, every file on the volume unchanged",
+"F259": "Operator is told exactly which value to fix and loses nothing",
 "F26": "Operator opens Settings > Database Management, restores or takes a backup on the 19 database",
+"F260": "The same refusal reached for another cause that also lacks the 18 programs, such as an 18 source image without its server program",
+"F261": "Operator upgrades to the new chart with an upgrade-source image built on another operating system than the PostgreSQL 19 image",
+"F262": "Database not Ready, one refusal line saying the PostgreSQL 18 programs cannot run beside the PostgreSQL 19 image, every file on the volume unchanged",
+"F263": "Operator is told the image pair does not match before any data is touched",
+"F264": "A refusal naming the right majors but suggesting an image tag on the wrong Debian release",
+"F265": "Operator installs the new chart on an empty cluster",
+"F266": "Database Ready on PostgreSQL 19, Lighthouse ready, log says nothing to upgrade, volume holds a single copy",
+"F267": "New operators start directly on PostgreSQL 19",
+"F268": "A fresh install that still pulls the unused 18 upgrade-source image on every start",
+"F269": "A GitOps tool renders the new chart and applies the manifests over an install of the previous chart release holding data",
 "F27": "Maintainer reviews the single Renovate Postgres PR when every pin is ready and merges it",
+"F270": "Operators who deploy through GitOps get their data on PostgreSQL 19",
 "F28": "Operator runs helm upgrade from the previous chart release (PostgreSQL 18) to the new one: the bundled database runs PostgreSQL 19, existing data is still there, Lighthouse starts; the upgrade harness covers 18 to 19 and the kubernetes install docs name 19.",
 "F29": "Maintainer sees one Renovate Postgres group PR for the next major: every dev, test, CI, chart and example pin shares the same <major>-trixie tag so they ripen together, and examples/postgres/docker-compose.yml and the perf README are tracked by Renovate.",
 "F3": "Helm chart operator who runs helm upgrade to the new chart release gets the bundled PostgreSQL on major 19 (postgres:19-trixie), the same major CI and development already run, with the data they had on 18 still present and the application starting normally.",

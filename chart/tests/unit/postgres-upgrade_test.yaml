@@ -21,36 +21,53 @@ tests:
           path: spec.template.spec.initContainers[1].name
           value: pg-upgrade
 
-  - it: by default the upgrade source is Postgres 17 and the upgrade runs the Postgres 18 image the database runs
+  - it: by default the upgrade source is Postgres 18 and the upgrade runs the Postgres 19 image the database runs
     template: templates/postgres-statefulset.yaml
     asserts:
       - equal:
           path: spec.template.spec.initContainers[0].image
-          value: postgres:17-trixie
+          value: postgres:18-trixie
       - equal:
           path: spec.template.spec.initContainers[1].image
-          value: postgres:18-trixie
+          value: postgres:19-trixie
       - equal:
           path: spec.template.spec.containers[0].image
-          value: postgres:18-trixie
+          value: postgres:19-trixie
 
   - it: a mirrored database image is the one the upgrade step runs
     set:
-      postgresql.image: registry.example.internal/mirror/postgres:18-trixie
+      postgresql.image: registry.example.internal/mirror/postgres:19-trixie
     template: templates/postgres-statefulset.yaml
     asserts:
       - equal:
           path: spec.template.spec.initContainers[1].image
-          value: registry.example.internal/mirror/postgres:18-trixie
+          value: registry.example.internal/mirror/postgres:19-trixie
 
   - it: the upgrade-source image comes from its value when one is set
     set:
-      postgresql.upgrade.image: registry.example.internal/mirror/postgres:17-trixie
+      postgresql.upgrade.image: registry.example.internal/mirror/postgres:18-trixie
     template: templates/postgres-statefulset.yaml
     asserts:
       - equal:
           path: spec.template.spec.initContainers[0].image
-          value: registry.example.internal/mirror/postgres:17-trixie
+          value: registry.example.internal/mirror/postgres:18-trixie
+
+  # The enterprise values file pins the bundled image too, and must name the same major as the chart's
+  # default, with the chart's upgrade source one major below it.
+  - it: the enterprise values run the chart's default Postgres pair
+    values:
+      - ../../values-enterprise.yaml
+    set:
+      oidc.clientSecret: test-client-secret
+      oidc.audience: api://lighthouse
+    template: templates/postgres-statefulset.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].image
+          value: postgres:18-trixie
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: postgres:19-trixie
 
   # `helm upgrade --reuse-values` hands the new templates the previous chart's values, so the upgrade
   # setting is missing altogether and the database image is still the old one. Setting the key to null
@@ -58,15 +75,15 @@ tests:
   - it: values from an older chart still render, falling back to the chart's own upgrade-source image
     set:
       postgresql.upgrade: null
-      postgresql.image: postgres:17
+      postgresql.image: postgres:18
     template: templates/postgres-statefulset.yaml
     asserts:
       - equal:
           path: spec.template.spec.initContainers[0].image
-          value: postgres:17-trixie
+          value: postgres:18-trixie
       - equal:
           path: spec.template.spec.initContainers[1].image
-          value: postgres:17
+          value: postgres:18
 
   - it: the upgrade scripts render with the bundled database
     template: templates/postgres-upgrade-configmap.yaml
@@ -170,7 +187,7 @@ tests:
   - it: the notes warn when the database image is a major behind the chart's default
     set:
       postgresql.upgrade: null
-      postgresql.image: postgres:17
+      postgresql.image: postgres:18
     template: templates/NOTES.txt
     asserts:
       - matchRegexRaw:
@@ -180,7 +197,7 @@ tests:
 
   - it: the notes warn for a Debian-suffixed tag of the older major too
     set:
-      postgresql.image: postgres:17-trixie
+      postgresql.image: postgres:18-trixie
     template: templates/NOTES.txt
     asserts:
       - matchRegexRaw:
@@ -188,7 +205,7 @@ tests:
 
   - it: the notes stay quiet when the database image is the chart's default major
     set:
-      postgresql.image: postgres:18-trixie
+      postgresql.image: postgres:19-trixie
     template: templates/NOTES.txt
     asserts:
       - notMatchRegexRaw:
@@ -205,7 +222,7 @@ tests:
   - it: the notes stay quiet for an external database
     set:
       postgresql.enabled: false
-      postgresql.image: postgres:17
+      postgresql.image: postgres:18
       externalDatabase.host: my-pg.example
       externalDatabase.database: lh
       externalDatabase.user: lh
@@ -217,7 +234,7 @@ tests:
 
   - it: the notes warn when the image comes from a registry with a port
     set:
-      postgresql.image: registry.example:5000/postgres:17
+      postgresql.image: registry.example:5000/postgres:18
     template: templates/NOTES.txt
     asserts:
       - matchRegexRaw:
@@ -225,7 +242,7 @@ tests:
 
   - it: the notes warn when the older tag is pinned to a digest
     set:
-      postgresql.image: postgres:17@sha256:0000000000000000000000000000000000000000000000000000000000000000
+      postgresql.image: postgres:18@sha256:0000000000000000000000000000000000000000000000000000000000000000
     template: templates/NOTES.txt
     asserts:
       - matchRegexRaw:
