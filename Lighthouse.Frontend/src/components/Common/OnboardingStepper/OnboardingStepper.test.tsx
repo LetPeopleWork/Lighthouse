@@ -407,4 +407,21 @@ describe("OnboardingStepper with the Teams only", () => {
 			"Add Portfolio",
 		);
 	});
+
+	it("is done once the levels, on their way at first, turn out to be one", () => {
+		const props = { ...defaultProps, hasConnections: true, hasTeams: true };
+		const { rerender } = render(
+			<MemoryRouter>
+				<OnboardingStepper {...props} hasPortfolioLevel={true} />
+			</MemoryRouter>,
+		);
+
+		rerender(
+			<MemoryRouter>
+				<OnboardingStepper {...props} hasPortfolioLevel={false} />
+			</MemoryRouter>,
+		);
+
+		expect(screen.queryByTestId("onboarding-stepper")).not.toBeInTheDocument();
+	});
 });

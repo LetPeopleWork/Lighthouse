@@ -78,6 +78,22 @@ describe("LevelService", () => {
 			names,
 		);
 	});
+
+	it("removes the level above by the key it is stored under", async () => {
+		mockedAxios.delete.mockResolvedValueOnce({ data: undefined });
+
+		await levelService.removeLevelAbove();
+
+		expect(mockedAxios.delete).toHaveBeenCalledWith("/levels/Portfolio");
+	});
+
+	it("adds the level above back by posting to the levels", async () => {
+		mockedAxios.post.mockResolvedValueOnce({ data: undefined });
+
+		await levelService.addLevelAbove();
+
+		expect(mockedAxios.post).toHaveBeenCalledWith("/levels");
+	});
 });
 
 const roadmapCrewReadsNoTypes = {

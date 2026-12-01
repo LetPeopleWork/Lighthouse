@@ -43,6 +43,36 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             }
         }
 
+        [Test]
+        public void A_create_on_a_removed_level_is_refused_naming_the_level_in_the_organisations_word_and_who_adds_it_back()
+        {
+            var refusal = new AController().LevelRemoved("Initiative");
+            var problem = (ProblemDetails)refusal.Value!;
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(refusal.StatusCode, Is.EqualTo(StatusCodes.Status409Conflict));
+                Assert.That(problem.Extensions["code"], Is.EqualTo("level-removed"));
+                Assert.That(problem.Title, Is.EqualTo("Level removed"));
+                Assert.That(problem.Detail, Is.EqualTo("There is no Initiative level. A System Admin adds it back in Organization, Structure & terms."));
+            }
+        }
+
+        [Test]
+        public void A_create_that_kept_losing_to_other_level_changes_is_refused_and_says_to_load_the_levels_again()
+        {
+            var refusal = new AController().LevelsChangedMeanwhile();
+            var problem = (ProblemDetails)refusal.Value!;
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(refusal.StatusCode, Is.EqualTo(StatusCodes.Status409Conflict));
+                Assert.That(problem.Extensions["code"], Is.EqualTo("level-changed-meanwhile"));
+                Assert.That(problem.Title, Is.EqualTo("Levels changed meanwhile"));
+                Assert.That(problem.Detail, Is.EqualTo("Someone changed the levels meanwhile. Load them again and retry."));
+            }
+        }
+
         private sealed class AController : ControllerBase
         {
             public AController()
