@@ -351,3 +351,60 @@ describe("OnboardingStepper", () => {
 		});
 	});
 });
+
+/**
+ * With the Teams only there is no Portfolio to add, so the stepper names no such step and is done once a Team
+ * exists. Until the levels are known to be one, as while they load or could not be read, the step stays.
+ */
+describe("OnboardingStepper with the Teams only", () => {
+	beforeEach(() => {
+		localStorage.clear();
+	});
+
+	it("names no Add Portfolio step when the organisation has one level", () => {
+		render(
+			<MemoryRouter>
+				<OnboardingStepper
+					{...defaultProps}
+					hasConnections={true}
+					hasPortfolioLevel={false}
+				/>
+			</MemoryRouter>,
+		);
+
+		expect(screen.getByTestId("onboarding-stepper")).toBeInTheDocument();
+		expect(screen.queryAllByText("Add Portfolio")).toHaveLength(0);
+	});
+
+	it("is done once a Team exists when the organisation has one level", () => {
+		render(
+			<MemoryRouter>
+				<OnboardingStepper
+					{...defaultProps}
+					hasConnections={true}
+					hasTeams={true}
+					hasPortfolioLevel={false}
+				/>
+			</MemoryRouter>,
+		);
+
+		expect(screen.queryByTestId("onboarding-stepper")).not.toBeInTheDocument();
+	});
+
+	it("keeps asking for a Portfolio while the levels are not known to be one", () => {
+		render(
+			<MemoryRouter>
+				<OnboardingStepper
+					{...defaultProps}
+					hasConnections={true}
+					hasTeams={true}
+					hasPortfolioLevel={true}
+				/>
+			</MemoryRouter>,
+		);
+
+		expect(screen.getByTestId("onboarding-cta")).toHaveTextContent(
+			"Add Portfolio",
+		);
+	});
+});
