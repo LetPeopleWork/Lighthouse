@@ -210,7 +210,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>Call IRepository&lt;T&gt;.GetByPredicate and Exists(condition) with an inline condition on a SQLite database file and on the shared Postgres container: Feature, snapshot and blocked-transition rows, a duplicate match, no match. Run the architecture rule over IRepository&lt;T&gt; and its implementers.
 </code></pre>
 
-<pre><code>Each lookup sends one statement with a WHERE and tracks exactly the matching row (for Feature only that Feature&#x27;s graph); no match returns null, Exists answers true or false, two matches throw InvalidOperationException, identically on both providers; the rule finds no public member taking System.Func.
+<pre><code>A snapshot or blocked-transition lookup sends exactly one statement with a WHERE and tracks exactly the matching row; the Feature lookup&#x27;s statements each filter by the looked-up reference and track only that Feature&#x27;s graph (its Feature, Portfolio, FeatureWork, Team and forecasts). No match returns null, Exists answers true or false, two matches throw InvalidOperationException, identically on both providers; the rule finds no public member taking System.Func.
 </code></pre>
 
 <pre><code>The Func form reads and tracks the whole table (no WHERE, all rows tracked), a provider returns a different row or error, or a Func-taking public member is added and the rule stays green.
@@ -254,13 +254,13 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>Already filters with Where(Expression); GetByPredicate and Exists follow the same shape, no new owner
 </code></pre>
 
-<p>WholeFeaturesWhere</p>
+<p>GetFeatures</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:138</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:191</p>
 
 <p>Reuse</p>
 
-<pre><code>Already loads whole Features by expression with the graph includes; the GetByPredicate override reuses it instead of AsEnumerable
+<pre><code>Existing graph-include query over Features; the GetByPredicate override filters it with the expression instead of AsEnumerable, as GetById already does
 </code></pre>
 
 <p>GetByPredicate</p>

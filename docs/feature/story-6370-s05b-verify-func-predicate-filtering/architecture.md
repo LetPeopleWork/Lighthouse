@@ -62,7 +62,7 @@ Call IRepository<T>.GetByPredicate and Exists(condition) with an inline conditio
 ```
 
 ```text
-Each lookup sends one statement with a WHERE and tracks exactly the matching row (for Feature only that Feature's graph); no match returns null, Exists answers true or false, two matches throw InvalidOperationException, identically on both providers; the rule finds no public member taking System.Func.
+A snapshot or blocked-transition lookup sends exactly one statement with a WHERE and tracks exactly the matching row; the Feature lookup's statements each filter by the looked-up reference and track only that Feature's graph (its Feature, Portfolio, FeatureWork, Team and forecasts). No match returns null, Exists answers true or false, two matches throw InvalidOperationException, identically on both providers; the rule finds no public member taking System.Func.
 ```
 
 ```text
@@ -111,14 +111,14 @@ Reuse
 Already filters with Where(Expression); GetByPredicate and Exists follow the same shape, no new owner
 ```
 
-WholeFeaturesWhere
+GetFeatures
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/FeatureRepository\.cs\:138
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/FeatureRepository\.cs\:191
 
 Reuse
 
 ```text
-Already loads whole Features by expression with the graph includes; the GetByPredicate override reuses it instead of AsEnumerable
+Existing graph-include query over Features; the GetByPredicate override filters it with the expression instead of AsEnumerable, as GetById already does
 ```
 
 GetByPredicate

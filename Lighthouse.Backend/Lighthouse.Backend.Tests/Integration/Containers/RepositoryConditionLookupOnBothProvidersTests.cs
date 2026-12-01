@@ -53,7 +53,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(found?.OwnerId, Is.EqualTo(2), $"On {database}, the lookup for owner 2 did not return the snapshot of owner 2. Callers would act on another row. Return the single row that matches the condition.");
-                Assert.That(instance.StatementsSent, Is.Not.Empty.And.All.Matches<string>(HasAWhere), $"On {database}, a statement without a WHERE was sent for the lookup, so the whole table was read. Send the condition to the database. Statements sent: {instance.Sent}");
+                Assert.That(instance.StatementsSent, Has.Count.EqualTo(1).And.All.Matches<string>(HasAWhere), $"On {database}, the lookup did not send exactly one statement with a WHERE, so the whole table was read. Send the condition to the database. Statements sent: {instance.Sent}");
                 Assert.That(instance.Tracked<BlockedCountSnapshot>(), Is.EqualTo(1), $"On {database}, {instance.Tracked<BlockedCountSnapshot>()} of 6 snapshots are tracked after looking up one. Every tracked row is held in memory and checked at save. Read and track only the matching row.");
             }
         }
@@ -68,9 +68,11 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(found?.ReferenceId, Is.EqualTo("SEARCH-1"), $"On {database}, the lookup for SEARCH-1 did not return that Feature. Return the single Feature that matches the condition.");
-                Assert.That(instance.StatementsSent, Has.Some.Matches<string>(FiltersByReferenceId), $"On {database}, no statement filters the Features by their reference, so every Feature was read. Filter the Features in the query and keep their includes. Statements sent: {instance.Sent}");
+                Assert.That(instance.StatementsSent, Is.Not.Empty.And.All.Matches<string>(FiltersByReferenceId), $"On {database}, a statement does not filter the Features by their reference, so every Feature was read. Filter the Features in the query and keep their includes. Statements sent: {instance.Sent}");
                 Assert.That(instance.Tracked<Feature>(), Is.EqualTo(1), $"On {database}, {instance.Tracked<Feature>()} of 3 Features are tracked after looking up one. Track only the matching Feature.");
                 Assert.That(instance.Tracked<Portfolio>(), Is.EqualTo(1), $"On {database}, {instance.Tracked<Portfolio>()} Portfolios are tracked, but SEARCH-1 belongs to 1. The Portfolios of the other Features were read too. Read only the graph of the matching Feature.");
+                Assert.That(instance.Tracked<FeatureWork>(), Is.EqualTo(1), $"On {database}, {instance.Tracked<FeatureWork>()} FeatureWork rows are tracked, but SEARCH-1 has 1. The work of the other Features was read too. Read only the graph of the matching Feature.");
+                Assert.That(instance.Tracked<Team>(), Is.EqualTo(1), $"On {database}, {instance.Tracked<Team>()} Teams are tracked, but SEARCH-1 involves 1. The Teams of the other Features were read too. Read only the graph of the matching Feature.");
                 Assert.That(instance.Tracked<WhenForecast>(), Is.EqualTo(1), $"On {database}, {instance.Tracked<WhenForecast>()} completion forecasts are tracked, but SEARCH-1 has 1. The forecasts of the other Features were read too. Read only the graph of the matching Feature.");
             }
         }
@@ -87,7 +89,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(exists, Is.True, $"On {database}, a blocked transition of a work item with one blocked period exists but the answer was false. Answer true when a row matches.");
-                Assert.That(instance.StatementsSent, Is.Not.Empty.And.All.Matches<string>(HasAWhere), $"On {database}, a statement without a WHERE was sent for the question, so the whole table was read. Send the condition to the database. Statements sent: {instance.Sent}");
+                Assert.That(instance.StatementsSent, Has.Count.EqualTo(1).And.All.Matches<string>(HasAWhere), $"On {database}, the question did not send exactly one statement with a WHERE, so the whole table was read. Send the condition to the database. Statements sent: {instance.Sent}");
                 Assert.That(instance.Tracked<WorkItemBlockedTransition>(), Is.EqualTo(1), $"On {database}, {instance.Tracked<WorkItemBlockedTransition>()} of 6 blocked transitions are tracked after asking about one. Read and track only the matching row.");
             }
         }
