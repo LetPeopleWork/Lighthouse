@@ -4,6 +4,7 @@ using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Tests.TestHelpers;
@@ -126,11 +127,10 @@ namespace Lighthouse.Backend.Tests.Contracts
         private async Task TheOrganisationCallsItsTeams(string word, string plural)
         {
             using var scope = NewScope();
-            await scope.ServiceProvider.GetRequiredService<ITerminologyService>().UpdateTerminology(
-            [
-                new TerminologyEntry { Key = "team", Value = word },
-                new TerminologyEntry { Key = "teams", Value = plural },
-            ]);
+            var outcome = await scope.ServiceProvider.GetRequiredService<ILevelAdministration>()
+                .Rename("Team", new LevelNames(word, plural, "Work Item", "Work Items"));
+
+            Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.Done>(), "the Team level must take the organisation's word before the test can read it back");
         }
 
         private static WorkTrackingSystemConnection AJiraConnection()
