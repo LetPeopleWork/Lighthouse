@@ -380,3 +380,20 @@ has nothing to guard before the change; the change without its provider test is 
 **Leave-it-better rule for the ~30 test files**: the edit there is mechanical (Moq matcher type, `.Compile()` in
 stubs). The crafter applies the rule to the rows it actually rewrites (a stub row that can move to the port or unit
 level does), not to whole classes it only retypes. Recorded here so a reviewer does not read it as a silent skip.
+
+## Wave: DELIVER / [REF] Payoff measured (2026-12-01, dev database backup, read-only copy)
+
+Row counts in the curated dev database (`DB_Backup/LighthouseAppContext.db`, months of recorded history), which is
+what one lookup read and tracked **before** F1, against one row (or one graph) **after**:
+
+| Lookup | Before: rows read and tracked per call | After |
+|---|---|---|
+| Feature by reference (`WorkItemService`, 4 sites, run per Feature during a refresh) | all 121 Features with their graph: 121 FeaturePortfolio, 116 FeatureWork, 180 forecasts with 4,820 simulation results, 23 dependency references | 1 Feature and its own graph |
+| Process-behaviour snapshot (2 sites) | 1,100 | 1 |
+| Percentiles-over-time snapshot (2 sites) | 763 | 1 |
+| Blocked-count snapshot (4 sites) | 37 | 1 |
+| Terminology entry, connection verdict | 23, 3 | 1 |
+
+A refresh that looks up each of the 121 Features by reference used to read the whole Feature graph 121 times; it now
+reads one graph per Feature. No wall-clock timing was taken: the row counts are the claim, and the provider test pins
+them.
