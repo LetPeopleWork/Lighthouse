@@ -179,7 +179,7 @@ describe("what prints without moving the reader", () => {
 	// Export PDF prints where the reader is; the starter can never slip back into taking them somewhere.
 	it(`the export starter neither navigates nor holds the router's navigation`, () => {
 		const starters = productionModulesNaming(/ReportPdfExportStarted/).filter(
-			(file) => file !== "services/Api/UsageDataService.ts",
+			(file) => file !== "services/Api/UsageDataEventName.ts",
 		);
 		expect(starters).toHaveLength(1);
 
@@ -244,7 +244,7 @@ describe("what the print page reads through", () => {
 describe("who counts an export", () => {
 	// One starter for the report view's button and the list's icon, so a third surface cannot count differently.
 	it(`is the one export starter, whichever surface the reader exports from`, () => {
-		const theEventList = "services/Api/UsageDataService.ts";
+		const theEventList = "services/Api/UsageDataEventName.ts";
 		const counters = productionSourcesUnder(sourceRoot)
 			.filter((file) =>
 				readFileSync(file, "utf8").includes("ReportPdfExportStarted"),
