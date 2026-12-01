@@ -36,7 +36,7 @@ import type { Team } from "../../../models/Team/Team";
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import { UsageDataEventName } from "../../../services/Api/UsageDataService";
+import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
 import type { IUpdateStatus } from "../../../services/UpdateSubscriptionService";
 import { useFeaturesHeldForUsageData } from "../../../services/UsageData/usageDataFeaturesHeld";

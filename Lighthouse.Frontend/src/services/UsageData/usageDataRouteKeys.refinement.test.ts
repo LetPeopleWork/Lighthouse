@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { UsageDataEventName } from "../Api/UsageDataService";
+import { UsageDataEventName } from "../Api/UsageDataEventName";
 import { usageDataPageOpeningFor } from "./usageDataRouteKeys";
 
 /**

@@ -3,7 +3,7 @@ import {
 	type IPortfolioSettings,
 	infersDefaultFeatureSize,
 } from "../../../models/Portfolio/PortfolioSettings";
-import { UsageDataEventName } from "../../../services/Api/UsageDataService";
+import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 
 /**

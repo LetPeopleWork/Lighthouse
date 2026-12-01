@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ITeamSettings } from "../models/Team/TeamSettings";
-import { UsageDataEventName } from "../services/Api/UsageDataService";
+import { UsageDataEventName } from "../services/Api/UsageDataEventName";
 import { createMockTeamSettings } from "../tests/TestDataProvider";
 import { useRefinementSetUpReporter } from "./useRefinementSetUpReporter";
 

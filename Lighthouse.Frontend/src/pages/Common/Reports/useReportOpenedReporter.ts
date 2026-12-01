@@ -2,7 +2,7 @@ import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useLocation } from "react-router";
 import type { IReport } from "../../../models/Reports/Report";
-import { UsageDataEventName } from "../../../services/Api/UsageDataService";
+import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { DWELL_BEFORE_A_PAGE_COUNTS_MS } from "../../../services/UsageData/usageDataEvents";
 import {
 	usageDataReportTemplateOf,

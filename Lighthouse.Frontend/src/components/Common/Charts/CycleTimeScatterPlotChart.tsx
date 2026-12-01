@@ -34,7 +34,7 @@ import type { INamedCycleTimeDefinition } from "../../../models/Metrics/NamedCyc
 import type { IPercentileValue } from "../../../models/PercentileValue";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
-import { UsageDataEventName } from "../../../services/Api/UsageDataService";
+import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import {

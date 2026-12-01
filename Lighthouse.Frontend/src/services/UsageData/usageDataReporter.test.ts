@@ -6,10 +6,8 @@ import { UsageDataConsentProvider } from "../../hooks/useUsageDataConsent";
 import type { IUsageDataState } from "../../models/UsageData/UsageData";
 import { createMockApiServiceContext } from "../../tests/MockApiServiceProvider";
 import { ApiServiceContext } from "../Api/ApiServiceContext";
-import {
-	type IUsageDataService,
-	UsageDataEventName,
-} from "../Api/UsageDataService";
+import { UsageDataEventName } from "../Api/UsageDataEventName";
+import type { IUsageDataService } from "../Api/UsageDataService";
 import { takeWhatWasNoticed } from "./usageDataBuffer";
 import { useUsageDataEventDetector } from "./usageDataEvents";
 import {

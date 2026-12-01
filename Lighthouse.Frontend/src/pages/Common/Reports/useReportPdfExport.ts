@@ -13,7 +13,7 @@ import {
 	useErrorSnackbar,
 } from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import type { IReport, IReportOwner } from "../../../models/Reports/Report";
-import { UsageDataEventName } from "../../../services/Api/UsageDataService";
+import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import {
 	usageDataReportTemplateOf,
 	useUsageDataReporter,

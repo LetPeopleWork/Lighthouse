@@ -5,7 +5,7 @@ import DeleteConfirmationDialog from "../../../components/Common/DeleteConfirmat
 import type { IReportOwner } from "../../../models/Reports/Report";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import { UsageDataEventName } from "../../../services/Api/UsageDataService";
+import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import {
 	ALL_REPORTS_QUERY_KEY,

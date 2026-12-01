@@ -2,7 +2,7 @@ import type React from "react";
 import { createElement, Fragment, useMemo, useState } from "react";
 import type { IReportListItem } from "../../models/Reports/Report";
 import type { IReportAcrossOwners } from "../../models/Reports/ReportsAcrossOwners";
-import { UsageDataEventName } from "../../services/Api/UsageDataService";
+import { UsageDataEventName } from "../../services/Api/UsageDataEventName";
 import { useUsageDataReporter } from "../../services/UsageData/usageDataReporter";
 import type { PrintedReport } from "../Common/Reports/print/bundleState";
 import PrintFrameHost from "../Common/Reports/print/PrintFrameHost";

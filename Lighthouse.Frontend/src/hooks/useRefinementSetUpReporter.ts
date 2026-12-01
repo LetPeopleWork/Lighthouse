@@ -1,6 +1,6 @@
 import { useCallback, useRef } from "react";
 import type { ITeamSettings } from "../models/Team/TeamSettings";
-import { UsageDataEventName } from "../services/Api/UsageDataService";
+import { UsageDataEventName } from "../services/Api/UsageDataEventName";
 import { useUsageDataReporter } from "../services/UsageData/usageDataReporter";
 
 const hasRefinementStates = (settings: ITeamSettings): boolean =>

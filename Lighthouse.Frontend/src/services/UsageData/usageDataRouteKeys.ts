@@ -1,6 +1,6 @@
 import { matchPath } from "react-router";
 import { UsageDataRouteKey } from "../../models/UsageData/UsageData";
-import { UsageDataEventName } from "../Api/UsageDataService";
+import { UsageDataEventName } from "../Api/UsageDataEventName";
 
 /**
  * The one place a page address is turned into something that may be sent, and the address is only

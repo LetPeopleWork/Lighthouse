@@ -15,7 +15,7 @@ import type { FeatureMoveTarget } from "../../../models/FeatureOrdering";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { WidgetBody } from "../../../pages/Common/MetricsView/WidgetShell";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import { UsageDataEventName } from "../../../services/Api/UsageDataService";
+import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import DataGridBase from "../DataGrid/DataGridBase";

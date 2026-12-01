@@ -7,7 +7,7 @@ import type {
 } from "../../../../models/Refinement/Refinement";
 import { UsageDataSizingMoment } from "../../../../models/UsageData/UsageData";
 import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
-import { UsageDataEventName } from "../../../../services/Api/UsageDataService";
+import { UsageDataEventName } from "../../../../services/Api/UsageDataEventName";
 import type { IStoredVoter } from "../../../../services/Refinement/voterStore";
 import { useUsageDataReporter } from "../../../../services/UsageData/usageDataReporter";
 import { useNameFirst } from "./useNameFirst";

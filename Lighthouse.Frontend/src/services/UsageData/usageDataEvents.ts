@@ -6,7 +6,7 @@ import {
 } from "../../hooks/useUsageDataConsent";
 import { UsageDataFeaturesHeld } from "../../models/UsageData/UsageData";
 import { ApiServiceContext } from "../Api/ApiServiceContext";
-import type { IUsageDataEvent } from "../Api/UsageDataService";
+import type { IUsageDataEvent } from "../Api/UsageDataEvent";
 import {
 	forgetWhatWasNoticed,
 	type NoticedEvent,

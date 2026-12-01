@@ -10,7 +10,7 @@ import type {
 	UsageDataWorkTrackingSystem,
 } from "../../models/UsageData/UsageData";
 import type { WorkTrackingSystemType } from "../../models/WorkTracking/WorkTrackingSystemConnection";
-import type { UsageDataEventName } from "../Api/UsageDataService";
+import type { UsageDataEventName } from "../Api/UsageDataEventName";
 import { notice } from "./usageDataBuffer";
 
 /**

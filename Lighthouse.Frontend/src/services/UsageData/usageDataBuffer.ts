@@ -8,7 +8,7 @@ import type {
 	UsageDataUpdates,
 	UsageDataWorkTrackingSystem,
 } from "../../models/UsageData/UsageData";
-import type { UsageDataEventName } from "../Api/UsageDataService";
+import type { UsageDataEventName } from "../Api/UsageDataEventName";
 
 /**
  * One thing worth reporting, as this browser holds it until the next hand-in.

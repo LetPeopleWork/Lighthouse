@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useContext } from "react";
 import type { IOptionalFeature } from "../models/OptionalFeatures/OptionalFeature";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
-import { UsageDataEventName } from "../services/Api/UsageDataService";
+import { UsageDataEventName } from "../services/Api/UsageDataEventName";
 import { usageDataOptionalFeatureFor } from "../services/UsageData/usageDataOptionalFeatures";
 import { useUsageDataReporter } from "../services/UsageData/usageDataReporter";
 import {

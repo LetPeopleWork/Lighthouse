@@ -1,7 +1,8 @@
 import axios from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UsageDataRouteKey } from "../../models/UsageData/UsageData";
-import { UsageDataEventName, UsageDataService } from "./UsageDataService";
+import { UsageDataEventName } from "./UsageDataEventName";
+import { UsageDataService } from "./UsageDataService";
 
 vi.mock("axios");
 const mockedAxios = vi.mocked(axios, true);

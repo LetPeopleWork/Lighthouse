@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useContext } from "react";
 import type { IReportListItem } from "../../models/Reports/Report";
 import { ApiServiceContext } from "../../services/Api/ApiServiceContext";
-import { UsageDataEventName } from "../../services/Api/UsageDataService";
+import { UsageDataEventName } from "../../services/Api/UsageDataEventName";
 import { useUsageDataReporter } from "../../services/UsageData/usageDataReporter";
 import {
 	EVERY_REPORT_LIST_QUERY_KEY,

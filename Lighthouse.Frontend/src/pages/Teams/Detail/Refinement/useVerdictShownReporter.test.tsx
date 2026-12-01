@@ -8,10 +8,8 @@ import type {
 } from "../../../../models/Refinement/Refinement";
 import type { IUsageDataState } from "../../../../models/UsageData/UsageData";
 import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
-import {
-	type IUsageDataService,
-	UsageDataEventName,
-} from "../../../../services/Api/UsageDataService";
+import { UsageDataEventName } from "../../../../services/Api/UsageDataEventName";
+import type { IUsageDataService } from "../../../../services/Api/UsageDataService";
 import {
 	forgetWhatWasNoticed,
 	takeWhatWasNoticed,

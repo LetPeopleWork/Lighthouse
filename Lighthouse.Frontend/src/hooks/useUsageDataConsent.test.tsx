@@ -6,10 +6,8 @@ import {
 	UsageDataRouteKey,
 } from "../models/UsageData/UsageData";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
-import {
-	type IUsageDataService,
-	UsageDataEventName,
-} from "../services/Api/UsageDataService";
+import { UsageDataEventName } from "../services/Api/UsageDataEventName";
+import type { IUsageDataService } from "../services/Api/UsageDataService";
 import {
 	type NoticedEvent,
 	notice,

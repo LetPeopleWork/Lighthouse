@@ -1,7 +1,7 @@
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useLocation } from "react-router";
-import { UsageDataEventName } from "../../services/Api/UsageDataService";
+import { UsageDataEventName } from "../../services/Api/UsageDataEventName";
 import { useUsageDataReporter } from "../../services/UsageData/usageDataReporter";
 
 /**

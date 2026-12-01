@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { IRefinementNeed } from "../../../../models/Refinement/Refinement";
 import type { UsageDataRefinementVerdict } from "../../../../models/UsageData/UsageData";
-import { UsageDataEventName } from "../../../../services/Api/UsageDataService";
+import { UsageDataEventName } from "../../../../services/Api/UsageDataEventName";
 import { useUsageDataReporter } from "../../../../services/UsageData/usageDataReporter";
 import type { ShownRefinement } from "./useRefinement";
 

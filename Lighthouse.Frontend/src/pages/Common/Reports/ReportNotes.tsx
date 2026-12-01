@@ -14,7 +14,7 @@ import { useContext, useState } from "react";
 import type { IReportOwner } from "../../../models/Reports/Report";
 import type { IReportNote } from "../../../models/Reports/ReportNote";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import { UsageDataEventName } from "../../../services/Api/UsageDataService";
+import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import { WidgetBody } from "../MetricsView/WidgetShell";
 import { queryStatusOf } from "../MetricsView/widgetStatus";
