@@ -56,7 +56,7 @@ jobs:
         run: helm unittest -f 'tests/unit/*.yaml' ./chart
 
       - name: shellcheck the database upgrade scripts and the publish guard
-        run: shellcheck chart/files/postgres-upgrade/*.sh chart/tests/upgrade-path/run.sh chart/scripts/version-guard.sh
+        run: shellcheck chart/files/postgres-upgrade/*.sh chart/tests/upgrade-path/run.sh chart/tests/upgrade-path/backup-restore.sh chart/scripts/version-guard.sh
 
       - name: The bundled Postgres defaults agree with each other
         # The chart's templates carry the default Postgres major and the upgrade-source image as
@@ -249,7 +249,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [happy, refusals, chain, chain-refusals, chain-cleanup]
+        group: [happy, refusals, chain, chain-refusals, chain-cleanup, backup-restore]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -266,7 +266,12 @@ jobs:
       - name: Upgrade path (${{ matrix.group }})
         env:
           GROUP: ${{ matrix.group }}
-        run: chart/tests/upgrade-path/run.sh "upgrade-path-$GROUP" "$GROUP"
+        run: |
+          if [ "$GROUP" = backup-restore ]; then
+            chart/tests/upgrade-path/backup-restore.sh "upgrade-path-$GROUP"
+          else
+            chart/tests/upgrade-path/run.sh "upgrade-path-$GROUP" "$GROUP"
+          fi
 
       - name: Dump diagnostics on failure
         if: failure()
