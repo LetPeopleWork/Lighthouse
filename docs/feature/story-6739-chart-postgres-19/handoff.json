@@ -279,7 +279,7 @@
 "B": 5,
 "D": 11,
 "E": 3,
-"F": 316,
+"F": 322,
 "K": 21,
 "L": 8,
 "P": 3,
@@ -1430,6 +1430,28 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F317",
+"F318"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F318"
+],
+"verdict": "met"
+},
+"E3": {
+"class": "observation_gap",
+"observations": [
+"F317"
+],
+"verdict": "unmet"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -1456,7 +1478,15 @@
 ],
 "text": "F239"
 }
-]
+],
+"waivers": {
+"E3": {
+"by": "F319",
+"coverage": "F322",
+"reason": "F321",
+"waived_at": "F320"
+}
+}
 },
 "facts": {
 "F1": "we should convert the chart too and ensure backup restore also works (if not done yet). could we make sure renovate updates docker AND helm together next time? — no ci guard, rather I'd have renovate upgraded so next time they are in ONE pr when both are ready",
@@ -1689,7 +1719,13 @@
 "F314": "On the upgraded chart with data and a marker, the operator takes a fresh backup, changes some row contents, writes one more table and restores the backup",
 "F315": "The restore completes; the marker, the content fingerprint and every table's row count are as at backup time; the table written after the backup is gone",
 "F316": "A skipped or partial restore is caught by the fingerprint, marker, counts and absent table. Not caught: damage to data outside the bulk and marker tables",
+"F317": "Static scan of candidate: chart/values.yaml postgresql.image=postgres:19-trixie (upgrade.image 18-trixie); helm template renders it. PostgresContainerFixture.cs, ci_verifypostgres.yml, appsettings.Development.json, Create-Migration.ps1, perf README, examples/postgres/docker-compose.yml all pin postgres:19-trixie; no -alpine pin in these. renovate.json: Postgres group, regex manager matches -trixie, covers perf README and values-enterprise.yaml, examples/** disabled except postgres. Only one workflow line changed under .github (ci_verifypostgres.yml); no new guard workflow seen. Renovate not installed here, so grouping/lookup/one-branch/timing NOT observed by me.",
+"F318": "I ran the committed kind harnesses on a fresh kind cluster myself. backup-restore.sh: both scenarios passed (18-chart backup restored into 19 chart replacing later writes, 86 s; fresh backup/restore on 19 chart, 39 s); summary observed=2 assertions_failed=0 setup_failed=0. run.sh happy upgrade_plain_helm_upgrade_keeps_every_row and kept_copy_holds_pre_upgrade_rows: both passed, observed=2 assertions_failed=0 setup_failed=0. Real 0.1.26 volume with marker, plain helm upgrade, 19 server, rows kept, kept pgdata-18 copy. Falsifier not independently tried.",
+"F319": "Maintainer (Benjamin Huser-Berta), 2026-12-01, in chat: 'waive e3, go on'",
 "F32": "Operators keep a working recovery path across the major upgrade.",
+"F320": "2026-12-01T09:49:52Z",
+"F321": "The examiner's sandbox has no Renovate and refuses to fetch it, so it could not observe the one-update grouping; an observation gap, not a failed promise.",
+"F322": "Host run of the approved S2 oracle tests/platform/renovate-postgres/one-pr-per-major.sh (renovate@45.6.4, platform local, Docker Hub lookups) at 59dfed0f0: exit 0, 'renovate-postgres summary: observed=5 assertions_failed=0 setup_failed=0'; renovate-config-validator --strict exit 0; the examiner itself observed the 19-trixie pins and no new CI guard (O1).",
 "F33": "If a backup from the 18 chart does not restore into 19, the restore fix is done inside this Story; the host stops and tells the maintainer before scope grows.",
 "F34": "No REINDEX or collation note in the example docs: the example is for new setups. The scope-out line about no REINDEX tooling stays.",
 "F35": "ci_chart.yml stays an optional check; the host runs the upgrade harness locally before the push.",

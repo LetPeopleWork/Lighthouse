@@ -573,12 +573,66 @@ None.
 
 ### Waivers
 
-None.
+#### E3
+
+```text
+Maintainer (Benjamin Huser-Berta), 2026-12-01, in chat: 'waive e3, go on'
+```
+
+```text
+2026-12-01T09:49:52Z
+```
+
+```text
+The examiner's sandbox has no Renovate and refuses to fetch it, so it could not observe the one-update grouping; an observation gap, not a failed promise.
+```
+
+```text
+Host run of the approved S2 oracle tests/platform/renovate-postgres/one-pr-per-major.sh (renovate@45.6.4, platform local, Docker Hub lookups) at 59dfed0f0: exit 0, 'renovate-postgres summary: observed=5 assertions_failed=0 setup_failed=0'; renovate-config-validator --strict exit 0; the examiner itself observed the 19-trixie pins and no new CI guard (O1).
+```
 
 ## Charter
 
 None.
 
 ## Examination
+
+### E1
+
+met
+
+#### Observations
+
+```text
+Static scan of candidate: chart/values.yaml postgresql.image=postgres:19-trixie (upgrade.image 18-trixie); helm template renders it. PostgresContainerFixture.cs, ci_verifypostgres.yml, appsettings.Development.json, Create-Migration.ps1, perf README, examples/postgres/docker-compose.yml all pin postgres:19-trixie; no -alpine pin in these. renovate.json: Postgres group, regex manager matches -trixie, covers perf README and values-enterprise.yaml, examples/** disabled except postgres. Only one workflow line changed under .github (ci_verifypostgres.yml); no new guard workflow seen. Renovate not installed here, so grouping/lookup/one-branch/timing NOT observed by me.
+```
+
+```text
+I ran the committed kind harnesses on a fresh kind cluster myself. backup-restore.sh: both scenarios passed (18-chart backup restored into 19 chart replacing later writes, 86 s; fresh backup/restore on 19 chart, 39 s); summary observed=2 assertions_failed=0 setup_failed=0. run.sh happy upgrade_plain_helm_upgrade_keeps_every_row and kept_copy_holds_pre_upgrade_rows: both passed, observed=2 assertions_failed=0 setup_failed=0. Real 0.1.26 volume with marker, plain helm upgrade, 19 server, rows kept, kept pgdata-18 copy. Falsifier not independently tried.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+I ran the committed kind harnesses on a fresh kind cluster myself. backup-restore.sh: both scenarios passed (18-chart backup restored into 19 chart replacing later writes, 86 s; fresh backup/restore on 19 chart, 39 s); summary observed=2 assertions_failed=0 setup_failed=0. run.sh happy upgrade_plain_helm_upgrade_keeps_every_row and kept_copy_holds_pre_upgrade_rows: both passed, observed=2 assertions_failed=0 setup_failed=0. Real 0.1.26 volume with marker, plain helm upgrade, 19 server, rows kept, kept pgdata-18 copy. Falsifier not independently tried.
+```
+
+### E3
+
+unmet
+
+#### Observations
+
+```text
+Static scan of candidate: chart/values.yaml postgresql.image=postgres:19-trixie (upgrade.image 18-trixie); helm template renders it. PostgresContainerFixture.cs, ci_verifypostgres.yml, appsettings.Development.json, Create-Migration.ps1, perf README, examples/postgres/docker-compose.yml all pin postgres:19-trixie; no -alpine pin in these. renovate.json: Postgres group, regex manager matches -trixie, covers perf README and values-enterprise.yaml, examples/** disabled except postgres. Only one workflow line changed under .github (ci_verifypostgres.yml); no new guard workflow seen. Renovate not installed here, so grouping/lookup/one-branch/timing NOT observed by me.
+```
+
+observation_gap
+
+#### Waiver
 
 None.
