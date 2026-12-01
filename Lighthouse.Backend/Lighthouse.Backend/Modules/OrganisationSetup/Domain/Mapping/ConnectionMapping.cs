@@ -98,7 +98,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping
         /// above the Team level, since then nothing can read a type twice.
         /// </summary>
         public IReadOnlyList<string> TypesOnBothLevelsIn(OrganisationStructure structure)
-            => structure.Levels.Any(level => level.Id == LevelId.Portfolio) ? TypesOnBothLevels() : [];
+            => structure.Holds(LevelId.Portfolio) ? TypesOnBothLevels() : [];
 
         private ConnectionMapping WidenedBy(LevelId level, IEnumerable<string> added)
         {
