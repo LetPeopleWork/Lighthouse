@@ -100,6 +100,7 @@ Terminology answers from the level only for rows that hold a value outside the g
 
 
 
+
 ##### Covers
 
 P1
@@ -141,11 +142,11 @@ Open Structure & terms while the levels answer level 1 Squad, Squads, Task, Task
 ```
 
 ```text
-Your organization has two levels. One row per level: 1, Squad · Squads, Task · Tasks, Where the work is done; 2, Portfolio · Portfolios, Feature · Features, Groups the level below. No Team · Teams, no Edit, no types column; the box sits above the Terminology list.
+Your organization has two levels. One row per level: 1, Squad · Squads, Task · Tasks, Where the work is done; 2, Portfolio · Portfolios, Feature · Features, Groups the level below. No Team · Teams, no types column; the box sits above the Terminology list.
 ```
 
 ```text
-The person sees the structure Lighthouse holds in their own words, read-only.
+The person sees the structure Lighthouse holds in their own words.
 ```
 
 ##### Disposition
@@ -154,7 +155,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/LevelsBox\.test\.tsx
 
-Structure \& terms tab shows the two levels in the words the levels hold\, read\-only\, above the Terminology list
+Structure \& terms tab shows the two levels in the words the levels hold\, above the Terminology list
 
 ```text
 Rows listed with level 2 first; the order of rows is not promised, so it is accepted.
@@ -447,6 +448,37 @@ The problem message does not say that the start-up step builds the levels; only 
 ###### Obligations
 
 None.
+
+##### Covers
+
+P1
+
+```text
+An installation whose eight Terminology words were never changed, with their rows empty, is upgraded and Terminology is read.
+```
+
+```text
+Each of the eight words answers an empty value with its default, as before the upgrade, on SQLite and Postgres.
+```
+
+```text
+A word nobody changed keeps showing its default, as it did before the upgrade.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/TwoLevelsFromTerminologyTest\.cs
+
+The\_eight\_words\_of\_Terminology\_read\_the\_same\_after\_the\_upgrade
+
+```text
+A word equal to its default answered as its default text instead of empty, if screens read both alike; the test compares value and default.
+```
+
+###### Obligations
+
 
 ### S2
 

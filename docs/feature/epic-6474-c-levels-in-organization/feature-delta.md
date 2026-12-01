@@ -57,3 +57,5 @@ Each emitting slice also lists its event in `docs/settings/usagedata.md`.
 Touches Organisation set-up (levels: read, rename, remove, add back; the upgrade notes) and its UI surface
 Organization → Structure & terms (ADR-271). Units, Access and Licensing are read. The architect names the events (at
 least `LevelRenamed`, `LevelRemoved`) and who reacts. ADR-270 and `ARCHITECTURE.md` §4 are updated at finalize.
+- Maintainer, 2026-12-01: a unit whose connection no longer exists reads "{unit} reads no {work item} types and is not
+  refreshed until one is ticked." (no brackets); a type line for a connection that no longer exists is not shown.

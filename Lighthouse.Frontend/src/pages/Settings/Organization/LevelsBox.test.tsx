@@ -13,7 +13,7 @@ import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import TerminologyTab from "./TerminologyTab";
 
 /**
- * What a person sees on Organization -> Structure & terms: a read-only Levels box above the Terminology list, with
+ * What a person sees on Organization -> Structure & terms: a Levels box above the Terminology list, with
  * the two levels in the words the levels hold, and its loading and failure looks. The levels are what GET levels
  * answers; the words of Terminology are left at their defaults here, so a box that reads Terminology instead of the
  * levels shows "Team · Teams" and fails.
@@ -152,7 +152,7 @@ describe("Structure & terms tab", () => {
 		);
 	});
 
-	it("shows the two levels in the words the levels hold, read-only, above the Terminology list", async () => {
+	it("shows the two levels in the words the levels hold, above the Terminology list", async () => {
 		const getLevels = vi.fn().mockResolvedValue(theTwoLevels);
 
 		openStructureAndTerms(getLevels);
@@ -178,10 +178,6 @@ describe("Structure & terms tab", () => {
 		expect(
 			screen.queryByText(/Team · Teams/),
 			"The box shows the words the levels hold, never Terminology's defaults",
-		).toBeNull();
-		expect(
-			screen.queryByRole("button", { name: /edit/i }),
-			"The box is read-only",
 		).toBeNull();
 		expect(
 			screen.queryByText(/types/i),

@@ -242,6 +242,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+
 <h5>Covers</h5>
 
 <p>P1</p>
@@ -277,10 +278,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Open Structure &amp; terms while the levels answer level 1 Squad, Squads, Task, Tasks and level 2 Portfolio, Portfolios, Feature, Features, and Terminology holds its default words.
 </code></pre>
 
-<pre><code>Your organization has two levels. One row per level: 1, Squad · Squads, Task · Tasks, Where the work is done; 2, Portfolio · Portfolios, Feature · Features, Groups the level below. No Team · Teams, no Edit, no types column; the box sits above the Terminology list.
+<pre><code>Your organization has two levels. One row per level: 1, Squad · Squads, Task · Tasks, Where the work is done; 2, Portfolio · Portfolios, Feature · Features, Groups the level below. No Team · Teams, no types column; the box sits above the Terminology list.
 </code></pre>
 
-<pre><code>The person sees the structure Lighthouse holds in their own words, read-only.
+<pre><code>The person sees the structure Lighthouse holds in their own words.
 </code></pre>
 
 <h5>Disposition</h5>
@@ -289,7 +290,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.test.tsx</p>
 
-<p>Structure &amp; terms tab shows the two levels in the words the levels hold, read-only, above the Terminology list</p>
+<p>Structure &amp; terms tab shows the two levels in the words the levels hold, above the Terminology list</p>
 
 <pre><code>Rows listed with level 2 first; the order of rows is not promised, so it is accepted.
 </code></pre>
@@ -545,6 +546,33 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 <p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An installation whose eight Terminology words were never changed, with their rows empty, is upgraded and Terminology is read.
+</code></pre>
+
+<pre><code>Each of the eight words answers an empty value with its default, as before the upgrade, on SQLite and Postgres.
+</code></pre>
+
+<pre><code>A word nobody changed keeps showing its default, as it did before the upgrade.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/TwoLevelsFromTerminologyTest.cs</p>
+
+<p>The_eight_words_of_Terminology_read_the_same_after_the_upgrade</p>
+
+<pre><code>A word equal to its default answered as its default text instead of empty, if screens read both alike; the test compares value and default.
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h3>S2</h3>
 

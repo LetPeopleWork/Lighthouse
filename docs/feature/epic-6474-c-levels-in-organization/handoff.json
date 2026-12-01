@@ -37,7 +37,8 @@
 "kind": "Tested",
 "obligations": [
 "L10",
-"L10/F431"
+"L10/F431",
+"L10/F541"
 ],
 "still_passes_if": "F484",
 "test": "Terminology_answers_each_structure_word_as_the_levels_name_it",
@@ -68,12 +69,12 @@
 "disposition": {
 "kind": "Tested",
 "still_passes_if": "F492",
-"test": "Structure & terms tab shows the two levels in the words the levels hold, read-only, above the Terminology list",
+"test": "Structure & terms tab shows the two levels in the words the levels hold, above the Terminology list",
 "test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.test.tsx"
 },
-"expected": "F490",
+"expected": "F724",
 "stimulus": "F489",
-"user_result": "F491"
+"user_result": "F725"
 },
 {
 "covers": [
@@ -212,6 +213,23 @@
 "expected": "F530",
 "stimulus": "F529",
 "user_result": "F531"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L10/F542"
+],
+"still_passes_if": "F729",
+"test": "The_eight_words_of_Terminology_read_the_same_after_the_upgrade",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/TwoLevelsFromTerminologyTest.cs"
+},
+"expected": "F727",
+"stimulus": "F726",
+"user_result": "F728"
 }
 ],
 "S2": [
@@ -814,7 +832,7 @@
 "C": 2,
 "D": 14,
 "E": 15,
-"F": 723,
+"F": 729,
 "K": 8,
 "L": 10,
 "N": 5,
@@ -3587,8 +3605,6 @@
 "F488": "A second tab named Structure & terms is added while the old Terminology tab stays; the lookup by address would then still find the old one and fail, so it is caught.",
 "F489": "Open Structure & terms while the levels answer level 1 Squad, Squads, Task, Tasks and level 2 Portfolio, Portfolios, Feature, Features, and Terminology holds its default words.",
 "F49": "TerminologyController serves terms, not levels; levels are a resource of their own (GET, PUT names, DELETE, POST) and a separate controller keeps each under one route.",
-"F490": "Your organization has two levels. One row per level: 1, Squad · Squads, Task · Tasks, Where the work is done; 2, Portfolio · Portfolios, Feature · Features, Groups the level below. No Team · Teams, no Edit, no types column; the box sits above the Terminology list.",
-"F491": "The person sees the structure Lighthouse holds in their own words, read-only.",
 "F492": "Rows listed with level 2 first; the order of rows is not promised, so it is accepted.",
 "F493": "Open Structure & terms while the levels never answer.",
 "F494": "A spinner shows, the box is dimmed, no unit or item names and no failure message show.",
@@ -3834,6 +3850,12 @@
 "F721": "New file, no existing consumer: read by LevelAdministrationService, LevelsController and the oracle.",
 "F722": "Wire body of PUT levels/{level}/names with nullable names, mapped to LevelNames with null as empty, so an empty name reaches OrganisationStructure.Rename and is answered 400 level-name-missing naming the field instead of the framework implicit required-member validation problem",
 "F723": "New file; its only reader is LevelsController PUT levels/{level}/names; LevelNames stays the application carrier, and the wire field names (unitSingular, unitPlural, itemSingular, itemPlural) are unchanged",
+"F724": "Your organization has two levels. One row per level: 1, Squad · Squads, Task · Tasks, Where the work is done; 2, Portfolio · Portfolios, Feature · Features, Groups the level below. No Team · Teams, no types column; the box sits above the Terminology list.",
+"F725": "The person sees the structure Lighthouse holds in their own words.",
+"F726": "An installation whose eight Terminology words were never changed, with their rows empty, is upgraded and Terminology is read.",
+"F727": "Each of the eight words answers an empty value with its default, as before the upgrade, on SQLite and Postgres.",
+"F728": "A word nobody changed keeps showing its default, as it did before the upgrade.",
+"F729": "A word equal to its default answered as its default text instead of empty, if screens read both alike; the test compares value and default.",
 "F73": "500 from the host; the transaction rolls back; the UI keeps the dialog with Could not save. Try again.",
 "F74": "GET levels before the structure exists (NotMigrated)",
 "F75": "503 levels-not-built with a message saying the start-up step builds them; the box shows its failure look",
