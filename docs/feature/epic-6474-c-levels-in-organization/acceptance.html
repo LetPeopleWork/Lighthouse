@@ -2460,13 +2460,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P4</p>
 
-<pre><code>The header renders while the levels are on their way, and when they could not be read.
+<pre><code>The header renders while the levels are on their way.
 </code></pre>
 
 <pre><code>The Features link shows as today.
 </code></pre>
 
-<pre><code>An installation with two levels never flashes a Teams-only header, and a failed read hides nothing.
+<pre><code>An installation with two levels never flashes a Teams-only header.
 </code></pre>
 
 <h5>Disposition</h5>
@@ -2475,9 +2475,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx</p>
 
-<p>keeps the Features link while the levels %s</p>
+<p>keeps the Features link while the levels are on their way</p>
 
-<pre><code>A header that never reads the levels shows the link too; the call to the levels read is asserted.
+<pre><code>A header that never reads the levels; the call to the levels read is asserted.
 </code></pre>
 
 <h6>Obligations</h6>
@@ -2516,13 +2516,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P4</p>
 
-<pre><code>The same Overview renders while the levels are on their way, and when they could not be read.
+<pre><code>The Overview with one Team and no Portfolio renders while the levels are on their way.
 </code></pre>
 
 <pre><code>Portfolios and Add Portfolio show as today.
 </code></pre>
 
-<pre><code>A two-level install never flashes a Teams-only Overview, and a failed read hides nothing.
+<pre><code>A two-level install never flashes a Teams-only Overview.
 </code></pre>
 
 <h5>Disposition</h5>
@@ -2531,9 +2531,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.levels.test.tsx</p>
 
-<p>keeps Portfolios and Add Portfolio while the levels %s</p>
+<p>keeps Portfolios and Add Portfolio while the levels are on their way</p>
 
-<pre><code>An Overview that hides after the failed read settles later than the check; the read is asserted called, the settling is not awaited.
+<pre><code>An Overview that never reads the levels; the call to the levels read is asserted.
 </code></pre>
 
 <h6>Obligations</h6>
@@ -2560,6 +2560,227 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs</p>
 
 <p>Level_two_added_back_can_be_removed_again</p>
+
+<pre><code>None known.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The header renders when the levels read fails; the test waits until the shared levels read is in error.
+</code></pre>
+
+<pre><code>The Features link still shows.
+</code></pre>
+
+<pre><code>A failed levels read hides nothing from the header.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx</p>
+
+<p>keeps the Features link when the levels could not be read</p>
+
+<pre><code>None known; a probe that hides the link on a failed read went red.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The Overview renders when the levels read fails; the test waits until the shared levels read is in error.
+</code></pre>
+
+<pre><code>Portfolios and Add Portfolio still show.
+</code></pre>
+
+<pre><code>A failed levels read hides nothing from the Overview.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.levels.test.tsx</p>
+
+<p>keeps Portfolios and Add Portfolio when the levels could not be read</p>
+
+<pre><code>None known; a probe that hides them on a failed read went red.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>With one level, a System Admin clicks + Add a level above Teams and the add fails.
+</code></pre>
+
+<pre><code>Could not save. Try again. shows; + Add a level above Teams is still offered and enabled.
+</code></pre>
+
+<pre><code>A failed add-back is visible and can be tried again.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx</p>
+
+<p>shows Could not save. Try again. under the box and keeps Add when adding the level above fails</p>
+
+<pre><code>The message shown in a dialog rather than under the box; the text is found either way.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>With one level, a System Admin clicks + Add a level above Teams and the add is still on its way.
+</code></pre>
+
+<pre><code>The button is disabled; the add is called once.
+</code></pre>
+
+<pre><code>A second click cannot send a second add.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx</p>
+
+<p>disables Add a level above while the add is on its way</p>
+
+<pre><code>None known.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>With level 2 shown empty, a System Admin confirms Remove and the server refuses because the level still holds Portfolios.
+</code></pre>
+
+<pre><code>The levels are read again.
+</code></pre>
+
+<pre><code>The disabled reason then shows the current count instead of a stale empty level.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx</p>
+
+<p>reads the levels again when the removal is refused because the level still holds Portfolios</p>
+
+<pre><code>Reading the levels again after every failure, not only this refusal; allowed by the promise.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>DELETE levels/Portfolio on an empty level 2, overtaken by another admin renaming level 1.
+</code></pre>
+
+<pre><code>409 code level-changed-meanwhile, detail Someone changed the levels meanwhile. Load them again and retry.
+</code></pre>
+
+<pre><code>A client learns to load the levels again.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelRemovedWireContractTest.cs</p>
+
+<p>A_removal_another_admin_overtook_is_refused_with_level_changed_meanwhile</p>
+
+<pre><code>None known.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>POST levels with level 2 removed, overtaken by another admin renaming level 1.
+</code></pre>
+
+<pre><code>409 code level-changed-meanwhile with the same detail.
+</code></pre>
+
+<pre><code>A client learns to load the levels again.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelRemovedWireContractTest.cs</p>
+
+<p>An_add_back_another_admin_overtook_is_refused_with_level_changed_meanwhile</p>
+
+<pre><code>None known.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>POST portfolios overtaken by a rename of level 1 on all three attempts.
+</code></pre>
+
+<pre><code>409 code level-changed-meanwhile with the same detail; no Portfolio stored.
+</code></pre>
+
+<pre><code>A client sees the create refused cleanly and can retry.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelRemovedWireContractTest.cs</p>
+
+<p>A_Portfolio_create_overtaken_on_every_attempt_is_refused_with_level_changed_meanwhile</p>
 
 <pre><code>None known.
 </code></pre>

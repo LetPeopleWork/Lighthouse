@@ -1300,13 +1300,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F849",
-"test": "keeps the Features link while the levels %s",
+"still_passes_if": "F863",
+"test": "keeps the Features link while the levels are on their way",
 "test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx"
 },
 "expected": "F847",
-"stimulus": "F846",
-"user_result": "F848"
+"stimulus": "F861",
+"user_result": "F862"
 },
 {
 "covers": [
@@ -1328,13 +1328,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F857",
-"test": "keeps Portfolios and Add Portfolio while the levels %s",
+"still_passes_if": "F866",
+"test": "keeps Portfolios and Add Portfolio while the levels are on their way",
 "test_path": "Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.levels.test.tsx"
 },
 "expected": "F855",
-"stimulus": "F854",
-"user_result": "F856"
+"stimulus": "F864",
+"user_result": "F865"
 },
 {
 "covers": [
@@ -1352,6 +1352,127 @@
 "expected": "F859",
 "stimulus": "F858",
 "user_result": "F860"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F870",
+"test": "keeps the Features link when the levels could not be read",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx"
+},
+"expected": "F868",
+"stimulus": "F867",
+"user_result": "F869"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F874",
+"test": "keeps Portfolios and Add Portfolio when the levels could not be read",
+"test_path": "Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.levels.test.tsx"
+},
+"expected": "F872",
+"stimulus": "F871",
+"user_result": "F873"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F878",
+"test": "shows Could not save. Try again. under the box and keeps Add when adding the level above fails",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx"
+},
+"expected": "F876",
+"stimulus": "F875",
+"user_result": "F877"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F770",
+"test": "disables Add a level above while the add is on its way",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx"
+},
+"expected": "F880",
+"stimulus": "F879",
+"user_result": "F881"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F885",
+"test": "reads the levels again when the removal is refused because the level still holds Portfolios",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.removeLevel.test.tsx"
+},
+"expected": "F883",
+"stimulus": "F882",
+"user_result": "F884"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F770",
+"test": "A_removal_another_admin_overtook_is_refused_with_level_changed_meanwhile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelRemovedWireContractTest.cs"
+},
+"expected": "F887",
+"stimulus": "F886",
+"user_result": "F888"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F770",
+"test": "An_add_back_another_admin_overtook_is_refused_with_level_changed_meanwhile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelRemovedWireContractTest.cs"
+},
+"expected": "F890",
+"stimulus": "F889",
+"user_result": "F888"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F770",
+"test": "A_Portfolio_create_overtaken_on_every_attempt_is_refused_with_level_changed_meanwhile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/LevelRemovedWireContractTest.cs"
+},
+"expected": "F892",
+"stimulus": "F891",
+"user_result": "F893"
 }
 ]
 },
@@ -1360,7 +1481,7 @@
 "C": 2,
 "D": 14,
 "E": 15,
-"F": 860,
+"F": 893,
 "K": 8,
 "L": 10,
 "N": 5,
@@ -4550,26 +4671,53 @@
 "F843": "No Features link.",
 "F844": "With Teams only, no screen offers Features.",
 "F845": "Hiding the link during loading as well; the loading rows catch it.",
-"F846": "The header renders while the levels are on their way, and when they could not be read.",
 "F847": "The Features link shows as today.",
-"F848": "An installation with two levels never flashes a Teams-only header, and a failed read hides nothing.",
-"F849": "A header that never reads the levels shows the link too; the call to the levels read is asserted.",
 "F85": "The structure always holds exactly one leaf level (ordinal 1) and zero or one level above it (ordinal 2), for every sequence of Rename, RemoveLevelAbove and AddLevelAbove.",
 "F850": "The Overview of an install with one Team and no Portfolio renders once the levels say there is one level.",
 "F851": "No Portfolios heading and no Add Portfolio; Add Team shows.",
 "F852": "With Teams only, the Overview offers no Portfolios.",
 "F853": "Hiding them during loading as well; the loading rows catch it.",
-"F854": "The same Overview renders while the levels are on their way, and when they could not be read.",
 "F855": "Portfolios and Add Portfolio show as today.",
-"F856": "A two-level install never flashes a Teams-only Overview, and a failed read hides nothing.",
-"F857": "An Overview that hides after the failed read settles later than the check; the read is asserted called, the settling is not awaited.",
 "F858": "On an empty install level 2 is removed, added back, and removed again.",
 "F859": "The second removal is done; the levels read answers level 1 only; level 2 is announced as removed twice, once per removal.",
 "F86": "seed, remove, add, remove again",
 "F860": "An organisation can go back to Teams only after adding level 2 back.",
+"F861": "The header renders while the levels are on their way.",
+"F862": "An installation with two levels never flashes a Teams-only header.",
+"F863": "A header that never reads the levels; the call to the levels read is asserted.",
+"F864": "The Overview with one Team and no Portfolio renders while the levels are on their way.",
+"F865": "A two-level install never flashes a Teams-only Overview.",
+"F866": "An Overview that never reads the levels; the call to the levels read is asserted.",
+"F867": "The header renders when the levels read fails; the test waits until the shared levels read is in error.",
+"F868": "The Features link still shows.",
+"F869": "A failed levels read hides nothing from the header.",
 "F87": "remove when absent gives NoLevelAbove",
+"F870": "None known; a probe that hides the link on a failed read went red.",
+"F871": "The Overview renders when the levels read fails; the test waits until the shared levels read is in error.",
+"F872": "Portfolios and Add Portfolio still show.",
+"F873": "A failed levels read hides nothing from the Overview.",
+"F874": "None known; a probe that hides them on a failed read went red.",
+"F875": "With one level, a System Admin clicks + Add a level above Teams and the add fails.",
+"F876": "Could not save. Try again. shows; + Add a level above Teams is still offered and enabled.",
+"F877": "A failed add-back is visible and can be tried again.",
+"F878": "The message shown in a dialog rather than under the box; the text is found either way.",
+"F879": "With one level, a System Admin clicks + Add a level above Teams and the add is still on its way.",
 "F88": "add when present gives AlreadyThere",
+"F880": "The button is disabled; the add is called once.",
+"F881": "A second click cannot send a second add.",
+"F882": "With level 2 shown empty, a System Admin confirms Remove and the server refuses because the level still holds Portfolios.",
+"F883": "The levels are read again.",
+"F884": "The disabled reason then shows the current count instead of a stale empty level.",
+"F885": "Reading the levels again after every failure, not only this refusal; allowed by the promise.",
+"F886": "DELETE levels/Portfolio on an empty level 2, overtaken by another admin renaming level 1.",
+"F887": "409 code level-changed-meanwhile, detail Someone changed the levels meanwhile. Load them again and retry.",
+"F888": "A client learns to load the levels again.",
+"F889": "POST levels with level 2 removed, overtaken by another admin renaming level 1.",
 "F89": "remove with 1 unit gives StillHoldsUnits(1) and keeps the level",
+"F890": "409 code level-changed-meanwhile with the same detail.",
+"F891": "POST portfolios overtaken by a rename of level 1 on all three attempts.",
+"F892": "409 code level-changed-meanwhile with the same detail; no Portfolio stored.",
+"F893": "A client sees the create refused cleanly and can retry.",
 "F9": "Maintainer, 2026-11-27: renaming levels stays Premium and System Admin only, like the rest of Terminology (reverses M7 and D16). Removing level 2 and adding it back are free on every licence, System Admin only.",
 "F90": "Two levels and three operations form a finite state space; the cases cover every transition.",
 "F91": "No Portfolio exists while level 2 is removed, under any interleaving of removes, Portfolio creates, Portfolio deletes and add-backs.",
