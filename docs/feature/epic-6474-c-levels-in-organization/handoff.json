@@ -1481,7 +1481,7 @@
 "C": 2,
 "D": 14,
 "E": 15,
-"F": 911,
+"F": 919,
 "K": 8,
 "L": 10,
 "N": 5,
@@ -3837,6 +3837,126 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F912"
+],
+"verdict": "met"
+},
+"E10": {
+"observations": [
+"F912"
+],
+"verdict": "met"
+},
+"E11": {
+"class": "observation_gap",
+"observations": [
+"F912",
+"F913"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F914",
+"coverage": "F918",
+"reason": "F916",
+"waived_at": "F915"
+}
+},
+"E12": {
+"observations": [
+"F912",
+"F913"
+],
+"verdict": "met"
+},
+"E13": {
+"observations": [
+"F912",
+"F913"
+],
+"verdict": "met"
+},
+"E14": {
+"observations": [
+"F913"
+],
+"verdict": "met"
+},
+"E15": {
+"class": "observation_gap",
+"observations": [
+"F912",
+"F913"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F914",
+"coverage": "F919",
+"reason": "F916",
+"waived_at": "F915"
+}
+},
+"E2": {
+"observations": [
+"F912"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F912"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F913"
+],
+"verdict": "met"
+},
+"E5": {
+"class": "observation_gap",
+"observations": [
+"F912",
+"F913"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F914",
+"coverage": "F917",
+"reason": "F916",
+"waived_at": "F915"
+}
+},
+"E6": {
+"observations": [
+"F912",
+"F913"
+],
+"verdict": "met"
+},
+"E7": {
+"observations": [
+"F912"
+],
+"verdict": "met"
+},
+"E8": {
+"observations": [
+"F912",
+"F913"
+],
+"verdict": "met"
+},
+"E9": {
+"observations": [
+"F912"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -3959,7 +4079,27 @@
 ],
 "text": "F471"
 }
-]
+],
+"waivers": {
+"E11": {
+"by": "F914",
+"coverage": "F918",
+"reason": "F916",
+"waived_at": "F915"
+},
+"E15": {
+"by": "F914",
+"coverage": "F919",
+"reason": "F916",
+"waived_at": "F915"
+},
+"E5": {
+"by": "F914",
+"coverage": "F917",
+"reason": "F916",
+"waived_at": "F915"
+}
+}
 },
 "facts": {
 "F1": "Epic 6474 feature C: slices 05, 05b, 06 and 15 of docs/feature/epic-6474-one-structure, as agreed in the slice walk-through of 2026-11-27 (feature-delta.md, 'Slice walk-through at the start of DELIVER'). Organization shows the two levels on a tab renamed 'Structure & terms'; System Admins see an 'After the upgrade' notice; a System Admin with Premium renames a level's unit and item there; an empty level 2 can be removed and added back.",
@@ -4819,6 +4959,14 @@
 "F91": "No Portfolio exists while level 2 is removed, under any interleaving of removes, Portfolio creates, Portfolio deletes and add-backs.",
 "F910": "A production composition without the structure store",
 "F911": "Nothing checks the production registration besides the S4 oracle and wire contract, which run with it",
+"F912": "Probe frontend-tests (LevelsBox,Structure,UpgradeNotes,Terminology,RenameLevel,LevelService): 13 files, 82 passed, 0 failed. Named rows show: tab 'Structure & terms' same address; two levels in configured words above Terminology list; dim under spinner with no names while loading; 'Could not load the levels' + Try again loads; viewer gets no Edit/Remove/Add; Edit disabled without Premium with Terminology's explanation; no Edit for non-admin; rename dialog refuses empty/blank, saves once, closes, reports, all screens read new words; failed save keeps dialog and typed text; Terminology list omits level words; upgrade box for System Admin only, no box loading/empty, failure line+Try again, dismiss hides type line, unit line keeps going; Remove disabled with count, confirm asks, cancel changes nothing, one level shows Add; Header drops Features link at one level, keeps it while loading/failed. Simulated component tests, not a live instance.",
+"F913": "Probe backend-tests Level: 599 passed, 0 failed. Rows: non-admin signed-in user reads two levels at /api/latest/levels (and v1); 503 before built; empty rename field refused naming fields, nothing changes; rename without Premium refused; Premium rename then Terminology reads new word; Terminology change holding a level word refused whole (property cases); removal refused naming count in org word; free-tier admin removes empty level 2 and adds back with seeded words even after renames (Program/Squad cases); Portfolio create after removal refused and stores nothing; Team throughput/flow metrics/forecast same after removal and add-back; dismissal stored per connection, case-spelling, returns when level re-added. Not seen by name: needs-a-type line leaving after a tick; non-admin refusal on PUT /levels/{id}/names; Overview/Deliveries/navigation hiding beyond Header; dismissal visible to a second admin. Test runs only, no live instance.",
+"F914": "Benjamin Huser-Berta (maintainer)",
+"F915": "2026-12-01T16:47:32Z",
+"F916": "The admitted examine probes run only the test suites, not a running instance, so this expectation cannot be observed source-blind. Maintainer waived it on 2026-12-01.",
+"F917": "UpgradeNotesTest.A_unit_that_reads_no_types_leaves_the_notes_once_a_type_is_ticked_on_it drives the application port; UpgradeNotesBox.test.tsx pins a unit line with no Dismiss control.",
+"F918": "LevelsController.RenameLevel carries LicenseGuard(RequirePremium) and RbacGuard(SystemAdmin), checked for every action by EveryActionDeclaresItsAccessArchitectureTest; TerminologyKeyOnLevelWireContractTest pins the Terminology refusal of the eight structure words and the Premium admin rename.",
+"F919": "RemoveLevelAboveTest pins the removal and the refused Portfolio create; OverviewDashboard.levels.test.tsx and Header.teamsOnlyNav.test.tsx pin the Overview and navigation without Portfolios, Features or Deliveries at one level; the examiner observed Team metrics unchanged.",
 "F92": "removal committed first: a racing create is refused with level-removed",
 "F93": "create committed first: the racing removal is refused (ChangedMeanwhile, then StillHoldsUnits on retry)",
 "F94": "The interleavings are checked by the Quint model; the executable projection is two example tests on the application service with a store fake that commits the competing write between read and commit, plus one SQLite test of the conditional update.",

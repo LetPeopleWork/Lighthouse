@@ -3320,7 +3320,59 @@ None.
 
 ### Waivers
 
-None.
+#### E5
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T16:47:32Z
+```
+
+```text
+The admitted examine probes run only the test suites, not a running instance, so this expectation cannot be observed source-blind. Maintainer waived it on 2026-12-01.
+```
+
+```text
+UpgradeNotesTest.A_unit_that_reads_no_types_leaves_the_notes_once_a_type_is_ticked_on_it drives the application port; UpgradeNotesBox.test.tsx pins a unit line with no Dismiss control.
+```
+
+#### E11
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T16:47:32Z
+```
+
+```text
+The admitted examine probes run only the test suites, not a running instance, so this expectation cannot be observed source-blind. Maintainer waived it on 2026-12-01.
+```
+
+```text
+LevelsController.RenameLevel carries LicenseGuard(RequirePremium) and RbacGuard(SystemAdmin), checked for every action by EveryActionDeclaresItsAccessArchitectureTest; TerminologyKeyOnLevelWireContractTest pins the Terminology refusal of the eight structure words and the Premium admin rename.
+```
+
+#### E15
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T16:47:32Z
+```
+
+```text
+The admitted examine probes run only the test suites, not a running instance, so this expectation cannot be observed source-blind. Maintainer waived it on 2026-12-01.
+```
+
+```text
+RemoveLevelAboveTest pins the removal and the refused Portfolio create; OverviewDashboard.levels.test.tsx and Header.teamsOnlyNav.test.tsx pin the Overview and navigation without Portfolios, Features or Deliveries at one level; the examiner observed Team metrics unchanged.
+```
 
 ## Charter
 
@@ -3328,4 +3380,240 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+Probe frontend-tests (LevelsBox,Structure,UpgradeNotes,Terminology,RenameLevel,LevelService): 13 files, 82 passed, 0 failed. Named rows show: tab 'Structure & terms' same address; two levels in configured words above Terminology list; dim under spinner with no names while loading; 'Could not load the levels' + Try again loads; viewer gets no Edit/Remove/Add; Edit disabled without Premium with Terminology's explanation; no Edit for non-admin; rename dialog refuses empty/blank, saves once, closes, reports, all screens read new words; failed save keeps dialog and typed text; Terminology list omits level words; upgrade box for System Admin only, no box loading/empty, failure line+Try again, dismiss hides type line, unit line keeps going; Remove disabled with count, confirm asks, cancel changes nothing, one level shows Add; Header drops Features link at one level, keeps it while loading/failed. Simulated component tests, not a live instance.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Probe frontend-tests (LevelsBox,Structure,UpgradeNotes,Terminology,RenameLevel,LevelService): 13 files, 82 passed, 0 failed. Named rows show: tab 'Structure & terms' same address; two levels in configured words above Terminology list; dim under spinner with no names while loading; 'Could not load the levels' + Try again loads; viewer gets no Edit/Remove/Add; Edit disabled without Premium with Terminology's explanation; no Edit for non-admin; rename dialog refuses empty/blank, saves once, closes, reports, all screens read new words; failed save keeps dialog and typed text; Terminology list omits level words; upgrade box for System Admin only, no box loading/empty, failure line+Try again, dismiss hides type line, unit line keeps going; Remove disabled with count, confirm asks, cancel changes nothing, one level shows Add; Header drops Features link at one level, keeps it while loading/failed. Simulated component tests, not a live instance.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+Probe frontend-tests (LevelsBox,Structure,UpgradeNotes,Terminology,RenameLevel,LevelService): 13 files, 82 passed, 0 failed. Named rows show: tab 'Structure & terms' same address; two levels in configured words above Terminology list; dim under spinner with no names while loading; 'Could not load the levels' + Try again loads; viewer gets no Edit/Remove/Add; Edit disabled without Premium with Terminology's explanation; no Edit for non-admin; rename dialog refuses empty/blank, saves once, closes, reports, all screens read new words; failed save keeps dialog and typed text; Terminology list omits level words; upgrade box for System Admin only, no box loading/empty, failure line+Try again, dismiss hides type line, unit line keeps going; Remove disabled with count, confirm asks, cancel changes nothing, one level shows Add; Header drops Features link at one level, keeps it while loading/failed. Simulated component tests, not a live instance.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+Probe backend-tests Level: 599 passed, 0 failed. Rows: non-admin signed-in user reads two levels at /api/latest/levels (and v1); 503 before built; empty rename field refused naming fields, nothing changes; rename without Premium refused; Premium rename then Terminology reads new word; Terminology change holding a level word refused whole (property cases); removal refused naming count in org word; free-tier admin removes empty level 2 and adds back with seeded words even after renames (Program/Squad cases); Portfolio create after removal refused and stores nothing; Team throughput/flow metrics/forecast same after removal and add-back; dismissal stored per connection, case-spelling, returns when level re-added. Not seen by name: needs-a-type line leaving after a tick; non-admin refusal on PUT /levels/{id}/names; Overview/Deliveries/navigation hiding beyond Header; dismissal visible to a second admin. Test runs only, no live instance.
+```
+
+### E5
+
+unmet
+
+#### Observations
+
+```text
+Probe frontend-tests (LevelsBox,Structure,UpgradeNotes,Terminology,RenameLevel,LevelService): 13 files, 82 passed, 0 failed. Named rows show: tab 'Structure & terms' same address; two levels in configured words above Terminology list; dim under spinner with no names while loading; 'Could not load the levels' + Try again loads; viewer gets no Edit/Remove/Add; Edit disabled without Premium with Terminology's explanation; no Edit for non-admin; rename dialog refuses empty/blank, saves once, closes, reports, all screens read new words; failed save keeps dialog and typed text; Terminology list omits level words; upgrade box for System Admin only, no box loading/empty, failure line+Try again, dismiss hides type line, unit line keeps going; Remove disabled with count, confirm asks, cancel changes nothing, one level shows Add; Header drops Features link at one level, keeps it while loading/failed. Simulated component tests, not a live instance.
+```
+
+```text
+Probe backend-tests Level: 599 passed, 0 failed. Rows: non-admin signed-in user reads two levels at /api/latest/levels (and v1); 503 before built; empty rename field refused naming fields, nothing changes; rename without Premium refused; Premium rename then Terminology reads new word; Terminology change holding a level word refused whole (property cases); removal refused naming count in org word; free-tier admin removes empty level 2 and adds back with seeded words even after renames (Program/Squad cases); Portfolio create after removal refused and stores nothing; Team throughput/flow metrics/forecast same after removal and add-back; dismissal stored per connection, case-spelling, returns when level re-added. Not seen by name: needs-a-type line leaving after a tick; non-admin refusal on PUT /levels/{id}/names; Overview/Deliveries/navigation hiding beyond Header; dismissal visible to a second admin. Test runs only, no live instance.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T16:47:32Z
+```
+
+```text
+The admitted examine probes run only the test suites, not a running instance, so this expectation cannot be observed source-blind. Maintainer waived it on 2026-12-01.
+```
+
+```text
+UpgradeNotesTest.A_unit_that_reads_no_types_leaves_the_notes_once_a_type_is_ticked_on_it drives the application port; UpgradeNotesBox.test.tsx pins a unit line with no Dismiss control.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+Probe frontend-tests (LevelsBox,Structure,UpgradeNotes,Terminology,RenameLevel,LevelService): 13 files, 82 passed, 0 failed. Named rows show: tab 'Structure & terms' same address; two levels in configured words above Terminology list; dim under spinner with no names while loading; 'Could not load the levels' + Try again loads; viewer gets no Edit/Remove/Add; Edit disabled without Premium with Terminology's explanation; no Edit for non-admin; rename dialog refuses empty/blank, saves once, closes, reports, all screens read new words; failed save keeps dialog and typed text; Terminology list omits level words; upgrade box for System Admin only, no box loading/empty, failure line+Try again, dismiss hides type line, unit line keeps going; Remove disabled with count, confirm asks, cancel changes nothing, one level shows Add; Header drops Features link at one level, keeps it while loading/failed. Simulated component tests, not a live instance.
+```
+
+```text
+Probe backend-tests Level: 599 passed, 0 failed. Rows: non-admin signed-in user reads two levels at /api/latest/levels (and v1); 503 before built; empty rename field refused naming fields, nothing changes; rename without Premium refused; Premium rename then Terminology reads new word; Terminology change holding a level word refused whole (property cases); removal refused naming count in org word; free-tier admin removes empty level 2 and adds back with seeded words even after renames (Program/Squad cases); Portfolio create after removal refused and stores nothing; Team throughput/flow metrics/forecast same after removal and add-back; dismissal stored per connection, case-spelling, returns when level re-added. Not seen by name: needs-a-type line leaving after a tick; non-admin refusal on PUT /levels/{id}/names; Overview/Deliveries/navigation hiding beyond Header; dismissal visible to a second admin. Test runs only, no live instance.
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+Probe frontend-tests (LevelsBox,Structure,UpgradeNotes,Terminology,RenameLevel,LevelService): 13 files, 82 passed, 0 failed. Named rows show: tab 'Structure & terms' same address; two levels in configured words above Terminology list; dim under spinner with no names while loading; 'Could not load the levels' + Try again loads; viewer gets no Edit/Remove/Add; Edit disabled without Premium with Terminology's explanation; no Edit for non-admin; rename dialog refuses empty/blank, saves once, closes, reports, all screens read new words; failed save keeps dialog and typed text; Terminology list omits level words; upgrade box for System Admin only, no box loading/empty, failure line+Try again, dismiss hides type line, unit line keeps going; Remove disabled with count, confirm asks, cancel changes nothing, one level shows Add; Header drops Features link at one level, keeps it while loading/failed. Simulated component tests, not a live instance.
+```
+
+### E8
+
+met
+
+#### Observations
+
+```text
+Probe frontend-tests (LevelsBox,Structure,UpgradeNotes,Terminology,RenameLevel,LevelService): 13 files, 82 passed, 0 failed. Named rows show: tab 'Structure & terms' same address; two levels in configured words above Terminology list; dim under spinner with no names while loading; 'Could not load the levels' + Try again loads; viewer gets no Edit/Remove/Add; Edit disabled without Premium with Terminology's explanation; no Edit for non-admin; rename dialog refuses empty/blank, saves once, closes, reports, all screens read new words; failed save keeps dialog and typed text; Terminology list omits level words; upgrade box for System Admin only, no box loading/empty, failure line+Try again, dismiss hides type line, unit line keeps going; Remove disabled with count, confirm asks, cancel changes nothing, one level shows Add; Header drops Features link at one level, keeps it while loading/failed. Simulated component tests, not a live instance.
+```
+
+```text
+Probe backend-tests Level: 599 passed, 0 failed. Rows: non-admin signed-in user reads two levels at /api/latest/levels (and v1); 503 before built; empty rename field refused naming fields, nothing changes; rename without Premium refused; Premium rename then Terminology reads new word; Terminology change holding a level word refused whole (property cases); removal refused naming count in org word; free-tier admin removes empty level 2 and adds back with seeded words even after renames (Program/Squad cases); Portfolio create after removal refused and stores nothing; Team throughput/flow metrics/forecast same after removal and add-back; dismissal stored per connection, case-spelling, returns when level re-added. Not seen by name: needs-a-type line leaving after a tick; non-admin refusal on PUT /levels/{id}/names; Overview/Deliveries/navigation hiding beyond Header; dismissal visible to a second admin. Test runs only, no live instance.
+```
+
+### E9
+
+met
+
+#### Observations
+
+```text
+Probe frontend-tests (LevelsBox,Structure,UpgradeNotes,Terminology,RenameLevel,LevelService): 13 files, 82 passed, 0 failed. Named rows show: tab 'Structure & terms' same address; two levels in configured words above Terminology list; dim under spinner with no names while loading; 'Could not load the levels' + Try again loads; viewer gets no Edit/Remove/Add; Edit disabled without Premium with Terminology's explanation; no Edit for non-admin; rename dialog refuses empty/blank, saves once, closes, reports, all screens read new words; failed save keeps dialog and typed text; Terminology list omits level words; upgrade box for System Admin only, no box loading/empty, failure line+Try again, dismiss hides type line, unit line keeps going; Remove disabled with count, confirm asks, cancel changes nothing, one level shows Add; Header drops Features link at one level, keeps it while loading/failed. Simulated component tests, not a live instance.
+```
+
+### E10
+
+met
+
+#### Observations
+
+```text
+Probe frontend-tests (LevelsBox,Structure,UpgradeNotes,Terminology,RenameLevel,LevelService): 13 files, 82 passed, 0 failed. Named rows show: tab 'Structure & terms' same address; two levels in configured words above Terminology list; dim under spinner with no names while loading; 'Could not load the levels' + Try again loads; viewer gets no Edit/Remove/Add; Edit disabled without Premium with Terminology's explanation; no Edit for non-admin; rename dialog refuses empty/blank, saves once, closes, reports, all screens read new words; failed save keeps dialog and typed text; Terminology list omits level words; upgrade box for System Admin only, no box loading/empty, failure line+Try again, dismiss hides type line, unit line keeps going; Remove disabled with count, confirm asks, cancel changes nothing, one level shows Add; Header drops Features link at one level, keeps it while loading/failed. Simulated component tests, not a live instance.
+```
+
+### E11
+
+unmet
+
+#### Observations
+
+```text
+Probe frontend-tests (LevelsBox,Structure,UpgradeNotes,Terminology,RenameLevel,LevelService): 13 files, 82 passed, 0 failed. Named rows show: tab 'Structure & terms' same address; two levels in configured words above Terminology list; dim under spinner with no names while loading; 'Could not load the levels' + Try again loads; viewer gets no Edit/Remove/Add; Edit disabled without Premium with Terminology's explanation; no Edit for non-admin; rename dialog refuses empty/blank, saves once, closes, reports, all screens read new words; failed save keeps dialog and typed text; Terminology list omits level words; upgrade box for System Admin only, no box loading/empty, failure line+Try again, dismiss hides type line, unit line keeps going; Remove disabled with count, confirm asks, cancel changes nothing, one level shows Add; Header drops Features link at one level, keeps it while loading/failed. Simulated component tests, not a live instance.
+```
+
+```text
+Probe backend-tests Level: 599 passed, 0 failed. Rows: non-admin signed-in user reads two levels at /api/latest/levels (and v1); 503 before built; empty rename field refused naming fields, nothing changes; rename without Premium refused; Premium rename then Terminology reads new word; Terminology change holding a level word refused whole (property cases); removal refused naming count in org word; free-tier admin removes empty level 2 and adds back with seeded words even after renames (Program/Squad cases); Portfolio create after removal refused and stores nothing; Team throughput/flow metrics/forecast same after removal and add-back; dismissal stored per connection, case-spelling, returns when level re-added. Not seen by name: needs-a-type line leaving after a tick; non-admin refusal on PUT /levels/{id}/names; Overview/Deliveries/navigation hiding beyond Header; dismissal visible to a second admin. Test runs only, no live instance.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T16:47:32Z
+```
+
+```text
+The admitted examine probes run only the test suites, not a running instance, so this expectation cannot be observed source-blind. Maintainer waived it on 2026-12-01.
+```
+
+```text
+LevelsController.RenameLevel carries LicenseGuard(RequirePremium) and RbacGuard(SystemAdmin), checked for every action by EveryActionDeclaresItsAccessArchitectureTest; TerminologyKeyOnLevelWireContractTest pins the Terminology refusal of the eight structure words and the Premium admin rename.
+```
+
+### E12
+
+met
+
+#### Observations
+
+```text
+Probe frontend-tests (LevelsBox,Structure,UpgradeNotes,Terminology,RenameLevel,LevelService): 13 files, 82 passed, 0 failed. Named rows show: tab 'Structure & terms' same address; two levels in configured words above Terminology list; dim under spinner with no names while loading; 'Could not load the levels' + Try again loads; viewer gets no Edit/Remove/Add; Edit disabled without Premium with Terminology's explanation; no Edit for non-admin; rename dialog refuses empty/blank, saves once, closes, reports, all screens read new words; failed save keeps dialog and typed text; Terminology list omits level words; upgrade box for System Admin only, no box loading/empty, failure line+Try again, dismiss hides type line, unit line keeps going; Remove disabled with count, confirm asks, cancel changes nothing, one level shows Add; Header drops Features link at one level, keeps it while loading/failed. Simulated component tests, not a live instance.
+```
+
+```text
+Probe backend-tests Level: 599 passed, 0 failed. Rows: non-admin signed-in user reads two levels at /api/latest/levels (and v1); 503 before built; empty rename field refused naming fields, nothing changes; rename without Premium refused; Premium rename then Terminology reads new word; Terminology change holding a level word refused whole (property cases); removal refused naming count in org word; free-tier admin removes empty level 2 and adds back with seeded words even after renames (Program/Squad cases); Portfolio create after removal refused and stores nothing; Team throughput/flow metrics/forecast same after removal and add-back; dismissal stored per connection, case-spelling, returns when level re-added. Not seen by name: needs-a-type line leaving after a tick; non-admin refusal on PUT /levels/{id}/names; Overview/Deliveries/navigation hiding beyond Header; dismissal visible to a second admin. Test runs only, no live instance.
+```
+
+### E13
+
+met
+
+#### Observations
+
+```text
+Probe frontend-tests (LevelsBox,Structure,UpgradeNotes,Terminology,RenameLevel,LevelService): 13 files, 82 passed, 0 failed. Named rows show: tab 'Structure & terms' same address; two levels in configured words above Terminology list; dim under spinner with no names while loading; 'Could not load the levels' + Try again loads; viewer gets no Edit/Remove/Add; Edit disabled without Premium with Terminology's explanation; no Edit for non-admin; rename dialog refuses empty/blank, saves once, closes, reports, all screens read new words; failed save keeps dialog and typed text; Terminology list omits level words; upgrade box for System Admin only, no box loading/empty, failure line+Try again, dismiss hides type line, unit line keeps going; Remove disabled with count, confirm asks, cancel changes nothing, one level shows Add; Header drops Features link at one level, keeps it while loading/failed. Simulated component tests, not a live instance.
+```
+
+```text
+Probe backend-tests Level: 599 passed, 0 failed. Rows: non-admin signed-in user reads two levels at /api/latest/levels (and v1); 503 before built; empty rename field refused naming fields, nothing changes; rename without Premium refused; Premium rename then Terminology reads new word; Terminology change holding a level word refused whole (property cases); removal refused naming count in org word; free-tier admin removes empty level 2 and adds back with seeded words even after renames (Program/Squad cases); Portfolio create after removal refused and stores nothing; Team throughput/flow metrics/forecast same after removal and add-back; dismissal stored per connection, case-spelling, returns when level re-added. Not seen by name: needs-a-type line leaving after a tick; non-admin refusal on PUT /levels/{id}/names; Overview/Deliveries/navigation hiding beyond Header; dismissal visible to a second admin. Test runs only, no live instance.
+```
+
+### E14
+
+met
+
+#### Observations
+
+```text
+Probe backend-tests Level: 599 passed, 0 failed. Rows: non-admin signed-in user reads two levels at /api/latest/levels (and v1); 503 before built; empty rename field refused naming fields, nothing changes; rename without Premium refused; Premium rename then Terminology reads new word; Terminology change holding a level word refused whole (property cases); removal refused naming count in org word; free-tier admin removes empty level 2 and adds back with seeded words even after renames (Program/Squad cases); Portfolio create after removal refused and stores nothing; Team throughput/flow metrics/forecast same after removal and add-back; dismissal stored per connection, case-spelling, returns when level re-added. Not seen by name: needs-a-type line leaving after a tick; non-admin refusal on PUT /levels/{id}/names; Overview/Deliveries/navigation hiding beyond Header; dismissal visible to a second admin. Test runs only, no live instance.
+```
+
+### E15
+
+unmet
+
+#### Observations
+
+```text
+Probe frontend-tests (LevelsBox,Structure,UpgradeNotes,Terminology,RenameLevel,LevelService): 13 files, 82 passed, 0 failed. Named rows show: tab 'Structure & terms' same address; two levels in configured words above Terminology list; dim under spinner with no names while loading; 'Could not load the levels' + Try again loads; viewer gets no Edit/Remove/Add; Edit disabled without Premium with Terminology's explanation; no Edit for non-admin; rename dialog refuses empty/blank, saves once, closes, reports, all screens read new words; failed save keeps dialog and typed text; Terminology list omits level words; upgrade box for System Admin only, no box loading/empty, failure line+Try again, dismiss hides type line, unit line keeps going; Remove disabled with count, confirm asks, cancel changes nothing, one level shows Add; Header drops Features link at one level, keeps it while loading/failed. Simulated component tests, not a live instance.
+```
+
+```text
+Probe backend-tests Level: 599 passed, 0 failed. Rows: non-admin signed-in user reads two levels at /api/latest/levels (and v1); 503 before built; empty rename field refused naming fields, nothing changes; rename without Premium refused; Premium rename then Terminology reads new word; Terminology change holding a level word refused whole (property cases); removal refused naming count in org word; free-tier admin removes empty level 2 and adds back with seeded words even after renames (Program/Squad cases); Portfolio create after removal refused and stores nothing; Team throughput/flow metrics/forecast same after removal and add-back; dismissal stored per connection, case-spelling, returns when level re-added. Not seen by name: needs-a-type line leaving after a tick; non-admin refusal on PUT /levels/{id}/names; Overview/Deliveries/navigation hiding beyond Header; dismissal visible to a second admin. Test runs only, no live instance.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T16:47:32Z
+```
+
+```text
+The admitted examine probes run only the test suites, not a running instance, so this expectation cannot be observed source-blind. Maintainer waived it on 2026-12-01.
+```
+
+```text
+RemoveLevelAboveTest pins the removal and the refused Portfolio create; OverviewDashboard.levels.test.tsx and Header.teamsOnlyNav.test.tsx pin the Overview and navigation without Portfolios, Features or Deliveries at one level; the examiner observed Team metrics unchanged.
+```
