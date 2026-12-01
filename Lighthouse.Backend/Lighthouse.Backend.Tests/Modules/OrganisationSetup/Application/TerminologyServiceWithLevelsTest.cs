@@ -106,7 +106,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
             TheLevelsAre(Levels());
             rows[0].DefaultValue = "";
 
-            await Assert.ThatAsync(() => new TerminologyService(repository.Object, structureStore.Object).UpdateTerminology([new TerminologyEntry { Key = "team", Value = "" }]), Throws.InvalidOperationException.With.Message.Contains("Renaming the levels from Terminology was refused").And.Message.Contains("UnitSingular"));
+            await Assert.ThatAsync(() => new TerminologyService(repository.Object, structureStore.Object).UpdateTerminology([new TerminologyEntry { Key = "team", Value = "" }]), Throws.InvalidOperationException.With.Message.Contains("Renaming the levels from Terminology was refused").And.Message.Contains("UnitSingular").And.Message.Contains("start the application again so the Terminology seeder restores it"));
 
             using (Assert.EnterMultipleScope())
             {
