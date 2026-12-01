@@ -59,3 +59,7 @@ Organization → Structure & terms (ADR-271). Units, Access and Licensing are re
 least `LevelRenamed`, `LevelRemoved`) and who reacts. ADR-270 and `ARCHITECTURE.md` §4 are updated at finalize.
 - Maintainer, 2026-12-01: a unit whose connection no longer exists reads "{unit} reads no {work item} types and is not
   refreshed until one is ticked." (no brackets); a type line for a connection that no longer exists is not shown.
+- Maintainer, 2026-12-01: docs prose and screenshots for feature C wait for the Epic 6474 wrap-up (or the release before
+  it), in case a later Epic changes the same screens; the rest of the finalize checklist runs for C before D starts.
+- Maintainer, 2026-12-01: website N/A for the whole of Epic 6474; the next website story is n-level hierarchies, which
+  comes with the next Epic.
