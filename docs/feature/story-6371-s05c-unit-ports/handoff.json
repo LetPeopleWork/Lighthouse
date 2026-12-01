@@ -237,7 +237,7 @@
 "C": 1,
 "D": 13,
 "E": 8,
-"F": 225,
+"F": 239,
 "K": 6,
 "L": 2,
 "P": 3,
@@ -1996,6 +1996,111 @@
 }
 }
 },
+"examination": {
+"E1": {
+"class": "observation_gap",
+"observations": [
+"F235",
+"F236",
+"F237",
+"F238",
+"F239"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F226",
+"coverage": "F229",
+"reason": "F228",
+"waived_at": "F227"
+}
+},
+"E2": {
+"class": "observation_gap",
+"observations": [
+"F235",
+"F239"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F226",
+"coverage": "F231",
+"reason": "F228",
+"waived_at": "F230"
+}
+},
+"E3": {
+"class": "observation_gap",
+"observations": [
+"F238",
+"F239"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F226",
+"coverage": "F232",
+"reason": "F228",
+"waived_at": "F230"
+}
+},
+"E4": {
+"class": "observation_gap",
+"observations": [
+"F235",
+"F239"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F226",
+"coverage": "F231",
+"reason": "F228",
+"waived_at": "F230"
+}
+},
+"E5": {
+"observations": [
+"F236",
+"F237",
+"F238"
+],
+"verdict": "met"
+},
+"E6": {
+"class": "observation_gap",
+"observations": [
+"F238",
+"F239"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F226",
+"coverage": "F233",
+"reason": "F228",
+"waived_at": "F230"
+}
+},
+"E7": {
+"class": "expectation_defect",
+"observations": [
+"F237",
+"F239"
+],
+"verdict": "unmet"
+},
+"E8": {
+"class": "observation_gap",
+"observations": [
+"F237",
+"F239"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F226",
+"coverage": "F234",
+"reason": "F228",
+"waived_at": "F230"
+}
+}
+},
 "expectations": {
 "rows": [
 {
@@ -2071,7 +2176,45 @@
 ],
 "text": "F169"
 }
-]
+],
+"waivers": {
+"E1": {
+"by": "F226",
+"coverage": "F229",
+"reason": "F228",
+"waived_at": "F227"
+},
+"E2": {
+"by": "F226",
+"coverage": "F231",
+"reason": "F228",
+"waived_at": "F230"
+},
+"E3": {
+"by": "F226",
+"coverage": "F232",
+"reason": "F228",
+"waived_at": "F230"
+},
+"E4": {
+"by": "F226",
+"coverage": "F231",
+"reason": "F228",
+"waived_at": "F230"
+},
+"E6": {
+"by": "F226",
+"coverage": "F233",
+"reason": "F228",
+"waived_at": "F230"
+},
+"E8": {
+"by": "F226",
+"coverage": "F234",
+"reason": "F228",
+"waived_at": "F230"
+}
+}
 },
 "facts": {
 "F1": "Story #6371 S05c: move the remaining IRepository<Team> and IRepository<Portfolio> consumers onto new IUnitReader / IUnitStore ports (Organisation set-up contracts) and remove ITeamUpdater and IPortfolioUpdater, per the DESIGN record docs/feature/story-6371-s05c-unit-ports/feature-delta.md.",
@@ -2212,7 +2355,21 @@
 "F223": "Each depends on the unit refresh port, none on a per-level updater interface, and only the module registration names the concrete updater",
 "F224": "Every refresh request reaches the same port with the unit id",
 "F225": "A caller reaches the refresh through a type that is neither the port nor the named callers",
+"F226": "Benjamin Huser-Berta (maintainer)",
+"F227": "2026-12-01T21:06:35Z",
+"F228": "The maintainer waived, on 2026-12-01, every expectation of this behaviour-free refactor that the admitted public commands cannot observe: no public probe shows which code path reads a unit, a refresh's internals, a concurrent edit, or a live 409 body.",
+"F229": "Covered by the unchanged answers of the unit controllers and adapters (backend-tests on UnitReaderTest, UnitStoreTest and the controller classes, all green) and by the full backend suite on the candidate.",
 "F23": "D-9 Updater removal: callers of ITeamUpdater and IPortfolioUpdater call IUnitRefresh.TriggerUpdate(UnitId); both interfaces are deleted; TeamUpdater and PortfolioUpdater stay as the IUnitRefreshSteps implementations and are registered by their class in Program.cs and WorkItemsModule.",
+"F230": "2026-12-01T21:06:36Z",
+"F231": "Covered by the architecture rules the examiner ran (architecture-rules: the unit-port guards and the global guard, all passing) and by the whole-candidate review.",
+"F232": "Covered by the controller rows that ask for a refresh through the refresh port and by the DependencyAwareForecasting integration namespace, green on the candidate.",
+"F233": "Covered by the Team stale-token row the examiner observed, and by the S4 kill-round rows that pin the token being applied on Team and Portfolio saves.",
+"F234": "Covered by the examiner's observation O4: a connection used by one or two Teams or Portfolios answers a conflict, an unused one deletes. Only the body wording is unobserved.",
+"F235": "probe architecture-rules (5 fragments) all pass: Organisation set-up scan 4/4 (IUnitReader, IUnitStore no-query-or-delegate public signatures; no set-up type or connection controller depends on unit repo); FlowMetrics 1/1; OtherModules 1/1; Api 1/1; global guard 5/5 incl. no ITeamUpdater/IPortfolioUpdater, refresh only via unit refresh port. No falsifier injected; no user-side view.",
+"F236": "probe backend-tests UnitReaderTest 17/17 pass: team and portfolio listed by number with name; order by number keeping shared number apart; team and portfolio sharing number found apart. UnitStoreTest 7/7 pass incl. connection two teams use is in use.",
+"F237": "probe backend-tests WorkTrackingSystemConnectionControllerTest 34/34 pass: delete unknown -> not found; delete unused connection deletes; delete referenced by one team, two teams, one portfolio, two portfolios -> conflict. Update stale copy refused as stale, nothing stored.",
+"F238": "probe backend-tests TeamControllerTest 63/63 and PortfolioControllerTest 47/47 pass. Team: edit with stale token refused, stored team unchanged. Portfolio: only 'settings carry concurrency token applies it' row named; no portfolio stale-refusal row named. Refresh rows pass (UpdateTeamData_RefreshQueued, UpdateFeaturesForPortfolio) but assert refresh requested, not refreshed visible data.",
+"F239": "Captured evidence is test names and pass counts of candidate test runs only. No live UI/API request, no 409 response body captured, no concurrent edit capture, no before/after baseline, no refresh-visible-data capture. Negative controls (falsifiers) not run.",
 "F24": "D-10 Moves separate from edits: in every slice, commit one adds port members and adapter code with adapter tests, commit two moves the consumers (injected type and call names only) and rewires their unit tests, commit three tidies. Existing unit-test classes of the moved consumers change with them (Mock of IRepository<Team|Portfolio> becomes Mock of IUnitReader or IUnitStore); rows a slice rewrites on a class listed in HostUsersStillToMove move to the service port or unit level where cheap.",
 "F25": "D-11 Layers. Domain: Team, Portfolio, UnitId and WorkTrackingSystemOptionsOwner are unchanged and keep every decision about one unit data. Application and ports: IUnitReader answers found, absent (null) or empty list and never throws for an absent unit; IUnitStore.Remove of an absent unit is as the repository today; refusals stay in the existing services. Adapter: UnitReader and UnitStore hold the two repositories and translate UnitId to the level table; no business decision lives in them. Infrastructure: one scoped LighthouseAppContext, a failed save surfaces as the repository save does today; no new timeout, retry or recovery path.",
 "F26": "D-12 Claim-to-checker. Port member equals the repository member it delegates to: no model (no shared state, protocol, concurrency or crash window is added); adapter tests with independent expectations and a seeded broad generator. Dependency law: IL-scan architecture tests, one fixture per way of depending (constructor, generic argument, lambda, async, inherited member). Token and save scope: unchanged code, existing tests. Liveness: no liveness claim, the refresh trigger is the same enqueue on the same instance. No Quint, TLA+ or Agda model is needed; nothing here was executed by DESIGN.",

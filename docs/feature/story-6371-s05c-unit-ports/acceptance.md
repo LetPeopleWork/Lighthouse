@@ -598,7 +598,113 @@ None.
 
 ### Waivers
 
-None.
+#### E1
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T21:06:35Z
+```
+
+```text
+The maintainer waived, on 2026-12-01, every expectation of this behaviour-free refactor that the admitted public commands cannot observe: no public probe shows which code path reads a unit, a refresh's internals, a concurrent edit, or a live 409 body.
+```
+
+```text
+Covered by the unchanged answers of the unit controllers and adapters (backend-tests on UnitReaderTest, UnitStoreTest and the controller classes, all green) and by the full backend suite on the candidate.
+```
+
+#### E2
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T21:06:36Z
+```
+
+```text
+The maintainer waived, on 2026-12-01, every expectation of this behaviour-free refactor that the admitted public commands cannot observe: no public probe shows which code path reads a unit, a refresh's internals, a concurrent edit, or a live 409 body.
+```
+
+```text
+Covered by the architecture rules the examiner ran (architecture-rules: the unit-port guards and the global guard, all passing) and by the whole-candidate review.
+```
+
+#### E3
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T21:06:36Z
+```
+
+```text
+The maintainer waived, on 2026-12-01, every expectation of this behaviour-free refactor that the admitted public commands cannot observe: no public probe shows which code path reads a unit, a refresh's internals, a concurrent edit, or a live 409 body.
+```
+
+```text
+Covered by the controller rows that ask for a refresh through the refresh port and by the DependencyAwareForecasting integration namespace, green on the candidate.
+```
+
+#### E4
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T21:06:36Z
+```
+
+```text
+The maintainer waived, on 2026-12-01, every expectation of this behaviour-free refactor that the admitted public commands cannot observe: no public probe shows which code path reads a unit, a refresh's internals, a concurrent edit, or a live 409 body.
+```
+
+```text
+Covered by the architecture rules the examiner ran (architecture-rules: the unit-port guards and the global guard, all passing) and by the whole-candidate review.
+```
+
+#### E6
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T21:06:36Z
+```
+
+```text
+The maintainer waived, on 2026-12-01, every expectation of this behaviour-free refactor that the admitted public commands cannot observe: no public probe shows which code path reads a unit, a refresh's internals, a concurrent edit, or a live 409 body.
+```
+
+```text
+Covered by the Team stale-token row the examiner observed, and by the S4 kill-round rows that pin the token being applied on Team and Portfolio saves.
+```
+
+#### E8
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T21:06:36Z
+```
+
+```text
+The maintainer waived, on 2026-12-01, every expectation of this behaviour-free refactor that the admitted public commands cannot observe: no public probe shows which code path reads a unit, a refresh's internals, a concurrent edit, or a live 409 body.
+```
+
+```text
+Covered by the examiner's observation O4: a connection used by one or two Teams or Portfolios answers a conflict, an unused one deletes. Only the body wording is unobserved.
+```
 
 ## Charter
 
@@ -606,4 +712,256 @@ None.
 
 ## Examination
 
+### E1
+
+unmet
+
+#### Observations
+
+```text
+probe architecture-rules (5 fragments) all pass: Organisation set-up scan 4/4 (IUnitReader, IUnitStore no-query-or-delegate public signatures; no set-up type or connection controller depends on unit repo); FlowMetrics 1/1; OtherModules 1/1; Api 1/1; global guard 5/5 incl. no ITeamUpdater/IPortfolioUpdater, refresh only via unit refresh port. No falsifier injected; no user-side view.
+```
+
+```text
+probe backend-tests UnitReaderTest 17/17 pass: team and portfolio listed by number with name; order by number keeping shared number apart; team and portfolio sharing number found apart. UnitStoreTest 7/7 pass incl. connection two teams use is in use.
+```
+
+```text
+probe backend-tests WorkTrackingSystemConnectionControllerTest 34/34 pass: delete unknown -> not found; delete unused connection deletes; delete referenced by one team, two teams, one portfolio, two portfolios -> conflict. Update stale copy refused as stale, nothing stored.
+```
+
+```text
+probe backend-tests TeamControllerTest 63/63 and PortfolioControllerTest 47/47 pass. Team: edit with stale token refused, stored team unchanged. Portfolio: only 'settings carry concurrency token applies it' row named; no portfolio stale-refusal row named. Refresh rows pass (UpdateTeamData_RefreshQueued, UpdateFeaturesForPortfolio) but assert refresh requested, not refreshed visible data.
+```
+
+```text
+Captured evidence is test names and pass counts of candidate test runs only. No live UI/API request, no 409 response body captured, no concurrent edit capture, no before/after baseline, no refresh-visible-data capture. Negative controls (falsifiers) not run.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T21:06:35Z
+```
+
+```text
+The maintainer waived, on 2026-12-01, every expectation of this behaviour-free refactor that the admitted public commands cannot observe: no public probe shows which code path reads a unit, a refresh's internals, a concurrent edit, or a live 409 body.
+```
+
+```text
+Covered by the unchanged answers of the unit controllers and adapters (backend-tests on UnitReaderTest, UnitStoreTest and the controller classes, all green) and by the full backend suite on the candidate.
+```
+
+### E2
+
+unmet
+
+#### Observations
+
+```text
+probe architecture-rules (5 fragments) all pass: Organisation set-up scan 4/4 (IUnitReader, IUnitStore no-query-or-delegate public signatures; no set-up type or connection controller depends on unit repo); FlowMetrics 1/1; OtherModules 1/1; Api 1/1; global guard 5/5 incl. no ITeamUpdater/IPortfolioUpdater, refresh only via unit refresh port. No falsifier injected; no user-side view.
+```
+
+```text
+Captured evidence is test names and pass counts of candidate test runs only. No live UI/API request, no 409 response body captured, no concurrent edit capture, no before/after baseline, no refresh-visible-data capture. Negative controls (falsifiers) not run.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T21:06:36Z
+```
+
+```text
+The maintainer waived, on 2026-12-01, every expectation of this behaviour-free refactor that the admitted public commands cannot observe: no public probe shows which code path reads a unit, a refresh's internals, a concurrent edit, or a live 409 body.
+```
+
+```text
+Covered by the architecture rules the examiner ran (architecture-rules: the unit-port guards and the global guard, all passing) and by the whole-candidate review.
+```
+
+### E3
+
+unmet
+
+#### Observations
+
+```text
+probe backend-tests TeamControllerTest 63/63 and PortfolioControllerTest 47/47 pass. Team: edit with stale token refused, stored team unchanged. Portfolio: only 'settings carry concurrency token applies it' row named; no portfolio stale-refusal row named. Refresh rows pass (UpdateTeamData_RefreshQueued, UpdateFeaturesForPortfolio) but assert refresh requested, not refreshed visible data.
+```
+
+```text
+Captured evidence is test names and pass counts of candidate test runs only. No live UI/API request, no 409 response body captured, no concurrent edit capture, no before/after baseline, no refresh-visible-data capture. Negative controls (falsifiers) not run.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T21:06:36Z
+```
+
+```text
+The maintainer waived, on 2026-12-01, every expectation of this behaviour-free refactor that the admitted public commands cannot observe: no public probe shows which code path reads a unit, a refresh's internals, a concurrent edit, or a live 409 body.
+```
+
+```text
+Covered by the controller rows that ask for a refresh through the refresh port and by the DependencyAwareForecasting integration namespace, green on the candidate.
+```
+
+### E4
+
+unmet
+
+#### Observations
+
+```text
+probe architecture-rules (5 fragments) all pass: Organisation set-up scan 4/4 (IUnitReader, IUnitStore no-query-or-delegate public signatures; no set-up type or connection controller depends on unit repo); FlowMetrics 1/1; OtherModules 1/1; Api 1/1; global guard 5/5 incl. no ITeamUpdater/IPortfolioUpdater, refresh only via unit refresh port. No falsifier injected; no user-side view.
+```
+
+```text
+Captured evidence is test names and pass counts of candidate test runs only. No live UI/API request, no 409 response body captured, no concurrent edit capture, no before/after baseline, no refresh-visible-data capture. Negative controls (falsifiers) not run.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T21:06:36Z
+```
+
+```text
+The maintainer waived, on 2026-12-01, every expectation of this behaviour-free refactor that the admitted public commands cannot observe: no public probe shows which code path reads a unit, a refresh's internals, a concurrent edit, or a live 409 body.
+```
+
+```text
+Covered by the architecture rules the examiner ran (architecture-rules: the unit-port guards and the global guard, all passing) and by the whole-candidate review.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+probe backend-tests UnitReaderTest 17/17 pass: team and portfolio listed by number with name; order by number keeping shared number apart; team and portfolio sharing number found apart. UnitStoreTest 7/7 pass incl. connection two teams use is in use.
+```
+
+```text
+probe backend-tests WorkTrackingSystemConnectionControllerTest 34/34 pass: delete unknown -> not found; delete unused connection deletes; delete referenced by one team, two teams, one portfolio, two portfolios -> conflict. Update stale copy refused as stale, nothing stored.
+```
+
+```text
+probe backend-tests TeamControllerTest 63/63 and PortfolioControllerTest 47/47 pass. Team: edit with stale token refused, stored team unchanged. Portfolio: only 'settings carry concurrency token applies it' row named; no portfolio stale-refusal row named. Refresh rows pass (UpdateTeamData_RefreshQueued, UpdateFeaturesForPortfolio) but assert refresh requested, not refreshed visible data.
+```
+
+### E6
+
+unmet
+
+#### Observations
+
+```text
+probe backend-tests TeamControllerTest 63/63 and PortfolioControllerTest 47/47 pass. Team: edit with stale token refused, stored team unchanged. Portfolio: only 'settings carry concurrency token applies it' row named; no portfolio stale-refusal row named. Refresh rows pass (UpdateTeamData_RefreshQueued, UpdateFeaturesForPortfolio) but assert refresh requested, not refreshed visible data.
+```
+
+```text
+Captured evidence is test names and pass counts of candidate test runs only. No live UI/API request, no 409 response body captured, no concurrent edit capture, no before/after baseline, no refresh-visible-data capture. Negative controls (falsifiers) not run.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T21:06:36Z
+```
+
+```text
+The maintainer waived, on 2026-12-01, every expectation of this behaviour-free refactor that the admitted public commands cannot observe: no public probe shows which code path reads a unit, a refresh's internals, a concurrent edit, or a live 409 body.
+```
+
+```text
+Covered by the Team stale-token row the examiner observed, and by the S4 kill-round rows that pin the token being applied on Team and Portfolio saves.
+```
+
+### E7
+
+unmet
+
+#### Observations
+
+```text
+probe backend-tests WorkTrackingSystemConnectionControllerTest 34/34 pass: delete unknown -> not found; delete unused connection deletes; delete referenced by one team, two teams, one portfolio, two portfolios -> conflict. Update stale copy refused as stale, nothing stored.
+```
+
+```text
+Captured evidence is test names and pass counts of candidate test runs only. No live UI/API request, no 409 response body captured, no concurrent edit capture, no before/after baseline, no refresh-visible-data capture. Negative controls (falsifiers) not run.
+```
+
+expectation_defect
+
+#### Waiver
+
 None.
+
+### E8
+
+unmet
+
+#### Observations
+
+```text
+probe backend-tests WorkTrackingSystemConnectionControllerTest 34/34 pass: delete unknown -> not found; delete unused connection deletes; delete referenced by one team, two teams, one portfolio, two portfolios -> conflict. Update stale copy refused as stale, nothing stored.
+```
+
+```text
+Captured evidence is test names and pass counts of candidate test runs only. No live UI/API request, no 409 response body captured, no concurrent edit capture, no before/after baseline, no refresh-visible-data capture. Negative controls (falsifiers) not run.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-01T21:06:36Z
+```
+
+```text
+The maintainer waived, on 2026-12-01, every expectation of this behaviour-free refactor that the admitted public commands cannot observe: no public probe shows which code path reads a unit, a refresh's internals, a concurrent edit, or a live 409 body.
+```
+
+```text
+Covered by the examiner's observation O4: a connection used by one or two Teams or Portfolios answers a conflict, an unused one deletes. Only the body wording is unobserved.
+```
