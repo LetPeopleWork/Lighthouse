@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models.Events;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
@@ -77,27 +78,26 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 
         // The rows are only changed here; the compare-and-set save commits them with the level in one transaction,
         // so a lost save leaves them as they were.
-        private async Task<LevelWriteOutcome> SaveTheRename(StructureForChange read, LevelId level)
+        private Task<LevelWriteOutcome> SaveTheRename(StructureForChange read, LevelId level)
         {
             terminologyRows.Follow(read.Structure, level);
-            if (!await structureStore.SaveIfUnchanged(read, CancellationToken.None))
-            {
-                return new LevelWriteOutcome.ChangedMeanwhile();
-            }
-
-            await domainEvents.PublishAsync(new LevelRenamed(level.Key));
-            return new LevelWriteOutcome.Done();
+            return SavedAndAnnounced(read, new LevelRenamed(level.Key));
         }
 
         // The rows of a removed level stay as they are, so a previous release rolled back to still finds words in them.
-        private async Task<LevelWriteOutcome> SaveTheRemoval(StructureForChange read, LevelId level)
+        private Task<LevelWriteOutcome> SaveTheRemoval(StructureForChange read, LevelId level)
+            => SavedAndAnnounced(read, new LevelRemoved(level.Key));
+
+        // The announcement goes out only once the compare-and-set has saved, so a lost save announces nothing.
+        private async Task<LevelWriteOutcome> SavedAndAnnounced<TEvent>(StructureForChange read, TEvent announcement)
+            where TEvent : IDomainEvent
         {
             if (!await structureStore.SaveIfUnchanged(read, CancellationToken.None))
             {
                 return new LevelWriteOutcome.ChangedMeanwhile();
             }
 
-            await domainEvents.PublishAsync(new LevelRemoved(level.Key));
+            await domainEvents.PublishAsync(announcement);
             return new LevelWriteOutcome.Done();
         }
     }
