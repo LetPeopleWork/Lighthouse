@@ -5,6 +5,9 @@
 # extract and once to look up, with every bundled Postgres pin rewound one major. It reads the repository's own
 # renovate.json, so the config and the pin files are judged together, the way the maintainer's Renovate sees them.
 #
+# Release timestamps are not checked: Renovate 45.6.4 reports none for docker tags, so comparing them could
+# never fail. Tag equality, one readiness state and one branch carry the ripening law.
+#
 # Run it on the host, never in CI: the maintainer chose a Renovate configuration over a CI guard, and this
 # script is the check that the configuration keeps working after a Renovate upgrade. The lookup half asks Docker
 # Hub for the newest tags, so it needs the network.
@@ -17,6 +20,9 @@
 # promises counts in assertions_failed. A step that could not be done (no network, no Node, Docker Hub refusing
 # the lookup, Renovate printing nothing) counts in setup_failed, so a broken setup is never read as a pass or as
 # the candidate failing. Exit code 0 only when observed=5 and both other counts are 0.
+
+# shellcheck disable=SC2016 # the jq programs below are single-quoted on purpose
+# shellcheck disable=SC2329 # the then_* and when_* functions are called indirectly through check
 
 set -u
 
@@ -60,11 +66,19 @@ setup_failed() { # WHAT
 
 scenario() { # TITLE
   SCENARIO_FAILED=0
+  BODY_RAN=0
   echo "scenario: $1"
 }
 
+# A scenario counts as observed only when its checks ran and every one passed.
+check() { # READY CHECK_FUNCTION
+  [[ $1 -eq 1 ]] || return 0
+  BODY_RAN=1
+  "$2"
+}
+
 end_scenario() {
-  [[ $SCENARIO_FAILED -eq 0 ]] && OBSERVED=$((OBSERVED + 1))
+  [[ $BODY_RAN -eq 1 && $SCENARIO_FAILED -eq 0 ]] && OBSERVED=$((OBSERVED + 1))
   return 0
 }
 
@@ -213,7 +227,7 @@ then_exactly_the_eight_pin_files_yield_a_postgres_image() {
   expected="$(printf '%s\n' "${PIN_FILES[@]}" | sort)"
   actual="$(pins_in "$SCRATCH/extract.log" | cut -f1 | sort -u)"
   [[ "$actual" == "$expected" ]] && return 0
-  fail_check "Renovate extracts a Postgres image from these files: [$(echo $actual)]; the eight pin files are [$(echo $expected)]; missing: [$(comm -13 <(echo "$actual") <(echo "$expected") | xargs)]; unexpected: [$(comm -23 <(echo "$actual") <(echo "$expected") | xargs)]" \
+  fail_check "Renovate extracts a Postgres image from these files: [$(echo "$actual" | xargs)]; the eight pin files are [$(echo "$expected" | xargs)]; missing: [$(comm -13 <(echo "$actual") <(echo "$expected") | xargs)]; unexpected: [$(comm -23 <(echo "$actual") <(echo "$expected") | xargs)]" \
     "a pin Renovate does not read stays behind when the next Postgres major arrives, and the maintainer gets a split update" \
     "make renovate.json track every pin file (the examples compose and the perf README included), and nothing else"
 }
@@ -248,7 +262,7 @@ then_every_rewound_pin_gets_one_update_to_the_chart_tag() {
   seen="$(lookups_in "$SCRATCH/lookup.log")"
   files="$(echo "$seen" | cut -f1 | sort)"
   if [[ "$files" != "$(printf '%s\n' "${PIN_FILES[@]}" | sort)" ]]; then
-    fail_check "the lookup covered these pin files: [$(echo $files)]" \
+    fail_check "the lookup covered these pin files: [$(echo "$files" | xargs)]" \
       "a pin missing from the lookup stays behind when the next major arrives" \
       "track all eight pin files in renovate.json"
   fi
@@ -259,17 +273,16 @@ then_every_rewound_pin_gets_one_update_to_the_chart_tag() {
     "put every pin on $BUNDLED_TAG so one lookup gives all of them the same new tag"
 }
 
-then_all_updates_ripen_together_in_one_branch() {
-  local seen stamps pendings branches opened
+then_all_updates_open_as_one_branch() {
+  local seen pendings branches opened
   seen="$(lookups_in "$SCRATCH/lookup.log")"
-  stamps="$(echo "$seen" | cut -f5 | sort -u | wc -l)"
   pendings="$(echo "$seen" | cut -f6 | sort -u | wc -l)"
   branches="$(echo "$seen" | cut -f7 | sort -u | wc -l)"
   opened="$(jq -r 'select(.msg|test("^Returning [0-9]+ branch")) | .msg' "$SCRATCH/lookup.log" | grep -o '[0-9]*' | head -1)"
-  if [[ "$stamps" -ne 1 || "$pendings" -ne 1 ]]; then
-    fail_check "the pins carry $stamps release timestamps and $pendings readiness states: $(echo "$seen" | cut -f1,5,6 | tr '\t' ' ' | paste -sd ';')" \
+  if [[ "$pendings" -ne 1 ]]; then
+    fail_check "the pins carry $pendings readiness states: $(echo "$seen" | cut -f1,6 | tr '\t' ' ' | paste -sd ';')" \
       "pins that become ready at different times open their pull requests at different times" \
-      "move every pin to the same tag, so its release timestamp is the same"
+      "move every pin to the same tag, so they ripen together"
   fi
   if [[ "$branches" -ne 1 || "${opened:-none}" != "1" ]]; then
     fail_check "the pins carry $branches branch names and Renovate opens ${opened:-no number of} branch(es)" \
@@ -288,26 +301,26 @@ main() {
   if when_renovate_extracts_the_candidate; then EXTRACT_OK=1; else EXTRACT_OK=0; fi
 
   scenario "Renovate reads Postgres images from exactly the eight pin files"
-  if [[ $EXTRACT_OK -eq 1 ]]; then then_exactly_the_eight_pin_files_yield_a_postgres_image; fi
+  check $EXTRACT_OK then_exactly_the_eight_pin_files_yield_a_postgres_image
   end_scenario
 
   scenario "Every pin Renovate reads carries the tag the chart ships"
-  if [[ $EXTRACT_OK -eq 1 ]]; then then_every_pin_carries_the_chart_tag; fi
+  check $EXTRACT_OK then_every_pin_carries_the_chart_tag
   end_scenario
 
   given_every_pin_is_rewound_one_major || { setup_failed "the rewound copy could not be built"; finish; }
   if when_renovate_looks_up_the_rewound_pins; then LOOKUP_OK=1; else LOOKUP_OK=0; fi
 
   scenario "Renovate offers updates for no other image in the examples"
-  if [[ $LOOKUP_OK -eq 1 ]]; then then_only_postgres_is_tracked_in_the_examples; fi
+  check $LOOKUP_OK then_only_postgres_is_tracked_in_the_examples
   end_scenario
 
   scenario "With the pins one major behind, every pin gets one update to the chart tag"
-  if [[ $LOOKUP_OK -eq 1 ]]; then then_every_rewound_pin_gets_one_update_to_the_chart_tag; fi
+  check $LOOKUP_OK then_every_rewound_pin_gets_one_update_to_the_chart_tag
   end_scenario
 
-  scenario "The updates share one release time and open as one branch"
-  if [[ $LOOKUP_OK -eq 1 ]]; then then_all_updates_ripen_together_in_one_branch; fi
+  scenario "The updates open as one branch"
+  check $LOOKUP_OK then_all_updates_open_as_one_branch
   end_scenario
 
   finish

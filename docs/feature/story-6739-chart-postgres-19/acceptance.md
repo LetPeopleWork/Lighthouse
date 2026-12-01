@@ -363,7 +363,7 @@ Renovate looks up the rewound pins
 ```
 
 ```text
-All pin updates carry one release timestamp, one readiness state and one branch name, and Renovate opens one branch
+All pin updates carry one readiness state and one branch name, and Renovate opens one branch
 ```
 
 ```text
@@ -376,10 +376,10 @@ Tested
 
 tests\/platform\/renovate\-postgres\/one\-pr\-per\-major\.sh
 
-The updates share one release time and open as one branch
+The updates open as one branch
 
 ```text
-pins missing from the lookup (the file check owns that); and because Renovate 45.6.4 reports no releaseTimestamp for docker tags, timestamp equality is vacuous and tag equality carries the ripening law
+pins missing from the lookup (the file check owns that); release timestamps are not compared because Renovate 45.6.4 reports none for docker tags, so tag equality carries ripening
 ```
 
 ###### Obligations
