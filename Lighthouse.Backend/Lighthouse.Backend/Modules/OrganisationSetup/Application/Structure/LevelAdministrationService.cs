@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
+
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 {
     public sealed class LevelAdministrationService(
@@ -17,7 +19,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             var shown = mappings
                 .Where(mapping => mapping.ConnectionId == connectionId)
                 .SelectMany(mapping => mapping.TypesOnBothLevelsIn(structure))
-                .FirstOrDefault(candidate => string.Equals(candidate, type, StringComparison.OrdinalIgnoreCase));
+                .FirstOrDefault(candidate => ItemTypeSpelling.AreSame(candidate, type));
             if (shown is null)
             {
                 return new LevelWriteOutcome.NotFound();

@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 {
@@ -48,7 +49,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             var dismissed = await dismissalStore.All(cancellationToken);
             var mappings = await mappingStore.All(cancellationToken);
             var typesOnBothLevels = mappings.SelectMany(mapping => mapping.TypesOnBothLevelsIn(structure)
-                .Where(type => !dismissed.Any(pair => pair.ConnectionId == mapping.ConnectionId && string.Equals(pair.Type, type, StringComparison.OrdinalIgnoreCase)))
+                .Where(type => !dismissed.Any(pair => pair.ConnectionId == mapping.ConnectionId && ItemTypeSpelling.AreSame(pair.Type, type)))
                 .Select(type => new TypeOnBothLevelsNote(mapping.ConnectionId, NameOf(mapping.ConnectionId), type)));
 
             return new UpgradeNotesView(

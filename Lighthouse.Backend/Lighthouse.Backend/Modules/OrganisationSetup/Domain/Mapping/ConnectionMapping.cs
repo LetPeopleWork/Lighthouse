@@ -79,10 +79,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping
             }
 
             var mapping = notListed.Count == 0 ? this : WidenedBy(level, notListed);
-            return new ResolveOutcome.MappedSubset([.. mapping.TypesOn(level).Where(type => wanted.Contains(type, StringComparer.OrdinalIgnoreCase))], mapping);
+            return new ResolveOutcome.MappedSubset([.. mapping.TypesOn(level).Where(type => wanted.Contains(type, ItemTypeSpelling.Comparer))], mapping);
         }
 
-        public bool Lists(LevelId level, string type) => TypesOn(level).Contains(type, StringComparer.OrdinalIgnoreCase);
+        public bool Lists(LevelId level, string type) => TypesOn(level).Contains(type, ItemTypeSpelling.Comparer);
 
         public IReadOnlyList<string> TypesOn(LevelId level)
             => typesByLevel.TryGetValue(level, out var types) ? types : [];
@@ -90,7 +90,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping
         public IReadOnlyList<string> TypesOnBothLevels()
         {
             var portfolio = TypesOn(LevelId.Portfolio);
-            return [.. TypesOn(LevelId.Team).Where(type => portfolio.Contains(type, StringComparer.OrdinalIgnoreCase))];
+            return [.. TypesOn(LevelId.Team).Where(type => portfolio.Contains(type, ItemTypeSpelling.Comparer))];
         }
 
         /// <summary>
@@ -108,6 +108,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping
         }
 
         private static IReadOnlyList<string> OnceEachWhateverTheCase(IEnumerable<string> types)
-            => [.. types.Distinct(StringComparer.OrdinalIgnoreCase)];
+            => [.. types.Distinct(ItemTypeSpelling.Comparer)];
     }
 }

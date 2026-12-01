@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Platform.Host;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,7 +10,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
     {
         public async Task<bool> Dismiss(int connectionId, string type, CancellationToken cancellationToken)
         {
-            var normalizedType = type.ToUpperInvariant();
+            var normalizedType = ItemTypeSpelling.KeyOf(type);
             if (await IsDismissed(connectionId, normalizedType, cancellationToken))
             {
                 return false;
