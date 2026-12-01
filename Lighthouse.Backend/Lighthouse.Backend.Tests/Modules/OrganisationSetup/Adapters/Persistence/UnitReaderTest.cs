@@ -120,10 +120,12 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
             paymentsCrew.DoneItemsCutoffDays = 180;
             var checkoutRevamp = UnitPorts.APortfolio(SharedNumber, "Checkout Revamp", connection);
             checkoutRevamp.DoneItemsCutoffDays = 365;
+            var mobileLaunch = UnitPorts.APortfolio(12, "Mobile Launch", connection);
+            mobileLaunch.DoneItemsCutoffDays = 30;
             await UnitPorts.Stored(harness, context =>
             {
                 context.Teams.AddRange(searchCrew, paymentsCrew);
-                context.Portfolios.Add(checkoutRevamp);
+                context.Portfolios.AddRange(mobileLaunch, checkoutRevamp);
             });
 
             using var scope = harness.NewScope();
@@ -139,8 +141,9 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
                         new UnitNameAndCutoff(UnitId.ForTeam(SharedNumber), "Payments Crew", 180),
                         new UnitNameAndCutoff(UnitId.ForTeam(9), "Search Crew", 90),
                         new UnitNameAndCutoff(UnitId.ForPortfolio(SharedNumber), "Checkout Revamp", 365),
+                        new UnitNameAndCutoff(UnitId.ForPortfolio(12), "Mobile Launch", 30),
                     }),
-                    "WHAT: the units listed with their name and cutoff are not the Teams then the Portfolio, in number order, each with its own cutoff. WHY: the report owner list shows each owner under its level and its own cutoff. HOW: project the Team table, then the Portfolio table, into UnitNameAndCutoff.");
+                    "WHAT: the units listed with their name and cutoff are not the Teams then the Portfolios, in number order, each with its own cutoff. WHY: the report owner list shows each owner under its level and its own cutoff. HOW: project the Team table, then the Portfolio table, into UnitNameAndCutoff.");
                 Assert.That(context.ChangeTracker.Entries(), Is.Empty, "WHAT: listing the names and cutoffs loaded unit rows into the context. WHY: the list is read as a few columns, not as whole units. HOW: project the columns in the query instead of loading the entities.");
             }
         }
