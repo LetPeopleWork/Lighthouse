@@ -122,6 +122,27 @@
 "stimulus": "F195",
 "user_result": "F197"
 }
+],
+"S4": [
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"T1"
+],
+"still_passes_if": "F202",
+"test": "No_team_portfolio_demo_forecast_suggestion_or_metrics_controller_reads_a_team_or_portfolio_through_a_repository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ApiReadsUnitsThroughThePortsArchUnitTest.cs"
+},
+"expected": "F200",
+"stimulus": "F199",
+"user_result": "F201"
+}
 ]
 },
 "counters": {
@@ -129,7 +150,7 @@
 "C": 1,
 "D": 13,
 "E": 8,
-"F": 198,
+"F": 202,
 "K": 6,
 "L": 2,
 "P": 3,
@@ -2076,8 +2097,12 @@
 "F196": "None of the 13 types holds, resolves or calls a unit repository; each reads units through the unit reader (demo data through the unit store) and behaves as before",
 "F197": "Reports, refinement, promises, demo data, seeding and delivery screens show the same teams and portfolios as before, while the code reaches them only through the unit ports",
 "F198": "A type outside the 13 named ones keeps a repository; or a moved type changes its rows, order or save scope (behaviour preservation is carried by the existing Reports, Refinement, Promises, Platform, Seeding and Delivery controller test classes)",
+"F199": "Scan the Team, Portfolio, Demo, Forecast, Reality Check, Suggestions and metrics controllers and their shared helpers for any dependence on a Team or Portfolio repository",
 "F2": "Every module reads and writes Teams and Portfolios through two intention-revealing unit ports with named members, so no caller can read a unit table by an ad-hoc condition and the unit model can change behind one adapter.",
 "F20": "D-6 Concurrency and save scope are kept by delegation: UnitStore.ApplyConcurrencyTokenForEdit calls the same repository member, the token advances only on the human-edit path, LighthouseAppContext.SaveWithRetry is untouched, SaveChanges() is the scoped context save as Save() is today, and a queued delete resolves IUnitStore from the queue own scope. Ports key units by UnitId; no adapter or consumer adds a cache keyed by a bare id.",
+"F200": "None of them holds, resolves or calls a repository of Teams or Portfolios; each reads through the unit reader and writes through the unit store",
+"F201": "Every Team, Portfolio and metrics screen answers as before, while units are reached only through the narrow reader and store",
+"F202": "A controller keeps its repository but moves out of the API namespace; behaviour changes while the dependency is gone (existing controller test classes cover that)",
 "F21": "D-7 AnyOnConnection is an existence query (Any), and the connection delete check uses it. Deleting a connection that two or more Teams or Portfolios use answers the documented 409 instead of throwing from SingleOrDefault. This is the only intended behaviour difference; it ships in S1 as its own commit with its own test, separate from the move (maintainer answered yes).",
 "F22": "D-8 IUnitDirectory stays and is re-implemented over IUnitReader in S1 with the same signature; removing it is not in scope.",
 "F23": "D-9 Updater removal: callers of ITeamUpdater and IPortfolioUpdater call IUnitRefresh.TriggerUpdate(UnitId); both interfaces are deleted; TeamUpdater and PortfolioUpdater stay as the IUnitRefreshSteps implementations and are registered by their class in Program.cs and WorkItemsModule.",

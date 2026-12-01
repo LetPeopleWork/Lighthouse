@@ -1,4 +1,5 @@
 using Lighthouse.Backend.API.DTO;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Tests.TestHelpers;
@@ -35,7 +36,7 @@ namespace Lighthouse.Backend.Tests.API
         public void SyncWithPortfolioSettings_SyncsEstimationFieldDefinitionId()
         {
             var portfolio = new Portfolio();
-            var teamRepoMock = new Mock<IRepository<Team>>();
+            var teamRepoMock = new Mock<IUnitReader>();
             var dto = new PortfolioSettingDto { EstimationAdditionalFieldDefinitionId = 7, WorkTrackingSystemConnectionId = 1 };
 
             portfolio.SyncWithPortfolioSettings(dto, teamRepoMock.Object);
@@ -47,7 +48,7 @@ namespace Lighthouse.Backend.Tests.API
         public void SyncWithPortfolioSettings_TakesTheParentOverrideFieldAsThePortfoliosOwn()
         {
             var portfolio = new Portfolio();
-            var teamRepoMock = new Mock<IRepository<Team>>();
+            var teamRepoMock = new Mock<IUnitReader>();
             var dto = new PortfolioSettingDto { ParentOverrideAdditionalFieldDefinitionId = 9, WorkTrackingSystemConnectionId = 1 };
 
             portfolio.SyncWithPortfolioSettings(dto, teamRepoMock.Object);
@@ -63,7 +64,7 @@ namespace Lighthouse.Backend.Tests.API
         public void SyncWithPortfolioSettings_ClearsEstimationFieldWhenNull()
         {
             var portfolio = new Portfolio().OwningEstimationField(7);
-            var teamRepoMock = new Mock<IRepository<Team>>();
+            var teamRepoMock = new Mock<IUnitReader>();
             var dto = new PortfolioSettingDto { EstimationSource = SettingSource.Own, EstimationAdditionalFieldDefinitionId = null, WorkTrackingSystemConnectionId = 1 };
 
             portfolio.SyncWithPortfolioSettings(dto, teamRepoMock.Object);
@@ -97,7 +98,7 @@ namespace Lighthouse.Backend.Tests.API
         public void SyncWithPortfolioSettings_SyncsEstimationUnit()
         {
             var portfolio = new Portfolio();
-            var teamRepoMock = new Mock<IRepository<Team>>();
+            var teamRepoMock = new Mock<IUnitReader>();
             var dto = new PortfolioSettingDto { EstimationSource = SettingSource.Own, EstimationUnit = "T-Shirt", WorkTrackingSystemConnectionId = 1 };
 
             portfolio.SyncWithPortfolioSettings(dto, teamRepoMock.Object);
@@ -109,7 +110,7 @@ namespace Lighthouse.Backend.Tests.API
         public void SyncWithPortfolioSettings_ClearsEstimationUnitWhenNull()
         {
             var portfolio = new Portfolio().OwningEstimationUnit("T-Shirt");
-            var teamRepoMock = new Mock<IRepository<Team>>();
+            var teamRepoMock = new Mock<IUnitReader>();
             var dto = new PortfolioSettingDto { EstimationSource = SettingSource.Own, EstimationUnit = null, WorkTrackingSystemConnectionId = 1 };
 
             portfolio.SyncWithPortfolioSettings(dto, teamRepoMock.Object);
@@ -143,7 +144,7 @@ namespace Lighthouse.Backend.Tests.API
         public void SyncWithPortfolioSettings_SyncsUseNonNumericEstimation()
         {
             var portfolio = new Portfolio();
-            var teamRepoMock = new Mock<IRepository<Team>>();
+            var teamRepoMock = new Mock<IUnitReader>();
             var dto = new PortfolioSettingDto { EstimationSource = SettingSource.Own, UseNonNumericEstimation = true, WorkTrackingSystemConnectionId = 1 };
 
             portfolio.SyncWithPortfolioSettings(dto, teamRepoMock.Object);
@@ -155,7 +156,7 @@ namespace Lighthouse.Backend.Tests.API
         public void SyncWithPortfolioSettings_SyncsEstimationCategoryValues()
         {
             var portfolio = new Portfolio();
-            var teamRepoMock = new Mock<IRepository<Team>>();
+            var teamRepoMock = new Mock<IUnitReader>();
             var dto = new PortfolioSettingDto { EstimationSource = SettingSource.Own, EstimationCategoryValues = ["S", "M", "L"], WorkTrackingSystemConnectionId = 1 };
 
             portfolio.SyncWithPortfolioSettings(dto, teamRepoMock.Object);

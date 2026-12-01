@@ -239,6 +239,42 @@ A type outside the 13 named ones keeps a repository; or a moved type changes its
 
 
 
+### S4
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Scan the Team, Portfolio, Demo, Forecast, Reality Check, Suggestions and metrics controllers and their shared helpers for any dependence on a Team or Portfolio repository
+```
+
+```text
+None of them holds, resolves or calls a repository of Teams or Portfolios; each reads through the unit reader and writes through the unit store
+```
+
+```text
+Every Team, Portfolio and metrics screen answers as before, while units are reached only through the narrow reader and store
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ApiReadsUnitsThroughThePortsArchUnitTest\.cs
+
+No\_team\_portfolio\_demo\_forecast\_suggestion\_or\_metrics\_controller\_reads\_a\_team\_or\_portfolio\_through\_a\_repository
+
+```text
+A controller keeps its repository but moves out of the API namespace; behaviour changes while the dependency is gone (existing controller test classes cover that)
+```
+
+###### Obligations
+
+
+
 ## Expectations
 
 ### Rows

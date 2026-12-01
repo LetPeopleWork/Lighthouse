@@ -25,7 +25,7 @@ namespace Lighthouse.Backend.API
     [ApiController]
     [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "teamId")]
     public class TeamFeatureSizeMetricsController(
-        IRepository<Team> teamRepository,
+        IUnitReader unitReader,
         ITeamMetricsService teamMetricsService,
         IBlackoutPeriodService blackoutPeriodService,
         IBlockedItemService blockedItemService,
@@ -42,7 +42,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return await this.GetEntityByIdAnExecuteAction(teamRepository, teamId, async team =>
+            return await this.GetTeamByIdAnExecuteAction(unitReader, teamId, async team =>
             {
                 var features = teamMetricsService.GetAllFeaturesForSizeChart(team, startDate, endDate).ToList();
                 var readablePortfolioIds = await GetReadablePortfolioIds(features);
@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, team =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, team =>
                 teamMetricsService.GetSizePercentilesForTeam(team, startDate, endDate));
         }
 
@@ -77,7 +77,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, team =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, team =>
                 teamMetricsService.GetFeatureSizePercentilesInfoForTeam(team, startDate, endDate));
         }
 

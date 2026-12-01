@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.API
     {
         private Mock<IForecastUpdater> forecastUpdaterMock;
         private Mock<IForecastService> forecastServiceMock;
-        private Mock<IRepository<Team>> teamRepositoryMock;
+        private Mock<IUnitReader> unitReaderMock;
         private Mock<IPortfolioRepository> portfolioRepositoryMock;
         private Mock<IForecastInputFingerprintStore> fingerprintStoreMock = null!;
 
@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.API
             forecastUpdaterMock = new Mock<IForecastUpdater>();
             forecastServiceMock = new Mock<IForecastService>();
 
-            teamRepositoryMock = new Mock<IRepository<Team>>();
+            unitReaderMock = new Mock<IUnitReader>();
             portfolioRepositoryMock = new Mock<IPortfolioRepository>();
             fingerprintStoreMock = new Mock<IForecastInputFingerprintStore>();
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
@@ -97,7 +97,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdateForecast_PortfolioExists_ForgetsWhatWasConfirmedThenForecastsNowAndPromisesOnlyThatItWasAccepted()
         {
-            portfolioRepositoryMock.Setup(x => x.Exists(12)).Returns(true);
+            unitReaderMock.Setup(x => x.Exists(UnitId.ForPortfolio(12))).Returns(true);
             var calls = new List<string>();
             fingerprintStoreMock
                 .Setup(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()))
@@ -124,7 +124,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdateForecast_PortfolioDoesNotExist_SaysSoInsteadOfClaimingAForecast()
         {
-            portfolioRepositoryMock.Setup(x => x.Exists(12)).Returns(false);
+            unitReaderMock.Setup(x => x.Exists(UnitId.ForPortfolio(12))).Returns(false);
 
             var subject = CreateSubject();
 
@@ -143,7 +143,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdateForecastsForTeamPortfolios_TeamWorksFeaturesOfPortfolios_ForgetsWhatWasConfirmedThenForecastsEachNowAndSaysHowMany()
         {
-            teamRepositoryMock.Setup(x => x.Exists(12)).Returns(true);
+            unitReaderMock.Setup(x => x.Exists(UnitId.ForTeam(12))).Returns(true);
             portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(12)).Returns([1, 2, 3]);
             var calls = new List<string>();
             fingerprintStoreMock
@@ -172,7 +172,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdateForecastsForTeamPortfolios_TeamWorksNoFeatureOfAnyPortfolio_SaysNoForecastWasQueued()
         {
-            teamRepositoryMock.Setup(x => x.Exists(12)).Returns(true);
+            unitReaderMock.Setup(x => x.Exists(UnitId.ForTeam(12))).Returns(true);
             portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(12)).Returns([]);
 
             var subject = CreateSubject();
@@ -194,7 +194,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdateForecastsForTeamPortfolios_TeamDoesNotExist_ReturnsNotFound()
         {
-            teamRepositoryMock.Setup(x => x.Exists(12)).Returns(false);
+            unitReaderMock.Setup(x => x.Exists(UnitId.ForTeam(12))).Returns(false);
 
             var subject = CreateSubject();
 
@@ -217,7 +217,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task RunManualForecast_HasTargetDate_RunsHowManyForecast()
         {
             var expectedTeam = new Team();
-            teamRepositoryMock.Setup(x => x.GetById(12)).Returns(expectedTeam);
+            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
 
             var forecast = new HowManyForecast();
 
@@ -252,7 +252,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task RunManualForecast_HasRemainingItems_RunsWhenForecast()
         {
             var expectedTeam = new Team();
-            teamRepositoryMock.Setup(x => x.GetById(12)).Returns(expectedTeam);
+            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
             var forecast = new WhenForecast();
 
             forecastServiceMock.Setup(x => x.When(expectedTeam, 42, It.IsAny<ThroughputFilterMode>())).Returns(Task.FromResult(forecast));
@@ -281,7 +281,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task RunManualForecast_HasRemainingItemsAndTargetDate_IncludesLikelihood()
         {
             var expectedTeam = new Team();
-            teamRepositoryMock.Setup(x => x.GetById(12)).Returns(expectedTeam);
+            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
 
             var whenForecast = new WhenForecast(new Dictionary<int, int> { { 2, 30 }, { 5, 70 } });
             forecastServiceMock.Setup(x => x.When(expectedTeam, 42, It.IsAny<ThroughputFilterMode>())).Returns(Task.FromResult(whenForecast));
@@ -314,7 +314,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task RunManualForecast_WhenForecastHasNoTrials_ReportsNoLikelihood()
         {
             var expectedTeam = new Team();
-            teamRepositoryMock.Setup(x => x.GetById(12)).Returns(expectedTeam);
+            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
 
             // A team with no usable throughput produces a forecast with no trials - there is no
             // distribution to read a likelihood off, so the honest answer is none.
@@ -355,7 +355,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task RunManualForecast_NoRemainingItemsAndNoTargetDate_ReturnsEmptyForecast()
         {
             var expectedTeam = new Team();
-            teamRepositoryMock.Setup(x => x.GetById(12)).Returns(expectedTeam);
+            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
 
             var subject = CreateSubject();
 
@@ -385,7 +385,7 @@ namespace Lighthouse.Backend.Tests.API
             var subject = CreateSubject();
 
             var expectedTeam = new Team();
-            teamRepositoryMock.Setup(x => x.GetById(12)).Returns(expectedTeam);
+            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
 
             var itemCreationPredictionInput = new ForecastController.ItemCreationPredictionInputDto
             {
@@ -487,7 +487,7 @@ namespace Lighthouse.Backend.Tests.API
         public void RunBacktest_StartDateNotFarEnoughInPast_ReturnsBadRequest()
         {
             var expectedTeam = new Team { Id = 12, Name = "Test Team" };
-            teamRepositoryMock.Setup(x => x.GetById(12)).Returns(expectedTeam);
+            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
 
             var subject = CreateSubject();
 
@@ -508,7 +508,7 @@ namespace Lighthouse.Backend.Tests.API
         public void RunBacktest_EndDateNotFarEnoughAfterStart_ReturnsBadRequest()
         {
             var expectedTeam = new Team { Id = 12, Name = "Test Team" };
-            teamRepositoryMock.Setup(x => x.GetById(12)).Returns(expectedTeam);
+            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
 
             var subject = CreateSubject();
 
@@ -529,7 +529,7 @@ namespace Lighthouse.Backend.Tests.API
         public void RunBacktest_HistoricalEndDateAfterStartDate_ReturnsBadRequest()
         {
             var expectedTeam = new Team { Id = 12, Name = "Test Team" };
-            teamRepositoryMock.Setup(x => x.GetById(12)).Returns(expectedTeam);
+            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
 
             var subject = CreateSubject();
 
@@ -550,7 +550,7 @@ namespace Lighthouse.Backend.Tests.API
         public void RunBacktest_HistoricalStartDateNotBeforeHistoricalEndDate_ReturnsBadRequest()
         {
             var expectedTeam = new Team { Id = 12, Name = "Test Team" };
-            teamRepositoryMock.Setup(x => x.GetById(12)).Returns(expectedTeam);
+            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
 
             var subject = CreateSubject();
 
@@ -571,7 +571,7 @@ namespace Lighthouse.Backend.Tests.API
         public void RunBacktest_ValidInput_ReturnsBacktestResult()
         {
             var expectedTeam = new Team { Id = 12, Name = "Test Team" };
-            teamRepositoryMock.Setup(x => x.GetById(12)).Returns(expectedTeam);
+            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
 
             var startDate = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-60));
             var endDate = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-30));
@@ -637,7 +637,7 @@ namespace Lighthouse.Backend.Tests.API
         public void RunBacktest_RecurringRuleDayInForecastWindow_ReducesForecastDaysIdenticallyToOneOffPeriod()
         {
             var expectedTeam = new Team { Id = 12, Name = "Test Team" };
-            teamRepositoryMock.Setup(x => x.GetById(12)).Returns(expectedTeam);
+            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
 
             var startDate = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-60));
             var endDate = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-30));
@@ -704,7 +704,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task RunManualForecast_TeamHasInsufficientData_DtoFlagsInsufficientData()
         {
             var expectedTeam = new Team();
-            teamRepositoryMock.Setup(x => x.GetById(12)).Returns(expectedTeam);
+            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
 
             forecastServiceMock.Setup(x => x.HowMany(It.IsAny<RunChartData>(), It.IsAny<int>()))
                 .Returns(new HowManyForecast());
@@ -724,7 +724,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private ForecastController CreateSubject()
         {
-            return new ForecastController(forecastUpdaterMock.Object, forecastServiceMock.Object, teamRepositoryMock.Object, portfolioRepositoryMock.Object, teamMetricsServiceMock.Object, blackoutPeriodServiceMock.Object, TestToday.Clock, fingerprintStoreMock.Object);
+            return new ForecastController(forecastUpdaterMock.Object, forecastServiceMock.Object, unitReaderMock.Object, portfolioRepositoryMock.Object, teamMetricsServiceMock.Object, blackoutPeriodServiceMock.Object, TestToday.Clock, fingerprintStoreMock.Object);
         }
     }
 }

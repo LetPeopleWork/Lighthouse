@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using System.Text.Json.Nodes;
 using System.Reflection;
 using System.Text.Json;
@@ -47,8 +48,8 @@ namespace Lighthouse.Backend.Tests.API.DTO
         public void EverySettingOfAPortfolioSurvivesBeingSavedAndReadBack()
         {
             var owningTeam = new Team { Id = 33, Name = "Owner" };
-            var teamRepository = new Mock<IRepository<Team>>();
-            teamRepository.Setup(repository => repository.GetById(owningTeam.Id)).Returns(owningTeam);
+            var teamRepository = new Mock<IUnitReader>();
+            teamRepository.Setup(repository => repository.FindTeam(owningTeam.Id)).Returns(owningTeam);
 
             var sent = Populated(new PortfolioSettingDto());
             var portfolio = new Portfolio();

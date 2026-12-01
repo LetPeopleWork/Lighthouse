@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.API
         private const string HorizonMustBeOneOfErrorMessage = "Horizon must be one of 30, 60 or 90 days.";
         private const string StateMustNotBeEmptyErrorMessage = "State must not be empty.";
         private const string UnsupportedProcessBehaviorMetricTypeErrorMessage = "Unsupported process behavior metric type.";
-        private readonly IRepository<Team> teamRepository;
+        private readonly IUnitReader unitReader;
         private readonly ITeamMetricsService teamMetricsService;
         private readonly IBlackoutPeriodService blackoutPeriodService;
         private readonly IBlockedItemService blockedItemService;
@@ -42,10 +42,10 @@ namespace Lighthouse.Backend.API
         private readonly ILogger<TeamMetricsController> logger;
 
 #pragma warning disable S107 // The blocked-drill-through endpoint (slice-08) genuinely needs the snapshot repo, work-item repo and blocked-transition repo alongside the existing metrics collaborators; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale (same rationale as OAuthService).
-        public TeamMetricsController(IRepository<Team> teamRepository, ITeamMetricsService teamMetricsService, IBlackoutPeriodService blackoutPeriodService, IBlockedItemService blockedItemService, IBlockedCountSnapshotRepository blockedCountSnapshotRepository, IWorkItemRepository workItemRepository, IWorkItemBlockedTransitionRepository workItemBlockedTransitionRepository, IPercentilesOverTimeSeriesQuery percentilesOverTimeSeriesQuery, IProcessBehaviorSeriesQuery processBehaviorSeriesQuery, IWithinSleInfoQuery withinSleInfoQuery, IWithinSleOverTimeSeriesQuery withinSleOverTimeSeriesQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger)
+        public TeamMetricsController(IUnitReader unitReader, ITeamMetricsService teamMetricsService, IBlackoutPeriodService blackoutPeriodService, IBlockedItemService blockedItemService, IBlockedCountSnapshotRepository blockedCountSnapshotRepository, IWorkItemRepository workItemRepository, IWorkItemBlockedTransitionRepository workItemBlockedTransitionRepository, IPercentilesOverTimeSeriesQuery percentilesOverTimeSeriesQuery, IProcessBehaviorSeriesQuery processBehaviorSeriesQuery, IWithinSleInfoQuery withinSleInfoQuery, IWithinSleOverTimeSeriesQuery withinSleOverTimeSeriesQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger)
 #pragma warning restore S107
         {
-            this.teamRepository = teamRepository;
+            this.unitReader = unitReader;
             this.teamMetricsService = teamMetricsService;
             this.blackoutPeriodService = blackoutPeriodService;
             this.blockedItemService = blockedItemService;
@@ -68,7 +68,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
             {
                 var data = GetThroughputForView(team, startDate, endDate, view);
                 data.BlackoutDayIndices = GetBlackoutDayIndicesArray(startDate, endDate);
@@ -94,7 +94,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
             {
                 var data = teamMetricsService.GetStartedItemsForTeam(team, startDate, endDate);
                 data.BlackoutDayIndices = GetBlackoutDayIndicesArray(startDate, endDate);
@@ -110,7 +110,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
             {
                 var data = teamMetricsService.GetWorkInProgressOverTimeForTeam(team, startDate, endDate);
                 data.BlackoutDayIndices = GetBlackoutDayIndicesArray(startDate, endDate);
@@ -135,7 +135,7 @@ namespace Lighthouse.Backend.API
         [HttpGet("featuresInProgress")]
         public ActionResult<IEnumerable<FeatureDto>> GetFeaturesInProgress(int teamId, [FromQuery] DateTime asOfDate)
         {
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
             {
                 var features = teamMetricsService.GetCurrentFeaturesInProgressForTeam(team, asOfDate).ToList();
                 var forecastWindowStart = clock.TodayAsUtcMidnight;
@@ -149,7 +149,7 @@ namespace Lighthouse.Backend.API
         [HttpGet("wip")]
         public ActionResult<IEnumerable<WorkItemDto>> GetCurrentWipForTeam(int teamId, [FromQuery] DateTime asOfDate)
         {
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
             {
                 var workItems = teamMetricsService.GetWipSnapshotForTeam(team, asOfDate).ToList();
                 var asOfDay = DateOnly.FromDateTime(asOfDate);
@@ -197,7 +197,7 @@ namespace Lighthouse.Backend.API
         [HttpGet("forecastInputCandidates")]
         public ActionResult<ForecastInputCandidatesDto> GetForecastInputCandidates(int teamId)
         {
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 teamMetricsService.GetForecastInputCandidates(team));
         }
 
@@ -210,7 +210,7 @@ namespace Lighthouse.Backend.API
             }
 
             LogDateBoundaries("cycleTimePercentiles", teamId, startDate, endDate);
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 IsNamedRequest(definitionId)
                     ? teamMetricsService.GetNamedCycleTimePercentilesForTeam(team, startDate, endDate, definitionId!.Value)
                     : teamMetricsService.GetCycleTimePercentilesForTeam(team, startDate, endDate));
@@ -225,7 +225,7 @@ namespace Lighthouse.Backend.API
             }
 
             LogDateBoundaries("workItemAgePercentiles", teamId, startDate, endDate);
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 teamMetricsService.GetWorkItemAgePercentilesForTeam(team, endDate));
         }
 
@@ -237,7 +237,7 @@ namespace Lighthouse.Backend.API
         [HttpGet("sleRisk")]
         public ActionResult<IEnumerable<SleRiskDto>> GetSleRiskForTeam(int teamId)
         {
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, teamMetricsService.GetSleRiskForTeam);
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, teamMetricsService.GetSleRiskForTeam);
         }
 
         [HttpGet("ageInStatePercentiles")]
@@ -249,7 +249,7 @@ namespace Lighthouse.Backend.API
             }
 
             LogDateBoundaries("ageInStatePercentiles", teamId, startDate, endDate);
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) => teamMetricsService.GetAgeInStatePercentilesForTeam(team, startDate, endDate));
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) => teamMetricsService.GetAgeInStatePercentilesForTeam(team, startDate, endDate));
         }
 
         [HttpGet("cumulativeStateTime")]
@@ -261,7 +261,7 @@ namespace Lighthouse.Backend.API
             }
 
             LogDateBoundaries("cumulativeStateTime", teamId, startDate, endDate);
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 teamMetricsService.GetCumulativeStateTimeForTeam(team, startDate, endDate, itemIds, definitionId));
         }
 
@@ -279,7 +279,7 @@ namespace Lighthouse.Backend.API
             }
 
             LogDateBoundaries("cumulativeStateTime/items", teamId, startDate, endDate);
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 teamMetricsService.GetCumulativeStateTimeItemsForTeam(team, state, startDate, endDate, itemIds));
         }
 
@@ -292,7 +292,7 @@ namespace Lighthouse.Backend.API
             }
 
             LogDateBoundaries("cumulativeStateTime/candidates", teamId, startDate, endDate);
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 teamMetricsService.GetCumulativeStateTimeCandidatesForTeam(team, startDate, endDate));
         }
 
@@ -305,7 +305,7 @@ namespace Lighthouse.Backend.API
             }
 
             LogDateBoundaries("cycleTimeData", teamId, startDate, endDate);
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 teamMetricsService.GetCycleTimeDataForTeam(team, startDate, endDate, IsNamedRequest(definitionId) ? definitionId : null)
                     .Select(entry => new WorkItemDto(entry.WorkItem, clock, blockedItemService.IsBlocked(entry.WorkItem, team), entry.NamedCycleTimes) { Estimate = WorkItemEstimateDto.For(team, entry.WorkItem) }));
         }
@@ -320,7 +320,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, team =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, team =>
             {
                 return GetPredictabilityScoreForView(team, startDate, endDate, view);
             });
@@ -339,7 +339,7 @@ namespace Lighthouse.Backend.API
         [HttpGet("totalWorkItemAge")]
         public ActionResult<int> GetTotalWorkItemAge(int teamId, [FromQuery] DateTime asOfDate)
         {
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) => teamMetricsService.GetTotalWorkItemAge(team, asOfDate));
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) => teamMetricsService.GetTotalWorkItemAge(team, asOfDate));
         }
 
         [HttpGet("throughputInfo")]
@@ -350,7 +350,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 teamMetricsService.GetThroughputInfoForTeam(team, startDate, endDate));
         }
 
@@ -362,7 +362,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 teamMetricsService.GetArrivalsInfoForTeam(team, startDate, endDate));
         }
 
@@ -374,7 +374,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 teamMetricsService.GetWipOverviewInfoForTeam(team, startDate, endDate));
         }
 
@@ -386,7 +386,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 teamMetricsService.GetFlowEfficiencyInfoForTeam(team, startDate, endDate));
         }
 
@@ -398,7 +398,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 teamMetricsService.GetFeaturesWorkedOnInfoForTeam(team, startDate, endDate));
         }
 
@@ -410,7 +410,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 teamMetricsService.GetTotalWorkItemAgeInfoForTeam(team, startDate, endDate));
         }
 
@@ -422,7 +422,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 teamMetricsService.GetPredictabilityScoreInfoForTeam(team, startDate, endDate));
         }
 
@@ -434,7 +434,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 teamMetricsService.GetCycleTimePercentilesInfoForTeam(team, startDate, endDate, definitionId));
         }
 
@@ -446,7 +446,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 withinSleInfoQuery.GetForTeam(team, startDate, endDate));
         }
 
@@ -458,7 +458,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 AnnotateBlackoutDays(GetPbcForView(team, startDate, endDate, view), startDate, endDate));
         }
 
@@ -480,7 +480,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 AnnotateBlackoutDays(teamMetricsService.GetArrivalsProcessBehaviourChart(team, startDate, endDate), startDate, endDate));
         }
 
@@ -492,7 +492,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 AnnotateBlackoutDays(teamMetricsService.GetWipProcessBehaviourChart(team, startDate, endDate), startDate, endDate));
         }
 
@@ -504,7 +504,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 AnnotateBlackoutDays(teamMetricsService.GetTotalWorkItemAgeProcessBehaviourChart(team, startDate, endDate), startDate, endDate));
         }
 
@@ -517,7 +517,7 @@ namespace Lighthouse.Backend.API
             }
 
             LogDateBoundaries("cycleTime/pbc", teamId, startDate, endDate);
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 AnnotateBlackoutDays(teamMetricsService.GetCycleTimeProcessBehaviourChart(team, startDate, endDate), startDate, endDate));
         }
 
@@ -529,7 +529,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 CycleTimeOutliersDto.From(teamMetricsService.GetCycleTimeOutliers(team, startDate, endDate, definitionId)));
         }
 
@@ -541,7 +541,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) => teamMetricsService.GetEstimationVsCycleTimeData(team, startDate, endDate));
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) => teamMetricsService.GetEstimationVsCycleTimeData(team, startDate, endDate));
         }
 
         [HttpGet("blockedCountHistory")]
@@ -552,7 +552,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
             {
                 var start = DateOnly.FromDateTime(startDate.Date);
                 var end = DateOnly.FromDateTime(endDate.Date);
@@ -584,7 +584,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 percentilesOverTimeSeriesQuery
                     .GetSeries(teamId, OwnerType.Team, metricType, horizon, AsRecordedDay(startDate), AsRecordedDay(endDate))
                     .Select(snapshot => new PercentilesOverTimeSnapshotDto(snapshot)));
@@ -612,7 +612,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
                 processBehaviorSeriesQuery
                     .GetSeries(teamId, OwnerType.Team, type, AsRecordedDay(startDate), AsRecordedDay(endDate))
                     .Select(snapshot => new ProcessBehaviorSnapshotDto(snapshot)));
@@ -635,7 +635,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (_) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (_) =>
                 withinSleOverTimeSeriesQuery.GetSeries(teamId, OwnerType.Team, horizon, AsRecordedDay(startDate), AsRecordedDay(endDate)));
         }
 
@@ -652,7 +652,7 @@ namespace Lighthouse.Backend.API
         [HttpGet("blockedItemsAtDate")]
         public ActionResult<IEnumerable<WorkItemDto>> GetBlockedItemsAtDate(int teamId, [FromQuery] DateTime date)
         {
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, (team) =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
             {
                 var targetDate = DateOnly.FromDateTime(date.Date);
                 var today = clock.Today;

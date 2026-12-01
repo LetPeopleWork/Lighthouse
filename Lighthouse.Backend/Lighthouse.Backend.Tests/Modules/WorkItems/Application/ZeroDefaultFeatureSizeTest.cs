@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Lighthouse.Backend.API.DTO;
@@ -157,11 +158,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             public async Task IsRefreshed()
             {
-                var teamRepositoryForSettings = new Mock<IRepository<Team>>();
-                teamRepositoryForSettings.Setup(repository => repository.GetById(It.IsAny<int>())).Returns(owningTeam);
+                var unitReaderForSettings = new Mock<IUnitReader>();
+                unitReaderForSettings.Setup(reader => reader.FindTeam(It.IsAny<int>())).Returns(owningTeam);
                 portfolio.SyncWithPortfolioSettings(
                     JsonSerializer.Deserialize<PortfolioSettingDto>(settings.ToJsonString(), AsTheRouteReadsIt)!,
-                    teamRepositoryForSettings.Object);
+                    unitReaderForSettings.Object);
 
                 var workItemRepository = new Mock<IWorkItemRepository>();
                 workItemRepository

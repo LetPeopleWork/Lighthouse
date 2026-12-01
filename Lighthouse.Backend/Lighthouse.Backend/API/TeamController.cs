@@ -34,7 +34,8 @@ namespace Lighthouse.Backend.API
     [Route("api/latest/teams/{teamId:int}")]
     [ApiController]
     public class TeamController(
-        IRepository<Team> teamRepository,
+        IUnitReader unitReader,
+        IUnitStore unitStore,
         IPortfolioRepository portfolioRepository,
         IWorkItemRepository workItemRepository,
         IUnitSettings unitSettings,
@@ -61,7 +62,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "teamId")]
         public async Task<ActionResult<TeamDto>> GetTeam(int teamId)
         {
-            return await this.GetEntityByIdAnExecuteAction(teamRepository, teamId, async team =>
+            return await this.GetTeamByIdAnExecuteAction(unitReader, teamId, async team =>
             {
                 var allPortfolios = portfolioRepository.AllWithoutForecasts().ToList();
                 var portfolioIds = allPortfolios.Select(p => p.Id).ToArray();
@@ -158,7 +159,7 @@ namespace Lighthouse.Backend.API
 
             if (teamSetting.ConcurrencyToken.HasValue)
             {
-                teamRepository.ApplyConcurrencyTokenForEdit(team, teamSetting.ConcurrencyToken.Value);
+                unitStore.ApplyConcurrencyTokenForEdit(team, teamSetting.ConcurrencyToken.Value);
             }
         }
 
@@ -206,7 +207,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "teamId")]
         public ActionResult<WorkItemRuleSchema> GetForecastFilterSchema(int teamId)
         {
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, team => forecastFilterRuleService.GetSchema(team));
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, team => forecastFilterRuleService.GetSchema(team));
         }
 
         private ObjectResult? RefusalOf(int teamId, TeamSettingDto teamSetting, bool canUsePremiumFeatures)
@@ -221,7 +222,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(baselineValidation.ErrorMessage);
             }
 
-            var storedTeam = teamRepository.GetById(teamId);
+            var storedTeam = unitReader.FindTeam(teamId);
 
             var stateMappingValidation = StateMappingValidator.ValidateSettings(teamSetting, storedTeam);
             if (!stateMappingValidation.IsValid)

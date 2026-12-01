@@ -1,6 +1,7 @@
 ﻿using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -16,19 +17,16 @@ namespace Lighthouse.Backend.API
     public class SuggestionsController : ControllerBase
     {
         private readonly ILogger<SuggestionsController> logger;
-        private readonly IRepository<Team> teamRepository;
-        private readonly IRepository<Portfolio> portfolioRepository;
+        private readonly IUnitReader unitReader;
         private readonly IRbacAdministrationService rbacAdministrationService;
 
         public SuggestionsController(
             ILogger<SuggestionsController> logger,
-            IRepository<Team> teamRepository,
-            IRepository<Portfolio> portfolioRepository,
+            IUnitReader unitReader,
             IRbacAdministrationService rbacAdministrationService)
         {
             this.logger = logger;
-            this.teamRepository = teamRepository;
-            this.portfolioRepository = portfolioRepository;
+            this.unitReader = unitReader;
             this.rbacAdministrationService = rbacAdministrationService;
         }
 
@@ -100,7 +98,7 @@ namespace Lighthouse.Backend.API
 
         private async Task<IEnumerable<Team>> GetReadableTeams()
         {
-            var teams = teamRepository.GetAll().ToList();
+            var teams = unitReader.AllTeams();
             var teamIds = teams.Select(t => t.Id).ToArray();
             var readableTeamIds = await rbacAdministrationService
                 .GetReadableTeamIdsAsync(User, teamIds, HttpContext?.RequestAborted ?? default)
@@ -114,7 +112,7 @@ namespace Lighthouse.Backend.API
 
         private async Task<IEnumerable<Portfolio>> GetReadablePortfolios()
         {
-            var portfolios = portfolioRepository.GetAll().ToList();
+            var portfolios = unitReader.AllPortfolios();
             var portfolioIds = portfolios.Select(p => p.Id).ToArray();
             var readablePortfolioIds = await rbacAdministrationService
                 .GetReadablePortfolioIdsAsync(User, portfolioIds, HttpContext?.RequestAborted ?? default)

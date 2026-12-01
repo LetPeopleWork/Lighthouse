@@ -1,4 +1,5 @@
 using Lighthouse.Backend.API.DTO;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -60,7 +61,7 @@ namespace Lighthouse.Backend.Tests.API
         public void SyncWithPortfolioSettings_SyncsBaselineStartDate()
         {
             var portfolio = new Portfolio();
-            var teamRepoMock = new Mock<IRepository<Team>>();
+            var teamRepoMock = new Mock<IUnitReader>();
             var start = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var dto = new PortfolioSettingDto { ProcessBehaviourChartBaselineStartDate = start, WorkTrackingSystemConnectionId = 1 };
 
@@ -73,7 +74,7 @@ namespace Lighthouse.Backend.Tests.API
         public void SyncWithPortfolioSettings_SyncsBaselineEndDate()
         {
             var portfolio = new Portfolio();
-            var teamRepoMock = new Mock<IRepository<Team>>();
+            var teamRepoMock = new Mock<IUnitReader>();
             var end = new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc);
             var dto = new PortfolioSettingDto { ProcessBehaviourChartBaselineEndDate = end, WorkTrackingSystemConnectionId = 1 };
 
@@ -90,7 +91,7 @@ namespace Lighthouse.Backend.Tests.API
                 ProcessBehaviourChartBaselineStartDate = DateTime.UtcNow,
                 ProcessBehaviourChartBaselineEndDate = DateTime.UtcNow
             };
-            var teamRepoMock = new Mock<IRepository<Team>>();
+            var teamRepoMock = new Mock<IUnitReader>();
             var dto = new PortfolioSettingDto
             {
                 ProcessBehaviourChartBaselineStartDate = null,

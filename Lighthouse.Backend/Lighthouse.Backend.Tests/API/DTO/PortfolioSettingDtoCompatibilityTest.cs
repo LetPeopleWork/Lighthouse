@@ -1,4 +1,5 @@
 using Lighthouse.Backend.API.DTO;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -73,7 +74,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var portfolio = new Portfolio { Name = "Platform" };
 
-            portfolio.SyncWithPortfolioSettings(Deserialize(), Mock.Of<IRepository<Team>>());
+            portfolio.SyncWithPortfolioSettings(Deserialize(), Mock.Of<IUnitReader>());
 
             using (Assert.EnterMultipleScope())
             {
@@ -91,7 +92,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             settings.IgnoreDependencies = true;
             settings.DependencyOverrideAdditionalFieldDefinitionId = 7;
 
-            portfolio.SyncWithPortfolioSettings(settings, Mock.Of<IRepository<Team>>());
+            portfolio.SyncWithPortfolioSettings(settings, Mock.Of<IUnitReader>());
 
             using (Assert.EnterMultipleScope())
             {
@@ -121,10 +122,10 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var portfolio = new Portfolio { Name = "Platform" };
             if (heldBefore is not null)
             {
-                portfolio.SyncWithPortfolioSettings(Deserialize(AsSentBy(heldBefore)), Mock.Of<IRepository<Team>>());
+                portfolio.SyncWithPortfolioSettings(Deserialize(AsSentBy(heldBefore)), Mock.Of<IUnitReader>());
             }
 
-            portfolio.SyncWithPortfolioSettings(Deserialize(AsSentBy(sentNow)), Mock.Of<IRepository<Team>>());
+            portfolio.SyncWithPortfolioSettings(Deserialize(AsSentBy(sentNow)), Mock.Of<IUnitReader>());
 
             Assert.That(TheSwitchTheSettingsFormReads(portfolio), Is.EqualTo(heldAfter),
                 $"After a save that {(sentNow is null ? "does not mention" : $"sends {sentNow}")} infersDefaultFeatureSize on a Portfolio that held {(heldBefore?.ToString() ?? "nothing yet")}, "

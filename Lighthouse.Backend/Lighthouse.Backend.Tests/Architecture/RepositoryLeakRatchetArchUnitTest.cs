@@ -54,18 +54,13 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.API.ApiHelpers",
             "Lighthouse.Backend.API.DeliveriesController",
             "Lighthouse.Backend.API.DeliveryNotesController",
-            "Lighthouse.Backend.API.DemoController",
             "Lighthouse.Backend.API.FeaturesController",
             "Lighthouse.Backend.API.ForecastController",
-            "Lighthouse.Backend.API.ForecastRealityCheckController",
             "Lighthouse.Backend.API.Helpers.OwnerSettingRefusals",
-            "Lighthouse.Backend.API.Helpers.PortfolioExtensions",
             "Lighthouse.Backend.API.PortfolioController",
             "Lighthouse.Backend.API.PortfolioMetricsController",
             "Lighthouse.Backend.API.PortfoliosController",
-            "Lighthouse.Backend.API.SuggestionsController",
             "Lighthouse.Backend.API.TeamController",
-            "Lighthouse.Backend.API.TeamFeatureSizeMetricsController",
             "Lighthouse.Backend.API.TeamMetricsController",
             "Lighthouse.Backend.API.TeamsController",
             "Lighthouse.Backend.API.WizardsController",
@@ -116,7 +111,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void TheApi_DependsOnARepositoryOnlyInTheTypesOnTheList()
         {
-            Assert.That(ApiTypesThatDependOnARepository, Has.Length.EqualTo(20).And.Unique);
+            Assert.That(ApiTypesThatDependOnARepository, Has.Length.EqualTo(15).And.Unique);
 
             InlineBaseline.AssertMatches(
                 RepositoryDependentsIn(ProductionModule.Value, ApiNamespace),

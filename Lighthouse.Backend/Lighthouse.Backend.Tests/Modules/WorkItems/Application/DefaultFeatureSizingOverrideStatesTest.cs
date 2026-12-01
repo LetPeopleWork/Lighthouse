@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using System.Linq.Expressions;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -154,7 +155,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             {
                 portfolio.SyncWithPortfolioSettings(
                     JsonSerializer.Deserialize<PortfolioSettingDto>(settings.ToJsonString(), AsTheRouteReadsIt)!,
-                    Mock.Of<IRepository<Team>>());
+                    Mock.Of<IUnitReader>());
 
                 var workItemRepository = new Mock<IWorkItemRepository>();
                 workItemRepository

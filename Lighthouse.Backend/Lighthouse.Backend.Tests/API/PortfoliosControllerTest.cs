@@ -26,7 +26,7 @@ namespace Lighthouse.Backend.Tests.API
     public class PortfoliosControllerTest
     {
         private Mock<IPortfolioRepository> portfolioRepoMock;
-        private Mock<IRepository<Team>> teamRepoMock;
+        private Mock<IUnitReader> unitReaderMock;
 
         private Mock<IPortfolioUpdater> portfolioUpdaterMock;
 
@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Tests.API
             fingerprintStoreMock = new Mock<IForecastInputFingerprintStore>();
             defaultSizeGuessStoreMock = new Mock<IDefaultSizeGuessStore>();
             portfolioRepoMock = new Mock<IPortfolioRepository>();
-            teamRepoMock = new Mock<IRepository<Team>>();
+            unitReaderMock = new Mock<IUnitReader>();
             portfolioUpdaterMock = new Mock<IPortfolioUpdater>();
             workTrackingConnectorFactoryMock = new Mock<IWorkTrackingConnectorFactory>();
             workTrackingSystemConnectionRepoMock = new Mock<IRepository<WorkTrackingSystemConnection>>();
@@ -79,10 +79,10 @@ namespace Lighthouse.Backend.Tests.API
         {
             var testPortfolios = GetTestPortfolios();
 
-            portfolioRepoMock.Setup(x => x.GetAll()).Returns(testPortfolios);
+            unitReaderMock.Setup(x => x.AllPortfolios()).Returns(testPortfolios);
             foreach (var portfolio in testPortfolios)
             {
-                portfolioRepoMock.Setup(x => x.GetById(portfolio.Id)).Returns(portfolio);
+                unitReaderMock.Setup(x => x.FindPortfolio(portfolio.Id)).Returns(portfolio);
             }
 
             var calls = new List<string>();
@@ -491,7 +491,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             return new PortfoliosController(
                 portfolioRepoMock.Object,
-                teamRepoMock.Object,
+                unitReaderMock.Object,
                 portfolioUpdaterMock.Object,
                 workTrackingConnectorFactoryMock.Object,
                 workTrackingSystemConnectionRepoMock.Object,

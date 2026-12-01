@@ -365,6 +365,38 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Scan the Team, Portfolio, Demo, Forecast, Reality Check, Suggestions and metrics controllers and their shared helpers for any dependence on a Team or Portfolio repository
+</code></pre>
+
+<pre><code>None of them holds, resolves or calls a repository of Teams or Portfolios; each reads through the unit reader and writes through the unit store
+</code></pre>
+
+<pre><code>Every Team, Portfolio and metrics screen answers as before, while units are reached only through the narrow reader and store
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ApiReadsUnitsThroughThePortsArchUnitTest.cs</p>
+
+<p>No_team_portfolio_demo_forecast_suggestion_or_metrics_controller_reads_a_team_or_portfolio_through_a_repository</p>
+
+<pre><code>A controller keeps its repository but moves out of the API namespace; behaviour changes while the dependency is gone (existing controller test classes cover that)
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

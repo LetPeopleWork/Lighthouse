@@ -25,7 +25,7 @@ namespace Lighthouse.Backend.API
     [Route("api/latest/[controller]")]
     [ApiController]
     public class TeamsController(
-        IRepository<Team> teamRepository,
+        IUnitReader unitReader,
         IPortfolioRepository portfolioRepository,
         IRepository<WorkTrackingSystemConnection> workTrackingSystemConnectionRepository,
         ITeamUpdater teamUpdateService,
@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.API
         {
             var teamDtos = new List<TeamDto>();
 
-            var allTeams = teamRepository.GetAll().ToList();
+            var allTeams = unitReader.AllTeams();
             var teamIds = allTeams.Select(t => t.Id).ToArray();
             var readableTeamIds = await rbacAdministrationService
                 .GetReadableTeamIdsAsync(User, teamIds, HttpContext?.RequestAborted ?? default)
@@ -83,7 +83,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public async Task<ActionResult> UpdateAllTeams(CancellationToken cancellationToken)
         {
-            var teams = teamRepository.GetAll().ToList();
+            var teams = unitReader.AllTeams();
             var portfolioIds = portfolioRepository.GetPortfolioIdsForTeams(teams.Select(team => team.Id).ToList());
             await fingerprintStore.Invalidate([.. portfolioIds.Select(UnitId.ForPortfolio)], cancellationToken);
 
@@ -149,7 +149,7 @@ namespace Lighthouse.Backend.API
 
             if (!licenseService.CanUsePremiumFeatures())
             {
-                var existingCsvTeams = teamRepository.GetAll()
+                var existingCsvTeams = unitReader.AllTeams()
                     .Where(t => t.WorkTrackingSystemConnection.WorkTrackingSystem == WorkTrackingSystems.Csv);
 
                 var csvWorkTrackingSystems = workTrackingSystemConnectionRepository.GetAll()

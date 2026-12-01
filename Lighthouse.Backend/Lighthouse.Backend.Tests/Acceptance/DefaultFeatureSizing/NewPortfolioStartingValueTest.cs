@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -202,7 +203,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                 payload["id"] = id;
                 payload["workTrackingSystemConnectionId"] = portfolio.WorkTrackingSystemConnectionId;
 
-                portfolio.SyncWithPortfolioSettings(Read(payload), Mock.Of<IRepository<Team>>());
+                portfolio.SyncWithPortfolioSettings(Read(payload), Mock.Of<IUnitReader>());
                 await repository.Save();
             }
 
@@ -221,7 +222,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                 var teams = new TeamRepository(context, NullLogger<TeamRepository>.Instance);
                 var controller = new PortfoliosController(
                     portfolios,
-                    teams,
+                    new UnitReader(teams, portfolios),
                     Mock.Of<IPortfolioUpdater>(),
                     Mock.Of<IWorkTrackingConnectorFactory>(),
                     connections,

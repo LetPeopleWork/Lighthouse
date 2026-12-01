@@ -1,5 +1,6 @@
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 
@@ -21,7 +22,7 @@ namespace Lighthouse.Backend.API.Helpers
             => new(portfolioSetting.DefaultAmountOfWorkItemsPerFeature, portfolioSetting.UsePercentileToCalculateDefaultAmountOfWorkItems,
                 portfolioSetting.PercentileHistoryInDays, portfolioSetting.DefaultWorkItemPercentile, [.. portfolioSetting.OverrideRealChildCountStates]);
 
-        public static void SyncWithPortfolioSettings(this Portfolio project, PortfolioSettingDto portfolioSetting, IRepository<Team> teamRepo)
+        public static void SyncWithPortfolioSettings(this Portfolio project, PortfolioSettingDto portfolioSetting, IUnitReader units)
         {
             project.Name = portfolioSetting.Name;
             project.WorkItemTypes = portfolioSetting.WorkItemTypes;
@@ -50,7 +51,7 @@ namespace Lighthouse.Backend.API.Helpers
 
             SyncStates(project, portfolioSetting);
             SyncCycleTimeDefinitions(project, portfolioSetting);
-            SyncTeams(project, portfolioSetting, teamRepo);
+            SyncTeams(project, portfolioSetting, units);
             SyncServiceLevelExpectation(project, portfolioSetting);
             SyncBlockedItems(project, portfolioSetting);
             SyncWaitStates(project, portfolioSetting);
@@ -109,9 +110,9 @@ namespace Lighthouse.Backend.API.Helpers
                 .ToList();
         }
 
-        private static void SyncTeams(Portfolio project, PortfolioSettingDto portfolioSetting, IRepository<Team> teamRepo)
+        private static void SyncTeams(Portfolio project, PortfolioSettingDto portfolioSetting, IUnitReader units)
         {
-            var owningTeam = portfolioSetting.OwningTeam == null ? null : teamRepo.GetById(portfolioSetting.OwningTeam.Id);
+            var owningTeam = portfolioSetting.OwningTeam == null ? null : units.FindTeam(portfolioSetting.OwningTeam.Id);
             project.OwningTeam = owningTeam;
             project.OwningTeamId = owningTeam?.Id;
         }

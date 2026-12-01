@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.API
 #pragma warning disable S107
     public class PortfoliosController(
         IPortfolioRepository portfolioRepository,
-        IRepository<Team> teamRepository,
+        IUnitReader unitReader,
         IPortfolioUpdater portfolioUpdater,
         IWorkTrackingConnectorFactory workTrackingConnectorFactory,
         IRepository<WorkTrackingSystemConnection> workTrackingSystemConnectionRepository,
@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public async Task<ActionResult> UpdateAllPortfolios(CancellationToken cancellationToken)
         {
-            var portfolios = portfolioRepository.GetAll().ToList();
+            var portfolios = unitReader.AllPortfolios();
             await fingerprintStore.Invalidate([.. portfolios.Select(portfolio => UnitId.ForPortfolio(portfolio.Id))], cancellationToken);
 
             foreach (var portfolio in portfolios)
@@ -121,7 +121,7 @@ namespace Lighthouse.Backend.API
                 return settingRefusal;
             }
 
-            newPortfolio.SyncWithPortfolioSettings(portfolioSetting, teamRepository);
+            newPortfolio.SyncWithPortfolioSettings(portfolioSetting, unitReader);
             var sizeGuess = portfolioSetting.ToDefaultSizeGuess();
             await defaultSizeGuessStore.StageForNewPortfolio(newPortfolio, sizeGuess, cancellationToken);
 
@@ -163,7 +163,7 @@ namespace Lighthouse.Backend.API
                 return settingRefusal;
             }
 
-            portfolio.SyncWithPortfolioSettings(portfolioSettingDto, teamRepository);
+            portfolio.SyncWithPortfolioSettings(portfolioSettingDto, unitReader);
 
             if (await unitItemTypes.Validate(portfolio, cancellationToken) is { } refused)
             {

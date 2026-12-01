@@ -1,4 +1,5 @@
 ﻿﻿using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Models.DemoData;
 using Lighthouse.Backend.Platform.DemoData;
@@ -16,18 +17,16 @@ namespace Lighthouse.Backend.API
     public class DemoController : ControllerBase
     {
         private readonly IDemoDataService demoDataService;
-        private readonly IRepository<Team> teamRepo;
+        private readonly IUnitReader unitReader;
         private readonly ITeamUpdater teamUpdater;
-        private readonly IRepository<Portfolio> projectRepo;
         private readonly IPortfolioUpdater portfolioUpdater;
 
         public DemoController(
-            IDemoDataService demoDataService, IRepository<Team> teamRepo, ITeamUpdater teamUpdater, IRepository<Portfolio> projectRepo, IPortfolioUpdater portfolioUpdater)
+            IDemoDataService demoDataService, IUnitReader unitReader, ITeamUpdater teamUpdater, IPortfolioUpdater portfolioUpdater)
         {
             this.demoDataService = demoDataService;
-            this.teamRepo = teamRepo;
+            this.unitReader = unitReader;
             this.teamUpdater = teamUpdater;
-            this.projectRepo = projectRepo;
             this.portfolioUpdater = portfolioUpdater;
         }
 
@@ -64,7 +63,7 @@ namespace Lighthouse.Backend.API
 
         private void UpdateProjects()
         {
-            var projects = projectRepo.GetAll().ToList();
+            var projects = unitReader.AllPortfolios();
             foreach (var project in projects)
             {
                 portfolioUpdater.TriggerUpdate(project.Id);
@@ -73,7 +72,7 @@ namespace Lighthouse.Backend.API
 
         private void UpdateTeams()
         {
-            var teams = teamRepo.GetAll().ToList();
+            var teams = unitReader.AllTeams();
             foreach (var team in teams)
             {
                 teamUpdater.TriggerUpdate(team.Id);

@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
@@ -20,7 +21,7 @@ namespace Lighthouse.Backend.API
     [ApiController]
     public class ForecastRealityCheckController(
         IForecastRealityCheckService realityCheckService,
-        IRepository<Team> teamRepository,
+        IUnitReader unitReader,
         ITeamMetricsService teamMetricsService,
         ILogger<ForecastRealityCheckController> logger)
         : ControllerBase
@@ -29,7 +30,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "teamId")]
         public ActionResult<RealityCheckResultDto> RunRealityCheck(int teamId, [FromBody] RealityCheckInputDto input)
         {
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, team =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, team =>
             {
                 var filterOverride = DescribeFilterOverride(input.ApplyFilterOverride);
                 logger.LogInformation("Reality check run for Team {TeamId} (filter override: {FilterOverride:l})", team.Id, filterOverride);

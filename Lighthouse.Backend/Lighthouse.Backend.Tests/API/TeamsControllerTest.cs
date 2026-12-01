@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.Tests.API
 {
     public class TeamsControllerTest
     {
-        private Mock<IRepository<Team>> teamRepositoryMock;
+        private Mock<IUnitReader> unitReaderMock;
         private Mock<IPortfolioRepository> portfolioRepositoryMock;
         private Mock<IForecastInputFingerprintStore> fingerprintStoreMock = null!;
 
@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Tests.API
         [SetUp]
         public void Setup()
         {
-            teamRepositoryMock = new Mock<IRepository<Team>>();
+            unitReaderMock = new Mock<IUnitReader>();
             portfolioRepositoryMock = new Mock<IPortfolioRepository>();
             fingerprintStoreMock = new Mock<IForecastInputFingerprintStore>();
             workTrackingSystemConnectionRepositoryMock = new Mock<IRepository<WorkTrackingSystemConnection>>();
@@ -679,11 +679,11 @@ namespace Lighthouse.Backend.Tests.API
             teams ??= [];
             portfolios ??= [];
 
-            teamRepositoryMock.Setup(x => x.GetAll()).Returns(teams);
+            unitReaderMock.Setup(x => x.AllTeams()).Returns(teams);
             portfolioRepositoryMock.Setup(x => x.AllWithoutForecasts()).Returns(portfolios);
 
             return new TeamsController(
-                teamRepositoryMock.Object,
+                unitReaderMock.Object,
                 portfolioRepositoryMock.Object,
                 workTrackingSystemConnectionRepositoryMock.Object,
                 teamUpdateServiceMock.Object,

@@ -1,4 +1,5 @@
 ﻿using Lighthouse.Backend.API;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Access.Application;
@@ -14,8 +15,7 @@ namespace Lighthouse.Backend.Tests.API
 {
     public class SuggestionsControllerTest
     {
-        private Mock<IRepository<Team>> teamRepositoryMock;
-        private Mock<IRepository<Portfolio>> projectRepositoryMock;
+        private Mock<IUnitReader> unitReaderMock;
         private Mock<IRbacAdministrationService> rbacAdministrationServiceMock;
 
         private List<Team> teams;
@@ -24,15 +24,14 @@ namespace Lighthouse.Backend.Tests.API
         [SetUp]
         public void Setup()
         {
-            teamRepositoryMock = new Mock<IRepository<Team>>();
-            projectRepositoryMock = new Mock<IRepository<Portfolio>>();
+            unitReaderMock = new Mock<IUnitReader>();
             rbacAdministrationServiceMock = new Mock<IRbacAdministrationService>();
 
             teams = new List<Team>();
             projects = new List<Portfolio>();
 
-            teamRepositoryMock.Setup(repo => repo.GetAll()).Returns(teams);
-            projectRepositoryMock.Setup(repo => repo.GetAll()).Returns(projects);
+            unitReaderMock.Setup(repo => repo.AllTeams()).Returns(teams);
+            unitReaderMock.Setup(repo => repo.AllPortfolios()).Returns(projects);
             rbacAdministrationServiceMock
                 .Setup(x => x.GetReadableTeamIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.Distinct().ToArray());
@@ -520,8 +519,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             return new SuggestionsController(
                 Mock.Of<ILogger<SuggestionsController>>(),
-                teamRepositoryMock.Object,
-                projectRepositoryMock.Object,
+                unitReaderMock.Object,
                 rbacAdministrationServiceMock.Object);
         }
     }

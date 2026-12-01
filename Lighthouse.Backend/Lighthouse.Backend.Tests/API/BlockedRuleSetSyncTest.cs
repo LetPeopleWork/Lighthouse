@@ -1,4 +1,5 @@
 using Lighthouse.Backend.API.DTO;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -35,7 +36,7 @@ namespace Lighthouse.Backend.Tests.API
         public void SyncWithPortfolioSettings_SyncsBlockedRuleSetJson()
         {
             var portfolio = new Portfolio();
-            var teamRepoMock = new Mock<IRepository<Team>>();
+            var teamRepoMock = new Mock<IUnitReader>();
             var ruleSetJson = "{\"version\":1,\"mode\":\"and\",\"conditions\":[]}";
             var dto = new PortfolioSettingDto { BlockedRuleSetJson = ruleSetJson, WorkTrackingSystemConnectionId = 1 };
 
@@ -48,7 +49,7 @@ namespace Lighthouse.Backend.Tests.API
         public void SyncWithPortfolioSettings_ClearsBlockedRuleSetJsonWhenNull()
         {
             var portfolio = new Portfolio { BlockedRuleSetJson = "{\"version\":1,\"mode\":\"and\",\"conditions\":[]}" };
-            var teamRepoMock = new Mock<IRepository<Team>>();
+            var teamRepoMock = new Mock<IUnitReader>();
             var dto = new PortfolioSettingDto { BlockedRuleSetJson = null, WorkTrackingSystemConnectionId = 1 };
 
             portfolio.SyncWithPortfolioSettings(dto, teamRepoMock.Object);

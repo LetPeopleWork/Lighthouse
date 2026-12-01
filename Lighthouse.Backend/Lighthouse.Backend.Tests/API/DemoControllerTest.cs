@@ -1,4 +1,5 @@
 ﻿using Lighthouse.Backend.API;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Platform.DemoData;
@@ -18,8 +19,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private Mock<IDemoDataService> demoDataServiceMock;
 
-        private Mock<IRepository<Team>> teamRepoMock;
-        private Mock<IRepository<Portfolio>> projectRepoMock;
+        private Mock<IUnitReader> unitReaderMock;
         private Mock<ITeamUpdater> teamUpdaterMock;
         private Mock<IPortfolioUpdater> projectUpdaterMock;
 
@@ -30,13 +30,12 @@ namespace Lighthouse.Backend.Tests.API
         {
             demoDataServiceMock = new Mock<IDemoDataService>();
 
-            teamRepoMock = new Mock<IRepository<Team>>();
-            projectRepoMock = new Mock<IRepository<Portfolio>>();
+            unitReaderMock = new Mock<IUnitReader>();
             teamUpdaterMock = new Mock<ITeamUpdater>();
             projectUpdaterMock = new Mock<IPortfolioUpdater>();
 
-            teamRepoMock.Setup(x => x.GetAll()).Returns(new List<Team>());
-            projectRepoMock.Setup(x => x.GetAll()).Returns(new List<Portfolio>());
+            unitReaderMock.Setup(x => x.AllTeams()).Returns(new List<Team>());
+            unitReaderMock.Setup(x => x.AllPortfolios()).Returns(new List<Portfolio>());
 
             scenarios = new List<DemoDataScenario>();
 
@@ -111,7 +110,7 @@ namespace Lighthouse.Backend.Tests.API
             var team1 = new Team { Id = 1 };
             var team2 = new Team { Id = 2 };
 
-            teamRepoMock.Setup(x => x.GetAll()).Returns(new List<Team> { team1, team2 });
+            unitReaderMock.Setup(x => x.AllTeams()).Returns(new List<Team> { team1, team2 });
 
             var scenario = CreateScenario("Una");
 
@@ -130,7 +129,7 @@ namespace Lighthouse.Backend.Tests.API
             var project1 = new Portfolio { Id = 1 };
             var project2 = new Portfolio { Id = 2 };
 
-            projectRepoMock.Setup(x => x.GetAll()).Returns(new List<Portfolio> { project1, project2 });
+            unitReaderMock.Setup(x => x.AllPortfolios()).Returns(new List<Portfolio> { project1, project2 });
 
             var scenario = CreateScenario("Una");
 
@@ -157,7 +156,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private DemoController CreateSubject()
         {
-            return new DemoController(demoDataServiceMock.Object, teamRepoMock.Object, teamUpdaterMock.Object, projectRepoMock.Object, projectUpdaterMock.Object);
+            return new DemoController(demoDataServiceMock.Object, unitReaderMock.Object, teamUpdaterMock.Object, projectUpdaterMock.Object);
         }
 
         [Test]

@@ -1,4 +1,5 @@
 using Lighthouse.Backend.API.DTO;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -276,8 +277,8 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             var settings = SettingsNaming(null);
             settings.FeatureOwnerSource = SettingSource.ConnectionDefault;
             settings.OwningTeam = new EntityReferenceDto(ledger.Id, ledger.Name);
-            var teams = new Mock<IRepository<Team>>();
-            teams.Setup(repository => repository.GetById(ledger.Id)).Returns(ledger);
+            var teams = new Mock<IUnitReader>();
+            teams.Setup(repository => repository.FindTeam(ledger.Id)).Returns(ledger);
 
             portfolio.SyncWithPortfolioSettings(settings, teams.Object);
 
@@ -414,6 +415,6 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             WorkTrackingSystemConnectionId = 1,
         };
 
-        private static IRepository<Team> Teams() => new Mock<IRepository<Team>>().Object;
+        private static IUnitReader Teams() => new Mock<IUnitReader>().Object;
     }
 }

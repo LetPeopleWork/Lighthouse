@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.API
     public class ForecastController(
         IForecastUpdater forecastUpdater,
         IForecastService forecastService,
-        IRepository<Team> teamRepository,
+        IUnitReader unitReader,
         IPortfolioRepository portfolioRepository,
         ITeamMetricsService teamMetricsService,
         IBlackoutPeriodService blackoutPeriodService,
@@ -42,7 +42,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.PortfolioWrite, ScopeIdRouteKey = "id")]
         public async Task<ActionResult> UpdateForecastForProject(int id, CancellationToken cancellationToken)
         {
-            if (!portfolioRepository.Exists(id))
+            if (!unitReader.Exists(UnitId.ForPortfolio(id)))
             {
                 return NotFound();
             }
@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.TeamWrite, ScopeIdRouteKey = "teamId")]
         public async Task<ActionResult<int>> UpdateForecastsForTeamPortfolios(int teamId, CancellationToken cancellationToken)
         {
-            if (!teamRepository.Exists(teamId))
+            if (!unitReader.Exists(UnitId.ForTeam(teamId)))
             {
                 return NotFound();
             }
@@ -82,7 +82,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "id")]
         public ActionResult<ManualForecastDto> RunItemCreationPrediction(int id, [FromBody] ItemCreationPredictionInputDto input)
         {
-            return this.GetEntityByIdAnExecuteAction(teamRepository, id, team =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, id, team =>
             {
                 var itemCreationPrediction = new ManualForecastDto(0, input.TargetDate);
                 var timeToTargetDate = (input.TargetDate - clock.TodayAsUtcMidnight).Days;
@@ -103,7 +103,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "id")]
         public async Task<ActionResult<ManualForecastDto>> RunManualForecastAsync(int id, [FromBody] ManualForecastInputDto input)
         {
-            return await this.GetEntityByIdAnExecuteAction(teamRepository, id, async team =>
+            return await this.GetTeamByIdAnExecuteAction(unitReader, id, async team =>
             {
                 var manualForecast = new ManualForecastDto(input.RemainingItems ?? 0, input.TargetDate);
                 var mode = ThroughputFilterOverride.ToFilterMode(input.ApplyFilterOverride);
@@ -187,7 +187,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(validationError);
             }
 
-            return this.GetEntityByIdAnExecuteAction(teamRepository, teamId, team =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, team =>
             {
                 var mode = ThroughputFilterOverride.ToFilterMode(input.ApplyFilterOverride);
                 var historyStart = input.HistoricalStartDate.ToDateTime(TimeOnly.MinValue);

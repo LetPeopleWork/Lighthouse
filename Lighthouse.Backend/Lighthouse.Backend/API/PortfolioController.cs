@@ -32,7 +32,8 @@ namespace Lighthouse.Backend.API
 #pragma warning disable S107
     public class PortfolioController(
         IPortfolioRepository portfolioRepository,
-        IRepository<Team> teamRepository,
+        IUnitReader unitReader,
+        IUnitStore unitStore,
         IUnitSettings unitSettings,
         IRbacAdministrationService rbacAdministrationService,
         IFeatureOrdering featureOrdering,
@@ -106,7 +107,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest(baselineValidation.ErrorMessage);
             }
 
-            var portfolioForValidation = portfolioRepository.GetById(portfolioId);
+            var portfolioForValidation = unitReader.FindPortfolio(portfolioId);
 
             var stateMappingValidation = StateMappingValidator.ValidateSettings(portfolioSetting, portfolioForValidation);
             if (!stateMappingValidation.IsValid)
@@ -170,12 +171,12 @@ namespace Lighthouse.Backend.API
                 portfolio.UpdateFeatures([]);
             }
 
-            portfolio.SyncWithPortfolioSettings(portfolioSetting, teamRepository);
+            portfolio.SyncWithPortfolioSettings(portfolioSetting, unitReader);
             portfolio.BlockedRuleSetJson = portfolioSetting.BlockedRuleSetJson;
 
             if (portfolioSetting.ConcurrencyToken.HasValue)
             {
-                portfolioRepository.ApplyConcurrencyTokenForEdit(portfolio, portfolioSetting.ConcurrencyToken.Value);
+                unitStore.ApplyConcurrencyTokenForEdit(portfolio, portfolioSetting.ConcurrencyToken.Value);
             }
         }
 
@@ -203,7 +204,7 @@ namespace Lighthouse.Backend.API
 
             if (!readableTeamIds.Contains(storedOwnerId.Value))
             {
-                var storedOwnerName = teamRepository.GetById(storedOwnerId.Value)?.Name ?? string.Empty;
+                var storedOwnerName = unitReader.FindTeam(storedOwnerId.Value)?.Name ?? string.Empty;
                 portfolioSetting.OwningTeam = new EntityReferenceDto(storedOwnerId.Value, storedOwnerName);
             }
         }
@@ -239,7 +240,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.PortfolioRead, ScopeIdRouteKey = "portfolioId")]
         public ActionResult<PortfolioSizeDto> GetPortfolioSize(int portfolioId)
         {
-            if (!portfolioRepository.Exists(portfolioId))
+            if (!unitReader.Exists(UnitId.ForPortfolio(portfolioId)))
             {
                 return NotFound();
             }

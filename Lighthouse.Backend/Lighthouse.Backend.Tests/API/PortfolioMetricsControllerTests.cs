@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.API
     [TestFixture]
     public class PortfolioMetricsControllerTests
     {
-        private Mock<IRepository<Portfolio>> portfolioRepository;
+        private Mock<IUnitReader> unitReader;
         private Mock<IPortfolioMetricsService> projectMetricsService;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
         private Mock<IBlockedCountSnapshotRepository> blockedCountSnapshotRepositoryMock;
@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Tests.API
         [SetUp]
         public void Setup()
         {
-            portfolioRepository = new Mock<IRepository<Portfolio>>();
+            unitReader = new Mock<IUnitReader>();
             projectMetricsService = new Mock<IPortfolioMetricsService>();
             projectMetricsService
                 .Setup(x => x.GetFeatureStatesAsOf(It.IsAny<Portfolio>(), It.IsAny<IReadOnlyCollection<Feature>>(), It.IsAny<DateTime>()))
@@ -69,7 +69,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Setup(q => q.GetSeries(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<int>(), It.IsAny<DateOnly?>(), It.IsAny<DateOnly?>()))
                 .Returns(new WithinSleOverTimeDto(70, 10, [], 5));
             loggerMock = new Mock<ILogger<PortfolioMetricsController>>();
-            subject = new PortfolioMetricsController(portfolioRepository.Object, projectMetricsService.Object, blackoutPeriodServiceMock.Object, blockedCountSnapshotRepositoryMock.Object, blockedItemServiceMock.Object, featureBlockedTransitionRepositoryMock.Object, percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, new Mock<IWithinSleInfoQuery>().Object, withinSleOverTimeSeriesQueryMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object);
+            subject = new PortfolioMetricsController(unitReader.Object, projectMetricsService.Object, blackoutPeriodServiceMock.Object, blockedCountSnapshotRepositoryMock.Object, blockedItemServiceMock.Object, featureBlockedTransitionRepositoryMock.Object, percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, new Mock<IWithinSleInfoQuery>().Object, withinSleOverTimeSeriesQueryMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object);
 
             project = new Portfolio
             {
@@ -77,8 +77,8 @@ namespace Lighthouse.Backend.Tests.API
                 Name = "Test Project"
             };
 
-            portfolioRepository.Setup(x => x.GetById(1)).Returns(project);
-            portfolioRepository.Setup(x => x.GetById(999)).Returns((Portfolio)null);
+            unitReader.Setup(x => x.FindPortfolio(1)).Returns(project);
+            unitReader.Setup(x => x.FindPortfolio(999)).Returns((Portfolio)null);
         }
 
         [Test]
@@ -175,7 +175,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetStartedItems_TeamExists_GetsStartedItemsFromTeamMetricsService()
         {
             var portfolio = new Portfolio { Id = 1 };
-            portfolioRepository.Setup(repo => repo.GetById(1)).Returns(portfolio);
+            unitReader.Setup(repo => repo.FindPortfolio(1)).Returns(portfolio);
 
             var expectedStartedItems = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 88, 6]));
             projectMetricsService.Setup(service => service.GetStartedItemsForPortfolio(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedStartedItems);
@@ -228,7 +228,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetArrivals_PortfolioExists_GetsArrivalsFromService()
         {
             var portfolio = new Portfolio { Id = 1 };
-            portfolioRepository.Setup(repo => repo.GetById(1)).Returns(portfolio);
+            unitReader.Setup(repo => repo.FindPortfolio(1)).Returns(portfolio);
 
             var expectedArrivals = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 88, 6]));
             projectMetricsService.Setup(service => service.GetArrivalsForPortfolio(portfolio, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedArrivals);
@@ -281,7 +281,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetArrivalsPbc_PortfolioExists_ReturnsPbcFromService()
         {
             var portfolio = new Portfolio { Id = 1 };
-            portfolioRepository.Setup(repo => repo.GetById(1)).Returns(portfolio);
+            unitReader.Setup(repo => repo.FindPortfolio(1)).Returns(portfolio);
 
             var expectedPbc = new ProcessBehaviourChart
             {
@@ -540,7 +540,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetMultiItemForecastPredictabilityScore_ProjectExists_GetsPredictabilityScoreFromTeamMetricsService()
         {
             var portfolio = new Portfolio { Id = 1 };
-            portfolioRepository.Setup(repo => repo.GetById(1)).Returns(portfolio);
+            unitReader.Setup(repo => repo.FindPortfolio(1)).Returns(portfolio);
 
             var howManyForecast = new HowManyForecast();
             var expectedScore = new ForecastPredictabilityScore(howManyForecast);
@@ -1325,7 +1325,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetBlockedCountHistory_PortfolioExists_ReturnsSnapshots()
         {
-            portfolioRepository.Setup(x => x.GetById(1)).Returns(project);
+            unitReader.Setup(x => x.FindPortfolio(1)).Returns(project);
             var snapshots = new List<BlockedCountSnapshot>
             {
                 new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 1), BlockedCount = 5 },
@@ -1373,7 +1373,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetBlockedCountHistory_SameStartAndEndDate_ReturnsOk()
         {
-            portfolioRepository.Setup(x => x.GetById(1)).Returns(project);
+            unitReader.Setup(x => x.FindPortfolio(1)).Returns(project);
             var sameDate = new DateTime(2026, 7, 1);
             blockedCountSnapshotRepositoryMock
                 .Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<BlockedCountSnapshot, bool>>>()))
@@ -1404,7 +1404,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetBlockedCountHistory_MissingDaysBetweenSnapshots_CarriesForwardLastKnownCount()
         {
             // Bug 5522: Fri=3, Mon=5 recorded; Sat/Sun (Lighthouse offline) must carry Friday's count.
-            portfolioRepository.Setup(x => x.GetById(1)).Returns(project);
+            unitReader.Setup(x => x.FindPortfolio(1)).Returns(project);
             var snapshots = new List<BlockedCountSnapshot>
             {
                 new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 3), BlockedCount = 3 },
@@ -1438,7 +1438,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             // Bug 5522: the day before the window is the seed boundary — the last snapshot at or before
             // start-1 (here 2026-07-01) carries forward into the gap at the start of the range.
-            portfolioRepository.Setup(x => x.GetById(1)).Returns(project);
+            unitReader.Setup(x => x.FindPortfolio(1)).Returns(project);
             var inRangeSnapshots = new List<BlockedCountSnapshot>
             {
                 new() { Id = 2, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 6), BlockedCount = 5 },
@@ -1474,7 +1474,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             // Bug 5522: never fabricate values ahead of the first-ever snapshot — days preceding all
             // records emit nothing (honest forward-only empty-state semantics preserved).
-            portfolioRepository.Setup(x => x.GetById(1)).Returns(project);
+            unitReader.Setup(x => x.FindPortfolio(1)).Returns(project);
             var snapshots = new List<BlockedCountSnapshot>
             {
                 new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 5), BlockedCount = 4 },
@@ -1503,7 +1503,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetBlockedCountHistory_SnapshotOnStartDay_CarriesForwardThroughEndDayInclusive()
         {
             // Bug 5522 off-by-one pin: a snapshot exactly on start carries forward THROUGH end inclusive.
-            portfolioRepository.Setup(x => x.GetById(1)).Returns(project);
+            unitReader.Setup(x => x.FindPortfolio(1)).Returns(project);
             var snapshots = new List<BlockedCountSnapshot>
             {
                 new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 3), BlockedCount = 3 },
@@ -1532,7 +1532,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             // Bug 5522 off-by-one pin: a snapshot exactly on end is included; without a pre-start seed
             // nothing is fabricated backwards, so the series holds that single day.
-            portfolioRepository.Setup(x => x.GetById(1)).Returns(project);
+            unitReader.Setup(x => x.FindPortfolio(1)).Returns(project);
             var snapshots = new List<BlockedCountSnapshot>
             {
                 new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 6), BlockedCount = 5 },

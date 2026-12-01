@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
         private Mock<IForecastService> forecastServiceMock;
         private Mock<ITeamMetricsService> teamMetricsServiceMock;
-        private Mock<IRepository<Team>> teamRepositoryMock;
+        private Mock<IUnitReader> unitReaderMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
         private Mock<IForecastUpdater> forecastUpdaterMock;
         private Team team;
@@ -35,14 +35,14 @@ namespace Lighthouse.Backend.Tests.API.Integration
         {
             forecastServiceMock = new Mock<IForecastService>();
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
-            teamRepositoryMock = new Mock<IRepository<Team>>();
+            unitReaderMock = new Mock<IUnitReader>();
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
             blackoutPeriodServiceMock.Setup(s => s.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns([]);
             forecastUpdaterMock = new Mock<IForecastUpdater>();
 
             team = new Team { Id = TeamId, Name = "Premium-Backtest-Team" };
-            teamRepositoryMock.Setup(r => r.GetById(TeamId)).Returns(team);
+            unitReaderMock.Setup(r => r.FindTeam(TeamId)).Returns(team);
 
             forecastServiceMock
                 .Setup(s => s.HowMany(It.IsAny<RunChartData>(), It.IsAny<int>()))
@@ -59,7 +59,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             subject = new ForecastController(
                 forecastUpdaterMock.Object,
                 forecastServiceMock.Object,
-                teamRepositoryMock.Object,
+                unitReaderMock.Object,
                 Mock.Of<IPortfolioRepository>(),
                 teamMetricsServiceMock.Object,
                 blackoutPeriodServiceMock.Object,

@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.API
 {
     public class TeamMetricsControllerTest
     {
-        private Mock<IRepository<Team>> teamRepositoryMock;
+        private Mock<IUnitReader> unitReaderMock;
         private Mock<ITeamMetricsService> teamMetricsServiceMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
         private Mock<IBlockedItemService> blockedItemServiceMock;
@@ -36,7 +36,7 @@ namespace Lighthouse.Backend.Tests.API
         [SetUp]
         public void Setup()
         {
-            teamRepositoryMock = new Mock<IRepository<Team>>();
+            unitReaderMock = new Mock<IUnitReader>();
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
             blockedItemServiceMock = new Mock<IBlockedItemService>();
@@ -119,7 +119,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetThroughput_TeamExists_GetsThroughputFromTeamMetricsService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedThroughput = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 88, 6]));
             teamMetricsServiceMock.Setup(service => service.GetThroughputForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedThroughput);
@@ -149,7 +149,7 @@ namespace Lighthouse.Backend.Tests.API
             // DateTime.Parse("2026-03-28") produces a DateTimeKind.Unspecified value
             // at midnight, preserving the calendar day without UTC reinterpretation.
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedThroughput = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 2, 3]));
 
@@ -212,7 +212,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetArrivals_TeamExists_GetsArrivalsFromTeamMetricsService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedArrivals = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 88, 6]));
             teamMetricsServiceMock.Setup(service => service.GetStartedItemsForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedArrivals);
@@ -271,7 +271,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetArrivalsPbc_TeamExists_ReturnsPbcFromService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedPbc = new ProcessBehaviourChart
             {
@@ -318,7 +318,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetFeaturesInProgress_TeamExists_GetsFeaturesFromTeamMetricsService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var feature1 = new Feature
             {
@@ -372,7 +372,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetWipForTeam_TeamExists_GetsItemsFromTeamMetricsService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var asOfDate = new DateTime(2025, 6, 15, 0, 0, 0, DateTimeKind.Utc);
             var item1 = new WorkItem
@@ -412,7 +412,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetWipForTeam_BlockedItem_CurrentRange_IncludesBlockedSince()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             // UPSTREAM-7: asOfDate is today, so the live blocked evaluation still applies. The
             // date was previously in the past, which now routes through the blocked-transition
@@ -475,7 +475,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetWipForTeam_HistoricRange_ResolvesBlockedFromTransitionHistory()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var asOfDate = TestToday.AmbientAsUtcMidnight.AddDays(-30);
             var blockedAt = asOfDate.AddDays(-3);
@@ -522,7 +522,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetWipForTeam_HistoricRange_ItemWithoutBlockedHistory_FallsBackToLiveRule()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var asOfDate = TestToday.AmbientAsUtcMidnight.AddDays(-30);
             var item = new WorkItem { Id = 9, Name = "No History", Team = team };
@@ -553,7 +553,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetWipForTeam_HistoricRange_ItemWithHistoryButUnblockedThen_ReadsUnblocked()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var asOfDate = TestToday.AmbientAsUtcMidnight.AddDays(-30);
             var item = new WorkItem { Id = 10, Name = "Blocked Only Later", Team = team };
@@ -616,7 +616,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetCycleTimePercentilesForTeam_TeamExists_GetsPercentilesFromTeamMetricsService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedPercentiles = new List<PercentileValue>
             {
@@ -676,7 +676,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetCycleTimeDataForTeam_NamedDefinition_ReturnsTheDefinitionsItemsWithTheirEndDates()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
             var reachedReadyForRelease = new DateTime(2026, 11, 5, 0, 0, 0, DateTimeKind.Utc);
             var namedItems = new List<CycleTimeWorkItem>
             {
@@ -700,7 +700,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetCycleTimeDataForTeam_NoNamedDefinition_AsksForTheDefaultCycleTime(int? definitionId)
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
             var closedItems = new List<CycleTimeWorkItem>
             {
                 new(new WorkItem { Name = "Vfl", Team = team }, []),
@@ -751,7 +751,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetWorkInProgressOverTime_TeamExists_GetsWorkInProgressOverTimeFromTeamMetricsService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedData = new RunChartData(RunChartDataGenerator.GenerateRunChartData([1, 2, 3]));
             teamMetricsServiceMock.Setup(service => service.GetWorkInProgressOverTimeForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedData);
@@ -808,7 +808,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetMultiItemForecastPredictabilityScore_TeamExists_GetsPredictabilityScoreFromTeamMetricsService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var howManyForecast = new HowManyForecast();
             var expectedScore = new ForecastPredictabilityScore(howManyForecast);
@@ -832,7 +832,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetMultiItemForecastPredictabilityScore_WithViewFiltered_RoutesToFilterAwareOverload()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedScore = new ForecastPredictabilityScore(new HowManyForecast());
             teamMetricsServiceMock
@@ -852,7 +852,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetMultiItemForecastPredictabilityScore_WithViewOmitted_RoutesToSkipFilterOverload()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             teamMetricsServiceMock
                 .Setup(service => service.GetMultiItemForecastPredictabilityScoreForTeam(team, It.IsAny<DateTime>(), It.IsAny<DateTime>(), ThroughputFilterMode.SkipFilter))
@@ -884,7 +884,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetTotalWorkItemAge_TeamExists_GetsTotalWorkItemAgeFromTeamMetricsService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             const int expectedTotalAge = 42;
             var asOfDate = new DateTime(2025, 6, 15, 0, 0, 0, DateTimeKind.Utc);
@@ -940,7 +940,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetThroughputPbc_TeamExists_ReturnsPbcFromService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedPbc = new ProcessBehaviourChart
             {
@@ -1003,7 +1003,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetWipPbc_TeamExists_ReturnsPbcFromService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedPbc = new ProcessBehaviourChart { Status = BaselineStatus.Ready };
             teamMetricsServiceMock.Setup(service => service.GetWipProcessBehaviourChart(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedPbc);
@@ -1058,7 +1058,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetTotalWorkItemAgePbc_TeamExists_ReturnsPbcFromService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedPbc = new ProcessBehaviourChart { Status = BaselineStatus.Ready };
             teamMetricsServiceMock.Setup(service => service.GetTotalWorkItemAgeProcessBehaviourChart(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedPbc);
@@ -1113,7 +1113,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetCycleTimePbc_TeamExists_ReturnsPbcFromService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedPbc = new ProcessBehaviourChart { Status = BaselineStatus.Ready, XAxisKind = XAxisKind.DateTime };
             teamMetricsServiceMock.Setup(service => service.GetCycleTimeProcessBehaviourChart(team, It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns(expectedPbc);
@@ -1168,7 +1168,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetEstimationVsCycleTimeData_TeamExists_ReturnsDataFromService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedResponse = new EstimationVsCycleTimeResponse(
                 EstimationVsCycleTimeStatus.Ready,
@@ -1198,7 +1198,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetThroughput_WithBlackoutPeriods_IncludesBlackoutDayIndices()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var endDate = new DateTime(2025, 1, 10, 0, 0, 0, DateTimeKind.Utc);
@@ -1226,7 +1226,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetThroughput_NoBlackoutPeriods_BlackoutDayIndicesEmpty()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var endDate = new DateTime(2025, 1, 10, 0, 0, 0, DateTimeKind.Utc);
@@ -1251,7 +1251,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetThroughputPbc_WithBlackoutPeriods_AnnotatesDataPointsWithIsBlackout()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var endDate = new DateTime(2025, 1, 3, 0, 0, 0, DateTimeKind.Utc);
@@ -1294,7 +1294,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetThroughputPbc_NoBlackoutPeriods_NoDataPointsMarkedAsBlackout()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var endDate = new DateTime(2025, 1, 2, 0, 0, 0, DateTimeKind.Utc);
@@ -1331,7 +1331,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetCycleTimePbc_WithBlackoutOnClosedDate_AnnotatesDataPoint()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var endDate = new DateTime(2025, 1, 5, 0, 0, 0, DateTimeKind.Utc);
@@ -1388,7 +1388,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetForecastInputCandidates_TeamExists_DelegatesToTeamMetricsService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var expectedCandidates = new ForecastInputCandidatesDto
             {
@@ -1438,7 +1438,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetThroughputInfo_TeamExists_ReturnsInfoFromService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = TestToday.AmbientAsUtcMidnight.AddDays(-10);
             var endDate = TestToday.AmbientAsUtcMidnight;
@@ -1483,7 +1483,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetArrivalsInfo_TeamExists_ReturnsInfoFromService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = TestToday.AmbientAsUtcMidnight.AddDays(-10);
             var endDate = TestToday.AmbientAsUtcMidnight;
@@ -1524,7 +1524,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetWipOverviewInfo_TeamExists_ReturnsInfoFromService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = TestToday.AmbientAsUtcMidnight.AddDays(-10);
             var endDate = TestToday.AmbientAsUtcMidnight;
@@ -1564,7 +1564,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetFeaturesWorkedOnInfo_TeamExists_ReturnsInfoFromService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = TestToday.AmbientAsUtcMidnight.AddDays(-10);
             var endDate = TestToday.AmbientAsUtcMidnight;
@@ -1604,7 +1604,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetTotalWorkItemAgeInfo_TeamExists_ReturnsInfoFromService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = TestToday.AmbientAsUtcMidnight.AddDays(-10);
             var endDate = TestToday.AmbientAsUtcMidnight;
@@ -1644,7 +1644,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetPredictabilityScoreInfo_TeamExists_ReturnsInfoFromService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = TestToday.AmbientAsUtcMidnight.AddDays(-10);
             var endDate = TestToday.AmbientAsUtcMidnight;
@@ -1684,7 +1684,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetCycleTimePercentilesInfo_TeamExists_ReturnsInfoFromService()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(repo => repo.GetById(1)).Returns(team);
+            unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
 
             var startDate = TestToday.AmbientAsUtcMidnight.AddDays(-10);
             var endDate = TestToday.AmbientAsUtcMidnight;
@@ -1709,7 +1709,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetBlockedCountHistory_TeamExists_ReturnsSnapshots()
         {
             var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             var snapshots = new List<BlockedCountSnapshot>
             {
                 new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = new DateOnly(2026, 7, 1), BlockedCount = 3 },
@@ -1742,7 +1742,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void GetBlockedCountHistory_TeamNotFound_ReturnsNotFound()
         {
-            teamRepositoryMock.Setup(x => x.GetById(1337)).Returns((Team?)null);
+            unitReaderMock.Setup(x => x.FindTeam(1337)).Returns((Team?)null);
 
             var subject = CreateSubject();
             var response = subject.GetBlockedCountHistory(1337, new DateTime(2026, 7, 1), new DateTime(2026, 7, 5));
@@ -1763,7 +1763,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetBlockedCountHistory_SameStartAndEndDate_ReturnsOk()
         {
             var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             var sameDate = new DateTime(2026, 7, 1);
             blockedCountSnapshotRepositoryMock
                 .Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<BlockedCountSnapshot, bool>>>()))
@@ -1779,7 +1779,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetBlockedCountHistory_NoSnapshots_ReturnsEmptyArray()
         {
             var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             blockedCountSnapshotRepositoryMock
                 .Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<BlockedCountSnapshot, bool>>>()))
                 .Returns(new List<BlockedCountSnapshot>().AsQueryable());
@@ -1799,7 +1799,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             // Bug 5522: Fri=3, Mon=5 recorded; Sat/Sun (Lighthouse offline) must carry Friday's count.
             var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             var snapshots = new List<BlockedCountSnapshot>
             {
                 new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = new DateOnly(2026, 7, 3), BlockedCount = 3 },
@@ -1835,7 +1835,7 @@ namespace Lighthouse.Backend.Tests.API
             // Bug 5522: the day before the window is the seed boundary — the last snapshot at or before
             // start-1 (here 2026-07-01) carries forward into the gap at the start of the range.
             var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             var inRangeSnapshots = new List<BlockedCountSnapshot>
             {
                 new() { Id = 2, OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = new DateOnly(2026, 7, 6), BlockedCount = 5 },
@@ -1873,7 +1873,7 @@ namespace Lighthouse.Backend.Tests.API
             // Bug 5522: never fabricate values ahead of the first-ever snapshot — days preceding all
             // records emit nothing (honest forward-only empty-state semantics preserved).
             var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             var snapshots = new List<BlockedCountSnapshot>
             {
                 new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = new DateOnly(2026, 7, 5), BlockedCount = 4 },
@@ -1904,7 +1904,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             // Bug 5522 off-by-one pin: a snapshot exactly on start carries forward THROUGH end inclusive.
             var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             var snapshots = new List<BlockedCountSnapshot>
             {
                 new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = new DateOnly(2026, 7, 3), BlockedCount = 3 },
@@ -1935,7 +1935,7 @@ namespace Lighthouse.Backend.Tests.API
             // Bug 5522 off-by-one pin: a snapshot exactly on end is included; without a pre-start seed
             // nothing is fabricated backwards, so the series holds that single day.
             var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             var snapshots = new List<BlockedCountSnapshot>
             {
                 new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = new DateOnly(2026, 7, 6), BlockedCount = 5 },
@@ -1962,7 +1962,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetBlockedItemsAtDate_ReconstructedCountDivergesFromSnapshot_LogsCaptureGapWarning()
         {
             var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var pastDate = TestToday.AmbientAsUtcMidnight.AddDays(-30);
             var targetDate = DateOnly.FromDateTime(pastDate);
@@ -2007,7 +2007,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetBlockedItemsAtDate_LatestDate_ReturnsLiveBlockedEligibleItemsFilteredByIsBlocked()
         {
             var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var liveBlocked = new WorkItem { Id = 10, ReferenceId = "LIVE-10", TeamId = 1 };
             var liveNotBlocked = new WorkItem { Id = 11, ReferenceId = "OPEN-11", TeamId = 1 };
@@ -2034,7 +2034,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetBlockedItemsAtDate_PastDate_ReturnsIntervalReconstructedItems()
         {
             var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var pastDate = TestToday.AmbientAsUtcMidnight.AddDays(-30);
             var targetDate = DateOnly.FromDateTime(pastDate);
@@ -2060,7 +2060,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetBlockedItemsAtDate_ReconstructedCountMatchesSnapshot_DoesNotWarn()
         {
             var team = new Team { Id = 1, Name = "Test", WorkTrackingSystemConnection = new WorkTrackingSystemConnection { Name = "Conn", WorkTrackingSystem = WorkTrackingSystems.Jira } };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var pastDate = TestToday.AmbientAsUtcMidnight.AddDays(-30);
             var targetDate = DateOnly.FromDateTime(pastDate);
@@ -2095,7 +2095,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public void A_horizon_other_than_30_60_or_90_days_is_refused()
         {
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(new Team { Id = 1, Name = "Team Orca" });
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, Name = "Team Orca" });
 
             var response = CreateSubject().GetWithinSleOverTime(1, horizon: 45);
 
@@ -2107,7 +2107,7 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase(90)]
         public void A_horizon_of_30_60_or_90_days_is_answered(int horizon)
         {
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(new Team { Id = 1, Name = "Team Orca" });
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, Name = "Team Orca" });
 
             var response = CreateSubject().GetWithinSleOverTime(1, horizon);
 
@@ -2120,7 +2120,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private TeamMetricsController CreateSubject()
         {
-            return new TeamMetricsController(teamRepositoryMock.Object, teamMetricsServiceMock.Object, blackoutPeriodServiceMock.Object, blockedItemServiceMock.Object, blockedCountSnapshotRepositoryMock.Object, workItemRepositoryMock.Object, workItemBlockedTransitionRepositoryMock.Object, percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, new Mock<IWithinSleInfoQuery>().Object, withinSleOverTimeSeriesQueryMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object)
+            return new TeamMetricsController(unitReaderMock.Object, teamMetricsServiceMock.Object, blackoutPeriodServiceMock.Object, blockedItemServiceMock.Object, blockedCountSnapshotRepositoryMock.Object, workItemRepositoryMock.Object, workItemBlockedTransitionRepositoryMock.Object, percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, new Mock<IWithinSleInfoQuery>().Object, withinSleOverTimeSeriesQueryMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object)
             {
                 ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
             };

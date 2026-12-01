@@ -1,4 +1,5 @@
 ﻿using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,17 +9,37 @@ namespace Lighthouse.Backend.API
     {
         public static ActionResult<TResult> GetEntityByIdAnExecuteAction<TResult, TRepo>(this ControllerBase controller, IRepository<TRepo> repo, int id, Func<TRepo, TResult> action) where TRepo : class, IEntity
         {
-            return GetEntityByIdAndExecuteActionInternal(controller, repo, id, entity => Task.FromResult(action(entity))).Result;
+            return GetEntityByIdAndExecuteActionInternal(controller, repo.GetById, id, entity => Task.FromResult(action(entity))).Result;
         }
 
         public static async Task<ActionResult<TResult>> GetEntityByIdAnExecuteAction<TResult, TRepo>(this ControllerBase controller, IRepository<TRepo> repo, int id, Func<TRepo, Task<TResult>> action) where TRepo : class, IEntity
         {
-            return await GetEntityByIdAndExecuteActionInternal(controller, repo, id, action);
+            return await GetEntityByIdAndExecuteActionInternal(controller, repo.GetById, id, action);
         }
 
-        private static async Task<ActionResult<TResult>> GetEntityByIdAndExecuteActionInternal<TResult, TRepo>(ControllerBase controller, IRepository<TRepo> repo, int id, Func<TRepo, Task<TResult>> action) where TRepo : class, IEntity
+        public static ActionResult<TResult> GetTeamByIdAnExecuteAction<TResult>(this ControllerBase controller, IUnitReader units, int id, Func<Team, TResult> action)
         {
-            var entity = repo.GetById(id);
+            return GetEntityByIdAndExecuteActionInternal(controller, units.FindTeam, id, team => Task.FromResult(action(team))).Result;
+        }
+
+        public static async Task<ActionResult<TResult>> GetTeamByIdAnExecuteAction<TResult>(this ControllerBase controller, IUnitReader units, int id, Func<Team, Task<TResult>> action)
+        {
+            return await GetEntityByIdAndExecuteActionInternal(controller, units.FindTeam, id, action);
+        }
+
+        public static ActionResult<TResult> GetPortfolioByIdAnExecuteAction<TResult>(this ControllerBase controller, IUnitReader units, int id, Func<Portfolio, TResult> action)
+        {
+            return GetEntityByIdAndExecuteActionInternal(controller, units.FindPortfolio, id, portfolio => Task.FromResult(action(portfolio))).Result;
+        }
+
+        public static async Task<ActionResult<TResult>> GetPortfolioByIdAnExecuteAction<TResult>(this ControllerBase controller, IUnitReader units, int id, Func<Portfolio, Task<TResult>> action)
+        {
+            return await GetEntityByIdAndExecuteActionInternal(controller, units.FindPortfolio, id, action);
+        }
+
+        private static async Task<ActionResult<TResult>> GetEntityByIdAndExecuteActionInternal<TResult, TEntity>(ControllerBase controller, Func<int, TEntity?> find, int id, Func<TEntity, Task<TResult>> action) where TEntity : class
+        {
+            var entity = find(id);
             if (entity == null)
             {
                 return controller.NotFound();

@@ -29,7 +29,8 @@ namespace Lighthouse.Backend.Tests.API
 {
     public class TeamControllerTest
     {
-        private Mock<IRepository<Team>> teamRepositoryMock;
+        private Mock<IUnitReader> unitReaderMock;
+        private Mock<IUnitStore> unitStoreMock;
         private Mock<IPortfolioRepository> portfolioRepositoryMock;
         private Mock<IWorkItemRepository> workItemRepoMock;
 
@@ -46,7 +47,8 @@ namespace Lighthouse.Backend.Tests.API
         [SetUp]
         public void Setup()
         {
-            teamRepositoryMock = new Mock<IRepository<Team>>();
+            unitReaderMock = new Mock<IUnitReader>();
+            unitStoreMock = new Mock<IUnitStore>();
             connectionRepositoryMock = new Mock<IRepository<WorkTrackingSystemConnection>>();
             terminologyServiceMock = new Mock<ITerminologyService>();
             portfolioRepositoryMock = new Mock<IPortfolioRepository>();
@@ -114,7 +116,7 @@ namespace Lighthouse.Backend.Tests.API
 
             CreateFeature(portfolio2, team, 5);
 
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var subject = CreateSubject([team], [portfolio1, portfolio2]);
 
@@ -146,7 +148,7 @@ namespace Lighthouse.Backend.Tests.API
             CreateFeature(visiblePortfolio, team, 12);
             CreateFeature(hiddenPortfolio, team, 5);
 
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             rbacAdministrationServiceMock
                 .Setup(x => x.GetReadablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([visiblePortfolio.Id]);
@@ -247,7 +249,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var existingTeam = new Team { Id = 132 };
 
-            teamRepositoryMock.Setup(x => x.GetById(132)).Returns(existingTeam);
+            unitReaderMock.Setup(x => x.FindTeam(132)).Returns(existingTeam);
 
             var updatedTeamSettings = new TeamSettingDto
             {
@@ -307,7 +309,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var existingTeam = new Team { Id = 132, DataRetrievalValue = "Existing Query", WorkItemTypes = ["User Story", "Bug"], WorkTrackingSystemConnectionId = 2, UpdateTime = TestToday.FrozenNow.UtcDateTime };
 
-            teamRepositoryMock.Setup(x => x.GetById(132)).Returns(existingTeam);
+            unitReaderMock.Setup(x => x.FindTeam(132)).Returns(existingTeam);
 
             var updatedTeamSettings = new TeamSettingDto
             {
@@ -342,7 +344,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var existingTeam = new Team { Id = 132, DataRetrievalValue = "Existing Query", WorkItemTypes = ["User Story", "Bug"], WorkTrackingSystemConnectionId = 2, UpdateTime = TestToday.FrozenNow.UtcDateTime };
 
-            teamRepositoryMock.Setup(x => x.GetById(132)).Returns(existingTeam);
+            unitReaderMock.Setup(x => x.FindTeam(132)).Returns(existingTeam);
 
             var updatedTeamSettings = new TeamSettingDto
             {
@@ -378,7 +380,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var existingTeam = new Team { Id = 132, DataRetrievalValue = "Existing Query", ToDoStates = ["To Do"], DoingStates = ["Doing"], DoneStates = ["Done"], WorkItemTypes = ["User Story", "Bug"], WorkTrackingSystemConnectionId = 2, UpdateTime = TestToday.FrozenNow.UtcDateTime };
 
-            teamRepositoryMock.Setup(x => x.GetById(132)).Returns(existingTeam);
+            unitReaderMock.Setup(x => x.FindTeam(132)).Returns(existingTeam);
 
             var updatedTeamSettings = new TeamSettingDto
             {
@@ -412,7 +414,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var existingTeam = new Team { Id = 132, DataRetrievalValue = "Existing Query", WorkItemTypes = ["User Story", "Bug"], WorkTrackingSystemConnectionId = 2, UpdateTime = TestToday.FrozenNow.UtcDateTime };
 
-            teamRepositoryMock.Setup(x => x.GetById(132)).Returns(existingTeam);
+            unitReaderMock.Setup(x => x.FindTeam(132)).Returns(existingTeam);
 
             var updatedTeamSettings = new TeamSettingDto
             {
@@ -493,7 +495,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateTeam_BaselineShorterThan14Days_ReturnsBadRequest()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var dto = new TeamSettingDto
             {
@@ -517,7 +519,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateTeam_BaselineEndInFuture_ReturnsBadRequest()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var dto = new TeamSettingDto
             {
@@ -542,7 +544,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateTeam_ThroughputHistoryNotPositiveWithoutFixedDates_ReturnsBadRequestAndKeepsTeam(int throughputHistory)
         {
             var team = new Team { Id = 1, ThroughputHistory = 45 };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var dto = new TeamSettingDto
             {
@@ -568,7 +570,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateTeam_StoredThroughputHistoryZeroLeftUnchanged_ReturnsOkAndSavesOtherSetting()
         {
             var team = new Team { Id = 1, ThroughputHistory = 0, DoneItemsCutoffDays = 180 };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var dto = new TeamSettingDto
             {
@@ -595,7 +597,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateTeam_StoredThroughputHistoryZeroChangedToNegative_ReturnsBadRequestAndKeepsTeam()
         {
             var team = new Team { Id = 1, ThroughputHistory = 0, DoneItemsCutoffDays = 180 };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var dto = new TeamSettingDto
             {
@@ -622,7 +624,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateTeam_ThroughputHistoryZeroWithFixedDates_ReturnsOk()
         {
             var team = new Team { Id = 1, DoneItemsCutoffDays = 180 };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var dto = new TeamSettingDto
             {
@@ -644,7 +646,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateTeam_ValidBaseline_ReturnsOk()
         {
             var team = new Team { Id = 1, DoneItemsCutoffDays = 180 };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var dto = new TeamSettingDto
             {
@@ -666,7 +668,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var team = CreateTeam(1, "Team 1");
             team.ThroughputHistory = 30;
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var throughputSettings = team.GetThroughputSettings(TestToday.Ambient);
             var midPoint = throughputSettings.StartDate.AddDays(10);
@@ -688,7 +690,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var team = CreateTeam(1, "Team 1");
             team.ThroughputHistory = 30;
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             blackoutPeriodServiceMock.Setup(x => x.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([
                 new BlackoutPeriod { Start = new DateOnly(2020, 1, 1), End = new DateOnly(2020, 1, 5) }
@@ -706,7 +708,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task GetTeam_WithEffectiveForecastFilter_SetsHasForecastFilterTrue()
         {
             var team = CreateTeam(1, "Team 1");
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             forecastFilterRuleServiceMock
                 .Setup(x => x.GetEffectiveRuleSet(team))
@@ -723,7 +725,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task GetTeam_WithoutEffectiveForecastFilter_SetsHasForecastFilterFalse()
         {
             var team = CreateTeam(1, "Team 1");
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             forecastFilterRuleServiceMock
                 .Setup(x => x.GetEffectiveRuleSet(team))
@@ -774,7 +776,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateTeam_InvalidStateMappings_ReturnsBadRequest()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var dto = new TeamSettingDto
             {
@@ -796,7 +798,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateTeam_BlockedRuleSetFailsValidation_ReturnsBadRequest()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             blockedItemServiceMock
                 .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<WorkTrackingSystemOptionsOwner>()))
                 .Returns(false);
@@ -817,7 +819,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateTeam_ForecastFilterRuleSetFailsValidation_ReturnsBadRequest()
         {
             var team = new Team { Id = 1 };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             forecastFilterRuleServiceMock
                 .Setup(x => x.ValidateRuleSet(It.IsAny<WorkItemRuleSet>(), It.IsAny<Team>()))
                 .Returns(false);
@@ -838,7 +840,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateTeam_ValidStageRules_ValidatesBothAgainstTheTeamAndSavesThem()
         {
             var team = new Team { Id = 1, DoneItemsCutoffDays = 180 };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var dto = ASaveWithStageRules(AStageRuleOn("ready"), AStageRuleOn("refining"));
 
@@ -860,7 +862,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateTeam_InvalidStageRule_IsRefusedBeforeAnythingIsWritten(bool readyIsInvalid, string expectedError)
         {
             var team = new Team { Id = 1, DoneItemsCutoffDays = 180 };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
             forecastFilterRuleServiceMock
                 .Setup(x => x.ValidateRuleSet(It.Is<WorkItemRuleSet>(ruleSet => ruleSet.Conditions[0].Value == "unknown"), It.IsAny<Team>()))
                 .Returns(false);
@@ -885,7 +887,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateTeam_SaveWithoutStageRules_NeverValidatesThem()
         {
             var team = new Team { Id = 1, DoneItemsCutoffDays = 180 };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var dto = ASaveWithStageRules(AStageRuleOn("ready"), AStageRuleOn("refining"));
             dto.Refinement!.StageRules = null;
@@ -936,7 +938,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateTeam_ValidStateMappings_ReturnsOk()
         {
             var team = new Team { Id = 1, DoneItemsCutoffDays = 180 };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(team);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(team);
 
             var dto = new TeamSettingDto
             {
@@ -971,7 +973,7 @@ namespace Lighthouse.Backend.Tests.API
         [TestCase(RefusedSetting.CycleTime)]
         public async Task UpdateTeam_OneSettingOfAnOtherwiseValidSaveRefused_IsRefusedAndNothingIsSaved(RefusedSetting refused)
         {
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180 });
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180 });
             var dto = AValidTeamSave();
             Spoil(dto, refused);
 
@@ -985,7 +987,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateTeam_ACycleTimeEndingBeforeItStartsWithoutPremium_IsNotJudgedAndTheSaveGoesThrough()
         {
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(false);
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180 });
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180 });
             var dto = AValidTeamSave();
             Spoil(dto, RefusedSetting.CycleTime);
 
@@ -997,7 +999,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task UpdateTeam_NamingAParentOverrideSourceThisVersionDoesNotKnow_IsRefusedNamingTheSourcesItKnows()
         {
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180 });
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180 });
             var dto = AValidTeamSave();
             dto.ParentOverrideSource = (SettingSource)7;
 
@@ -1022,7 +1024,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateTeam_MovedToAnotherConnectionWithAnEstimationSourceThisVersionDoesNotKnow_IsRefusedAndKeepsItsWorkItems()
         {
             var storedTeam = new Team { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1 };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(storedTeam);
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(storedTeam);
             var dto = AValidTeamSave();
             dto.WorkTrackingSystemConnectionId = 2;
             dto.EstimationSource = (SettingSource)99;
@@ -1049,7 +1051,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var connection = new WorkTrackingSystemConnection { Id = 1, Name = "Jira" };
             connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 5, DisplayName = "Caused by", Reference = "customfield_10500" });
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1, WorkTrackingSystemConnection = connection });
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1, WorkTrackingSystemConnection = connection });
             var dto = AValidTeamSave();
             dto.ParentOverrideSource = SettingSource.Own;
             dto.ParentOverrideAdditionalFieldDefinitionId = 9;
@@ -1074,7 +1076,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             GivenThisInstanceCalls("Squad", "Squads", "Program", "Programs");
             var connection = new WorkTrackingSystemConnection { Id = 1, Name = "Jira" };
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1, WorkTrackingSystemConnection = connection });
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1, WorkTrackingSystemConnection = connection });
             var dto = AValidTeamSave();
             dto.ParentOverrideSource = SettingSource.Own;
             dto.ParentOverrideAdditionalFieldDefinitionId = 9;
@@ -1157,7 +1159,7 @@ namespace Lighthouse.Backend.Tests.API
             var target = new WorkTrackingSystemConnection { Id = 2, Name = "Jira Treasury" };
             target.AdditionalFieldDefinitions.Add(field);
             connectionRepositoryMock.Setup(x => x.GetById(2)).Returns(target);
-            teamRepositoryMock.Setup(x => x.GetById(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1, WorkTrackingSystemConnection = current });
+            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1, WorkTrackingSystemConnection = current });
 
             var dto = AValidTeamSave();
             dto.WorkTrackingSystemConnectionId = 2;
@@ -1225,7 +1227,7 @@ namespace Lighthouse.Backend.Tests.API
         // the Team the repository holds, so the rows here read what the controller made of the request.
         private UnitSaveOutcome SavedWith(int teamId, Action<Team> applyRequestedSettings)
         {
-            if (teamRepositoryMock.Object.GetById(teamId) is not { } stored)
+            if (unitReaderMock.Object.FindTeam(teamId) is not { } stored)
             {
                 return new UnitSaveOutcome.UnitToSaveNotFound(UnitId.ForTeam(teamId));
             }
@@ -1242,12 +1244,12 @@ namespace Lighthouse.Backend.Tests.API
             teams ??= [];
             portfolios ??= [];
 
-            teamRepositoryMock.Setup(x => x.GetAll()).Returns(teams);
+            unitReaderMock.Setup(x => x.AllTeams()).Returns(teams);
             portfolioRepositoryMock.Setup(x => x.GetAll()).Returns(portfolios);
             portfolioRepositoryMock.Setup(x => x.AllWithoutForecasts()).Returns(portfolios);
 
             return new TeamController(
-                teamRepositoryMock.Object, portfolioRepositoryMock.Object, workItemRepoMock.Object, unitSettingsMock.Object, blackoutPeriodServiceMock.Object, unitLifecycleMock.Object, rbacAdministrationServiceMock.Object, forecastFilterRuleServiceMock.Object, blockedItemServiceMock.Object, licenseServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), new OwnerSettingRefusals(connectionRepositoryMock.Object, terminologyServiceMock.Object),
+                unitReaderMock.Object, unitStoreMock.Object, portfolioRepositoryMock.Object, workItemRepoMock.Object, unitSettingsMock.Object, blackoutPeriodServiceMock.Object, unitLifecycleMock.Object, rbacAdministrationServiceMock.Object, forecastFilterRuleServiceMock.Object, blockedItemServiceMock.Object, licenseServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), new OwnerSettingRefusals(connectionRepositoryMock.Object, terminologyServiceMock.Object),
                 new Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam(async id => await unitSettingsMock.Object.ReadTeamSettings(id, CancellationToken.None) is TeamSettingsView.Found found ? found.Team : null));
         }
     }
