@@ -30,9 +30,12 @@ namespace Lighthouse.Backend.Tests.Architecture
             "OrganisationSetup:IFeatureOrdering",
             "OrganisationSetup:IOrganisationStructureQuery",
             "OrganisationSetup:LevelView",
+            "OrganisationSetup:NeedsItemTypesNote",
             "OrganisationSetup:OrganisationStructureView",
             "OrganisationSetup:StructureRead",
+            "OrganisationSetup:TypeOnBothLevelsNote",
             "OrganisationSetup:UnitView",
+            "OrganisationSetup:UpgradeNotesView",
         ];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(LighthouseAppContext).Assembly));

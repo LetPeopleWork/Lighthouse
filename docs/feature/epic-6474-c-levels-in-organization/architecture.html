@@ -1877,17 +1877,34 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 <pre><code>Type and zod schema
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/NeedsItemTypesNote.cs</p>
+
+<p>Create</p>
+
+<pre><code>Needs-a-type line record (one type per file)
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/TypeOnBothLevelsNote.cs</p>
+
+<p>Create</p>
+
+<pre><code>Type-on-both-levels line record (one type per file)
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeNotesTest.cs</p>
 
 <h4>Verification</h4>
 
 <pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UpgradeNotesTest
 pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/UpgradeNotesBox.test.tsx
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UpgradeNotesWireContractTest
 </code></pre>
 
 <h4>Supports</h4>
 
 <p>Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UpgradeNotesWireContractTest.cs</p>
 
 <p>None.</p>
 
@@ -1910,7 +1927,18 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/U
 
 <h4>Prefactoring</h4>
 
-<p>None.</p>
+<pre><code>Signature step (see the S2 decision), one behaviour-free commit before the oracle RED: ILevelAdministration.cs, LevelWriteOutcome.cs, LevelAdministrationService.cs (DismissTypeOnBothLevels answers NotFound), UpgradeNotesView.cs, NeedsItemTypesNote.cs, TypeOnBothLevelsNote.cs, IOrganisationStructureQuery.UpgradeNotes with OrganisationStructureQuery answering empty lists, IUpgradeNoteDismissalStore.cs, UpgradeNoteDismissalStore.cs (writes nothing), UpgradeNoteDismissalRecord.cs, the LighthouseAppContext DbSet and index, the CreateMigration output on both providers, the two LevelsController actions with guards and outcome mapping, and the OrganisationSetupModule registrations. Per touched file: IOrganisationStructureQuery.cs, UnitView.cs, UnitDirectory.cs, OrganisationStructureQuery.cs, OrganisationSetupModule.cs, LevelsController.cs, LighthouseAppContext.cs, TerminologyTab.tsx, LevelService.ts each hold one type, nothing moves; the snapshots are generated. Follow-up: the oracle compiles and fails on the notes and dismissals it observes.
+</code></pre>
+
+<pre><code>No behaviour: every existing endpoint, read and the levels box answer as before; the new table is empty
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQueryTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~OrganisationStructureQueryTest|FullyQualifiedName~LevelsShownTest
+</code></pre>
 
 <h4>Records</h4>
 
@@ -1920,6 +1948,12 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/U
 </code></pre>
 
 <pre><code>Wire: GET api/latest/levels/upgrade-notes [System Admin] -&gt; 200 {needsItemTypes:[{unitKind, unitId, unitName, connectionName}], typesOnBothLevels:[{connectionId, connectionName, type}]}; POST api/latest/levels/upgrade-notes/dismissals [System Admin] body {connectionId, type} -&gt; 204, 400 upgrade-note-not-found when the pair is not currently on both levels. The frontend renders the sketch copy with the configured words (work item, feature, Teams, Portfolios) from useTerminology and links needs-a-type lines to /teams/{id}/settings or /portfolios/{id}/settings. The box renders only when useRbac().isSystemAdmin and the permissions have loaded. A failed dismissal keeps the line and shows Could not save. Try again. under it.
+</code></pre>
+
+<pre><code>Signatures the S2 oracle compiles against (production code, owned by the crafter, never acceptance supports): ILevelAdministration (Application/Structure/ILevelAdministration.cs) Task&lt;LevelWriteOutcome&gt; DismissTypeOnBothLevels(int connectionId, string type), no CancellationToken as D5 writes; LevelWriteOutcome (Application/Structure/LevelWriteOutcome.cs) an abstract record with a private constructor and nested sealed records Done and NotFound, both without parameters (S3 adds NameMissing(IReadOnlyList&lt;string&gt; Fields) and ChangedMeanwhile, S4 adds StillHoldsUnits(int Count, string UnitPlural), AlreadyThere and LeafCannotBeRemoved); IOrganisationStructureQuery (Contracts) Task&lt;UpgradeNotesView&gt; UpgradeNotes(CancellationToken cancellationToken); UpgradeNotesView(IReadOnlyList&lt;NeedsItemTypesNote&gt; NeedsItemTypes, IReadOnlyList&lt;TypeOnBothLevelsNote&gt; TypesOnBothLevels) in Contracts/UpgradeNotesView.cs; NeedsItemTypesNote(string UnitKind, int UnitId, string UnitName, string ConnectionName) in Contracts/NeedsItemTypesNote.cs, UnitKind being the stored level key Team or Portfolio as LevelView.Level carries it; TypeOnBothLevelsNote(int ConnectionId, string ConnectionName, string Type) in Contracts/TypeOnBothLevelsNote.cs; IUpgradeNoteDismissalStore (Application/Structure) Task&lt;bool&gt; Dismiss(int connectionId, string type, CancellationToken) answering false when the pair was dismissed already, and Task&lt;IReadOnlyList&lt;(int ConnectionId, string Type)&gt;&gt; All(CancellationToken); table UpgradeNoteDismissals (Id int key, ConnectionId int, Type text in the mapping spelling, NormalizedType text upper-cased invariant, DismissedAt timestamp; unique index on ConnectionId and NormalizedType) from UpgradeNoteDismissalRecord.cs and an expand-only CreateMigration on both providers; OrganisationSetupModule.AddOrganisationStructure registers ILevelAdministration as LevelAdministrationService and IUpgradeNoteDismissalStore as UpgradeNoteDismissalStore, scoped. Wire JSON uses camelCase of these names (needsItemTypes[].unitKind, unitId, unitName, connectionName; typesOnBothLevels[].connectionId, connectionName, type; dismissal body connectionId, type).
+</code></pre>
+
+<pre><code>Signature step before the oracle RED, one commit by the crafter with no behaviour, so the oracle compiles and fails on its business value: the members above exist; UpgradeNotes answers two empty lists; DismissTypeOnBothLevels answers NotFound; the dismissal store and record exist with the real table and migration (the oracle counts its rows by raw SQL) but Dismiss writes nothing; LevelsController gains GET levels/upgrade-notes and POST levels/upgrade-notes/dismissals with their System Admin guards, mapping Done to 204 and NotFound to 400 upgrade-note-not-found; the registrations are in place. The crafter then fills LevelAdministrationService.DismissTypeOnBothLevels, OrganisationStructureQuery.UpgradeNotes and UpgradeNoteDismissalStore.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -2112,6 +2146,24 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/U
 <pre><code>New file, no existing consumer: Type and zod schema.
 </code></pre>
 
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/NeedsItemTypesNote.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: read by LevelsController and the oracle.
+</code></pre>
+
+<p>backend module</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/TypeOnBothLevelsNote.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, no existing consumer: read by LevelsController and the oracle.
+</code></pre>
+
 <h5>Agreement</h5>
 
 <p>GET api/latest/levels/upgrade-notes and POST dismissals</p>
@@ -2148,11 +2200,6 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/U
 </code></pre>
 
 <h5>Not applicable</h5>
-
-<p>prefactoring</p>
-
-<pre><code>Per touched file: IOrganisationStructureQuery.cs, UnitView.cs, UnitDirectory.cs, OrganisationStructureQuery.cs, OrganisationSetupModule.cs, LevelsController.cs, TerminologyTab.tsx, LevelService.ts each hold one type; LighthouseAppContext.cs holds one type (the context); the snapshots are generated by EF through CreateMigration. No file holds several types, so nothing moves.
-</code></pre>
 
 <p>reuse</p>
 
@@ -3217,6 +3264,9 @@ quint run docs/feature/epic-6474-c-levels-in-organization/models/level_removal.q
 </code></pre>
 
 <pre><code>GET levels gains UnitCount per level (LevelView additive member, filled by OrganisationStructureQuery from IUnitDirectory). Frontend surfaces that offer Portfolios, Features or Deliveries read useLevels(): Header hides the Features link and OverviewDashboard hides the Portfolios table and Add Portfolio while only one level exists; the Team page needs no change because its Features tab is already unavailable when the Team holds no Feature, and Reports already hides an empty Portfolio group; Deliveries live inside Portfolio pages, which no screen links while none exists. LevelsBox: the level 2 row gets Remove (System Admin, any licence), disabled with Delete the {n} {Portfolios} first to remove this level. while UnitCount &gt; 0; RemoveLevelDialog asks Remove the {Portfolio} level? Lighthouse then shows {Teams} only. and cancel changes nothing; with one level the box reads Your organization has one level. and offers + Add a level above {Teams}. After either write the frontend invalidates levels, terminology and the portfolios query; LevelRemoved is reported as usage after the 204 of a removal.
+</code></pre>
+
+<pre><code>Type lines appear in the upgrade notes only while level 2 exists (S2 decision): S2 cannot build the removed state, so the S4 oracle pins it: after RemoveLevelAbove, IOrganisationStructureQuery.UpgradeNotes answers no TypesOnBothLevels line even where a connection mapping still lists a type on both levels, and after AddLevelAbove the undismissed lines return.
 </code></pre>
 
 <h5>Constraints</h5>

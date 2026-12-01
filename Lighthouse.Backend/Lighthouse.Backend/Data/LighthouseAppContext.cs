@@ -123,6 +123,8 @@ namespace Lighthouse.Backend.Data
 
         public DbSet<UnitTypeLossNotice> UnitTypeLossNotices { get; set; } = null!;
 
+        public DbSet<UpgradeNoteDismissalRecord> UpgradeNoteDismissals { get; set; } = null!;
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             // Restore SQLite's legacy double-quoted-string tolerance on every EF-opened connection.
@@ -794,6 +796,15 @@ namespace Lighthouse.Backend.Data
                 entity.HasKey(notice => notice.Id);
                 entity.Property(notice => notice.StoredKind).IsRequired();
                 entity.Property(notice => notice.LostType).IsRequired();
+            });
+
+            modelBuilder.Entity<UpgradeNoteDismissalRecord>(entity =>
+            {
+                entity.ToTable("UpgradeNoteDismissals");
+                entity.HasKey(dismissal => dismissal.Id);
+                entity.Property(dismissal => dismissal.Type).IsRequired();
+                entity.Property(dismissal => dismissal.NormalizedType).IsRequired();
+                entity.HasIndex(dismissal => new { dismissal.ConnectionId, dismissal.NormalizedType }).IsUnique();
             });
         }
 

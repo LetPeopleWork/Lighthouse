@@ -45,6 +45,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
             services.AddScoped<IOrganisationStructureStore, OrganisationStructureStore>();
             services.AddScoped<IConnectionMappingStore, ConnectionMappingStore>();
             services.AddScoped<IOrganisationStructureQuery, OrganisationStructureQuery>();
+            services.AddScoped<ILevelAdministration, LevelAdministrationService>();
+            services.AddScoped<IUpgradeNoteDismissalStore, UpgradeNoteDismissalStore>();
             services.AddScoped<ISeeder, OrganisationStructureMigrator>();
             services.AddScoped<ISeeder, LevelFreshnessSeeder>();
             services.AddScoped<LevelFreshnessService>();

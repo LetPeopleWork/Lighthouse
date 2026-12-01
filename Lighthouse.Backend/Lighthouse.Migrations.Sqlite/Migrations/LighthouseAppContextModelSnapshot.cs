@@ -15,7 +15,7 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261130133232_AddLevelFreshnessMinutes";
+    public override string LastMigrationId => "20261201083435_AddUpgradeNoteDismissals";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2110,6 +2110,34 @@ partial class LighthouseAppContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("OrganisationStructures");
+            });
+
+        modelBuilder.Entity("Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence.UpgradeNoteDismissalRecord", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("ConnectionId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime>("DismissedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("NormalizedType")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ConnectionId", "NormalizedType")
+                    .IsUnique();
+
+                b.ToTable("UpgradeNoteDismissals");
             });
 
         modelBuilder.Entity("Lighthouse.Backend.Modules.OrganisationSetup.Domain.UnitTypeLossNotice", b =>

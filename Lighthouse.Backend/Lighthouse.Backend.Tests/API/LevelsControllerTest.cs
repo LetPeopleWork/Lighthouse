@@ -1,4 +1,5 @@
 using Lighthouse.Backend.API;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Moq;
@@ -17,7 +18,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var structureQuery = new Mock<IOrganisationStructureQuery>();
             structureQuery.Setup(query => query.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(new StructureRead.NotMigrated());
-            var subject = new LevelsController(structureQuery.Object).AnsweringWithProblemDetails();
+            var subject = new LevelsController(structureQuery.Object, Mock.Of<ILevelAdministration>()).AnsweringWithProblemDetails();
 
             var response = await subject.GetLevels(CancellationToken.None);
 

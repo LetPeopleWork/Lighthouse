@@ -98,6 +98,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             Seed("OrganisationStructureView", "OrganisationSetup", "Application.Structure"),
             Seed("StructureRead", "OrganisationSetup", "Application.Structure"),
             Seed("UnitView", "OrganisationSetup", "Application.Units"),
+            Closure("UpgradeNotesView", "OrganisationSetup", "Application.Structure"),
+            Closure("NeedsItemTypesNote", "OrganisationSetup", "Application.Structure"),
+            Closure("TypeOnBothLevelsNote", "OrganisationSetup", "Application.Structure"),
         ];
 
         /// <summary>Types another context reaches that hold behaviour, so they are not published; each such edge is listed by the contracts rule with its owner.</summary>

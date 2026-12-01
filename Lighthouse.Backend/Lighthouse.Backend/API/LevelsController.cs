@@ -1,4 +1,7 @@
+using Lighthouse.Backend.API.DTO;
+using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -9,11 +12,16 @@ namespace Lighthouse.Backend.API
     [Route("api/latest/[controller]")]
     [ApiController]
     [Authorize]
-    public class LevelsController(IOrganisationStructureQuery structureQuery) : ControllerBase
+#pragma warning disable S6960 // Every route under levels, reads and writes alike, lives in this one controller so the levels API is found in one place; the rule would split the reads from the writes.
+    public class LevelsController(IOrganisationStructureQuery structureQuery, ILevelAdministration levelAdministration) : ControllerBase
     {
         internal const string NotBuiltCode = "levels-not-built";
 
+        internal const string UpgradeNoteNotFoundCode = "upgrade-note-not-found";
+
         private readonly IOrganisationStructureQuery structureQuery = structureQuery ?? throw new ArgumentNullException(nameof(structureQuery));
+
+        private readonly ILevelAdministration levelAdministration = levelAdministration ?? throw new ArgumentNullException(nameof(levelAdministration));
 
         [SignedInOnly("The levels of the organisation's structure in its own words, the same for everybody and not specific to any Team or Portfolio.")]
         [HttpGet]
@@ -30,5 +38,27 @@ namespace Lighthouse.Backend.API
                     "The levels are built by a start-up step that has not run yet. Restart Lighthouse and let it start up completely; the levels are there once it has."),
             };
         }
+
+        [RbacGuard(RbacGuardRequirement.SystemAdmin)]
+        [HttpGet("upgrade-notes")]
+        public async Task<ActionResult<UpgradeNotesView>> GetUpgradeNotes(CancellationToken cancellationToken)
+            => Ok(await structureQuery.UpgradeNotes(cancellationToken));
+
+        [RbacGuard(RbacGuardRequirement.SystemAdmin)]
+        [HttpPost("upgrade-notes/dismissals")]
+        public async Task<ActionResult> DismissTypeOnBothLevels([FromBody] UpgradeNoteDismissalRequest request)
+        {
+            var outcome = await levelAdministration.DismissTypeOnBothLevels(request.ConnectionId, request.Type);
+            return outcome switch
+            {
+                LevelWriteOutcome.Done => NoContent(),
+                _ => this.RefusedWithCode(
+                    StatusCodes.Status400BadRequest,
+                    UpgradeNoteNotFoundCode,
+                    $"Type {request.Type} is not on both levels of connection {request.ConnectionId}, so there is no such upgrade note to dismiss.",
+                    "Read the upgrade notes again under Organization, Structure & terms, and dismiss a type line that is shown there."),
+            };
+        }
     }
+#pragma warning restore S6960
 }

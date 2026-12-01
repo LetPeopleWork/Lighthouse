@@ -26,5 +26,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
                 mapping.MappedLevels.ToDictionary(level => level.Key, mapping.TypesOn, StringComparer.Ordinal),
                 mapping.TypesOnBothLevels()))];
         }
+
+        public Task<UpgradeNotesView> UpgradeNotes(CancellationToken cancellationToken)
+            => Task.FromResult(new UpgradeNotesView([], []));
     }
 }

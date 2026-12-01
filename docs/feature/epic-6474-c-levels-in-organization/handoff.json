@@ -213,6 +213,257 @@
 "stimulus": "F529",
 "user_result": "F531"
 }
+],
+"S2": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F548",
+"test": "An_admin_learns_which_unit_reads_no_types_and_which_type_a_connection_lists_on_both_levels",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeNotesTest.cs"
+},
+"expected": "F546",
+"stimulus": "F545",
+"user_result": "F547"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F233"
+],
+"still_passes_if": "F552",
+"test": "A_type_line_dismissed_in_another_case_is_gone_for_every_admin_and_the_unit_that_reads_no_types_stays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeNotesTest.cs"
+},
+"expected": "F550",
+"stimulus": "F549",
+"user_result": "F551"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F556",
+"test": "A_unit_that_reads_no_types_leaves_the_notes_once_a_type_is_ticked_on_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeNotesTest.cs"
+},
+"expected": "F554",
+"stimulus": "F553",
+"user_result": "F555"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F560",
+"test": "A_type_that_is_not_on_both_levels_of_the_connection_cannot_be_dismissed_and_nothing_is_stored",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeNotesTest.cs"
+},
+"expected": "F558",
+"stimulus": "F557",
+"user_result": "F559"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F238",
+"L4/F239"
+],
+"still_passes_if": "F564",
+"test": "Dismissing_a_type_line_twice_is_the_same_as_dismissing_it_once",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeNotesTest.cs"
+},
+"expected": "F562",
+"stimulus": "F561",
+"user_result": "F563"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F233"
+],
+"still_passes_if": "F568",
+"test": "The_notes_name_exactly_the_undismissed_types_on_both_levels_and_the_units_that_read_no_types",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeNotesTest.cs"
+},
+"expected": "F566",
+"stimulus": "F565",
+"user_result": "F567"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F572",
+"test": "Structure & terms tab after the upgrade shows a System Admin a unit that reads no types with the way to its settings, and a type on both levels with Dismiss, above the Levels box",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx"
+},
+"expected": "F570",
+"stimulus": "F569",
+"user_result": "F571"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F576",
+"test": "Structure & terms tab after the upgrade says both lines in the organisation's own words for Teams, Portfolios, Work Items and Features",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx"
+},
+"expected": "F574",
+"stimulus": "F573",
+"user_result": "F575"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F580",
+"test": "Structure & terms tab after the upgrade hides a type line once the System Admin dismisses it, and keeps the unit that still reads no types",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx"
+},
+"expected": "F578",
+"stimulus": "F577",
+"user_result": "F579"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F584",
+"test": "Structure & terms tab after the upgrade keeps a type line and says the dismissal could not be saved when it fails",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx"
+},
+"expected": "F582",
+"stimulus": "F581",
+"user_result": "F583"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F588",
+"test": "Structure & terms tab after the upgrade shows no box when the upgrade left nothing to say",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx"
+},
+"expected": "F586",
+"stimulus": "F585",
+"user_result": "F587"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F592",
+"test": "Structure & terms tab after the upgrade shows no box while the upgrade notes are on their way",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx"
+},
+"expected": "F590",
+"stimulus": "F589",
+"user_result": "F591"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F596",
+"test": "Structure & terms tab after the upgrade shows no box while the permissions are on their way, even when the notes have lines",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx"
+},
+"expected": "F594",
+"stimulus": "F593",
+"user_result": "F595"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F600",
+"test": "Structure & terms tab after the upgrade says the upgrade notes could not be loaded, and Try again loads them",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx"
+},
+"expected": "F598",
+"stimulus": "F597",
+"user_result": "F599"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F604",
+"test": "Structure & terms tab after the upgrade never shows the box to a user who is no System Admin",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx"
+},
+"expected": "F602",
+"stimulus": "F601",
+"user_result": "F603"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "design (architect): declare a wire contract oracle, e.g. Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UpgradeNotesWireContractTest.cs",
+"reason": "F608"
+},
+"expected": "F606",
+"stimulus": "F605",
+"user_result": "F607"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "S4 oracle (remove and add back level 2)",
+"reason": "F612"
+},
+"expected": "F610",
+"stimulus": "F609",
+"user_result": "F611"
+}
 ]
 },
 "counters": {
@@ -220,7 +471,7 @@
 "C": 2,
 "D": 14,
 "E": 15,
-"F": 544,
+"F": 620,
 "K": 8,
 "L": 10,
 "N": 5,
@@ -1247,6 +1498,14 @@
 },
 "S2": {
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeNotesTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/OrganisationStructureQueryTest.cs",
+"move": "F616",
+"preserved": "F617",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~OrganisationStructureQueryTest|FullyQualifiedName~LevelsShownTest"
+]
+},
 "public_oracle": {
 "expected": "F202",
 "falsifier": "F203",
@@ -1281,7 +1540,9 @@
 ],
 "decisions": [
 "F204",
-"F205"
+"F205",
+"F618",
+"F619"
 ],
 "impact": [
 {
@@ -1403,6 +1664,18 @@
 "kind": "frontend module",
 "locator": "Lighthouse.Frontend/src/models/Levels/UpgradeNotes.ts:1",
 "reason": "F224"
+},
+{
+"decision": "Changed",
+"kind": "backend module",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/NeedsItemTypesNote.cs:1",
+"reason": "F620"
+},
+{
+"decision": "Changed",
+"kind": "backend module",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/TypeOnBothLevelsNote.cs:1",
+"reason": "F620"
 }
 ],
 "laws": [
@@ -1445,10 +1718,6 @@
 ],
 "not_applicable": [
 {
-"analysis": "prefactoring",
-"reason": "F228"
-},
-{
 "analysis": "reuse",
 "reason": "F230"
 },
@@ -1459,7 +1728,8 @@
 ]
 },
 "supports": [
-"Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx"
+"Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/UpgradeNotesWireContractTest.cs"
 ],
 "targets": [
 {
@@ -1561,11 +1831,22 @@
 "change": "Create",
 "path": "Lighthouse.Frontend/src/models/Levels/UpgradeNotes.ts",
 "reason": "F200"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/NeedsItemTypesNote.cs",
+"reason": "F614"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/TypeOnBothLevelsNote.cs",
+"reason": "F615"
 }
 ],
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UpgradeNotesTest",
-"pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/UpgradeNotesBox.test.tsx"
+"pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/UpgradeNotesBox.test.tsx",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UpgradeNotesWireContractTest"
 ]
 },
 "S3": {
@@ -2019,7 +2300,8 @@
 "decisions": [
 "F349",
 "F350",
-"F351"
+"F351",
+"F613"
 ],
 "impact": [
 {
@@ -2659,7 +2941,6 @@
 "F225": "New",
 "F226": "Same commit, same deployable",
 "F227": "Additive defaulted member",
-"F228": "Per touched file: IOrganisationStructureQuery.cs, UnitView.cs, UnitDirectory.cs, OrganisationStructureQuery.cs, OrganisationSetupModule.cs, LevelsController.cs, TerminologyTab.tsx, LevelService.ts each hold one type; LighthouseAppContext.cs holds one type (the context); the snapshots are generated by EF through CreateMigration. No file holds several types, so nothing moves.",
 "F23": "Driving adapter: one new controller Lighthouse.Backend/API/LevelsController.cs (controllers live in API/ in this repository; no module has an Http controller folder). Routes under api/v1/levels and api/latest/levels: GET levels [SignedInOnly] (S1); GET levels/upgrade-notes and POST levels/upgrade-notes/dismissals [RbacGuard SystemAdmin] (S2); PUT levels/{level}/names [LicenseGuard RequirePremium][RbacGuard SystemAdmin], the same guards as PUT terminology (S3); DELETE levels/{level} and POST levels [RbacGuard SystemAdmin, any licence] (S4). {level} is the stored level key (Team, Portfolio) that LevelView.Level carries.",
 "F230": "Every target of S2 either extends a file S1 or an earlier slice of this feature creates (its CreateNew decision governs) or an existing owner named in the shared reuse analysis (OrganisationStructure, IOrganisationStructureStore, OrganisationStructureStore, IOrganisationStructureQuery, TerminologyWords, TerminologyService, TypesOnBothLevels, NeedsItemTypes, CreatePortfolio, UnitsOn, Rename, TerminologyConfiguration, OrganisationStructureMigrator, UnitRefusals, OverviewDashboard, UsageDataEventName, Header); the shared rows carry each decision once so no slice repeats it.",
 "F231": "The type lines equal the union over connections of TypesOnBothLevels minus the dismissed pairs (ignoring case), and the needs-a-type lines equal the units whose NeedsItemTypes is set.",
@@ -2995,15 +3276,91 @@
 "F542": "a level word equal to its default with an empty row (example in TwoLevelsFromTerminologyTest)",
 "F543": "none (no library); a failing case prints its seed and names for replay",
 "F544": "An empty row answered empty while the level holds a renamed word; or an unchanged word answered with a filled Value",
+"F545": "After an upgrade where the Jira Team Roadmap Crew reads no item types and the Jira connection lists Epic for Teams and for Portfolios, an admin reads the upgrade notes",
+"F546": "One line for the Team Roadmap Crew on letpeoplework.atlassian.net and one line for Epic on letpeoplework.atlassian.net; nothing for the Azure DevOps connection, whose Teams do not read Epic",
+"F547": "The admin learns which unit is not refreshed and which type sits on both levels",
+"F548": "Lines carry a wrong order inside one connection; a third connection's lines are not present in this example (the property covers that)",
+"F549": "The admin dismisses Epic on the Jira connection, spelled epic, and the notes are read again in a new request",
 "F55": "The Terminology list and its Premium explanation; S3 filters level entries and lends its Premium explanation to Edit.",
+"F550": "The dismissal is done; the Epic line is gone and the Roadmap Crew line stays",
+"F551": "A dismissed type line is gone for every admin; a unit that reads no types cannot be hidden by it",
+"F552": "A dismissal stored per user would also pass, since the port takes no user; the read in a fresh request is the only guard",
+"F553": "The admin ticks the type Bug on Roadmap Crew through the unit settings",
+"F554": "The save goes through and the Roadmap Crew line leaves the notes; the Epic line stays",
+"F555": "A unit's line leaves by itself once it reads a type",
+"F556": "Lines derived from the unit's type list instead of its mark would pass here too",
+"F557": "The admin dismisses Epic on the Azure DevOps connection, where only the Portfolio level lists it",
+"F558": "Refused as not found; no dismissal stored; both lines unchanged",
+"F559": "Only a line that exists can be dismissed; nothing is hidden in advance",
 "F56": "Already the start-up step that reconciles what an older release wrote; the S4 add-back repair belongs with it.",
+"F560": "A refusal with another outcome name than not found fails; a stored-then-ignored row is caught by the count",
+"F561": "The admin dismisses Epic on the Jira connection twice: Epic then Epic, and Epic then EPIC",
+"F562": "Both dismissals done; exactly one dismissal stored",
+"F563": "Clicking Dismiss twice, or two admins at once, gives no error and one dismissal",
+"F564": "An implementation that refuses the second with an error would fail; one that stores two rows would fail",
+"F565": "200 seeded installations: up to 3 connections, each listing 0 to 4 types per level in random case, up to 5 Teams or Portfolios with a random reads-no-types mark, and random dismissals in random case; the notes are read",
+"F566": "The unit lines are exactly the marked units ordered by connection and name; the type lines are each connection's types on both levels, ignoring case, in the Team level's spelling, minus the pairs dismissed on that connection, ordered by connection; each dismissal is done exactly when its pair is on both levels, otherwise refused as not found",
+"F567": "The notes never miss a line, never show a dismissed one, and a dismissal on one connection hides nothing on another",
+"F568": "The order of type lines within one connection is not pinned (the comparer for mixed-case type names is undeclared)",
+"F569": "A System Admin opens Structure & terms; the notes hold Roadmap Crew on letpeoplework.atlassian.net and Epic on both levels there",
 "F57": "Owns the problem bodies of unit saves; S4 adds level-removed and level-changed-meanwhile.",
+"F570": "A box After the upgrade above the Levels box with: Roadmap Crew (letpeoplework.atlassian.net) reads no Work Item types and is not refreshed until one is ticked. with a control to its settings and no Dismiss; the Epic sentence with Dismiss; the control opens that Team's settings",
+"F571": "The admin sees what needs action and reaches the unit to fix it",
+"F572": "The control may be a button or a link; its label is not pinned (undeclared)",
+"F573": "The organisation calls Work Items Ticket, Features Initiative, Teams Squads and Portfolios Tribes; a System Admin opens the tab",
+"F574": "Both sentences say Ticket, Initiative, Squads and Tribes",
+"F575": "The notes speak the organisation's words",
+"F576": "Singular forms Team and Portfolio are not in the copy, so they are not checked",
+"F577": "The System Admin clicks Dismiss on the Epic line",
+"F578": "The service is asked to dismiss Epic on connection 3; the Epic line leaves; the Roadmap Crew line stays",
+"F579": "One click hides the type line",
 "F58": "Already decides whether Portfolios and Add Portfolio show; S4 adds the one-level case.",
+"F580": "Hiding by refetch or by local removal both pass",
+"F581": "The System Admin clicks Dismiss and the dismissal fails",
+"F582": "Could not save. Try again. shows and the Epic line stays",
+"F583": "A failed dismissal is never mistaken for a done one",
+"F584": "Where the message sits relative to the line is not pinned",
+"F585": "The notes answer no lines",
+"F586": "No After the upgrade box",
+"F587": "No empty box",
+"F588": "Passes before the box exists; it guards a later empty box",
+"F589": "The notes never answer",
 "F59": "Owns the navigation links; S4 hides Features with one level.",
+"F590": "No box and no failure line while the notes load",
+"F591": "No empty box while loading",
+"F592": "Passes before the box exists; it guards an empty box or spinner while loading",
+"F593": "The permissions never answer while the notes hold both lines",
+"F594": "No box",
+"F595": "A user whose role is not known yet is never shown the notes",
+"F596": "Passes before the box exists; it guards the permissive fallback of the permissions",
+"F597": "The notes fail once, then the admin clicks Try again",
+"F598": "Could not load the upgrade notes. with Try again; after it, both lines and no failure line",
+"F599": "A failed load says so and can be retried",
 "F6": "A System Admin on any licence can remove level 2 while it holds no Portfolios. While it holds Portfolios its Remove button is disabled with 'Delete the {n} {Portfolios} first to remove this level.' When it is empty, Remove asks 'Remove the {Portfolio} level? Lighthouse then shows {Teams} only.' and nothing changes on cancel. After removal the Levels box shows level 1 only and '+ Add a level above {Teams}', free on every licence, which brings back level 2 with the seeded names (Portfolio, Portfolios, Feature, Features). While level 2 is removed, no screen offers Portfolios, Features or Deliveries, creating a Portfolio is refused, and Teams keep their throughput, flow metrics and forecasts unchanged (slice 15, ADO Story 6497).",
 "F60": "The append-only list of usage events; S3 and S4 append.",
+"F600": "Whether the heading shows with the failure line is not pinned",
+"F601": "A Team Admin who is no System Admin opens the tab; the notes hold both lines",
+"F602": "No box, no failure line",
+"F603": "Other users never see the notes",
+"F604": "Passes before the box exists; it guards a box shown to everybody",
+"F605": "A signed-in user who is no System Admin calls GET or POST upgrade-notes; an admin dismisses a pair not on both levels over HTTP; an admin dismisses a pair twice over HTTP",
+"F606": "403 for the non-admin; 400 upgrade-note-not-found; 204 twice; JSON names needsItemTypes and typesOnBothLevels",
+"F607": "The routes refuse non-admins and answer the codes the screen relies on",
+"F608": "No wire contract locator is declared for this slice; the port tests pin the outcomes (done, not found) but not the route, guard, status or problem code, and a host test outside Tests/Contracts is forbidden here",
+"F609": "Level 2 is removed while a type sits on both levels of a connection",
 "F61": "The Terminology wire shape; S3 adds namesALevel.",
+"F610": "No type line while level 2 is removed",
+"F611": "After removing level 2 the box does not talk about a level that is gone",
+"F612": "Level 2 cannot be removed before the remove operation exists",
+"F613": "Type lines appear in the upgrade notes only while level 2 exists (S2 decision): S2 cannot build the removed state, so the S4 oracle pins it: after RemoveLevelAbove, IOrganisationStructureQuery.UpgradeNotes answers no TypesOnBothLevels line even where a connection mapping still lists a type on both levels, and after AddLevelAbove the undismissed lines return.",
+"F614": "Needs-a-type line record (one type per file)",
+"F615": "Type-on-both-levels line record (one type per file)",
+"F616": "Signature step (see the S2 decision), one behaviour-free commit before the oracle RED: ILevelAdministration.cs, LevelWriteOutcome.cs, LevelAdministrationService.cs (DismissTypeOnBothLevels answers NotFound), UpgradeNotesView.cs, NeedsItemTypesNote.cs, TypeOnBothLevelsNote.cs, IOrganisationStructureQuery.UpgradeNotes with OrganisationStructureQuery answering empty lists, IUpgradeNoteDismissalStore.cs, UpgradeNoteDismissalStore.cs (writes nothing), UpgradeNoteDismissalRecord.cs, the LighthouseAppContext DbSet and index, the CreateMigration output on both providers, the two LevelsController actions with guards and outcome mapping, and the OrganisationSetupModule registrations. Per touched file: IOrganisationStructureQuery.cs, UnitView.cs, UnitDirectory.cs, OrganisationStructureQuery.cs, OrganisationSetupModule.cs, LevelsController.cs, LighthouseAppContext.cs, TerminologyTab.tsx, LevelService.ts each hold one type, nothing moves; the snapshots are generated. Follow-up: the oracle compiles and fails on the notes and dismissals it observes.",
+"F617": "No behaviour: every existing endpoint, read and the levels box answer as before; the new table is empty",
+"F618": "Signatures the S2 oracle compiles against (production code, owned by the crafter, never acceptance supports): ILevelAdministration (Application/Structure/ILevelAdministration.cs) Task<LevelWriteOutcome> DismissTypeOnBothLevels(int connectionId, string type), no CancellationToken as D5 writes; LevelWriteOutcome (Application/Structure/LevelWriteOutcome.cs) an abstract record with a private constructor and nested sealed records Done and NotFound, both without parameters (S3 adds NameMissing(IReadOnlyList<string> Fields) and ChangedMeanwhile, S4 adds StillHoldsUnits(int Count, string UnitPlural), AlreadyThere and LeafCannotBeRemoved); IOrganisationStructureQuery (Contracts) Task<UpgradeNotesView> UpgradeNotes(CancellationToken cancellationToken); UpgradeNotesView(IReadOnlyList<NeedsItemTypesNote> NeedsItemTypes, IReadOnlyList<TypeOnBothLevelsNote> TypesOnBothLevels) in Contracts/UpgradeNotesView.cs; NeedsItemTypesNote(string UnitKind, int UnitId, string UnitName, string ConnectionName) in Contracts/NeedsItemTypesNote.cs, UnitKind being the stored level key Team or Portfolio as LevelView.Level carries it; TypeOnBothLevelsNote(int ConnectionId, string ConnectionName, string Type) in Contracts/TypeOnBothLevelsNote.cs; IUpgradeNoteDismissalStore (Application/Structure) Task<bool> Dismiss(int connectionId, string type, CancellationToken) answering false when the pair was dismissed already, and Task<IReadOnlyList<(int ConnectionId, string Type)>> All(CancellationToken); table UpgradeNoteDismissals (Id int key, ConnectionId int, Type text in the mapping spelling, NormalizedType text upper-cased invariant, DismissedAt timestamp; unique index on ConnectionId and NormalizedType) from UpgradeNoteDismissalRecord.cs and an expand-only CreateMigration on both providers; OrganisationSetupModule.AddOrganisationStructure registers ILevelAdministration as LevelAdministrationService and IUpgradeNoteDismissalStore as UpgradeNoteDismissalStore, scoped. Wire JSON uses camelCase of these names (needsItemTypes[].unitKind, unitId, unitName, connectionName; typesOnBothLevels[].connectionId, connectionName, type; dismissal body connectionId, type).",
+"F619": "Signature step before the oracle RED, one commit by the crafter with no behaviour, so the oracle compiles and fails on its business value: the members above exist; UpgradeNotes answers two empty lists; DismissTypeOnBothLevels answers NotFound; the dismissal store and record exist with the real table and migration (the oracle counts its rows by raw SQL) but Dismiss writes nothing; LevelsController gains GET levels/upgrade-notes and POST levels/upgrade-notes/dismissals with their System Admin guards, mapping Done to 204 and NotFound to 400 upgrade-note-not-found; the registrations are in place. The crafter then fills LevelAdministrationService.DismissTypeOnBothLevels, OrganisationStructureQuery.UpgradeNotes and UpgradeNoteDismissalStore.",
 "F62": "HTTP api/latest/levels (API/LevelsController.cs) calling IOrganisationStructureQuery and ILevelAdministration; HTTP PUT api/latest/terminology (API/TerminologyController.cs) calling ITerminologyService; HTTP POST api/latest/portfolios calling IUnitLifecycle.CreatePortfolio",
+"F620": "New file, no existing consumer: read by LevelsController and the oracle.",
 "F63": "IOrganisationStructureStore (Adapters/Persistence/OrganisationStructureStore.cs)",
 "F64": "IConnectionMappingStore (Adapters/Persistence/ConnectionMappingStore.cs)",
 "F65": "IUpgradeNoteDismissalStore (Adapters/Persistence/UpgradeNoteDismissalStore.cs, new)",
