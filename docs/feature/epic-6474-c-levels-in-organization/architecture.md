@@ -301,10 +301,10 @@ UnitsOn
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Contracts\/IUnitDirectory\.cs\:6
 
-Extend
+Reuse
 
 ```text
-Lists the units of a level: S2 adds NeedsItemTypes to its view, S4 counts the Portfolios on level 2 with it.
+Lists the units of a level; S4 counts the Portfolios on level 2 with it. The upgrade notes do not read it: the structure registration (AddOrganisationStructure) must resolve without the unit repositories, so they read through IUpgradeNoteSources.
 ```
 
 Rename
@@ -1819,22 +1819,6 @@ Create
 Notes view with its two line records
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Contracts\/UnitView\.cs
-
-Extend
-
-```text
-Additive NeedsItemTypes with default false
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Units\/UnitDirectory\.cs
-
-Extend
-
-```text
-Fills NeedsItemTypes
-```
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/OrganisationStructureQuery\.cs
 
 Extend
@@ -1979,6 +1963,30 @@ Create
 Type-on-both-levels line record (one type per file)
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/IUpgradeNoteSources\.cs
+
+Create
+
+```text
+Driven port for the units reading no types and the connection names
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/UpgradeNoteSources\.cs
+
+Create
+
+```text
+Adapter over LighthouseAppContext, level keys from UnitId
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/ConnectionMapping\.cs
+
+Extend
+
+```text
+TypesOnBothLevelsIn(OrganisationStructure): none without a level above
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpgradeNotesTest\.cs
 
 #### Verification
@@ -2055,6 +2063,10 @@ Signatures the S2 oracle compiles against (production code, owned by the crafter
 Signature step before the oracle RED, one commit by the crafter with no behaviour, so the oracle compiles and fails on its business value: the members above exist; UpgradeNotes answers two empty lists; DismissTypeOnBothLevels answers NotFound; the dismissal store and record exist with the real table and migration (the oracle counts its rows by raw SQL) but Dismiss writes nothing; LevelsController gains GET levels/upgrade-notes and POST levels/upgrade-notes/dismissals with their System Admin guards, mapping Done to 204 and NotFound to 400 upgrade-note-not-found; the registrations are in place. The crafter then fills LevelAdministrationService.DismissTypeOnBothLevels, OrganisationStructureQuery.UpgradeNotes and UpgradeNoteDismissalStore.
 ```
 
+```text
+The upgrade notes read units and connection names through a driven port of their own, IUpgradeNoteSources (Application/Structure/IUpgradeNoteSources.cs: UnitsReadingNoTypes(CancellationToken) returning NeedsItemTypesNote lines, ConnectionNames(CancellationToken) returning id to name), implemented by Adapters/Persistence/UpgradeNoteSources.cs over LighthouseAppContext and registered in AddOrganisationStructure, because the structure registration is resolved without the unit repositories that IUnitDirectory needs (the approved harnesses of LevelsShownTest and TwoLevelsFromTerminologyTest register AddOrganisationStructure only). Which table holds which level is a fact of the two-table carrier (ADR-275), stated by both adapters that read units; the level key itself is owned once by UnitId (UnitId.TeamLevel, UnitId.PortfolioLevel), which both use, never a string literal. UnitView keeps no NeedsItemTypes member: no reader needs it. Types on both levels are decided by ConnectionMapping.TypesOnBothLevelsIn(OrganisationStructure), which answers none once the structure has no level above; the notes read and the dismissal both ask it.
+```
+
 ##### Constraints
 
 None.
@@ -2064,16 +2076,6 @@ None.
 None.
 
 ##### Impact
-
-contract record
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Contracts\/UnitView\.cs\:4
-
-UnchangedCompatible
-
-```text
-Optional trailing parameter with default; PortfolioUpdater.cs and TeamUpdater.cs construct or read it unchanged
-```
 
 schema
 
@@ -2103,16 +2105,6 @@ Changed
 
 ```text
 New file, no existing consumer: Notes view with its two line records.
-```
-
-backend module
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Units\/UnitDirectory\.cs\:11
-
-Changed
-
-```text
-Fills NeedsItemTypes; its consumers are covered by the slice oracle and the impact rows of the shared contracts.
 ```
 
 backend module
@@ -2285,6 +2277,36 @@ Changed
 New file, no existing consumer: read by LevelsController and the oracle.
 ```
 
+backend module
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Structure\/IUpgradeNoteSources\.cs\:1
+
+Changed
+
+```text
+New port; one implementation, one consumer (OrganisationStructureQuery); test doubles in OrganisationStructureQueryTest
+```
+
+backend module
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/UpgradeNoteSources\.cs\:1
+
+Changed
+
+```text
+New adapter; reads Teams, Portfolios and connections without tracking; RepositoryLeakRatchetArchUnitTest and OrganisationSetupModuleBoundariesArchUnitTest cover it as an adapter
+```
+
+domain
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/ConnectionMapping\.cs\:90
+
+Changed
+
+```text
+New member beside TypesOnBothLevels; existing callers of TypesOnBothLevels (OrganisationStructureQuery.Mappings) unchanged
+```
+
 ##### Agreement
 
 GET api\/latest\/levels\/upgrade\-notes and POST dismissals
@@ -2309,18 +2331,6 @@ Migrated
 
 ```text
 Same commit, same deployable
-```
-
-UnitView record
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/TeamUpdater\.cs\:1
-
-Consumer
-
-UnchangedCompatible
-
-```text
-Additive defaulted member
 ```
 
 ##### Not applicable

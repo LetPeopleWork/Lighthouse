@@ -2,7 +2,11 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 {
-    public sealed class OrganisationStructureQuery(IOrganisationStructureStore structureStore, IConnectionMappingStore mappingStore) : IOrganisationStructureQuery
+    public sealed class OrganisationStructureQuery(
+        IOrganisationStructureStore structureStore,
+        IConnectionMappingStore mappingStore,
+        IUpgradeNoteSources noteSources,
+        IUpgradeNoteDismissalStore dismissalStore) : IOrganisationStructureQuery
     {
         public async Task<StructureRead> Structure(CancellationToken cancellationToken)
         {
@@ -27,7 +31,28 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
                 mapping.TypesOnBothLevels()))];
         }
 
-        public Task<UpgradeNotesView> UpgradeNotes(CancellationToken cancellationToken)
-            => Task.FromResult(new UpgradeNotesView([], []));
+        public async Task<UpgradeNotesView> UpgradeNotes(CancellationToken cancellationToken)
+        {
+            var structure = await structureStore.Load(cancellationToken);
+            if (structure is null)
+            {
+                return new UpgradeNotesView([], []);
+            }
+
+            var connectionNames = await noteSources.ConnectionNames(cancellationToken);
+            string NameOf(int connectionId) => connectionNames.GetValueOrDefault(connectionId, string.Empty);
+
+            var needsItemTypes = await noteSources.UnitsReadingNoTypes(cancellationToken);
+
+            var dismissed = await dismissalStore.All(cancellationToken);
+            var mappings = await mappingStore.All(cancellationToken);
+            var typesOnBothLevels = mappings.SelectMany(mapping => mapping.TypesOnBothLevelsIn(structure)
+                .Where(type => !dismissed.Any(pair => pair.ConnectionId == mapping.ConnectionId && string.Equals(pair.Type, type, StringComparison.OrdinalIgnoreCase)))
+                .Select(type => new TypeOnBothLevelsNote(mapping.ConnectionId, NameOf(mapping.ConnectionId), type)));
+
+            return new UpgradeNotesView(
+                [.. needsItemTypes.OrderBy(note => note.ConnectionName, StringComparer.Ordinal).ThenBy(note => note.UnitName, StringComparer.Ordinal)],
+                [.. typesOnBothLevels.OrderBy(note => note.ConnectionName, StringComparer.Ordinal).ThenBy(note => note.Type, StringComparer.Ordinal)]);
+        }
     }
 }

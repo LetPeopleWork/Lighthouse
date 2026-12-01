@@ -93,6 +93,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping
             return [.. TypesOn(LevelId.Team).Where(type => portfolio.Contains(type, StringComparer.OrdinalIgnoreCase))];
         }
 
+        /// <summary>
+        /// The types on both levels an admin is told about after the upgrade: none once the structure has no level
+        /// above the Team level, since then nothing can read a type twice.
+        /// </summary>
+        public IReadOnlyList<string> TypesOnBothLevelsIn(OrganisationStructure structure)
+            => structure.Levels.Any(level => level.Id == LevelId.Portfolio) ? TypesOnBothLevels() : [];
+
         private ConnectionMapping WidenedBy(LevelId level, IEnumerable<string> added)
         {
             var widened = typesByLevel.ToDictionary(each => each.Key, each => each.Value);

@@ -191,6 +191,10 @@ export const createMockLevelService = (): ILevelService => {
 				itemPlural: "Features",
 			},
 		]),
+		getUpgradeNotes: vi
+			.fn()
+			.mockResolvedValue({ needsItemTypes: [], typesOnBothLevels: [] }),
+		dismissTypeOnBothLevels: vi.fn().mockResolvedValue(undefined),
 	};
 };
 

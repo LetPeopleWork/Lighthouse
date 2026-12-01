@@ -15,7 +15,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         private readonly Mock<IOrganisationStructureStore> structureStore = new();
         private readonly Mock<IConnectionMappingStore> mappingStore = new();
 
-        private OrganisationStructureQuery Subject() => new(structureStore.Object, mappingStore.Object);
+        private OrganisationStructureQuery Subject()
+            => new(structureStore.Object, mappingStore.Object, Mock.Of<IUpgradeNoteSources>(), Mock.Of<IUpgradeNoteDismissalStore>());
 
         [Test]
         public async Task Before_the_first_upgrade_the_structure_reads_as_not_migrated()

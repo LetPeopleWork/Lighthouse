@@ -528,7 +528,7 @@
 "C": 2,
 "D": 14,
 "E": 15,
-"F": 639,
+"F": 647,
 "K": 8,
 "L": 10,
 "N": 5,
@@ -1130,9 +1130,9 @@
 "symbol": "CreatePortfolio"
 },
 {
-"decision": "Extend",
+"decision": "Reuse",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitDirectory.cs:6",
-"reason": "F53",
+"reason": "F640",
 "symbol": "UnitsOn"
 },
 {
@@ -1586,28 +1586,16 @@
 "locator": "Lighthouse.Frontend/src/services/Api/LevelService.ts:1",
 "party": "Consumer",
 "reason": "F226"
-},
-{
-"contract": "UnitView record",
-"decision": "UnchangedCompatible",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs:1",
-"party": "Consumer",
-"reason": "F227"
 }
 ],
 "decisions": [
 "F204",
 "F205",
 "F618",
-"F619"
+"F619",
+"F644"
 ],
 "impact": [
-{
-"decision": "UnchangedCompatible",
-"kind": "contract record",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitView.cs:4",
-"reason": "F206"
-},
 {
 "decision": "Changed",
 "kind": "schema",
@@ -1625,12 +1613,6 @@
 "kind": "backend module",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UpgradeNotesView.cs:1",
 "reason": "F209"
-},
-{
-"decision": "Changed",
-"kind": "backend module",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitDirectory.cs:11",
-"reason": "F210"
 },
 {
 "decision": "Changed",
@@ -1733,6 +1715,24 @@
 "kind": "backend module",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/TypeOnBothLevelsNote.cs:1",
 "reason": "F620"
+},
+{
+"decision": "Changed",
+"kind": "backend module",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IUpgradeNoteSources.cs:1",
+"reason": "F645"
+},
+{
+"decision": "Changed",
+"kind": "backend module",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UpgradeNoteSources.cs:1",
+"reason": "F646"
+},
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs:90",
+"reason": "F647"
 }
 ],
 "laws": [
@@ -1798,16 +1798,6 @@
 "change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UpgradeNotesView.cs",
 "reason": "F182"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/UnitView.cs",
-"reason": "F183"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitDirectory.cs",
-"reason": "F184"
 },
 {
 "change": "Extend",
@@ -1898,6 +1888,21 @@
 "change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/TypeOnBothLevelsNote.cs",
 "reason": "F615"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IUpgradeNoteSources.cs",
+"reason": "F641"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UpgradeNoteSources.cs",
+"reason": "F642"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs",
+"reason": "F643"
 }
 ],
 "verification": [
@@ -2949,8 +2954,6 @@
 "F180": "Usage events are emitted only through the usage-data seam and carry nothing but their name.",
 "F181": "UpgradeNotes(CancellationToken)",
 "F182": "Notes view with its two line records",
-"F183": "Additive NeedsItemTypes with default false",
-"F184": "Fills NeedsItemTypes",
 "F185": "Derives the notes",
 "F186": "Write port; S2 adds DismissTypeOnBothLevels",
 "F187": "Dismissal write",
@@ -2975,12 +2978,10 @@
 "F203": "A needs-a-type line that can be dismissed or stays after a tick, a dismissal that is per user or case-sensitive, a box shown to non-admins, an empty box while loading.",
 "F204": "The upgrade notes are derived at read time, never recorded at upgrade: needs-a-type lines are the units (both levels) whose NeedsItemTypes mark is set, with unit kind, id, name and connection name; type lines are ConnectionMapping.TypesOnBothLevels per connection, in the mapping spelling, minus the dismissed (connection id, type) pairs compared ignoring case, and only while level 2 exists. A needs-a-type line leaves by itself because any save that ticks a type clears the mark (feature B). Dismissal is stored once for all admins in table UpgradeNoteDismissals (ConnectionId, Type, DismissedAt; unique index on ConnectionId and upper-cased Type); a second dismissal of the same pair is a no-op answered 204. Lines are ordered by connection name, then needs-a-type before type lines, then unit or type name.",
 "F205": "Wire: GET api/latest/levels/upgrade-notes [System Admin] -> 200 {needsItemTypes:[{unitKind, unitId, unitName, connectionName}], typesOnBothLevels:[{connectionId, connectionName, type}]}; POST api/latest/levels/upgrade-notes/dismissals [System Admin] body {connectionId, type} -> 204, 400 upgrade-note-not-found when the pair is not currently on both levels. The frontend renders the sketch copy with the configured words (work item, feature, Teams, Portfolios) from useTerminology and links needs-a-type lines to /teams/{id}/settings or /portfolios/{id}/settings. The box renders only when useRbac().isSystemAdmin and the permissions have loaded. A failed dismissal keeps the line and shows Could not save. Try again. under it.",
-"F206": "Optional trailing parameter with default; PortfolioUpdater.cs and TeamUpdater.cs construct or read it unchanged",
 "F207": "New table only (expand-only); the previous release ignores it",
 "F208": "New member; implementations: OrganisationStructureQuery only; test doubles in OrganisationStructureQueryTest and LicenseGuardAttributeTest gain it",
 "F209": "New file, no existing consumer: Notes view with its two line records.",
 "F21": "Domain carrier (Modules/OrganisationSetup/Domain/Structure/OrganisationStructure.cs): the structure holds a required leaf Level (ordinal 1, key Team) and an optional level above it (ordinal 2, key Portfolio), replacing the list checked for exactly two levels. Levels yields one or two levels in ordinal order. Its decisions: Rename (exists, RenameOutcome), RemoveLevelAbove(int unitsOnIt) returning LevelRemovalOutcome {Removed, StillHoldsUnits(count), NoLevelAbove}, AddLevelAbove(TermPair unit, TermPair item, DataFreshness) returning LevelAddOutcome {Added, AlreadyThere}. The leaf can never be removed because no operation takes it away; a third level is out of scope (Epic 6455) so AddLevelAbove refuses when level 2 exists.",
-"F210": "Fills NeedsItemTypes; its consumers are covered by the slice oracle and the impact rows of the shared contracts.",
 "F211": "Derives the notes; its consumers are covered by the slice oracle and the impact rows of the shared contracts.",
 "F212": "New file, no existing consumer: Write port; S2 adds DismissTypeOnBothLevels.",
 "F213": "New file, no existing consumer: Dismissal write.",
@@ -2997,7 +2998,6 @@
 "F224": "New file, no existing consumer: Type and zod schema.",
 "F225": "New",
 "F226": "Same commit, same deployable",
-"F227": "Additive defaulted member",
 "F23": "Driving adapter: one new controller Lighthouse.Backend/API/LevelsController.cs (controllers live in API/ in this repository; no module has an Http controller folder). Routes under api/v1/levels and api/latest/levels: GET levels [SignedInOnly] (S1); GET levels/upgrade-notes and POST levels/upgrade-notes/dismissals [RbacGuard SystemAdmin] (S2); PUT levels/{level}/names [LicenseGuard RequirePremium][RbacGuard SystemAdmin], the same guards as PUT terminology (S3); DELETE levels/{level} and POST levels [RbacGuard SystemAdmin, any licence] (S4). {level} is the stored level key (Team, Portfolio) that LevelView.Level carries.",
 "F230": "Every target of S2 either extends a file S1 or an earlier slice of this feature creates (its CreateNew decision governs) or an existing owner named in the shared reuse analysis (OrganisationStructure, IOrganisationStructureStore, OrganisationStructureStore, IOrganisationStructureQuery, TerminologyWords, TerminologyService, TypesOnBothLevels, NeedsItemTypes, CreatePortfolio, UnitsOn, Rename, TerminologyConfiguration, OrganisationStructureMigrator, UnitRefusals, OverviewDashboard, UsageDataEventName, Header); the shared rows carry each decision once so no slice repeats it.",
 "F231": "The type lines equal the union over connections of TypesOnBothLevels minus the dismissed pairs (ignoring case), and the needs-a-type lines equal the units whose NeedsItemTypes is set.",
@@ -3316,7 +3316,6 @@
 "F527": "Only signed-in users read the organization's structure.",
 "F528": "The route answers 403 instead of 401; either is accepted as a refusal.",
 "F529": "A signed-in viewer asks GET levels before the start-up step has built the levels.",
-"F53": "Lists the units of a level: S2 adds NeedsItemTypes to its view, S4 counts the Portfolios on level 2 with it.",
 "F530": "503 with the problem code levels-not-built, never 200 with an empty list.",
 "F531": "Before the upgrade has built the levels, the Levels box shows its failure look instead of an organization without levels.",
 "F532": "The problem message does not say that the start-up step builds the levels; only the status and code are pinned.",
@@ -3435,6 +3434,14 @@
 "F638": "A dismissal of a line that does not exist is refused with a code the browser can tell apart",
 "F639": "Already passes: the mapping to 400 came with the signature step; message wording is not pinned",
 "F64": "IConnectionMappingStore (Adapters/Persistence/ConnectionMappingStore.cs)",
+"F640": "Lists the units of a level; S4 counts the Portfolios on level 2 with it. The upgrade notes do not read it: the structure registration (AddOrganisationStructure) must resolve without the unit repositories, so they read through IUpgradeNoteSources.",
+"F641": "Driven port for the units reading no types and the connection names",
+"F642": "Adapter over LighthouseAppContext, level keys from UnitId",
+"F643": "TypesOnBothLevelsIn(OrganisationStructure): none without a level above",
+"F644": "The upgrade notes read units and connection names through a driven port of their own, IUpgradeNoteSources (Application/Structure/IUpgradeNoteSources.cs: UnitsReadingNoTypes(CancellationToken) returning NeedsItemTypesNote lines, ConnectionNames(CancellationToken) returning id to name), implemented by Adapters/Persistence/UpgradeNoteSources.cs over LighthouseAppContext and registered in AddOrganisationStructure, because the structure registration is resolved without the unit repositories that IUnitDirectory needs (the approved harnesses of LevelsShownTest and TwoLevelsFromTerminologyTest register AddOrganisationStructure only). Which table holds which level is a fact of the two-table carrier (ADR-275), stated by both adapters that read units; the level key itself is owned once by UnitId (UnitId.TeamLevel, UnitId.PortfolioLevel), which both use, never a string literal. UnitView keeps no NeedsItemTypes member: no reader needs it. Types on both levels are decided by ConnectionMapping.TypesOnBothLevelsIn(OrganisationStructure), which answers none once the structure has no level above; the notes read and the dismissal both ask it.",
+"F645": "New port; one implementation, one consumer (OrganisationStructureQuery); test doubles in OrganisationStructureQueryTest",
+"F646": "New adapter; reads Teams, Portfolios and connections without tracking; RepositoryLeakRatchetArchUnitTest and OrganisationSetupModuleBoundariesArchUnitTest cover it as an adapter",
+"F647": "New member beside TypesOnBothLevels; existing callers of TypesOnBothLevels (OrganisationStructureQuery.Mappings) unchanged",
 "F65": "IUpgradeNoteDismissalStore (Adapters/Persistence/UpgradeNoteDismissalStore.cs, new)",
 "F66": "IUnitDirectory (unit counts and units needing item types)",
 "F67": "IRepository<TerminologyEntry> (rows dual-written)",
