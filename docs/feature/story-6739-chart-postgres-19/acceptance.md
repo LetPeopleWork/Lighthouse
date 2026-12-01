@@ -416,6 +416,97 @@ an example image Renovate reads but updates only after a later config change; a 
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P2
+
+```text
+On the previous chart release with data and a marker, the operator takes a backup in Settings > Database Management and downloads it, writes one more table, upgrades the chart to Postgres 19 and restores the downloaded backup
+```
+
+```text
+The restore completes; the marker and every table's row count are as at backup time; the table written after the backup is gone
+```
+
+```text
+The operator keeps their data when restoring a pre-upgrade backup into the upgraded database
+```
+
+##### Disposition
+
+Tested
+
+chart\/tests\/upgrade\-path\/backup\-restore\.sh
+
+backup\_from\_the\_18\_chart\_restores\_into\_the\_19\_chart\_and\_replaces\_later\_writes
+
+```text
+A restore that reports Completed but only adds rows without removing later writes is caught by the absent-table check; one that restores part of the data is caught by the row counts. Not caught: a restore that is correct in these tables but wrong in data not counted (row contents beyond the marker)
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+On the upgraded chart with data and a marker, the operator takes a fresh backup, writes one more table and restores the backup
+```
+
+```text
+The restore completes; the marker and every table's row count are as at backup time; the table written after the backup is gone
+```
+
+```text
+Backup and restore keep working on the Postgres 19 database
+```
+
+##### Disposition
+
+Tested
+
+chart\/tests\/upgrade\-path\/backup\-restore\.sh
+
+fresh\_backup\_and\_restore\_on\_the\_19\_chart\_return\_to\_the\_backup\_state
+
+```text
+A backup that is empty or incomplete would only be caught if it changes row counts or the marker after restore; row contents beyond the marker are not compared
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The operator pins an app image older than Postgres 19 clients on the 19 chart and takes a backup
+```
+
+```text
+The backup is refused loudly and the database is untouched
+```
+
+```text
+The operator is told the backup cannot run instead of getting a partial backup
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Needs an older released app image pinned on the chart; the design names this risk as unobserved and a candidate for a Kubernetes docs note
+```
+
+maintainer
+
 ## Expectations
 
 ### Rows

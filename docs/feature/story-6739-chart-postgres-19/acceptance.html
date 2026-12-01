@@ -518,6 +518,85 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>On the previous chart release with data and a marker, the operator takes a backup in Settings &gt; Database Management and downloads it, writes one more table, upgrades the chart to Postgres 19 and restores the downloaded backup
+</code></pre>
+
+<pre><code>The restore completes; the marker and every table&#x27;s row count are as at backup time; the table written after the backup is gone
+</code></pre>
+
+<pre><code>The operator keeps their data when restoring a pre-upgrade backup into the upgraded database
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>chart/tests/upgrade-path/backup-restore.sh</p>
+
+<p>backup_from_the_18_chart_restores_into_the_19_chart_and_replaces_later_writes</p>
+
+<pre><code>A restore that reports Completed but only adds rows without removing later writes is caught by the absent-table check; one that restores part of the data is caught by the row counts. Not caught: a restore that is correct in these tables but wrong in data not counted (row contents beyond the marker)
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>On the upgraded chart with data and a marker, the operator takes a fresh backup, writes one more table and restores the backup
+</code></pre>
+
+<pre><code>The restore completes; the marker and every table&#x27;s row count are as at backup time; the table written after the backup is gone
+</code></pre>
+
+<pre><code>Backup and restore keep working on the Postgres 19 database
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>chart/tests/upgrade-path/backup-restore.sh</p>
+
+<p>fresh_backup_and_restore_on_the_19_chart_return_to_the_backup_state</p>
+
+<pre><code>A backup that is empty or incomplete would only be caught if it changes row counts or the marker after restore; row contents beyond the marker are not compared
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The operator pins an app image older than Postgres 19 clients on the 19 chart and takes a backup
+</code></pre>
+
+<pre><code>The backup is refused loudly and the database is untouched
+</code></pre>
+
+<pre><code>The operator is told the backup cannot run instead of getting a partial backup
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Needs an older released app image pinned on the chart; the design names this risk as unobserved and a candidate for a Kubernetes docs note
+</code></pre>
+
+<p>maintainer</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
