@@ -429,7 +429,7 @@ Reuse
 Already refuses a publish moving 18 to 19 without pg-upgrade, a skipped major or an upgrade source that is not 18. No edit.
 ```
 
-postgres\:17\-trixie
+postgres
 
 chart\/values\.yaml\:64
 
@@ -459,7 +459,7 @@ Extend
 Existing kind harness of Story 6131 (acceptance designer owned): before chart becomes 0.1.26, majors move up one, source guard added.
 ```
 
-postgres\:18\-trixie
+postgres
 
 chart\/values\-enterprise\.yaml\:44
 
@@ -1211,7 +1211,7 @@ Renovate (renovate@45.6.4, platform local) runs over a scratch copy of the candi
 ```
 
 ```text
-Extract: the eight files each yield postgres with the chart tag; lookup: one update per pin to the chart tag, one releaseTimestamp, one branchName
+Extract: the eight files each yield postgres with the chart tag; lookup: one update per pin to the chart tag, all on one branchName, and Renovate returns one branch
 ```
 
 ```text
@@ -1243,7 +1243,7 @@ Track the perf README and values-enterprise.yaml with the existing regex manager
 ```
 
 ```text
-Oracle runs Renovate itself (pinned renovate@45.6.4 via npx) on a scratch copy of the candidate: extract mode proves every expected file yields depName postgres, datasource docker, tag equal to the chart tag; lookup mode with pins rewound one major proves one update per pin to the same tag, same releaseTimestamp and same branchName. Lives in tests/platform (no CI workflow runs it, and Renovate ignores **/tests/**). Rejected: a .github/scripts test, which ci_workflow-scripts.yml runs and so would be the CI guard the maintainer declined.
+Oracle runs Renovate itself (pinned renovate@45.6.4 via npx) on a scratch copy of the candidate: extract mode proves every expected file yields depName postgres, datasource docker, tag equal to the chart tag; lookup mode with pins rewound one major proves one update per pin to the same tag on one branchName, with one branch returned. Lives in tests/platform (no CI workflow runs it, and Renovate ignores **/tests/**). Rejected: a .github/scripts test, which ci_workflow-scripts.yml runs and so would be the CI guard the maintainer declined.
 ```
 
 ```text
@@ -1256,7 +1256,9 @@ Apply the dependencyDashboard config migration (Confirmed by the maintainer 2026
 
 ##### Constraints
 
-None.
+```text
+Local-observation limit: release age is not observable in the host oracle. Renovate 45.6.4 with --platform=local and no registry token logs for the postgres pins check minimumReleaseAge, Marking 1 release(s) as pending, as they do not have a releaseTimestamp and we are running with minimumReleaseAgeBehaviour=timestamp-required (host lookup log, 2026-12-01T07:59:33Z). The hosted Renovate app does see ages (it held 19-trixie back on 2026-11-30). The oracle therefore checks same tag, one branch name and one branch returned, and states this limit in its header.
+```
 
 ##### Reuse
 
@@ -1300,7 +1302,7 @@ Extend
 Its ignorePaths include **/examples/**; override with the same list minus examples plus a rule disabling non-postgres example deps, so its docker-compose manager tracks the example.
 ```
 
-postgres\:19\-alpine
+postgres
 
 \.github\/workflows\/ci\_verifypostgres\.yml\:73
 
@@ -1310,7 +1312,7 @@ Extend
 CI database pin moves to 19-trixie.
 ```
 
-postgres\:19\-alpine
+postgres
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/PostgresContainerFixture\.cs\:9
 
@@ -1320,7 +1322,7 @@ Extend
 Testcontainers pin moves to 19-trixie; one string literal.
 ```
 
-postgres\:19\-alpine
+postgres
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/appsettings\.Development\.json\:28
 
@@ -1330,7 +1332,7 @@ Extend
 Local development command pin moves to 19-trixie.
 ```
 
-postgres\:19\-alpine
+postgres
 
 Lighthouse\.Backend\/Create\-Migration\.ps1\:55
 
@@ -1340,7 +1342,7 @@ Extend
 Migration script pin moves to 19-trixie.
 ```
 
-postgres\:18\-alpine
+postgres
 
 examples\/postgres\/docker\-compose\.yml\:5
 
@@ -1350,7 +1352,7 @@ Extend
 Example moves to 19-trixie for new setups; volume path already /var/lib/postgresql.
 ```
 
-postgres\:18\-alpine
+postgres
 
 Lighthouse\.EndToEndTests\/perf\/README\.md\:47
 
@@ -1360,7 +1362,7 @@ Extend
 Perf README pin moves to 19-trixie and becomes Renovate-tracked.
 ```
 
-PostgreSQL 18
+PostgreSQL
 
 docs\/Installation\/configuration\.md\:175
 
@@ -1623,13 +1625,13 @@ future Renovate behaviour changes
 ```
 
 ```text
-Renovate lookup with pins rewound one major: per dep newValue, releaseTimestamp, branchName
+Renovate lookup with pins rewound one major: per dep newValue and branchName, and the number of branches returned
 ```
 
 update\-list
 
 ```text
-Docker Hub retagging after the run
+release age: a local run without a registry token sees no releaseTimestamp; Docker Hub retagging after the run
 ```
 
 ##### Equality
@@ -1675,7 +1677,7 @@ None.
 ###### L2
 
 ```text
-When the newest Postgres major is one above the pins, every bundled-major pin gets one update to the same tag with the same releaseTimestamp and the same branchName, so they open as one PR.
+When the newest Postgres major is one above the pins, every bundled-major pin gets one update to the same tag and all land on one branch (one PR). One tag has one release age by construction, so the age is shared without being compared.
 ```
 
 Algebraic
@@ -1695,7 +1697,7 @@ pins rewound to 18-trixie, lookup mode
 ```
 
 ```text
-falsifier: one pin left on -alpine gives a different tag and timestamp
+falsifier: one pin left on -alpine gives a different tag
 ```
 
 ```text

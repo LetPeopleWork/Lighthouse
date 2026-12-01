@@ -540,7 +540,7 @@ bash -c &#x27;kind get clusters | grep -qx upgrade-path-chain-cleanup || kind cr
 <pre><code>Already refuses a publish moving 18 to 19 without pg-upgrade, a skipped major or an upgrade source that is not 18. No edit.
 </code></pre>
 
-<p>postgres:17-trixie</p>
+<p>postgres</p>
 
 <p>chart/values.yaml:64</p>
 
@@ -567,7 +567,7 @@ bash -c &#x27;kind get clusters | grep -qx upgrade-path-chain-cleanup || kind cr
 <pre><code>Existing kind harness of Story 6131 (acceptance designer owned): before chart becomes 0.1.26, majors move up one, source guard added.
 </code></pre>
 
-<p>postgres:18-trixie</p>
+<p>postgres</p>
 
 <p>chart/values-enterprise.yaml:44</p>
 
@@ -1236,7 +1236,7 @@ bash tests/platform/renovate-postgres/one-pr-per-major.sh
 <pre><code>Renovate (renovate@45.6.4, platform local) runs over a scratch copy of the candidate, once as extract and once as lookup with every bundled pin rewound one major
 </code></pre>
 
-<pre><code>Extract: the eight files each yield postgres with the chart tag; lookup: one update per pin to the chart tag, one releaseTimestamp, one branchName
+<pre><code>Extract: the eight files each yield postgres with the chart tag; lookup: one update per pin to the chart tag, all on one branchName, and Renovate returns one branch
 </code></pre>
 
 <pre><code>Leaving any pin on -alpine, or the examples compose ignored, or the perf README untracked, turns it red
@@ -1263,7 +1263,7 @@ bash tests/platform/renovate-postgres/one-pr-per-major.sh
 <pre><code>Track the perf README and values-enterprise.yaml with the existing regex managers: the pin regex matches -trixie and adds Lighthouse.EndToEndTests/perf/README.md; the postgres-bundled manager adds chart/values-enterprise.yaml.
 </code></pre>
 
-<pre><code>Oracle runs Renovate itself (pinned renovate@45.6.4 via npx) on a scratch copy of the candidate: extract mode proves every expected file yields depName postgres, datasource docker, tag equal to the chart tag; lookup mode with pins rewound one major proves one update per pin to the same tag, same releaseTimestamp and same branchName. Lives in tests/platform (no CI workflow runs it, and Renovate ignores **/tests/**). Rejected: a .github/scripts test, which ci_workflow-scripts.yml runs and so would be the CI guard the maintainer declined.
+<pre><code>Oracle runs Renovate itself (pinned renovate@45.6.4 via npx) on a scratch copy of the candidate: extract mode proves every expected file yields depName postgres, datasource docker, tag equal to the chart tag; lookup mode with pins rewound one major proves one update per pin to the same tag on one branchName, with one branch returned. Lives in tests/platform (no CI workflow runs it, and Renovate ignores **/tests/**). Rejected: a .github/scripts test, which ci_workflow-scripts.yml runs and so would be the CI guard the maintainer declined.
 </code></pre>
 
 <pre><code>Upgrade source and template constants stay maintainer edits inside the same group PR: Renovate cannot set a value to the previous value of another dep, and the existing defaults-agree step and version-guard keep them honest.
@@ -1274,7 +1274,8 @@ bash tests/platform/renovate-postgres/one-pr-per-major.sh
 
 <h5>Constraints</h5>
 
-<p>None.</p>
+<pre><code>Local-observation limit: release age is not observable in the host oracle. Renovate 45.6.4 with --platform=local and no registry token logs for the postgres pins check minimumReleaseAge, Marking 1 release(s) as pending, as they do not have a releaseTimestamp and we are running with minimumReleaseAgeBehaviour=timestamp-required (host lookup log, 2026-12-01T07:59:33Z). The hosted Renovate app does see ages (it held 19-trixie back on 2026-11-30). The oracle therefore checks same tag, one branch name and one branch returned, and states this limit in its header.
+</code></pre>
 
 <h5>Reuse</h5>
 
@@ -1314,7 +1315,7 @@ bash tests/platform/renovate-postgres/one-pr-per-major.sh
 <pre><code>Its ignorePaths include **/examples/**; override with the same list minus examples plus a rule disabling non-postgres example deps, so its docker-compose manager tracks the example.
 </code></pre>
 
-<p>postgres:19-alpine</p>
+<p>postgres</p>
 
 <p>.github/workflows/ci_verifypostgres.yml:73</p>
 
@@ -1323,7 +1324,7 @@ bash tests/platform/renovate-postgres/one-pr-per-major.sh
 <pre><code>CI database pin moves to 19-trixie.
 </code></pre>
 
-<p>postgres:19-alpine</p>
+<p>postgres</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PostgresContainerFixture.cs:9</p>
 
@@ -1332,7 +1333,7 @@ bash tests/platform/renovate-postgres/one-pr-per-major.sh
 <pre><code>Testcontainers pin moves to 19-trixie; one string literal.
 </code></pre>
 
-<p>postgres:19-alpine</p>
+<p>postgres</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/appsettings.Development.json:28</p>
 
@@ -1341,7 +1342,7 @@ bash tests/platform/renovate-postgres/one-pr-per-major.sh
 <pre><code>Local development command pin moves to 19-trixie.
 </code></pre>
 
-<p>postgres:19-alpine</p>
+<p>postgres</p>
 
 <p>Lighthouse.Backend/Create-Migration.ps1:55</p>
 
@@ -1350,7 +1351,7 @@ bash tests/platform/renovate-postgres/one-pr-per-major.sh
 <pre><code>Migration script pin moves to 19-trixie.
 </code></pre>
 
-<p>postgres:18-alpine</p>
+<p>postgres</p>
 
 <p>examples/postgres/docker-compose.yml:5</p>
 
@@ -1359,7 +1360,7 @@ bash tests/platform/renovate-postgres/one-pr-per-major.sh
 <pre><code>Example moves to 19-trixie for new setups; volume path already /var/lib/postgresql.
 </code></pre>
 
-<p>postgres:18-alpine</p>
+<p>postgres</p>
 
 <p>Lighthouse.EndToEndTests/perf/README.md:47</p>
 
@@ -1368,7 +1369,7 @@ bash tests/platform/renovate-postgres/one-pr-per-major.sh
 <pre><code>Perf README pin moves to 19-trixie and becomes Renovate-tracked.
 </code></pre>
 
-<p>PostgreSQL 18</p>
+<p>PostgreSQL</p>
 
 <p>docs/Installation/configuration.md:175</p>
 
@@ -1603,12 +1604,12 @@ bash tests/platform/renovate-postgres/one-pr-per-major.sh
 <pre><code>future Renovate behaviour changes
 </code></pre>
 
-<pre><code>Renovate lookup with pins rewound one major: per dep newValue, releaseTimestamp, branchName
+<pre><code>Renovate lookup with pins rewound one major: per dep newValue and branchName, and the number of branches returned
 </code></pre>
 
 <p>update-list</p>
 
-<pre><code>Docker Hub retagging after the run
+<pre><code>release age: a local run without a registry token sees no releaseTimestamp; Docker Hub retagging after the run
 </code></pre>
 
 <h5>Equality</h5>
@@ -1650,7 +1651,7 @@ bash tests/platform/renovate-postgres/one-pr-per-major.sh
 
 <h6>L2</h6>
 
-<pre><code>When the newest Postgres major is one above the pins, every bundled-major pin gets one update to the same tag with the same releaseTimestamp and the same branchName, so they open as one PR.
+<pre><code>When the newest Postgres major is one above the pins, every bundled-major pin gets one update to the same tag and all land on one branch (one PR). One tag has one release age by construction, so the age is shared without being compared.
 </code></pre>
 
 <p>Algebraic</p>
@@ -1668,7 +1669,7 @@ bash tests/platform/renovate-postgres/one-pr-per-major.sh
 <pre><code>pins rewound to 18-trixie, lookup mode
 </code></pre>
 
-<pre><code>falsifier: one pin left on -alpine gives a different tag and timestamp
+<pre><code>falsifier: one pin left on -alpine gives a different tag
 </code></pre>
 
 <pre><code>One real registry lookup; the domain is the closed pin list against the real Docker Hub tags.

@@ -229,7 +229,7 @@
 "B": 5,
 "D": 11,
 "E": 3,
-"F": 292,
+"F": 299,
 "K": 21,
 "L": 8,
 "P": 3,
@@ -720,7 +720,7 @@
 "decision": "Extend",
 "locator": "chart/values.yaml:64",
 "reason": "F157",
-"symbol": "postgres:17-trixie"
+"symbol": "postgres"
 },
 {
 "decision": "Reuse",
@@ -738,7 +738,7 @@
 "decision": "Extend",
 "locator": "chart/values-enterprise.yaml:44",
 "reason": "F160",
-"symbol": "postgres:18-trixie"
+"symbol": "postgres"
 },
 {
 "decision": "Extend",
@@ -853,7 +853,7 @@
 "S2": {
 "oracle": "tests/platform/renovate-postgres/one-pr-per-major.sh",
 "public_oracle": {
-"expected": "F53",
+"expected": "F293",
 "falsifier": "F54",
 "promises": [
 "P3"
@@ -961,11 +961,14 @@
 "subject": "F92"
 }
 ],
+"constraints": [
+"F295"
+],
 "decisions": [
 "F55",
 "F56",
 "F57",
-"F58",
+"F294",
 "F59",
 "F233"
 ],
@@ -1039,11 +1042,11 @@
 "kind": "Algebraic",
 "layer": "Infrastructure",
 "owner": "renovate.json",
-"statement": "F88",
+"statement": "F298",
 "treatment": {
 "cases": [
 "F89",
-"F90"
+"F299"
 ],
 "kind": "Finite",
 "reason": "F91"
@@ -1071,8 +1074,8 @@
 "result_type": "dep-list"
 },
 {
-"cannot_distinguish": "F84",
-"description": "F83",
+"cannot_distinguish": "F297",
+"description": "F296",
 "result_type": "update-list"
 }
 ],
@@ -1105,43 +1108,43 @@
 "decision": "Extend",
 "locator": ".github/workflows/ci_verifypostgres.yml:73",
 "reason": "F64",
-"symbol": "postgres:19-alpine"
+"symbol": "postgres"
 },
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PostgresContainerFixture.cs:9",
 "reason": "F65",
-"symbol": "postgres:19-alpine"
+"symbol": "postgres"
 },
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/appsettings.Development.json:28",
 "reason": "F66",
-"symbol": "postgres:19-alpine"
+"symbol": "postgres"
 },
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Create-Migration.ps1:55",
 "reason": "F67",
-"symbol": "postgres:19-alpine"
+"symbol": "postgres"
 },
 {
 "decision": "Extend",
 "locator": "examples/postgres/docker-compose.yml:5",
 "reason": "F68",
-"symbol": "postgres:18-alpine"
+"symbol": "postgres"
 },
 {
 "decision": "Extend",
 "locator": "Lighthouse.EndToEndTests/perf/README.md:47",
 "reason": "F69",
-"symbol": "postgres:18-alpine"
+"symbol": "postgres"
 },
 {
 "decision": "Extend",
 "locator": "docs/Installation/configuration.md:175",
 "reason": "F70",
-"symbol": "PostgreSQL 18"
+"symbol": "PostgreSQL"
 }
 ],
 "risks": [
@@ -1614,6 +1617,13 @@
 "F290": "an example image Renovate reads but updates only after a later config change; a lookup that returns nothing is setup_failed, not this",
 "F291": "All pin updates carry one readiness state and one branch name, and Renovate opens one branch",
 "F292": "pins missing from the lookup (the file check owns that); release timestamps are not compared because Renovate 45.6.4 reports none for docker tags, so tag equality carries ripening",
+"F293": "Extract: the eight files each yield postgres with the chart tag; lookup: one update per pin to the chart tag, all on one branchName, and Renovate returns one branch",
+"F294": "Oracle runs Renovate itself (pinned renovate@45.6.4 via npx) on a scratch copy of the candidate: extract mode proves every expected file yields depName postgres, datasource docker, tag equal to the chart tag; lookup mode with pins rewound one major proves one update per pin to the same tag on one branchName, with one branch returned. Lives in tests/platform (no CI workflow runs it, and Renovate ignores **/tests/**). Rejected: a .github/scripts test, which ci_workflow-scripts.yml runs and so would be the CI guard the maintainer declined.",
+"F295": "Local-observation limit: release age is not observable in the host oracle. Renovate 45.6.4 with --platform=local and no registry token logs for the postgres pins check minimumReleaseAge, Marking 1 release(s) as pending, as they do not have a releaseTimestamp and we are running with minimumReleaseAgeBehaviour=timestamp-required (host lookup log, 2026-12-01T07:59:33Z). The hosted Renovate app does see ages (it held 19-trixie back on 2026-11-30). The oracle therefore checks same tag, one branch name and one branch returned, and states this limit in its header.",
+"F296": "Renovate lookup with pins rewound one major: per dep newValue and branchName, and the number of branches returned",
+"F297": "release age: a local run without a registry token sees no releaseTimestamp; Docker Hub retagging after the run",
+"F298": "When the newest Postgres major is one above the pins, every bundled-major pin gets one update to the same tag and all land on one branch (one PR). One tag has one release age by construction, so the age is shared without being compared.",
+"F299": "falsifier: one pin left on -alpine gives a different tag",
 "F3": "Helm chart operator who runs helm upgrade to the new chart release gets the bundled PostgreSQL on major 19 (postgres:19-trixie), the same major CI and development already run, with the data they had on 18 still present and the application starting normally.",
 "F30": "Next Postgres major arrives as one PR instead of a split.",
 "F31": "Operator takes a backup on the 18 chart (Settings > Database Management), upgrades the chart to 19, restores that backup into the 19 database and sees their data; a fresh backup and restore also work on the 19 chart. Observed in the upgrade harness, not assumed.",
@@ -1639,12 +1649,10 @@
 "F50": "No REINDEX or collation note in the example docs; ci_chart.yml stays an optional check and the host runs the upgrade harness locally before the push.",
 "F51": "The kind harness is existing infrastructure outside the default CI suite (ci_chart.yml optional, run locally); S3 adds scenarios to it, not to any default suite.",
 "F52": "Renovate (renovate@45.6.4, platform local) runs over a scratch copy of the candidate, once as extract and once as lookup with every bundled pin rewound one major",
-"F53": "Extract: the eight files each yield postgres with the chart tag; lookup: one update per pin to the chart tag, one releaseTimestamp, one branchName",
 "F54": "Leaving any pin on -alpine, or the examples compose ignored, or the perf README untracked, turns it red",
 "F55": "Same tag, same readiness: minimumReleaseAge is judged on the tag timestamp, so every pin on the one string <major>-trixie ripens at the same instant and lands in the one Postgres group PR; this replaces the -alpine pins whose tag aged apart.",
 "F56": "Track the examples compose by un-ignoring examples only for Postgres: set ignorePaths to the config:recommended list without **/examples/**, plus a packageRule disabling every dep in examples/** except postgres, so other example images get no automerged PRs.",
 "F57": "Track the perf README and values-enterprise.yaml with the existing regex managers: the pin regex matches -trixie and adds Lighthouse.EndToEndTests/perf/README.md; the postgres-bundled manager adds chart/values-enterprise.yaml.",
-"F58": "Oracle runs Renovate itself (pinned renovate@45.6.4 via npx) on a scratch copy of the candidate: extract mode proves every expected file yields depName postgres, datasource docker, tag equal to the chart tag; lookup mode with pins rewound one major proves one update per pin to the same tag, same releaseTimestamp and same branchName. Lives in tests/platform (no CI workflow runs it, and Renovate ignores **/tests/**). Rejected: a .github/scripts test, which ci_workflow-scripts.yml runs and so would be the CI guard the maintainer declined.",
 "F59": "Upgrade source and template constants stay maintainer edits inside the same group PR: Renovate cannot set a value to the previous value of another dep, and the existing defaults-agree step and version-guard keep them honest.",
 "F6": "Chart postgres:19-trixie with upgrade source postgres:18-trixie; upgrade harness and acceptance feature moved to 18 to 19; kubernetes docs; Renovate config plus pin alignment to <major>-trixie; Renovate tracking of examples compose and perf README.",
 "F60": "Postgres group rule already groups datasource docker depName postgres with automerge false.",
@@ -1672,15 +1680,11 @@
 "F80": "Oracle reports setup_failed, never a pass",
 "F81": "Renovate extract: per file, the postgres deps with currentValue, datasource, depType",
 "F82": "future Renovate behaviour changes",
-"F83": "Renovate lookup with pins rewound one major: per dep newValue, releaseTimestamp, branchName",
-"F84": "Docker Hub retagging after the run",
 "F85": "Every Renovate-extracted postgres dep except the chart upgrade source has the tag of chart postgresql.image, and the set of files yielding one is exactly: chart/values.yaml, chart/values-enterprise.yaml, ci_verifypostgres.yml, PostgresContainerFixture.cs, appsettings.Development.json, Create-Migration.ps1, examples/postgres/docker-compose.yml, perf/README.md.",
 "F86": "candidate tree, extract mode",
 "F87": "The pin set is a closed list of eight files.",
-"F88": "When the newest Postgres major is one above the pins, every bundled-major pin gets one update to the same tag with the same releaseTimestamp and the same branchName, so they open as one PR.",
 "F89": "pins rewound to 18-trixie, lookup mode",
 "F9": "Automatic REINDEX or data migration tooling for compose volumes created on alpine; only a docs note is under discussion (Open question).",
-"F90": "falsifier: one pin left on -alpine gives a different tag and timestamp",
 "F91": "One real registry lookup; the domain is the closed pin list against the real Docker Hub tags.",
 "F92": "Next major as one Renovate PR",
 "F93": "No pin outside the one tag; extract oracle",
