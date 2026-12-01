@@ -351,3 +351,29 @@ Test-writing skill last lines, read in full mode, fresh: `End of SKILL.md` and `
   anyway (pick-up note added to its brief, slice-19).
 - **S05b test-time warning** (`RepositoryConditionLookupOnBothProvidersTests` 35.4 s against the 34 s class budget):
   left as is.
+
+## Resume — held 2026-12-01 22:30, before the finalize push
+
+Pushed and green on main: S1 to S5 and Bug #6746 (`57ea13aa4`, CI 46736809528; Bug #6746 Closed). Local, not
+pushed (6 commits): the candidate rework (`862a4b25e`: the by-hand forecast flag travels with its run; the Work
+Items rule names its four Organisation set-up contracts), the S1 to S4 oracle re-approvals, the accepted
+whole-candidate review, and the examination record. Full backend gates green on `7953d6f3e` (17,177 passed).
+
+Next, in order:
+1. EXAMINE closed with the derived outcome rejected, on one expectation defect: E7 claims a connection used by one
+   Team can still be deleted (it answers 409). nwdes keeps published rows append-only, so the examiner removes E7
+   (its verdict is now unmet expectation_defect) and adds a new row: "Deleting a connection used by two or more
+   teams or portfolios answers the documented 409, not a server error." Then re-examine: that row is met by the
+   examiner's observation of the connection controller (two Teams and two Portfolios answer a conflict). E1 to E4,
+   E6 and E8 carry the maintainer's observation-gap waivers. The examiner's accepted close needs the maintainer's
+   explicit OK each time (the permission classifier blocks it otherwise).
+2. Finalize commit: `ARCHITECTURE.md` §4 (Organisation set-up row: other contexts reach Teams and Portfolios only
+   through `IUnitReader`/`IUnitStore`, and start a refresh through `IUnitRefresh`), §7 (the edit path applies the
+   token through `IUnitStore.ApplyConcurrencyTokenForEdit`), §8 (one line on the unit ports and their guard), and
+   `docs/evolution/story-6371-s05c-unit-ports/evolution.md` with the finalize checklist.
+3. Rebase if main moved, gates, push, Story 6371 → Resolved, then Closed on green CI.
+4. Then S05h B2 #6735 (check readiness first), then hold for 6474 feature D.
+
+Follow-ups to raise: the queue keeps only the newest parked follow-up while a forecast runs, so a later automatic
+request can replace a parked by-hand one (queue owner); `WorkItemService.cs:122` fetch-fingerprint save has no test
+that reads it back (mutation survivor).
