@@ -143,5 +143,11 @@ namespace Lighthouse.Backend.Models.UsageData
         /// not which level, not the old or the new words.
         /// </summary>
         LevelRenamed = 34,
+
+        /// <summary>
+        /// A System Admin removed the empty level above the Teams under Organization, Structure &amp; terms. It carries
+        /// nothing: not which level, not how it was called.
+        /// </summary>
+        LevelRemoved = 35,
     }
 }

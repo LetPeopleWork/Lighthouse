@@ -6,5 +6,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
         Task<LevelWriteOutcome> Rename(string level, LevelNames names);
 
         Task<LevelWriteOutcome> DismissTypeOnBothLevels(int connectionId, string type);
+
+        Task<LevelWriteOutcome> RemoveLevelAbove();
+
+        Task<LevelWriteOutcome> AddLevelAbove();
     }
 }

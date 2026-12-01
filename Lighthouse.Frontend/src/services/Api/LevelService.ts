@@ -18,6 +18,10 @@ export interface ILevelService extends IUpgradeNotesService {
 	getLevels(): Promise<ILevel[]>;
 	/** Renames the level with the stored key `level` (Team, Portfolio) to the four names given. */
 	renameLevel(level: string, names: ILevelNames): Promise<void>;
+	/** Removes the level above the one where the work is done; it must hold no unit. */
+	removeLevelAbove(): Promise<void>;
+	/** Adds the level above the one where the work is done back, in its seeded words. */
+	addLevelAbove(): Promise<void>;
 }
 
 export class LevelService extends BaseApiService implements ILevelService {
@@ -35,6 +39,18 @@ export class LevelService extends BaseApiService implements ILevelService {
 				names,
 			);
 		});
+	}
+
+	public removeLevelAbove(): Promise<void> {
+		return Promise.reject(
+			new Error("Removing the level above is not available yet."),
+		);
+	}
+
+	public addLevelAbove(): Promise<void> {
+		return Promise.reject(
+			new Error("Adding the level above is not available yet."),
+		);
 	}
 
 	public getUpgradeNotes(): Promise<IUpgradeNotes> {

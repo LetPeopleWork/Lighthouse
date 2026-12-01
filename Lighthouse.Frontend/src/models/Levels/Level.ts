@@ -3,7 +3,9 @@ import { z } from "zod";
 /**
  * One level of the organisation's structure, in the words the organisation gave its unit and its item.
  * `level` is the stored key (Team, Portfolio) a later write addresses the level by; `ordinal` is 1 for the
- * level where the work is done and 2 for the level that groups it.
+ * level where the work is done and 2 for the level that groups it. `unitCount` is how many units the level
+ * holds; a level is removed only while it holds none. It is optional because a reader that only
+ * needs a level's names, such as the rename dialog, is handed a level without one.
  */
 export const LevelSchema = z.object({
 	level: z.string(),
@@ -12,6 +14,7 @@ export const LevelSchema = z.object({
 	unitPlural: z.string(),
 	itemSingular: z.string(),
 	itemPlural: z.string(),
+	unitCount: z.number().int().nonnegative().optional(),
 });
 
 export type ILevel = z.infer<typeof LevelSchema>;

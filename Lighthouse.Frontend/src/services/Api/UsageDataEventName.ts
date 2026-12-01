@@ -41,6 +41,7 @@ export const UsageDataEventName = {
 	WithinSleHorizonSwitched: "WithinSleHorizonSwitched",
 	FeatureListSearched: "FeatureListSearched",
 	LevelRenamed: "LevelRenamed",
+	LevelRemoved: "LevelRemoved",
 } as const;
 
 export type UsageDataEventName =

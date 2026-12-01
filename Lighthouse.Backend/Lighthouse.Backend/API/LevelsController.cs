@@ -26,6 +26,12 @@ namespace Lighthouse.Backend.API
 
         internal const string LevelChangedMeanwhileCode = "level-changed-meanwhile";
 
+        internal const string LevelHoldsUnitsCode = "level-holds-units";
+
+        internal const string LevelExistsCode = "level-exists";
+
+        internal const string LeafLevelCannotBeRemovedCode = "leaf-level-cannot-be-removed";
+
         private readonly IOrganisationStructureQuery structureQuery = structureQuery ?? throw new ArgumentNullException(nameof(structureQuery));
 
         private readonly ILevelAdministration levelAdministration = levelAdministration ?? throw new ArgumentNullException(nameof(levelAdministration));
@@ -34,15 +40,77 @@ namespace Lighthouse.Backend.API
         [HttpGet]
         public async Task<ActionResult<IReadOnlyList<LevelView>>> GetLevels(CancellationToken cancellationToken)
         {
-            var read = await structureQuery.Structure(cancellationToken);
-            return read switch
+            var levels = await LevelsHeld(cancellationToken);
+            return levels is null ? NotBuilt() : Ok(levels);
+        }
+
+        [HttpDelete("{level}")]
+        [RbacGuard(RbacGuardRequirement.SystemAdmin)]
+        public async Task<ActionResult> RemoveLevel(string level, CancellationToken cancellationToken)
+        {
+            var levels = await LevelsHeld(cancellationToken);
+            if (levels is null)
             {
-                StructureRead.Migrated migrated => Ok(migrated.Structure.Levels),
-                _ => this.RefusedWithCode(
-                    StatusCodes.Status503ServiceUnavailable,
-                    NotBuiltCode,
-                    "The levels are not built yet.",
-                    "The levels are built by a start-up step that has not run yet. Restart Lighthouse and let it start up completely; the levels are there once it has."),
+                return NotBuilt();
+            }
+
+            var leaf = levels.MinBy(held => held.Ordinal)!;
+            if (string.Equals(level, leaf.Level, StringComparison.Ordinal))
+            {
+                return this.RefusedWithCode(
+                    StatusCodes.Status400BadRequest,
+                    LeafLevelCannotBeRemovedCode,
+                    $"Level {level} cannot be removed.",
+                    "The level where the work is done cannot be removed.");
+            }
+
+            if (!levels.Any(held => held != leaf && string.Equals(held.Level, level, StringComparison.Ordinal)))
+            {
+                return NoLevelAboveToRemove(leaf);
+            }
+
+            var outcome = await levelAdministration.RemoveLevelAbove();
+            return outcome switch
+            {
+                LevelWriteOutcome.Done => NoContent(),
+                LevelWriteOutcome.NotFound => NoLevelAboveToRemove(leaf),
+                LevelWriteOutcome.StillHoldsUnits holding => this.RefusedWithCode(
+                    StatusCodes.Status409Conflict,
+                    LevelHoldsUnitsCode,
+                    $"Level {level} still holds units.",
+                    $"Delete the {holding.Count} {holding.UnitPlural} first to remove this level."),
+                LevelWriteOutcome.ChangedMeanwhile => LevelsChangedMeanwhile(),
+                _ => throw new InvalidOperationException($"Removing level {level} answered {outcome}, which a removal never answers."),
+            };
+        }
+
+        [HttpPost]
+        [RbacGuard(RbacGuardRequirement.SystemAdmin)]
+        public async Task<ActionResult<LevelView>> AddLevel(CancellationToken cancellationToken)
+        {
+            var levels = await LevelsHeld(cancellationToken);
+            if (levels is null)
+            {
+                return NotBuilt();
+            }
+
+            var leaf = levels.MinBy(held => held.Ordinal)!;
+            var outcome = await levelAdministration.AddLevelAbove();
+            return outcome switch
+            {
+                LevelWriteOutcome.Done => await TheAddedLevel(leaf, cancellationToken),
+                LevelWriteOutcome.NotFound => this.RefusedWithCode(
+                    StatusCodes.Status404NotFound,
+                    LevelNotFoundCode,
+                    $"There is no level {leaf.UnitPlural} to add a level above.",
+                    "Read the levels with GET api/latest/levels; a level is added above the level where the work is done."),
+                LevelWriteOutcome.AlreadyThere => this.RefusedWithCode(
+                    StatusCodes.Status409Conflict,
+                    LevelExistsCode,
+                    "The level was not added.",
+                    $"The level above {leaf.UnitPlural} exists already."),
+                LevelWriteOutcome.ChangedMeanwhile => LevelsChangedMeanwhile(),
+                _ => throw new InvalidOperationException($"Adding a level answered {outcome}, which an add never answers."),
             };
         }
 
@@ -73,6 +141,37 @@ namespace Lighthouse.Backend.API
                 _ => throw new InvalidOperationException($"Renaming level {level} answered {outcome}, which a rename never answers."),
             };
         }
+
+        private async Task<IReadOnlyList<LevelView>?> LevelsHeld(CancellationToken cancellationToken)
+            => await structureQuery.Structure(cancellationToken) is StructureRead.Migrated migrated ? migrated.Structure.Levels : null;
+
+        private async Task<ActionResult<LevelView>> TheAddedLevel(LevelView leaf, CancellationToken cancellationToken)
+        {
+            var added = (await LevelsHeld(cancellationToken))?.FirstOrDefault(held => held.Ordinal > leaf.Ordinal)
+                ?? throw new InvalidOperationException("Adding a level answered Done, but the levels read holds no level above the one where the work is done.");
+            return CreatedAtAction(nameof(GetLevels), added);
+        }
+
+        private ObjectResult NotBuilt()
+            => this.RefusedWithCode(
+                StatusCodes.Status503ServiceUnavailable,
+                NotBuiltCode,
+                "The levels are not built yet.",
+                "The levels are built by a start-up step that has not run yet. Restart Lighthouse and let it start up completely; the levels are there once it has.");
+
+        private ObjectResult NoLevelAboveToRemove(LevelView leaf)
+            => this.RefusedWithCode(
+                StatusCodes.Status404NotFound,
+                LevelNotFoundCode,
+                "The level was not removed.",
+                $"There is no level above {leaf.UnitPlural} to remove.");
+
+        private ObjectResult LevelsChangedMeanwhile()
+            => this.RefusedWithCode(
+                StatusCodes.Status409Conflict,
+                LevelChangedMeanwhileCode,
+                "The levels were not changed.",
+                "Someone changed the levels meanwhile. Load them again and retry.");
 
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         [HttpGet("upgrade-notes")]

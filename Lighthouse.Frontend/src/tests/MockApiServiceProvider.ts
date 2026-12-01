@@ -187,6 +187,7 @@ export const createMockLevelService = (): ILevelService => {
 				unitPlural: "Teams",
 				itemSingular: "Work Item",
 				itemPlural: "Work Items",
+				unitCount: 0,
 			},
 			{
 				level: "Portfolio",
@@ -195,6 +196,7 @@ export const createMockLevelService = (): ILevelService => {
 				unitPlural: "Portfolios",
 				itemSingular: "Feature",
 				itemPlural: "Features",
+				unitCount: 0,
 			},
 		]),
 		getUpgradeNotes: vi
@@ -202,6 +204,8 @@ export const createMockLevelService = (): ILevelService => {
 			.mockResolvedValue({ needsItemTypes: [], typesOnBothLevels: [] }),
 		dismissTypeOnBothLevels: vi.fn().mockResolvedValue(undefined),
 		renameLevel: vi.fn().mockResolvedValue(undefined),
+		removeLevelAbove: vi.fn().mockResolvedValue(undefined),
+		addLevelAbove: vi.fn().mockResolvedValue(undefined),
 	};
 };
 
