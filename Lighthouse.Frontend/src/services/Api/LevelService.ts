@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { type ILevel, LevelSchema } from "../../models/Levels/Level";
+import type { ILevelNames } from "../../models/Levels/LevelNames";
 import {
 	type IUpgradeNotes,
 	UpgradeNotesSchema,
@@ -16,10 +17,7 @@ export interface IUpgradeNotesService {
 export interface ILevelService extends IUpgradeNotesService {
 	getLevels(): Promise<ILevel[]>;
 	/** Renames the level with the stored key `level` (Team, Portfolio) to the four names given. */
-	renameLevel(
-		level: string,
-		names: Omit<ILevel, "level" | "ordinal">,
-	): Promise<void>;
+	renameLevel(level: string, names: ILevelNames): Promise<void>;
 }
 
 export class LevelService extends BaseApiService implements ILevelService {
@@ -30,11 +28,13 @@ export class LevelService extends BaseApiService implements ILevelService {
 		});
 	}
 
-	public renameLevel(
-		_level: string,
-		_names: Omit<ILevel, "level" | "ordinal">,
-	): Promise<void> {
-		return Promise.reject(new Error("Renaming a level is not built yet."));
+	public renameLevel(level: string, names: ILevelNames): Promise<void> {
+		return this.withErrorHandling(async () => {
+			await this.apiService.put(
+				`/levels/${encodeURIComponent(level)}/names`,
+				names,
+			);
+		});
 	}
 
 	public getUpgradeNotes(): Promise<IUpgradeNotes> {

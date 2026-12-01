@@ -137,5 +137,11 @@ namespace Lighthouse.Backend.Models.UsageData
         /// not which list, not which Team or Portfolio, not the text or its length, not how many Features matched.
         /// </summary>
         FeatureListSearched = 33,
+
+        /// <summary>
+        /// A System Admin renamed a level's unit and item under Organization, Structure &amp; terms. It carries nothing:
+        /// not which level, not the old or the new words.
+        /// </summary>
+        LevelRenamed = 34,
     }
 }

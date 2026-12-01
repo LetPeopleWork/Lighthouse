@@ -40,7 +40,7 @@ export const TerminologyConfiguration: React.FC<
 			setLoading(true);
 			setError(null);
 			const data = await terminologyService.getAllTerminology();
-			setTerminology(data);
+			setTerminology(data.filter((term) => !term.namesALevel));
 		} catch (error) {
 			setError("Failed to load terminology configuration");
 			console.error("Error loading terminology:", error);

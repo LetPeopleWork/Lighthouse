@@ -8,11 +8,12 @@ using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
 {
-    /// <summary>Once the levels exist, the eight words that name them are read from and written to the levels as well as their rows.</summary>
+    /// <summary>Once the levels exist, the eight words that name them are read from the levels, and Terminology refuses to change them.</summary>
     [TestFixture]
     public class TerminologyServiceWithLevelsTest
     {
         private static readonly string[] TheEightKeys = ["team", "teams", "workItem", "workItems", "portfolio", "portfolios", "feature", "features"];
+        private static readonly string[] TheRefusedKeys = ["features", "team"];
         private static readonly string[] TheLevelWordsAfterTheTeam = ["Crews", "Job", "Jobs", "Fleet", "Fleets", "Voyage", "Voyages"];
 
         private List<TerminologyEntry> rows = null!;
@@ -52,6 +53,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
                 Assert.That(answered[1].Value, Is.EqualTo("Crew"), "an empty row is answered with the word its level holds, so a rename of the level shows");
                 Assert.That(answered[1].DefaultValue, Is.EqualTo("Default team"));
                 Assert.That(answered.Skip(2).Select(entry => entry.Value), Is.EqualTo(TheLevelWordsAfterTheTeam));
+                Assert.That(answered.Select(entry => entry.NamesALevel), Is.EqualTo(TheEightKeys.Select(_ => true).Prepend(false)));
             }
         }
 
@@ -66,22 +68,20 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         }
 
         [Test]
-        public async Task An_update_writes_the_row_and_renames_the_level()
+        public async Task An_update_holding_words_that_name_a_level_is_refused_naming_them_and_saves_nothing()
         {
             TheLevelsAre(Levels());
-            OrganisationStructure? saved = null;
-            structureStore.Setup(store => store.Save(It.IsAny<OrganisationStructure>(), It.IsAny<CancellationToken>()))
-                .Callback<OrganisationStructure, CancellationToken>((structure, _) => saved = structure).Returns(Task.CompletedTask);
 
-            await new TerminologyService(repository.Object, structureStore.Object).UpdateTerminology([new TerminologyEntry { Key = "team", Value = "Squad" }]);
+            var outcome = await new TerminologyService(repository.Object, structureStore.Object).UpdateTerminology(
+                [new TerminologyEntry { Key = "features", Value = "Outcomes" }, new TerminologyEntry { Key = "wip", Value = "Load" }, new TerminologyEntry { Key = "team", Value = "Squad" }]);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(rows[0].Value, Is.EqualTo("Squad"));
-                Assert.That(saved, Is.Not.Null);
-                Assert.That(TerminologyWords.Of(saved!).Team, Is.EqualTo(new TermPair("Squad", "Crews")));
-                Assert.That(TerminologyWords.Of(saved!).Feature, Is.EqualTo(new TermPair("Voyage", "Voyages")));
-                repository.Verify(r => r.Save(), Times.Once);
+                Assert.That(outcome, Is.InstanceOf<TerminologyUpdateOutcome.KeysNameALevel>());
+                Assert.That((outcome as TerminologyUpdateOutcome.KeysNameALevel)?.Keys, Is.EqualTo(TheRefusedKeys));
+                Assert.That(rows.Select(row => row.Value), Is.EqualTo(TheEightKeys.Select(key => $"Row {key}")));
+                repository.Verify(r => r.Save(), Times.Never);
+                structureStore.Verify(store => store.Save(It.IsAny<OrganisationStructure>(), It.IsAny<CancellationToken>()), Times.Never);
             }
         }
 
@@ -90,28 +90,14 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         {
             TheLevelsAre(null);
 
-            await new TerminologyService(repository.Object, structureStore.Object).UpdateTerminology([new TerminologyEntry { Key = "team", Value = "Squad" }]);
+            var outcome = await new TerminologyService(repository.Object, structureStore.Object).UpdateTerminology([new TerminologyEntry { Key = "team", Value = "Squad" }]);
 
             using (Assert.EnterMultipleScope())
             {
+                Assert.That(outcome, Is.InstanceOf<TerminologyUpdateOutcome.Updated>());
                 Assert.That(rows[0].Value, Is.EqualTo("Squad"));
                 structureStore.Verify(store => store.Save(It.IsAny<OrganisationStructure>(), It.IsAny<CancellationToken>()), Times.Never);
                 repository.Verify(r => r.Save(), Times.Once);
-            }
-        }
-
-        [Test]
-        public async Task An_update_that_would_leave_a_level_without_a_word_is_refused_and_saves_nothing()
-        {
-            TheLevelsAre(Levels());
-            rows[0].DefaultValue = "";
-
-            await Assert.ThatAsync(() => new TerminologyService(repository.Object, structureStore.Object).UpdateTerminology([new TerminologyEntry { Key = "team", Value = "" }]), Throws.InvalidOperationException.With.Message.Contains("Renaming the levels from Terminology was refused").And.Message.Contains("UnitSingular").And.Message.Contains("start the application again so the Terminology seeder restores it"));
-
-            using (Assert.EnterMultipleScope())
-            {
-                structureStore.Verify(store => store.Save(It.IsAny<OrganisationStructure>(), It.IsAny<CancellationToken>()), Times.Never);
-                repository.Verify(r => r.Save(), Times.Never);
             }
         }
     }

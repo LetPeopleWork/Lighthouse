@@ -73,43 +73,21 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         }
 
         [Test]
-        public void An_entry_changes_only_its_own_word_and_a_blank_one_takes_its_default()
+        public void Each_level_names_its_own_four_keys()
         {
-            foreach (var key in TheEightKeys)
-            {
-                var changed = Words().With(Entry(key, "New"));
-                var blank = Words().With(Entry(key, "", "Seeded"));
-
-                using (Assert.EnterMultipleScope())
-                {
-                    foreach (var other in TheEightKeys)
-                    {
-                        var expected = other == key ? "New" : Words().WordFor(other);
-                        Assert.That(changed.WordFor(other), Is.EqualTo(expected), $"{key} changed {other}");
-                    }
-                    Assert.That(blank.WordFor(key), Is.EqualTo("Seeded"), key);
-                }
-            }
-        }
-
-        [Test]
-        public void An_entry_that_names_no_level_changes_nothing()
-        {
-            Assert.That(Words().With(Entry("wip", "Load")), Is.EqualTo(Words()));
-        }
-
-        [Test]
-        public void The_words_rename_both_levels_of_a_structure()
-        {
-            var structure = new TerminologyWords(new TermPair("A", "As"), new TermPair("B", "Bs"), new TermPair("C", "Cs"), new TermPair("D", "Ds")).SeedTheStructure();
-
-            var outcomes = Words().RenameTheLevelsOf(structure);
-
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(outcomes, Is.EqualTo(new RenameOutcome[] { new RenameOutcome.Renamed(LevelId.Team), new RenameOutcome.Renamed(LevelId.Portfolio) }));
-                Assert.That(TerminologyWords.Of(structure), Is.EqualTo(Words()));
+                Assert.That(TerminologyWords.KeysOf(LevelId.Team), Is.EqualTo(TheEightKeys[..4]));
+                Assert.That(TerminologyWords.KeysOf(LevelId.Portfolio), Is.EqualTo(TheEightKeys[4..]));
             }
+        }
+
+        [Test]
+        public void A_level_the_organisation_does_not_have_has_no_keys()
+        {
+            var refusal = Assert.Throws<ArgumentOutOfRangeException>(() => TerminologyWords.KeysOf(new LevelId("Epic")));
+
+            Assert.That(refusal!.Message, Does.Contain("Epic"));
         }
     }
 }

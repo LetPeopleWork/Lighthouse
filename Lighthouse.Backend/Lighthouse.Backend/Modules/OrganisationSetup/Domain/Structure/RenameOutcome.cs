@@ -10,7 +10,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
 
         public sealed record LevelNotFound(LevelId Level) : RenameOutcome;
 
-        /// <param name="Field">Which of the four names is empty.</param>
-        public sealed record NameMissing(LevelId Level, string Field) : RenameOutcome;
+        /// <param name="Fields">Every one of the four names left empty or blank, in the order UnitSingular, UnitPlural, ItemSingular, ItemPlural.</param>
+        public sealed record NameMissing(LevelId Level, IReadOnlyList<string> Fields) : RenameOutcome;
     }
 }

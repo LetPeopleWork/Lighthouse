@@ -6,12 +6,13 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 {
     /// <summary>
-    /// Terminology, with the eight words that name the levels read from and written to the levels once the upgrade
-    /// has built them. Their old rows are still written, so a previous release rolled back to shows the same words.
+    /// Terminology, with the eight words that name the levels answered from the levels once the upgrade has built
+    /// them. Those words are changed by renaming a level, which also writes their rows, so a previous release rolled
+    /// back to shows the same words; here they are refused.
     /// </summary>
     /// <remarks>
-    /// The structure store is optional only because some compositions register Terminology without the levels; there
-    /// the eight words come from their rows, as before the upgrade.
+    /// The structure store is optional only because some compositions register Terminology without the levels; there,
+    /// and before the upgrade has built the levels, the eight words are Terminology's own rows, as before the upgrade.
     /// </remarks>
     public class TerminologyService(IRepository<TerminologyEntry> repository, IOrganisationStructureStore? structureStore = null) : ITerminologyService
     {
@@ -26,32 +27,19 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 
         public async Task<TerminologyUpdateOutcome> UpdateTerminology(IEnumerable<TerminologyEntry> terminology)
         {
+            var entries = terminology.ToList();
             var structure = structureStore is null ? null : await structureStore.Load(CancellationToken.None);
-            var words = structure is null ? null : TerminologyWords.Of(structure);
-
-            foreach (var entry in terminology)
+            var keysNamingALevel = structure is null ? [] : entries.Select(entry => entry.Key).Where(TerminologyWords.NamesALevel).ToList();
+            if (keysNamingALevel.Count > 0)
             {
-                var existing = repository.GetByPredicate(e => e.Key == entry.Key);
-                if (existing != null)
-                {
-                    existing.Value = entry.Value;
-                    words = words?.With(existing);
-                }
-
-                // We do not support adding new entries through this method.
+                return new TerminologyUpdateOutcome.KeysNameALevel(keysNamingALevel);
             }
 
-            if (structure is not null && words is not null)
+            foreach (var entry in entries)
             {
-                var refused = words.RenameTheLevelsOf(structure).Where(outcome => outcome is not RenameOutcome.Renamed).ToList();
-                if (refused.Count > 0)
-                {
-                    throw new InvalidOperationException(
-                        $"Renaming the levels from Terminology was refused: {string.Join(", ", refused)}. An empty word falls back to its default, "
-                        + "so this means a Terminology row has no default word; start the application again so the Terminology seeder restores it.");
-                }
-
-                await structureStore!.Save(structure, CancellationToken.None);
+                // An entry with an unknown key is ignored: Terminology holds the words its seeder wrote, and no others.
+                var existing = repository.GetByPredicate(e => e.Key == entry.Key);
+                existing?.Value = entry.Value;
             }
 
             await repository.Save();
@@ -62,19 +50,16 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
         private OrganisationStructure? LoadTheStructure()
             => structureStore?.Load(CancellationToken.None).GetAwaiter().GetResult();
 
-        // The level holds the word in use, also where the row was left empty, so a rename of the level shows. A word
-        // still at its default is answered empty, as before the levels existed, because screens read empty as "use
-        // the default word".
+        // The level holds the word in use, also where the row was left empty or holds another word, so a rename of
+        // the level shows.
         private static TerminologyEntry AnsweredFrom(TerminologyEntry entry, TerminologyWords? words) => new()
         {
             Id = entry.Id,
             Key = entry.Key,
             Description = entry.Description,
             DefaultValue = entry.DefaultValue,
-            Value = words is null ? entry.Value : AnsweredWord(words.WordFor(entry.Key), entry.DefaultValue),
+            Value = words is null ? entry.Value : entry.ValueRendering(words.WordFor(entry.Key)),
+            NamesALevel = true,
         };
-
-        private static string AnsweredWord(string levelWord, string defaultWord)
-            => string.Equals(levelWord, defaultWord, StringComparison.Ordinal) ? string.Empty : levelWord;
     }
 }

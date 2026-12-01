@@ -2,7 +2,9 @@ using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Platform.Seeding;
@@ -115,12 +117,13 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
         }
 
         [Test]
-        public async Task Renaming_through_Terminology_after_the_upgrade_lands_on_the_level([Values] Database database)
+        public async Task Renaming_the_levels_after_the_upgrade_lands_on_the_levels_and_on_Terminology([Values] Database database)
         {
             await using var installation = await GivenAnUpgradedInstallation(database);
             var before = TheEightWordsAsTerminologyAnswers(installation);
 
-            await WhenTerminologyIsUpdated(installation, ("team", "Crew"), ("teams", "Crews"), ("feature", "Outcome"), ("features", "Outcomes"));
+            await WhenALevelIsRenamed(installation, "Team", new LevelNames("Crew", "Crews", "Work Item", "Work Items"));
+            await WhenALevelIsRenamed(installation, "Portfolio", new LevelNames("Initiative", "Initiatives", "Outcome", "Outcomes"));
 
             await ThenTheLevelsAre(installation,
                 new LevelView("Team", 1, "Crew", "Crews", "Work Item", "Work Items"),
@@ -171,11 +174,12 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
             }
         }
 
-        private static async Task WhenTerminologyIsUpdated(Installation installation, params (string Key, string Value)[] words)
+        private static async Task WhenALevelIsRenamed(Installation installation, string level, LevelNames names)
         {
             using var scope = installation.Services.CreateScope();
-            await scope.ServiceProvider.GetRequiredService<ITerminologyService>()
-                .UpdateTerminology([.. words.Select(word => new TerminologyEntry { Key = word.Key, Value = word.Value })]);
+            var outcome = await scope.ServiceProvider.GetRequiredService<ILevelAdministration>().Rename(level, names);
+
+            Assert.That(outcome, Is.InstanceOf<LevelWriteOutcome.Done>(), $"Renaming level {level} to {names} on {installation.Database} answered {outcome}.");
         }
 
         private static async Task ThenTheLevelsAre(Installation installation, params LevelView[] expected)
@@ -347,6 +351,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
                 services.AddScoped<TerminologySeeder>();
                 services.AddScoped<ITerminologyService, TerminologyService>();
                 services.AddOrganisationStructure();
+                services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
 
                 var provider = services.BuildServiceProvider();
                 using (var scope = provider.CreateScope())

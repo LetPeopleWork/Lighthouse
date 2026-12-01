@@ -113,7 +113,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Structure
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(outcome, Is.EqualTo(new RenameOutcome.NameMissing(LevelId.Team, field)));
+                Assert.That(outcome, Is.InstanceOf<RenameOutcome.NameMissing>());
+                Assert.That((outcome as RenameOutcome.NameMissing)?.Fields, Is.EqualTo(new[] { field }));
                 Assert.That(structure.Levels[0].UnitName, Is.EqualTo(Squad));
                 Assert.That(structure.Levels[0].ItemName, Is.EqualTo(Ticket));
             }

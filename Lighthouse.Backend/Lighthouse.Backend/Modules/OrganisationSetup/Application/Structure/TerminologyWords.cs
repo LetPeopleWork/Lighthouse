@@ -20,7 +20,24 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
 
         private static readonly string[] TheEightKeys = [TeamKey, TeamsKey, WorkItemKey, WorkItemsKey, PortfolioKey, PortfoliosKey, FeatureKey, FeaturesKey];
 
+        private static readonly string[] TheKeysOfLevelOne = [TeamKey, TeamsKey, WorkItemKey, WorkItemsKey];
+
+        private static readonly string[] TheKeysOfLevelTwo = [PortfolioKey, PortfoliosKey, FeatureKey, FeaturesKey];
+
         public static bool NamesALevel(string key) => TheEightKeys.Contains(key, StringComparer.Ordinal);
+
+        /// <summary>The four keys whose Terminology rows name the given level, its unit and its item.</summary>
+        public static IReadOnlyList<string> KeysOf(LevelId level)
+        {
+            if (level == LevelId.Team)
+            {
+                return TheKeysOfLevelOne;
+            }
+
+            return level == LevelId.Portfolio
+                ? TheKeysOfLevelTwo
+                : throw new ArgumentOutOfRangeException(nameof(level), level.Key, $"Only the levels {LevelId.Team.Key} and {LevelId.Portfolio.Key} have Terminology rows.");
+        }
 
         public static TerminologyWords From(IEnumerable<TerminologyEntry> entries)
         {
@@ -61,23 +78,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             FeaturesKey => Feature.Plural,
             _ => throw new ArgumentOutOfRangeException(nameof(key), key, $"Only the keys [{string.Join(", ", TheEightKeys)}] name a level; ask NamesALevel first."),
         };
-
-        /// <summary>These words with the given entries applied; an entry left empty takes its default word.</summary>
-        public TerminologyWords With(TerminologyEntry entry) => entry.Key switch
-        {
-            TeamKey => this with { Team = Team with { Singular = WordOf(entry) } },
-            TeamsKey => this with { Team = Team with { Plural = WordOf(entry) } },
-            WorkItemKey => this with { WorkItem = WorkItem with { Singular = WordOf(entry) } },
-            WorkItemsKey => this with { WorkItem = WorkItem with { Plural = WordOf(entry) } },
-            PortfolioKey => this with { Portfolio = Portfolio with { Singular = WordOf(entry) } },
-            PortfoliosKey => this with { Portfolio = Portfolio with { Plural = WordOf(entry) } },
-            FeatureKey => this with { Feature = Feature with { Singular = WordOf(entry) } },
-            FeaturesKey => this with { Feature = Feature with { Plural = WordOf(entry) } },
-            _ => this,
-        };
-
-        public IReadOnlyList<RenameOutcome> RenameTheLevelsOf(OrganisationStructure structure)
-            => [structure.Rename(LevelId.Team, Team, WorkItem), structure.Rename(LevelId.Portfolio, Portfolio, Feature)];
 
         public OrganisationStructure SeedTheStructure() => OrganisationStructure.Seed(Team, WorkItem, Portfolio, Feature);
 

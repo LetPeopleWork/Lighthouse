@@ -15,6 +15,8 @@ namespace Lighthouse.Backend.API
     [Authorize]
     public class TerminologyController(ITerminologyService terminologyService) : ControllerBase
     {
+        internal const string KeyOnLevelCode = "terminology-key-on-level";
+
         private readonly ITerminologyService terminologyService = terminologyService ?? throw new ArgumentNullException(nameof(terminologyService));
 
         [SignedInOnly("The terms every screen renders, the same for everybody and not specific to any Team or Portfolio.")]
@@ -30,8 +32,18 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public async Task<ActionResult> UpdateTerminology([FromBody] IEnumerable<TerminologyEntry> terminology)
         {
-            await terminologyService.UpdateTerminology(terminology);
-            return Ok();
+            var outcome = await terminologyService.UpdateTerminology(terminology);
+            return outcome switch
+            {
+                TerminologyUpdateOutcome.KeysNameALevel refused => this.RefusedWithCode(
+                    StatusCodes.Status400BadRequest,
+                    KeyOnLevelCode,
+                    $"The words {string.Join(", ", refused.Keys)} name a level, so Terminology does not change them; nothing of the request was saved.",
+                    $"Remove {string.Join(", ", refused.Keys)} from the request and send it again. Rename a level with PUT api/latest/levels/{{level}}/names, "
+                    + "or under Organization, Structure & terms."),
+                TerminologyUpdateOutcome.Updated => Ok(),
+                _ => throw new InvalidOperationException($"Updating Terminology answered {outcome}, which an update never answers."),
+            };
         }
     }
 }

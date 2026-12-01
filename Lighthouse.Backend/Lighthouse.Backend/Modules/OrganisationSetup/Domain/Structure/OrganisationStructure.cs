@@ -39,13 +39,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
                 return new RenameOutcome.LevelNotFound(level);
             }
 
-            var missing = MissingName(unitName, itemName);
-            if (missing is not null)
+            var missing = MissingNames(unitName, itemName);
+            if (missing.Count > 0)
             {
                 return new RenameOutcome.NameMissing(level, missing);
             }
 
-            levels[position] = levels[position].Named(unitName, itemName);
+            levels[position] = levels[position].Named(unitName.Trimmed(), itemName.Trimmed());
             return new RenameOutcome.Renamed(level);
         }
 
@@ -61,24 +61,15 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure
             return new FreshnessOutcome.Set(level);
         }
 
-        private static string? MissingName(TermPair unitName, TermPair itemName)
-        {
-            if (string.IsNullOrWhiteSpace(unitName.Singular))
-            {
-                return "UnitSingular";
-            }
-
-            if (string.IsNullOrWhiteSpace(unitName.Plural))
-            {
-                return "UnitPlural";
-            }
-
-            if (string.IsNullOrWhiteSpace(itemName.Singular))
-            {
-                return "ItemSingular";
-            }
-
-            return string.IsNullOrWhiteSpace(itemName.Plural) ? "ItemPlural" : null;
-        }
+        private static List<string> MissingNames(TermPair unitName, TermPair itemName)
+            => [.. new (string Field, string Word)[]
+                {
+                    ("UnitSingular", unitName.Singular),
+                    ("UnitPlural", unitName.Plural),
+                    ("ItemSingular", itemName.Singular),
+                    ("ItemPlural", itemName.Plural),
+                }
+                .Where(name => string.IsNullOrWhiteSpace(name.Word))
+                .Select(name => name.Field)];
     }
 }

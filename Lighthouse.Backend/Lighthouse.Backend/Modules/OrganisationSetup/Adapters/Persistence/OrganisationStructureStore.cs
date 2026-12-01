@@ -20,7 +20,35 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
             return stored is null ? null : new StructureForChange(StructureOf(stored), stored.ConcurrencyToken);
         }
 
-        public Task<bool> SaveIfUnchanged(StructureForChange change, CancellationToken cancellationToken) => Task.FromResult(false);
+        /// <remarks>
+        /// The token is claimed by one conditional update, so of two writes that read the same token exactly one wins;
+        /// the levels, and whatever else the request changed on this context, are then committed in the same
+        /// transaction.
+        /// </remarks>
+        public async Task<bool> SaveIfUnchanged(StructureForChange change, CancellationToken cancellationToken)
+        {
+            var strategy = context.Database.CreateExecutionStrategy();
+            return await strategy.ExecuteAsync(async () =>
+            {
+                await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+                var nextToken = Guid.NewGuid();
+                var claimed = await context.OrganisationStructures
+                    .Where(record => record.Id == OrganisationStructureRecord.TheOnlyKey && record.ConcurrencyToken == change.ReadToken)
+                    .ExecuteUpdateAsync(record => record.SetProperty(stored => stored.ConcurrencyToken, nextToken), cancellationToken);
+                if (claimed != 1)
+                {
+                    return false;
+                }
+
+                var stored = await context.OrganisationStructures
+                    .Include(record => record.Levels)
+                    .SingleAsync(record => record.Id == OrganisationStructureRecord.TheOnlyKey, cancellationToken);
+                WriteLevels(stored, change.Structure);
+                await context.SaveChangesAsync(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
+                return true;
+            });
+        }
 
         public async Task Save(OrganisationStructure structure, CancellationToken cancellationToken)
         {
@@ -38,6 +66,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
                 stored.ConcurrencyToken = Guid.NewGuid();
             }
 
+            WriteLevels(stored, structure);
+            await context.SaveChangesAsync(cancellationToken);
+        }
+
+        private static void WriteLevels(OrganisationStructureRecord stored, OrganisationStructure structure)
+        {
             foreach (var level in structure.Levels)
             {
                 var record = stored.Levels.Find(candidate => candidate.Key == level.Id.Key);
@@ -54,8 +88,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
                 record.ItemPlural = level.ItemName.Plural;
                 record.FreshnessMinutes = level.Freshness?.MaxAgeMinutes;
             }
-
-            await context.SaveChangesAsync(cancellationToken);
         }
 
         private Task<OrganisationStructureRecord?> StoredRecord(CancellationToken cancellationToken)
