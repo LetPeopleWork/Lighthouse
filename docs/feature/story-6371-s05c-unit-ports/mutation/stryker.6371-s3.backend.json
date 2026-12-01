@@ -1,0 +1,30 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": ["Lighthouse.Backend.Tests.csproj"],
+    "mutate": [
+      "**/API/DeliveriesController.cs",
+      "**/API/DeliveryRulesController.cs",
+      "**/API/DeliverySourcesController.cs",
+      "**/Modules/Promises/Application/Policies/DeliveryForecastPublishingHandler.cs",
+      "**/Modules/Refinement/Application/RefinementViewQuery.cs",
+      "**/Modules/Refinement/Application/SizingLogCommands.cs",
+      "**/Modules/Reports/Application/ReportOwnerLookup.cs",
+      "**/Modules/Reports/Application/TeamReportMetricSeries.cs",
+      "**/Modules/Reports/Application/PortfolioReportMetricSeries.cs",
+      "**/Platform/DemoData/DemoDataService.cs",
+      "**/Platform/UpdateQueue/UpdateTaskNaming.cs",
+      "**/Services/Implementation/FeatureListOwners.cs",
+      "**/Services/Implementation/Seeding/CategoryListNormalisationSeeder.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs"
+    ],
+    "thresholds": { "high": 80, "low": 70, "break": 0 },
+    "coverage-analysis": "perTestInIsolation",
+    "test-case-filter": "(FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Reports|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Refinement|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.Promises|FullyQualifiedName~Lighthouse.Backend.Tests.Platform.DemoData|FullyQualifiedName~Lighthouse.Backend.Tests.Platform.UpdateQueue|FullyQualifiedName~Lighthouse.Backend.Tests.API.Deliver|FullyQualifiedName~UpdateControllerTest|FullyQualifiedName~FeatureListServiceTest|FullyQualifiedName~CategoryListNormalisationSeeder|FullyQualifiedName~Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistence.UnitReaderTest)&FullyQualifiedName!~Integration.Containers&FullyQualifiedName!~Lighthouse.Backend.Tests.Acceptance&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": ["progress", "json", "cleartext"],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

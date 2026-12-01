@@ -71,3 +71,32 @@ backfill handlers:
 
 They are left as they are: S2 moved these files' reads behaviour-free, and pinning the demo backfill's matching rules is
 work for the Story that next changes them.
+
+## S3 — Reports, Refinement, Promises, platform, seeding and the Delivery controllers
+
+Run 2026-12-01 against `3673de38a` (S3 craft, review rework and review record), then one kill round. Gate: 80 % on the
+backend lines the slice changed. The frontend is N/A because S3 changes no frontend file.
+
+| run | config | score | tested | killed | survived | no coverage |
+| --- | --- | --- | --- | --- | --- | --- |
+| S3, the 13 moved files and `UnitReader.cs` | `stryker.6371-s3.backend.json` | 74.36 % (whole files) | 504 | 409 | 95 | 46 |
+| kill round, `UnitReader.cs` | `stryker.6371-s3-kill.backend.json` | 46.15 % (whole file, one test class) | 12 | 12 | 0 | 14 |
+
+**Lines the slice changed: 22 of 22 killed.** One mutant on a changed line survived the first run:
+`UnitReader.cs:71`, the Portfolio order in `AllUnitNamesAndCutoffs` turned descending. The test stored a single
+Portfolio, so no order could show. It now stores two, the higher number first, and the kill round shows both order
+mutants killed. The kill round runs only `UnitReaderTest`, so the reader's other members show as uncovered there; S1's
+run measured them.
+
+### Survivors outside the slice's lines
+
+All 95 survivors and the 46 uncovered mutants are in old logic S3 moved behaviour-free and did not rewrite:
+
+- `DemoDataService.cs`: 65 survived — the made-up demo values and scenario wiring.
+- `DeliveriesController.cs`: 16 survived, 20 no coverage — request validation and mapping branches.
+- `DeliveryRulesController.cs`: 7 survived — rule validation.
+- `UpdateTaskNaming.cs`: 1 survived, 9 no coverage — the task name text.
+- `CategoryListNormalisationSeeder.cs`: 4 survived, 3 no coverage — the log messages and the failure branches.
+- `DeliveryForecastPublishingHandler.cs`: 1 survived.
+
+They are left for the Story that next changes that logic.
