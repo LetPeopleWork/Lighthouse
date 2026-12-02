@@ -7,7 +7,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
     /// The Terminology rows that name the levels. A level write keeps them in step with the level, so a previous
     /// release rolled back to, which reads only the rows, shows the same words.
     /// </summary>
-    public sealed class LevelTerminologyRows(ITerminologyStore rows)
+    public sealed class LevelTerminologyRows(ITerminologyRows rows)
     {
         /// <summary>Writes the four rows of the level as the structure names it; the next structure save commits them.</summary>
         public void Follow(OrganisationStructure structure, LevelId level)
