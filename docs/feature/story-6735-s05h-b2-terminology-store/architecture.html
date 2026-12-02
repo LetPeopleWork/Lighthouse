@@ -377,6 +377,8 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/TerminologyServiceTest.cs</p>
 
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/TerminologyServiceWithLevelsTest.cs</p>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelAboveBeforeTheUpgradeTest.cs</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelAdministrationServiceTest.cs</p>
@@ -398,6 +400,10 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitServicesAsTheProductBuildsThem.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupMembership.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneUnitTestPlacementTest.cs</p>
 
 <p>None.</p>
 
@@ -430,7 +436,8 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <h5>Decisions</h5>
 
-<p>None.</p>
+<pre><code>The S1 oracle carries no positive control of its own: the shared SmallTablePortsRule&#x27;s positive control lives in BlackoutPortsArchUnitTest and covers the rule for every small-table oracle.
+</code></pre>
 
 <h5>Constraints</h5>
 
@@ -732,9 +739,9 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupMembership.cs:88</p>
 
-<p>UnchangedCompatible</p>
+<p>Migrated</p>
 
-<pre><code>Lists no store ports or adapters, so ITerminologyStore and TerminologyStore need no row; TerminologyService row stays.
+<pre><code>Line 118 names Services/Implementation/Repositories/TerminologyRepository.cs, which S1 deletes; the entry moves to the Organisation set-up persistence adapter path.
 </code></pre>
 
 <p>build</p>
@@ -762,6 +769,24 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <p>Changed</p>
 
 <pre><code>New adapter file, registered in AddOrganisationSetup.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/TerminologyServiceWithLevelsTest.cs:20</p>
+
+<p>Migrated</p>
+
+<pre><code>Mocks IRepository&lt;TerminologyEntry&gt; (lines 20, 27); moves to ITerminologyStore with the same cases.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneUnitTestPlacementTest.cs:65</p>
+
+<p>Migrated</p>
+
+<pre><code>Line 65 names Services/Implementation/Repositories/TerminologyRepository.cs, which S1 deletes; the entry moves to the Organisation set-up persistence adapter path.
 </code></pre>
 
 <h5>Agreement</h5>

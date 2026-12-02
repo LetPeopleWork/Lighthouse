@@ -240,6 +240,8 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/Termin
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Application\/TerminologyServiceTest\.cs
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Application\/TerminologyServiceWithLevelsTest\.cs
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Application\/Structure\/LevelAboveBeforeTheUpgradeTest\.cs
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Application\/Structure\/LevelAdministrationServiceTest\.cs
@@ -261,6 +263,10 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/TwoLe
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitNumbersRecorder\.cs
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitServicesAsTheProductBuildsThem\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OrganisationSetupMembership\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PlatformLaneUnitTestPlacementTest\.cs
 
 None.
 
@@ -296,7 +302,9 @@ None.
 
 ##### Decisions
 
-None.
+```text
+The S1 oracle carries no positive control of its own: the shared SmallTablePortsRule's positive control lives in BlackoutPortsArchUnitTest and covers the rule for every small-table oracle.
+```
 
 ##### Constraints
 
@@ -630,10 +638,10 @@ test
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OrganisationSetupMembership\.cs\:88
 
-UnchangedCompatible
+Migrated
 
 ```text
-Lists no store ports or adapters, so ITerminologyStore and TerminologyStore need no row; TerminologyService row stays.
+Line 118 names Services/Implementation/Repositories/TerminologyRepository.cs, which S1 deletes; the entry moves to the Organisation set-up persistence adapter path.
 ```
 
 build
@@ -664,6 +672,26 @@ Changed
 
 ```text
 New adapter file, registered in AddOrganisationSetup.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Application\/TerminologyServiceWithLevelsTest\.cs\:20
+
+Migrated
+
+```text
+Mocks IRepository<TerminologyEntry> (lines 20, 27); moves to ITerminologyStore with the same cases.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/PlatformLaneUnitTestPlacementTest\.cs\:65
+
+Migrated
+
+```text
+Line 65 names Services/Implementation/Repositories/TerminologyRepository.cs, which S1 deletes; the entry moves to the Organisation set-up persistence adapter path.
 ```
 
 ##### Agreement
