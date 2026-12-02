@@ -513,14 +513,29 @@ const expectNoCheckboxFor = (name: string, why: string) =>
 		`WHAT: ${name} is offered as a checkbox. WHY: ${why}. HOW: offer only the types the connection maps to the unit's level.`,
 	).toBeNull();
 
-const expectNoWayToAddAType = () => {
+/** The types field: the card headed by the item word's Types, wherever on the form it sits. */
+const theTypesField = () => {
+	const field = screen.getByText("Work Item Types").closest(".MuiCard-root");
 	expect(
-		screen.queryByRole("button", { name: /add/i }),
-		"WHAT: the form offers an add control. WHY: a unit only picks from what its connection maps; no one, System Admins included, adds a type there. HOW: remove the add control from unit forms.",
+		field,
+		"the types field is a card headed Work Item Types",
+	).not.toBeNull();
+	return within(field as HTMLElement);
+};
+
+const expectNoWayToAddAType = () => {
+	const field = theTypesField();
+	expect(
+		field.queryByRole("button", { name: /add/i }),
+		"WHAT: the types field offers an add control. WHY: a unit only picks from what its connection maps; no one, System Admins included, adds a type there. HOW: remove the add control from the types field.",
 	).toBeNull();
 	expect(
-		screen.queryByRole("textbox", { name: /type/i }),
-		"WHAT: the form offers a field to type a type's name. WHY: a unit only picks from what its connection maps. HOW: offer checkboxes only.",
+		field.queryByRole("textbox"),
+		"WHAT: the types field offers a field to type a type's name. WHY: a unit only picks from what its connection maps. HOW: offer checkboxes only.",
+	).toBeNull();
+	expect(
+		field.queryByRole("combobox"),
+		"WHAT: the types field offers a field to type or pick a free type name. WHY: a unit only picks from what its connection maps. HOW: offer checkboxes only.",
 	).toBeNull();
 };
 
