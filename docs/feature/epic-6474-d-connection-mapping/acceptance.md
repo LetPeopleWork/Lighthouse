@@ -888,11 +888,11 @@ A System Admin opens Connection mapping with a Jira connection named Jira Cloud 
 ```
 
 ```text
-Sub-tabs letpeoplework.atlassian.net and Linear; no sub-tab Jira Cloud
+Sub-tabs Jira Cloud and Linear, named as System, Connections names them; no sub-tab named after the host letpeoplework.atlassian.net
 ```
 
 ```text
-Each connection is found by its address, or by its name when it has none
+Each connection is found by the name it has on System, Connections
 ```
 
 ##### Disposition
@@ -901,10 +901,10 @@ Tested
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionMappingTab\.test\.tsx
 
-names each connection\'s sub\-tab after the host of its address\, or after its name when it has none
+names each connection\'s sub\-tab after the connection\'s name\, as System\, Connections does\, even when it has an address
 
 ```text
-A label of the full URL with scheme and slash would fail; a label of the name for every connection would fail
+A label of the host of the address for a connection that has one; a label of the full URL
 ```
 
 ###### Obligations
@@ -989,11 +989,11 @@ The admin copies after the preview
 ```
 
 ```text
-Platform Team reads Story only, Ops Team reads nothing and needs a type, the untouched source Team keeps its types, and one fetch-shape announcement names exactly Platform Team and Ops Team
+Platform Team reads Story only, Ops Team reads nothing and needs a type, the untouched source Team keeps its types, and one fetch-shape announcement names exactly Platform Team and Ops Team; that the Team needing a type is then not fetched is pinned by the existing updater test TriggerUpdate_TeamNeedsItemTypes_LeavesItsRefreshLogRowSayingSoWithoutReadingTheTracker in TeamUpdaterTest
 ```
 
 ```text
-Teams stop reading what the target no longer lists and refresh once
+Teams stop reading what the target no longer lists and refresh once, the one with no type waits
 ```
 
 ##### Disposition
@@ -1239,11 +1239,11 @@ A copy that narrows the unconfirmed Platform Team anyway
 P2
 
 ```text
-200 generated pairs of mappings, with shared types in different case, empty levels and each source type dropped in turn, are copied for both levels and for the Team level only
+200 generated pairs of mappings, with shared types in different case, empty levels and each source type dropped in turn, plus a respelled-only and a reordered-only target of each source, are copied for both levels and for the Team level only
 ```
 
 ```text
-Each copied level lists exactly the source list in source spelling and order, written by the admin; removed types are the target types the source lacks ignoring case; a second copy is already the same; uncopied levels are untouched
+Each copied level lists exactly the source list in source spelling and order, written by the admin; removed types are the target types the source lacks ignoring case; already the same equals ordinal per-level equality of the lists; a second copy is already the same; uncopied levels are untouched
 ```
 
 ```text
@@ -1259,7 +1259,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/CopyM
 Copy\_replaces\_every\_level\_with\_the\_source\_list\_and\_a\_second\_copy\_is\_already\_the\_same\_for\_the\_seed
 
 ```text
-A merge, a copy keeping the target spelling, or a copy that respells a type as removed
+A merge, a copy keeping the target spelling, or already the same answered true for a list that differs only in case or order
 ```
 
 ###### Obligations
@@ -1272,7 +1272,7 @@ A merge, a copy keeping the target spelling, or a copy that respells a type as r
 P2
 
 ```text
-A System Admin asks for the copy preview on the latest and on the v1 route
+A System Admin on an installation with no Premium licence asks for the copy preview on the latest and on the v1 route
 ```
 
 ```text
@@ -1280,7 +1280,7 @@ A System Admin asks for the copy preview on the latest and on the v1 route
 ```
 
 ```text
-Clients and the dialog read one stable preview shape
+Clients and the dialog read one stable preview shape on any licence
 ```
 
 ##### Disposition
@@ -1292,7 +1292,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/ConnectionMappingCop
 A\_System\_Admin\_reads\_what\_a\_copy\_would\_change\_per\_level\_and\_per\_unit
 
 ```text
-A preview that renames a field or drops a unit's level or id
+A preview that renames a field, drops a unit's level or id, or is refused without a Premium licence
 ```
 
 ###### Obligations
@@ -1303,7 +1303,7 @@ A preview that renames a field or drops a unit's level or id
 P2
 
 ```text
-A System Admin posts the copy with from, both versions and the confirmed units
+A System Admin on an installation with no Premium licence posts the copy with from, both versions and the confirmed units
 ```
 
 ```text
@@ -1311,7 +1311,7 @@ A System Admin posts the copy with from, both versions and the confirmed units
 ```
 
 ```text
-The dialog closes when the copy is done
+The dialog closes when the copy is done, on any licence
 ```
 
 ##### Disposition
@@ -1323,7 +1323,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/ConnectionMappingCop
 A\_System\_Admin\_copies\_the\_mapping\_with\_the\_versions\_and\_units\_the\_preview\_named\_and\_is\_answered\_no\_content
 
 ```text
-A copy that answers 200 with a body or ignores the posted body names
+A copy that answers 200 with a body, ignores the posted names, or needs a Premium licence
 ```
 
 ###### Obligations
@@ -1334,7 +1334,7 @@ A copy that answers 200 with a body or ignores the posted body names
 P2
 
 ```text
-A signed-in viewer asks for the preview and posts a copy
+A signed-in viewer asks for the preview and posts a copy body built without any admin read
 ```
 
 ```text
@@ -1462,11 +1462,11 @@ The dialog opens on the target with a preview answered
 ```
 
 ```text
-Heading Copy mapping to the target, Squad level and Program level lists, Removed: Spike (Squad level), Platform Team stops reading Spike, Ops Team reads no Work Item types, Copy mapping enabled
+Heading Copy mapping to the target's name, Squad level and Program level lists, Removed: Spike (Squad level), Platform Team stops reading Spike, Ops Team reads no Work Item types, each line before the Copy mapping button, Copy mapping enabled
 ```
 
 ```text
-The admin reads the copy's effect in the organization's words
+The admin reads the copy's effect in the organization's words before the button
 ```
 
 ##### Disposition
@@ -1478,7 +1478,7 @@ Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/CopyMappingDialog\.tes
 shows\_the\_result\_per\_level\_the\_removed\_types\_the\_Squads\_that\_stop\_reading\_and\_the\_one\_left\_with\_no\_type\_before\_Copy\_mapping
 
 ```text
-A dialog that shows tracker words or omits the unit left with none
+A dialog that shows tracker words, omits the unit left with none, or puts the button above the preview
 ```
 
 ###### Obligations
@@ -1706,11 +1706,11 @@ A dialog that closes on failure or tells the tab it is done
 P2
 
 ```text
-A System Admin visits the sub-tabs of two Jira, one Azure DevOps and two Linear connections
+A System Admin visits the sub-tabs, named after the connections, of two Jira, one Azure DevOps and two Linear connections
 ```
 
 ```text
-The button shows above the rows only on a Jira sub-tab and opens the dialog for it; Azure DevOps with no same-kind source and both Linear sub-tabs show none (non-admins never reach the tab, which the existing tab oracle observes)
+The button shows above the rows only on a Jira sub-tab and opens the dialog named after that connection; Azure DevOps with no same-kind source and both Linear sub-tabs show none (non-admins never reach the tab, which the existing tab oracle observes)
 ```
 
 ```text
@@ -1727,6 +1727,100 @@ offers\_the\_button\_above\_the\_level\_rows\_of\_a\_Jira\_connection\_that\_has
 
 ```text
 A button on Linear or on the only connection of its kind
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A target that differs from the source only in the case of a type, only in order, or not at all is copied
+```
+
+```text
+Already the same only for identical lists; the result takes the source's spelling and order
+```
+
+```text
+Copy stays available when it would respell or reorder the target
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/CopyMappingTest\.cs
+
+A\_copy\_is\_already\_the\_same\_only\_when\_the\_lists\_are\_identical\_in\_spelling\_and\_order
+
+```text
+A copy that calls a respelled or reordered target already the same and disables Copy
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+A System Admin previews a copy from a source connection id that does not exist
+```
+
+```text
+404 with code connection-not-found and a detail
+```
+
+```text
+The admin learns the connection is gone
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/ConnectionMappingCopyWireContractTest\.cs
+
+A\_preview\_of\_a\_source\_connection\_that\_does\_not\_exist\_is\_answered\_404\_connection\_not\_found
+
+```text
+An empty 404 or a 400
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A System Admin previews and copies between two Linear connections
+```
+
+```text
+400 with code connector-uses-no-item-types and a detail on both routes
+```
+
+```text
+The admin learns Linear has no types to copy
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/ConnectionMappingCopyWireContractTest\.cs
+
+A\_preview\_or\_copy\_between\_Linear\_connections\_is\_answered\_400\_connector\_uses\_no\_item\_types
+
+```text
+A 204 or a different-tracker-kind answer
 ```
 
 ###### Obligations

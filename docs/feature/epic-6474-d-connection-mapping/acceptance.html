@@ -928,10 +928,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>A System Admin opens Connection mapping with a Jira connection named Jira Cloud whose address is https://letpeoplework.atlassian.net/ and a Linear connection named Linear with no address
 </code></pre>
 
-<pre><code>Sub-tabs letpeoplework.atlassian.net and Linear; no sub-tab Jira Cloud
+<pre><code>Sub-tabs Jira Cloud and Linear, named as System, Connections names them; no sub-tab named after the host letpeoplework.atlassian.net
 </code></pre>
 
-<pre><code>Each connection is found by its address, or by its name when it has none
+<pre><code>Each connection is found by the name it has on System, Connections
 </code></pre>
 
 <h5>Disposition</h5>
@@ -940,9 +940,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.test.tsx</p>
 
-<p>names each connection&#x27;s sub-tab after the host of its address, or after its name when it has none</p>
+<p>names each connection&#x27;s sub-tab after the connection&#x27;s name, as System, Connections does, even when it has an address</p>
 
-<pre><code>A label of the full URL with scheme and slash would fail; a label of the name for every connection would fail
+<pre><code>A label of the host of the address for a connection that has one; a label of the full URL
 </code></pre>
 
 <h6>Obligations</h6>
@@ -1017,10 +1017,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>The admin copies after the preview
 </code></pre>
 
-<pre><code>Platform Team reads Story only, Ops Team reads nothing and needs a type, the untouched source Team keeps its types, and one fetch-shape announcement names exactly Platform Team and Ops Team
+<pre><code>Platform Team reads Story only, Ops Team reads nothing and needs a type, the untouched source Team keeps its types, and one fetch-shape announcement names exactly Platform Team and Ops Team; that the Team needing a type is then not fetched is pinned by the existing updater test TriggerUpdate_TeamNeedsItemTypes_LeavesItsRefreshLogRowSayingSoWithoutReadingTheTracker in TeamUpdaterTest
 </code></pre>
 
-<pre><code>Teams stop reading what the target no longer lists and refresh once
+<pre><code>Teams stop reading what the target no longer lists and refresh once, the one with no type waits
 </code></pre>
 
 <h5>Disposition</h5>
@@ -1236,10 +1236,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>200 generated pairs of mappings, with shared types in different case, empty levels and each source type dropped in turn, are copied for both levels and for the Team level only
+<pre><code>200 generated pairs of mappings, with shared types in different case, empty levels and each source type dropped in turn, plus a respelled-only and a reordered-only target of each source, are copied for both levels and for the Team level only
 </code></pre>
 
-<pre><code>Each copied level lists exactly the source list in source spelling and order, written by the admin; removed types are the target types the source lacks ignoring case; a second copy is already the same; uncopied levels are untouched
+<pre><code>Each copied level lists exactly the source list in source spelling and order, written by the admin; removed types are the target types the source lacks ignoring case; already the same equals ordinal per-level equality of the lists; a second copy is already the same; uncopied levels are untouched
 </code></pre>
 
 <pre><code>A copy gives exactly the source&#x27;s list, never a mix
@@ -1253,7 +1253,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Copy_replaces_every_level_with_the_source_list_and_a_second_copy_is_already_the_same_for_the_seed</p>
 
-<pre><code>A merge, a copy keeping the target spelling, or a copy that respells a type as removed
+<pre><code>A merge, a copy keeping the target spelling, or already the same answered true for a list that differs only in case or order
 </code></pre>
 
 <h6>Obligations</h6>
@@ -1265,13 +1265,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>A System Admin asks for the copy preview on the latest and on the v1 route
+<pre><code>A System Admin on an installation with no Premium licence asks for the copy preview on the latest and on the v1 route
 </code></pre>
 
 <pre><code>200 with the preview names, levels in order, removed, stopping units and the unit left with none by level and id, versions, alreadyTheSame false
 </code></pre>
 
-<pre><code>Clients and the dialog read one stable preview shape
+<pre><code>Clients and the dialog read one stable preview shape on any licence
 </code></pre>
 
 <h5>Disposition</h5>
@@ -1282,7 +1282,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>A_System_Admin_reads_what_a_copy_would_change_per_level_and_per_unit</p>
 
-<pre><code>A preview that renames a field or drops a unit&#x27;s level or id
+<pre><code>A preview that renames a field, drops a unit&#x27;s level or id, or is refused without a Premium licence
 </code></pre>
 
 <h6>Obligations</h6>
@@ -1292,13 +1292,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>A System Admin posts the copy with from, both versions and the confirmed units
+<pre><code>A System Admin on an installation with no Premium licence posts the copy with from, both versions and the confirmed units
 </code></pre>
 
 <pre><code>204 and the target Team level lists Story, Bug, Task
 </code></pre>
 
-<pre><code>The dialog closes when the copy is done
+<pre><code>The dialog closes when the copy is done, on any licence
 </code></pre>
 
 <h5>Disposition</h5>
@@ -1309,7 +1309,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>A_System_Admin_copies_the_mapping_with_the_versions_and_units_the_preview_named_and_is_answered_no_content</p>
 
-<pre><code>A copy that answers 200 with a body or ignores the posted body names
+<pre><code>A copy that answers 200 with a body, ignores the posted names, or needs a Premium licence
 </code></pre>
 
 <h6>Obligations</h6>
@@ -1319,7 +1319,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>A signed-in viewer asks for the preview and posts a copy
+<pre><code>A signed-in viewer asks for the preview and posts a copy body built without any admin read
 </code></pre>
 
 <pre><code>403 for both and the target mapping unchanged
@@ -1430,10 +1430,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>The dialog opens on the target with a preview answered
 </code></pre>
 
-<pre><code>Heading Copy mapping to the target, Squad level and Program level lists, Removed: Spike (Squad level), Platform Team stops reading Spike, Ops Team reads no Work Item types, Copy mapping enabled
+<pre><code>Heading Copy mapping to the target&#x27;s name, Squad level and Program level lists, Removed: Spike (Squad level), Platform Team stops reading Spike, Ops Team reads no Work Item types, each line before the Copy mapping button, Copy mapping enabled
 </code></pre>
 
-<pre><code>The admin reads the copy&#x27;s effect in the organization&#x27;s words
+<pre><code>The admin reads the copy&#x27;s effect in the organization&#x27;s words before the button
 </code></pre>
 
 <h5>Disposition</h5>
@@ -1444,7 +1444,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>shows_the_result_per_level_the_removed_types_the_Squads_that_stop_reading_and_the_one_left_with_no_type_before_Copy_mapping</p>
 
-<pre><code>A dialog that shows tracker words or omits the unit left with none
+<pre><code>A dialog that shows tracker words, omits the unit left with none, or puts the button above the preview
 </code></pre>
 
 <h6>Obligations</h6>
@@ -1643,10 +1643,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>A System Admin visits the sub-tabs of two Jira, one Azure DevOps and two Linear connections
+<pre><code>A System Admin visits the sub-tabs, named after the connections, of two Jira, one Azure DevOps and two Linear connections
 </code></pre>
 
-<pre><code>The button shows above the rows only on a Jira sub-tab and opens the dialog for it; Azure DevOps with no same-kind source and both Linear sub-tabs show none (non-admins never reach the tab, which the existing tab oracle observes)
+<pre><code>The button shows above the rows only on a Jira sub-tab and opens the dialog named after that connection; Azure DevOps with no same-kind source and both Linear sub-tabs show none (non-admins never reach the tab, which the existing tab oracle observes)
 </code></pre>
 
 <pre><code>Only a connection with a source offers a copy
@@ -1661,6 +1661,88 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>offers_the_button_above_the_level_rows_of_a_Jira_connection_that_has_a_Jira_source_and_on_no_Azure_DevOps_connection_without_one_and_no_Linear_connection</p>
 
 <pre><code>A button on Linear or on the only connection of its kind
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A target that differs from the source only in the case of a type, only in order, or not at all is copied
+</code></pre>
+
+<pre><code>Already the same only for identical lists; the result takes the source&#x27;s spelling and order
+</code></pre>
+
+<pre><code>Copy stays available when it would respell or reorder the target
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CopyMappingTest.cs</p>
+
+<p>A_copy_is_already_the_same_only_when_the_lists_are_identical_in_spelling_and_order</p>
+
+<pre><code>A copy that calls a respelled or reordered target already the same and disables Copy
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A System Admin previews a copy from a source connection id that does not exist
+</code></pre>
+
+<pre><code>404 with code connection-not-found and a detail
+</code></pre>
+
+<pre><code>The admin learns the connection is gone
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingCopyWireContractTest.cs</p>
+
+<p>A_preview_of_a_source_connection_that_does_not_exist_is_answered_404_connection_not_found</p>
+
+<pre><code>An empty 404 or a 400
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A System Admin previews and copies between two Linear connections
+</code></pre>
+
+<pre><code>400 with code connector-uses-no-item-types and a detail on both routes
+</code></pre>
+
+<pre><code>The admin learns Linear has no types to copy
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingCopyWireContractTest.cs</p>
+
+<p>A_preview_or_copy_between_Linear_connections_is_answered_400_connector_uses_no_item_types</p>
+
+<pre><code>A 204 or a different-tracker-kind answer
 </code></pre>
 
 <h6>Obligations</h6>

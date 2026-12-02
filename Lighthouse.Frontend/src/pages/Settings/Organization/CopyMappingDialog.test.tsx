@@ -30,10 +30,10 @@ const OTHER_SOURCE = 2;
 const PLATFORM_TEAM = 11;
 const OPS_TEAM = 12;
 
-const aJira = (id: number, host: string) =>
+const aJira = (id: number, name: string, host: string) =>
 	new WorkTrackingSystemConnection({
 		id,
-		name: `Jira ${id}`,
+		name,
 		workTrackingSystem: "Jira",
 		options: [
 			{
@@ -45,11 +45,12 @@ const aJira = (id: number, host: string) =>
 		],
 	});
 
-const theTarget = () => aJira(TARGET, "lpw-writeback.atlassian.net");
+const theTarget = () =>
+	aJira(TARGET, "Jira writeback", "lpw-writeback.atlassian.net");
 
 const theSources = () => [
-	aJira(SOURCE, "letpeoplework.atlassian.net"),
-	aJira(OTHER_SOURCE, "another.atlassian.net"),
+	aJira(SOURCE, "Jira production", "letpeoplework.atlassian.net"),
+	aJira(OTHER_SOURCE, "Jira staging", "another.atlassian.net"),
 ];
 
 const theWords = () => [
@@ -191,7 +192,7 @@ describe("Copy mapping to a connection", () => {
 
 		expect(
 			await screen.findByRole("heading", {
-				name: "Copy mapping to lpw-writeback.atlassian.net",
+				name: "Copy mapping to Jira writeback",
 			}),
 		).toBeVisible();
 		await thePreviewIsShown();
@@ -216,6 +217,18 @@ describe("Copy mapping to a connection", () => {
 			"a copy that changes something does not say it is the same",
 		).toBeNull();
 		expect(theCopyButton()).toBeEnabled();
+		for (const line of [
+			"Squad level: Story, Bug, Task",
+			"Program level: Epic, Initiative",
+			"Removed: Spike (Squad level)",
+			"Platform Team stops reading Spike.",
+		]) {
+			expect(
+				theLine(line)[0].compareDocumentPosition(theCopyButton()) &
+					Node.DOCUMENT_POSITION_FOLLOWING,
+				`${line} comes before the Copy mapping button`,
+			).toBeTruthy();
+		}
 	});
 
 	it("copies with the versions it was shown and every Squad the preview named, then tells the tab it is done", async () => {
@@ -260,7 +273,7 @@ describe("Copy mapping to a connection", () => {
 
 		fireEvent.mouseDown(screen.getByRole("combobox", { name: /From/ }));
 		fireEvent.click(
-			await screen.findByRole("option", { name: "another.atlassian.net" }),
+			await screen.findByRole("option", { name: "Jira staging" }),
 		);
 
 		await waitFor(() =>
@@ -339,7 +352,7 @@ describe("Copy mapping to a connection", () => {
 		fireEvent.click(theCopyButton());
 		expect(
 			screen.getByRole("heading", {
-				name: "Copy mapping to lpw-writeback.atlassian.net",
+				name: "Copy mapping to Jira writeback",
 			}),
 		).toBeVisible();
 		expect(copyMapping).not.toHaveBeenCalled();
@@ -436,7 +449,7 @@ describe("Organization, Connection mapping, Copy mapping from…", () => {
 		const theButton = () =>
 			screen.queryByRole("button", { name: "Copy mapping from…" });
 
-		fireEvent.click(await screen.findByRole("tab", { name: "dev.azure.com" }));
+		fireEvent.click(await screen.findByRole("tab", { name: "Azure" }));
 		expect(await screen.findByText("Defect")).toBeVisible();
 		expect(
 			theButton(),
@@ -451,9 +464,7 @@ describe("Organization, Connection mapping, Copy mapping from…", () => {
 			"Linear never has it, though another Linear connection exists",
 		).toBeNull();
 
-		fireEvent.click(
-			screen.getByRole("tab", { name: "letpeoplework.atlassian.net" }),
-		);
+		fireEvent.click(screen.getByRole("tab", { name: "Jira One" }));
 		expect(await screen.findByText("Spike")).toBeVisible();
 		const button = screen.getByRole("button", { name: "Copy mapping from…" });
 		expect(
@@ -464,7 +475,7 @@ describe("Organization, Connection mapping, Copy mapping from…", () => {
 		fireEvent.click(button);
 		expect(
 			await screen.findByRole("heading", {
-				name: "Copy mapping to letpeoplework.atlassian.net",
+				name: "Copy mapping to Jira One",
 			}),
 		).toBeVisible();
 		await waitFor(() => expect(getCopyPreview).toHaveBeenCalledWith(1, 2));

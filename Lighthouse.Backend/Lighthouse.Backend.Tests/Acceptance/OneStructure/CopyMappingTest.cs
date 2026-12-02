@@ -280,8 +280,27 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             {
                 CopyReplacesEveryLevel(target, variant, seed, [LevelId.Team, LevelId.Portfolio]);
                 CopyReplacesEveryLevel(target, variant, seed, [LevelId.Team]);
+                CopyReplacesEveryLevel(Respelled(variant), variant, seed, [LevelId.Team, LevelId.Portfolio]);
+                CopyReplacesEveryLevel(Reordered(variant), variant, seed, [LevelId.Team, LevelId.Portfolio]);
             }
         }
+
+        private static ConnectionMapping Respelled(ConnectionMapping mapping)
+            => ConnectionMapping.From(3, new Dictionary<LevelId, IReadOnlyList<string>>
+            {
+                [LevelId.Team] = [.. mapping.TypesOn(LevelId.Team).Select((type, index) => index == 0 ? FlippedCase(type) : type)],
+                [LevelId.Portfolio] = [.. mapping.TypesOn(LevelId.Portfolio).Select((type, index) => index == 0 ? FlippedCase(type) : type)],
+            });
+
+        private static ConnectionMapping Reordered(ConnectionMapping mapping)
+            => ConnectionMapping.From(3, new Dictionary<LevelId, IReadOnlyList<string>>
+            {
+                [LevelId.Team] = [.. mapping.TypesOn(LevelId.Team).Reverse()],
+                [LevelId.Portfolio] = [.. mapping.TypesOn(LevelId.Portfolio).Reverse()],
+            });
+
+        private static string FlippedCase(string type)
+            => string.Equals(type, type.ToUpperInvariant(), StringComparison.Ordinal) ? type.ToLowerInvariant() : type.ToUpperInvariant();
 
         private static IEnumerable<int> Seeds() => Enumerable.Range(1, 200);
 
@@ -353,15 +372,27 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             Assert.That(again.IsAlreadyTheSame, Is.True, $"WHAT: with seed {seed}, a second copy of the same source is not reported as already the same. WHY: the target now lists exactly the source's lists. HOW: compare the lists level by level.");
             Assert.That(again.Removed, Is.Empty, $"WHAT: with seed {seed}, a second copy of the same source removes types. WHY: nothing is left to remove. HOW: remove only what the lists differ in.");
             var sameBefore = levels.All(level => target.TypesOn(level).SequenceEqual(source.TypesOn(level), StringComparer.Ordinal));
-            if (sameBefore)
-            {
-                Assert.That(copy.IsAlreadyTheSame, Is.True, $"WHAT: with seed {seed}, copying identical lists is not reported as already the same. WHY: nothing would change. HOW: report no change when the lists are equal.");
-            }
+            Assert.That(copy.IsAlreadyTheSame, Is.EqualTo(sameBefore),
+                $"WHAT: with seed {seed}, the first copy reports already the same = {copy.IsAlreadyTheSame}, but the lists are {(sameBefore ? "equal" : "different")} level by level, in spelling and order. "
+                + "WHY: a copy that would only respell or reorder a list still changes the target, so Copy stays enabled; only identical lists are the same. HOW: compare each copied level's list with ordinal equality.");
+        }
 
-            if (removed.Any())
-            {
-                Assert.That(copy.IsAlreadyTheSame, Is.False, $"WHAT: with seed {seed}, a copy that removes types is reported as already the same. WHY: it changes the target. HOW: report a change when a type is removed.");
-            }
+        /// <summary>A target that differs from the source only in the case of a type or in its order still changes, so it is not already the same.</summary>
+        [TestCase("a respelled type", "story,Bug", "Story,Bug")]
+        [TestCase("a reordered list", "Bug,Story", "Story,Bug")]
+        [TestCase("identical lists", "Story,Bug", "Story,Bug")]
+        public void A_copy_is_already_the_same_only_when_the_lists_are_identical_in_spelling_and_order(string kind, string targetTypes, string sourceTypes)
+        {
+            var target = ConnectionMapping.From(1, new Dictionary<LevelId, IReadOnlyList<string>> { [LevelId.Team] = targetTypes.Split(','), [LevelId.Portfolio] = [] });
+            var source = ConnectionMapping.From(2, new Dictionary<LevelId, IReadOnlyList<string>> { [LevelId.Team] = sourceTypes.Split(','), [LevelId.Portfolio] = [] });
+
+            var copy = target.CopyFrom(source, [LevelId.Team, LevelId.Portfolio]);
+
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That(copy.IsAlreadyTheSame, Is.EqualTo(targetTypes == sourceTypes),
+                $"WHAT: copying onto {kind} reports already the same = {copy.IsAlreadyTheSame}. WHY: the copy would change the spelling or order, so it is offered. HOW: report already the same only for ordinally equal lists.");
+            Assert.That(copy.Result.TypesOn(LevelId.Team), Is.EqualTo(sourceTypes.Split(',')),
+                $"WHAT: copying onto {kind} leaves [{string.Join(", ", copy.Result.TypesOn(LevelId.Team))}]. WHY: the target takes the source's spelling and order. HOW: take the source list as it is.");
         }
 
         private async Task GivenTwoJiraConnectionsHaveStarted()

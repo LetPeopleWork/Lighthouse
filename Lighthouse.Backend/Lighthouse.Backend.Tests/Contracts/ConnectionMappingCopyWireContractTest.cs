@@ -4,12 +4,15 @@ using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 
 namespace Lighthouse.Backend.Tests.Contracts
 {
@@ -22,7 +25,8 @@ namespace Lighthouse.Backend.Tests.Contracts
     /// The installation is an upgraded one with two Jira connections and an Azure DevOps one. The source lists Story,
     /// Bug, Task on its Team level and Epic on its Portfolio level (Source Team ticks Story, Bug, Task). The target lists
     /// Story, Spike on its Team level and Epic on its Portfolio level (Platform Team ticks Story and Spike, Ops Team
-    /// ticks Spike only).
+    /// ticks Spike only). Two Linear connections hold no unit. The installation holds no Premium licence, so every row
+    /// is also a row that a System Admin previews and copies on any licence.
     /// </summary>
     public class ConnectionMappingCopyWireContractTest : WireContractTest
     {
@@ -53,12 +57,26 @@ namespace Lighthouse.Backend.Tests.Contracts
 
         private int azureDevOps;
 
+        private int linearOne;
+
+        private int linearTwo;
+
         private int platformTeam;
 
         private int opsTeam;
 
         protected override WebApplicationFactory<Program> AdjustTheHost(TestWebApplicationFactory<Program> unchanged)
-            => TestWebApplicationFactory<Program>.WithTestAuthentication(unchanged);
+            => TestWebApplicationFactory<Program>.WithTestAuthentication(unchanged).WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+            {
+                // No Premium licence at all: every row of this fixture shows a System Admin copies on any licence.
+                services.RemoveAll<ILicenseService>();
+                services.AddScoped(_ =>
+                {
+                    var licence = new Mock<ILicenseService>();
+                    licence.Setup(service => service.CanUsePremiumFeatures()).Returns(false);
+                    return licence.Object;
+                });
+            }));
 
         [SetUp]
         public async Task TwoUpgradedJiraConnectionsHoldTheirTeams()
@@ -71,10 +89,12 @@ namespace Lighthouse.Backend.Tests.Contracts
                     AConnection(WorkTrackingSystems.Jira, "source.atlassian.net"),
                     AConnection(WorkTrackingSystems.Jira, "target.atlassian.net"),
                     AConnection(WorkTrackingSystems.AzureDevOps, "dev.azure.com/letpeoplework"),
+                    AConnection(WorkTrackingSystems.Linear, "linear.app/one"),
+                    AConnection(WorkTrackingSystems.Linear, "linear.app/two"),
                 };
                 dbContext.WorkTrackingSystemConnections.AddRange(connections);
                 await dbContext.SaveChangesAsync();
-                (source, target, azureDevOps) = (connections[0].Id, connections[1].Id, connections[2].Id);
+                (source, target, azureDevOps, linearOne, linearTwo) = (connections[0].Id, connections[1].Id, connections[2].Id, connections[3].Id, connections[4].Id);
 
                 var teams = new[]
                 {
@@ -161,10 +181,10 @@ namespace Lighthouse.Backend.Tests.Contracts
         [Test]
         public async Task A_signed_in_user_who_is_no_admin_can_neither_preview_nor_copy_a_mapping()
         {
-            var preview = await ThePreview(target, source);
+            var body = new { from = source, targetVersion = "any", sourceVersion = "any", confirmedUnits = Array.Empty<object>() };
 
             using var read = await Client.AsViewer().GetAsync($"/api/latest/connection-mappings/{target}/copy-preview?from={source}");
-            using var copy = await Client.AsViewer().PostAsJsonAsync($"/api/latest/connection-mappings/{target}/copies", CopyBodyOf(preview));
+            using var copy = await Client.AsViewer().PostAsJsonAsync($"/api/latest/connection-mappings/{target}/copies", body);
             var after = await TheMappingOf(target);
 
             using (Assert.EnterMultipleScope())
@@ -173,6 +193,25 @@ namespace Lighthouse.Backend.Tests.Contracts
                 Assert.That(copy.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), $"WHAT: a viewer's POST copies answered {(int)copy.StatusCode}. WHY: only a System Admin maps item types. HOW: guard the copy for System Admins.");
                 Assert.That(TypesOnTheTeamLevel(after), Is.EqualTo(StorySpike), "WHAT: a viewer's copy changed the mapping. WHY: a refused write writes nothing. HOW: refuse before writing.");
             }
+        }
+
+        [Test]
+        public async Task A_preview_of_a_source_connection_that_does_not_exist_is_answered_404_connection_not_found()
+        {
+            using var response = await Client.AsSystemAdmin().GetAsync($"/api/latest/connection-mappings/{target}/copy-preview?from={source + 1000}");
+
+            await ThenTheRefusalIs(response, HttpStatusCode.NotFound, "connection-not-found");
+        }
+
+        [Test]
+        public async Task A_preview_or_copy_between_Linear_connections_is_answered_400_connector_uses_no_item_types()
+        {
+            using var preview = await Client.AsSystemAdmin().GetAsync($"/api/latest/connection-mappings/{linearOne}/copy-preview?from={linearTwo}");
+            using var copy = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{linearOne}/copies",
+                new { from = linearTwo, targetVersion = "any", sourceVersion = "any", confirmedUnits = Array.Empty<object>() });
+
+            await ThenTheRefusalIs(preview, HttpStatusCode.BadRequest, "connector-uses-no-item-types");
+            await ThenTheRefusalIs(copy, HttpStatusCode.BadRequest, "connector-uses-no-item-types");
         }
 
         [TestCase("different tracker kind", 400, "different-tracker-kind")]

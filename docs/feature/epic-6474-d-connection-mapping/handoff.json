@@ -455,13 +455,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F495",
-"test": "names each connection's sub-tab after the host of its address, or after its name when it has none",
+"still_passes_if": "F639",
+"test": "names each connection's sub-tab after the connection's name, as System, Connections does, even when it has an address",
 "test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.test.tsx"
 },
-"expected": "F493",
+"expected": "F637",
 "stimulus": "F492",
-"user_result": "F494"
+"user_result": "F638"
 }
 ],
 "S2": [
@@ -520,9 +520,9 @@
 "test": "The_copy_narrows_the_Teams_that_read_a_removed_type_marks_the_one_left_with_none_and_asks_for_their_data_again",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CopyMappingTest.cs"
 },
-"expected": "F510",
+"expected": "F608",
 "stimulus": "F509",
-"user_result": "F511"
+"user_result": "F609"
 },
 {
 "covers": [
@@ -657,12 +657,12 @@
 "L6/F195",
 "L6/F196"
 ],
-"still_passes_if": "F543",
+"still_passes_if": "F612",
 "test": "Copy_replaces_every_level_with_the_source_list_and_a_second_copy_is_already_the_same_for_the_seed",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CopyMappingTest.cs"
 },
-"expected": "F541",
-"stimulus": "F540",
+"expected": "F611",
+"stimulus": "F610",
 "user_result": "F542"
 },
 {
@@ -674,13 +674,13 @@
 "obligations": [
 "T3"
 ],
-"still_passes_if": "F547",
+"still_passes_if": "F615",
 "test": "A_System_Admin_reads_what_a_copy_would_change_per_level_and_per_unit",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingCopyWireContractTest.cs"
 },
 "expected": "F545",
-"stimulus": "F544",
-"user_result": "F546"
+"stimulus": "F613",
+"user_result": "F614"
 },
 {
 "covers": [
@@ -691,13 +691,13 @@
 "obligations": [
 "T3"
 ],
-"still_passes_if": "F551",
+"still_passes_if": "F618",
 "test": "A_System_Admin_copies_the_mapping_with_the_versions_and_units_the_preview_named_and_is_answered_no_content",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingCopyWireContractTest.cs"
 },
 "expected": "F549",
-"stimulus": "F548",
-"user_result": "F550"
+"stimulus": "F616",
+"user_result": "F617"
 },
 {
 "covers": [
@@ -713,7 +713,7 @@
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingCopyWireContractTest.cs"
 },
 "expected": "F553",
-"stimulus": "F552",
+"stimulus": "F619",
 "user_result": "F554"
 },
 {
@@ -776,13 +776,13 @@
 "obligations": [
 "T3"
 ],
-"still_passes_if": "F571",
+"still_passes_if": "F622",
 "test": "shows_the_result_per_level_the_removed_types_the_Squads_that_stop_reading_and_the_one_left_with_no_type_before_Copy_mapping",
 "test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/CopyMappingDialog.test.tsx"
 },
-"expected": "F569",
+"expected": "F620",
 "stimulus": "F568",
-"user_result": "F570"
+"user_result": "F621"
 },
 {
 "covers": [
@@ -916,9 +916,61 @@
 "test": "offers_the_button_above_the_level_rows_of_a_Jira_connection_that_has_a_Jira_source_and_on_no_Azure_DevOps_connection_without_one_and_no_Linear_connection",
 "test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/CopyMappingDialog.test.tsx"
 },
-"expected": "F601",
-"stimulus": "F600",
+"expected": "F624",
+"stimulus": "F623",
 "user_result": "F602"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6",
+"L6/F195"
+],
+"still_passes_if": "F628",
+"test": "A_copy_is_already_the_same_only_when_the_lists_are_identical_in_spelling_and_order",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CopyMappingTest.cs"
+},
+"expected": "F626",
+"stimulus": "F625",
+"user_result": "F627"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F632",
+"test": "A_preview_of_a_source_connection_that_does_not_exist_is_answered_404_connection_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingCopyWireContractTest.cs"
+},
+"expected": "F630",
+"stimulus": "F629",
+"user_result": "F631"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F636",
+"test": "A_preview_or_copy_between_Linear_connections_is_answered_400_connector_uses_no_item_types",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingCopyWireContractTest.cs"
+},
+"expected": "F634",
+"stimulus": "F633",
+"user_result": "F635"
 }
 ]
 },
@@ -927,7 +979,7 @@
 "C": 1,
 "D": 15,
 "E": 20,
-"F": 607,
+"F": 639,
 "K": 7,
 "L": 7,
 "N": 4,
@@ -3132,9 +3184,6 @@
 "F49": "HTTP api/latest/connection-mappings (API/ConnectionMappingsController.cs) calling IConnectionMappingAdministration; unit saves and creates through IUnitSettings and IUnitLifecycle (unchanged ports); frontend components calling ConnectionMappingService, LevelService and the existing unit services",
 "F490": "A count of all units of the connection would show 3 here too; the port test pins the per-level count",
 "F492": "A System Admin opens Connection mapping with a Jira connection named Jira Cloud whose address is https://letpeoplework.atlassian.net/ and a Linear connection named Linear with no address",
-"F493": "Sub-tabs letpeoplework.atlassian.net and Linear; no sub-tab Jira Cloud",
-"F494": "Each connection is found by its address, or by its name when it has none",
-"F495": "A label of the full URL with scheme and slash would fail; a label of the name for every connection would fail",
 "F496": "The tab right after Structure & terms; Story chips on both levels with the warning icon, Bug, Spike, Epic once; two + Add type; one line: Story is on both levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each Squad's and Initiative's query decides which Story items it reads.",
 "F497": "The admin deletes the Spike chip and cancels, then deletes it again and confirms",
 "F498": "Cancel closes the dialog, sends nothing and keeps the chip; the second dialog names Team A and Team B and To move it to another level, Squads must tick it again there.; nothing is sent until Remove; then the removal is sent with the version and both Teams by level and id",
@@ -3152,8 +3201,6 @@
 "F508": "A copy that merges the lists, keeps Spike, or writes the source",
 "F509": "The admin copies after the preview",
 "F51": "IUnitReader and IUnitStore (unit counts, readers, narrowing)",
-"F510": "Platform Team reads Story only, Ops Team reads nothing and needs a type, the untouched source Team keeps its types, and one fetch-shape announcement names exactly Platform Team and Ops Team",
-"F511": "Teams stop reading what the target no longer lists and refresh once",
 "F512": "A copy that keeps Spike for a Team, marks Platform Team, or announces nothing or each Team separately",
 "F513": "After a copy, a Portfolio naming Theme is created and the same copy is previewed again",
 "F514": "The Portfolio is refused for the unlisted type; the second preview reports already the same",
@@ -3185,20 +3232,10 @@
 "F538": "Teams are narrowed only after the admin confirmed all of them",
 "F539": "A copy that narrows the unconfirmed Platform Team anyway",
 "F54": "IDomainEventDispatcher (ConnectionFetchShapeChanged)",
-"F540": "200 generated pairs of mappings, with shared types in different case, empty levels and each source type dropped in turn, are copied for both levels and for the Team level only",
-"F541": "Each copied level lists exactly the source list in source spelling and order, written by the admin; removed types are the target types the source lacks ignoring case; a second copy is already the same; uncopied levels are untouched",
 "F542": "A copy gives exactly the source's list, never a mix",
-"F543": "A merge, a copy keeping the target spelling, or a copy that respells a type as removed",
-"F544": "A System Admin asks for the copy preview on the latest and on the v1 route",
 "F545": "200 with the preview names, levels in order, removed, stopping units and the unit left with none by level and id, versions, alreadyTheSame false",
-"F546": "Clients and the dialog read one stable preview shape",
-"F547": "A preview that renames a field or drops a unit's level or id",
-"F548": "A System Admin posts the copy with from, both versions and the confirmed units",
 "F549": "204 and the target Team level lists Story, Bug, Task",
 "F55": "API controllers -> OrganisationSetup Application ports -> Domain/Mapping; adapters implement Application ports; Domain reaches only the shared kernel and Models; Work Items reaches OrganisationSetup only through Contracts (OrganisationSetupModuleBoundariesArchUnitTest).",
-"F550": "The dialog closes when the copy is done",
-"F551": "A copy that answers 200 with a body or ignores the posted body names",
-"F552": "A signed-in viewer asks for the preview and posts a copy",
 "F553": "403 for both and the target mapping unchanged",
 "F554": "Only System Admins copy a mapping",
 "F555": "A guard on one route only, or a copy that writes before refusing",
@@ -3216,10 +3253,7 @@
 "F566": "The admin is told to look again",
 "F567": "A copy that overwrites the new type",
 "F568": "The dialog opens on the target with a preview answered",
-"F569": "Heading Copy mapping to the target, Squad level and Program level lists, Removed: Spike (Squad level), Platform Team stops reading Spike, Ops Team reads no Work Item types, Copy mapping enabled",
 "F57": "409 mapping-changed-meanwhile; nothing written, no event; the dialog reloads the mapping and readers",
-"F570": "The admin reads the copy's effect in the organization's words",
-"F571": "A dialog that shows tracker words or omits the unit left with none",
 "F572": "The admin clicks Copy mapping",
 "F573": "The copy is sent with both versions and both stopping units, and the tab is told",
 "F574": "The copy is exactly the one previewed",
@@ -3252,16 +3286,46 @@
 "F599": "A dialog that closes on failure or tells the tab it is done",
 "F6": "The first-run set-up shows '{Teams} work on {Work Items}, which roll up into {Features} of {Portfolios}.' with 'Rename in Organization' only for System Admins with Premium, and asks 'Do you also group {Teams} into {Portfolios}?' with 'Yes, {Teams} and {Portfolios}' or '{Teams} only — you can add the level above later in Organization.' Teams only removes level 2, leaves out the Portfolio step and shortens the sentence to '{Teams} work on {Work Items}.' The choice shows only while no Portfolio exists. When the levels cannot be loaded, the steps show without the sentence and the choice.",
 "F60": "The database is unreachable during a mapping write",
-"F600": "A System Admin visits the sub-tabs of two Jira, one Azure DevOps and two Linear connections",
-"F601": "The button shows above the rows only on a Jira sub-tab and opens the dialog for it; Azure DevOps with no same-kind source and both Linear sub-tabs show none (non-admins never reach the tab, which the existing tab oracle observes)",
 "F602": "Only a connection with a source offers a copy",
 "F603": "A button on Linear or on the only connection of its kind",
 "F604": "Organization gets a 'Connection mapping' tab after 'Structure & terms', with one sub-tab per connection named after the connection's name, as on System → Connections. Per level a row of type chips with '+ Add type'. Adding says '{n} {Teams} on this connection could read it. None reads it until it is ticked.' and ticks it for no unit. Removing a chip that units read names the units that stop reading it, adds 'To move it to another level, {Teams} must tick it again there.', and changes nothing unless confirmed; confirmed, those units stop reading it and a unit left with none needs a type. A type on both levels carries a warning on each chip and one line under the rows: '{type} is on both levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each {Team}'s and {Portfolio}'s query decides which {type}s it reads.' Linear connections read 'Linear does not use types; nothing to map.' Loading: a lone spinner in the tab. Failure: 'Could not load the mapping.' with Try again, never an empty mapping. System Admins only, on any licence.",
 "F606": "Most installations have one connection, and two connections to the same Jira site (the write-back case) would get the same host as tab name; the connection's own name is the word System → Connections already shows.",
 "F607": "The maintainer, 2026-12-02, in the AFK session",
+"F608": "Platform Team reads Story only, Ops Team reads nothing and needs a type, the untouched source Team keeps its types, and one fetch-shape announcement names exactly Platform Team and Ops Team; that the Team needing a type is then not fetched is pinned by the existing updater test TriggerUpdate_TeamNeedsItemTypes_LeavesItsRefreshLogRowSayingSoWithoutReadingTheTracker in TeamUpdaterTest",
+"F609": "Teams stop reading what the target no longer lists and refresh once, the one with no type waits",
 "F61": "500 from the host; the transaction rolls back; the dialog stays open with Could not save. Try again. (S1) or Could not copy. Try again. (S2)",
+"F610": "200 generated pairs of mappings, with shared types in different case, empty levels and each source type dropped in turn, plus a respelled-only and a reordered-only target of each source, are copied for both levels and for the Team level only",
+"F611": "Each copied level lists exactly the source list in source spelling and order, written by the admin; removed types are the target types the source lacks ignoring case; already the same equals ordinal per-level equality of the lists; a second copy is already the same; uncopied levels are untouched",
+"F612": "A merge, a copy keeping the target spelling, or already the same answered true for a list that differs only in case or order",
+"F613": "A System Admin on an installation with no Premium licence asks for the copy preview on the latest and on the v1 route",
+"F614": "Clients and the dialog read one stable preview shape on any licence",
+"F615": "A preview that renames a field, drops a unit's level or id, or is refused without a Premium licence",
+"F616": "A System Admin on an installation with no Premium licence posts the copy with from, both versions and the confirmed units",
+"F617": "The dialog closes when the copy is done, on any licence",
+"F618": "A copy that answers 200 with a body, ignores the posted names, or needs a Premium licence",
+"F619": "A signed-in viewer asks for the preview and posts a copy body built without any admin read",
 "F62": "The connection was deleted between the read and the write, or the copy source is gone",
+"F620": "Heading Copy mapping to the target's name, Squad level and Program level lists, Removed: Spike (Squad level), Platform Team stops reading Spike, Ops Team reads no Work Item types, each line before the Copy mapping button, Copy mapping enabled",
+"F621": "The admin reads the copy's effect in the organization's words before the button",
+"F622": "A dialog that shows tracker words, omits the unit left with none, or puts the button above the preview",
+"F623": "A System Admin visits the sub-tabs, named after the connections, of two Jira, one Azure DevOps and two Linear connections",
+"F624": "The button shows above the rows only on a Jira sub-tab and opens the dialog named after that connection; Azure DevOps with no same-kind source and both Linear sub-tabs show none (non-admins never reach the tab, which the existing tab oracle observes)",
+"F625": "A target that differs from the source only in the case of a type, only in order, or not at all is copied",
+"F626": "Already the same only for identical lists; the result takes the source's spelling and order",
+"F627": "Copy stays available when it would respell or reorder the target",
+"F628": "A copy that calls a respelled or reordered target already the same and disables Copy",
+"F629": "A System Admin previews a copy from a source connection id that does not exist",
 "F63": "404 connection-not-found; the tab reloads the connections",
+"F630": "404 with code connection-not-found and a detail",
+"F631": "The admin learns the connection is gone",
+"F632": "An empty 404 or a 400",
+"F633": "A System Admin previews and copies between two Linear connections",
+"F634": "400 with code connector-uses-no-item-types and a detail on both routes",
+"F635": "The admin learns Linear has no types to copy",
+"F636": "A 204 or a different-tracker-kind answer",
+"F637": "Sub-tabs Jira Cloud and Linear, named as System, Connections names them; no sub-tab named after the host letpeoplework.atlassian.net",
+"F638": "Each connection is found by the name it has on System, Connections",
+"F639": "A label of the host of the address for a connection that has one; a label of the full URL",
 "F64": "GET connection-mappings/{connectionId}: per level the types in list order and spelling, onBothLevels per type, unitCount, usesItemTypes and version",
 "F65": "MappingOrigin (CreateDefaults versus WrittenByAdmin) and who wrote a type",
 "F66": "A unit subset as the unit settings read answers it (workItemTypes, needsItemTypes)",
