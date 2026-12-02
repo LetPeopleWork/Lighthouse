@@ -152,22 +152,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
                 return new MappingWriteOutcome.AlreadyTheSame();
             }
 
-            IReadOnlyList<UnitNarrowing> rewritten = [];
-            var outcome = await Committed(copy.Result, levels, targetVersion, () =>
-            {
-                var narrowings = NarrowingsByCopy(copy.Result, levels);
-                if (!AreTheUnitsConfirmed(narrowings, confirmedUnits))
-                {
-                    return false;
-                }
-
-                rewritten = [.. narrowings.Where(each => each.IsRewritten)];
-                Narrow(rewritten, targetConnectionId);
-                return true;
-            }, new ReadMapping(sourceConnectionId, sourceVersion));
-
-            await PublishNarrowed(outcome, targetConnectionId, rewritten);
-            return outcome;
+            return await CommittedNarrowing(copy.Result, levels, targetVersion, targetConnectionId, confirmedUnits, () => NarrowingsByCopy(copy.Result, levels), new ReadMapping(sourceConnectionId, sourceVersion));
         }
 
         public async Task<MappingWriteOutcome> Remove(int connectionId, string level, string type, string version, IReadOnlyList<UnitId> confirmedUnits)
@@ -189,10 +174,17 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
                 return new MappingWriteOutcome.NotOnLevel(named.Name.Value);
             }
 
+            return await CommittedNarrowing(changed.Mapping, [levelId], version, connectionId, confirmedUnits, () => NarrowingsBy(changed.Mapping, levelId));
+        }
+
+        // The narrowed units are found only once the level rows are taken, so the admin's confirmation is checked
+        // against the units this write really narrows.
+        private async Task<MappingWriteOutcome> CommittedNarrowing(ConnectionMapping changed, IReadOnlyCollection<LevelId> levels, string version, int connectionId, IReadOnlyList<UnitId> confirmedUnits, Func<IReadOnlyList<UnitNarrowing>> narrowingsOfEdit, ReadMapping? alsoRead = null)
+        {
             IReadOnlyList<UnitNarrowing> rewritten = [];
-            var outcome = await Committed(changed.Mapping, [levelId], version, () =>
+            var outcome = await Committed(changed, levels, version, () =>
             {
-                var narrowings = NarrowingsBy(changed.Mapping, levelId);
+                var narrowings = narrowingsOfEdit();
                 if (!AreTheUnitsConfirmed(narrowings, confirmedUnits))
                 {
                     return false;
@@ -201,7 +193,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
                 rewritten = [.. narrowings.Where(each => each.IsRewritten)];
                 Narrow(rewritten, connectionId);
                 return true;
-            });
+            }, alsoRead);
 
             await PublishNarrowed(outcome, connectionId, rewritten);
             return outcome;
