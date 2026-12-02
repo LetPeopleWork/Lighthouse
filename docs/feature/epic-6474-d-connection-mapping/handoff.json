@@ -1045,13 +1045,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F662",
-"test": "unticks a type the Squad no longer wants",
+"still_passes_if": "F763",
+"test": "unticks a type and ticks it again",
 "test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
 },
-"expected": "F660",
-"stimulus": "F659",
-"user_result": "F661"
+"expected": "F761",
+"stimulus": "F760",
+"user_result": "F762"
 },
 {
 "covers": [
@@ -1073,13 +1073,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F670",
-"test": "says a Linear connection does not use item types, and offers none",
+"still_passes_if": "F767",
+"test": "says in the Squad settings that a Linear connection does not use item types, where the types would be",
 "test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
 },
-"expected": "F668",
-"stimulus": "F667",
-"user_result": "F669"
+"expected": "F765",
+"stimulus": "F764",
+"user_result": "F766"
 },
 {
 "covers": [
@@ -1115,13 +1115,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F682",
+"still_passes_if": "F770",
 "test": "warns on a type the connection also maps to the other level",
 "test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
 },
-"expected": "F680",
+"expected": "F768",
 "stimulus": "F679",
-"user_result": "F681"
+"user_result": "F769"
 },
 {
 "covers": [
@@ -1129,13 +1129,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F686",
-"test": "in a Squad's settings, ticks the mapped board type and names the one that is not mapped",
+"still_passes_if": "F774",
+"test": "in a Squad's settings, leaves only the mapped board type ticked and names the one that is not mapped",
 "test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
 },
-"expected": "F684",
-"stimulus": "F683",
-"user_result": "F685"
+"expected": "F772",
+"stimulus": "F771",
+"user_result": "F773"
 },
 {
 "covers": [
@@ -1157,13 +1157,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F694",
-"test": "keeps Story and names Bug as dropped when the new connection maps only Story",
+"still_passes_if": "F778",
+"test": "keeps Story in the level's spelling and says Bug was unticked when the new connection maps only story",
 "test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
 },
-"expected": "F692",
-"stimulus": "F691",
-"user_result": "F693"
+"expected": "F776",
+"stimulus": "F775",
+"user_result": "F777"
 },
 {
 "covers": [
@@ -1203,13 +1203,46 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F706",
-"test": "keeps the ticked types the new connection maps and names the others as dropped",
+"obligations": [
+"L8",
+"L8/F746",
+"L8/F747"
+],
+"still_passes_if": "F782",
+"test": "L8: keeps exactly the ticked types the level lists, in the level's spelling even when it spells one in another case, and drops every other ticked type once, in its own spelling",
 "test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/mappedTypes.test.ts"
 },
-"expected": "F704",
-"stimulus": "F703",
-"user_result": "F705"
+"expected": "F780",
+"stimulus": "F779",
+"user_result": "F781"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F785",
+"test": "keeps Story in the level's spelling and says Bug was unticked when the new connection maps only story",
+"test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
+},
+"expected": "F776",
+"stimulus": "F783",
+"user_result": "F784"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F789",
+"test": "asks for a pick and saves nothing when the new connection maps nothing to the Squad level",
+"test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
+},
+"expected": "F787",
+"stimulus": "F786",
+"user_result": "F788"
 }
 ]
 },
@@ -1218,7 +1251,7 @@
 "C": 1,
 "D": 15,
 "E": 21,
-"F": 759,
+"F": 789,
 "K": 7,
 "L": 8,
 "N": 4,
@@ -3829,20 +3862,12 @@
 "F656": "Story, Bug and Task are checkboxes under From the Squad level on this connection, Story and Bug ticked, Task not; no add control or type-name field; no connection field; the mapping of that connection is read",
 "F657": "The Squad picks its types from what its connection maps and cannot add one, even as System Admin",
 "F658": "the checkboxes sit outside the group headed by the level sentence; an add control named without the word add",
-"F659": "A Squad ticking Story and Bug unticks Bug",
 "F66": "A unit subset as the unit settings read answers it (workItemTypes, needsItemTypes)",
-"F660": "Bug is unticked, Story stays ticked, the form is told Bug was removed",
-"F661": "The Squad stops reading Bug",
-"F662": "an unticked mapped type can no longer be ticked again",
 "F663": "A Squad on a connection that maps nothing to the Squad level, with nothing ticked",
 "F664": "Pick at least one type. shows, no checkbox, no add control",
 "F665": "The Squad is told it must pick a type",
 "F666": "the sentence shows but the parent form still saves",
-"F667": "A Squad on a Linear connection",
-"F668": "Item types are not used by Linear shows; no checkbox, no pick request, no add control",
-"F669": "A Linear Squad is not asked for types",
 "F67": "Whether a type left the subset by a removal, a copy or a connection change",
-"F670": "the Linear word hard-coded for any connector that uses no types",
 "F671": "A Squad ticking Story and Bug while the mapping read never answers",
 "F672": "Story and Bug show as chips that cannot be removed, beside a spinner; no checkbox, no add control",
 "F673": "The Squad sees its selection while the types load",
@@ -3853,22 +3878,11 @@
 "F678": "the selection is replaced wholesale through another settings change than add or remove",
 "F679": "An Initiative ticking Epic opens its settings on the only connection, which maps Epic to both levels",
 "F68": "The copy preview: per level the resulting list, removed types, units that stop reading a type, units left with none, alreadyTheSame",
-"F680": "Epic is a ticked checkbox under From the Initiative level on this connection with the warning icon; Story (Squad level only) is not offered",
-"F681": "The Initiative sees which of its types sits on both levels",
-"F682": "the warning icon carries no accessible name",
-"F683": "In a Squad's settings a System Admin completes Load from board answering Story and Sub-task",
-"F684": "Story is set as ticked, Sub-task never; Sub-task is not mapped on this connection. A System Admin can add it in Organization. shows",
-"F685": "The board fills in only mapped types and names what is not mapped",
-"F686": "Bug, ticked before, is kept or dropped (the design does not say which)",
 "F687": "In the Squad create wizard a System Admin completes Load from board answering Story and Sub-task",
 "F688": "On Configure Story is ticked, Sub-task is no checkbox, and the Sub-task note shows",
 "F689": "Creating a Squad from a board ticks only mapped types",
 "F69": "The order in which removals and adds are applied inside the one transaction",
 "F690": "the note shows on another step than Configure",
-"F691": "In the create wizard a Squad with Story and Bug from the board goes back and chooses a connection that maps only Story",
-"F692": "Story stays ticked, Bug is no checkbox, and Bug is named on the page",
-"F693": "A connection change keeps what still applies and says what was dropped",
-"F694": "Bug named in some wording other than a dropped note",
 "F695": "In the create wizard the same Squad chooses a connection that maps nothing to the Squad level",
 "F696": "Pick at least one type. shows and Next is disabled",
 "F697": "The Squad cannot be created without a type on a connector that uses types",
@@ -3879,10 +3893,6 @@
 "F700": "Ticked equals the board types the level lists, in the level's spelling, ignoring case; named equals the rest; each board type in exactly one part",
 "F701": "No unmapped type is ticked and none is lost",
 "F702": "the order of ticked or named differs from the board's order",
-"F703": "A connection change with Story and Bug ticked onto connections mapping all, only Story, and none",
-"F704": "Kept Story and Bug with nothing dropped; kept Story dropped Bug; kept none dropped both",
-"F705": "Changing connection keeps what the new connection maps and names the rest",
-"F706": "a ticked type spelled in another case than the new mapping is dropped",
 "F707": "pure rules: Load from board splits the board types into the ones the level lists (ticked, in the level's spelling) and the rest (named); a connection change keeps the ticked types the new connection lists on the level, comparing ignoring case and taking the level's spelling, and names the dropped",
 "F708": "every type the connection maps to the unit's level is a checkbox that ticks and unticks, under 'From the {Team} level on this connection'; no add control or free text for anyone; a type on both levels carries a warning icon whose accessible name is '{type} is on both levels'; one line per dropped type; 'Pick at least one type.' when a typed connector has nothing ticked; for a connector without item types only the line 'Item types are not used by {tracker kind}' (nameOfTracker); read-only chips with a spinner while loading; 'Could not load the types. Your selection is kept.' on failure",
 "F709": "Load from board replaces the ticks with partitionBoardTypes' ticked types and names the others ('{type} is not mapped on this connection. A System Admin can add it in Organization.'); a board with no types keeps the ticks; connection field picked and hidden with one connection",
@@ -3942,8 +3952,38 @@
 "F758": "a save with no type",
 "F759": "wording of the reused blocker reason left for the maintainer's end-of-feature AFK revisit",
 "F76": "Narrowing keeps every type still listed and drops only types no longer listed: NarrowedSubset(level, s) equals the level list filtered to members of s ignoring case, in list spelling and order, and a unit keeps its subset when nothing it ticks left the list.",
+"F760": "A Squad ticking Story and Bug unticks Bug and ticks it again",
+"F761": "Bug unticks, then is ticked again; Story stays ticked; the form is told Bug was removed and then added",
+"F762": "The Squad can take back an untick",
+"F763": "ticking Task, mapped but never ticked, is refused",
+"F764": "A System Admin opens the settings of a Squad on a Linear connection",
+"F765": "Item types are not used by Linear shows in the settings form where the types would be; no pick request, no add control",
+"F766": "A Linear Squad is told why it has no types",
+"F767": "the line names Linear for another connector that uses no types",
+"F768": "Epic is a ticked checkbox under From the Initiative level on this connection with a warning whose accessible name is Epic is on both levels; Story (Squad level only) is not offered",
+"F769": "The Initiative, also through a screen reader, learns which of its types sits on both levels",
 "F77": "level lists and subsets drawn from a pool of 8 type names with random case variants",
+"F770": "the named warning sits elsewhere on the form than beside Epic",
+"F771": "In the settings of a Squad ticking Story and Bug a System Admin completes Load from board answering Story and Sub-task",
+"F772": "The ticks become Story alone (Bug unticked, Sub-task never ticked); Sub-task is not mapped on this connection. A System Admin can add it in Organization. shows",
+"F773": "The board replaces the ticks with its mapped types and names what is not mapped",
+"F774": "an earlier tick of Story spelled differently from the level is kept beside Story",
+"F775": "In the create wizard a Squad with Story and Bug from the board goes back and chooses a connection whose Squad level lists story only",
+"F776": "story is ticked in the level's spelling, Bug is no checkbox, and Bug is not mapped on this connection, so it was unticked. A System Admin can add it in Organization. shows",
+"F777": "A connection change in the wizard keeps what still applies and says what was unticked",
+"F778": "the dropped line shows on a later step only",
+"F779": "A connection change on any ticked list and level list of up to eight types, case variants included, a ticked type the level spells in another case, and a level listing none of the ticked types",
 "F78": "a subset holding a case variant of a listed type",
+"F780": "Kept equals the ticked types the level lists, ignoring case, in the level's spelling; dropped equals the rest in their own spelling; each ticked type in exactly one part",
+"F781": "No unmapped type stays ticked and none is lost over a case difference",
+"F782": "the order of kept or dropped differs from the ticked order",
+"F783": "In the settings of a Squad ticking Story and Bug on Northwind Jira, a System Admin changes the connection to one whose Squad level lists story only",
+"F784": "A connection change in the settings keeps what still applies and says what was unticked",
+"F785": "the change is applied after a late answer for a connection no longer selected",
+"F786": "In the settings of a Squad ticking Story and Bug, a System Admin changes the connection to one that maps nothing to the Squad level and waits past the autosave delay",
+"F787": "Pick at least one type. shows and the settings are not saved",
+"F788": "A Squad is never saved without a type on a connector that uses types",
+"F789": "the save is blocked but the empty-type reason of the save blockers is missing",
 "F79": "an empty level list",
 "F8": "Maintainer, 2026-11-27: the sketches of slices 08, 09 and 11 as recorded in the walk-through; M4 stands (no Add in unit forms, for anyone); renaming levels stays Premium, so 'Rename in Organization' in the set-up shows only for System Admins with Premium; the first-run Teams-only choice moved from slice 15 to slice 11; Copy mapping from… is its own slice 08b.",
 "F80": "drop one type at a time from the failing input and rerun",

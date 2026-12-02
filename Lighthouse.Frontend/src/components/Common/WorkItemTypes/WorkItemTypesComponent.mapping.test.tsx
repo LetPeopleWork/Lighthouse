@@ -24,6 +24,7 @@ import {
 	createMockTeamService,
 	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
+import { pastTheAutosaveDelay } from "../../../tests/pastTheAutosaveDelay";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import {
 	createMockProjectSettings,
@@ -86,6 +87,8 @@ const SUB_TASK_NOT_MAPPED =
 const PICK_AT_LEAST_ONE = "Pick at least one type.";
 const NOT_USED_BY_LINEAR = "Item types are not used by Linear";
 const COULD_NOT_LOAD = "Could not load the types. Your selection is kept.";
+const BUG_WAS_UNTICKED =
+	"Bug is not mapped on this connection, so it was unticked. A System Admin can add it in Organization.";
 
 const aMapping = (
 	connectionId: number,
@@ -113,7 +116,7 @@ const theMappings: Record<number, IConnectionMapping> = {
 		["Story", "Bug", "Task"],
 		[{ name: "Epic", onBothLevels: true }],
 	),
-	[SECOND_JIRA]: aMapping(SECOND_JIRA, ["Story"]),
+	[SECOND_JIRA]: aMapping(SECOND_JIRA, ["story"]),
 	[EMPTY_JIRA]: aMapping(EMPTY_JIRA, []),
 	[LINEAR]: aMapping(LINEAR, [], [], false),
 };
@@ -141,6 +144,15 @@ const aJiraConnection = (
 	});
 
 const northwindJira = () => aJiraConnection(NORTHWIND_JIRA, "Northwind Jira");
+
+const theLinearConnection = () =>
+	new WorkTrackingSystemConnection({
+		id: LINEAR,
+		name: "Northwind Linear",
+		workTrackingSystem: "Linear",
+		options: [],
+		authenticationMethodKey: "linear.apikey",
+	});
 
 const theWords = (): ITerminology[] =>
 	[
@@ -330,17 +342,54 @@ const aSavedInitiative = () => ({
 	},
 });
 
-const theSquadSettingsOn = (connections: IWorkTrackingSystemConnection[]) =>
-	renderInTheApp(
+const aSquadOnLinear = () => ({
+	...aSavedSquad(),
+	workItemTypes: [],
+	workTrackingSystemConnectionId: LINEAR,
+	dataRetrievalValue: "NW",
+	dataRetrievalSchema: {
+		key: "linear.team",
+		displayLabel: "Linear Team",
+		inputKind: "freetext" as const,
+		isRequired: true,
+		isWorkItemTypesRequired: false,
+		wizardHint: null,
+	},
+});
+
+const theSquadSettingsOn = (
+	connections: IWorkTrackingSystemConnection[],
+	squad = aSavedSquad(),
+) => {
+	const saveTeamSettings = vi.fn().mockResolvedValue(undefined);
+	const services = renderInTheApp(
 		{},
 		<ModifyTeamSettings
 			title="Squad settings"
 			getWorkTrackingSystems={() => Promise.resolve(connections)}
-			getTeamSettings={() => Promise.resolve(aSavedSquad())}
-			saveTeamSettings={vi.fn().mockResolvedValue(undefined)}
+			getTeamSettings={() => Promise.resolve(squad)}
+			saveTeamSettings={saveTeamSettings}
 			validateTeamSettings={() => Promise.resolve(true)}
 		/>,
 	);
+	return { ...services, saveTeamSettings, user: userEvent.setup() };
+};
+
+/** The Squad settings of a Squad ticking Story and Bug on Northwind Jira, with another connection to move to. */
+const theSquadSettingsWithAnotherConnection = async (
+	other: IWorkTrackingSystemConnection,
+) => {
+	const settings = theSquadSettingsOn([northwindJira(), other]);
+	await screen.findByRole("combobox", { name: "Select Work Tracking System" });
+	return settings;
+};
+
+const changesTheConnectionTo = async (user: User, name: string) => {
+	await user.click(
+		screen.getByRole("combobox", { name: "Select Work Tracking System" }),
+	);
+	await user.click(await screen.findByRole("option", { name }));
+};
 
 const theInitiativeSettingsOn = (
 	connections: IWorkTrackingSystemConnection[],
@@ -446,12 +495,20 @@ const expectNoWayToAddAType = () => {
 	).toBeNull();
 };
 
-const theWarningOn = (name: string) =>
-	theTypeCheckbox(name)
-		?.closest("label")
-		?.querySelector('[data-testid^="Warning"]') ?? null;
+const expectStoryKeptInTheLevelsSpellingAndBugDropped = () => {
+	expectTicked(
+		"story",
+		true,
+		"the new connection's level lists story, so the ticked Story is kept, spelled as the level spells it",
+	);
+	expectNoCheckboxFor(
+		"Bug",
+		"the new connection does not map Bug to the Squad level",
+	);
+};
 
 afterEach(() => {
+	vi.useRealTimers();
 	vi.restoreAllMocks();
 });
 
@@ -479,14 +536,25 @@ describe("a Squad's settings offer the types its connection maps to the Squad le
 		expect(getMapping).toHaveBeenCalledWith(NORTHWIND_JIRA);
 	});
 
-	it("unticks a type the Squad no longer wants", async () => {
-		const { onRemove, user } = aSquadTicking(["Story", "Bug"], NORTHWIND_JIRA);
+	it("unticks a type and ticks it again", async () => {
+		const { onAdd, onRemove, user } = aSquadTicking(
+			["Story", "Bug"],
+			NORTHWIND_JIRA,
+		);
+		const bug = await screen.findByRole("checkbox", { name: "Bug" });
 
-		await user.click(await screen.findByRole("checkbox", { name: "Bug" }));
-
+		await user.click(bug);
 		expectTicked("Bug", false, "the Squad unticked Bug");
-		expectTicked("Story", true, "unticking Bug leaves Story ticked");
+		await user.click(bug);
+
+		expectTicked(
+			"Bug",
+			true,
+			"a mapped type the Squad unticked can be ticked again",
+		);
+		expectTicked("Story", true, "Story is left as it was");
 		expect(onRemove).toHaveBeenCalledWith("Bug");
+		expect(onAdd).toHaveBeenCalledWith("Bug");
 	});
 
 	it("asks for a pick when the connection maps nothing to the Squad level", async () => {
@@ -497,11 +565,10 @@ describe("a Squad's settings offer the types its connection maps to the Squad le
 		expectNoWayToAddAType();
 	});
 
-	it("says a Linear connection does not use item types, and offers none", async () => {
-		aSquadTicking([], LINEAR);
+	it("says in the Squad settings that a Linear connection does not use item types, where the types would be", async () => {
+		theSquadSettingsOn([theLinearConnection()], aSquadOnLinear());
 
 		expect(await screen.findByText(NOT_USED_BY_LINEAR)).toBeVisible();
-		expect(theTypeCheckboxes()).toEqual([]);
 		expect(screen.queryByText(PICK_AT_LEAST_ONE)).toBeNull();
 		expectNoWayToAddAType();
 	});
@@ -549,8 +616,8 @@ describe("an Initiative's settings offer the types its connection maps to the In
 		expect(await screen.findByText(FROM_THE_INITIATIVE_LEVEL)).toBeVisible();
 		expectTicked("Epic", true, "the Initiative ticks Epic");
 		expect(
-			theWarningOn("Epic"),
-			"WHAT: Epic carries no warning. WHY: the connection maps Epic to both levels, which is allowed but warned about. HOW: put the warning icon on a type on both levels.",
+			screen.queryByLabelText("Epic is on both levels"),
+			"WHAT: Epic carries no warning named 'Epic is on both levels'. WHY: the connection maps Epic to both levels, which is allowed but warned about, and a screen reader must hear why. HOW: give the warning icon on a type on both levels that accessible name.",
 		).not.toBeNull();
 		expectNoCheckboxFor(
 			"Story",
@@ -560,7 +627,7 @@ describe("an Initiative's settings offer the types its connection maps to the In
 });
 
 describe("Load from board ticks only the types the connection maps", () => {
-	it("in a Squad's settings, ticks the mapped board type and names the one that is not mapped", async () => {
+	it("in a Squad's settings, leaves only the mapped board type ticked and names the one that is not mapped", async () => {
 		const onSettingsChange = vi.fn();
 		renderInTheApp(
 			{ board: aBoardAnswering(["Story", "Sub-task"]) },
@@ -584,11 +651,11 @@ describe("Load from board ticks only the types the connection maps", () => {
 		const typesSet = onSettingsChange.mock.calls
 			.filter(([key]) => key === "workItemTypes")
 			.map(([, types]) => types as string[]);
-		expect(typesSet.at(-1)).toContain("Story");
 		expect(
-			typesSet.flat(),
-			"WHAT: Sub-task was ticked from the board. WHY: Sub-task is not mapped to the Squad level on this connection. HOW: tick only the board types the level lists.",
-		).not.toContain("Sub-task");
+			typesSet.at(-1),
+			"WHAT: the ticks after Load from board are not Story alone. WHY: Load from board replaces the ticks with the board types the level lists, so Bug (not on the board) is unticked and Sub-task (not mapped) is never ticked. HOW: tick exactly the mapped board types.",
+		).toEqual(["Story"]);
+		expect(typesSet.flat()).not.toContain("Sub-task");
 	});
 
 	it("in the create wizard, ticks the mapped board type and names the one that is not mapped", async () => {
@@ -610,7 +677,7 @@ describe("Load from board ticks only the types the connection maps", () => {
 });
 
 describe("changing a Squad's connection in the create wizard keeps what the new connection maps", () => {
-	it("keeps Story and names Bug as dropped when the new connection maps only Story", async () => {
+	it("keeps Story in the level's spelling and says Bug was unticked when the new connection maps only story", async () => {
 		const user = await aSquadBeingCreatedWithStoryAndBugFromTheBoard([
 			northwindJira(),
 			aJiraConnection(SECOND_JIRA, "Second Jira", "jira.scopedtoken"),
@@ -619,16 +686,8 @@ describe("changing a Squad's connection in the create wizard keeps what the new 
 
 		await choosesTheConnection(user, "Second Jira");
 
-		await screen.findByRole("button", { name: "Next" });
-		expectTicked("Story", true, "the new connection maps Story too");
-		expectNoCheckboxFor(
-			"Bug",
-			"the new connection does not map Bug to the Squad level",
-		);
-		expect(
-			screen.queryAllByText(/\bBug\b/).length,
-			"WHAT: Bug disappeared without a word. WHY: a type the new connection does not map is dropped, and the person must be told which. HOW: name each dropped type.",
-		).toBeGreaterThan(0);
+		expect(await screen.findByText(BUG_WAS_UNTICKED)).toBeVisible();
+		expectStoryKeptInTheLevelsSpellingAndBugDropped();
 	});
 
 	it("asks for a pick and will not go on when the new connection maps nothing to the Squad level", async () => {
@@ -645,5 +704,35 @@ describe("changing a Squad's connection in the create wizard keeps what the new 
 			screen.getByRole("button", { name: "Next" }),
 			"WHAT: the wizard goes on with no type on a connector that uses types. WHY: a Squad with no type reads nothing. HOW: keep going on disabled until a type is picked.",
 		).toBeDisabled();
+	});
+});
+
+describe("changing a Squad's connection in its settings keeps what the new connection maps", () => {
+	it("keeps Story in the level's spelling and says Bug was unticked when the new connection maps only story", async () => {
+		const { user } = await theSquadSettingsWithAnotherConnection(
+			aJiraConnection(SECOND_JIRA, "Second Jira"),
+		);
+
+		await changesTheConnectionTo(user, "Second Jira");
+
+		expect(await screen.findByText(BUG_WAS_UNTICKED)).toBeVisible();
+		expectStoryKeptInTheLevelsSpellingAndBugDropped();
+	});
+
+	it("asks for a pick and saves nothing when the new connection maps nothing to the Squad level", async () => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		const { user, saveTeamSettings } =
+			await theSquadSettingsWithAnotherConnection(
+				aJiraConnection(EMPTY_JIRA, "Empty Jira"),
+			);
+
+		await changesTheConnectionTo(user, "Empty Jira");
+
+		expect(await screen.findByText(PICK_AT_LEAST_ONE)).toBeVisible();
+		await pastTheAutosaveDelay();
+		expect(
+			saveTeamSettings,
+			"WHAT: the Squad was saved with no type on a connector that uses types. WHY: a Squad with no type reads nothing. HOW: block the save until a type is picked.",
+		).not.toHaveBeenCalled();
 	});
 });

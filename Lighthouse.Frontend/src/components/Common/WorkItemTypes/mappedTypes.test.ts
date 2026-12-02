@@ -87,22 +87,62 @@ describe("Load from board ticks the types the level lists and names the others",
 	});
 });
 
-describe("Changing a unit's connection keeps the types the new connection maps to its level", () => {
-	it("keeps every ticked type when the new connection maps them all", () => {
-		const outcome = keepMappedTypes(["Story", "Bug"], ["Story", "Bug", "Task"]);
+/** The connection change worked out the plain way: a ticked type is kept in the level's spelling when the level lists it in any case. */
+const theExpectedChange = (
+	tickedTypes: readonly string[],
+	levelTypes: readonly string[],
+) => {
+	const levelSpelling = new Map(
+		levelTypes.map((name) => [name.toLowerCase(), name]),
+	);
+	return {
+		kept: tickedTypes
+			.filter((name) => levelSpelling.has(name.toLowerCase()))
+			.map((name) => levelSpelling.get(name.toLowerCase()) as string),
+		dropped: tickedTypes.filter(
+			(name) => !levelSpelling.has(name.toLowerCase()),
+		),
+	};
+};
 
-		expect(outcome).toEqual({ kept: ["Story", "Bug"], dropped: [] });
-	});
+const aTickedListAndALevel = fc.record({
+	tickedTypes: aTypeList,
+	levelTypes: aTypeList,
+});
 
-	it("keeps the ticked types the new connection maps and names the others as dropped", () => {
-		const outcome = keepMappedTypes(["Story", "Bug"], ["Story"]);
+/** Always tried first: a ticked type the level spells in another case, and a level listing none of the ticked types. */
+const aTickedTypeTheLevelSpellsInAnotherCase = {
+	tickedTypes: ["Story", "Bug"],
+	levelTypes: ["story", "Task"],
+};
+const aLevelListingNoneOfTheTickedTypes = {
+	tickedTypes: ["Story", "Bug"],
+	levelTypes: ["Epic"],
+};
 
-		expect(outcome).toEqual({ kept: ["Story"], dropped: ["Bug"] });
-	});
+describe("Changing a unit's connection keeps the ticked types the new connection maps to its level", () => {
+	it("L8: keeps exactly the ticked types the level lists, in the level's spelling even when it spells one in another case, and drops every other ticked type once, in its own spelling", () => {
+		fc.assert(
+			fc.property(aTickedListAndALevel, ({ tickedTypes, levelTypes }) => {
+				const expected = theExpectedChange(tickedTypes, levelTypes);
 
-	it("drops every ticked type when the new connection maps none to the level", () => {
-		const outcome = keepMappedTypes(["Story", "Bug"], []);
+				const { kept, dropped } = keepMappedTypes(tickedTypes, levelTypes);
 
-		expect(outcome).toEqual({ kept: [], dropped: ["Story", "Bug"] });
+				expect(
+					sorted(kept),
+					`WHAT: ticked ${JSON.stringify(tickedTypes)} on a level listing ${JSON.stringify(levelTypes)} kept ${JSON.stringify(kept)}. WHY: a connection change keeps the ticked types the new level lists, spelled as it lists them, and loses none over a case difference. HOW: keep each ticked type the level lists ignoring case, in the level's spelling.`,
+				).toEqual(sorted(expected.kept));
+				expect(
+					sorted(dropped),
+					`WHAT: ticked ${JSON.stringify(tickedTypes)} on a level listing ${JSON.stringify(levelTypes)} dropped ${JSON.stringify(dropped)}. WHY: every ticked type the new level does not list is unticked and must be named, once. HOW: drop each other ticked type, in its own spelling.`,
+				).toEqual(sorted(expected.dropped));
+			}),
+			{
+				examples: [
+					[aTickedTypeTheLevelSpellsInAnotherCase],
+					[aLevelListingNoneOfTheTickedTypes],
+				],
+			},
+		);
 	});
 });

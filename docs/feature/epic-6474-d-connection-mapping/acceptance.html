@@ -1863,13 +1863,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P3</p>
 
-<pre><code>A Squad ticking Story and Bug unticks Bug
+<pre><code>A Squad ticking Story and Bug unticks Bug and ticks it again
 </code></pre>
 
-<pre><code>Bug is unticked, Story stays ticked, the form is told Bug was removed
+<pre><code>Bug unticks, then is ticked again; Story stays ticked; the form is told Bug was removed and then added
 </code></pre>
 
-<pre><code>The Squad stops reading Bug
+<pre><code>The Squad can take back an untick
 </code></pre>
 
 <h5>Disposition</h5>
@@ -1878,9 +1878,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx</p>
 
-<p>unticks a type the Squad no longer wants</p>
+<p>unticks a type and ticks it again</p>
 
-<pre><code>an unticked mapped type can no longer be ticked again
+<pre><code>ticking Task, mapped but never ticked, is refused
 </code></pre>
 
 <h6>Obligations</h6>
@@ -1919,13 +1919,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P3</p>
 
-<pre><code>A Squad on a Linear connection
+<pre><code>A System Admin opens the settings of a Squad on a Linear connection
 </code></pre>
 
-<pre><code>Item types are not used by Linear shows; no checkbox, no pick request, no add control
+<pre><code>Item types are not used by Linear shows in the settings form where the types would be; no pick request, no add control
 </code></pre>
 
-<pre><code>A Linear Squad is not asked for types
+<pre><code>A Linear Squad is told why it has no types
 </code></pre>
 
 <h5>Disposition</h5>
@@ -1934,9 +1934,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx</p>
 
-<p>says a Linear connection does not use item types, and offers none</p>
+<p>says in the Squad settings that a Linear connection does not use item types, where the types would be</p>
 
-<pre><code>the Linear word hard-coded for any connector that uses no types
+<pre><code>the line names Linear for another connector that uses no types
 </code></pre>
 
 <h6>Obligations</h6>
@@ -2006,10 +2006,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>An Initiative ticking Epic opens its settings on the only connection, which maps Epic to both levels
 </code></pre>
 
-<pre><code>Epic is a ticked checkbox under From the Initiative level on this connection with the warning icon; Story (Squad level only) is not offered
+<pre><code>Epic is a ticked checkbox under From the Initiative level on this connection with a warning whose accessible name is Epic is on both levels; Story (Squad level only) is not offered
 </code></pre>
 
-<pre><code>The Initiative sees which of its types sits on both levels
+<pre><code>The Initiative, also through a screen reader, learns which of its types sits on both levels
 </code></pre>
 
 <h5>Disposition</h5>
@@ -2020,7 +2020,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>warns on a type the connection also maps to the other level</p>
 
-<pre><code>the warning icon carries no accessible name
+<pre><code>the named warning sits elsewhere on the form than beside Epic
 </code></pre>
 
 <h6>Obligations</h6>
@@ -2031,13 +2031,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P3</p>
 
-<pre><code>In a Squad&#x27;s settings a System Admin completes Load from board answering Story and Sub-task
+<pre><code>In the settings of a Squad ticking Story and Bug a System Admin completes Load from board answering Story and Sub-task
 </code></pre>
 
-<pre><code>Story is set as ticked, Sub-task never; Sub-task is not mapped on this connection. A System Admin can add it in Organization. shows
+<pre><code>The ticks become Story alone (Bug unticked, Sub-task never ticked); Sub-task is not mapped on this connection. A System Admin can add it in Organization. shows
 </code></pre>
 
-<pre><code>The board fills in only mapped types and names what is not mapped
+<pre><code>The board replaces the ticks with its mapped types and names what is not mapped
 </code></pre>
 
 <h5>Disposition</h5>
@@ -2046,9 +2046,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx</p>
 
-<p>in a Squad&#x27;s settings, ticks the mapped board type and names the one that is not mapped</p>
+<p>in a Squad&#x27;s settings, leaves only the mapped board type ticked and names the one that is not mapped</p>
 
-<pre><code>Bug, ticked before, is kept or dropped (the design does not say which)
+<pre><code>an earlier tick of Story spelled differently from the level is kept beside Story
 </code></pre>
 
 <h6>Obligations</h6>
@@ -2087,13 +2087,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P3</p>
 
-<pre><code>In the create wizard a Squad with Story and Bug from the board goes back and chooses a connection that maps only Story
+<pre><code>In the create wizard a Squad with Story and Bug from the board goes back and chooses a connection whose Squad level lists story only
 </code></pre>
 
-<pre><code>Story stays ticked, Bug is no checkbox, and Bug is named on the page
+<pre><code>story is ticked in the level&#x27;s spelling, Bug is no checkbox, and Bug is not mapped on this connection, so it was unticked. A System Admin can add it in Organization. shows
 </code></pre>
 
-<pre><code>A connection change keeps what still applies and says what was dropped
+<pre><code>A connection change in the wizard keeps what still applies and says what was unticked
 </code></pre>
 
 <h5>Disposition</h5>
@@ -2102,9 +2102,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx</p>
 
-<p>keeps Story and names Bug as dropped when the new connection maps only Story</p>
+<p>keeps Story in the level&#x27;s spelling and says Bug was unticked when the new connection maps only story</p>
 
-<pre><code>Bug named in some wording other than a dropped note
+<pre><code>the dropped line shows on a later step only
 </code></pre>
 
 <h6>Obligations</h6>
@@ -2171,13 +2171,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P3</p>
 
-<pre><code>A connection change with Story and Bug ticked onto connections mapping all, only Story, and none
+<pre><code>A connection change on any ticked list and level list of up to eight types, case variants included, a ticked type the level spells in another case, and a level listing none of the ticked types
 </code></pre>
 
-<pre><code>Kept Story and Bug with nothing dropped; kept Story dropped Bug; kept none dropped both
+<pre><code>Kept equals the ticked types the level lists, ignoring case, in the level&#x27;s spelling; dropped equals the rest in their own spelling; each ticked type in exactly one part
 </code></pre>
 
-<pre><code>Changing connection keeps what the new connection maps and names the rest
+<pre><code>No unmapped type stays ticked and none is lost over a case difference
 </code></pre>
 
 <h5>Disposition</h5>
@@ -2186,9 +2186,66 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/components/Common/WorkItemTypes/mappedTypes.test.ts</p>
 
-<p>keeps the ticked types the new connection maps and names the others as dropped</p>
+<p>L8: keeps exactly the ticked types the level lists, in the level&#x27;s spelling even when it spells one in another case, and drops every other ticked type once, in its own spelling</p>
 
-<pre><code>a ticked type spelled in another case than the new mapping is dropped
+<pre><code>the order of kept or dropped differs from the ticked order
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>In the settings of a Squad ticking Story and Bug on Northwind Jira, a System Admin changes the connection to one whose Squad level lists story only
+</code></pre>
+
+<pre><code>story is ticked in the level&#x27;s spelling, Bug is no checkbox, and Bug is not mapped on this connection, so it was unticked. A System Admin can add it in Organization. shows
+</code></pre>
+
+<pre><code>A connection change in the settings keeps what still applies and says what was unticked
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx</p>
+
+<p>keeps Story in the level&#x27;s spelling and says Bug was unticked when the new connection maps only story</p>
+
+<pre><code>the change is applied after a late answer for a connection no longer selected
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>In the settings of a Squad ticking Story and Bug, a System Admin changes the connection to one that maps nothing to the Squad level and waits past the autosave delay
+</code></pre>
+
+<pre><code>Pick at least one type. shows and the settings are not saved
+</code></pre>
+
+<pre><code>A Squad is never saved without a type on a connector that uses types
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx</p>
+
+<p>asks for a pick and saves nothing when the new connection maps nothing to the Squad level</p>
+
+<pre><code>the save is blocked but the empty-type reason of the save blockers is missing
 </code></pre>
 
 <h6>Obligations</h6>

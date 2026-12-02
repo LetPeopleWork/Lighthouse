@@ -1958,15 +1958,15 @@ None.
 P3
 
 ```text
-A Squad ticking Story and Bug unticks Bug
+A Squad ticking Story and Bug unticks Bug and ticks it again
 ```
 
 ```text
-Bug is unticked, Story stays ticked, the form is told Bug was removed
+Bug unticks, then is ticked again; Story stays ticked; the form is told Bug was removed and then added
 ```
 
 ```text
-The Squad stops reading Bug
+The Squad can take back an untick
 ```
 
 ##### Disposition
@@ -1975,10 +1975,10 @@ Tested
 
 Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
 
-unticks a type the Squad no longer wants
+unticks a type and ticks it again
 
 ```text
-an unticked mapped type can no longer be ticked again
+ticking Task, mapped but never ticked, is refused
 ```
 
 ###### Obligations
@@ -2022,15 +2022,15 @@ None.
 P3
 
 ```text
-A Squad on a Linear connection
+A System Admin opens the settings of a Squad on a Linear connection
 ```
 
 ```text
-Item types are not used by Linear shows; no checkbox, no pick request, no add control
+Item types are not used by Linear shows in the settings form where the types would be; no pick request, no add control
 ```
 
 ```text
-A Linear Squad is not asked for types
+A Linear Squad is told why it has no types
 ```
 
 ##### Disposition
@@ -2039,10 +2039,10 @@ Tested
 
 Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
 
-says a Linear connection does not use item types\, and offers none
+says in the Squad settings that a Linear connection does not use item types\, where the types would be
 
 ```text
-the Linear word hard-coded for any connector that uses no types
+the line names Linear for another connector that uses no types
 ```
 
 ###### Obligations
@@ -2122,11 +2122,11 @@ An Initiative ticking Epic opens its settings on the only connection, which maps
 ```
 
 ```text
-Epic is a ticked checkbox under From the Initiative level on this connection with the warning icon; Story (Squad level only) is not offered
+Epic is a ticked checkbox under From the Initiative level on this connection with a warning whose accessible name is Epic is on both levels; Story (Squad level only) is not offered
 ```
 
 ```text
-The Initiative sees which of its types sits on both levels
+The Initiative, also through a screen reader, learns which of its types sits on both levels
 ```
 
 ##### Disposition
@@ -2138,7 +2138,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesCompo
 warns on a type the connection also maps to the other level
 
 ```text
-the warning icon carries no accessible name
+the named warning sits elsewhere on the form than beside Epic
 ```
 
 ###### Obligations
@@ -2150,15 +2150,15 @@ None.
 P3
 
 ```text
-In a Squad's settings a System Admin completes Load from board answering Story and Sub-task
+In the settings of a Squad ticking Story and Bug a System Admin completes Load from board answering Story and Sub-task
 ```
 
 ```text
-Story is set as ticked, Sub-task never; Sub-task is not mapped on this connection. A System Admin can add it in Organization. shows
+The ticks become Story alone (Bug unticked, Sub-task never ticked); Sub-task is not mapped on this connection. A System Admin can add it in Organization. shows
 ```
 
 ```text
-The board fills in only mapped types and names what is not mapped
+The board replaces the ticks with its mapped types and names what is not mapped
 ```
 
 ##### Disposition
@@ -2167,10 +2167,10 @@ Tested
 
 Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
 
-in a Squad\'s settings\, ticks the mapped board type and names the one that is not mapped
+in a Squad\'s settings\, leaves only the mapped board type ticked and names the one that is not mapped
 
 ```text
-Bug, ticked before, is kept or dropped (the design does not say which)
+an earlier tick of Story spelled differently from the level is kept beside Story
 ```
 
 ###### Obligations
@@ -2214,15 +2214,15 @@ None.
 P3
 
 ```text
-In the create wizard a Squad with Story and Bug from the board goes back and chooses a connection that maps only Story
+In the create wizard a Squad with Story and Bug from the board goes back and chooses a connection whose Squad level lists story only
 ```
 
 ```text
-Story stays ticked, Bug is no checkbox, and Bug is named on the page
+story is ticked in the level's spelling, Bug is no checkbox, and Bug is not mapped on this connection, so it was unticked. A System Admin can add it in Organization. shows
 ```
 
 ```text
-A connection change keeps what still applies and says what was dropped
+A connection change in the wizard keeps what still applies and says what was unticked
 ```
 
 ##### Disposition
@@ -2231,10 +2231,10 @@ Tested
 
 Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
 
-keeps Story and names Bug as dropped when the new connection maps only Story
+keeps Story in the level\'s spelling and says Bug was unticked when the new connection maps only story
 
 ```text
-Bug named in some wording other than a dropped note
+the dropped line shows on a later step only
 ```
 
 ###### Obligations
@@ -2310,15 +2310,15 @@ the order of ticked or named differs from the board's order
 P3
 
 ```text
-A connection change with Story and Bug ticked onto connections mapping all, only Story, and none
+A connection change on any ticked list and level list of up to eight types, case variants included, a ticked type the level spells in another case, and a level listing none of the ticked types
 ```
 
 ```text
-Kept Story and Bug with nothing dropped; kept Story dropped Bug; kept none dropped both
+Kept equals the ticked types the level lists, ignoring case, in the level's spelling; dropped equals the rest in their own spelling; each ticked type in exactly one part
 ```
 
 ```text
-Changing connection keeps what the new connection maps and names the rest
+No unmapped type stays ticked and none is lost over a case difference
 ```
 
 ##### Disposition
@@ -2327,10 +2327,75 @@ Tested
 
 Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/mappedTypes\.test\.ts
 
-keeps the ticked types the new connection maps and names the others as dropped
+L8\: keeps exactly the ticked types the level lists\, in the level\'s spelling even when it spells one in another case\, and drops every other ticked type once\, in its own spelling
 
 ```text
-a ticked type spelled in another case than the new mapping is dropped
+the order of kept or dropped differs from the ticked order
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P3
+
+```text
+In the settings of a Squad ticking Story and Bug on Northwind Jira, a System Admin changes the connection to one whose Squad level lists story only
+```
+
+```text
+story is ticked in the level's spelling, Bug is no checkbox, and Bug is not mapped on this connection, so it was unticked. A System Admin can add it in Organization. shows
+```
+
+```text
+A connection change in the settings keeps what still applies and says what was unticked
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
+
+keeps Story in the level\'s spelling and says Bug was unticked when the new connection maps only story
+
+```text
+the change is applied after a late answer for a connection no longer selected
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+In the settings of a Squad ticking Story and Bug, a System Admin changes the connection to one that maps nothing to the Squad level and waits past the autosave delay
+```
+
+```text
+Pick at least one type. shows and the settings are not saved
+```
+
+```text
+A Squad is never saved without a type on a connector that uses types
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
+
+asks for a pick and saves nothing when the new connection maps nothing to the Squad level
+
+```text
+the save is blocked but the empty-type reason of the save blockers is missing
 ```
 
 ###### Obligations
