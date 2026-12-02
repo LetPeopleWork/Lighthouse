@@ -462,3 +462,89 @@ describe("OnboardingStepper when removing the level above fails", () => {
 		expect(screen.getByRole("button", { name: /^Teams only/ })).toBeEnabled();
 	});
 });
+
+describe("OnboardingStepper first-run choices without a System Admin or a level list", () => {
+	beforeEach(() => {
+		localStorage.clear();
+	});
+
+	const level = (ordinal: number, name: string) => ({
+		level: name,
+		ordinal,
+		unitSingular: name,
+		unitPlural: `${name}s`,
+		itemSingular: "Item",
+		itemPlural: "Items",
+		unitCount: 0,
+	});
+	const twoLevels = [level(1, "Team"), level(2, "Portfolio")];
+
+	it("offers neither the Teams only question nor the rename link when the caller says nothing about the role", () => {
+		render(
+			<MemoryRouter>
+				<OnboardingStepper
+					{...defaultProps}
+					hasConnections={true}
+					levels={twoLevels}
+					onTeamsOnly={vi.fn()}
+				/>
+			</MemoryRouter>,
+		);
+
+		expect(screen.queryByRole("button", { name: /^Teams only/ })).toBeNull();
+		expect(screen.queryByText("Rename in Organization")).toBeNull();
+	});
+
+	it("offers the rename link to a System Admin only with Premium, which is off unless said", () => {
+		render(
+			<MemoryRouter>
+				<OnboardingStepper
+					{...defaultProps}
+					hasConnections={true}
+					levels={twoLevels}
+					isSystemAdmin={true}
+				/>
+			</MemoryRouter>,
+		);
+
+		expect(screen.queryByText("Rename in Organization")).toBeNull();
+	});
+
+	it("writes no sentence when the organization has no levels yet", () => {
+		render(
+			<MemoryRouter>
+				<OnboardingStepper
+					{...defaultProps}
+					hasConnections={true}
+					levels={[]}
+				/>
+			</MemoryRouter>,
+		);
+
+		expect(screen.getByTestId("onboarding-stepper")).toBeInTheDocument();
+		expect(screen.queryByText(/work on/)).toBeNull();
+	});
+
+	it("drops the question and keeps both levels when the System Admin keeps them", async () => {
+		const user = userEvent.setup();
+		const onTeamsOnly = vi.fn();
+		render(
+			<MemoryRouter>
+				<OnboardingStepper
+					{...defaultProps}
+					hasConnections={true}
+					levels={twoLevels}
+					isSystemAdmin={true}
+					onTeamsOnly={onTeamsOnly}
+				/>
+			</MemoryRouter>,
+		);
+
+		await user.click(
+			screen.getByRole("button", { name: "Yes, Teams and Portfolios" }),
+		);
+
+		expect(screen.queryByRole("button", { name: /^Teams only/ })).toBeNull();
+		expect(onTeamsOnly).not.toHaveBeenCalled();
+	});
+});
