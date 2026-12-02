@@ -23,7 +23,6 @@ const LICENSE_FILE_PATH = path.join(
 
 const TEAM_NAME = "Team Zenith";
 const PORTFOLIO_NAME = "Project Apollo";
-const DEMO_CONNECTION_NAME = "Demo Data CSV Connector";
 
 async function loginAs(
 	loginPage: LoginPage,
@@ -484,9 +483,8 @@ test.describe("@rbac E2E", () => {
 				).toBeVisible();
 
 				await teamDetailPage.goToSettings();
-				await expect(teamDetailPage.settingsConnectionSelect).toHaveText(
-					DEMO_CONNECTION_NAME,
-				);
+				await expect(teamDetailPage.settingsMappedTypes).toBeVisible();
+				await expect(teamDetailPage.settingsTickedTypes.first()).toBeVisible();
 
 				const scopedAccess = new ScopedAccessPage(teamDetailPage.page);
 				await scopedAccess.goToAccessTab();
@@ -580,9 +578,10 @@ test.describe("@rbac E2E", () => {
 				).toBeVisible();
 
 				await portfolioDetailPage.goToSettings();
-				await expect(portfolioDetailPage.settingsConnectionSelect).toHaveText(
-					DEMO_CONNECTION_NAME,
-				);
+				await expect(portfolioDetailPage.settingsMappedTypes).toBeVisible();
+				await expect(
+					portfolioDetailPage.settingsTickedTypes.first(),
+				).toBeVisible();
 
 				const deliveriesPage = await portfolioDetailPage.goToDeliveries();
 				await expect(

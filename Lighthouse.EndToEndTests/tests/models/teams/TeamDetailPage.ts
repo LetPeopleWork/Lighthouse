@@ -26,9 +26,14 @@ export class TeamDetailPage {
 		await this.page.getByRole("tab", { name: "Settings" }).click();
 	}
 
-	/** The connection selector of the Settings form; it holds the Team's connection name once the form has loaded. */
-	get settingsConnectionSelect(): Locator {
-		return this.page.getByRole("combobox", { name: /^Select / });
+	/** The types section of the Settings form; it lists the Team level's types on the connection once the form has loaded. */
+	get settingsMappedTypes(): Locator {
+		return this.page.getByText(/^From the .+ level on this connection$/);
+	}
+
+	/** The types the form has ticked. */
+	get settingsTickedTypes(): Locator {
+		return this.page.getByRole("checkbox", { checked: true });
 	}
 
 	get featureListReady(): Locator {
