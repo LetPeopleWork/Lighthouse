@@ -159,5 +159,16 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
 
             Assert.That(read.OriginOf(LevelId.Team), Is.EqualTo(MappingOrigin.FilledFromUnits));
         }
+
+        [Test]
+        public async Task A_version_no_read_answered_takes_no_row()
+        {
+            var connection = await AStoredConnection();
+
+            var taken = await InAScope((store, _) => store.TakeIfUnchanged(connection, [LevelId.Team], "not-a-version", CancellationToken.None));
+
+            Assert.That(taken, Is.False,
+                "WHAT: a write sent with a version no read answered took the Team row. WHY: the write was not decided on any mapping the admin saw. HOW: take no row for a version that does not parse.");
+        }
     }
 }

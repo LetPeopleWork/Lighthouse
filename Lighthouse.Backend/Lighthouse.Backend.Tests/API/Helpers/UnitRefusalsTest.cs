@@ -73,6 +73,21 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             }
         }
 
+        [Test]
+        public void A_save_that_another_change_overtook_is_refused_as_a_concurrency_conflict()
+        {
+            var refusal = new AController().SavedByAnotherMeanwhile();
+            var problem = (ProblemDetails)refusal.Value!;
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(refusal.StatusCode, Is.EqualTo(StatusCodes.Status409Conflict));
+                Assert.That(problem.Extensions["code"], Is.EqualTo("concurrency-conflict"));
+                Assert.That(problem.Title, Is.EqualTo("Concurrency conflict"));
+                Assert.That(problem.Detail, Is.EqualTo("This item was changed by someone else since you loaded it. Reload and re-apply your change."));
+            }
+        }
+
         private sealed class AController : ControllerBase
         {
             public AController()
