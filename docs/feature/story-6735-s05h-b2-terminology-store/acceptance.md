@@ -362,4 +362,102 @@ None.
 
 ## Examination
 
+### E1
+
+unmet
+
+#### Observations
+
+```text
+Probe architecture-rules TerminologyPortsArchUnitTest (dotnet test, Debug, filter Architecture + TerminologyPortsArchUnitTest): 2 of 2 passed, exit 0. Passed: No_caller_outside_the_composition_root_and_the_persistence_adapters_asks_for_the_terminology_repository; The_rule_asked_about_terminology_leaves_callers_of_other_tables_alone. Only test pass result captured; the IL scan content and dependent list were not shown in the output.
+```
+
+```text
+No admitted probe in this examination captured a screen, UI label, API route, response field, DTO or usage-data event. Only the architecture-rules, backend-tests RenameLevelTest and backend-tests TerminologyStore probes ran (O1-O3). Therefore no user-visible label, route, DTO or usage-event comparison exists in the supplied capture.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E2
+
+unmet
+
+#### Observations
+
+```text
+Probe backend-tests TerminologyStore (dotnet test, exit 0): 9 of 9 passed. Visible names: A_key_no_row_holds_gives_nothing; A_value_changed_on_the_row_found_by_key_is_read_back_by_the_next_reader_and_leaves_the_other_row_alone; An_empty_table_gives_an_empty_list; A_lookup_by_key_gives_the_single_row_that_filtering_all_rows_by_that_key_gives (Sqlite, Postgres); A_lookup_by_key_sends_its_key_condition_to_the_database (Sqlite, Postgres); All_rows_come_in_Id_order_whatever_the_order_they_were_inserted_in (Sqlite, Postgres). Output shows test outcomes only; no SQL text, query log or result set was shown.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E3
+
+unmet
+
+#### Observations
+
+```text
+Probe backend-tests RenameLevelTest (dotnet test, Debug, exit 0): 219 of 219 passed, 0 failed, 0 skipped; 'Test Run Successful'. Visible names cover: admin rename of level one answered by Levels and Terminology; names trimmed; rename of missing level refused with nothing changed; overtaken rename refused; empty field refused naming each empty field with nothing changed; Terminology change saved whole or refused whole naming level-word clashes. Output shows test outcomes only; the level-row contents written (E3 rows, Id order, SQL) were not shown in any captured line.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E4
+
+unmet
+
+#### Observations
+
+```text
+Probe backend-tests TerminologyStore (dotnet test, exit 0): 9 of 9 passed. Visible names: A_key_no_row_holds_gives_nothing; A_value_changed_on_the_row_found_by_key_is_read_back_by_the_next_reader_and_leaves_the_other_row_alone; An_empty_table_gives_an_empty_list; A_lookup_by_key_gives_the_single_row_that_filtering_all_rows_by_that_key_gives (Sqlite, Postgres); A_lookup_by_key_sends_its_key_condition_to_the_database (Sqlite, Postgres); All_rows_come_in_Id_order_whatever_the_order_they_were_inserted_in (Sqlite, Postgres). Output shows test outcomes only; no SQL text, query log or result set was shown.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E5
+
+unmet
+
+#### Observations
+
+```text
+No admitted probe in this examination captured a screen, UI label, API route, response field, DTO or usage-data event. Only the architecture-rules, backend-tests RenameLevelTest and backend-tests TerminologyStore probes ran (O1-O3). Therefore no user-visible label, route, DTO or usage-event comparison exists in the supplied capture.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E6
+
+unmet
+
+#### Observations
+
+```text
+No admitted probe in this examination captured a screen, UI label, API route, response field, DTO or usage-data event. Only the architecture-rules, backend-tests RenameLevelTest and backend-tests TerminologyStore probes ran (O1-O3). Therefore no user-visible label, route, DTO or usage-event comparison exists in the supplied capture.
+```
+
+observation_gap
+
+#### Waiver
+
 None.
