@@ -15,7 +15,8 @@ export abstract class BaseAddWizard<T> extends BaseSettingsPage<T> {
 
 	/**
 	 * With a single connection the wizard picks it by itself and opens the next step, so
-	 * there is nothing to click; with several it asks. Wait for whichever one shows.
+	 * there is nothing to click; with several it asks. The next step loads data from a
+	 * board, or, for a tracker with nothing to load, already configures the unit.
 	 */
 	async selectWorkTrackingSystem(
 		workTrackingSystemName: string,
@@ -23,9 +24,15 @@ export abstract class BaseAddWizard<T> extends BaseSettingsPage<T> {
 		const connectionButton = this.page.getByRole("button", {
 			name: workTrackingSystemName,
 		});
-		const nextStep = this.page.getByText("Use a wizard to quickly load");
+		const nextStep = this.page.getByText("Use a wizard to quickly load").or(
+			this.page.getByRole("heading", {
+				name: "Work Item Types",
+				exact: true,
+				level: 6,
+			}),
+		);
 
-		await expect(connectionButton.or(nextStep)).toBeVisible();
+		await expect(connectionButton.or(nextStep).first()).toBeVisible();
 		if (await connectionButton.isVisible()) {
 			await connectionButton.click();
 		}
