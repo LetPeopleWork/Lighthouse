@@ -1,5 +1,3 @@
-import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
-
 export const COULD_NOT_LOAD_THE_MAPPING = "Could not load the mapping.";
 
 const possessive = (unit: string) => `${unit}'s`;
@@ -23,20 +21,3 @@ export const alreadyOnThisLevelLine = (type: string) =>
 	`${type} is already on this level.`;
 
 export const NEEDS_A_NAME = "Needs a name";
-
-/** A connection with an address is named by the host of it; one without, such as a CSV connection, by its name. */
-export const subTabNameOf = (
-	connection: IWorkTrackingSystemConnection,
-): string => {
-	const address = connection.options.find(
-		(option) => option.key === "url",
-	)?.value;
-	if (!address) {
-		return connection.name;
-	}
-	try {
-		return new URL(address).host || connection.name;
-	} catch {
-		return connection.name;
-	}
-};

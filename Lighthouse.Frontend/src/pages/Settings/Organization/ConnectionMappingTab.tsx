@@ -21,10 +21,7 @@ import AddItemTypeDialog from "./AddItemTypeDialog";
 import ConnectionMappingLevels, {
 	type LevelWords,
 } from "./ConnectionMappingLevels";
-import {
-	COULD_NOT_LOAD_THE_MAPPING,
-	subTabNameOf,
-} from "./connectionMappingWords";
+import { COULD_NOT_LOAD_THE_MAPPING } from "./connectionMappingWords";
 import RemoveItemTypeDialog from "./RemoveItemTypeDialog";
 
 const CouldNotLoad: React.FC<{ onTryAgain: () => void }> = ({ onTryAgain }) => (
@@ -197,7 +194,7 @@ const ConnectionMappingTab: React.FC = () => {
 								<Tab
 									key={connection.id}
 									value={connection.id}
-									label={subTabNameOf(connection)}
+									label={connection.name}
 								/>
 							))}
 						</Tabs>
