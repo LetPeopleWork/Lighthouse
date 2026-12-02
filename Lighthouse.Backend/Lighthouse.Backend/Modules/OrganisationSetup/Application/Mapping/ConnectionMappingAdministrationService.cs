@@ -60,7 +60,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
                 return new ReadersRead.Found([]);
             }
 
-            return new ReadersRead.Found([.. NarrowingsBy(changed.Mapping, levelId).Where(each => each.StopsReadingAType).Select(each => new UnitReading(each.Id, each.Unit.Name))]);
+            return new ReadersRead.Found([.. NarrowingsOn(changed.Mapping, [levelId]).Where(each => each.StopsReadingAType).Select(each => new UnitReading(each.Id, each.Unit.Name))]);
         }
 
         public async Task<MappingWriteOutcome> Add(int connectionId, string level, string type, string version)
@@ -104,7 +104,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             var target = await mappingStore.LoadForChange(targetConnectionId, CancellationToken.None);
             var source = await mappingStore.LoadForChange(sourceConnectionId, CancellationToken.None);
             var copy = target.Mapping.CopyFrom(source.Mapping, levels);
-            var narrowings = NarrowingsByCopy(copy.Result, levels).Where(each => each.StopsReadingAType).ToList();
+            var narrowings = NarrowingsOn(copy.Result, levels).Where(each => each.StopsReadingAType).ToList();
             var tracker = connectionRepository.GetById(targetConnectionId)!.WorkTrackingSystem;
 
             return new CopyPreviewRead.Found(new MappingCopyPreview(
@@ -142,7 +142,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
                 return new MappingWriteOutcome.AlreadyTheSame();
             }
 
-            return await CommittedNarrowing(copy.Result, levels, targetVersion, targetConnectionId, confirmedUnits, () => NarrowingsByCopy(copy.Result, levels), new ReadMapping(sourceConnectionId, sourceVersion));
+            return await CommittedNarrowing(copy.Result, levels, targetVersion, targetConnectionId, confirmedUnits, new ReadMapping(sourceConnectionId, sourceVersion));
         }
 
         public async Task<MappingWriteOutcome> Remove(int connectionId, string level, string type, string version, IReadOnlyList<UnitId> confirmedUnits)
@@ -164,17 +164,17 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
                 return new MappingWriteOutcome.NotOnLevel(named.Name.Value);
             }
 
-            return await CommittedNarrowing(changed.Mapping, [levelId], version, connectionId, confirmedUnits, () => NarrowingsBy(changed.Mapping, levelId));
+            return await CommittedNarrowing(changed.Mapping, [levelId], version, connectionId, confirmedUnits);
         }
 
         // The narrowed units are found only once the level rows are taken, so the admin's confirmation is checked
         // against the units this write really narrows.
-        private async Task<MappingWriteOutcome> CommittedNarrowing(ConnectionMapping changed, IReadOnlyCollection<LevelId> levels, string version, int connectionId, IReadOnlyList<UnitId> confirmedUnits, Func<IReadOnlyList<UnitNarrowing>> narrowingsOfEdit, ReadMapping? alsoRead = null)
+        private async Task<MappingWriteOutcome> CommittedNarrowing(ConnectionMapping changed, IReadOnlyCollection<LevelId> levels, string version, int connectionId, IReadOnlyList<UnitId> confirmedUnits, ReadMapping? alsoRead = null)
         {
             IReadOnlyList<UnitNarrowing> rewritten = [];
             var outcome = await Committed(changed, levels, version, () =>
             {
-                var narrowings = narrowingsOfEdit();
+                var narrowings = NarrowingsOn(changed, levels);
                 if (!AreTheUnitsConfirmed(narrowings, confirmedUnits))
                 {
                     return false;
@@ -252,9 +252,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             return ConnectionMapping.UsesItemTypes(target.WorkTrackingSystem) ? CopyRefusal.None : CopyRefusal.ConnectorUsesNoItemTypes;
         }
 
-        private List<UnitNarrowing> NarrowingsByCopy(ConnectionMapping copied, IReadOnlyList<LevelId> levels)
-            => [.. levels.SelectMany(level => NarrowingsBy(copied, level))];
-
         private static bool AreTheUnitsConfirmed(IReadOnlyList<UnitNarrowing> narrowings, IReadOnlyList<UnitId> confirmedUnits)
             => narrowings.Where(each => each.StopsReadingAType).Select(each => each.Id).ToHashSet().SetEquals(confirmedUnits);
 
@@ -268,7 +265,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             }
         }
 
-        private List<UnitNarrowing> NarrowingsBy(ConnectionMapping changed, LevelId level)
+        private List<UnitNarrowing> NarrowingsOn(ConnectionMapping changed, IReadOnlyCollection<LevelId> levels)
+            => [.. levels.SelectMany(level => NarrowingsOn(changed, level))];
+
+        private List<UnitNarrowing> NarrowingsOn(ConnectionMapping changed, LevelId level)
         {
             UnitNarrowing NarrowingOf(WorkTrackingSystemOptionsOwner unit, UnitId id) => new(unit, id, changed.NarrowedSubset(level, unit.WorkItemTypes));
 
