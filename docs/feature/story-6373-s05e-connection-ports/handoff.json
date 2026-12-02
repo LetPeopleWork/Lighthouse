@@ -3,7 +3,8 @@
 "B": 2,
 "C": 2,
 "D": 11,
-"F": 199,
+"E": 3,
+"F": 205,
 "K": 5,
 "L": 4,
 "P": 3,
@@ -1189,6 +1190,40 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"isolated": "no",
+"lacuna": "F201",
+"promises": [
+"P1"
+],
+"text": "F200"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"isolated": "yes",
+"lacuna": "F203",
+"promises": [
+"P2"
+],
+"text": "F202"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"isolated": "no",
+"lacuna": "F205",
+"promises": [
+"P3"
+],
+"text": "F204"
+}
+]
+},
 "facts": {
 "F1": "Story #6373 S05e: move the 15 production consumers of IRepository<WorkTrackingSystemConnection> onto new IConnectionReader / IConnectionStore ports (Tracker integration contracts), per the DESIGN record docs/feature/story-6373-s05e-connection-ports/feature-delta.md.",
 "F10": "Tracker integration (connection health, OAuth), Forecasting (forecast updater) and the two Flow metrics demo backfill handlers read connections through the reader",
@@ -1303,6 +1338,12 @@
 "F199": "Over the whole production assembly only Program and Modules.TrackerIntegration.Adapters.Persistence types depend on IRepository<WorkTrackingSystemConnection> (empty allow-list otherwise); ports free of banned types; ApiTypesThatDependOnARepository 14 to 11 only shrinks; whole Architecture namespace green.",
 "F2": "Every module reads and writes work tracking connections through two intention-revealing connection ports with named members, so no caller can read the connection table by an ad-hoc condition and the connection model can change behind one adapter.",
 "F20": "D-9 Improve the tests you touch: a touched unit-test class swaps Mock<IRepository<WorkTrackingSystemConnection>> for Mock<IConnectionReader> or Mock<IConnectionStore>; a touched HostUsersStillToMove row moves to the service port or unit level in the same commit. The 35 container-seeding files stay.",
+"F200": "Connection data reaches production code only through the connection reader and store ports, whose public members expose no query-building types (IQueryable, Expression, Func, Action).",
+"F201": "Public runtime observations cannot show type-level access paths; this absence is architectural and needs candidate review, not user probing.",
+"F202": "An architecture guard exists and fails when any production type outside the composition root and connection persistence adapters depends on the connection repository.",
+"F203": "The guard's failure behaviour and its coverage of future types are not visible to a product user; a passing run shows only the current tree.",
+"F204": "Connection reads, saves, health checks, demo data and write-backs return the same rows, order, loaded options, additional fields, write-back mappings, concurrency-token outcomes and encrypted-on-save secrets as before the change.",
+"F205": "Only the captured public surfaces are observable; callers and concurrency or save-scope edge cases that no observation exercises remain unseen.",
 "F21": "D-10 Formal verification: no model, per claim. (a) Port member equals repository member: no shared state, protocol, concurrency or crash window is added, each member is one call to the same method on the same scoped context; covered by adapter tests with independently built expectations and a seeded generator law. (b) Dependency law: a structural property of compiled IL, checked by the IL scan (Mono.Cecil via SmallTablePortsRule) with fixtures, not a state model. (c) Secrets encrypted and token applied: unchanged code, covered by the port-level scenario. (d) Liveness: no liveness claim, no scheduling, queue or background work is added. No checker was run; none is needed. Agda, Quint and TLA+ are not applicable. Jev: unavailable (unauthorized by configuration). code-fact: not used (it crashed under load); counts are lexical, noisy grade, the IL ratchet is the exact check.",
 "F22": "D-11 OO ownership: decisions about one connection data stay on WorkTrackingSystemConnection and its options; adapters hold no domain decision and only delegate. Carriers: decisions and per-process state none new; effects and errors are those of the repository (EF exceptions, concurrency-token refusal raised by the context) unchanged, owner Tracker integration adapters. No anemic entity or service-held decision is introduced. OO smell catalogue applied: feature envy (a consumer deciding from the repository query shape) is removed by named members; no new class holds data.",
 "F23": "Behaviour-free: same rows, order, loaded options, additional fields and write-back mappings, tracked state, concurrency-token checks, save scope and secrets stored encrypted on save, for every caller. No route, DTO, status code, schema, migration, configuration key, UI or frontend file changes. Authority bounds: no numeric bound on connection count or options is stated; the seeded law generator range (0 to 15 connections, 0 to 6 options) is a test choice, not a product bound.",

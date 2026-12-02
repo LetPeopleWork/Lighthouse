@@ -160,6 +160,64 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Connection data reaches production code only through the connection reader and store ports, whose public members expose no query-building types (IQueryable, Expression, Func, Action).
+</code></pre>
+
+<pre><code>Public runtime observations cannot show type-level access paths; this absence is architectural and needs candidate review, not user probing.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>An architecture guard exists and fails when any production type outside the composition root and connection persistence adapters depends on the connection repository.
+</code></pre>
+
+<pre><code>The guard&#x27;s failure behaviour and its coverage of future types are not visible to a product user; a passing run shows only the current tree.
+</code></pre>
+
+<p>yes</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>Connection reads, saves, health checks, demo data and write-backs return the same rows, order, loaded options, additional fields, write-back mappings, concurrency-token outcomes and encrypted-on-save secrets as before the change.
+</code></pre>
+
+<pre><code>Only the captured public surfaces are observable; callers and concurrency or save-scope edge cases that no observation exercises remain unseen.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
