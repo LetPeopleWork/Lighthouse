@@ -95,7 +95,8 @@ and EXAMINE carry the TDD discipline, so no reviewer may approve a slice whose R
   `nwdes prompt` for the acceptance designer, the crafter and the reviewers carries a `--root-context` that
   says: read the test-writing skill and the half for the stack in full and quote the last line of each back;
   scenarios drive the application-service port; no nWave scenario tags; the sketch and loading/failure
-  decisions from `feature-delta.md`; the fast loop. Where nWave's own test rules disagree (its nine-run
+  decisions from `feature-delta.md`; the fast loop; the long-command rule under "Quality Gates" (copy it in
+  verbatim, because a subagent ignores it when it is only referenced). Where nWave's own test rules disagree (its nine-run
   per-test timing, its PBT density), the test-writing skill wins; say so in the context.
 - Features delivered before 2026-11-08 keep their `deliver/roadmap.json`; they are history, not something
   to resume.
@@ -315,6 +316,26 @@ CI collects no coverage, and the Sonar quality gate has no coverage condition. `
 normal commands, in CI and locally. Collect coverage only for a specific reason, such as checking that a behaviour-free
 rewrite did not lose any: `pnpm test:coverage` on the frontend and `Lighthouse.Backend/Test-Coverage.ps1` on the backend,
 which leaves out the live-connector categories unless you pass your own `-Filter`.
+
+### Long commands: every shell dies at 120 seconds
+
+lean-ctx kills **any** shell command after about 120 s with exit 137: a foreground Bash call, a Bash
+`run_in_background` job and a `Monitor` script alike. It looks like a hang or an out-of-memory kill and is
+neither. Any test run, build or Stryker run that may take longer than a minute therefore goes like this, for
+the main session and for every subagent:
+
+1. Start it as a `ctx_shell` call with `run_in_background: true` and a `timeout_ms` (up to 3600000). Redirect
+   its output to a log in the scratchpad and append the exit code: `<command> > <log> 2>&1; echo "exit=$?" >> <log>`.
+2. Wait for it in rounds of `bash .claude/scripts/wait-round.sh <log>`: from the main session as a `Monitor`
+   with `timeout_ms: 115000`; from a subagent as a plain `ctx_shell` call. Each round prints `done: exit=N`
+   or `still-waiting`; on `still-waiting`, start the next round. Never `sleep` longer than a round.
+3. Read the log when it says `done`, and only then.
+
+A run that ended with exit 137 and no `exit=` line was killed by this limit, not by the tests: start it again
+this way rather than reporting it as a hang. The kill takes the shell but not always its children: an orphaned `testhost.dll`
+or Stryker process can keep running and slow the next run, so check `ps` for one and stop it first. A `FATAL: Authentication is enabled but
+Authentication:AllowedOrigins is empty` line in a backend test log is printed on purpose by a test of that
+start-up check, and is not the cause of anything.
 
 ### Local test worker cap (both stacks)
 
