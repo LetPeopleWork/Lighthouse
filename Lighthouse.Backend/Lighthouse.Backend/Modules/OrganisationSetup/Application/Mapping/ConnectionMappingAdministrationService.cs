@@ -31,13 +31,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 
             var read = await mappingStore.LoadForChange(connectionId, CancellationToken.None);
             var structure = await structureStore.Load(CancellationToken.None);
-            var onBothLevels = structure is null ? read.Mapping.TypesOnBothLevels() : read.Mapping.TypesOnBothLevelsIn(structure);
-            var levels = LevelsHeldBy(structure)
-                .Select(level => new MappedLevel(
-                    level.Key,
-                    UnitCountOn(level, connectionId),
-                    [.. read.Mapping.TypesOn(level).Select(type => new MappedType(type, onBothLevels.Contains(type, ItemTypeSpelling.Comparer)))]))
-                .ToList();
+            var levels = MappedLevelsOf(read.Mapping, structure);
 
             return new MappingRead.Found(new ConnectionMappingDetail(connectionId, ConnectionMapping.UsesItemTypes(connection.WorkTrackingSystem), read.Version, levels));
         }
@@ -112,17 +106,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             var copy = target.Mapping.CopyFrom(source.Mapping, levels);
             var narrowings = NarrowingsByCopy(copy.Result, levels).Where(each => each.StopsReadingAType).ToList();
             var tracker = connectionRepository.GetById(targetConnectionId)!.WorkTrackingSystem;
-            var onBothLevels = structure is null ? copy.Result.TypesOnBothLevels() : copy.Result.TypesOnBothLevelsIn(structure);
 
             return new CopyPreviewRead.Found(new MappingCopyPreview(
                 targetConnectionId,
                 sourceConnectionId,
                 target.Version,
                 source.Version,
-                [.. levels.Select(level => new MappedLevel(
-                    level.Key,
-                    UnitCountOn(level, targetConnectionId),
-                    [.. copy.Result.TypesOn(level).Select(type => new MappedType(type, onBothLevels.Contains(type, ItemTypeSpelling.Comparer)))]))],
+                MappedLevelsOf(copy.Result, structure),
                 [.. copy.Removed.Select(removed => new MappingCopyPreview.RemovedTypeView(removed.Level.Key, removed.Type))],
                 [.. narrowings.Select(each => new UnitStoppingReading(each.Id, each.Unit.Name, each.StoppedTypes))],
                 [.. narrowings.Where(each => ConnectionMapping.NeedsItemTypes(tracker, each.TypesAfter)).Select(each => new UnitReading(each.Id, each.Unit.Name))],
@@ -309,6 +299,15 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
         // Before the upgrade has built the levels, the two levels of today are the ones a mapping lists.
         private static IReadOnlyList<LevelId> LevelsHeldBy(OrganisationStructure? structure)
             => structure is null ? [LevelId.Team, LevelId.Portfolio] : [.. structure.Levels.OrderBy(level => level.Ordinal).Select(level => level.Id)];
+
+        private List<MappedLevel> MappedLevelsOf(ConnectionMapping mapping, OrganisationStructure? structure)
+        {
+            var onBothLevels = structure is null ? mapping.TypesOnBothLevels() : mapping.TypesOnBothLevelsIn(structure);
+            return [.. LevelsHeldBy(structure).Select(level => new MappedLevel(
+                level.Key,
+                UnitCountOn(level, mapping.ConnectionId),
+                [.. mapping.TypesOn(level).Select(type => new MappedType(type, onBothLevels.Contains(type, ItemTypeSpelling.Comparer)))]))];
+        }
 
         private int UnitCountOn(LevelId level, int connectionId)
         {
