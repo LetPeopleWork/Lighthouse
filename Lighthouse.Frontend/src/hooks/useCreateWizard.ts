@@ -7,6 +7,8 @@ import {
 	type IDataRetrievalWizard,
 	isWizardUsable,
 } from "../models/DataRetrievalWizard/DataRetrievalWizard";
+import type { WizardDtoBase } from "../models/Wizard/WizardDtoBase";
+import type { WizardEntityType } from "../models/Wizard/WizardEntityType";
 import type { IWorkTrackingSystemConnection } from "../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiError } from "../services/Api/ApiError";
 export const STEPS = [
@@ -28,8 +30,6 @@ const offersAnyWizard = (
 		isWizardUsable(wizard, connection.authenticationMethodKey),
 	);
 
-export type WizardEntityType = "team" | "portfolio";
-
 interface UseCreateWizardOptions<TDto> {
 	entityType: WizardEntityType;
 	defaultName: string;
@@ -40,15 +40,6 @@ interface UseCreateWizardOptions<TDto> {
 	buildDto: (base: WizardDtoBase, name: string) => TDto;
 	validateSettings: (settings: TDto) => Promise<boolean>;
 	saveSettings: (settings: TDto) => Promise<void>;
-}
-
-export interface WizardDtoBase {
-	dataRetrievalValue: string;
-	workItemTypes: string[];
-	toDoStates: string[];
-	doingStates: string[];
-	doneStates: string[];
-	workTrackingSystemConnectionId: number;
 }
 
 // The one definition of "Configure has everything it needs". It takes the values rather than reading

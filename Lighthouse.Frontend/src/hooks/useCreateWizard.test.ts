@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getWizardsForSystem } from "../components/DataRetrievalWizards";
 import type { IBoardInformation } from "../models/Boards/BoardInformation";
 import type { IDataRetrievalSchema } from "../models/Common/DataRetrievalSchema";
+import type { WizardDtoBase } from "../models/Wizard/WizardDtoBase";
 import type {
 	IWorkTrackingSystemConnection,
 	WorkTrackingSystemType,
@@ -15,7 +16,6 @@ import {
 	STEP_LOAD_DATA,
 	STEP_NAME_CREATE,
 	useCreateWizard,
-	type WizardDtoBase,
 } from "./useCreateWizard";
 
 vi.mock("../components/DataRetrievalWizards", () => ({
