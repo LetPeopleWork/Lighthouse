@@ -9,6 +9,7 @@ using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Update;
 using System.Diagnostics;
@@ -324,7 +325,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
         /// </summary>
         private static (WorkTrackingSystemConnection Connection, IReadOnlyList<WriteBackFieldUpdate> Updates) ReadAndResolveTheForecastWriteBack(Portfolio portfolio, IServiceProvider serviceProvider)
         {
-            var connection = serviceProvider.GetRequiredService<IRepository<WorkTrackingSystemConnection>>().GetById(portfolio.WorkTrackingSystemConnection.Id);
+            var connection = serviceProvider.GetRequiredService<IConnectionReader>().Find(portfolio.WorkTrackingSystemConnection.Id);
 
             if (connection is null || !MapsAForecast(connection) || !serviceProvider.GetRequiredService<ILicenseService>().CanUsePremiumFeatures())
             {

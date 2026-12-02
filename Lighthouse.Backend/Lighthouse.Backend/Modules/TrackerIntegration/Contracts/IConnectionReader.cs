@@ -11,5 +11,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Contracts
         WorkTrackingSystemConnection? Find(int connectionId);
 
         bool Exists(int connectionId);
+
+        IReadOnlyList<WorkTrackingSystemConnection> All();
     }
 }

@@ -1,6 +1,7 @@
 ﻿using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Background;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.UpdateQueue;
@@ -30,7 +31,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
 {
     public class ForecastUpdaterTest : UpdateServiceTestBase
     {
-        private Mock<IRepository<WorkTrackingSystemConnection>> connectionRepositoryMock;
+        private Mock<IConnectionReader> connectionReaderMock;
         private Mock<ILicenseService> licenseServiceMock;
         private Mock<IAppSettingService> appSettingServiceMock;
         private Mock<IForecastService> forecastServiceMock;
@@ -76,9 +77,9 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
         {
             WriteBackCollectorMock.Reset();
             WriteBackCollectorMock.Setup(c => c.FlushAsync()).ReturnsAsync([]);
-            connectionRepositoryMock = new Mock<IRepository<WorkTrackingSystemConnection>>();
-            connectionRepositoryMock
-                .Setup(x => x.GetById(TheConnectionId))
+            connectionReaderMock = new Mock<IConnectionReader>();
+            connectionReaderMock
+                .Setup(x => x.Find(TheConnectionId))
                 .Returns(ConnectionMappingAForecast());
             licenseServiceMock = new Mock<ILicenseService>();
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
@@ -117,7 +118,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
                 .Setup(x => x.ConfirmForecastsAsOf(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
                 .Returns(Task.CompletedTask);
 
-            SetupServiceProviderMock(connectionRepositoryMock.Object);
+            SetupServiceProviderMock(connectionReaderMock.Object);
             SetupServiceProviderMock(licenseServiceMock.Object);
             SetupServiceProviderMock(forecastInputsMock.Object);
             SetupServiceProviderMock(fingerprintStoreMock.Object);
@@ -228,7 +229,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
         {
             var portfolio = CreatePortfolio();
             forecastInputsMock.Setup(x => x.OneWithoutForecasts(portfolio.Id)).Returns(portfolio);
-            connectionRepositoryMock.Setup(x => x.GetById(TheConnectionId)).Returns(ConnectionMappingNoForecast());
+            connectionReaderMock.Setup(x => x.Find(TheConnectionId)).Returns(ConnectionMappingNoForecast());
 
             CreateSubject().TriggerUpdate(portfolio.Id);
 
@@ -243,7 +244,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             var portfolio = CreatePortfolio();
             var loadedConnection = ConnectionMappingAForecast();
             forecastInputsMock.Setup(x => x.OneWithoutForecasts(portfolio.Id)).Returns(portfolio);
-            connectionRepositoryMock.Setup(x => x.GetById(TheConnectionId)).Returns(loadedConnection);
+            connectionReaderMock.Setup(x => x.Find(TheConnectionId)).Returns(loadedConnection);
             writeBackTriggerServiceMock
                 .Setup(x => x.ResolveForecastWriteBackForPortfolio(It.IsAny<Portfolio>()))
                 .Returns([new WriteBackFieldUpdate { WorkItemId = "PLAT-1", TargetFieldReference = "customfield_10042", Value = "2026-11-30" }]);
@@ -275,7 +276,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             var portfolio = CreatePortfolio();
             forecastInputsMock.Setup(x => x.OneWithoutForecasts(portfolio.Id)).Returns(portfolio);
             TheForecastAnswers(new ForecastRunOutcome.Computed(TheRunMark, "fresh"));
-            connectionRepositoryMock.Setup(x => x.GetById(TheConnectionId)).Throws(new InvalidOperationException("database is locked"));
+            connectionReaderMock.Setup(x => x.Find(TheConnectionId)).Throws(new InvalidOperationException("database is locked"));
             var recorded = CaptureTheFinishedRound();
 
             CreateSubject().TriggerUpdate(portfolio.Id);

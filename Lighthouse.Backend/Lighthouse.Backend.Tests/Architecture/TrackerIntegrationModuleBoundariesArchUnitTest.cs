@@ -118,6 +118,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.ConnectionSaveService",
             "Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping.ConnectionMappingAdministrationService",
             "Lighthouse.Backend.Modules.OrganisationSetup.Application.Units.UnitItemTypes",
+            "Lighthouse.Backend.Modules.FlowMetrics.Application.Policies.DemoBlockedHistoryBackfillHandler",
+            "Lighthouse.Backend.Modules.FlowMetrics.Application.Policies.DemoPercentilesBackfillHandler",
+            "Lighthouse.Backend.Modules.Forecasting.Adapters.Background.ForecastUpdater",
         ];
 
         // The outside types, besides the composition root, that reach Tracker integration's Adapters. The list only shrinks.
@@ -129,7 +132,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         // The edges from Tracker integration's Application into EF Core, the data layer, the API, any module's adapters,
         // the stored records, the key ring and demo data. The factories and the auth schema name the connectors until the
-        // composition root builds them; the OAuth and connection health services keep their own records. The list only shrinks.
+        // composition root builds them; the connection health service keeps its own records. The list only shrinks.
         private static readonly string[] EdgesOfTheApplicationBelowItIntoAdaptersOrThePlatform =
         [
             "Lighthouse.Backend.Modules.TrackerIntegration.Application.AuthenticationMethodSchema -> Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.AzureDevOps.AzureDevOpsWorkTrackingOptionNames",
@@ -139,11 +142,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHealth.ConnectionHealthService -> Lighthouse.Backend.Platform.Encryption.ICryptoService",
             "Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHealth.ConnectionHealthService -> Lighthouse.Backend.Services.Implementation.Repositories.ConnectionHealthVerdictRepository",
             "Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHealth.ConnectionHealthService -> Lighthouse.Backend.Services.Implementation.Repositories.RepositoryBase`1",
-            "Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHealth.ConnectionHealthService -> Lighthouse.Backend.Services.Interfaces.Repositories.IRepository`1",
             // Existed before the move: ICryptoService was a loose platform interface the rule did not see.
             "Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth.OAuthService -> Lighthouse.Backend.Platform.Encryption.ICryptoService",
             "Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth.OAuthService -> Lighthouse.Backend.Platform.Encryption.UnreadableSecretException",
-            "Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth.OAuthService -> Lighthouse.Backend.Services.Interfaces.Repositories.IRepository`1",
             "Lighthouse.Backend.Modules.TrackerIntegration.Application.WorkTrackingConnectorFactory -> Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv.CsvWorkTrackingConnector",
             "Lighthouse.Backend.Modules.TrackerIntegration.Application.WorkTrackingSystemFactory -> Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.AzureDevOps.AzureDevOpsWorkTrackingOptionNames",
             "Lighthouse.Backend.Modules.TrackerIntegration.Application.WorkTrackingSystemFactory -> Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira.JiraWorkTrackingOptionNames",
@@ -165,7 +166,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] TheServicesThatKeepTheirOwnRecords =
         [
             "Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHealth.ConnectionHealthService",
-            "Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth.OAuthService",
         ];
 
         private static readonly string TheLayersBelowTheApplicationAndThePlatform =
@@ -270,16 +270,16 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
-        public void OnlyTheOAuthAndConnectionHealthServices_ReachARepository_AndBothAreListed()
+        public void OnlyTheConnectionHealthService_ReachesARepository_AndIsListed()
         {
             var sourcesReachingARepository = EdgesOfTheModuleIntoRepositories.Select(SourceOf).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal);
 
             Assert.That(
                 sourcesReachingARepository,
                 Is.EqualTo(TheServicesThatKeepTheirOwnRecords),
-                "The module types listed as reaching a repository are not exactly the OAuth service and the connection health service. " +
+                "The module types listed as reaching a repository are not exactly the connection health service. " +
                 "Why it matters: a connector only translates what the tracker sent and is handed what it needs about stored records; " +
-                "only the two services that keep their own records read them. How to fix: hand the connector the values from its caller.");
+                "only the service that keeps its own records reads them. How to fix: hand the connector the values from its caller.");
         }
 
         [Test]

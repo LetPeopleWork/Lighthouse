@@ -9,5 +9,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence
         public WorkTrackingSystemConnection? Find(int connectionId) => connections.GetById(connectionId);
 
         public bool Exists(int connectionId) => connections.Exists(connectionId);
+
+        public IReadOnlyList<WorkTrackingSystemConnection> All() => connections.GetAll().ToList();
     }
 }

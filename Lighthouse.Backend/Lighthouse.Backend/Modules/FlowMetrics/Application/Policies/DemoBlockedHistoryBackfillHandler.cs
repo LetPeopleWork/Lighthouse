@@ -31,7 +31,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
         private readonly ITeamMetricsService teamMetricsService;
         private readonly IPortfolioMetricsService portfolioMetricsService;
         private readonly IUnitReader unitReader;
-        private readonly IRepository<WorkTrackingSystemConnection> connectionRepository;
+        private readonly IConnectionReader connections;
         private readonly IBlockedItemService blockedItemService;
         private readonly IWorkItemBlockedTransitionRepository transitionRepository;
         private readonly IFeatureBlockedTransitionRepository featureTransitionRepository;
@@ -44,7 +44,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             ITeamMetricsService teamMetricsService,
             IPortfolioMetricsService portfolioMetricsService,
             IUnitReader unitReader,
-            IRepository<WorkTrackingSystemConnection> connectionRepository,
+            IConnectionReader connections,
             IBlockedItemService blockedItemService,
             IWorkItemBlockedTransitionRepository transitionRepository,
             IFeatureBlockedTransitionRepository featureTransitionRepository,
@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             this.teamMetricsService = teamMetricsService;
             this.portfolioMetricsService = portfolioMetricsService;
             this.unitReader = unitReader;
-            this.connectionRepository = connectionRepository;
+            this.connections = connections;
             this.blockedItemService = blockedItemService;
             this.transitionRepository = transitionRepository;
             this.featureTransitionRepository = featureTransitionRepository;
@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         private bool IsDemoOwner(WorkTrackingSystemOptionsOwner owner)
         {
-            var connection = connectionRepository.GetById(owner.WorkTrackingSystemConnectionId);
+            var connection = connections.Find(owner.WorkTrackingSystemConnectionId);
 
             return connection != null
                 && connection.Options.Any(option =>

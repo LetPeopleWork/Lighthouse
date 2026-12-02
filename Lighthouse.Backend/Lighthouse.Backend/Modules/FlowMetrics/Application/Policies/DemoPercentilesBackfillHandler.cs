@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
         private static readonly int[] WorkItemAgeHorizons = [PercentilesOverTimeSnapshot.NoHorizon];
 
         private readonly IUnitReader unitReader;
-        private readonly IRepository<WorkTrackingSystemConnection> connectionRepository;
+        private readonly IConnectionReader connections;
         private readonly IPercentilesOverTimeSnapshotRepository snapshotRepository;
         private readonly IProcessBehaviorSnapshotRepository processBehaviorSnapshotRepository;
         private readonly ILighthouseClock clock;
@@ -45,14 +45,14 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         public DemoPercentilesBackfillHandler(
             IUnitReader unitReader,
-            IRepository<WorkTrackingSystemConnection> connectionRepository,
+            IConnectionReader connections,
             IPercentilesOverTimeSnapshotRepository snapshotRepository,
             IProcessBehaviorSnapshotRepository processBehaviorSnapshotRepository,
             ILighthouseClock clock,
             ILogger<DemoPercentilesBackfillHandler> logger)
         {
             this.unitReader = unitReader;
-            this.connectionRepository = connectionRepository;
+            this.connections = connections;
             this.snapshotRepository = snapshotRepository;
             this.processBehaviorSnapshotRepository = processBehaviorSnapshotRepository;
             this.clock = clock;
@@ -83,7 +83,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         private bool IsDemoOwner(WorkTrackingSystemOptionsOwner owner)
         {
-            var connection = connectionRepository.GetById(owner.WorkTrackingSystemConnectionId);
+            var connection = connections.Find(owner.WorkTrackingSystemConnectionId);
 
             return connection != null
                 && connection.Options.Any(option =>

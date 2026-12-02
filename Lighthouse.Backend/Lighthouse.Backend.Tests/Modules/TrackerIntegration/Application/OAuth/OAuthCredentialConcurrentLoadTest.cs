@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
 
             var sut = new OAuthService(
                 providerRegistryMock.Object,
-                connectionRepository,
+                new ConnectionReader(connectionRepository),
                 credentialRepository,
                 cryptoServiceMock.Object,
                 stateTokenIssuerMock.Object,

@@ -77,7 +77,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
 
             var sut = new OAuthService(
                 providerRegistry,
-                connectionRepository,
+                new ConnectionReader(connectionRepository),
                 credentialRepository,
                 cryptoService.Object,
                 Mock.Of<IOAuthStateTokenIssuer>(),
@@ -151,7 +151,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
 
             var sut = new OAuthService(
                 providerRegistry,
-                connectionRepository,
+                new ConnectionReader(connectionRepository),
                 credentialRepository,
                 cryptoService.Object,
                 Mock.Of<IOAuthStateTokenIssuer>(),

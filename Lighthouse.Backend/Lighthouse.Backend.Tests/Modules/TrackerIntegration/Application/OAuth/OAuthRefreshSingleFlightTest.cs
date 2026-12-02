@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Models.OAuth;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.OAuth;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth;
@@ -41,8 +42,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
             var timeProvider = new FakeTimeProvider(new DateTimeOffset(2026, 5, 14, 12, 0, 0, TimeSpan.Zero));
 
             var connection = CreateOAuthConnection(ConnectionId, ProviderKey);
-            var connectionRepositoryMock = new Mock<IRepository<WorkTrackingSystemConnection>>();
-            connectionRepositoryMock.Setup(r => r.GetById(ConnectionId)).Returns(connection);
+            var connectionReaderMock = new Mock<IConnectionReader>();
+            connectionReaderMock.Setup(r => r.Find(ConnectionId)).Returns(connection);
 
             var credential = new OAuthCredential
             {
@@ -87,7 +88,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
 
             var sut = new OAuthService(
                 providerRegistryMock.Object,
-                connectionRepositoryMock.Object,
+                connectionReaderMock.Object,
                 credentialRepositoryMock.Object,
                 cryptoServiceMock.Object,
                 stateTokenIssuerMock.Object,

@@ -12,7 +12,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHe
 {
 #pragma warning disable S107 // Answering "how is this connection" needs all three stored facts - the connection, its verdict and its OAuth grant - plus the connector that asks the tracker, the reader that refuses an undecryptable secret before anything leaves the machine, and the clock the observed-at moment comes from. No subset of those is ever decided together, so a parameter object here would name nothing and only move the count. The scope factory is the ninth and belongs to none of them: a pass over the stale connections gives each one a database context of its own, and a scope is the only way to get one (Bug #6010).
     public sealed class ConnectionHealthService(
-        IRepository<WorkTrackingSystemConnection> connectionRepository,
+        IConnectionReader connections,
         ConnectionHealthVerdictRepository verdictRepository,
         IOAuthCredentialReader credentialReader,
         IWorkTrackingConnectorFactory connectorFactory,
@@ -44,7 +44,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHe
 
             IReadOnlyList<ConnectionHealthDto> health =
             [
-                .. connectionRepository.GetAll().Select(connection => Describe(
+                .. connections.All().Select(connection => Describe(
                     connection,
                     verdicts.GetValueOrDefault(connection.Id),
                     credentials.GetValueOrDefault(connection.Id))),
@@ -55,7 +55,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHe
 
         public async Task<ConnectionHealthDto?> TestConnectionAsync(int connectionId)
         {
-            var connection = connectionRepository.GetById(connectionId);
+            var connection = connections.Find(connectionId);
             if (connection == null)
             {
                 return null;
@@ -88,7 +88,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHe
             // One at a time. Every connection asked at once is a burst of outbound calls the moment a
             // process starts, which is the picture the decision against a probe loop had in mind; asked in
             // turn it is a handful of requests spread over a few seconds that nobody is waiting on.
-            foreach (var connection in connectionRepository.GetAll().ToList())
+            foreach (var connection in connections.All())
             {
                 if (cancellationToken.IsCancellationRequested)
                 {
@@ -148,7 +148,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHe
                 return;
             }
 
-            var connection = connectionRepository.GetById(connectionId);
+            var connection = connections.Find(connectionId);
 
             if (connection != null)
             {

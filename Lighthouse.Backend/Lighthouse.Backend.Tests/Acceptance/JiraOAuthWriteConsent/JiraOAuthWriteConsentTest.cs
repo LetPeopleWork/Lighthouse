@@ -452,6 +452,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.JiraOAuthWriteConsent
                 services.AddSingleton<IOAuthProvider, JiraOAuthProvider>();
                 services.AddSingleton<IOAuthProviderRegistry, OAuthProviderRegistry>();
                 services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
+                services.AddScoped<IConnectionReader, ConnectionReader>();
                 services.AddScoped<IOAuthCredentialReader, OAuthCredentialReader>();
                 services.AddScoped<IOAuthCredentialStore, OAuthCredentialStore>();
                 services.AddScoped<IOAuthService, OAuthService>();

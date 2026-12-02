@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         private Mock<ITeamMetricsService> teamMetricsServiceMock = null!;
         private Mock<IPortfolioMetricsService> portfolioMetricsServiceMock = null!;
         private Mock<IUnitReader> unitReaderMock = null!;
-        private Mock<Lighthouse.Backend.Services.Interfaces.Repositories.IRepository<WorkTrackingSystemConnection>> connectionRepositoryMock = null!;
+        private Mock<IConnectionReader> connectionReaderMock = null!;
         private Mock<IBlockedItemService> blockedItemServiceMock = null!;
 
         [SetUp]
@@ -50,7 +50,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             teamMetricsServiceMock = new Mock<ITeamMetricsService>();
             portfolioMetricsServiceMock = new Mock<IPortfolioMetricsService>();
             unitReaderMock = new Mock<IUnitReader>();
-            connectionRepositoryMock = new Mock<Lighthouse.Backend.Services.Interfaces.Repositories.IRepository<WorkTrackingSystemConnection>>();
+            connectionReaderMock = new Mock<IConnectionReader>();
             blockedItemServiceMock = new Mock<IBlockedItemService>();
 
             blockedItemServiceMock
@@ -73,7 +73,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
                 teamMetricsServiceMock.Object,
                 portfolioMetricsServiceMock.Object,
                 unitReaderMock.Object,
-                connectionRepositoryMock.Object,
+                connectionReaderMock.Object,
                 blockedItemServiceMock.Object,
                 transitionRepo,
                 featureTransitionRepo,
@@ -100,7 +100,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
                 });
             }
 
-            connectionRepositoryMock.Setup(x => x.GetById(connectionId)).Returns(connection);
+            connectionReaderMock.Setup(x => x.Find(connectionId)).Returns(connection);
         }
 
         private Team ArrangeTeam(int teamId, int connectionId, IReadOnlyList<WorkItem> blockedItems)

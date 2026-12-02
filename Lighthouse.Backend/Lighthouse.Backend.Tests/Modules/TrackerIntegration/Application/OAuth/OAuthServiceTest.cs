@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Models.Encryption;
 using Lighthouse.Backend.Models.OAuth;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.OAuth;
@@ -57,7 +58,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
 
         private Mock<IOAuthProviderRegistry> providerRegistryMock = null!;
         private Mock<IOAuthProvider> providerMock = null!;
-        private Mock<IRepository<WorkTrackingSystemConnection>> connectionRepositoryMock = null!;
+        private Mock<IConnectionReader> connectionReaderMock = null!;
         private Mock<IOAuthCredentialStore> credentialRepositoryMock = null!;
         private Mock<ICryptoService> cryptoServiceMock = null!;
         private Mock<IOAuthStateTokenIssuer> stateTokenIssuerMock = null!;
@@ -73,7 +74,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
             providerMock.Setup(p => p.ScopesFor(It.IsAny<WorkItemRights>())).Returns(DefaultProviderScopes);
             providerRegistryMock.Setup(r => r.GetByKey(ProviderKey)).Returns(providerMock.Object);
 
-            connectionRepositoryMock = new Mock<IRepository<WorkTrackingSystemConnection>>();
+            connectionReaderMock = new Mock<IConnectionReader>();
             credentialRepositoryMock = new Mock<IOAuthCredentialStore>();
 
             cryptoServiceMock = new Mock<ICryptoService>();
@@ -91,7 +92,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         public async Task InitiateAsync_ResolvesProviderAndReturnsAuthorizationUrlBuiltFromFlowContext()
         {
             var connection = CreateOAuthConnection(ConnectionId, ProviderKey);
-            connectionRepositoryMock.Setup(r => r.GetById(ConnectionId)).Returns(connection);
+            connectionReaderMock.Setup(r => r.Find(ConnectionId)).Returns(connection);
             stateTokenIssuerMock.Setup(i => i.Issue(ConnectionId, ProviderKey)).Returns(ValidStateToken);
 
             OAuthFlowContext? capturedContext = null;
@@ -130,7 +131,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 Value = tenantId,
                 IsSecret = false,
             });
-            connectionRepositoryMock.Setup(r => r.GetById(ConnectionId)).Returns(connection);
+            connectionReaderMock.Setup(r => r.Find(ConnectionId)).Returns(connection);
             stateTokenIssuerMock.Setup(i => i.Issue(ConnectionId, ProviderKey)).Returns(ValidStateToken);
 
             OAuthFlowContext? capturedContext = null;
@@ -157,7 +158,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
             serviceConfigMock.SetupGet(c => c.BaseUrl).Returns(string.Empty);
 
             var connection = CreateOAuthConnection(ConnectionId, ProviderKey);
-            connectionRepositoryMock.Setup(r => r.GetById(ConnectionId)).Returns(connection);
+            connectionReaderMock.Setup(r => r.Find(ConnectionId)).Returns(connection);
             stateTokenIssuerMock.Setup(i => i.Issue(ConnectionId, ProviderKey)).Returns(ValidStateToken);
 
             OAuthFlowContext? capturedContext = null;
@@ -184,7 +185,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         [Test]
         public async Task InitiateAsync_ConnectionNotFound_ThrowsArgumentException()
         {
-            connectionRepositoryMock.Setup(r => r.GetById(99)).Returns((WorkTrackingSystemConnection?)null);
+            connectionReaderMock.Setup(r => r.Find(99)).Returns((WorkTrackingSystemConnection?)null);
             var sut = CreateService();
 
             var ex = await Assert.ThrowsAsync<ArgumentException>(
@@ -198,7 +199,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         {
             const string unknownProviderKey = "nonexistent.oauth";
             var connection = CreateOAuthConnection(ConnectionId, unknownProviderKey);
-            connectionRepositoryMock.Setup(r => r.GetById(ConnectionId)).Returns(connection);
+            connectionReaderMock.Setup(r => r.Find(ConnectionId)).Returns(connection);
             providerRegistryMock
                 .Setup(r => r.GetByKey(unknownProviderKey))
                 .Throws(new OAuthProviderNotFoundException($"No IOAuthProvider for key '{unknownProviderKey}'."));
@@ -213,7 +214,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         public async Task CompleteAsync_VerifiesStateExchangesCodeAndPersistsCredential()
         {
             var connection = CreateOAuthConnection(ConnectionId, ProviderKey);
-            connectionRepositoryMock.Setup(r => r.GetById(ConnectionId)).Returns(connection);
+            connectionReaderMock.Setup(r => r.Find(ConnectionId)).Returns(connection);
             stateTokenIssuerMock
                 .Setup(i => i.Verify(ValidStateToken))
                 .Returns(new OAuthStateClaims
@@ -258,7 +259,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         public async Task CompleteAsync_ExistingCredentialForConnection_UpdatesInPlaceAndDoesNotAdd()
         {
             var connection = CreateOAuthConnection(ConnectionId, ProviderKey);
-            connectionRepositoryMock.Setup(r => r.GetById(ConnectionId)).Returns(connection);
+            connectionReaderMock.Setup(r => r.Find(ConnectionId)).Returns(connection);
             stateTokenIssuerMock
                 .Setup(i => i.Verify(ValidStateToken))
                 .Returns(new OAuthStateClaims
@@ -448,7 +449,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         public async Task EnsureFreshTokenAsync_ExpiresWithin5Minutes_RefreshesOnceAndPersistsNewTokens()
         {
             var connection = CreateOAuthConnection(ConnectionId, ProviderKey);
-            connectionRepositoryMock.Setup(r => r.GetById(ConnectionId)).Returns(connection);
+            connectionReaderMock.Setup(r => r.Find(ConnectionId)).Returns(connection);
 
             cryptoServiceMock.Setup(c => c.Decrypt("enc-rt-old")).Returns("plain-rt-old");
 
@@ -499,7 +500,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         public async Task EnsureFreshTokenAsync_ConcurrentCallers_DoubleCheckUnderLockSkipsRedundantRefresh()
         {
             var connection = CreateOAuthConnection(ConnectionId, ProviderKey);
-            connectionRepositoryMock.Setup(r => r.GetById(ConnectionId)).Returns(connection);
+            connectionReaderMock.Setup(r => r.Find(ConnectionId)).Returns(connection);
 
             cryptoServiceMock.Setup(c => c.Decrypt("enc-rt-old")).Returns("plain-rt-old");
             cryptoServiceMock.Setup(c => c.Decrypt("plain-at-new")).Returns("plain-at-new");
@@ -549,7 +550,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         public async Task EnsureFreshTokenAsync_SemaphoreWaitTimesOut_ThrowsOAuthRefreshTimeoutException()
         {
             var connection = CreateOAuthConnection(ConnectionId, ProviderKey);
-            connectionRepositoryMock.Setup(r => r.GetById(ConnectionId)).Returns(connection);
+            connectionReaderMock.Setup(r => r.Find(ConnectionId)).Returns(connection);
 
             cryptoServiceMock.Setup(c => c.Decrypt("enc-rt")).Returns("plain-rt");
             cryptoServiceMock.Setup(c => c.Encrypt("plain-at-new")).Returns("enc-at-new");
@@ -590,7 +591,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         public async Task EnsureFreshTokenAsync_RefreshSucceeds_EmitsOAuthTokenRefreshedLogEvent()
         {
             var connection = CreateOAuthConnection(ConnectionId, ProviderKey);
-            connectionRepositoryMock.Setup(r => r.GetById(ConnectionId)).Returns(connection);
+            connectionReaderMock.Setup(r => r.Find(ConnectionId)).Returns(connection);
 
             cryptoServiceMock.Setup(c => c.Decrypt("enc-rt-old")).Returns("plain-rt-old");
             cryptoServiceMock.Setup(c => c.Encrypt("plain-at-new")).Returns("enc-at-new");
@@ -698,7 +699,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         public async Task EnsureFreshTokenAsync_ExpiresExactlyAtTheEdgeOfTheRefreshWindow_RefreshesInsteadOfTrustingTheToken()
         {
             var connection = CreateOAuthConnection(ConnectionId, ProviderKey);
-            connectionRepositoryMock.Setup(r => r.GetById(ConnectionId)).Returns(connection);
+            connectionReaderMock.Setup(r => r.Find(ConnectionId)).Returns(connection);
             cryptoServiceMock.Setup(c => c.Decrypt("enc-rt-old")).Returns("plain-rt-old");
 
             var credential = new OAuthCredential
@@ -782,14 +783,14 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
 
         private void ArrangeInitiableConnection()
         {
-            connectionRepositoryMock.Setup(r => r.GetById(ConnectionId)).Returns(CreateOAuthConnection(ConnectionId, ProviderKey));
+            connectionReaderMock.Setup(r => r.Find(ConnectionId)).Returns(CreateOAuthConnection(ConnectionId, ProviderKey));
             stateTokenIssuerMock.Setup(i => i.Issue(ConnectionId, ProviderKey)).Returns(ValidStateToken);
         }
 
         private OAuthCredential ArrangeRefreshFailureScenario(int credentialId, out OAuthProviderResponseException providerException)
         {
             var connection = CreateOAuthConnection(ConnectionId, ProviderKey);
-            connectionRepositoryMock.Setup(r => r.GetById(ConnectionId)).Returns(connection);
+            connectionReaderMock.Setup(r => r.Find(ConnectionId)).Returns(connection);
 
             cryptoServiceMock.Setup(c => c.Decrypt("enc-rt-stale")).Returns("plain-rt-stale");
 
@@ -890,7 +891,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
                 AStoredValueTheInstanceCanRead(PlaintextClientId);
             connection.Options.Single(o => o.Key == OAuthWorkTrackingOptionNames.ClientSecret).Value =
                 AStoredValueTheInstanceCanRead(PlaintextClientSecret);
-            connectionRepositoryMock.Setup(r => r.GetById(ConnectionId)).Returns(connection);
+            connectionReaderMock.Setup(r => r.Find(ConnectionId)).Returns(connection);
 
             var httpClientFactory = new Mock<IHttpClientFactory>();
             httpClientFactory
@@ -970,7 +971,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         {
             return new OAuthService(
                 providerRegistryMock.Object,
-                connectionRepositoryMock.Object,
+                connectionReaderMock.Object,
                 credentialRepositoryMock.Object,
                 cryptoService ?? cryptoServiceMock.Object,
                 stateTokenIssuerMock.Object,

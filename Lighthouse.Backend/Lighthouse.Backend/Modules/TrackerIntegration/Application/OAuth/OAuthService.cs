@@ -4,6 +4,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.OAuth;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.OAuth;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.AspNetCore.Http;
 using Lighthouse.Backend.Platform.Host;
@@ -16,7 +17,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth
         private static readonly TimeSpan RefreshWindow = TimeSpan.FromMinutes(5);
 
         private readonly IOAuthProviderRegistry providerRegistry;
-        private readonly IRepository<WorkTrackingSystemConnection> connectionRepository;
+        private readonly IConnectionReader connections;
         private readonly IOAuthCredentialStore credentialStore;
         private readonly ICryptoService cryptoService;
         private readonly IOAuthStateTokenIssuer stateTokenIssuer;
@@ -29,7 +30,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth
 
         public OAuthService(
             IOAuthProviderRegistry providerRegistry,
-            IRepository<WorkTrackingSystemConnection> connectionRepository,
+            IConnectionReader connections,
             IOAuthCredentialStore credentialStore,
             ICryptoService cryptoService,
             IOAuthStateTokenIssuer stateTokenIssuer,
@@ -39,7 +40,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth
             IHttpContextAccessor httpContextAccessor)
             : this(
                 providerRegistry,
-                connectionRepository,
+                connections,
                 credentialStore,
                 cryptoService,
                 stateTokenIssuer,
@@ -54,7 +55,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth
 #pragma warning disable S107 // OAuth flow legitimately needs 9 collaborators plus refresh options (ADR-010 single-flight refresh window/timeout). Splitting them into an aggregate just to dodge the threshold would add indirection without a domain rationale.
         public OAuthService(
             IOAuthProviderRegistry providerRegistry,
-            IRepository<WorkTrackingSystemConnection> connectionRepository,
+            IConnectionReader connections,
             IOAuthCredentialStore credentialStore,
             ICryptoService cryptoService,
             IOAuthStateTokenIssuer stateTokenIssuer,
@@ -66,7 +67,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth
 #pragma warning restore S107
         {
             this.providerRegistry = providerRegistry;
-            this.connectionRepository = connectionRepository;
+            this.connections = connections;
             this.credentialStore = credentialStore;
             this.cryptoService = cryptoService;
             this.stateTokenIssuer = stateTokenIssuer;
@@ -314,7 +315,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth
 
         private WorkTrackingSystemConnection LoadConnectionOrThrow(int connectionId)
         {
-            var connection = connectionRepository.GetById(connectionId);
+            var connection = connections.Find(connectionId);
             if (connection is null)
             {
                 throw new ArgumentException(

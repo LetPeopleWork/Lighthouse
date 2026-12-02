@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
         private Mock<ILogger<LighthouseAppContext>> appContextLoggerMock = null!;
 
         private Mock<IUnitReader> unitReaderMock = null!;
-        private Mock<Lighthouse.Backend.Services.Interfaces.Repositories.IRepository<WorkTrackingSystemConnection>> connectionRepositoryMock = null!;
+        private Mock<IConnectionReader> connectionReaderMock = null!;
 
         private static readonly int[] ExpectedHorizons = [30, 60, 90];
 
@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             appContextLoggerMock = new Mock<ILogger<LighthouseAppContext>>();
 
             unitReaderMock = new Mock<IUnitReader>();
-            connectionRepositoryMock = new Mock<Lighthouse.Backend.Services.Interfaces.Repositories.IRepository<WorkTrackingSystemConnection>>();
+            connectionReaderMock = new Mock<IConnectionReader>();
         }
 
         private LighthouseAppContext CreateContext()
@@ -64,7 +64,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             return new DemoPercentilesBackfillHandler(
                 unitReaderMock.Object,
-                connectionRepositoryMock.Object,
+                connectionReaderMock.Object,
                 snapshotRepo,
                 processBehaviorRepo,
                 new FakeLighthouseClock(FixedInstant),
@@ -89,7 +89,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
                 });
             }
 
-            connectionRepositoryMock.Setup(x => x.GetById(connectionId)).Returns(connection);
+            connectionReaderMock.Setup(x => x.Find(connectionId)).Returns(connection);
         }
 
         private Team ArrangeTeam(int teamId, int connectionId)

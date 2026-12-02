@@ -27,6 +27,8 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static string TrackerIntegration => @"^Lighthouse\.Backend\.Modules\.TrackerIntegration(\.|$)";
 
+        private static string TrackerIntegrationBeyondItsContracts => @"^Lighthouse\.Backend\.Modules\.TrackerIntegration(?!\.Contracts(\.|$))(\.|$)";
+
         private static string TheContextsThatMayNotJoinTheRound => @"^Lighthouse\.Backend\.Modules\.(Promises|Access|Licensing)(\.|$)";
 
         private static string TheLooseServices => @"^Lighthouse\.Backend\.Services(\.|$)";
@@ -72,9 +74,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
-        public void NothingInForecastingOutsideTheRoundReachesTrackerIntegration()
+        public void NothingInForecastingOutsideTheRoundReachesTrackerIntegrationBeyondItsContracts()
         {
-            var verdict = ModuleRules.OutboundEdges(ProductionModule.Value, ForecastingOutsideTheRound, TrackerIntegration, [], "Only the write-back round reaches Tracker integration");
+            var verdict = ModuleRules.OutboundEdges(ProductionModule.Value, ForecastingOutsideTheRound, TrackerIntegrationBeyondItsContracts, [], "Only the write-back round reaches Tracker integration beyond its Contracts");
 
             var (unlisted, gone) = WhenTheEdgesAreComparedWithTheList(verdict.Edges, []);
 
