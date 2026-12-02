@@ -1286,6 +1286,156 @@
 "stimulus": "F810",
 "user_result": "F812"
 }
+],
+"S4": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F827",
+"test": "shows a Premium System Admin the two levels in the configured words, a way to rename them, and the Teams-only choice",
+"test_path": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx"
+},
+"expected": "F825",
+"stimulus": "F824",
+"user_result": "F826"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F831",
+"test": "offers a System Admin on the free tier the sentence and the choice but no rename",
+"test_path": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx"
+},
+"expected": "F829",
+"stimulus": "F828",
+"user_result": "F830"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F835",
+"test": "shows a Team Admin no sentence, no rename and no choice",
+"test_path": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx"
+},
+"expected": "F833",
+"stimulus": "F832",
+"user_result": "F834"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F839",
+"test": "removes the level above, reports it, and shows the shorter sentence and no Portfolio step when the System Admin chooses Teams only",
+"test_path": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx"
+},
+"expected": "F837",
+"stimulus": "F836",
+"user_result": "F838"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F843",
+"test": "changes nothing when the System Admin chooses to have Teams and Portfolios",
+"test_path": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx"
+},
+"expected": "F841",
+"stimulus": "F840",
+"user_result": "F842"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F847",
+"test": "asks no Teams-only question once a Portfolio exists",
+"test_path": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx"
+},
+"expected": "F845",
+"stimulus": "F844",
+"user_result": "F846"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F851",
+"test": "shows the shorter sentence and no question while the organization already works with Teams only",
+"test_path": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx"
+},
+"expected": "F849",
+"stimulus": "F848",
+"user_result": "F850"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F855",
+"test": "shows the steps without sentence and choice when the levels cannot be loaded",
+"test_path": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx"
+},
+"expected": "F853",
+"stimulus": "F852",
+"user_result": "F854"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F859",
+"test": "Narrowing_keeps_the_listed_types_in_the_lists_spelling_and_order_and_drops_only_the_unlisted_ones",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/Mapping/ConnectionMappingNarrowingTest.cs"
+},
+"expected": "F857",
+"stimulus": "F856",
+"user_result": "F858"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9",
+"L9/F820",
+"L9/F821"
+],
+"still_passes_if": "F863",
+"test": "reads the same when the upper level arrives first",
+"test_path": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/levelsSentence.test.ts"
+},
+"expected": "F861",
+"stimulus": "F860",
+"user_result": "F862"
+}
 ]
 },
 "counters": {
@@ -1293,7 +1443,7 @@
 "C": 1,
 "D": 15,
 "E": 21,
-"F": 823,
+"F": 863,
 "K": 7,
 "L": 9,
 "N": 4,
@@ -4079,10 +4229,50 @@
 "F821": "one level Squad/Squads, Task/Tasks",
 "F822": "the level count has two admitted values and the words are copied, not computed; one example per count with non-default words falsifies defaults, a wrong order and a missing clause",
 "F823": "New file: pure rules: board types split into mapped and named, a connection change keeps the mapped ones (ignoring case, in the level's spelling) and names the dropped; kept in models, below the hooks that use them",
+"F824": "A System Admin with Premium opens the Overview first-run set-up; the levels are Squads/Tasks and Portfolios/Features, no Portfolio exists",
+"F825": "The set-up says: Squads work on Tasks, which roll up into Features of Portfolios., offers Rename in Organization, asks Do you also group Squads into Portfolios? with Yes, Squads and Portfolios and Squads only, you can add the level above later in Organization., and still lists the Add Portfolio step",
+"F826": "The first admin sees the two levels in their own words and a choice before setting anything up",
+"F827": "A sentence in the default words Team and Work Item, or the sentence without the choice",
+"F828": "A System Admin on the free tier opens the same set-up",
+"F829": "The sentence and the question show; Rename in Organization does not",
 "F83": "Adding a type ticks it for no unit: every unit subset and needs-item-types mark is unchanged by Add, and the type appears last on that level.",
+"F830": "A free-tier admin sees the structure but is not offered a rename that needs Premium",
+"F831": "Rename shown to every System Admin regardless of license",
+"F832": "A Team Admin who is not a System Admin opens the Overview",
+"F833": "No sentence, no Rename in Organization and no Teams-only question appear",
+"F834": "Only an admin who can change the structure is asked about it",
+"F835": "Rename or the choice leaking to a non-admin that happens to see the panel",
+"F836": "The System Admin chooses Squads only",
+"F837": "The level above is removed through the levels service, LevelRemoved is reported, the set-up then says Squads work on Tasks., the question is gone and no Add Portfolio step remains",
+"F838": "Choosing Teams only really leaves the organization with one level and a shorter set-up",
+"F839": "Hiding the Portfolio step locally without removing the level, or removing it without refreshing the sentence",
 "F84": "add to a level whose units tick other types",
+"F840": "The System Admin chooses Yes, Squads and Portfolios",
+"F841": "Nothing is written or reported; the two-level sentence and the Add Portfolio step stay",
+"F842": "Choosing both levels changes nothing",
+"F843": "Yes also removing the level or dropping the Portfolio step",
+"F844": "The set-up opens while one Portfolio already exists",
+"F845": "The two-level sentence shows but neither the question nor the Squads only answer",
+"F846": "An organization that already uses Portfolios is never asked to drop them",
+"F847": "The choice shown whenever level 2 exists, even with a Portfolio",
+"F848": "The set-up opens when the organization already has one level",
+"F849": "Squads work on Tasks. shows, with no question and no Add Portfolio step",
 "F85": "add a type already on the other level: accepted with onBothLevels on both",
+"F850": "A Teams-only organization sees the shorter sentence and no Portfolio step",
+"F851": "The two-level sentence shown for one level",
+"F852": "The set-up opens while the levels fail to load, and again while they are still loading",
+"F853": "The steps show; no sentence, no Rename and no question appear",
+"F854": "A failed or slow levels read never shows a wrong sentence or an unanswerable choice",
+"F855": "A default-words sentence or the choice shown while levels are unknown (also covered while loading by the next test in the file)",
+"F856": "A units ticked types are narrowed to a level list over seeds 1 to 200 and chosen cases",
+"F857": "Types still listed are kept in the lists spelling and order; only unlisted types are dropped; matching units are unchanged, checked against a reference filter. Already green since the mapping slice; no new test",
+"F858": "Narrowing never loses a type that is still listed",
+"F859": "A narrowing that matches case-sensitively, if the seeds never drew it (the chosen cases pin it)",
 "F86": "add a case variant of a type on the level: 409 item-type-already-on-level",
+"F860": "The sentence is asked for two levels (Squads/Tasks and Portfolios/Features) given with the upper level first, for non-default words, and for one level",
+"F861": "Two levels read: Squads work on Tasks, which roll up into Features of Portfolios., in either order; one level reads: Squads work on Tasks.",
+"F862": "The set-up names the levels in the organizations own words however the levels arrive",
+"F863": "Words taken from the defaults or from the order received; the one-level sentence still naming a second level",
 "F87": "A single transition with three distinct cases.",
 "F88": "The readers previewed for a removal are exactly the units the removal narrows.",
 "F89": "two Teams tick Spike, one does not: preview and narrowed set are the two",

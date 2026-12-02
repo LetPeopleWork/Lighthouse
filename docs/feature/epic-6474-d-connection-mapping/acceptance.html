@@ -2336,6 +2336,288 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A System Admin with Premium opens the Overview first-run set-up; the levels are Squads/Tasks and Portfolios/Features, no Portfolio exists
+</code></pre>
+
+<pre><code>The set-up says: Squads work on Tasks, which roll up into Features of Portfolios., offers Rename in Organization, asks Do you also group Squads into Portfolios? with Yes, Squads and Portfolios and Squads only, you can add the level above later in Organization., and still lists the Add Portfolio step
+</code></pre>
+
+<pre><code>The first admin sees the two levels in their own words and a choice before setting anything up
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx</p>
+
+<p>shows a Premium System Admin the two levels in the configured words, a way to rename them, and the Teams-only choice</p>
+
+<pre><code>A sentence in the default words Team and Work Item, or the sentence without the choice
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A System Admin on the free tier opens the same set-up
+</code></pre>
+
+<pre><code>The sentence and the question show; Rename in Organization does not
+</code></pre>
+
+<pre><code>A free-tier admin sees the structure but is not offered a rename that needs Premium
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx</p>
+
+<p>offers a System Admin on the free tier the sentence and the choice but no rename</p>
+
+<pre><code>Rename shown to every System Admin regardless of license
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A Team Admin who is not a System Admin opens the Overview
+</code></pre>
+
+<pre><code>No sentence, no Rename in Organization and no Teams-only question appear
+</code></pre>
+
+<pre><code>Only an admin who can change the structure is asked about it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx</p>
+
+<p>shows a Team Admin no sentence, no rename and no choice</p>
+
+<pre><code>Rename or the choice leaking to a non-admin that happens to see the panel
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The System Admin chooses Squads only
+</code></pre>
+
+<pre><code>The level above is removed through the levels service, LevelRemoved is reported, the set-up then says Squads work on Tasks., the question is gone and no Add Portfolio step remains
+</code></pre>
+
+<pre><code>Choosing Teams only really leaves the organization with one level and a shorter set-up
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx</p>
+
+<p>removes the level above, reports it, and shows the shorter sentence and no Portfolio step when the System Admin chooses Teams only</p>
+
+<pre><code>Hiding the Portfolio step locally without removing the level, or removing it without refreshing the sentence
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The System Admin chooses Yes, Squads and Portfolios
+</code></pre>
+
+<pre><code>Nothing is written or reported; the two-level sentence and the Add Portfolio step stay
+</code></pre>
+
+<pre><code>Choosing both levels changes nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx</p>
+
+<p>changes nothing when the System Admin chooses to have Teams and Portfolios</p>
+
+<pre><code>Yes also removing the level or dropping the Portfolio step
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The set-up opens while one Portfolio already exists
+</code></pre>
+
+<pre><code>The two-level sentence shows but neither the question nor the Squads only answer
+</code></pre>
+
+<pre><code>An organization that already uses Portfolios is never asked to drop them
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx</p>
+
+<p>asks no Teams-only question once a Portfolio exists</p>
+
+<pre><code>The choice shown whenever level 2 exists, even with a Portfolio
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The set-up opens when the organization already has one level
+</code></pre>
+
+<pre><code>Squads work on Tasks. shows, with no question and no Add Portfolio step
+</code></pre>
+
+<pre><code>A Teams-only organization sees the shorter sentence and no Portfolio step
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx</p>
+
+<p>shows the shorter sentence and no question while the organization already works with Teams only</p>
+
+<pre><code>The two-level sentence shown for one level
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The set-up opens while the levels fail to load, and again while they are still loading
+</code></pre>
+
+<pre><code>The steps show; no sentence, no Rename and no question appear
+</code></pre>
+
+<pre><code>A failed or slow levels read never shows a wrong sentence or an unanswerable choice
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx</p>
+
+<p>shows the steps without sentence and choice when the levels cannot be loaded</p>
+
+<pre><code>A default-words sentence or the choice shown while levels are unknown (also covered while loading by the next test in the file)
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A units ticked types are narrowed to a level list over seeds 1 to 200 and chosen cases
+</code></pre>
+
+<pre><code>Types still listed are kept in the lists spelling and order; only unlisted types are dropped; matching units are unchanged, checked against a reference filter. Already green since the mapping slice; no new test
+</code></pre>
+
+<pre><code>Narrowing never loses a type that is still listed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/Mapping/ConnectionMappingNarrowingTest.cs</p>
+
+<p>Narrowing_keeps_the_listed_types_in_the_lists_spelling_and_order_and_drops_only_the_unlisted_ones</p>
+
+<pre><code>A narrowing that matches case-sensitively, if the seeds never drew it (the chosen cases pin it)
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The sentence is asked for two levels (Squads/Tasks and Portfolios/Features) given with the upper level first, for non-default words, and for one level
+</code></pre>
+
+<pre><code>Two levels read: Squads work on Tasks, which roll up into Features of Portfolios., in either order; one level reads: Squads work on Tasks.
+</code></pre>
+
+<pre><code>The set-up names the levels in the organizations own words however the levels arrive
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/OnboardingStepper/levelsSentence.test.ts</p>
+
+<p>reads the same when the upper level arrives first</p>
+
+<pre><code>Words taken from the defaults or from the order received; the one-level sentence still naming a second level
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
