@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { isSettingsPath, tabByAddress } from "./settingsAreas";
+import type { SettingsAccess } from "./SettingsAccess";
+import { isSettingsPath, tabByAddress, visibleTabsOf } from "./settingsAreas";
 
 describe("isSettingsPath", () => {
 	it.each([
@@ -36,5 +37,26 @@ describe("tabByAddress", () => {
 
 	it("finds no tab when no slug is given", () => {
 		expect(tabByAddress("access", undefined)).toBeUndefined();
+	});
+});
+
+describe("who sees the Connection mapping tab in Organization", () => {
+	// The rule reads only these three facts about a person; the licence is
+	// not one of them, so it cannot make the tab appear or vanish.
+	const access = (isSystemAdmin: boolean): SettingsAccess => ({
+		isLoading: false,
+		isSystemAdmin,
+		isRbacEnabled: false,
+	});
+	const organizationTabSlugs = (isSystemAdmin: boolean): string[] =>
+		visibleTabsOf("organization", access(isSystemAdmin)).map((tab) => tab.slug);
+
+	it("a System Admin sees the Connection mapping tab on a free licence as well as on Premium", () => {
+		// Free and Premium give the same access facts, so one answer covers both.
+		expect(organizationTabSlugs(true)).toContain("connection-mapping");
+	});
+
+	it("a person who is not a System Admin does not see the Connection mapping tab, on a free licence or on Premium", () => {
+		expect(organizationTabSlugs(false)).not.toContain("connection-mapping");
 	});
 });
