@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
@@ -49,6 +50,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
             services.AddScoped<IConnectionMappingStore, ConnectionMappingStore>();
             services.AddScoped<IOrganisationStructureQuery, OrganisationStructureQuery>();
             services.AddScoped<ILevelAdministration, LevelAdministrationService>();
+            services.AddScoped<IConnectionMappingAdministration, ConnectionMappingAdministrationService>();
             services.AddScoped<LevelAddBack>();
             services.AddScoped<LevelTerminologyRows>();
             services.AddScoped<ITerminologyRows>(provider => provider.GetRequiredService<ITerminologyStore>());

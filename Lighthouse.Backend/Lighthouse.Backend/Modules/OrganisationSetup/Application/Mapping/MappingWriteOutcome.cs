@@ -1,0 +1,30 @@
+namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
+{
+    public abstract record MappingWriteOutcome
+    {
+        private MappingWriteOutcome()
+        {
+        }
+
+        public sealed record Done : MappingWriteOutcome;
+
+        public sealed record ConnectionNotFound : MappingWriteOutcome;
+
+        public sealed record LevelNotFound : MappingWriteOutcome;
+
+        /// <summary>The type was empty or blank.</summary>
+        public sealed record TypeMissing : MappingWriteOutcome;
+
+        /// <param name="Type">The type in the spelling the level holds it.</param>
+        public sealed record AlreadyOnLevel(string Type) : MappingWriteOutcome;
+
+        /// <param name="Type">The type as the caller wrote it, since the level does not hold it.</param>
+        public sealed record NotOnLevel(string Type) : MappingWriteOutcome;
+
+        /// <summary>The mapping, or the units reading it, changed after the admin read them, so nothing was written.</summary>
+        public sealed record ChangedMeanwhile : MappingWriteOutcome;
+
+        /// <summary>The connection's tracker does not use item types, so there is nothing to map.</summary>
+        public sealed record ConnectorUsesNoItemTypes : MappingWriteOutcome;
+    }
+}

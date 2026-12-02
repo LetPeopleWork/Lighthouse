@@ -2,6 +2,7 @@ import type { SettingsAreaSlug } from "./SettingsArea";
 
 export type SettingsTabSlug =
 	| "terminology"
+	| "connection-mapping"
 	| "calendar"
 	| "refresh-ordering"
 	| "system-wide"

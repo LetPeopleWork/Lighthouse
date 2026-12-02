@@ -1,0 +1,79 @@
+using Lighthouse.Backend.API.DTO;
+using Lighthouse.Backend.API.Helpers;
+using Lighthouse.Backend.Models.Authorization;
+using Lighthouse.Backend.Modules.Access.Adapters.Http;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Lighthouse.Backend.API
+{
+    [Route("api/v1/connection-mappings")]
+    [Route("api/latest/connection-mappings")]
+    [ApiController]
+    [Authorize]
+#pragma warning disable S6960 // Every route of a connection mapping, reads and writes alike, lives in this one controller so the mapping API is found in one place; the rule would split the reads from the writes.
+    public class ConnectionMappingsController(IConnectionMappingAdministration mappingAdministration) : ControllerBase
+    {
+        private readonly IConnectionMappingAdministration mappingAdministration = mappingAdministration ?? throw new ArgumentNullException(nameof(mappingAdministration));
+
+        [SignedInOnly("How a connection's item types are mapped onto the levels, the same for everybody and not specific to any Team or Portfolio.")]
+        [HttpGet("{connectionId:int}")]
+        public async Task<ActionResult<ConnectionMappingDetail>> GetMapping(int connectionId)
+        {
+            var read = await mappingAdministration.Read(connectionId);
+            return read switch
+            {
+                MappingRead.Found found => Ok(found.Mapping),
+                MappingRead.ConnectionNotFound => this.ConnectionNotFound(connectionId),
+                _ => throw new InvalidOperationException($"Reading the mapping of connection {connectionId} answered {read}, which a read never answers."),
+            };
+        }
+
+        [RbacGuard(RbacGuardRequirement.SystemAdmin)]
+        [HttpGet("{connectionId:int}/levels/{level}/readers")]
+        public async Task<ActionResult<IReadOnlyList<UnitReadingDto>>> GetReaders(int connectionId, string level, [FromQuery] string? type)
+        {
+            var read = await mappingAdministration.ReadersOf(connectionId, level, type ?? string.Empty);
+            return read switch
+            {
+                ReadersRead.Found found => Ok(found.Units.Select(UnitReadingDto.From).ToList()),
+                ReadersRead.ConnectionNotFound => this.ConnectionNotFound(connectionId),
+                ReadersRead.LevelNotFound => this.LevelNotFound(level),
+                _ => throw new InvalidOperationException($"Reading who reads {type} on level {level} of connection {connectionId} answered {read}, which a readers read never answers."),
+            };
+        }
+
+        [RbacGuard(RbacGuardRequirement.SystemAdmin)]
+        [HttpPost("{connectionId:int}/levels/{level}/types")]
+        public async Task<ActionResult> AddType(int connectionId, string level, [FromBody] ItemTypeAddRequest request)
+        {
+            var outcome = await mappingAdministration.Add(connectionId, level, request.Type ?? string.Empty, request.Version ?? string.Empty);
+            return Answer(outcome, connectionId, level);
+        }
+
+        [RbacGuard(RbacGuardRequirement.SystemAdmin)]
+        [HttpPost("{connectionId:int}/levels/{level}/removals")]
+        public async Task<ActionResult> RemoveType(int connectionId, string level, [FromBody] ItemTypeRemovalRequest request)
+        {
+            var confirmedUnits = (request.ConfirmedUnits ?? []).Select(unit => unit.ToUnitId()).ToList();
+            var outcome = await mappingAdministration.Remove(connectionId, level, request.Type ?? string.Empty, request.Version ?? string.Empty, confirmedUnits);
+            return Answer(outcome, connectionId, level);
+        }
+
+        private ActionResult Answer(MappingWriteOutcome outcome, int connectionId, string level)
+            => outcome switch
+            {
+                MappingWriteOutcome.Done => NoContent(),
+                MappingWriteOutcome.ConnectionNotFound => this.ConnectionNotFound(connectionId),
+                MappingWriteOutcome.LevelNotFound => this.LevelNotFound(level),
+                MappingWriteOutcome.TypeMissing => this.ItemTypeMissing(),
+                MappingWriteOutcome.AlreadyOnLevel already => this.ItemTypeAlreadyOnLevel(already.Type),
+                MappingWriteOutcome.NotOnLevel notOnLevel => this.ItemTypeNotOnLevel(notOnLevel.Type),
+                MappingWriteOutcome.ChangedMeanwhile => this.MappingChangedMeanwhile(),
+                MappingWriteOutcome.ConnectorUsesNoItemTypes => this.ConnectorUsesNoItemTypes(),
+                _ => throw new InvalidOperationException($"Changing the mapping of connection {connectionId} answered {outcome}, which a mapping write never answers."),
+            };
+    }
+#pragma warning restore S6960
+}

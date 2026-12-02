@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Data;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
@@ -51,6 +52,18 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
             Stage(mapping, stored);
             await context.SaveChangesAsync(cancellationToken);
         }
+
+        public async Task<MappingForChange> LoadForChange(int connectionId, CancellationToken cancellationToken)
+            => new(await Peek(connectionId, cancellationToken), string.Empty);
+
+        public Task<bool> TakeIfUnchanged(int connectionId, IReadOnlyCollection<LevelId> levels, string version, CancellationToken cancellationToken)
+            => Task.FromResult(false);
+
+        public Task ConfirmUnchanged(int connectionId, LevelId level, CancellationToken cancellationToken)
+            => Task.CompletedTask;
+
+        public Task<bool> InOneTransaction(Func<CancellationToken, Task<bool>> work, CancellationToken cancellationToken)
+            => Task.FromResult(false);
 
         private async Task<ConnectionMapping> CreateDefaultsOf(int connectionId, CancellationToken cancellationToken)
         {

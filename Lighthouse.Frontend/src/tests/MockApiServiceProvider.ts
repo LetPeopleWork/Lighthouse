@@ -3,6 +3,7 @@ import type { IApiKeyService } from "../services/Api/ApiKeyService";
 import type { IApiServiceContext } from "../services/Api/ApiServiceContext";
 import type { IBlackoutPeriodService } from "../services/Api/BlackoutPeriodService";
 import type { IConnectionHealthService } from "../services/Api/ConnectionHealthService";
+import type { IConnectionMappingService } from "../services/Api/ConnectionMappingService";
 import type { IDeliveryService } from "../services/Api/DeliveryService";
 import type { IEncryptionService } from "../services/Api/EncryptionService";
 import type { IFeatureService } from "../services/Api/FeatureService";
@@ -30,8 +31,11 @@ import type { IWorkTrackingSystemService } from "../services/Api/WorkTrackingSys
 import type { IUpdateSubscriptionService } from "../services/UpdateSubscriptionService";
 
 type MockApiServiceOverrides = Partial<
-	Omit<IApiServiceContext, "levelService">
-> & { levelService?: Partial<ILevelService> };
+	Omit<IApiServiceContext, "levelService" | "connectionMappingService">
+> & {
+	levelService?: Partial<ILevelService>;
+	connectionMappingService?: Partial<IConnectionMappingService>;
+};
 
 export const createMockApiServiceContext = (
 	overrides: MockApiServiceOverrides,
@@ -89,6 +93,10 @@ export const createMockApiServiceContext = (
 		// A test that answers only the levels read still gets an upgrade notes read with no notes, so the notes box
 		// stays hidden instead of failing beside the levels it is not about.
 		levelService: { ...createMockLevelService(), ...overrides.levelService },
+		connectionMappingService: {
+			...createMockConnectionMappingService(),
+			...overrides.connectionMappingService,
+		},
 	};
 };
 
@@ -172,6 +180,16 @@ export const createMockConnectionHealthService =
 			// with nothing to warn about rather than an invented problem over whatever it was really testing.
 			getHealth: vi.fn().mockResolvedValue([]),
 			testConnection: vi.fn(),
+		};
+	};
+
+export const createMockConnectionMappingService =
+	(): Mocked<IConnectionMappingService> => {
+		return {
+			getMapping: vi.fn(),
+			getReaders: vi.fn(),
+			addType: vi.fn(),
+			removeType: vi.fn(),
 		};
 	};
 

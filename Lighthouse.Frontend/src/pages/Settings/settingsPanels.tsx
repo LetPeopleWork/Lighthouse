@@ -1,3 +1,4 @@
+import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import ArticleIcon from "@mui/icons-material/Article";
 import BugReportIcon from "@mui/icons-material/BugReport";
 import CableIcon from "@mui/icons-material/Cable";
@@ -22,6 +23,7 @@ import DemoDataSettings from "./DemoData/DemoDataSettings";
 import EncryptionPanel from "./Encryption/EncryptionPanel";
 import LogSettings from "./LogSettings/LogSettings";
 import CalendarTab from "./Organization/CalendarTab";
+import ConnectionMappingTab from "./Organization/ConnectionMappingTab";
 import RefreshAndOrderingTab from "./Organization/RefreshAndOrderingTab";
 import TerminologyTab from "./Organization/TerminologyTab";
 import RbacSettings from "./Rbac/RbacSettings";
@@ -41,6 +43,10 @@ export const settingsPanels: Readonly<
 	Record<SettingsTabSlug, TabPresentation>
 > = {
 	terminology: { icon: <TranslateIcon />, panel: <TerminologyTab /> },
+	"connection-mapping": {
+		icon: <AccountTreeIcon />,
+		panel: <ConnectionMappingTab />,
+	},
 	calendar: { icon: <EventBusyIcon />, panel: <CalendarTab /> },
 	"refresh-ordering": {
 		icon: <SyncIcon />,

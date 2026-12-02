@@ -15,6 +15,10 @@ import {
 	type IConnectionHealthService,
 } from "./ConnectionHealthService";
 import {
+	ConnectionMappingService,
+	type IConnectionMappingService,
+} from "./ConnectionMappingService";
+import {
 	DatabaseManagementService,
 	type IDatabaseManagementService,
 } from "./DatabaseManagementService";
@@ -97,6 +101,7 @@ export interface IApiServiceContext {
 	terminologyService: ITerminologyService;
 	licensingService: ILicensingService;
 	levelService: ILevelService;
+	connectionMappingService: IConnectionMappingService;
 	rbacService: IRbacService;
 	demoDataService: IDemoDataService;
 	deliveryService: IDeliveryService;
@@ -134,6 +139,7 @@ const defaultServices: IApiServiceContext = {
 	terminologyService: new TerminologyService(),
 	licensingService: new LicensingService(),
 	levelService: new LevelService(),
+	connectionMappingService: new ConnectionMappingService(),
 	rbacService: new RbacService(),
 	demoDataService: new DemoDataService(),
 	deliveryService: new DeliveryService(),
