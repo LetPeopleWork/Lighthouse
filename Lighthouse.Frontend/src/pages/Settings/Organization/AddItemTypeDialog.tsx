@@ -8,6 +8,7 @@ import DialogTitle from "@mui/material/DialogTitle";
 import TextField from "@mui/material/TextField";
 import type React from "react";
 import { useId, useState } from "react";
+import { itemTypeSpellingKey } from "../../../models/Mapping/ConnectionMapping";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import {
 	alreadyOnThisLevelLine,
@@ -33,7 +34,9 @@ const whyNotAddable = (
 	if (type === "") {
 		return NEEDS_A_NAME;
 	}
-	const held = listed.find((each) => each.toLowerCase() === type.toLowerCase());
+	const held = listed.find(
+		(each) => itemTypeSpellingKey(each) === itemTypeSpellingKey(type),
+	);
 	return held === undefined ? undefined : alreadyOnThisLevelLine(held);
 };
 

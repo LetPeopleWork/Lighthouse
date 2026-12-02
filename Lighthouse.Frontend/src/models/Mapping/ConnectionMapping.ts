@@ -42,6 +42,10 @@ export type IConnectionMapping = z.infer<typeof ConnectionMappingSchema>;
 
 export type IUnitReading = z.infer<typeof UnitReadingSchema>;
 
+/** A level lists each item type once whatever its case, so two spellings that differ only in case name one type. */
+export const itemTypeSpellingKey = (name: string): string =>
+	name.toLowerCase();
+
 /** A unit as a removal names the ones the admin confirmed. */
 export interface IUnitKey {
 	level: string;

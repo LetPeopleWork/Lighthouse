@@ -5,9 +5,10 @@ import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type React from "react";
-import type {
-	IConnectionMapping,
-	IMappedLevel,
+import {
+	type IConnectionMapping,
+	type IMappedLevel,
+	itemTypeSpellingKey,
 } from "../../../models/Mapping/ConnectionMapping";
 import { typeOnBothLevelsLine } from "./connectionMappingWords";
 
@@ -32,7 +33,7 @@ export const typesOnBothLevels = (mapping: IConnectionMapping): string[] => {
 		.filter((type) => type.onBothLevels)
 		.map((type) => type.name)
 		.filter((name) => {
-			const key = name.toLowerCase();
+			const key = itemTypeSpellingKey(name);
 			if (seen.has(key)) {
 				return false;
 			}
