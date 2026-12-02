@@ -30,6 +30,9 @@ release only if client code changed. If nothing needs fixing, it needs no nwdes 
   levels stays Premium; the first-run Teams-only choice belongs to 11; Copy mapping is its own slice 08b.
 - 2026-12-02, after DESIGN: the five recommendations listed under "Decisions taken in AFK mode" (sub-tab name, Add
   type copy, failed-save copy, the create-defaults exception, Teams-only choice for System Admins) are confirmed.
+- 2026-12-02, after S1 shipped: every Connection mapping sub-tab is named after the connection's **Name**, as on
+  System → Connections. This replaces "named by its address" (the host for connections with a `url` option): two
+  connections to the same Jira site, the write-back case, would otherwise get the same tab name. A small fix on S1.
 - 2026-12-02: 08b is a button above the level rows with a preview dialog; only a connection of the same tracker kind
   can be the source; the copy replaces the target's mapping. AFK options: refactor, review and mutation per slice;
   push per slice with CI watched; rebase before a push allowed; after the final gates, D's finalize checklist (no
@@ -50,6 +53,8 @@ release only if client code changed. If nothing needs fixing, it needs no nwdes 
 - The both-levels line ends "Each {Team}'s and {Portfolio}'s query decides which {type} items it reads." ("...which
   Story items it reads."), not "{type}s": Lighthouse cannot form an English plural from a tracker's type name (it gave
   "Storys"). Asked at 10:35 with this as the default; no reply by 10:50.
+- S2's copy runs in one transaction by design; no test injects a failure halfway, because a fault-injection suite
+  needs an infrastructure grant the project does not give per feature. Stated limit, from the S2 oracle review.
 - DESIGN landed ADR-274 as `docs/product/architecture/ADR-012.md` (nwdes's file name, as feature C's ADR-010 and
   ADR-011). The mapping change reuses `ConnectionFetchShapeChanged` (Work Items refreshes the narrowed units) instead
   of a new `ConnectionItemTypesChanged`.

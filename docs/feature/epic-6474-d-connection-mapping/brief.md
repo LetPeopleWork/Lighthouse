@@ -25,12 +25,18 @@ None.
 Outcome
 
 ```text
-Organization gets a 'Connection mapping' tab after 'Structure & terms', with one sub-tab per connection named by its address. Per level a row of type chips with '+ Add type'. Adding says '{n} {Teams} on this connection could read it. None reads it until it is ticked.' and ticks it for no unit. Removing a chip that units read names the units that stop reading it, adds 'To move it to another level, {Teams} must tick it again there.', and changes nothing unless confirmed; confirmed, those units stop reading it and a unit left with none needs a type. A type on both levels carries a warning on each chip and one line under the rows: '{type} is on both levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each {Team}'s and {Portfolio}'s query decides which {type}s it reads.' Linear connections read 'Linear does not use types; nothing to map.' Loading: a lone spinner in the tab. Failure: 'Could not load the mapping.' with Try again, never an empty mapping. System Admins only, on any licence.
+Organization gets a 'Connection mapping' tab after 'Structure & terms', with one sub-tab per connection named after the connection's name, as on System → Connections. Per level a row of type chips with '+ Add type'. Adding says '{n} {Teams} on this connection could read it. None reads it until it is ticked.' and ticks it for no unit. Removing a chip that units read names the units that stop reading it, adds 'To move it to another level, {Teams} must tick it again there.', and changes nothing unless confirmed; confirmed, those units stop reading it and a unit left with none needs a type. A type on both levels carries a warning on each chip and one line under the rows: '{type} is on both levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each {Team}'s and {Portfolio}'s query decides which {type}s it reads.' Linear connections read 'Linear does not use types; nothing to map.' Loading: a lone spinner in the tab. Failure: 'Could not load the mapping.' with Try again, never an empty mapping. System Admins only, on any licence.
 ```
 
 #### Amendment
 
-None.
+```text
+The maintainer, 2026-12-02, in the AFK session
+```
+
+```text
+Most installations have one connection, and two connections to the same Jira site (the write-back case) would get the same host as tab name; the connection's own name is the word System → Connections already shows.
+```
 
 ### P2
 

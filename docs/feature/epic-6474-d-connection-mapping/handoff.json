@@ -927,7 +927,7 @@
 "C": 1,
 "D": 15,
 "E": 20,
-"F": 603,
+"F": 607,
 "K": 7,
 "L": 7,
 "N": 4,
@@ -2932,7 +2932,6 @@
 "F297": "Extended: levels sentence, Rename in Organization for System Admin with Premium, the Teams-only choice; every caller of the changed members is in this slice",
 "F298": "New file: pure: the sentence for one or two levels in the configured words",
 "F299": "Extended: passes levels, Premium, System Admin and the removal of useLevelAboveChanges to the stepper; every caller of the changed members is in this slice",
-"F3": "Organization gets a 'Connection mapping' tab after 'Structure & terms', with one sub-tab per connection named by its address. Per level a row of type chips with '+ Add type'. Adding says '{n} {Teams} on this connection could read it. None reads it until it is ticked.' and ticks it for no unit. Removing a chip that units read names the units that stop reading it, adds 'To move it to another level, {Teams} must tick it again there.', and changes nothing unless confirmed; confirmed, those units stop reading it and a unit left with none needs a type. A type on both levels carries a warning on each chip and one line under the rows: '{type} is on both levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each {Team}'s and {Portfolio}'s query decides which {type}s it reads.' Linear connections read 'Linear does not use types; nothing to map.' Loading: a lone spinner in the tab. Failure: 'Could not load the mapping.' with Try again, never an empty mapping. System Admins only, on any licence.",
 "F30": "Usage data confirmed as DEVOPS answered: no new event for S1, S2 and S3; S4 removes level 2 through the existing useLevelAboveChanges path, which reports the existing LevelRemoved (35) after the 204. Nothing is added to UsageDataEventName or docs/settings/usagedata.md.",
 "F300": "Used as feature C built them",
 "F301": "One decision per touched file, none moves: OnboardingStepper.tsx holds one component with its props type; OverviewDashboard.tsx holds no type; levelsSentence.ts is new.",
@@ -3257,6 +3256,9 @@
 "F601": "The button shows above the rows only on a Jira sub-tab and opens the dialog for it; Azure DevOps with no same-kind source and both Linear sub-tabs show none (non-admins never reach the tab, which the existing tab oracle observes)",
 "F602": "Only a connection with a source offers a copy",
 "F603": "A button on Linear or on the only connection of its kind",
+"F604": "Organization gets a 'Connection mapping' tab after 'Structure & terms', with one sub-tab per connection named after the connection's name, as on System → Connections. Per level a row of type chips with '+ Add type'. Adding says '{n} {Teams} on this connection could read it. None reads it until it is ticked.' and ticks it for no unit. Removing a chip that units read names the units that stop reading it, adds 'To move it to another level, {Teams} must tick it again there.', and changes nothing unless confirmed; confirmed, those units stop reading it and a unit left with none needs a type. A type on both levels carries a warning on each chip and one line under the rows: '{type} is on both levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each {Team}'s and {Portfolio}'s query decides which {type}s it reads.' Linear connections read 'Linear does not use types; nothing to map.' Loading: a lone spinner in the tab. Failure: 'Could not load the mapping.' with Try again, never an empty mapping. System Admins only, on any licence.",
+"F606": "Most installations have one connection, and two connections to the same Jira site (the write-back case) would get the same host as tab name; the connection's own name is the word System → Connections already shows.",
+"F607": "The maintainer, 2026-12-02, in the AFK session",
 "F61": "500 from the host; the transaction rolls back; the dialog stays open with Could not save. Try again. (S1) or Could not copy. Try again. (S2)",
 "F62": "The connection was deleted between the read and the write, or the copy source is gone",
 "F63": "404 connection-not-found; the tab reloads the connections",
@@ -3323,9 +3325,13 @@
 ],
 "promises": [
 {
+"amendment": {
+"authority": "F607",
+"reason": "F606"
+},
 "id": "P1",
 "kind": "Outcome",
-"text": "F3"
+"text": "F604"
 },
 {
 "id": "P2",
