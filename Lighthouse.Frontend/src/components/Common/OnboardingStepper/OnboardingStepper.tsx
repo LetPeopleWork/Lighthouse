@@ -5,6 +5,7 @@ import {
 	Box,
 	Button,
 	IconButton,
+	Link,
 	Step,
 	StepLabel,
 	Stepper,
@@ -13,10 +14,16 @@ import {
 } from "@mui/material";
 import type React from "react";
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router";
+import { Link as RouterLink, useNavigate } from "react-router";
 import type { LicenseCheckStatus } from "../../../hooks/useLicenseRestrictions";
-import { newConnectionPath } from "../../../models/Settings/settingsAreas";
+import type { ILevel } from "../../../models/Levels/Level";
+import {
+	newConnectionPath,
+	settingsTabPath,
+} from "../../../models/Settings/settingsAreas";
+import { fireAndForget } from "../../../utils/fireAndForget";
 import { LicenseTooltip } from "../../App/License/LicenseToolTip";
+import { levelsSentence } from "./levelsSentence";
 
 const DISMISSED_KEY = "lighthouse-hide-onboarding-stepper";
 
@@ -50,6 +57,12 @@ interface OnboardingStepperProps {
 	connectionTerm: string;
 	/** False while the organisation works with Teams only, so no step asks for a Portfolio. */
 	hasPortfolioLevel?: boolean;
+	/** The levels as they are known; undefined while they load or when they cannot be read, so no sentence shows. */
+	levels?: readonly ILevel[];
+	isSystemAdmin?: boolean;
+	isPremium?: boolean;
+	/** Removes the level above; the choice to work with Teams only shows only when this is given. */
+	onTeamsOnly?: () => Promise<void>;
 }
 
 const OnboardingStepper: React.FC<OnboardingStepperProps> = ({
@@ -63,12 +76,19 @@ const OnboardingStepper: React.FC<OnboardingStepperProps> = ({
 	portfolioTerm,
 	connectionTerm,
 	hasPortfolioLevel = true,
+	levels,
+	isSystemAdmin = false,
+	isPremium = false,
+	onTeamsOnly,
 }) => {
 	const navigate = useNavigate();
 	const theme = useTheme();
 
 	// Read before the first paint, so a dismissed panel never flashes.
 	const [isDismissed, setIsDismissed] = useState(readDismissed);
+	const [keepsBothLevels, setKeepsBothLevels] = useState(false);
+	const [isRemoving, setIsRemoving] = useState(false);
+	const [removalFailed, setRemovalFailed] = useState(false);
 
 	const activeStep = useMemo(() => {
 		if (!hasConnections) return 0;
@@ -81,6 +101,27 @@ const OnboardingStepper: React.FC<OnboardingStepperProps> = ({
 	if (activeStep === 3 || isDismissed) {
 		return null;
 	}
+
+	const hasBothLevels = levels?.length === 2;
+	const asksTeamsOnly =
+		isSystemAdmin &&
+		hasBothLevels &&
+		!hasPortfolios &&
+		!keepsBothLevels &&
+		onTeamsOnly !== undefined;
+
+	const chooseTeamsOnly = async () => {
+		if (onTeamsOnly === undefined) return;
+		setIsRemoving(true);
+		setRemovalFailed(false);
+		try {
+			await onTeamsOnly();
+		} catch {
+			setRemovalFailed(true);
+		} finally {
+			setIsRemoving(false);
+		}
+	};
 
 	const handleDismiss = () => {
 		rememberDismissed();
@@ -161,6 +202,21 @@ const OnboardingStepper: React.FC<OnboardingStepperProps> = ({
 				</IconButton>
 			</Box>
 
+			{levels !== undefined && levels.length > 0 && (
+				<Box sx={{ mb: 2 }}>
+					<Typography variant="body2">{levelsSentence(levels)}</Typography>
+					{isSystemAdmin && isPremium && (
+						<Link
+							component={RouterLink}
+							to={settingsTabPath("organization", "terminology")}
+							variant="body2"
+						>
+							Rename in Organization
+						</Link>
+					)}
+				</Box>
+			)}
+
 			<Stepper activeStep={activeStep} alternativeLabel>
 				{steps.map((step, index) => (
 					<Step key={step.label} completed={index < activeStep}>
@@ -203,6 +259,44 @@ const OnboardingStepper: React.FC<OnboardingStepperProps> = ({
 					</LicenseTooltip>
 				) : (
 					cta
+				)}
+				{asksTeamsOnly && levels !== undefined && (
+					<Box
+						sx={{
+							mt: 2,
+							display: "flex",
+							flexDirection: "column",
+							alignItems: "center",
+							gap: 1,
+						}}
+					>
+						<Typography variant="body2">
+							{`Do you also group ${levels[0].unitPlural} into ${levels[1].unitPlural}?`}
+						</Typography>
+						<Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+							<Button
+								variant="outlined"
+								size="small"
+								disabled={isRemoving}
+								onClick={() => setKeepsBothLevels(true)}
+							>
+								{`Yes, ${levels[0].unitPlural} and ${levels[1].unitPlural}`}
+							</Button>
+							<Button
+								variant="outlined"
+								size="small"
+								disabled={isRemoving}
+								onClick={() => fireAndForget(chooseTeamsOnly())}
+							>
+								{`${levels[0].unitPlural} only — you can add the level above later in Organization.`}
+							</Button>
+						</Box>
+						{removalFailed && (
+							<Typography variant="body2" color="error">
+								Could not save. Try again.
+							</Typography>
+						)}
+					</Box>
 				)}
 			</Box>
 		</Box>

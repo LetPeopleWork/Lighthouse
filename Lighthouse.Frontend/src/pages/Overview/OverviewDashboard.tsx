@@ -41,6 +41,7 @@ import {
 	ownerReportQueryKeysOf,
 	reportsQueryKeyOf,
 } from "../Common/Reports/reportOwner";
+import { useLevelAboveChanges } from "../Settings/Organization/useLevelAboveChanges";
 import ConnectFirstHint from "./ConnectFirstHint";
 import OwnerDeleteDialog from "./OwnerDeleteDialog";
 
@@ -50,7 +51,8 @@ const NO_PORTFOLIOS: Portfolio[] = [];
 const OverviewDashboard: React.FC = () => {
 	const teamsRead = useTeamsQuery();
 	const portfoliosRead = usePortfoliosQuery();
-	const { hasLevelAbove } = useLevels();
+	const levels = useLevels();
+	const { hasLevelAbove } = levels;
 	const unitListsChanged = useUnitListsChanged();
 	const teams = listOf(teamsRead) ?? NO_TEAMS;
 	const portfolios = listOf(portfoliosRead) ?? NO_PORTFOLIOS;
@@ -102,7 +104,12 @@ const OverviewDashboard: React.FC = () => {
 		canCreateTeam,
 		maxPortfoliosWithoutPremium,
 		maxTeamsWithoutPremium,
+		licenseStatus,
 	} = useLicenseRestrictions();
+	const { removeTheLevel } = useLevelAboveChanges(
+		rbac.isSystemAdmin,
+		levels.askAgain,
+	);
 
 	const hasConnections = connections.length > 0;
 	const hasTeams = teams.length > 0;
@@ -267,6 +274,10 @@ const OverviewDashboard: React.FC = () => {
 							teamTerm={teamTerm}
 							portfolioTerm={portfolioTerm}
 							hasPortfolioLevel={hasLevelAbove}
+							levels={levels.answer}
+							isSystemAdmin={rbac.isSystemAdmin}
+							isPremium={licenseStatus?.canUsePremiumFeatures === true}
+							onTeamsOnly={removeTheLevel}
 						/>
 					</Box>
 				)}
