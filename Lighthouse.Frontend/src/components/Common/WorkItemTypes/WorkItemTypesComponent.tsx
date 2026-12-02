@@ -69,6 +69,22 @@ const ReadOnlyTypes: React.FC<{ workItemTypes: string[] }> = ({
 	</Stack>
 );
 
+const TypesWhileMappingLoads: React.FC<{
+	workItemTypes: string[];
+	isFailed: boolean;
+}> = ({ workItemTypes, isFailed }) => (
+	<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+		<ReadOnlyTypes workItemTypes={workItemTypes} />
+		{isFailed ? (
+			<Typography variant="body2" color="error">
+				Could not load the types. Your selection is kept.
+			</Typography>
+		) : (
+			<CircularProgress size={16} />
+		)}
+	</Stack>
+);
+
 const MappedTypeChoice: React.FC<{
 	type: IMappedType;
 	tickedAs: string | undefined;
@@ -97,6 +113,41 @@ const MappedTypeChoice: React.FC<{
 		)}
 	</Box>
 );
+
+const MappedTypesPick: React.FC<{
+	offered: IMappedType[];
+	workItemTypes: string[];
+	unitTerm: string;
+	onTick: (type: string) => void;
+	onUntick: (type: string) => void;
+}> = ({ offered, workItemTypes, unitTerm, onTick, onUntick }) => {
+	const tickedSpelling = new Map(
+		workItemTypes.map((type) => [itemTypeSpellingKey(type), type]),
+	);
+	return (
+		<>
+			<Typography variant="body2" color="text.secondary">
+				{`From the ${unitTerm} level on this connection`}
+			</Typography>
+			<Box sx={{ display: "flex", flexWrap: "wrap", columnGap: 2 }}>
+				{offered.map((type) => (
+					<MappedTypeChoice
+						key={type.name}
+						type={type}
+						tickedAs={tickedSpelling.get(itemTypeSpellingKey(type.name))}
+						onTick={onTick}
+						onUntick={onUntick}
+					/>
+				))}
+			</Box>
+			{workItemTypes.length === 0 && (
+				<Typography variant="body2" color="error">
+					Pick at least one type.
+				</Typography>
+			)}
+		</>
+	);
+};
 
 const WorkItemTypesComponent: React.FC<WorkItemTypesComponentProps> = ({
 	workItemTypes,
@@ -129,49 +180,25 @@ const WorkItemTypesComponent: React.FC<WorkItemTypesComponentProps> = ({
 		);
 	}
 
-	const tickedSpelling = new Map(
-		workItemTypes.map((type) => [itemTypeSpellingKey(type), type]),
-	);
-	const offered = mapping.answer
-		? typesOnLevel(mapping.answer, isForTeam ? "Team" : "Portfolio")
-		: [];
-
 	return (
 		<InputGroup title={title}>
 			<Stack spacing={1} sx={{ width: "100%" }}>
 				{mapping.answer === undefined ? (
-					<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-						<ReadOnlyTypes workItemTypes={workItemTypes} />
-						{mapping.isFailed ? (
-							<Typography variant="body2" color="error">
-								Could not load the types. Your selection is kept.
-							</Typography>
-						) : (
-							<CircularProgress size={16} />
-						)}
-					</Stack>
+					<TypesWhileMappingLoads
+						workItemTypes={workItemTypes}
+						isFailed={mapping.isFailed}
+					/>
 				) : (
-					<>
-						<Typography variant="body2" color="text.secondary">
-							{`From the ${unitTerm} level on this connection`}
-						</Typography>
-						<Box sx={{ display: "flex", flexWrap: "wrap", columnGap: 2 }}>
-							{offered.map((type) => (
-								<MappedTypeChoice
-									key={type.name}
-									type={type}
-									tickedAs={tickedSpelling.get(itemTypeSpellingKey(type.name))}
-									onTick={onAddWorkItemType}
-									onUntick={onRemoveWorkItemType}
-								/>
-							))}
-						</Box>
-						{workItemTypes.length === 0 && (
-							<Typography variant="body2" color="error">
-								Pick at least one type.
-							</Typography>
+					<MappedTypesPick
+						offered={typesOnLevel(
+							mapping.answer,
+							isForTeam ? "Team" : "Portfolio",
 						)}
-					</>
+						workItemTypes={workItemTypes}
+						unitTerm={unitTerm}
+						onTick={onAddWorkItemType}
+						onUntick={onRemoveWorkItemType}
+					/>
 				)}
 				<TypeLines
 					droppedTypes={droppedTypes}
