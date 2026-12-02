@@ -204,6 +204,15 @@ namespace Lighthouse.Backend.Tests.Contracts
         }
 
         [Test]
+        public async Task A_copy_from_a_source_connection_that_does_not_exist_is_answered_404_connection_not_found()
+        {
+            using var response = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{target}/copies",
+                new { from = source + 1000, targetVersion = "any", sourceVersion = "any", confirmedUnits = Array.Empty<object>() });
+
+            await ThenTheRefusalIs(response, HttpStatusCode.NotFound, "connection-not-found");
+        }
+
+        [Test]
         public async Task A_preview_or_copy_between_Linear_connections_is_answered_400_connector_uses_no_item_types()
         {
             using var preview = await Client.AsSystemAdmin().GetAsync($"/api/latest/connection-mappings/{linearOne}/copy-preview?from={linearTwo}");

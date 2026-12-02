@@ -1128,7 +1128,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>A preview and a copy from the same connection, from an Azure DevOps connection onto Jira, onto a missing connection, and between two Linear connections
+<pre><code>A preview and a copy from the same connection, from an Azure DevOps connection onto Jira, from a missing connection, onto a missing connection, and between two Linear connections
 </code></pre>
 
 <pre><code>Each is refused with its own reason (same connection, different tracker kind, connection not found, connector uses no item types); the target mapping, Teams and announcements are unchanged
@@ -1145,7 +1145,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>A_refused_copy_changes_nothing</p>
 
-<pre><code>A copy across kinds that succeeds, or a refusal that writes before refusing
+<pre><code>A copy across kinds that succeeds, a refusal that writes before refusing, or a missing source treated as a mapping
 </code></pre>
 
 <h6>Obligations</h6>
@@ -1748,6 +1748,87 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A System Admin posts a copy whose from names a connection that does not exist
+</code></pre>
+
+<pre><code>404 with code connection-not-found and a detail
+</code></pre>
+
+<pre><code>The admin learns the source connection is gone
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingCopyWireContractTest.cs</p>
+
+<p>A_copy_from_a_source_connection_that_does_not_exist_is_answered_404_connection_not_found</p>
+
+<pre><code>A 400 or a 204 for a missing source
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The count of guarded controller actions is checked after the two new System Admin routes, copy-preview and copies, join the other guarded actions
+</code></pre>
+
+<pre><code>266 guarded actions, the two new ones counted
+</code></pre>
+
+<pre><code>A new route cannot ship without its System Admin guard
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessHttpAdaptersLayoutArchUnitTest.cs</p>
+
+<p>TheNumberOfControllerActionsThatCarryAGuardOrAMarker_IsTheNumberMeasuredBeforeTheMove</p>
+
+<pre><code>A new route left without its guard while the count is not raised
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The first copy is refused as changed meanwhile, the dialog says Could not copy. Try again., and the admin tries again while the preview now answers other versions
+</code></pre>
+
+<pre><code>The preview is read again and the second copy carries the new versions
+</code></pre>
+
+<pre><code>Try again copies what the admin can now see, not the outdated preview
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/CopyMappingDialog.test.tsx</p>
+
+<p>answers_a_copy_refused_as_changed_meanwhile_by_reading_a_fresh_preview_and_sends_the_versions_of_that_preview_on_the_next_try</p>
+
+<pre><code>A dialog that re-sends the old preview&#x27;s versions and is refused again every time
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
@@ -2104,6 +2185,24 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 </code></pre>
 
 <pre><code>Oracle does not see that the flow remains usable on failure.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E21</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Each sub-tab of Connection mapping is named after the connection&#x27;s name, as on System → Connections, also for a connection that has an address (amended P1; this replaces the naming part of E1).
+</code></pre>
+
+<pre><code>Oracle sees the tab names for one Jira and one Linear connection; it does not see a CSV or ServiceNow connection.
 </code></pre>
 
 <p>None.</p>

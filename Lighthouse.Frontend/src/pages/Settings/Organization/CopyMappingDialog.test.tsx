@@ -388,6 +388,42 @@ describe("Copy mapping to a connection", () => {
 		await waitFor(() => expect(onCopied).toHaveBeenCalledTimes(1));
 		expect(copyMapping).toHaveBeenCalledTimes(2);
 	});
+
+	it("answers a copy refused as changed meanwhile by reading a fresh preview, and sends the versions of that preview on the next try", async () => {
+		const getCopyPreview = vi
+			.fn()
+			.mockResolvedValueOnce(thePreview())
+			.mockResolvedValue(
+				thePreview({ targetVersion: "target-v4", sourceVersion: "source-v9" }),
+			);
+		const copyMapping = vi
+			.fn()
+			.mockRejectedValueOnce(new Error("mapping changed meanwhile"))
+			.mockResolvedValue(undefined);
+		const { onCopied } = openTheDialog({ getCopyPreview, copyMapping });
+		await thePreviewIsShown();
+
+		fireEvent.click(theCopyButton());
+		expect(await screen.findByText(COULD_NOT_COPY)).toBeVisible();
+		let tried = false;
+		await waitFor(() => {
+			if (!tried && !(theCopyButton() as HTMLButtonElement).disabled) {
+				tried = true;
+				fireEvent.click(theCopyButton());
+			}
+			expect(copyMapping).toHaveBeenCalledTimes(2);
+		});
+
+		expect(
+			getCopyPreview,
+			"the preview is read again after the refused copy",
+		).toHaveBeenCalledTimes(2);
+		expect(
+			copyMapping.mock.calls[1].slice(2, 4),
+			"the second copy carries the versions of the fresh preview, not the old ones",
+		).toEqual(["target-v4", "source-v9"]);
+		await waitFor(() => expect(onCopied).toHaveBeenCalledTimes(1));
+	});
 });
 
 // ---------------------------------------------------------------------------------------------

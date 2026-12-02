@@ -221,10 +221,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             yield return Refused("a mapping from the same connection", Target, Target, typeof(CopyPreviewRead.SameConnection), new MappingWriteOutcome.SameConnection());
             yield return Refused("a mapping from an Azure DevOps connection onto a Jira one", Target, AzureDevOps, typeof(CopyPreviewRead.DifferentTrackerKind), new MappingWriteOutcome.DifferentTrackerKind());
             yield return Refused("a mapping onto a connection that does not exist", null, Source, typeof(CopyPreviewRead.ConnectionNotFound), new MappingWriteOutcome.ConnectionNotFound());
+            yield return Refused("a mapping from a connection that does not exist", Target, null, typeof(CopyPreviewRead.ConnectionNotFound), new MappingWriteOutcome.ConnectionNotFound());
             yield return Refused("a mapping between two Linear connections, which map no types", LinearOne, LinearTwo, typeof(CopyPreviewRead.ConnectorUsesNoItemTypes), new MappingWriteOutcome.ConnectorUsesNoItemTypes());
         }
 
-        private static TestCaseData Refused(string name, string? target, string from, Type expectedPreview, MappingWriteOutcome expectedWrite)
+        private static TestCaseData Refused(string name, string? target, string? from, Type expectedPreview, MappingWriteOutcome expectedWrite)
             => new TestCaseData(new RefusedCopy(name, target, from, expectedPreview, expectedWrite)).SetName($"A_refused_copy_changes_nothing_when_copying_{name.Replace(' ', '_').Replace(",", string.Empty)}");
 
         /// <summary>A copy decided on a mapping or readers that have since changed writes nothing.</summary>
@@ -447,10 +448,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             return ((CopyPreviewRead.Found)read).Preview;
         }
 
-        private async Task<CopyPreviewRead> ReadTheCopyPreview(string? target, string source)
+        private async Task<CopyPreviewRead> ReadTheCopyPreview(string? target, string? source)
         {
             var targetId = target is null ? NoSuchConnection() : ConnectionNamed(target);
-            var sourceId = ConnectionNamed(source);
+            var sourceId = source is null ? NoSuchConnection() : ConnectionNamed(source);
             using var scope = harness.NewScope();
             return await scope.ServiceProvider.GetRequiredService<IConnectionMappingAdministration>().CopyPreview(targetId, sourceId);
         }
@@ -465,10 +466,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 .Copy(preview.TargetConnectionId, preview.SourceConnectionId, preview.TargetVersion, preview.SourceVersion, confirmedUnits);
         }
 
-        private async Task<MappingWriteOutcome> WhenTheAdminCopiesBlind(string? target, string source)
+        private async Task<MappingWriteOutcome> WhenTheAdminCopiesBlind(string? target, string? source)
         {
             var targetId = target is null ? NoSuchConnection() : ConnectionNamed(target);
-            var sourceId = ConnectionNamed(source);
+            var sourceId = source is null ? NoSuchConnection() : ConnectionNamed(source);
             using var scope = harness.NewScope();
             return await scope.ServiceProvider.GetRequiredService<IConnectionMappingAdministration>().Copy(targetId, sourceId, "any", "any", []);
         }
@@ -575,7 +576,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             ThroughputHistory = 30,
         };
 
-        public sealed record RefusedCopy(string Name, string? Target, string From, Type ExpectedPreview, MappingWriteOutcome ExpectedWrite)
+        public sealed record RefusedCopy(string Name, string? Target, string? From, Type ExpectedPreview, MappingWriteOutcome ExpectedWrite)
         {
             public override string ToString() => Name;
         }

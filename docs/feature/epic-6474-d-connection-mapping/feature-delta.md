@@ -53,6 +53,8 @@ release only if client code changed. If nothing needs fixing, it needs no nwdes 
 - The both-levels line ends "Each {Team}'s and {Portfolio}'s query decides which {type} items it reads." ("...which
   Story items it reads."), not "{type}s": Lighthouse cannot form an English plural from a tracker's type name (it gave
   "Storys"). Asked at 10:35 with this as the default; no reply by 10:50.
+- Expectation rows are append-only, so E1 still says "named by its address". E21 holds the amended wording;
+  EXAMINE is expected to find E1 an expectation defect for its naming part.
 - S2's copy runs in one transaction by design; no test injects a failure halfway, because a fault-injection suite
   needs an infrastructure grant the project does not give per feature. Stated limit, from the S2 oracle review.
 - DESIGN landed ADR-274 as `docs/product/architecture/ADR-012.md` (nwdes's file name, as feature C's ADR-010 and

@@ -587,12 +587,12 @@
 "obligations": [
 "T3"
 ],
-"still_passes_if": "F528",
+"still_passes_if": "F641",
 "test": "A_refused_copy_changes_nothing",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CopyMappingTest.cs"
 },
 "expected": "F526",
-"stimulus": "F525",
+"stimulus": "F640",
 "user_result": "F527"
 },
 {
@@ -971,6 +971,57 @@
 "expected": "F634",
 "stimulus": "F633",
 "user_result": "F635"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F644",
+"test": "A_copy_from_a_source_connection_that_does_not_exist_is_answered_404_connection_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingCopyWireContractTest.cs"
+},
+"expected": "F630",
+"stimulus": "F642",
+"user_result": "F643"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F648",
+"test": "TheNumberOfControllerActionsThatCarryAGuardOrAMarker_IsTheNumberMeasuredBeforeTheMove",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessHttpAdaptersLayoutArchUnitTest.cs"
+},
+"expected": "F646",
+"stimulus": "F645",
+"user_result": "F647"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F652",
+"test": "answers_a_copy_refused_as_changed_meanwhile_by_reading_a_fresh_preview_and_sends_the_versions_of_that_preview_on_the_next_try",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/CopyMappingDialog.test.tsx"
+},
+"expected": "F650",
+"stimulus": "F649",
+"user_result": "F651"
 }
 ]
 },
@@ -978,8 +1029,8 @@
 "B": 4,
 "C": 1,
 "D": 15,
-"E": 20,
-"F": 639,
+"E": 21,
+"F": 654,
 "K": 7,
 "L": 7,
 "N": 4,
@@ -2760,6 +2811,14 @@
 "P4"
 ],
 "text": "F342"
+},
+{
+"id": "E21",
+"lacuna": "F654",
+"promises": [
+"P1"
+],
+"text": "F653"
 }
 ]
 },
@@ -3215,10 +3274,8 @@
 "F522": "The copy is done and the preview and the target flag the type on both levels, whatever its case",
 "F523": "A type on both levels is allowed and warned about",
 "F524": "A copy refused for a type on both levels, or one that flags only a level",
-"F525": "A preview and a copy from the same connection, from an Azure DevOps connection onto Jira, onto a missing connection, and between two Linear connections",
 "F526": "Each is refused with its own reason (same connection, different tracker kind, connection not found, connector uses no item types); the target mapping, Teams and announcements are unchanged",
 "F527": "A copy across tracker kinds or onto itself never happens",
-"F528": "A copy across kinds that succeeds, or a refusal that writes before refusing",
 "F529": "The source mapping gains a type after the preview, then the copy is made with the old versions",
 "F53": "IOrganisationStructureStore (levels the structure holds)",
 "F530": "The copy answers changed meanwhile and nothing is written, narrowed or announced",
@@ -3327,7 +3384,22 @@
 "F638": "Each connection is found by the name it has on System, Connections",
 "F639": "A label of the host of the address for a connection that has one; a label of the full URL",
 "F64": "GET connection-mappings/{connectionId}: per level the types in list order and spelling, onBothLevels per type, unitCount, usesItemTypes and version",
+"F640": "A preview and a copy from the same connection, from an Azure DevOps connection onto Jira, from a missing connection, onto a missing connection, and between two Linear connections",
+"F641": "A copy across kinds that succeeds, a refusal that writes before refusing, or a missing source treated as a mapping",
+"F642": "A System Admin posts a copy whose from names a connection that does not exist",
+"F643": "The admin learns the source connection is gone",
+"F644": "A 400 or a 204 for a missing source",
+"F645": "The count of guarded controller actions is checked after the two new System Admin routes, copy-preview and copies, join the other guarded actions",
+"F646": "266 guarded actions, the two new ones counted",
+"F647": "A new route cannot ship without its System Admin guard",
+"F648": "A new route left without its guard while the count is not raised",
+"F649": "The first copy is refused as changed meanwhile, the dialog says Could not copy. Try again., and the admin tries again while the preview now answers other versions",
 "F65": "MappingOrigin (CreateDefaults versus WrittenByAdmin) and who wrote a type",
+"F650": "The preview is read again and the second copy carries the new versions",
+"F651": "Try again copies what the admin can now see, not the outdated preview",
+"F652": "A dialog that re-sends the old preview's versions and is refused again every time",
+"F653": "Each sub-tab of Connection mapping is named after the connection's name, as on System → Connections, also for a connection that has an address (amended P1; this replaces the naming part of E1).",
+"F654": "Oracle sees the tab names for one Jira and one Linear connection; it does not see a CSV or ServiceNow connection.",
 "F66": "A unit subset as the unit settings read answers it (workItemTypes, needsItemTypes)",
 "F67": "Whether a type left the subset by a removal, a copy or a connection change",
 "F68": "The copy preview: per level the resulting list, removed types, units that stop reading a type, units left with none, alreadyTheSame",

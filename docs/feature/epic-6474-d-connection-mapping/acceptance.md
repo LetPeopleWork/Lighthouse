@@ -1115,7 +1115,7 @@ A copy refused for a type on both levels, or one that flags only a level
 P2
 
 ```text
-A preview and a copy from the same connection, from an Azure DevOps connection onto Jira, onto a missing connection, and between two Linear connections
+A preview and a copy from the same connection, from an Azure DevOps connection onto Jira, from a missing connection, onto a missing connection, and between two Linear connections
 ```
 
 ```text
@@ -1135,7 +1135,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/CopyM
 A\_refused\_copy\_changes\_nothing
 
 ```text
-A copy across kinds that succeeds, or a refusal that writes before refusing
+A copy across kinds that succeeds, a refusal that writes before refusing, or a missing source treated as a mapping
 ```
 
 ###### Obligations
@@ -1826,6 +1826,99 @@ A 204 or a different-tracker-kind answer
 ###### Obligations
 
 
+##### Covers
+
+P2
+
+```text
+A System Admin posts a copy whose from names a connection that does not exist
+```
+
+```text
+404 with code connection-not-found and a detail
+```
+
+```text
+The admin learns the source connection is gone
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/ConnectionMappingCopyWireContractTest\.cs
+
+A\_copy\_from\_a\_source\_connection\_that\_does\_not\_exist\_is\_answered\_404\_connection\_not\_found
+
+```text
+A 400 or a 204 for a missing source
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The count of guarded controller actions is checked after the two new System Admin routes, copy-preview and copies, join the other guarded actions
+```
+
+```text
+266 guarded actions, the two new ones counted
+```
+
+```text
+A new route cannot ship without its System Admin guard
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/AccessHttpAdaptersLayoutArchUnitTest\.cs
+
+TheNumberOfControllerActionsThatCarryAGuardOrAMarker\_IsTheNumberMeasuredBeforeTheMove
+
+```text
+A new route left without its guard while the count is not raised
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The first copy is refused as changed meanwhile, the dialog says Could not copy. Try again., and the admin tries again while the preview now answers other versions
+```
+
+```text
+The preview is read again and the second copy carries the new versions
+```
+
+```text
+Try again copies what the admin can now see, not the outdated preview
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/CopyMappingDialog\.test\.tsx
+
+answers\_a\_copy\_refused\_as\_changed\_meanwhile\_by\_reading\_a\_fresh\_preview\_and\_sends\_the\_versions\_of\_that\_preview\_on\_the\_next\_try
+
+```text
+A dialog that re-sends the old preview's versions and is refused again every time
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
@@ -2222,6 +2315,26 @@ When the levels cannot be loaded, the set-up steps still show, without the sente
 
 ```text
 Oracle does not see that the flow remains usable on failure.
+```
+
+None.
+
+None.
+
+None.
+
+#### E21
+
+##### Promises
+
+P1
+
+```text
+Each sub-tab of Connection mapping is named after the connection's name, as on System → Connections, also for a connection that has an address (amended P1; this replaces the naming part of E1).
+```
+
+```text
+Oracle sees the tab names for one Jira and one Linear connection; it does not see a CSV or ServiceNow connection.
 ```
 
 None.
