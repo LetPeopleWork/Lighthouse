@@ -15,8 +15,14 @@ own text. This file holds what feature D's DELIVER needs on top.
 | S4 | 11 | 6493 | The first-run set-up names the two levels and offers Teams only |
 
 Slice 14 (Story 6496, the clients) is not in this nwdes feature: its code lives in the `lighthouse-clients`
-repository, and nwdes refuses paths outside the checkout. It runs as its own nwdes feature there after S4, before the
-hold. The clients are pushed but not released: nothing is released before the whole Epic is done.
+repository, and nwdes refuses paths outside the checkout. It runs after S4, before the hold.
+
+**Maintainer, 2026-12-02: slice 14 shrinks to the bare minimum**, because the MCP may move into the backend (served
+over HTTP instead of stdio) and Epic 6455 changes the unit API next. No new commands (`levels list` and `connections
+mapping` are dropped). The CLI and MCP only have to show the server's refusal and exit non-zero for the new 400s and
+the 409 (an unmapped type, the structure words in `PUT /terminology`, a Portfolio create while level 2 is removed);
+check first, fix only where they do not. The breaking change is announced in Lighthouse's release notes; a client
+release only if client code changed. If nothing needs fixing, it needs no nwdes feature of its own.
 
 ## Maintainer decisions
 
@@ -75,3 +81,9 @@ reading the levels) and Tracker integration only through the existing board read
 (ADR-271): Organization → Connection mapping (new tab, a sub-tab per connection), the Team and Portfolio settings and
 wizards, the Overview's first-run set-up. The architect names the events (at least the mapping change and who reacts,
 for example Work Items refreshing the affected units). ADR-270 and `ARCHITECTURE.md` §4 are updated at finalize.
+
+## Follow-up ideas (not in this feature)
+
+- Maintainer, 2026-12-02: most installations have exactly one connection. A small later improvement could show each
+  level's mapped types in the Levels box on Structure & terms, with a quick link to the connection's mapping tab.
+  Built as agreed for now (a separate Connection mapping tab).
