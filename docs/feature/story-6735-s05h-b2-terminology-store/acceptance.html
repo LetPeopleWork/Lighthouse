@@ -156,7 +156,203 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
-<p>None.</p>
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask the architecture rule which production types outside the composition root and persistence adapters take the generic repository of terminology rows
+</code></pre>
+
+<pre><code>No type is named, and a control asking about other tables names none
+</code></pre>
+
+<pre><code>A new use of the generic repository for terminology is refused by a rule
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/TerminologyPortsArchUnitTest.cs</p>
+
+<p>No_caller_outside_the_composition_root_and_the_persistence_adapters_asks_for_the_terminology_repository</p>
+
+<pre><code>A caller that reaches the table through the database context directly, which the rule does not see
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask the same rule about terminology while a bystander type holds another table&#x27;s repository
+</code></pre>
+
+<pre><code>The bystander is not named
+</code></pre>
+
+<pre><code>The rule names only callers of the terminology table
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/TerminologyPortsArchUnitTest.cs</p>
+
+<p>The_rule_asked_about_terminology_leaves_callers_of_other_tables_alone</p>
+
+<pre><code>A rule that names nothing at all, since the control stays empty also when the rule is blind
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Look up a terminology word by key and list all words, on SQLite and Postgres, with rows inserted out of Id order
+</code></pre>
+
+<pre><code>The lookup gives the row that filtering all rows gives, and the list comes in Id order
+</code></pre>
+
+<pre><code>Terminology answers the same words in the same order
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TerminologyStoreParityOnBothProvidersTests.cs</p>
+
+<p>A_lookup_by_key_gives_the_single_row_that_filtering_all_rows_by_that_key_gives</p>
+
+<pre><code>A store that returns an untracked copy of the right row
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>List all terminology rows inserted out of Id order on SQLite and Postgres
+</code></pre>
+
+<pre><code>Keys come back in Id order
+</code></pre>
+
+<pre><code>Words are listed in the same order as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TerminologyStoreParityOnBothProvidersTests.cs</p>
+
+<p>All_rows_come_in_Id_order_whatever_the_order_they_were_inserted_in</p>
+
+<pre><code>Ordering by Key that happens to match Id order in the fixture is rejected only because keys here are not alphabetical
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Look up one word by key on SQLite and Postgres and capture the SQL sent
+</code></pre>
+
+<pre><code>A statement filters on the Key column in a WHERE clause
+</code></pre>
+
+<pre><code>Lookups stay fast because the database filters
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TerminologyStoreParityOnBothProvidersTests.cs</p>
+
+<p>A_lookup_by_key_sends_its_key_condition_to_the_database</p>
+
+<pre><code>A lookup that also reads the whole table first and then filters, if one of its statements still carries a WHERE on Key
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Look up a key no row holds, then change and save the row found by key, then list an empty table
+</code></pre>
+
+<pre><code>Nothing is found, the saved value is read back by the next reader with the other row unchanged, and an empty table gives an empty list
+</code></pre>
+
+<pre><code>Terminology edits are saved and unknown words are ignored
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/TerminologyStoreTest.cs</p>
+
+<p>A_value_changed_on_the_row_found_by_key_is_read_back_by_the_next_reader_and_leaves_the_other_row_alone</p>
+
+<pre><code>A store that saves but answers a fresh row instead of the tracked one is rejected; one that also rewrites unchanged rows is not
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<pre><code>Rename a level, then read the terminology rows through a fresh scope
+</code></pre>
+
+<pre><code>The rows hold the new words
+</code></pre>
+
+<pre><code>Terminology and levels stay in step and nothing changes on screen, in the API or in usage data
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs</p>
+
+<p>An_admin_renames_level_one_and_the_levels_and_Terminology_answer_the_new_words</p>
+
+<pre><code>A second context for the store: this test reads rows from a fresh scope, so it would fail; but it already passes before the move, so it guards rather than drives
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 
 <h2>Expectations</h2>
 

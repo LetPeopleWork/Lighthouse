@@ -1,9 +1,138 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F146",
+"test": "No_caller_outside_the_composition_root_and_the_persistence_adapters_asks_for_the_terminology_repository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/TerminologyPortsArchUnitTest.cs"
+},
+"expected": "F144",
+"stimulus": "F143",
+"user_result": "F145"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F150",
+"test": "The_rule_asked_about_terminology_leaves_callers_of_other_tables_alone",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/TerminologyPortsArchUnitTest.cs"
+},
+"expected": "F148",
+"stimulus": "F147",
+"user_result": "F149"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F82",
+"L2/F87"
+],
+"still_passes_if": "F154",
+"test": "A_lookup_by_key_gives_the_single_row_that_filtering_all_rows_by_that_key_gives",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TerminologyStoreParityOnBothProvidersTests.cs"
+},
+"expected": "F152",
+"stimulus": "F151",
+"user_result": "F153"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F87"
+],
+"still_passes_if": "F158",
+"test": "All_rows_come_in_Id_order_whatever_the_order_they_were_inserted_in",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TerminologyStoreParityOnBothProvidersTests.cs"
+},
+"expected": "F156",
+"stimulus": "F155",
+"user_result": "F157"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F90",
+"L3/F91"
+],
+"still_passes_if": "F162",
+"test": "A_lookup_by_key_sends_its_key_condition_to_the_database",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TerminologyStoreParityOnBothProvidersTests.cs"
+},
+"expected": "F160",
+"stimulus": "F159",
+"user_result": "F161"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F83",
+"L1/F84",
+"L2/F88"
+],
+"still_passes_if": "F166",
+"test": "A_value_changed_on_the_row_found_by_key_is_read_back_by_the_next_reader_and_leaves_the_other_row_alone",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/TerminologyStoreTest.cs"
+},
+"expected": "F164",
+"stimulus": "F163",
+"user_result": "F165"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F93",
+"L4/F94"
+],
+"still_passes_if": "F170",
+"test": "An_admin_renames_level_one_and_the_levels_and_Terminology_answer_the_new_words",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs"
+},
+"expected": "F168",
+"stimulus": "F167",
+"user_result": "F169"
+}
+]
+},
 "counters": {
 "C": 1,
 "D": 9,
 "E": 6,
-"F": 142,
+"F": 170,
 "K": 7,
 "L": 4,
 "P": 3,
@@ -751,9 +880,37 @@
 "F140": "Only the screens and routes captured are seen; an unexercised route or response field can change without a captured observation.",
 "F141": "The set of usage-data events a user can produce stays the same: this change adds no new event.",
 "F142": "Usage-data emission is seen only when the captured flows trigger it; an event fired in an uncaptured flow is not observable from the user view.",
+"F143": "Ask the architecture rule which production types outside the composition root and persistence adapters take the generic repository of terminology rows",
+"F144": "No type is named, and a control asking about other tables names none",
+"F145": "A new use of the generic repository for terminology is refused by a rule",
+"F146": "A caller that reaches the table through the database context directly, which the rule does not see",
+"F147": "Ask the same rule about terminology while a bystander type holds another table's repository",
+"F148": "The bystander is not named",
+"F149": "The rule names only callers of the terminology table",
 "F15": "not supplied",
+"F150": "A rule that names nothing at all, since the control stays empty also when the rule is blind",
+"F151": "Look up a terminology word by key and list all words, on SQLite and Postgres, with rows inserted out of Id order",
+"F152": "The lookup gives the row that filtering all rows gives, and the list comes in Id order",
+"F153": "Terminology answers the same words in the same order",
+"F154": "A store that returns an untracked copy of the right row",
+"F155": "List all terminology rows inserted out of Id order on SQLite and Postgres",
+"F156": "Keys come back in Id order",
+"F157": "Words are listed in the same order as before",
+"F158": "Ordering by Key that happens to match Id order in the fixture is rejected only because keys here are not alphabetical",
+"F159": "Look up one word by key on SQLite and Postgres and capture the SQL sent",
 "F16": "A user works with terminology and levels exactly as before; nothing on screen, in the API or in usage data differs.",
+"F160": "A statement filters on the Key column in a WHERE clause",
+"F161": "Lookups stay fast because the database filters",
+"F162": "A lookup that also reads the whole table first and then filters, if one of its statements still carries a WHERE on Key",
+"F163": "Look up a key no row holds, then change and save the row found by key, then list an empty table",
+"F164": "Nothing is found, the saved value is read back by the next reader with the other row unchanged, and an empty table gives an empty list",
+"F165": "Terminology edits are saved and unknown words are ignored",
+"F166": "A store that saves but answers a fresh row instead of the tracked one is rejected; one that also rewrites unchanged rows is not",
+"F167": "Rename a level, then read the terminology rows through a fresh scope",
+"F168": "The rows hold the new words",
+"F169": "Terminology and levels stay in step and nothing changes on screen, in the API or in usage data",
 "F17": "The terminology table is reached by TerminologyService and LevelTerminologyRows only through a named, role-specific port, a rule refuses a new generic-repository caller, and terminology answers, writes, level-row sync and database-side filtering on SQLite and Postgres are unchanged, with no change visible to any user.",
+"F170": "A second context for the store: this test reads rows from a fresh scope, so it would fail; but it already passes before the move, so it guards rather than drives",
 "F18": "Port ITerminologyStore in Modules/OrganisationSetup/Application, a Store because TerminologyService also writes. Members only what callers use: IReadOnlyList<TerminologyEntry> AllById() (all rows, tracked, ordered by Id in the database), TerminologyEntry? FindByKey(string key) (tracked, single row, Key condition sent to the database, same SingleOrDefault semantics as before), Task Save(). One interface, not a Reader plus a Store: the only member LevelTerminologyRows does not call is Save, and a second interface would hold one member.",
 "F19": "Adapter TerminologyStore in Modules/OrganisationSetup/Adapters/Persistence over LighthouseAppContext.TerminologyEntries, registered scoped in AddOrganisationSetup (beside ITerminologyService, which is registered there). LevelTerminologyRows (registered in AddOrganisationStructure) resolves it from the same scope. Both stores take the scope-shared LighthouseAppContext, so rows LevelTerminologyRows changes are tracked by that context and the structure store SaveIfUnchanged (SaveChangesAsync inside its transaction) commits them with the level write, as RepositoryBase did.",
 "F2": "The terminology table reaches its callers only through a named port, guarded by a rule that refuses a new generic-repository caller, which empties the last small table of Story 6735",

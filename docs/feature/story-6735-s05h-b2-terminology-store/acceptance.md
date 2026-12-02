@@ -2,7 +2,231 @@
 
 ## Slices
 
-None.
+### S1
+
+##### Covers
+
+P1
+
+```text
+Ask the architecture rule which production types outside the composition root and persistence adapters take the generic repository of terminology rows
+```
+
+```text
+No type is named, and a control asking about other tables names none
+```
+
+```text
+A new use of the generic repository for terminology is refused by a rule
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/SmallTablePorts\/TerminologyPortsArchUnitTest\.cs
+
+No\_caller\_outside\_the\_composition\_root\_and\_the\_persistence\_adapters\_asks\_for\_the\_terminology\_repository
+
+```text
+A caller that reaches the table through the database context directly, which the rule does not see
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Ask the same rule about terminology while a bystander type holds another table's repository
+```
+
+```text
+The bystander is not named
+```
+
+```text
+The rule names only callers of the terminology table
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/SmallTablePorts\/TerminologyPortsArchUnitTest\.cs
+
+The\_rule\_asked\_about\_terminology\_leaves\_callers\_of\_other\_tables\_alone
+
+```text
+A rule that names nothing at all, since the control stays empty also when the rule is blind
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Look up a terminology word by key and list all words, on SQLite and Postgres, with rows inserted out of Id order
+```
+
+```text
+The lookup gives the row that filtering all rows gives, and the list comes in Id order
+```
+
+```text
+Terminology answers the same words in the same order
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/TerminologyStoreParityOnBothProvidersTests\.cs
+
+A\_lookup\_by\_key\_gives\_the\_single\_row\_that\_filtering\_all\_rows\_by\_that\_key\_gives
+
+```text
+A store that returns an untracked copy of the right row
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+List all terminology rows inserted out of Id order on SQLite and Postgres
+```
+
+```text
+Keys come back in Id order
+```
+
+```text
+Words are listed in the same order as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/TerminologyStoreParityOnBothProvidersTests\.cs
+
+All\_rows\_come\_in\_Id\_order\_whatever\_the\_order\_they\_were\_inserted\_in
+
+```text
+Ordering by Key that happens to match Id order in the fixture is rejected only because keys here are not alphabetical
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Look up one word by key on SQLite and Postgres and capture the SQL sent
+```
+
+```text
+A statement filters on the Key column in a WHERE clause
+```
+
+```text
+Lookups stay fast because the database filters
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/TerminologyStoreParityOnBothProvidersTests\.cs
+
+A\_lookup\_by\_key\_sends\_its\_key\_condition\_to\_the\_database
+
+```text
+A lookup that also reads the whole table first and then filters, if one of its statements still carries a WHERE on Key
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+Look up a key no row holds, then change and save the row found by key, then list an empty table
+```
+
+```text
+Nothing is found, the saved value is read back by the next reader with the other row unchanged, and an empty table gives an empty list
+```
+
+```text
+Terminology edits are saved and unknown words are ignored
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Adapters\/Persistence\/TerminologyStoreTest\.cs
+
+A\_value\_changed\_on\_the\_row\_found\_by\_key\_is\_read\_back\_by\_the\_next\_reader\_and\_leaves\_the\_other\_row\_alone
+
+```text
+A store that saves but answers a fresh row instead of the tracked one is rejected; one that also rewrites unchanged rows is not
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P2
+
+P3
+
+```text
+Rename a level, then read the terminology rows through a fresh scope
+```
+
+```text
+The rows hold the new words
+```
+
+```text
+Terminology and levels stay in step and nothing changes on screen, in the API or in usage data
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/RenameLevelTest\.cs
+
+An\_admin\_renames\_level\_one\_and\_the\_levels\_and\_Terminology\_answer\_the\_new\_words
+
+```text
+A second context for the store: this test reads rows from a fresh scope, so it would fail; but it already passes before the move, so it guards rather than drives
+```
+
+###### Obligations
+
+
 
 ## Expectations
 
