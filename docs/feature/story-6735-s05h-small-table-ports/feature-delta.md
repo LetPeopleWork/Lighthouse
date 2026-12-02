@@ -584,3 +584,16 @@ tests do not pin "no read or save when nothing to reconcile"; the parity classes
   not only in this file, or the candidate review rejects it.
 - `refresh-answers-compare` defaults to a base from 2026-11-15. Give the examiner the feature's own range, or it
   attributes other features' changes to this one.
+
+## Feature B2 start of DELIVER (2026-12-02, AFK)
+
+Epic 6474 feature C is on `origin/main`, so B2 runs as its own one-slice nwdes feature,
+`story-6735-s05h-b2-terminology-store`. Re-checked against feature C: it added a second caller of the terminology
+table, `LevelTerminologyRows` (the level words kept in step with a level write), so the slice moves both callers onto
+one `ITerminologyStore` and deletes `TerminologyRepository`.
+
+- Rigor profile: `standard` (crafter, acceptance designer and architect on sonnet; reviewers and examiner on haiku),
+  as agreed for the Story. Slice wrap-up refactor + review + mutation; push with CI watched (maintainer, 2026-12-02:
+  push autonomously, rebase before a push if needed).
+- UI sketch review: N/A, because nothing a user sees changes.
+- DEVOPS: no platform risk; usage-data event N/A, because the move is behaviour-free for users.
