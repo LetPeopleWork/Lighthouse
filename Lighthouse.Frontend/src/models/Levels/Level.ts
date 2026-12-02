@@ -18,3 +18,7 @@ export const LevelSchema = z.object({
 });
 
 export type ILevel = z.infer<typeof LevelSchema>;
+
+/** The levels from the one where the work is done upward, whatever order they arrive in. */
+export const inOrdinalOrder = (levels: readonly ILevel[]): ILevel[] =>
+	[...levels].sort((a, b) => a.ordinal - b.ordinal);

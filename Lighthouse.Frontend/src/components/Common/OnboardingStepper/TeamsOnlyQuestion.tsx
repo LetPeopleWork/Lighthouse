@@ -1,7 +1,7 @@
 import { Box, Button, Typography } from "@mui/material";
 import type React from "react";
 import { useState } from "react";
-import type { ILevel } from "../../../models/Levels/Level";
+import { type ILevel, inOrdinalOrder } from "../../../models/Levels/Level";
 import { fireAndForget } from "../../../utils/fireAndForget";
 
 interface TeamsOnlyQuestionProps {
@@ -16,8 +16,7 @@ const TeamsOnlyQuestion: React.FC<TeamsOnlyQuestionProps> = ({
 	onKeepBothLevels,
 	onTeamsOnly,
 }) => {
-	const [lower, upper] =
-		levels[0].ordinal < levels[1].ordinal ? levels : [levels[1], levels[0]];
+	const [lower, upper] = inOrdinalOrder(levels);
 	const [isRemoving, setIsRemoving] = useState(false);
 	const [removalFailed, setRemovalFailed] = useState(false);
 
