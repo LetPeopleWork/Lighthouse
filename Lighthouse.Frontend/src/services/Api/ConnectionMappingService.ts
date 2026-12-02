@@ -6,6 +6,7 @@ import {
 	type IUnitReading,
 	UnitReadingSchema,
 } from "../../models/Mapping/ConnectionMapping";
+import type { IMappingCopyPreview } from "../../models/Mapping/MappingCopyPreview";
 import { BaseApiService } from "./BaseApiService";
 
 /** How each connection's item types are mapped onto the levels, and the System Admin's changes to it. */
@@ -30,6 +31,19 @@ export interface IConnectionMappingService {
 		level: string,
 		type: string,
 		version: string,
+		confirmedUnits: IUnitKey[],
+	): Promise<void>;
+	/** What copying the source connection's mapping onto the target would change. */
+	getCopyPreview(
+		targetConnectionId: number,
+		sourceConnectionId: number,
+	): Promise<IMappingCopyPreview>;
+	/** Copies the source's mapping onto the target, naming the units the preview said stop reading a type. */
+	copyMapping(
+		targetConnectionId: number,
+		sourceConnectionId: number,
+		targetVersion: string,
+		sourceVersion: string,
 		confirmedUnits: IUnitKey[],
 	): Promise<void>;
 }
@@ -92,5 +106,22 @@ export class ConnectionMappingService
 				confirmedUnits,
 			});
 		});
+	}
+
+	public getCopyPreview(
+		_targetConnectionId: number,
+		_sourceConnectionId: number,
+	): Promise<IMappingCopyPreview> {
+		return Promise.reject(new Error("Copying a mapping is not built yet."));
+	}
+
+	public copyMapping(
+		_targetConnectionId: number,
+		_sourceConnectionId: number,
+		_targetVersion: string,
+		_sourceVersion: string,
+		_confirmedUnits: IUnitKey[],
+	): Promise<void> {
+		return Promise.reject(new Error("Copying a mapping is not built yet."));
 	}
 }

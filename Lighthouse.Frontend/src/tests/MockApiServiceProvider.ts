@@ -190,6 +190,8 @@ export const createMockConnectionMappingService =
 			getReaders: vi.fn(),
 			addType: vi.fn(),
 			removeType: vi.fn(),
+			getCopyPreview: vi.fn(),
+			copyMapping: vi.fn(),
 		};
 	};
 

@@ -61,6 +61,31 @@ namespace Lighthouse.Backend.API
             return Answer(outcome, connectionId, level);
         }
 
+        [RbacGuard(RbacGuardRequirement.SystemAdmin)]
+        [HttpGet("{connectionId:int}/copy-preview")]
+        public async Task<ActionResult<MappingCopyPreviewDto>> GetCopyPreview(int connectionId, [FromQuery] int from)
+        {
+            var read = await mappingAdministration.CopyPreview(connectionId, from);
+            return read switch
+            {
+                CopyPreviewRead.Found found => Ok(MappingCopyPreviewDto.From(found.Preview)),
+                CopyPreviewRead.ConnectionNotFound => this.ConnectionNotFound(connectionId),
+                CopyPreviewRead.SameConnection => this.SameConnection(),
+                CopyPreviewRead.DifferentTrackerKind => this.DifferentTrackerKind(),
+                CopyPreviewRead.ConnectorUsesNoItemTypes => this.ConnectorUsesNoItemTypes(),
+                _ => throw new InvalidOperationException($"Previewing the copy onto connection {connectionId} from {from} answered {read}, which a preview never answers."),
+            };
+        }
+
+        [RbacGuard(RbacGuardRequirement.SystemAdmin)]
+        [HttpPost("{connectionId:int}/copies")]
+        public async Task<ActionResult> CopyMapping(int connectionId, [FromBody] MappingCopyRequest request)
+        {
+            var confirmedUnits = (request.ConfirmedUnits ?? []).Select(unit => unit.ToUnitId()).ToList();
+            var outcome = await mappingAdministration.Copy(connectionId, request.From ?? 0, request.TargetVersion ?? string.Empty, request.SourceVersion ?? string.Empty, confirmedUnits);
+            return Answer(outcome, connectionId, string.Empty);
+        }
+
         private ActionResult Answer(MappingWriteOutcome outcome, int connectionId, string level)
             => outcome switch
             {
@@ -72,6 +97,9 @@ namespace Lighthouse.Backend.API
                 MappingWriteOutcome.NotOnLevel notOnLevel => this.ItemTypeNotOnLevel(notOnLevel.Type),
                 MappingWriteOutcome.ChangedMeanwhile => this.MappingChangedMeanwhile(),
                 MappingWriteOutcome.ConnectorUsesNoItemTypes => this.ConnectorUsesNoItemTypes(),
+                MappingWriteOutcome.SameConnection => this.SameConnection(),
+                MappingWriteOutcome.DifferentTrackerKind => this.DifferentTrackerKind(),
+                MappingWriteOutcome.AlreadyTheSame => this.MappingAlreadyTheSame(),
                 _ => throw new InvalidOperationException($"Changing the mapping of connection {connectionId} answered {outcome}, which a mapping write never answers."),
             };
     }

@@ -26,5 +26,14 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 
         /// <summary>The connection's tracker does not use item types, so there is nothing to map.</summary>
         public sealed record ConnectorUsesNoItemTypes : MappingWriteOutcome;
+
+        /// <summary>The source is the target itself.</summary>
+        public sealed record SameConnection : MappingWriteOutcome;
+
+        /// <summary>The source and the target connect to different kinds of tracker.</summary>
+        public sealed record DifferentTrackerKind : MappingWriteOutcome;
+
+        /// <summary>The target already lists what the source lists, so nothing was written.</summary>
+        public sealed record AlreadyTheSame : MappingWriteOutcome;
     }
 }

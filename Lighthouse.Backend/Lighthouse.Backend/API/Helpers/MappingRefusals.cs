@@ -19,6 +19,12 @@ namespace Lighthouse.Backend.API.Helpers
 
         public const string MappingChangedMeanwhileCode = "mapping-changed-meanwhile";
 
+        public const string SameConnectionCode = "same-connection";
+
+        public const string DifferentTrackerKindCode = "different-tracker-kind";
+
+        public const string MappingAlreadyTheSameCode = "mapping-already-the-same";
+
         public static ObjectResult ConnectionNotFound(this ControllerBase controller, int connectionId)
             => controller.RefusedWithCode(
                 StatusCodes.Status404NotFound,
@@ -67,5 +73,26 @@ namespace Lighthouse.Backend.API.Helpers
                 MappingChangedMeanwhileCode,
                 "Mapping changed meanwhile",
                 "The mapping or the units reading it changed since you looked. Load the mapping again and confirm.");
+
+        public static ObjectResult SameConnection(this ControllerBase controller)
+            => controller.RefusedWithCode(
+                StatusCodes.Status400BadRequest,
+                SameConnectionCode,
+                "Same connection",
+                "The mapping cannot be copied from a connection onto itself, so nothing was changed. Pick another connection of the same kind of tracker as the source.");
+
+        public static ObjectResult DifferentTrackerKind(this ControllerBase controller)
+            => controller.RefusedWithCode(
+                StatusCodes.Status400BadRequest,
+                DifferentTrackerKindCode,
+                "Different tracker kind",
+                "Copy a mapping only from a connection to the same kind of tracker.");
+
+        public static ObjectResult MappingAlreadyTheSame(this ControllerBase controller)
+            => controller.RefusedWithCode(
+                StatusCodes.Status409Conflict,
+                MappingAlreadyTheSameCode,
+                "Mapping already the same",
+                "The mapping is already the same.");
     }
 }

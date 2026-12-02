@@ -91,6 +91,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             };
         }
 
+        public Task<CopyPreviewRead> CopyPreview(int targetConnectionId, int sourceConnectionId)
+            => Task.FromResult<CopyPreviewRead>(new CopyPreviewRead.ConnectionNotFound());
+
+        public Task<MappingWriteOutcome> Copy(int targetConnectionId, int sourceConnectionId, string targetVersion, string sourceVersion, IReadOnlyList<UnitId> confirmedUnits)
+            => Task.FromResult<MappingWriteOutcome>(new MappingWriteOutcome.ConnectionNotFound());
+
         public async Task<MappingWriteOutcome> Remove(int connectionId, string level, string type, string version, IReadOnlyList<UnitId> confirmedUnits)
         {
             var levelId = new LevelId(level);

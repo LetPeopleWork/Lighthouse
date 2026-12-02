@@ -122,6 +122,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping
             return new MappingEditOutcome.Changed(WrittenByAdmin(level, [.. TypesOn(level).Where(listed => !ItemTypeSpelling.AreSame(listed, type.Value))]));
         }
 
+        /// <summary>Takes the source's list on each of the levels, in the source's order and spelling.</summary>
+        public MappingCopy CopyFrom(ConnectionMapping source, IReadOnlyCollection<LevelId> levels)
+            => new(this, [], true);
+
         /// <summary>
         /// The share of the level's list a unit ticking these types keeps: the listed types it ticks, in the list's
         /// order and spelling. A unit whose every type is still listed in the list's spelling is unchanged.
