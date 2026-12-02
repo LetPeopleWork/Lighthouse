@@ -127,6 +127,19 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         }
 
         [Test]
+        public async Task Copying_a_mapping_from_another_connection_leaves_the_source_connections_mapping_unchanged()
+        {
+            await GivenTwoJiraConnectionsHaveStarted();
+            var sourceBefore = await MappingOf(Source);
+            var preview = await GivenTheAdminPreviewedTheCopy();
+
+            await WhenTheAdminCopies(preview);
+
+            Assert.That(Describe(await MappingOf(Source)), Is.EqualTo(Describe(sourceBefore)),
+                "WHAT: the copy changed the types the source connection lists per level. WHY: only the target is written. HOW: read the source, never write it.");
+        }
+
+        [Test]
         public async Task The_copy_narrows_the_Teams_that_read_a_removed_type_marks_the_one_left_with_none_and_asks_for_their_data_again()
         {
             await GivenTwoJiraConnectionsHaveStarted();
