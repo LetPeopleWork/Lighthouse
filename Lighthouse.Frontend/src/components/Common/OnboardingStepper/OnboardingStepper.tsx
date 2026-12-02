@@ -21,9 +21,9 @@ import {
 	newConnectionPath,
 	settingsTabPath,
 } from "../../../models/Settings/settingsAreas";
-import { fireAndForget } from "../../../utils/fireAndForget";
 import { LicenseTooltip } from "../../App/License/LicenseToolTip";
 import { levelsSentence } from "./levelsSentence";
+import TeamsOnlyQuestion from "./TeamsOnlyQuestion";
 
 const DISMISSED_KEY = "lighthouse-hide-onboarding-stepper";
 
@@ -87,8 +87,6 @@ const OnboardingStepper: React.FC<OnboardingStepperProps> = ({
 	// Read before the first paint, so a dismissed panel never flashes.
 	const [isDismissed, setIsDismissed] = useState(readDismissed);
 	const [keepsBothLevels, setKeepsBothLevels] = useState(false);
-	const [isRemoving, setIsRemoving] = useState(false);
-	const [removalFailed, setRemovalFailed] = useState(false);
 
 	const activeStep = useMemo(() => {
 		if (!hasConnections) return 0;
@@ -109,19 +107,6 @@ const OnboardingStepper: React.FC<OnboardingStepperProps> = ({
 		!hasPortfolios &&
 		!keepsBothLevels &&
 		onTeamsOnly !== undefined;
-
-	const chooseTeamsOnly = async () => {
-		if (onTeamsOnly === undefined) return;
-		setIsRemoving(true);
-		setRemovalFailed(false);
-		try {
-			await onTeamsOnly();
-		} catch {
-			setRemovalFailed(true);
-		} finally {
-			setIsRemoving(false);
-		}
-	};
 
 	const handleDismiss = () => {
 		rememberDismissed();
@@ -260,43 +245,12 @@ const OnboardingStepper: React.FC<OnboardingStepperProps> = ({
 				) : (
 					cta
 				)}
-				{asksTeamsOnly && levels !== undefined && (
-					<Box
-						sx={{
-							mt: 2,
-							display: "flex",
-							flexDirection: "column",
-							alignItems: "center",
-							gap: 1,
-						}}
-					>
-						<Typography variant="body2">
-							{`Do you also group ${levels[0].unitPlural} into ${levels[1].unitPlural}?`}
-						</Typography>
-						<Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
-							<Button
-								variant="outlined"
-								size="small"
-								disabled={isRemoving}
-								onClick={() => setKeepsBothLevels(true)}
-							>
-								{`Yes, ${levels[0].unitPlural} and ${levels[1].unitPlural}`}
-							</Button>
-							<Button
-								variant="outlined"
-								size="small"
-								disabled={isRemoving}
-								onClick={() => fireAndForget(chooseTeamsOnly())}
-							>
-								{`${levels[0].unitPlural} only — you can add the level above later in Organization.`}
-							</Button>
-						</Box>
-						{removalFailed && (
-							<Typography variant="body2" color="error">
-								Could not save. Try again.
-							</Typography>
-						)}
-					</Box>
+				{asksTeamsOnly && levels !== undefined && onTeamsOnly && (
+					<TeamsOnlyQuestion
+						levels={[levels[0], levels[1]]}
+						onKeepBothLevels={() => setKeepsBothLevels(true)}
+						onTeamsOnly={onTeamsOnly}
+					/>
 				)}
 			</Box>
 		</Box>
