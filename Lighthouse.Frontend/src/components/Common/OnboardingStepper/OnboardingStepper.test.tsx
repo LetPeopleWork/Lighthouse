@@ -425,3 +425,40 @@ describe("OnboardingStepper with the Teams only", () => {
 		expect(screen.queryByTestId("onboarding-stepper")).not.toBeInTheDocument();
 	});
 });
+
+describe("OnboardingStepper when removing the level above fails", () => {
+	beforeEach(() => {
+		localStorage.clear();
+	});
+
+	const level = (ordinal: number, name: string) => ({
+		level: name,
+		ordinal,
+		unitSingular: name,
+		unitPlural: `${name}s`,
+		itemSingular: "Item",
+		itemPlural: "Items",
+		unitCount: 0,
+	});
+
+	it("says the choice could not be saved, and offers it again", async () => {
+		const user = userEvent.setup();
+		const onTeamsOnly = vi.fn().mockRejectedValue(new Error("offline"));
+		render(
+			<MemoryRouter>
+				<OnboardingStepper
+					{...defaultProps}
+					hasConnections={true}
+					levels={[level(1, "Team"), level(2, "Portfolio")]}
+					isSystemAdmin={true}
+					onTeamsOnly={onTeamsOnly}
+				/>
+			</MemoryRouter>,
+		);
+
+		await user.click(screen.getByRole("button", { name: /^Teams only/ }));
+
+		expect(await screen.findByText("Could not save. Try again.")).toBeVisible();
+		expect(screen.getByRole("button", { name: /^Teams only/ })).toBeEnabled();
+	});
+});
