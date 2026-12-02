@@ -1349,6 +1349,62 @@ Create
 removal confirmation naming the readers
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/MappingRead\.cs
+
+Create
+
+```text
+sum type Found(ConnectionMappingDetail Mapping) or ConnectionNotFound
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/MappedLevel\.cs
+
+Create
+
+```text
+record of one level in a mapping read
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/MappedType\.cs
+
+Create
+
+```text
+record of one type with its two-level flag
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/ReadersRead\.cs
+
+Create
+
+```text
+sum type Found(units), ConnectionNotFound, LevelNotFound
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/UnitReading\.cs
+
+Create
+
+```text
+record of a unit that ticks a type
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Units\/UnitSettingsService\.cs
+
+Extend
+
+```text
+a save whose level-row confirmation fails answers UnitSaveOutcome.ChangedMeanwhile
+```
+
+Lighthouse\.Frontend\/src\/tests\/MockApiServiceProvider\.ts
+
+Extend
+
+```text
+createMockConnectionMappingService and connectionMappingService in createMockApiServiceContext
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ConnectionMappingEditTest\.cs
 
 #### Verification
@@ -1389,13 +1445,30 @@ P1
 
 #### Prefactoring
 
-None.
+```text
+Signature step, one behaviour-free commit before the oracle RED. Per touched file, nothing moves: ConnectionMapping.cs, IConnectionMappingStore.cs, ConnectionMappingStore.cs, UnitItemTypes.cs, UnitSettingsService.cs, OrganisationSetupModule.cs hold one type; ApiServiceContext.ts one interface with its context; settingsPanels.tsx one interface with its table; settingsAreas.ts constants and functions; SettingsTab.ts SettingsTab with the unions typing its fields (kept together by feature C); MockApiServiceProvider.ts a test helper; every new file one type or one sum type. The step adds the S1 decision signatures: IConnectionMappingAdministration with ConnectionMappingAdministrationService answering ConnectionNotFound for Read, ReadersOf, Add and Remove; MappingRead, ReadersRead, MappingWriteOutcome, ConnectionMappingDetail, MappedLevel, MappedType, UnitReading, MappingForChange as declared; IConnectionMappingStore.LoadForChange answering the mapping with an empty version, TakeIfUnchanged answering false, ConfirmUnchanged doing nothing, InOneTransaction running nothing and answering false; OrganisationSetupModule registering IConnectionMappingAdministration scoped; ConnectionMappingsController with its four routes and guards mapping Found to 200, ConnectionNotFound to 404 connection-not-found, LevelNotFound to 400 level-not-found, TypeMissing to 400 item-type-missing, AlreadyOnLevel to 409 item-type-already-on-level, NotOnLevel to 409 item-type-not-on-level, ChangedMeanwhile to 409 mapping-changed-meanwhile, ConnectorUsesNoItemTypes to 400 connector-uses-no-item-types, Done to 204; the frontend model and schemas, the service with every call rejecting, useConnectionMapping, the context entry, ConnectionMappingTab rendering nothing, the tab slug and panel, and the mock. Follow-up: the oracle compiles and fails on the business value.
+```
+
+```text
+Every existing unit save, create, refresh and settings route answers as before; no tab or route changes for existing screens
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitReadsItsSubsetTest\.cs
+
+##### Verification
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~UnitReadsItsSubsetTest
+pnpm --dir Lighthouse.Frontend exec tsc -b
+```
 
 #### Records
 
 ##### Decisions
 
-None.
+```text
+Signatures the S1 oracle compiles against (production code owned by the crafter, never acceptance supports). Backend, namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping, no CancellationToken on the port, as ILevelAdministration: IConnectionMappingAdministration { Task<MappingRead> Read(int connectionId); Task<ReadersRead> ReadersOf(int connectionId, string level, string type); Task<MappingWriteOutcome> Add(int connectionId, string level, string type, string version); Task<MappingWriteOutcome> Remove(int connectionId, string level, string type, string version, IReadOnlyList<UnitId> confirmedUnits); } where level is the stored level key (Team, Portfolio) as LevelView.Level carries it, type is the raw name (the service builds ItemTypeName and answers TypeMissing), version is the opaque string the read answered, and confirmedUnits are UnitId values (Models; they carry the level, since Team and Portfolio numbers overlap). MappingRead: abstract record, private constructor, nested sealed records Found(ConnectionMappingDetail Mapping) and ConnectionNotFound. ConnectionMappingDetail(int ConnectionId, bool UsesItemTypes, string Version, IReadOnlyList<MappedLevel> Levels), Levels in ordinal order of the levels the structure holds; MappedLevel(string Level, int UnitCount, IReadOnlyList<MappedType> Types), Types in list order and spelling; MappedType(string Name, bool OnBothLevels). ReadersRead: abstract record with Found(IReadOnlyList<UnitReading> Units), ConnectionNotFound, LevelNotFound; UnitReading(UnitId Unit, string Name), Teams before Portfolios, each by number. MappingWriteOutcome: abstract record with Done, ConnectionNotFound, LevelNotFound, TypeMissing, AlreadyOnLevel(string Type), NotOnLevel(string Type), ChangedMeanwhile, ConnectorUsesNoItemTypes (S2 adds SameConnection, DifferentTrackerKind, AlreadyTheSame), Type in the spelling the level holds. The raced unit save answers the existing UnitSaveOutcome.ChangedMeanwhile (409). IConnectionMappingStore gains: Task<MappingForChange> LoadForChange(int connectionId, CancellationToken cancellationToken) (the stored mapping, or the create defaults, with its version; MappingForChange(ConnectionMapping Mapping, string Version) in Application/Mapping); Task<bool> TakeIfUnchanged(int connectionId, IReadOnlyCollection<LevelId> levels, string version, CancellationToken cancellationToken) (inside the open transaction: one conditional update per level row, false and nothing taken when any row moved); Task ConfirmUnchanged(int connectionId, LevelId level, CancellationToken cancellationToken) (stages the tracked level row so the caller SaveChanges updates it only where its token is unchanged); Task<bool> InOneTransaction(Func<CancellationToken, Task<bool>> work, CancellationToken cancellationToken) (execution-strategy transaction, commits when work answers true, rolls back otherwise). Wire (camelCase): GET answers {connectionId, usesItemTypes, version, levels: [{level, unitCount, types: [{name, onBothLevels}]}]}; readers answer [{level, id, name}]; POST types body {type, version}; POST removals body {type, version, confirmedUnits: [{level, id}]}. Race seam on the SQLite ServicePortHarness: the oracle decorates IUnitItemTypes, registered after AddOrganisationStructure so it wraps UnitItemTypes; its NarrowToItsLevel first calls the inner one (the save resolves its types and stages ConfirmUnchanged), then runs IConnectionMappingAdministration.Remove in a new service scope with its own DbContext, which commits, then returns; the save then reaches SaveChanges, the conditional update hits no row and the save answers ChangedMeanwhile, Team C keeping Story. The order is resolve, removal commits, save refused; a save started while the removal holds the row would wait on the SQLite write lock instead. Frontend: models/Mapping/ConnectionMapping.ts exports IConnectionMapping {connectionId: number; usesItemTypes: boolean; version: string; levels: IMappedLevel[]}, IMappedLevel {level: string; unitCount: number; types: IMappedType[]}, IMappedType {name: string; onBothLevels: boolean}, IUnitReading {level: string; id: number; name: string}, IUnitKey {level: string; id: number} and ConnectionMappingSchema and UnitReadingSchema (zod); services/Api/ConnectionMappingService.ts exports IConnectionMappingService { getMapping(connectionId: number): Promise<IConnectionMapping>; getReaders(connectionId: number, level: string, type: string): Promise<IUnitReading[]>; addType(connectionId: number, level: string, type: string, version: string): Promise<void>; removeType(connectionId: number, level: string, type: string, version: string, confirmedUnits: IUnitKey[]): Promise<void>; } and class ConnectionMappingService, refusals rejecting with ApiError carrying the problem code; IApiServiceContext gains connectionMappingService; hooks/useConnectionMapping.ts exports useConnectionMapping(connectionId: number): PageFreshRead<IConnectionMapping>; pages/Settings/Organization/ConnectionMappingTab.tsx default-exports ConnectionMappingTab: React.FC with no props; src/tests/MockApiServiceProvider.ts (an S1 target) exports createMockConnectionMappingService(): Mocked<IConnectionMappingService> and createMockApiServiceContext accepts connectionMappingService overrides.
+```
 
 ##### Constraints
 
@@ -1667,6 +1740,76 @@ Changed
 New file: removal confirmation naming the readers
 ```
 
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/MappingRead\.cs\:1
+
+Changed
+
+```text
+Signature step of this slice: sum type Found(ConnectionMappingDetail Mapping) or ConnectionNotFound
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/MappedLevel\.cs\:1
+
+Changed
+
+```text
+Signature step of this slice: record of one level in a mapping read
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/MappedType\.cs\:1
+
+Changed
+
+```text
+Signature step of this slice: record of one type with its two-level flag
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/ReadersRead\.cs\:1
+
+Changed
+
+```text
+Signature step of this slice: sum type Found(units), ConnectionNotFound, LevelNotFound
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/UnitReading\.cs\:1
+
+Changed
+
+```text
+Signature step of this slice: record of a unit that ticks a type
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Units\/UnitSettingsService\.cs\:1
+
+Changed
+
+```text
+Signature step of this slice: a save whose level-row confirmation fails answers UnitSaveOutcome.ChangedMeanwhile
+```
+
+test\-helper
+
+Lighthouse\.Frontend\/src\/tests\/MockApiServiceProvider\.ts\:1
+
+Changed
+
+```text
+Signature step of this slice: createMockConnectionMappingService and connectionMappingService in createMockApiServiceContext
+```
+
 ##### Agreement
 
 GET api\/latest\/connection\-mappings\/\{connectionId\} wire shape \(ConnectionMappingDto\)
@@ -1706,12 +1849,6 @@ A save refused by a concurrent admin edit answers the conflict it already answer
 ```
 
 ##### Not applicable
-
-prefactoring
-
-```text
-One decision per touched file, none moves: ConnectionMapping.cs, ConnectionMappingStore.cs, IConnectionMappingStore.cs, UnitItemTypes.cs, OrganisationSetupModule.cs hold one type each; ApiServiceContext.ts holds one interface with its context; settingsPanels.tsx holds one interface with the panel table; settingsAreas.ts holds only constants and functions; SettingsTab.ts holds SettingsTab with the two unions that type its fields, kept together by feature C prefactoring and not split again here; every new file holds one type.
-```
 
 reuse
 
@@ -1891,6 +2028,38 @@ Extend
 Copy mapping from button above the rows, hidden without a same-kind source and on Linear
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/RemovedType\.cs
+
+Create
+
+```text
+record of a type a copy removes from a level
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/CopyPreviewRead\.cs
+
+Create
+
+```text
+sum type of the preview answer
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/UnitStoppingReading\.cs
+
+Create
+
+```text
+record of a unit and the types it stops reading
+```
+
+Lighthouse\.Frontend\/src\/tests\/MockApiServiceProvider\.ts
+
+Extend
+
+```text
+getCopyPreview and copyMapping in the mock
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/CopyMappingTest\.cs
 
 #### Verification
@@ -1931,13 +2100,30 @@ P2
 
 #### Prefactoring
 
-None.
+```text
+Signature step, one behaviour-free commit before the oracle RED. Per touched file, nothing moves: ConnectionMapping.cs, IConnectionMappingAdministration.cs, ConnectionMappingAdministrationService.cs, ConnectionMappingsController.cs, MappingRefusals.cs, ConnectionMappingService.ts, ConnectionMappingLevels.tsx hold one type; MappingWriteOutcome.cs is one sum type; MappingCopyPreview.cs holds the preview with its nested removed-type view; MockApiServiceProvider.ts is a test helper; new files hold one type. The step adds the S2 decision signatures: CopyFrom answering MappingCopy(this, [], true); MappingCopy, RemovedType, CopyPreviewRead, MappingCopyPreview, UnitStoppingReading as declared; CopyPreview and Copy answering ConnectionNotFound; MappingWriteOutcome SameConnection, DifferentTrackerKind, AlreadyTheSame; the controller routes GET copy-preview and POST copies mapping Found to 200, Done to 204, ConnectionNotFound to 404 connection-not-found, SameConnection to 400 same-connection, DifferentTrackerKind to 400 different-tracker-kind, ConnectorUsesNoItemTypes to 400 connector-uses-no-item-types, AlreadyTheSame to 409 mapping-already-the-same, ChangedMeanwhile to 409 mapping-changed-meanwhile; the frontend schema, the two service calls rejecting, CopyMappingDialog rendering nothing, and the mock. Follow-up: the oracle compiles and fails on the copy.
+```
+
+```text
+Every S1 mapping read and write answers as before
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ConnectionMappingEditTest\.cs
+
+##### Verification
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ConnectionMappingEditTest
+pnpm --dir Lighthouse.Frontend exec tsc -b
+```
 
 #### Records
 
 ##### Decisions
 
-None.
+```text
+Signatures the S2 oracle compiles against (production code owned by the crafter). Domain: ConnectionMapping.CopyFrom(ConnectionMapping source, IReadOnlyCollection<LevelId> levels) returns MappingCopy(ConnectionMapping Result, IReadOnlyList<RemovedType> Removed, bool IsAlreadyTheSame) in Domain/Mapping/MappingCopy.cs; RemovedType(LevelId Level, string Type) in Domain/Mapping/RemovedType.cs, Type in the target spelling; Result levels are WrittenByAdmin. Port additions, no CancellationToken: Task<CopyPreviewRead> CopyPreview(int targetConnectionId, int sourceConnectionId); Task<MappingWriteOutcome> Copy(int targetConnectionId, int sourceConnectionId, string targetVersion, string sourceVersion, IReadOnlyList<UnitId> confirmedUnits), confirmedUnits being every unit the preview named in StopReading. CopyPreviewRead: abstract record with Found(MappingCopyPreview Preview), ConnectionNotFound, SameConnection, DifferentTrackerKind, ConnectorUsesNoItemTypes. MappingCopyPreview(int TargetConnectionId, int SourceConnectionId, string TargetVersion, string SourceVersion, IReadOnlyList<MappedLevel> Levels, IReadOnlyList<RemovedTypeView> Removed, IReadOnlyList<UnitStoppingReading> StopReading, IReadOnlyList<UnitReading> LeftWithNone, bool AlreadyTheSame) in Application/Mapping/MappingCopyPreview.cs, where Levels is the result per level in ordinal order with onBothLevels, RemovedTypeView(string Level, string Type) is declared in the same file as a nested record, UnitStoppingReading(UnitId Unit, string Name, IReadOnlyList<string> Types) lists every unit losing a type, and LeftWithNone the subset of those left with none on a connector that uses types. MappingWriteOutcome gains SameConnection, DifferentTrackerKind and AlreadyTheSame, without parameters. Wire: GET copy-preview?from= answers {targetConnectionId, sourceConnectionId, targetVersion, sourceVersion, levels: [{level, unitCount, types: [{name, onBothLevels}]}], removed: [{level, type}], stopReading: [{level, id, name, types}], leftWithNone: [{level, id, name}], alreadyTheSame}; POST copies body {from, targetVersion, sourceVersion, confirmedUnits: [{level, id}]}. Frontend: models/Mapping/MappingCopyPreview.ts exports IMappingCopyPreview with those camelCase fields and MappingCopyPreviewSchema; IConnectionMappingService gains getCopyPreview(targetConnectionId: number, sourceConnectionId: number): Promise<IMappingCopyPreview> and copyMapping(targetConnectionId: number, sourceConnectionId: number, targetVersion: string, sourceVersion: string, confirmedUnits: IUnitKey[]): Promise<void>; pages/Settings/Organization/CopyMappingDialog.tsx default-exports CopyMappingDialog: React.FC<{ open: boolean; target: IWorkTrackingSystemConnection; sources: IWorkTrackingSystemConnection[]; onClose: () => void; onCopied: () => void }>, sources being the other connections of the same tracker kind; the mock gains both calls.
+```
 
 ##### Constraints
 
@@ -2069,6 +2255,46 @@ Changed
 Extended: Copy mapping from button above the rows, hidden without a same-kind source and on Linear; every caller of the changed members is in this slice
 ```
 
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Domain\/Mapping\/RemovedType\.cs\:1
+
+Changed
+
+```text
+Signature step of this slice: record of a type a copy removes from a level
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/CopyPreviewRead\.cs\:1
+
+Changed
+
+```text
+Signature step of this slice: sum type of the preview answer
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Mapping\/UnitStoppingReading\.cs\:1
+
+Changed
+
+```text
+Signature step of this slice: record of a unit and the types it stops reading
+```
+
+test\-helper
+
+Lighthouse\.Frontend\/src\/tests\/MockApiServiceProvider\.ts\:1
+
+Changed
+
+```text
+Signature step of this slice: getCopyPreview and copyMapping in the mock
+```
+
 ##### Agreement
 
 GET copy\-preview and POST copies wire shape
@@ -2096,12 +2322,6 @@ New schema in the same slice
 ```
 
 ##### Not applicable
-
-prefactoring
-
-```text
-One decision per touched file, none moves: ConnectionMapping.cs, ConnectionMappingAdministrationService.cs, IConnectionMappingAdministration.cs, MappingWriteOutcome.cs (variants of one sum type), ConnectionMappingsController.cs, MappingRefusals.cs, ConnectionMappingService.ts and ConnectionMappingLevels.tsx hold one type each after S1; new files hold one type.
-```
 
 reuse
 
