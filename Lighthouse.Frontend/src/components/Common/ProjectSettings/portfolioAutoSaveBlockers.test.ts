@@ -48,7 +48,7 @@ describe("what keeps a Portfolio's settings from being auto-saved", () => {
 			{ defaultAmountOfWorkItemsPerFeature: undefined },
 			"Set a Default Number of Tasks per Deliverable",
 		],
-		["no work item type", { workItemTypes: [] }, "Pick at least one type."],
+		["no work item type", { workItemTypes: [] }, "Pick at least one Task Type"],
 		["no To Do state", { toDoStates: [] }, "Add at least one To Do State"],
 		["no Doing state", { doingStates: [] }, "Add at least one Doing State"],
 		["no Done state", { doneStates: [] }, "Add at least one Done State"],
@@ -189,7 +189,7 @@ describe("what keeps a Portfolio's settings from being auto-saved", () => {
 		).toEqual([
 			"Enter a Name",
 			"Set a Default Number of Tasks per Deliverable",
-			"Pick at least one type.",
+			"Pick at least one Task Type",
 			"Add at least one To Do State",
 			"Add at least one Doing State",
 			"Add at least one Done State",

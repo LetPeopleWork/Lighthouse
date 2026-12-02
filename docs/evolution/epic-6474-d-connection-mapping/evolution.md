@@ -29,7 +29,7 @@ Which item types count as Work Items and Features is decided once per connection
 - **Slice 14 (Story 6496), in `lighthouse-clients` (`5e9ee93`):** the CLI shows the server's reason for a refusal
   instead of "Request failed with status 400", and a "Level removed" 409 is no longer reported as a concurrency
   conflict. The MCP sends none of these requests. Not released: it goes out with the next full release.
-- **After the feature, at the maintainer's request:** the Team and Portfolio save blocker reads "Pick at least one type."
+- **After the feature, at the maintainer's request:** the Team and Portfolio save blocker reads "Pick at least one {Work Item} Type"
   instead of "Add at least one … Type", since the field has no Add control any more.
 
 ## Commits

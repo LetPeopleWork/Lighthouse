@@ -37,7 +37,9 @@ export function portfolioAutoSaveBlockers(
 		schema?.isWorkItemTypesRequired !== false &&
 		s.workItemTypes.length === 0
 	) {
-		reasons.push("Pick at least one type.");
+		reasons.push(
+			`Pick at least one ${getTerm(TERMINOLOGY_KEYS.WORK_ITEM)} Type`,
+		);
 	}
 	if (s.toDoStates.length === 0) {
 		reasons.push("Add at least one To Do State");

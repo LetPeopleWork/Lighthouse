@@ -53,7 +53,7 @@ describe("what keeps a Team's settings from being auto-saved", () => {
 		["no To Do state", { toDoStates: [] }, "Add at least one To Do State"],
 		["no Doing state", { doingStates: [] }, "Add at least one Doing State"],
 		["no Done state", { doneStates: [] }, "Add at least one Done State"],
-		["no work item type", { workItemTypes: [] }, "Pick at least one type."],
+		["no work item type", { workItemTypes: [] }, "Pick at least one Task Type"],
 		["no query", { dataRetrievalValue: "" }, "Enter a JQL Query"],
 		["no query at all", { dataRetrievalValue: undefined }, "Enter a JQL Query"],
 	])("names %s", (_, change, reason) => {
