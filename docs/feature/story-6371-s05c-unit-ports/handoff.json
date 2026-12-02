@@ -236,8 +236,8 @@
 "B": 1,
 "C": 1,
 "D": 13,
-"E": 8,
-"F": 239,
+"E": 9,
+"F": 240,
 "K": 6,
 "L": 2,
 "P": 3,
@@ -2078,14 +2078,6 @@
 "waived_at": "F230"
 }
 },
-"E7": {
-"class": "expectation_defect",
-"observations": [
-"F237",
-"F239"
-],
-"verdict": "unmet"
-},
 "E8": {
 "class": "observation_gap",
 "observations": [
@@ -2159,22 +2151,22 @@
 },
 {
 "blocking": "yes",
-"id": "E7",
-"isolated": "yes",
-"lacuna": "F168",
-"promises": [
-"P3"
-],
-"text": "F167"
-},
-{
-"blocking": "yes",
 "id": "E8",
 "lacuna": "F170",
 "promises": [
 "P3"
 ],
 "text": "F169"
+},
+{
+"blocking": "yes",
+"id": "E9",
+"isolated": "yes",
+"lacuna": "F168",
+"promises": [
+"P3"
+],
+"text": "F240"
 }
 ],
 "waivers": {
@@ -2292,7 +2284,6 @@
 "F164": "Covers only the sampled fixtures and save paths the examiner captures; untested data shapes and paging edges are not seen.",
 "F165": "Editing a team or portfolio whose row changed meanwhile is refused by the concurrency check as before.",
 "F166": "Only a captured concurrent edit can show the conflict; a single-user run cannot show it.",
-"F167": "Deleting a connection used by two or more teams or portfolios answers the documented 409 conflict, not a server error, while deleting a connection used by one team still succeeds.",
 "F168": "Does not see whether the 409 body matches the documented shape, nor a delete racing a new use of the connection.",
 "F169": "A connection used by any team or portfolio, one or more, cannot be deleted and answers the documented 409 saying it is currently used by one or more teams or portfolios; a connection used by none deletes.",
 "F17": "D-3 Port public members carry no IQueryable, Expression, Func or Action. Condition lookups live inside the adapter and call the Expression members of the repositories, so they translate to a WHERE; the ports expose named members (TeamsStoredOnConnection, PortfoliosStoredOnConnection, AnyOnConnection) instead of conditions.",
@@ -2371,6 +2362,7 @@
 "F238": "probe backend-tests TeamControllerTest 63/63 and PortfolioControllerTest 47/47 pass. Team: edit with stale token refused, stored team unchanged. Portfolio: only 'settings carry concurrency token applies it' row named; no portfolio stale-refusal row named. Refresh rows pass (UpdateTeamData_RefreshQueued, UpdateFeaturesForPortfolio) but assert refresh requested, not refreshed visible data.",
 "F239": "Captured evidence is test names and pass counts of candidate test runs only. No live UI/API request, no 409 response body captured, no concurrent edit capture, no before/after baseline, no refresh-visible-data capture. Negative controls (falsifiers) not run.",
 "F24": "D-10 Moves separate from edits: in every slice, commit one adds port members and adapter code with adapter tests, commit two moves the consumers (injected type and call names only) and rewires their unit tests, commit three tidies. Existing unit-test classes of the moved consumers change with them (Mock of IRepository<Team|Portfolio> becomes Mock of IUnitReader or IUnitStore); rows a slice rewrites on a class listed in HostUsersStillToMove move to the service port or unit level where cheap.",
+"F240": "Deleting a connection used by two or more teams or portfolios answers the documented 409 conflict, not a server error.",
 "F25": "D-11 Layers. Domain: Team, Portfolio, UnitId and WorkTrackingSystemOptionsOwner are unchanged and keep every decision about one unit data. Application and ports: IUnitReader answers found, absent (null) or empty list and never throws for an absent unit; IUnitStore.Remove of an absent unit is as the repository today; refusals stay in the existing services. Adapter: UnitReader and UnitStore hold the two repositories and translate UnitId to the level table; no business decision lives in them. Infrastructure: one scoped LighthouseAppContext, a failed save surfaces as the repository save does today; no new timeout, retry or recovery path.",
 "F26": "D-12 Claim-to-checker. Port member equals the repository member it delegates to: no model (no shared state, protocol, concurrency or crash window is added); adapter tests with independent expectations and a seeded broad generator. Dependency law: IL-scan architecture tests, one fixture per way of depending (constructor, generic argument, lambda, async, inherited member). Token and save scope: unchanged code, existing tests. Liveness: no liveness claim, the refresh trigger is the same enqueue on the same instance. No Quint, TLA+ or Agda model is needed; nothing here was executed by DESIGN.",
 "F27": "D-13 Test substrate: runner dotnet test (NUnit, ArchUnitNET 0.13.5, Mono.Cecil through IlDependencies, Moq, Microsoft.EntityFrameworkCore sqlite in memory as FeaturesWithReferenceIdsRelationalTest); no new package. Default per-test budgets apply; no derogation requested. No property-testing library exists in the test project: the broad law uses a seeded System.Random generator with the seed in the failure message; shrinking is not available and is not simulated.",

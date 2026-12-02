@@ -556,26 +556,6 @@ None.
 
 None.
 
-#### E7
-
-##### Promises
-
-P3
-
-```text
-Deleting a connection used by two or more teams or portfolios answers the documented 409 conflict, not a server error, while deleting a connection used by one team still succeeds.
-```
-
-```text
-Does not see whether the 409 body matches the documented shape, nor a delete racing a new use of the connection.
-```
-
-yes
-
-yes
-
-None.
-
 #### E8
 
 ##### Promises
@@ -593,6 +573,26 @@ Does not see a delete racing a new use of the connection, nor whether the 409 bo
 yes
 
 None.
+
+None.
+
+#### E9
+
+##### Promises
+
+P3
+
+```text
+Deleting a connection used by two or more teams or portfolios answers the documented 409 conflict, not a server error.
+```
+
+```text
+Does not see whether the 409 body matches the documented shape, nor a delete racing a new use of the connection.
+```
+
+yes
+
+yes
 
 None.
 
@@ -911,26 +911,6 @@ The maintainer waived, on 2026-12-01, every expectation of this behaviour-free r
 ```text
 Covered by the Team stale-token row the examiner observed, and by the S4 kill-round rows that pin the token being applied on Team and Portfolio saves.
 ```
-
-### E7
-
-unmet
-
-#### Observations
-
-```text
-probe backend-tests WorkTrackingSystemConnectionControllerTest 34/34 pass: delete unknown -> not found; delete unused connection deletes; delete referenced by one team, two teams, one portfolio, two portfolios -> conflict. Update stale copy refused as stale, nothing stored.
-```
-
-```text
-Captured evidence is test names and pass counts of candidate test runs only. No live UI/API request, no 409 response body captured, no concurrent edit capture, no before/after baseline, no refresh-visible-data capture. Negative controls (falsifiers) not run.
-```
-
-expectation_defect
-
-#### Waiver
-
-None.
 
 ### E8
 
