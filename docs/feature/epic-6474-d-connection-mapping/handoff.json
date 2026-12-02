@@ -1271,6 +1271,20 @@
 "expected": "F807",
 "stimulus": "F806",
 "user_result": "F808"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F813",
+"test": "saves nothing while the new connection's mapping is on its way, and then saves the kept types",
+"test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
+},
+"expected": "F811",
+"stimulus": "F810",
+"user_result": "F812"
 }
 ]
 },
@@ -1279,7 +1293,7 @@
 "C": 1,
 "D": 15,
 "E": 21,
-"F": 809,
+"F": 813,
 "K": 7,
 "L": 8,
 "N": 4,
@@ -4025,6 +4039,10 @@
 "F808": "A slow answer for a connection no longer chosen never rewrites the Squad's types",
 "F809": "the late answer is applied to the saved settings but not to what the form shows",
 "F81": "a reference filter over plain string lists compared with OrdinalIgnoreCase",
+"F810": "In the settings of a Squad ticking Story and Bug, a System Admin changes the connection to one whose Squad level lists story only, and its mapping answers only after the autosave delay",
+"F811": "No save is made while the mapping loads; once it answers, the Squad is saved on the new connection with story as its only type",
+"F812": "A connection change never sends the old types to a connection that may refuse them",
+"F813": "a save made while loading carries no types at all",
 "F82": "an implementation that compares ordinally, or keeps the subset spelling",
 "F83": "Adding a type ticks it for no unit: every unit subset and needs-item-types mark is unchanged by Add, and the type appears last on that level.",
 "F84": "add to a level whose units tick other types",

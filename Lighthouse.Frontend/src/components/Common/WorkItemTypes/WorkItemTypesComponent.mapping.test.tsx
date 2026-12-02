@@ -859,4 +859,41 @@ describe("changing a Squad's connection in its settings keeps what the new conne
 		).toBeNull();
 		expect(screen.getByText(BUG_WAS_UNTICKED)).toBeVisible();
 	});
+
+	it("saves nothing while the new connection's mapping is on its way, and then saves the kept types", async () => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		let answerTheSecondMapping: (mapping: IConnectionMapping) => void =
+			() => {};
+		const getMapping = vi.fn((connectionId: number) =>
+			connectionId === SECOND_JIRA
+				? new Promise<IConnectionMapping>((resolve) => {
+						answerTheSecondMapping = resolve;
+					})
+				: theMappingOf(connectionId),
+		);
+		const { user, saveTeamSettings } =
+			await theSquadSettingsWithAnotherConnection(
+				[aJiraConnection(SECOND_JIRA, "Second Jira")],
+				getMapping,
+			);
+		await changesTheConnectionTo(user, "Second Jira");
+
+		await pastTheAutosaveDelay();
+
+		expect(
+			saveTeamSettings,
+			"WHAT: the Squad was saved while the new connection's mapping was still loading. WHY: that save carries the old ticks onto a connection that may not map them, and the server refuses it. HOW: hold the autosave until the new mapping has answered and the kept types are known.",
+		).not.toHaveBeenCalled();
+		await act(async () => {
+			answerTheSecondMapping(theMappings[SECOND_JIRA]);
+			await Promise.resolve();
+		});
+		await pastTheAutosaveDelay();
+		expect(saveTeamSettings).toHaveBeenCalledWith(
+			expect.objectContaining({
+				workTrackingSystemConnectionId: SECOND_JIRA,
+				workItemTypes: ["story"],
+			}),
+		);
+	});
 });

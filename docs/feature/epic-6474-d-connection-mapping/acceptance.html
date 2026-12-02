@@ -2308,6 +2308,34 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>In the settings of a Squad ticking Story and Bug, a System Admin changes the connection to one whose Squad level lists story only, and its mapping answers only after the autosave delay
+</code></pre>
+
+<pre><code>No save is made while the mapping loads; once it answers, the Squad is saved on the new connection with story as its only type
+</code></pre>
+
+<pre><code>A connection change never sends the old types to a connection that may refuse them
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx</p>
+
+<p>saves nothing while the new connection&#x27;s mapping is on its way, and then saves the kept types</p>
+
+<pre><code>a save made while loading carries no types at all
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

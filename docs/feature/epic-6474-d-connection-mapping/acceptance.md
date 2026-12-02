@@ -2466,6 +2466,38 @@ the late answer is applied to the saved settings but not to what the form shows
 
 None.
 
+##### Covers
+
+P3
+
+```text
+In the settings of a Squad ticking Story and Bug, a System Admin changes the connection to one whose Squad level lists story only, and its mapping answers only after the autosave delay
+```
+
+```text
+No save is made while the mapping loads; once it answers, the Squad is saved on the new connection with story as its only type
+```
+
+```text
+A connection change never sends the old types to a connection that may refuse them
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
+
+saves nothing while the new connection\'s mapping is on its way\, and then saves the kept types
+
+```text
+a save made while loading carries no types at all
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows
