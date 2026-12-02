@@ -160,6 +160,370 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A System Admin sees a &#x27;Connection mapping&#x27; tab in Organization after &#x27;Structure &amp; terms&#x27;, with one sub-tab per connection named by its address; a non-admin never sees it, on any licence.
+</code></pre>
+
+<pre><code>Oracle may check tab presence for one role and licence; does not see ordering, naming by address, or non-admin/licence variants.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>On a sub-tab, each level shows its item types as chips with &#x27;+ Add type&#x27;. Adding a type shows &#x27;{n} {Teams} on this connection could read it. None reads it until it is ticked.&#x27; and no unit reads it afterwards.
+</code></pre>
+
+<pre><code>Oracle sees the message at most; does not see that no unit&#x27;s selection changed or that the count and configured terminology are right.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Removing a chip that units read first names the units that stop reading it plus &#x27;To move it to another level, {Teams} must tick it again there.&#x27;; cancelling changes nothing; confirming makes those units stop reading it, and a unit left with no type is told it needs a type.
+</code></pre>
+
+<pre><code>Oracle may cover confirm only; does not see cancel leaving state intact or the left-with-none consequence for the user.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A type on both levels shows a warning on each chip and one line under the rows with the stated wording (&#x27;{type} is on both levels. Lighthouse is not meant to be used this way...&#x27;), using the user&#x27;s own terminology; nothing blocks it.
+</code></pre>
+
+<pre><code>Oracle sees text presence; does not see per-chip placement, single line count, or terminology substitution.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A Linear connection&#x27;s sub-tab reads &#x27;Linear does not use types; nothing to map.&#x27; with no chips or add control.
+</code></pre>
+
+<pre><code>Oracle does not see absence of editing controls on Linear.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>While the mapping loads the tab shows only a spinner; if it cannot load it shows &#x27;Could not load the mapping.&#x27; with Try again, never an empty or stale mapping, and Try again recovers.
+</code></pre>
+
+<pre><code>Oracle sees states in isolation; does not see slow-connection transitions, absence of the old/empty mapping, or retry recovery.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>&#x27;Copy mapping from…&#x27; appears on a non-Linear sub-tab only when another connection of the same tracker kind exists, and only for System Admins; Linear never shows it.
+</code></pre>
+
+<pre><code>Oracle may test one positive case; does not see hidden-when-none, cross-kind exclusion, or non-admin.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>The dialog &#x27;Copy mapping to {connection}&#x27; lets the admin pick a source and shows, per level, the resulting types, types removed, units that stop reading a type and units left with no type, before the &#x27;Copy mapping&#x27; button.
+</code></pre>
+
+<pre><code>Oracle does not see completeness of the preview or that it precedes any change.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Confirming Copy replaces the target&#x27;s mapping on both levels in one go, as removal plus add (units lose removed types, added types are read by none), shows the two-level warning where a type lands on both levels, and leaves the source unchanged.
+</code></pre>
+
+<pre><code>Oracle does not see atomicity across levels, source untouched, or unit side effects after the copy.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E10</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>When the copy would change nothing the dialog says &#x27;The mapping is already the same.&#x27; and Copy is disabled.
+</code></pre>
+
+<pre><code>Oracle does not see the disabled state or the equal-after-order/case edge.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E11</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>The dialog shows a lone spinner while loading; when copying fails it shows &#x27;Could not copy. Try again.&#x27;, stays open, and the target mapping is unchanged.
+</code></pre>
+
+<pre><code>Oracle does not see dialog staying open or unchanged mapping after failure.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E12</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>A Team&#x27;s or Portfolio&#x27;s settings and create wizard list the types its connection maps to the unit&#x27;s level as checkboxes labelled &#x27;From the {Team} level on this connection&#x27;, with the both-levels warning on such a type; the unit can untick but offers no way to add a type, even for a System Admin.
+</code></pre>
+
+<pre><code>Oracle may check the list; does not see absence of an add path for admins or the warning in both Team and Portfolio forms.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E13</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>Load from board ticks the board&#x27;s types that are mapped and names the others (&#x27;{type} is not mapped on this connection. A System Admin can add it in Organization.&#x27;).
+</code></pre>
+
+<pre><code>Oracle does not see unmapped types being left out of the selection or each one named.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E14</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>Changing the connection keeps the types the new one maps on that level, names the dropped ones, and when none is left shows &#x27;Pick at least one type.&#x27; with Save disabled.
+</code></pre>
+
+<pre><code>Oracle does not see kept-versus-dropped selection or Save disabled in the empty case.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E15</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>The connection field is shown and pickable when several connections exist and hidden when only one exists; Linear units read &#x27;Item types are not used by Linear&#x27; with no checkboxes.
+</code></pre>
+
+<pre><code>Oracle does not see hidden-field single-connection case or Linear variant.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E16</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>While types load, read-only chips with a spinner show; if they cannot load, &#x27;Could not load the types. Your selection is kept.&#x27; shows and the unit&#x27;s existing selection is unchanged.
+</code></pre>
+
+<pre><code>Oracle does not see selection kept through failure or read-only state during loading.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E17</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>First-run set-up shows &#x27;{Teams} work on {Work Items}, which roll up into {Features} of {Portfolios}.&#x27; in the user&#x27;s terminology, with &#x27;Rename in Organization&#x27; only for System Admins with Premium.
+</code></pre>
+
+<pre><code>Oracle does not see role/licence matrix or terminology substitution.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E18</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>While no Portfolio exists, the set-up asks &#x27;Do you also group {Teams} into {Portfolios}?&#x27; with &#x27;Yes, {Teams} and {Portfolios}&#x27; and &#x27;{Teams} only — you can add the level above later in Organization.&#x27;; once a Portfolio exists the question is not shown.
+</code></pre>
+
+<pre><code>Oracle does not see disappearance once a Portfolio exists.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E19</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>Choosing Teams only removes level 2, leaves out the Portfolio step and shortens the sentence to &#x27;{Teams} work on {Work Items}.&#x27;; choosing Yes keeps the Portfolio step and full sentence.
+</code></pre>
+
+<pre><code>Oracle does not see level 2 gone from the stored levels or the Yes path unchanged.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E20</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>When the levels cannot be loaded, the set-up steps still show, without the sentence and without the choice.
+</code></pre>
+
+<pre><code>Oracle does not see that the flow remains usable on failure.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>

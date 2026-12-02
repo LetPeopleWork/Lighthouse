@@ -3,7 +3,8 @@
 "B": 4,
 "C": 1,
 "D": 15,
-"F": 303,
+"E": 20,
+"F": 343,
 "K": 7,
 "L": 7,
 "N": 4,
@@ -1486,6 +1487,170 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F305",
+"promises": [
+"P1"
+],
+"text": "F304"
+},
+{
+"id": "E2",
+"lacuna": "F307",
+"promises": [
+"P1"
+],
+"text": "F306"
+},
+{
+"id": "E3",
+"lacuna": "F309",
+"promises": [
+"P1"
+],
+"text": "F308"
+},
+{
+"id": "E4",
+"lacuna": "F311",
+"promises": [
+"P1"
+],
+"text": "F310"
+},
+{
+"id": "E5",
+"lacuna": "F313",
+"promises": [
+"P1"
+],
+"text": "F312"
+},
+{
+"id": "E6",
+"lacuna": "F315",
+"promises": [
+"P1"
+],
+"text": "F314"
+},
+{
+"id": "E7",
+"lacuna": "F317",
+"promises": [
+"P2"
+],
+"text": "F316"
+},
+{
+"id": "E8",
+"lacuna": "F319",
+"promises": [
+"P2"
+],
+"text": "F318"
+},
+{
+"id": "E9",
+"lacuna": "F321",
+"promises": [
+"P2"
+],
+"text": "F320"
+},
+{
+"id": "E10",
+"lacuna": "F323",
+"promises": [
+"P2"
+],
+"text": "F322"
+},
+{
+"id": "E11",
+"lacuna": "F325",
+"promises": [
+"P2"
+],
+"text": "F324"
+},
+{
+"id": "E12",
+"lacuna": "F327",
+"promises": [
+"P3"
+],
+"text": "F326"
+},
+{
+"id": "E13",
+"lacuna": "F329",
+"promises": [
+"P3"
+],
+"text": "F328"
+},
+{
+"id": "E14",
+"lacuna": "F331",
+"promises": [
+"P3"
+],
+"text": "F330"
+},
+{
+"id": "E15",
+"lacuna": "F333",
+"promises": [
+"P3"
+],
+"text": "F332"
+},
+{
+"id": "E16",
+"lacuna": "F335",
+"promises": [
+"P3"
+],
+"text": "F334"
+},
+{
+"id": "E17",
+"lacuna": "F337",
+"promises": [
+"P4"
+],
+"text": "F336"
+},
+{
+"id": "E18",
+"lacuna": "F339",
+"promises": [
+"P4"
+],
+"text": "F338"
+},
+{
+"id": "E19",
+"lacuna": "F341",
+"promises": [
+"P4"
+],
+"text": "F340"
+},
+{
+"id": "E20",
+"lacuna": "F343",
+"promises": [
+"P4"
+],
+"text": "F342"
+}
+]
+},
 "facts": {
 "F1": "Epic 6474 feature D: slices 08, 08b, 09 and 11 of docs/feature/epic-6474-one-structure, as agreed in the slice walk-throughs of 2026-11-27 and 2026-12-02 (feature-delta.md, 'Slice walk-through at the start of DELIVER' and 'Feature D walk-through and AFK options'). Organization gets a 'Connection mapping' tab where a System Admin maps each connection's item types onto the levels and can copy the mapping from another connection of the same tracker kind; a Team or Portfolio ticks its types from what its connection maps to its level; the first-run set-up shows the two levels and offers Teams only. Slice 14 (the clients) runs as its own nwdes feature in the lighthouse-clients repository.",
 "F10": "Maintainer, 2026-11-27: a type may sit on several levels of one connection, with a non-blocking warning; each unit's query separates the items.",
@@ -1715,10 +1880,50 @@
 "F301": "One decision per touched file, none moves: OnboardingStepper.tsx holds one component with its props type; OverviewDashboard.tsx holds no type; levelsSentence.ts is new.",
 "F302": "No new route or shape; GET and DELETE levels are covered by LevelsWireContractTest and LevelRemovedWireContractTest.",
 "F303": "Per target: OnboardingStepper, useLevels and useLevelAboveChanges carry reuse rows; OverviewDashboard is the existing owner that already passes hasPortfolioLevel to the stepper and is extended in place; levelsSentence.ts is new because no function renders the structure sentence (the Levels box shows rows, not a sentence).",
+"F304": "A System Admin sees a 'Connection mapping' tab in Organization after 'Structure & terms', with one sub-tab per connection named by its address; a non-admin never sees it, on any licence.",
+"F305": "Oracle may check tab presence for one role and licence; does not see ordering, naming by address, or non-admin/licence variants.",
+"F306": "On a sub-tab, each level shows its item types as chips with '+ Add type'. Adding a type shows '{n} {Teams} on this connection could read it. None reads it until it is ticked.' and no unit reads it afterwards.",
+"F307": "Oracle sees the message at most; does not see that no unit's selection changed or that the count and configured terminology are right.",
+"F308": "Removing a chip that units read first names the units that stop reading it plus 'To move it to another level, {Teams} must tick it again there.'; cancelling changes nothing; confirming makes those units stop reading it, and a unit left with no type is told it needs a type.",
+"F309": "Oracle may cover confirm only; does not see cancel leaving state intact or the left-with-none consequence for the user.",
 "F31": "Context map (ADR-270 and ARCHITECTURE.md section 4 are updated at finalize): Organisation set-up owns mapping edits, copies and unit subsets; Work Items reacts to ConnectionFetchShapeChanged by refreshing the narrowed units; Tracker integration is used only through the existing board read for Load from board. New glossary terms in Organisation set-up: connection mapping, mapped type, copy mapping (replace a connection mapping per level with one of the same tracker kind), type on both levels (allowed, warned). UI surfaces (ADR-271): Organization, Connection mapping (new tab, a sub-tab per connection); Team and Portfolio settings and create wizards; the Overview first-run set-up.",
+"F310": "A type on both levels shows a warning on each chip and one line under the rows with the stated wording ('{type} is on both levels. Lighthouse is not meant to be used this way...'), using the user's own terminology; nothing blocks it.",
+"F311": "Oracle sees text presence; does not see per-chip placement, single line count, or terminology substitution.",
+"F312": "A Linear connection's sub-tab reads 'Linear does not use types; nothing to map.' with no chips or add control.",
+"F313": "Oracle does not see absence of editing controls on Linear.",
+"F314": "While the mapping loads the tab shows only a spinner; if it cannot load it shows 'Could not load the mapping.' with Try again, never an empty or stale mapping, and Try again recovers.",
+"F315": "Oracle sees states in isolation; does not see slow-connection transitions, absence of the old/empty mapping, or retry recovery.",
+"F316": "'Copy mapping from…' appears on a non-Linear sub-tab only when another connection of the same tracker kind exists, and only for System Admins; Linear never shows it.",
+"F317": "Oracle may test one positive case; does not see hidden-when-none, cross-kind exclusion, or non-admin.",
+"F318": "The dialog 'Copy mapping to {connection}' lets the admin pick a source and shows, per level, the resulting types, types removed, units that stop reading a type and units left with no type, before the 'Copy mapping' button.",
+"F319": "Oracle does not see completeness of the preview or that it precedes any change.",
 "F32": "Claim-to-checker map: the safety claim that no unit ticks a type its connection no longer maps to its level, under an admin edit (add, remove or copy, each a replacement of a level list) racing a unit save, is checked by Quint on docs/feature/epic-6474-d-connection-mapping/models/mapping_edit.qnt (quint run and quint verify with Apalache); Quint suffices because it is a state invariant over a two-writer protocol, so TLA+/TLC and Agda are not needed. Copy, narrowing, already-the-same, the two-level warning and the Load from board partition are pure functions: laws with seeded-generator tests on the backend (no PBT library there) and fast-check on the frontend, not a model. No liveness claim: every operation is one synchronous request that answers or refuses; the refresh after a narrowing is the existing queue, unchanged.",
+"F320": "Confirming Copy replaces the target's mapping on both levels in one go, as removal plus add (units lose removed types, added types are read by none), shows the two-level warning where a type lands on both levels, and leaves the source unchanged.",
+"F321": "Oracle does not see atomicity across levels, source untouched, or unit side effects after the copy.",
+"F322": "When the copy would change nothing the dialog says 'The mapping is already the same.' and Copy is disabled.",
+"F323": "Oracle does not see the disabled state or the equal-after-order/case edge.",
+"F324": "The dialog shows a lone spinner while loading; when copying fails it shows 'Could not copy. Try again.', stays open, and the target mapping is unchanged.",
+"F325": "Oracle does not see dialog staying open or unchanged mapping after failure.",
+"F326": "A Team's or Portfolio's settings and create wizard list the types its connection maps to the unit's level as checkboxes labelled 'From the {Team} level on this connection', with the both-levels warning on such a type; the unit can untick but offers no way to add a type, even for a System Admin.",
+"F327": "Oracle may check the list; does not see absence of an add path for admins or the warning in both Team and Portfolio forms.",
+"F328": "Load from board ticks the board's types that are mapped and names the others ('{type} is not mapped on this connection. A System Admin can add it in Organization.').",
+"F329": "Oracle does not see unmapped types being left out of the selection or each one named.",
 "F33": "Open, owner Product (each built as the recommendation until Product answers, because each changes what a user sees and no walk-through settles it): (1) the sub-tab name of a connection without an address (CSV, any connector without a URL): recommended the connection name, and the host of its URL otherwise; (2) the Add type dialog for an empty name and for a type already on the level: recommended Needs a name and {type} is already on this level., both with Add disabled; (3) a failed or changed-meanwhile add or removal: recommended Could not save. Try again. in the open dialog, which reloads the units; (4) whether a level still on its create defaults keeps taking the types a unit names through the API (maintainer option 1 of 2026-11-29, stated until feature D): recommended keep, since the forms never add and API-created units on a fresh connection still work; ending it is a change in ConnectionMapping.Resolve; (5) the first-run Teams-only choice shows only to System Admins, because removing a level is System Admin only: recommended.",
+"F330": "Changing the connection keeps the types the new one maps on that level, names the dropped ones, and when none is left shows 'Pick at least one type.' with Save disabled.",
+"F331": "Oracle does not see kept-versus-dropped selection or Save disabled in the empty case.",
+"F332": "The connection field is shown and pickable when several connections exist and hidden when only one exists; Linear units read 'Item types are not used by Linear' with no checkboxes.",
+"F333": "Oracle does not see hidden-field single-connection case or Linear variant.",
+"F334": "While types load, read-only chips with a spinner show; if they cannot load, 'Could not load the types. Your selection is kept.' shows and the unit's existing selection is unchanged.",
+"F335": "Oracle does not see selection kept through failure or read-only state during loading.",
+"F336": "First-run set-up shows '{Teams} work on {Work Items}, which roll up into {Features} of {Portfolios}.' in the user's terminology, with 'Rename in Organization' only for System Admins with Premium.",
+"F337": "Oracle does not see role/licence matrix or terminology substitution.",
+"F338": "While no Portfolio exists, the set-up asks 'Do you also group {Teams} into {Portfolios}?' with 'Yes, {Teams} and {Portfolios}' and '{Teams} only — you can add the level above later in Organization.'; once a Portfolio exists the question is not shown.",
+"F339": "Oracle does not see disappearance once a Portfolio exists.",
 "F34": "An item type name is non-empty after trimming; the authority sets no maximum length and none is added (unit type lists store unbounded text today). Within one level of one connection a type appears once, ignoring case; across levels a type may repeat, with the warning, never blocked.",
+"F340": "Choosing Teams only removes level 2, leaves out the Portfolio step and shortens the sentence to '{Teams} work on {Work Items}.'; choosing Yes keeps the Portfolio step and full sentence.",
+"F341": "Oracle does not see level 2 gone from the stored levels or the Yes path unchanged.",
+"F342": "When the levels cannot be loaded, the set-up steps still show, without the sentence and without the choice.",
+"F343": "Oracle does not see that the flow remains usable on failure.",
 "F35": "Mapping writes (add, remove, copy) are System Admin only on every licence; the mapping read is for any signed-in user; the readers preview is System Admin only. Unit forms never add a type, for anyone. A connector without item types (Linear) has nothing to map and refuses writes; a copy needs another connection of the same tracker kind.",
 "F36": "New backend code lives in Modules/OrganisationSetup plus driving adapters in API/; no repository or DbContext outside module adapters; no migration is needed (ConnectionLevelMappings already carries ItemTypes, Origin and ConcurrencyToken); any migration is expand-only through Create-Migration.ps1. American spelling; configurable terms rendered from levels and Terminology; no code comment cites an internal id.",
 "F38": "The aggregate that already owns the level lists, their spelling, the origin and the two-level check; add, remove, copy and narrowing are decisions about its own data.",
