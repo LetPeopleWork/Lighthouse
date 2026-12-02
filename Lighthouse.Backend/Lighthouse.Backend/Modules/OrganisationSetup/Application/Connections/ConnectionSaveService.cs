@@ -2,7 +2,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Platform.DomainEvents;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
@@ -10,7 +10,8 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
 {
     public class ConnectionSaveService(
-        IRepository<WorkTrackingSystemConnection> connectionRepository,
+        IConnectionReader connectionReader,
+        IConnectionStore connectionStore,
         IUnitReader unitReader,
         IDomainEventDispatcher domainEventDispatcher,
         ITerminologyService terminologyService,
@@ -27,7 +28,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
 
         public Task<ConnectionSaveHandle?> Open(int connectionId, CancellationToken cancellationToken)
         {
-            var connection = connectionRepository.GetById(connectionId);
+            var connection = connectionReader.Find(connectionId);
             return Task.FromResult(connection is null ? null : HandleFor(connection));
         }
 
@@ -56,14 +57,14 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
                 return new ConnectionSaveOutcome(fieldsInUse);
             }
 
-            connectionRepository.Update(connection);
+            connectionStore.Update(connection);
 
             if (concurrencyToken.HasValue)
             {
-                connectionRepository.ApplyConcurrencyTokenForEdit(connection, concurrencyToken.Value);
+                connectionStore.ApplyConcurrencyTokenForEdit(connection, concurrencyToken.Value);
             }
 
-            await connectionRepository.Save();
+            await connectionStore.SaveChanges();
             await PointTheDefaultsAtTheFieldsAddedInThisSave(handle);
             var updatesQueued = await StartUpdatesForTheOwnersWhoseFetchMoved(handle, startUpdates, cancellationToken);
             foreach (var fieldDefault in ConnectionFieldDefaults.All)
@@ -116,7 +117,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
 
             try
             {
-                await connectionRepository.Save();
+                await connectionStore.SaveChanges();
             }
             catch (Exception exception)
             {

@@ -5,7 +5,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.Platform.DomainEvents;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Mapping
@@ -46,8 +46,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Mapping
                 .Returns((Func<CancellationToken, Task<bool>> work, CancellationToken cancellationToken) => work(cancellationToken));
             mappingStore.Setup(store => store.TakeIfUnchanged(ConnectionId, It.IsAny<IReadOnlyCollection<LevelId>>(), Version, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
-            var connections = new Mock<IRepository<WorkTrackingSystemConnection>>();
-            connections.Setup(repository => repository.GetById(ConnectionId))
+            var connections = new Mock<IConnectionReader>();
+            connections.Setup(reader => reader.Find(ConnectionId))
                 .Returns(new WorkTrackingSystemConnection { Id = ConnectionId, Name = "Jira", WorkTrackingSystem = WorkTrackingSystems.Jira });
 
             var structureStore = new Mock<IOrganisationStructureStore>();

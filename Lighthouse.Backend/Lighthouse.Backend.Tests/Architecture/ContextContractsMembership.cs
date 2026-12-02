@@ -60,6 +60,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             Seed("IAppSettingService", "OrganisationSetup", "Application"),
             Seed("IBlackoutPeriodService", "OrganisationSetup", "Application"),
             Seed("IFeatureOrdering", "OrganisationSetup", "Application"),
+            Seed("IConnectionReader", "TrackerIntegration", "Application"),
+            Seed("IConnectionStore", "TrackerIntegration", "Application"),
             Seed("IDeliveryForecastPublisher", "TrackerIntegration", "Application"),
             Seed("IDeliverySourceProvider", "TrackerIntegration", "Application"),
             Seed("IDescriptionBlockMerger", "TrackerIntegration", "Application"),

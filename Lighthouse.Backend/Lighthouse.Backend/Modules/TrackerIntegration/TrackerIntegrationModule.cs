@@ -47,6 +47,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration
             serviceCollection.AddScoped<IOAuthService, OAuthService>();
             serviceCollection.AddScoped<IOAuthCredentialReader, OAuthCredentialReader>();
             serviceCollection.AddScoped<IOAuthCredentialStore, OAuthCredentialStore>();
+            serviceCollection.AddScoped<IConnectionReader, ConnectionReader>();
+            serviceCollection.AddScoped<IConnectionStore, ConnectionStore>();
             serviceCollection.AddScoped<ConnectionHealthCadence>();
             // Registered as itself as well, because a pass over the stale connections resolves one of these
             // per connection so that each gets a database context of its own. The interface then resolves

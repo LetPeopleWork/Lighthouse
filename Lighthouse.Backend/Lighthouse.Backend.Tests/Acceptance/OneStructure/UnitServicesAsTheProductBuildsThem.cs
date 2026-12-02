@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models.Authorization;
@@ -58,6 +60,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped<ITerminologyStore, TerminologyStore>();
             services.AddScoped<IRefreshLogStore, RefreshLogStore>();
             services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
+            services.AddScoped<IConnectionReader, ConnectionReader>();
+            services.AddScoped<IConnectionStore, ConnectionStore>();
             services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
             services.AddScoped<TerminologySeeder>();
 

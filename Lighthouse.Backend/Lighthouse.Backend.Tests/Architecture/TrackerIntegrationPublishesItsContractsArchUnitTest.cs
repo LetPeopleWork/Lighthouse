@@ -25,6 +25,8 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] WhatTheOtherContextsReach =
         [
+            "TrackerIntegration:IConnectionReader",
+            "TrackerIntegration:IConnectionStore",
             "TrackerIntegration:IDeliveryForecastPublisher",
             "TrackerIntegration:IDeliverySourceProvider",
             "TrackerIntegration:IDescriptionBlockMerger",

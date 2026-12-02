@@ -19,7 +19,8 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
 {
     public class WorkTrackingSystemConnectionControllerWriteBackTest
     {
-        private Mock<IRepository<WorkTrackingSystemConnection>> repositoryMock;
+        private Mock<IConnectionReader> connectionReaderMock;
+        private Mock<IConnectionStore> connectionStoreMock;
         private Mock<IRepository<Team>> teamRepositoryMock;
         private Mock<IRepository<Portfolio>> portfolioRepositoryMock;
         private Mock<ILicenseService> licenseServiceMock;
@@ -28,7 +29,8 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
         [SetUp]
         public void Setup()
         {
-            repositoryMock = new Mock<IRepository<WorkTrackingSystemConnection>>();
+            connectionReaderMock = new Mock<IConnectionReader>();
+            connectionStoreMock = new Mock<IConnectionStore>();
             teamRepositoryMock = new Mock<IRepository<Team>>();
             portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
             licenseServiceMock = new Mock<ILicenseService>();
@@ -46,7 +48,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
         public async Task UpdateConnection_WithWriteBackMappings_PersistsMappings()
         {
             var existingConnection = CreateExistingConnection();
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
             var subject = CreateSubject();
             var connectionDto = CreateConnectionDtoWithWriteBackMapping(12);
@@ -64,8 +66,8 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
                 Assert.That(connection.WriteBackMappingDefinitions[0].AdditionalFieldDefinitionId, Is.EqualTo(1));
             }
 
-            repositoryMock.Verify(x => x.Update(It.IsAny<WorkTrackingSystemConnection>()));
-            repositoryMock.Verify(x => x.Save());
+            connectionStoreMock.Verify(x => x.Update(It.IsAny<WorkTrackingSystemConnection>()));
+            connectionStoreMock.Verify(x => x.SaveChanges());
         }
 
         [Test]
@@ -79,7 +81,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
                 AppliesTo = WriteBackAppliesTo.Team,
                 AdditionalFieldDefinitionId = 1
             });
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
             var subject = CreateSubject();
             var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection" };
@@ -121,7 +123,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
                 AppliesTo = WriteBackAppliesTo.Team,
                 AdditionalFieldDefinitionId = 1
             });
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
             var subject = CreateSubject();
             var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection" };
@@ -144,9 +146,9 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
         public async Task UpdateConnection_NewMappingToFieldAddedInSameSave_ReferencesTheAddedField()
         {
             var existingConnection = CreateExistingConnection();
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
             WorkTrackingSystemConnection? updated = null;
-            repositoryMock.Setup(x => x.Update(It.IsAny<WorkTrackingSystemConnection>()))
+            connectionStoreMock.Setup(x => x.Update(It.IsAny<WorkTrackingSystemConnection>()))
                 .Callback<WorkTrackingSystemConnection>(c => updated = c);
 
             var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection" };
@@ -177,7 +179,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
                 AppliesTo = WriteBackAppliesTo.Team,
                 AdditionalFieldDefinitionId = 1
             });
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
             var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection" };
             connectionDto.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinitionDto { Id = 1, DisplayName = "Old", Reference = "customfield_old" });
@@ -195,7 +197,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
         public async Task UpdateConnection_MappingToUnknownUnsavedField_ReturnsBadRequest()
         {
             var existingConnection = CreateExistingConnection();
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
             var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection" };
             connectionDto.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinitionDto { Id = -1, DisplayName = "New", Reference = "customfield_1" });
@@ -206,7 +208,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
-                repositoryMock.Verify(x => x.Save(), Times.Never());
+                connectionStoreMock.Verify(x => x.SaveChanges(), Times.Never());
             }
         }
 
@@ -221,7 +223,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
                 AppliesTo = WriteBackAppliesTo.Team,
                 AdditionalFieldDefinitionId = 1
             });
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
             var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection" };
             connectionDto.WriteBackMappingDefinitions.Add(MappingDto(id: 99, fieldId: -7));
@@ -231,7 +233,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
-                repositoryMock.Verify(x => x.Save(), Times.Never());
+                connectionStoreMock.Verify(x => x.SaveChanges(), Times.Never());
             }
         }
 
@@ -255,7 +257,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
         public async Task UpdateConnection_InvalidWriteBackMappings_MissingTargetFieldReference_ReturnsBadRequest()
         {
             var existingConnection = CreateExistingConnection();
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
             var subject = CreateSubject();
             var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection" };
@@ -272,7 +274,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
-                repositoryMock.Verify(x => x.Save(), Times.Never());
+                connectionStoreMock.Verify(x => x.SaveChanges(), Times.Never());
             }
         }
 
@@ -280,7 +282,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
         public async Task UpdateConnection_InvalidWriteBackMappings_FormattedTextWithoutDateFormat_ReturnsBadRequest()
         {
             var existingConnection = CreateExistingConnection();
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
             var subject = CreateSubject();
             var connectionDto = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Connection" };
@@ -299,7 +301,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
-                repositoryMock.Verify(x => x.Save(), Times.Never());
+                connectionStoreMock.Verify(x => x.SaveChanges(), Times.Never());
             }
         }
 
@@ -319,7 +321,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
         private WorkTrackingSystemConnectionController CreateSubject()
         {
             var units = new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object);
-            return new WorkTrackingSystemConnectionController(repositoryMock.Object, units, licenseServiceMock.Object, workTrackingConnectorFactoryMock.Object, new ConnectionSaveService(repositoryMock.Object, units, Mock.Of<IDomainEventDispatcher>(), Mock.Of<ITerminologyService>(), Mock.Of<ILogger<ConnectionSaveService>>()));
+            return new WorkTrackingSystemConnectionController(connectionReaderMock.Object, connectionStoreMock.Object, units, licenseServiceMock.Object, workTrackingConnectorFactoryMock.Object, new ConnectionSaveService(connectionReaderMock.Object, connectionStoreMock.Object, units, Mock.Of<IDomainEventDispatcher>(), Mock.Of<ITerminologyService>(), Mock.Of<ILogger<ConnectionSaveService>>()));
         }
     }
 }

@@ -115,6 +115,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.TeamUpdater",
             "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.UpdateServiceBase`1",
             "Lighthouse.Backend.Modules.Forecasting.Application.WriteBack.WriteBackService",
+            "Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.ConnectionSaveService",
+            "Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping.ConnectionMappingAdministrationService",
+            "Lighthouse.Backend.Modules.OrganisationSetup.Application.Units.UnitItemTypes",
         ];
 
         // The outside types, besides the composition root, that reach Tracker integration's Adapters. The list only shrinks.

@@ -25,7 +25,8 @@ namespace Lighthouse.Backend.Tests.API
 {
     public class WorkTrackingSystemConnectionControllerTest
     {
-        private Mock<IRepository<WorkTrackingSystemConnection>> repositoryMock;
+        private Mock<IConnectionReader> connectionReaderMock;
+        private Mock<IConnectionStore> connectionStoreMock;
         private Mock<IRepository<Team>> teamRepositoryMock;
         private Mock<IRepository<Portfolio>> portfolioRepositoryMock;
         private Mock<ILicenseService> licenseServiceMock;
@@ -41,7 +42,8 @@ namespace Lighthouse.Backend.Tests.API
         [SetUp]
         public void Setup()
         {
-            repositoryMock = new Mock<IRepository<WorkTrackingSystemConnection>>();
+            connectionReaderMock = new Mock<IConnectionReader>();
+            connectionStoreMock = new Mock<IConnectionStore>();
             teamRepositoryMock = new Mock<IRepository<Team>>();
             portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
             licenseServiceMock = new Mock<ILicenseService>();
@@ -65,7 +67,7 @@ namespace Lighthouse.Backend.Tests.API
                 ParentOverrideForTeams = 5,
                 WorkTrackingSystem = WorkTrackingSystems.AzureDevOps,
             };
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
             var subject = CreateSubject();
 
@@ -88,7 +90,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task GetWorkTrackingSystemConnection_ConnectionDoesNotExist_ReturnsNotFound()
         {
-            repositoryMock.Setup(x => x.GetById(12)).Returns((WorkTrackingSystemConnection?)null);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns((WorkTrackingSystemConnection?)null);
 
             var subject = CreateSubject();
 
@@ -107,7 +109,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var existingConnection = new WorkTrackingSystemConnection { Name = "Boring Old Name" };
             existingConnection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "Option", Value = "Old Option Value" });
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
             var subject = CreateSubject();
 
@@ -128,8 +130,8 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(connection.Options.Single().Value, Is.EqualTo("Nobody expects the Spanish Inquisition"));
             }
 
-            repositoryMock.Verify(x => x.Update(It.IsAny<WorkTrackingSystemConnection>()));
-            repositoryMock.Verify(x => x.Save());
+            connectionStoreMock.Verify(x => x.Update(It.IsAny<WorkTrackingSystemConnection>()));
+            connectionStoreMock.Verify(x => x.SaveChanges());
         }
 
         [Test]
@@ -138,7 +140,7 @@ namespace Lighthouse.Backend.Tests.API
             var existingConnection = new WorkTrackingSystemConnection { Name = "Boring Old Name" };
             existingConnection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "Option", Value = "Old Option Value" });
             existingConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition{Id = 1, Reference = "Ref", DisplayName = "Display" });
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
             var subject = CreateSubject();
 
@@ -159,8 +161,8 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(objectResult.Value, Is.Null);
             }
 
-            repositoryMock.Verify(x => x.Update(It.IsAny<WorkTrackingSystemConnection>()), Times.Never);
-            repositoryMock.Verify(x => x.Save(), Times.Never);
+            connectionStoreMock.Verify(x => x.Update(It.IsAny<WorkTrackingSystemConnection>()), Times.Never);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Never);
         }
 
         [Test]
@@ -182,7 +184,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task DeleteWorkTrackingSystemConnection_ConnectionExists_DeletesAsync()
         {
-            repositoryMock.Setup(x => x.Exists(12)).Returns(true);
+            connectionReaderMock.Setup(x => x.Exists(12)).Returns(true);
 
             var subject = CreateSubject();
 
@@ -196,8 +198,8 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(okResult.StatusCode, Is.EqualTo(200));
             }
 
-            repositoryMock.Verify(x => x.Remove(12));
-            repositoryMock.Verify(x => x.Save());
+            connectionStoreMock.Verify(x => x.Remove(12));
+            connectionStoreMock.Verify(x => x.SaveChanges());
         }
 
         [Test]
@@ -219,7 +221,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task DeleteWorkTrackingSystemConnection_ReferencedByTeam_ReturnsConflictAsync()
         {
-            repositoryMock.Setup(x => x.Exists(12)).Returns(true);
+            connectionReaderMock.Setup(x => x.Exists(12)).Returns(true);
             teamRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Team, bool>>>())).Returns(new[] { new Team() }.AsQueryable());
             portfolioRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Portfolio, bool>>>())).Returns(Array.Empty<Portfolio>().AsQueryable());
 
@@ -235,13 +237,13 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(conflictResult.StatusCode, Is.EqualTo(409));
             }
 
-            repositoryMock.Verify(x => x.Remove(It.IsAny<int>()), Times.Never);
+            connectionStoreMock.Verify(x => x.Remove(It.IsAny<int>()), Times.Never);
         }
 
         [Test]
         public async Task DeleteWorkTrackingSystemConnection_ReferencedByPortfolio_ReturnsConflictAsync()
         {
-            repositoryMock.Setup(x => x.Exists(12)).Returns(true);
+            connectionReaderMock.Setup(x => x.Exists(12)).Returns(true);
             teamRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Team, bool>>>())).Returns(Array.Empty<Team>().AsQueryable());
             portfolioRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Portfolio, bool>>>())).Returns(new[] { new Portfolio() }.AsQueryable());
 
@@ -257,7 +259,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(conflictResult.StatusCode, Is.EqualTo(409));
             }
 
-            repositoryMock.Verify(x => x.Remove(It.IsAny<int>()), Times.Never);
+            connectionStoreMock.Verify(x => x.Remove(It.IsAny<int>()), Times.Never);
         }
 
         [Test]
@@ -268,7 +270,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var existingConnection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = workTrackingSystem };
             existingConnection.Options.Add(new WorkTrackingSystemConnectionOption { Key = JiraWorkTrackingOptionNames.Url, Value = "https://old.example.com" });
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
             var subject = CreateSubject();
 
@@ -284,7 +286,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(existingConnection.Options.Single(o => o.Key == JiraWorkTrackingOptionNames.Username).Value, Is.EqualTo(enteredUrl));
             }
 
-            repositoryMock.Verify(x => x.Save());
+            connectionStoreMock.Verify(x => x.SaveChanges());
         }
 
         [Test]
@@ -293,7 +295,7 @@ namespace Lighthouse.Backend.Tests.API
             var existingConnection = new WorkTrackingSystemConnection { Name = "Connection" };
             existingConnection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "apiToken", Value = "OriginalEncryptedSecret", IsSecret = true });
             existingConnection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "normalOption", Value = "OldValue", IsSecret = false });
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
             var subject = CreateSubject();
 
@@ -316,8 +318,8 @@ namespace Lighthouse.Backend.Tests.API
                     Is.EqualTo("NewValue"));
             }
 
-            repositoryMock.Verify(x => x.Update(It.IsAny<WorkTrackingSystemConnection>()));
-            repositoryMock.Verify(x => x.Save());
+            connectionStoreMock.Verify(x => x.Update(It.IsAny<WorkTrackingSystemConnection>()));
+            connectionStoreMock.Verify(x => x.SaveChanges());
         }
 
         [Test]
@@ -325,7 +327,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var existingConnection = new WorkTrackingSystemConnection { Name = "Connection" };
             existingConnection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "apiToken", Value = "OriginalEncryptedSecret", IsSecret = true });
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
             var subject = CreateSubject();
 
@@ -343,8 +345,8 @@ namespace Lighthouse.Backend.Tests.API
                     Is.EqualTo("NewSecretValue"));
             }
 
-            repositoryMock.Verify(x => x.Update(It.IsAny<WorkTrackingSystemConnection>()));
-            repositoryMock.Verify(x => x.Save());
+            connectionStoreMock.Verify(x => x.Update(It.IsAny<WorkTrackingSystemConnection>()));
+            connectionStoreMock.Verify(x => x.SaveChanges());
         }
 
         [Test]
@@ -352,7 +354,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateWorkTrackingSystemConnection_ADefaultThisVersionCannotHoldYet_IsRefusedAndNothingIsStored()
         {
             var existingConnection = new WorkTrackingSystemConnection { Name = "Jira DC", WorkTrackingSystem = WorkTrackingSystems.Jira };
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
             var subject = CreateSubject();
             subject.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
             subject.ProblemDetailsFactory = new PlainProblemDetailsFactory();
@@ -383,7 +385,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(existingConnection.Name, Is.EqualTo("Jira DC"));
             }
 
-            repositoryMock.Verify(x => x.Save(), Times.Never);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Never);
         }
 
         [TestCase(9999, TestName = "UpdateWorkTrackingSystemConnection_ADefaultNamingAMadeUpField_IsRefusedAndNothingIsStored")]
@@ -397,8 +399,8 @@ namespace Lighthouse.Backend.Tests.API
             existingConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = CausedById, DisplayName = "Caused by", Reference = "customfield_10500" });
             var otherConnection = new WorkTrackingSystemConnection { Id = 13, Name = "Jira DC Treasury", WorkTrackingSystem = WorkTrackingSystems.Jira };
             otherConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 77, DisplayName = "Treasury Caused by", Reference = "customfield_10500" });
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
-            repositoryMock.Setup(x => x.GetById(13)).Returns(otherConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(13)).Returns(otherConnection);
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
             var subject = CreateSubject();
             subject.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
@@ -426,7 +428,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(existingConnection.ParentOverrideForTeams, Is.EqualTo(CausedById));
             }
 
-            repositoryMock.Verify(x => x.Save(), Times.Never);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Never);
         }
 
         [Test]
@@ -436,7 +438,7 @@ namespace Lighthouse.Backend.Tests.API
             const int CausedById = 5;
             var existingConnection = new WorkTrackingSystemConnection { Id = 12, Name = "Jira DC", WorkTrackingSystem = WorkTrackingSystems.Jira, ParentOverrideForPortfolios = CausedById };
             existingConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = CausedById, DisplayName = "Caused by", Reference = "customfield_10500" });
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
             var subject = CreateSubject();
             subject.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
@@ -462,14 +464,14 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(existingConnection.ParentOverrideForPortfolios, Is.EqualTo(CausedById));
             }
 
-            repositoryMock.Verify(x => x.Save(), Times.Never);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Never);
         }
 
         [Test]
         public async Task UpdateWorkTrackingSystemConnection_ACopyReadBeforeSomeoneElsesSave_IsRefusedAsStaleAndNothingIsStored()
         {
             var existingConnection = new WorkTrackingSystemConnection { Id = 12, Name = "Jira DC", WorkTrackingSystem = WorkTrackingSystems.Jira, ConcurrencyToken = Guid.NewGuid() };
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
             var subject = CreateSubject();
             var staleCopy = new WorkTrackingSystemConnectionDto { Id = 12, Name = "Renamed", ConcurrencyToken = Guid.NewGuid() };
 
@@ -481,7 +483,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(existingConnection.Name, Is.EqualTo("Jira DC"));
             }
 
-            repositoryMock.Verify(x => x.Save(), Times.Never);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Never);
         }
 
         [Test]
@@ -490,7 +492,7 @@ namespace Lighthouse.Backend.Tests.API
             const int CausedById = 5;
             var existingConnection = new WorkTrackingSystemConnection { Id = 12, Name = "Jira DC", WorkTrackingSystem = WorkTrackingSystems.Jira, ParentOverrideForTeams = CausedById };
             existingConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = CausedById, DisplayName = "Caused by", Reference = "customfield_10500" });
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
             var subject = CreateSubject();
             subject.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
             subject.ProblemDetailsFactory = new PlainProblemDetailsFactory();
@@ -508,7 +510,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(problem?.Detail, Is.EqualTo("\"Caused by\" cannot be removed. It is the Teams' Parent sources default. Nothing was saved."));
             }
 
-            repositoryMock.Verify(x => x.Save(), Times.Never);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Never);
         }
 
         [Test]
@@ -517,7 +519,7 @@ namespace Lighthouse.Backend.Tests.API
             var existingConnection = new WorkTrackingSystemConnection { Id = 12, Name = "Jira DC", WorkTrackingSystem = WorkTrackingSystems.Jira, ParentOverrideForTeams = 5 };
             existingConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 5, DisplayName = "Caused by", Reference = "customfield_10500" });
             existingConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 6, DisplayName = "Epic Link", Reference = "customfield_10008" });
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
             var subject = CreateSubject();
             var connectionDto = new WorkTrackingSystemConnectionDto
@@ -545,7 +547,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var existingConnection = new WorkTrackingSystemConnection { Id = 12, Name = "Jira DC", WorkTrackingSystem = WorkTrackingSystems.Jira };
             existingConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 6, DisplayName = "Story Points", Reference = "customfield_10016" });
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
             var subject = CreateSubject();
             var connectionDto = new WorkTrackingSystemConnectionDto
@@ -573,9 +575,9 @@ namespace Lighthouse.Backend.Tests.API
         public async Task UpdateWorkTrackingSystemConnection_TheTeamsDefaultNamesAFieldAddedInThisSave_StoresTheFieldFirstAndThenPointsTheDefaultAtIt()
         {
             var existingConnection = new WorkTrackingSystemConnection { Id = 12, Name = "Jira DC", WorkTrackingSystem = WorkTrackingSystems.Jira };
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
             var defaultAtEachSave = new List<int?>();
-            repositoryMock.Setup(x => x.Save()).Callback(() =>
+            connectionStoreMock.Setup(x => x.SaveChanges()).Callback(() =>
             {
                 existingConnection.AdditionalFieldDefinitions.ForEach(field => field.Id = field.Id == 0 ? StoredIdOfTheNewField : field.Id);
                 defaultAtEachSave.Add(existingConnection.ParentOverrideForTeams);
@@ -639,7 +641,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(existingConnection.ParentSourcesForTeams, Is.Null);
             }
 
-            repositoryMock.Verify(x => x.Save(), Times.Never);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Never);
         }
 
         [Test]
@@ -707,7 +709,7 @@ namespace Lighthouse.Backend.Tests.API
             const int StoredAs = 41;
             var (subject, existingConnection, save) = AJiraConnectionSaving(new ConnectionDefaultsDto { ParentOverrideForPortfolios = -2 });
             save.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinitionDto { Id = -2, DisplayName = "Epic Link", Reference = "customfield_10008" });
-            repositoryMock.Setup(x => x.Save()).Callback(() =>
+            connectionStoreMock.Setup(x => x.SaveChanges()).Callback(() =>
             {
                 foreach (var field in existingConnection.AdditionalFieldDefinitions.Where(field => field.Id <= 0))
                 {
@@ -729,7 +731,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var existingConnection = new WorkTrackingSystemConnection { Id = 12, Name = "Jira DC", WorkTrackingSystem = WorkTrackingSystems.Jira };
             existingConnection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = ACausedByField, DisplayName = "Caused by", Reference = "customfield_10500" });
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(existingConnection);
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
             var subject = CreateSubject();
             subject.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
@@ -743,7 +745,7 @@ namespace Lighthouse.Backend.Tests.API
         private WorkTrackingSystemConnectionController CreateSubject()
         {
             var units = new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object);
-            return new WorkTrackingSystemConnectionController(repositoryMock.Object, units, licenseServiceMock.Object, workTrackingConnectorFactoryMock.Object, new ConnectionSaveService(repositoryMock.Object, units, domainEventDispatcherMock.Object, Mock.Of<ITerminologyService>(), Mock.Of<ILogger<ConnectionSaveService>>()));
+            return new WorkTrackingSystemConnectionController(connectionReaderMock.Object, connectionStoreMock.Object, units, licenseServiceMock.Object, workTrackingConnectorFactoryMock.Object, new ConnectionSaveService(connectionReaderMock.Object, connectionStoreMock.Object, units, domainEventDispatcherMock.Object, Mock.Of<ITerminologyService>(), Mock.Of<ILogger<ConnectionSaveService>>()));
         }
     }
 }

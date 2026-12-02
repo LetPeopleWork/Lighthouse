@@ -3,7 +3,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
@@ -17,16 +17,16 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         private const int ConnectionId = 7;
 
         private Mock<IConnectionMappingStore> mappingStore = null!;
-        private Mock<IRepository<WorkTrackingSystemConnection>> connections = null!;
+        private Mock<IConnectionReader> connections = null!;
         private Mock<IOrganisationStructureStore> structureStore = null!;
 
         [SetUp]
         public void SetUp()
         {
             mappingStore = new Mock<IConnectionMappingStore>();
-            connections = new Mock<IRepository<WorkTrackingSystemConnection>>();
+            connections = new Mock<IConnectionReader>();
             structureStore = new Mock<IOrganisationStructureStore>();
-            connections.Setup(repository => repository.GetById(ConnectionId))
+            connections.Setup(reader => reader.Find(ConnectionId))
                 .Returns(new WorkTrackingSystemConnection { Id = ConnectionId, Name = "Our Jira", WorkTrackingSystem = WorkTrackingSystems.Jira });
         }
 

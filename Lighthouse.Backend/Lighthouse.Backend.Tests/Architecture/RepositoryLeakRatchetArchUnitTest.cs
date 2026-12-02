@@ -62,7 +62,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.API.TeamMetricsController",
             "Lighthouse.Backend.API.TeamsController",
             "Lighthouse.Backend.API.WizardsController",
-            "Lighthouse.Backend.API.WorkTrackingSystemConnectionController",
             "Lighthouse.Backend.API.WorkTrackingSystemConnectionsController",
         ];
 
@@ -109,7 +108,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void TheApi_DependsOnARepositoryOnlyInTheTypesOnTheList()
         {
-            Assert.That(ApiTypesThatDependOnARepository, Has.Length.EqualTo(15).And.Unique);
+            Assert.That(ApiTypesThatDependOnARepository, Has.Length.EqualTo(14).And.Unique);
 
             InlineBaseline.AssertMatches(
                 RepositoryDependentsIn(ProductionModule.Value, ApiNamespace),

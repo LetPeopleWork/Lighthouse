@@ -163,8 +163,15 @@ namespace Lighthouse.Backend.Tests.Architecture
                 || typeName.StartsWith(typeof(ParentSourceSelector).FullName + "+", StringComparison.Ordinal);
 
         // The OAuth and connection health services keep their own records (credentials, health verdicts) through a
-        // repository; they are not connectors and read no Feature. Each is named whole, with its compiler-made nested types.
-        private static readonly Type[] TheServicesThatKeepTheirOwnRecords = [typeof(OAuthService), typeof(ConnectionHealthService)];
+        // repository, and the connection reader and store are the connections' own adapters over the connection
+        // repository; none is a connector and none reads a Feature. Each is named whole, with its compiler-made nested types.
+        private static readonly Type[] TheServicesThatKeepTheirOwnRecords =
+        [
+            typeof(OAuthService),
+            typeof(ConnectionHealthService),
+            typeof(Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence.ConnectionReader),
+            typeof(Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence.ConnectionStore),
+        ];
 
         private static bool IsAServiceThatKeepsItsOwnRecords(string typeName)
             => Array.Exists(TheServicesThatKeepTheirOwnRecords, service => typeName == service.FullName

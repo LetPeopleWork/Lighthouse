@@ -5,6 +5,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -46,7 +47,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
 
         private static readonly string[] PortfoliosOwningCausedByInCreationOrder = ["Parent Override", "Dependency", "Size", "Feature Owner", "Estimation"];
 
-        private Mock<IRepository<WorkTrackingSystemConnection>> connectionRepositoryMock;
+        private Mock<IConnectionReader> connectionReaderMock;
+        private Mock<IConnectionStore> connectionStoreMock;
         private Mock<IRepository<Team>> teamRepositoryMock;
         private Mock<IRepository<Portfolio>> portfolioRepositoryMock;
         private Mock<IDomainEventDispatcher> domainEventDispatcherMock;
@@ -56,7 +58,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         [SetUp]
         public void Setup()
         {
-            connectionRepositoryMock = new Mock<IRepository<WorkTrackingSystemConnection>>();
+            connectionReaderMock = new Mock<IConnectionReader>();
+            connectionStoreMock = new Mock<IConnectionStore>();
             teamRepositoryMock = new Mock<IRepository<Team>>();
             portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
             domainEventDispatcherMock = new Mock<IDomainEventDispatcher>();
@@ -79,9 +82,9 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         {
             var token = Guid.NewGuid();
             var calls = new List<string>();
-            connectionRepositoryMock.Setup(x => x.ApplyConcurrencyTokenForEdit(It.IsAny<IConcurrencyTokenEntity>(), token))
+            connectionStoreMock.Setup(x => x.ApplyConcurrencyTokenForEdit(It.IsAny<IConcurrencyTokenEntity>(), token))
                 .Callback(() => calls.Add("token"));
-            connectionRepositoryMock.Setup(x => x.Save()).Callback(() => calls.Add("save")).Returns(Task.CompletedTask);
+            connectionStoreMock.Setup(x => x.SaveChanges()).Callback(() => calls.Add("save")).Returns(Task.CompletedTask);
             var subject = CreateSubjectForAConnectionWithOwnersHereAndElsewhere();
             var handle = await OpenTheOwnedConnection(subject);
 
@@ -93,8 +96,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
                 Assert.That(calls, Is.EqualTo(TokenThenSave));
             }
 
-            connectionRepositoryMock.Verify(x => x.Update(handle.Connection), Times.Once);
-            connectionRepositoryMock.Verify(x => x.ApplyConcurrencyTokenForEdit(handle.Connection, token), Times.Once);
+            connectionStoreMock.Verify(x => x.Update(handle.Connection), Times.Once);
+            connectionStoreMock.Verify(x => x.ApplyConcurrencyTokenForEdit(handle.Connection, token), Times.Once);
         }
 
         [Test]
@@ -105,8 +108,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
 
             await subject.Commit(handle, concurrencyToken: null, startUpdates: true, CancellationToken.None);
 
-            connectionRepositoryMock.Verify(x => x.Save(), Times.Once);
-            connectionRepositoryMock.Verify(x => x.ApplyConcurrencyTokenForEdit(It.IsAny<IConcurrencyTokenEntity>(), It.IsAny<Guid>()), Times.Never);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Once);
+            connectionStoreMock.Verify(x => x.ApplyConcurrencyTokenForEdit(It.IsAny<IConcurrencyTokenEntity>(), It.IsAny<Guid>()), Times.Never);
         }
 
         [Test]
@@ -139,7 +142,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
 
             await subject.Commit(handle, concurrencyToken: null, startUpdates: false, CancellationToken.None);
 
-            connectionRepositoryMock.Verify(x => x.Save(), Times.Once);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Once);
             VerifyNothingWasPublished();
         }
 
@@ -152,7 +155,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
 
             await subject.Commit(handle, concurrencyToken: null, startUpdates: true, CancellationToken.None);
 
-            connectionRepositoryMock.Verify(x => x.Save(), Times.Once);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Once);
             VerifyNothingWasPublished();
         }
 
@@ -170,7 +173,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
 
             await subject.Commit(handle, concurrencyToken: null, startUpdates: true, CancellationToken.None);
 
-            connectionRepositoryMock.Verify(x => x.Save(), Times.Once);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Once);
             VerifyNothingWasPublished();
         }
 
@@ -203,7 +206,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             var outcome = await subject.Commit(handle, concurrencyToken: null, startUpdates: true, CancellationToken.None);
 
             Assert.That(outcome.Refused, Is.False);
-            connectionRepositoryMock.Verify(x => x.Save(), Times.Once);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Once);
             loggerMock.Verify(
                 x => x.Log(
                     LogLevel.Error,
@@ -335,7 +338,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         {
             var log = new RecordingLogger<ConnectionSaveService>();
             var subject = CreateSubjectForAConnectionWithNamedTeams(log);
-            connectionRepositoryMock.Object.GetById(OwnedConnectionId)!.EstimationForTeams = new EstimationBundle(CausedById, "Sizes", true, ["S", "M"]);
+            connectionReaderMock.Object.Find(OwnedConnectionId)!.EstimationForTeams = new EstimationBundle(CausedById, "Sizes", true, ["S", "M"]);
             var handle = await OpenTheOwnedConnection(subject);
             handle.Connection.EstimationForTeams = new EstimationBundle(CausedById, "Sizes", true, ["S", "M", "L"]);
 
@@ -349,7 +352,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         {
             var log = new RecordingLogger<ConnectionSaveService>();
             var subject = CreateSubjectForAConnectionWithNamedTeams(log);
-            connectionRepositoryMock.Setup(x => x.Save()).ThrowsAsync(new DbUpdateConcurrencyException("another admin saved first"));
+            connectionStoreMock.Setup(x => x.SaveChanges()).ThrowsAsync(new DbUpdateConcurrencyException("another admin saved first"));
             var handle = await OpenTheOwnedConnection(subject);
             handle.Connection.ParentOverrideForTeams = CausedById;
             AddAField(handle);
@@ -373,7 +376,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             var epicLink = new AdditionalFieldDefinition { DisplayName = "Epic Link", Reference = "customfield_10008" };
             handle.Connection.AdditionalFieldDefinitions.Add(epicLink);
             handle.DefaultsAddedInThisSave[ConnectionDefaultSetting.ParentOverrideForTeams] = epicLink;
-            connectionRepositoryMock.Setup(x => x.Save()).Callback(() => epicLink.Id = StoredEpicLinkId).Returns(Task.CompletedTask);
+            connectionStoreMock.Setup(x => x.SaveChanges()).Callback(() => epicLink.Id = StoredEpicLinkId).Returns(Task.CompletedTask);
 
             await subject.Commit(handle, concurrencyToken: null, startUpdates: false, CancellationToken.None);
 
@@ -383,7 +386,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
                 Assert.That(log.Written(LogLevel.Information), Has.Count.EqualTo(1).And.Contains("Connection Connection changed the Teams' Parent sources default from none to Epic Link; 2 Teams follow it: Alpha, Bravo; no update queued; parent sources moved 2 Teams."));
             }
 
-            connectionRepositoryMock.Verify(x => x.Save(), Times.Exactly(2));
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Exactly(2));
         }
 
         [Test]
@@ -397,7 +400,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             handle.Connection.AdditionalFieldDefinitions.Add(epicLink);
             handle.DefaultsAddedInThisSave[ConnectionDefaultSetting.ParentOverrideForTeams] = epicLink;
             var failure = new InvalidOperationException("the database went away");
-            connectionRepositoryMock.SetupSequence(x => x.Save())
+            connectionStoreMock.SetupSequence(x => x.SaveChanges())
                 .Returns(() =>
                 {
                     epicLink.Id = StoredEpicLinkId;
@@ -458,7 +461,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         private InvalidOperationException GivenTheSecondSaveFails()
         {
             var failure = new InvalidOperationException("the database went away");
-            connectionRepositoryMock.SetupSequence(x => x.Save())
+            connectionStoreMock.SetupSequence(x => x.SaveChanges())
                 .Returns(Task.CompletedTask)
                 .ThrowsAsync(failure);
             return failure;
@@ -559,7 +562,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         {
             var log = new RecordingLogger<ConnectionSaveService>();
             var subject = CreateSubjectForAConnectionWithNamedTeams(log);
-            var portfolio = new Portfolio { Id = 7, Name = "Card Issuing", WorkTrackingSystemConnectionId = OwnedConnectionId, WorkTrackingSystemConnection = connectionRepositoryMock.Object.GetById(OwnedConnectionId)! };
+            var portfolio = new Portfolio { Id = 7, Name = "Card Issuing", WorkTrackingSystemConnectionId = OwnedConnectionId, WorkTrackingSystemConnection = connectionReaderMock.Object.Find(OwnedConnectionId)! };
             portfolioRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Portfolio, bool>>>()))
                 .Returns(() => new List<Portfolio> { portfolio }.AsQueryable());
             var handle = await OpenTheOwnedConnection(subject);
@@ -593,7 +596,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
                 Assert.That(outcome.FieldsInUse.Single().Owners, Is.EqualTo(TeamsOwningCausedByInCreationOrder));
             }
 
-            connectionRepositoryMock.Verify(x => x.Save(), Times.Never);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Never);
         }
 
         [Test]
@@ -621,7 +624,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
                 Assert.That(outcome.FieldsInUse.Single().Owners, Is.EqualTo(PortfoliosOwningCausedByInCreationOrder));
             }
 
-            connectionRepositoryMock.Verify(x => x.Save(), Times.Never);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Never);
         }
 
         [TestCase(1, TestName = "Commit_RemovingTheSecondFieldOfATeamsList_IsRefusedNamingTheTeam")]
@@ -646,7 +649,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
                 Assert.That(AdditionalFieldInUse.Refusal(outcome.FieldsInUse), Is.EqualTo("\"Caused by\" cannot be removed. Zulu uses it as its own. Nothing was saved."));
             }
 
-            connectionRepositoryMock.Verify(x => x.Save(), Times.Never);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Never);
         }
 
         [TestCase(1, TestName = "Commit_RemovingTheSecondFieldOfAPortfoliosList_IsRefusedNamingThePortfolio")]
@@ -671,7 +674,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
                 Assert.That(AdditionalFieldInUse.Refusal(outcome.FieldsInUse), Is.EqualTo("\"Caused by\" cannot be removed. Card Issuing uses it as its own. Nothing was saved."));
             }
 
-            connectionRepositoryMock.Verify(x => x.Save(), Times.Never);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Never);
         }
 
         [Test]
@@ -686,7 +689,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             var outcome = await subject.Commit(handle, null, startUpdates: false, CancellationToken.None);
 
             Assert.That(outcome.Refused, Is.False, "A Team back on the default holds no list of its own, so it no longer uses the field.");
-            connectionRepositoryMock.Verify(x => x.Save(), Times.Once);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Once);
         }
 
         [Test]
@@ -743,7 +746,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         public async Task Commit_RemovingTheFieldOnlyTheTeamsDefaultNames_IsRefusedNamingThatDefault()
         {
             var subject = CreateSubjectWithOwnersOfTheCausedByField([], []);
-            connectionRepositoryMock.Object.GetById(OwnedConnectionId)!.ParentOverrideForTeams = CausedById;
+            connectionReaderMock.Object.Find(OwnedConnectionId)!.ParentOverrideForTeams = CausedById;
             var handle = await OpenTheOwnedConnection(subject);
             handle.Connection.AdditionalFieldDefinitions.RemoveAll(field => field.Id == CausedById);
 
@@ -757,14 +760,14 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
                     "\"Caused by\" cannot be removed. It is the Teams' Parent sources default. Nothing was saved."));
             }
 
-            connectionRepositoryMock.Verify(x => x.Save(), Times.Never);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Never);
         }
 
         [Test]
         public async Task Commit_RemovingTheFieldThePortfoliosDefaultNames_IsRefusedNamingThatDefault()
         {
             var subject = CreateSubjectWithOwnersOfTheCausedByField([], []);
-            connectionRepositoryMock.Object.GetById(OwnedConnectionId)!.ParentOverrideForPortfolios = CausedById;
+            connectionReaderMock.Object.Find(OwnedConnectionId)!.ParentOverrideForPortfolios = CausedById;
             var handle = await OpenTheOwnedConnection(subject);
             handle.Connection.AdditionalFieldDefinitions.RemoveAll(field => field.Id == CausedById);
 
@@ -784,8 +787,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         {
             GivenThisInstanceCalls("Squad", "Squads", "Program", "Staff");
             var subject = CreateSubjectWithOwnersOfTheCausedByField([], []);
-            connectionRepositoryMock.Object.GetById(OwnedConnectionId)!.ParentOverrideForTeams = CausedById;
-            connectionRepositoryMock.Object.GetById(OwnedConnectionId)!.ParentOverrideForPortfolios = CausedById;
+            connectionReaderMock.Object.Find(OwnedConnectionId)!.ParentOverrideForTeams = CausedById;
+            connectionReaderMock.Object.Find(OwnedConnectionId)!.ParentOverrideForPortfolios = CausedById;
             var handle = await OpenTheOwnedConnection(subject);
             handle.Connection.AdditionalFieldDefinitions.RemoveAll(field => field.Id == CausedById);
 
@@ -800,7 +803,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         {
             GivenThisInstanceCalls("Squad", "Squads", "Program", "Programs");
             var subject = CreateSubjectWithOwnersOfTheCausedByField([], []);
-            connectionRepositoryMock.Object.GetById(OwnedConnectionId)!.DependencyFieldForPortfolios = CausedById;
+            connectionReaderMock.Object.Find(OwnedConnectionId)!.DependencyFieldForPortfolios = CausedById;
             var handle = await OpenTheOwnedConnection(subject);
             handle.Connection.AdditionalFieldDefinitions.RemoveAll(field => field.Id == CausedById);
 
@@ -815,7 +818,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         {
             GivenThisInstanceCalls("Squad", "Squads", "Program", "Programs");
             var subject = CreateSubjectWithOwnersOfTheCausedByField([], []);
-            connectionRepositoryMock.Object.GetById(OwnedConnectionId)!.SizeEstimateFieldForPortfolios = CausedById;
+            connectionReaderMock.Object.Find(OwnedConnectionId)!.SizeEstimateFieldForPortfolios = CausedById;
             var handle = await OpenTheOwnedConnection(subject);
             handle.Connection.AdditionalFieldDefinitions.RemoveAll(field => field.Id == CausedById);
 
@@ -830,7 +833,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         {
             GivenThisInstanceCalls("Squad", "Squads", "Program", "Programs", feature: "Epic");
             var subject = CreateSubjectWithOwnersOfTheCausedByField([], []);
-            connectionRepositoryMock.Object.GetById(OwnedConnectionId)!.FeatureOwnerFieldForPortfolios = CausedById;
+            connectionReaderMock.Object.Find(OwnedConnectionId)!.FeatureOwnerFieldForPortfolios = CausedById;
             var handle = await OpenTheOwnedConnection(subject);
             handle.Connection.AdditionalFieldDefinitions.RemoveAll(field => field.Id == CausedById);
 
@@ -845,7 +848,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         {
             GivenThisInstanceCalls("Squad", "Squads", "Program", "Programs");
             var subject = CreateSubjectWithOwnersOfTheCausedByField([], []);
-            connectionRepositoryMock.Object.GetById(OwnedConnectionId)!.EstimationForPortfolios = new EstimationBundle(CausedById, "Points", false, []);
+            connectionReaderMock.Object.Find(OwnedConnectionId)!.EstimationForPortfolios = new EstimationBundle(CausedById, "Points", false, []);
             var handle = await OpenTheOwnedConnection(subject);
             handle.Connection.AdditionalFieldDefinitions.RemoveAll(field => field.Id == CausedById);
 
@@ -929,7 +932,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         {
             var connection = new WorkTrackingSystemConnection { Id = OwnedConnectionId, Name = "Connection", ParentOverrideForTeams = defaultBeforeSave };
             connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = CausedById, DisplayName = "Caused by", Reference = "customfield_10500" });
-            connectionRepositoryMock.Setup(x => x.GetById(OwnedConnectionId)).Returns(connection);
+            connectionReaderMock.Setup(x => x.Find(OwnedConnectionId)).Returns(connection);
 
             var teams = teamsOnTheConnection ??
             [
@@ -946,13 +949,13 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             teamRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Team, bool>>>()))
                 .Returns((Expression<Func<Team, bool>> predicate) => teams.AsQueryable().Where(predicate));
 
-            return new(connectionRepositoryMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object), domainEventDispatcherMock.Object, terminologyServiceMock.Object, log);
+            return new(connectionReaderMock.Object, connectionStoreMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object), domainEventDispatcherMock.Object, terminologyServiceMock.Object, log);
         }
 
         private WorkTrackingSystemConnection GivenTheOwnedConnection()
         {
             var connection = new WorkTrackingSystemConnection { Id = OwnedConnectionId, Name = "Connection" };
-            connectionRepositoryMock.Setup(x => x.GetById(OwnedConnectionId)).Returns(connection);
+            connectionReaderMock.Setup(x => x.Find(OwnedConnectionId)).Returns(connection);
             return connection;
         }
 
@@ -1019,7 +1022,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
                 .Callback<ConnectionFetchShapeChanged, CancellationToken>((change, _) => published.Add(change))
                 .Returns(Task.CompletedTask);
             var log = new RecordingLogger<ConnectionSaveService>();
-            var subject = new ConnectionSaveService(connectionRepositoryMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object), domainEventDispatcherMock.Object, terminologyServiceMock.Object, log);
+            var subject = new ConnectionSaveService(connectionReaderMock.Object, connectionStoreMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object), domainEventDispatcherMock.Object, terminologyServiceMock.Object, log);
             var handle = await OpenTheOwnedConnection(subject);
             switch (which)
             {
@@ -1053,7 +1056,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         {
             var log = new RecordingLogger<ConnectionSaveService>();
             var subject = CreateSubjectForAConnectionWithNamedTeams(log);
-            var connection = connectionRepositoryMock.Object.GetById(OwnedConnectionId)!;
+            var connection = connectionReaderMock.Object.Find(OwnedConnectionId)!;
             var owningPortfolio = new Portfolio { Id = 8, Name = "Merchant Onboarding", WorkTrackingSystemConnectionId = OwnedConnectionId, WorkTrackingSystemConnection = connection };
             owningPortfolio.OwnParentOverride(ParentLinkId);
             var portfolios = new List<Portfolio>
@@ -1108,7 +1111,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         public async Task Commit_ThePortfoliosDefaultLeftAsItWas_LogsNothingAndPublishesNothing()
         {
             var (subject, log, _) = AConnectionWithFollowingAndOwningTeamsAndPortfolios();
-            connectionRepositoryMock.Object.GetById(OwnedConnectionId)!.ParentOverrideForPortfolios = CausedById;
+            connectionReaderMock.Object.Find(OwnedConnectionId)!.ParentOverrideForPortfolios = CausedById;
             var handle = await OpenTheOwnedConnection(subject);
             handle.Connection.Name = "Renamed";
 
@@ -1122,7 +1125,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         public async Task Commit_ThePortfoliosDefaultCleared_LogsOneEntryNamingTheFieldItWas()
         {
             var (subject, log, _) = AConnectionWithFollowingAndOwningTeamsAndPortfolios();
-            connectionRepositoryMock.Object.GetById(OwnedConnectionId)!.ParentOverrideForPortfolios = CausedById;
+            connectionReaderMock.Object.Find(OwnedConnectionId)!.ParentOverrideForPortfolios = CausedById;
             var handle = await OpenTheOwnedConnection(subject);
             handle.Connection.ParentOverrideForPortfolios = null;
 
@@ -1140,7 +1143,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             var epicLink = new AdditionalFieldDefinition { DisplayName = "Epic Link", Reference = "customfield_10008" };
             handle.Connection.AdditionalFieldDefinitions.Add(epicLink);
             handle.DefaultsAddedInThisSave[ConnectionDefaultSetting.ParentOverrideForPortfolios] = epicLink;
-            connectionRepositoryMock.Setup(x => x.Save()).Callback(() => epicLink.Id = StoredEpicLinkId).Returns(Task.CompletedTask);
+            connectionStoreMock.Setup(x => x.SaveChanges()).Callback(() => epicLink.Id = StoredEpicLinkId).Returns(Task.CompletedTask);
 
             await subject.Commit(handle, concurrencyToken: null, startUpdates: false, CancellationToken.None);
 
@@ -1168,6 +1171,6 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
                 Times.Never);
 
         private ConnectionSaveService CreateSubject()
-            => new(connectionRepositoryMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object), domainEventDispatcherMock.Object, terminologyServiceMock.Object, loggerMock.Object);
+            => new(connectionReaderMock.Object, connectionStoreMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object), domainEventDispatcherMock.Object, terminologyServiceMock.Object, loggerMock.Object);
     }
 }

@@ -1,0 +1,19 @@
+using Lighthouse.Backend.Models;
+
+namespace Lighthouse.Backend.Modules.TrackerIntegration.Contracts
+{
+    /// <summary>
+    /// What a caller that also writes work tracking connections may do. Changes reach the database only when
+    /// <see cref="SaveChanges"/> is awaited; secrets are stored encrypted by that save.
+    /// </summary>
+    public interface IConnectionStore
+    {
+        void Update(WorkTrackingSystemConnection connection);
+
+        void Remove(int connectionId);
+
+        void ApplyConcurrencyTokenForEdit(IConcurrencyTokenEntity connection, Guid clientToken);
+
+        Task SaveChanges();
+    }
+}

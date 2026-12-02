@@ -4,7 +4,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.Platform.DomainEvents;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 {
@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
     /// </summary>
     public sealed class ConnectionMappingAdministrationService(
         IConnectionMappingStore mappingStore,
-        IRepository<WorkTrackingSystemConnection> connectionRepository,
+        IConnectionReader connections,
         IOrganisationStructureStore structureStore,
         IUnitReader unitReader,
         IUnitStore unitStore,
@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
     {
         public async Task<MappingRead> Read(int connectionId)
         {
-            var connection = connectionRepository.GetById(connectionId);
+            var connection = connections.Find(connectionId);
             if (connection is null)
             {
                 return new MappingRead.ConnectionNotFound();
@@ -38,7 +38,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 
         public async Task<ReadersRead> ReadersOf(int connectionId, string level, string type)
         {
-            if (connectionRepository.GetById(connectionId) is null)
+            if (connections.Find(connectionId) is null)
             {
                 return new ReadersRead.ConnectionNotFound();
             }
@@ -105,7 +105,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             var source = await mappingStore.LoadForChange(sourceConnectionId, CancellationToken.None);
             var copy = target.Mapping.CopyFrom(source.Mapping, levels);
             var narrowings = NarrowingsOn(copy.Result, levels).Where(each => each.StopsReadingAType).ToList();
-            var tracker = connectionRepository.GetById(targetConnectionId)!.WorkTrackingSystem;
+            var tracker = connections.Find(targetConnectionId)!.WorkTrackingSystem;
 
             return new CopyPreviewRead.Found(new MappingCopyPreview(
                 targetConnectionId,
@@ -232,8 +232,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 
         private CopyRefusal CopyRefusalOf(int targetConnectionId, int sourceConnectionId)
         {
-            var target = connectionRepository.GetById(targetConnectionId);
-            var source = connectionRepository.GetById(sourceConnectionId);
+            var target = connections.Find(targetConnectionId);
+            var source = connections.Find(sourceConnectionId);
             if (target is null || source is null)
             {
                 return CopyRefusal.ConnectionNotFound;
@@ -257,7 +257,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 
         private void Narrow(IReadOnlyList<UnitNarrowing> rewritten, int connectionId)
         {
-            var tracker = connectionRepository.GetById(connectionId)!.WorkTrackingSystem;
+            var tracker = connections.Find(connectionId)!.WorkTrackingSystem;
             foreach (var narrowing in rewritten)
             {
                 WorkTrackingSystemOptionsOwner? tracked = narrowing.Id.IsTeam ? unitReader.FindTeam(narrowing.Id.Number) : unitReader.FindPortfolio(narrowing.Id.Number);
@@ -279,7 +279,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 
         private async Task<MappingWriteOutcome?> RefusalOf(int connectionId, LevelId level)
         {
-            var connection = connectionRepository.GetById(connectionId);
+            var connection = connections.Find(connectionId);
             if (connection is null)
             {
                 return new MappingWriteOutcome.ConnectionNotFound();

@@ -2,13 +2,13 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
 {
     public sealed class UnitItemTypes(
         IConnectionMappingStore mappingStore,
-        IRepository<WorkTrackingSystemConnection> connectionRepository,
+        IConnectionReader connections,
         IOrganisationStructureStore structureStore) : IUnitItemTypes
     {
         public Task<UnitSaveOutcome.ItemTypeNotMapped?> NarrowToItsLevel(WorkTrackingSystemOptionsOwner unit, CancellationToken cancellationToken)
@@ -26,7 +26,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             CancellationToken cancellationToken)
         {
             // An unknown connection is refused by the settings checks before any save; there is no list to narrow to.
-            var connection = connectionRepository.GetById(unit.WorkTrackingSystemConnectionId);
+            var connection = connections.Find(unit.WorkTrackingSystemConnectionId);
             if (connection is null)
             {
                 return null;

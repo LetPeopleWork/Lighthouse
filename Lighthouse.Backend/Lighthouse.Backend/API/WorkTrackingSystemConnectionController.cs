@@ -25,7 +25,8 @@ namespace Lighthouse.Backend.API
     // connection, behind one route. Splitting it would put that route in two controllers.
 #pragma warning disable S6960
     public class WorkTrackingSystemConnectionController(
-        IRepository<WorkTrackingSystemConnection> repository,
+        IConnectionReader connectionReader,
+        IConnectionStore connectionStore,
         IUnitReader unitReader,
         ILicenseService licenseService,
         IWorkTrackingConnectorFactory workTrackingConnectorFactory,
@@ -37,7 +38,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public async Task<ActionResult<WorkTrackingSystemConnectionDto>> GetWorkTrackingSystemConnection(int workTrackingSystemConnectionId)
         {
-            return await this.GetEntityByIdAnExecuteAction(repository, workTrackingSystemConnectionId, async connection =>
+            return await this.GetEntityByIdAnExecuteAction(connectionReader, workTrackingSystemConnectionId, async connection =>
             {
                 await EnsurePredefinedAdditionalFieldsRegistered(connection);
                 return new WorkTrackingSystemConnectionDto(connection);
@@ -81,8 +82,8 @@ namespace Lighthouse.Backend.API
                 return;
             }
 
-            repository.Update(connection);
-            await repository.Save();
+            connectionStore.Update(connection);
+            await connectionStore.SaveChanges();
         }
 
         [HttpPut]
@@ -160,7 +161,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public async Task<ActionResult> DeleteWorkTrackingSystemConnectionAsync(int workTrackingSystemConnectionId)
         {
-            if (!repository.Exists(workTrackingSystemConnectionId))
+            if (!connectionReader.Exists(workTrackingSystemConnectionId))
             {
                 return NotFound();
             }
@@ -170,8 +171,8 @@ namespace Lighthouse.Backend.API
                 return Conflict("Cannot delete this connection because it is currently used by one or more teams or portfolios.");
             }
 
-            repository.Remove(workTrackingSystemConnectionId);
-            await repository.Save();
+            connectionStore.Remove(workTrackingSystemConnectionId);
+            await connectionStore.SaveChanges();
 
             return Ok();
         }
