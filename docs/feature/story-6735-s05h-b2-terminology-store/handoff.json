@@ -1,27 +1,772 @@
 {
 "counters": {
-"F": 17,
+"C": 1,
+"D": 9,
+"F": 130,
+"K": 7,
+"L": 4,
 "P": 3,
-"S": 1
+"S": 1,
+"T": 1,
+"Y": 4
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"constraints": [
+{
+"id": "K1",
+"text": "F27"
+},
+{
+"id": "K2",
+"text": "F28"
+},
+{
+"id": "K3",
+"text": "F29"
+},
+{
+"id": "K4",
+"text": "F10"
+},
+{
+"id": "K5",
+"text": "F11"
+},
+{
+"id": "K6",
+"text": "F12"
+},
+{
+"id": "K7",
+"text": "F13"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F18"
+},
+{
+"id": "D2",
+"text": "F19"
+},
+{
+"id": "D3",
+"text": "F20"
+},
+{
+"id": "D4",
+"text": "F21"
+},
+{
+"id": "D5",
+"text": "F22"
+},
+{
+"id": "D6",
+"text": "F23"
+},
+{
+"id": "D7",
+"text": "F24"
+},
+{
+"id": "D8",
+"text": "F25"
+},
+{
+"id": "D9",
+"text": "F26"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/TerminologyPortsArchUnitTest.cs",
+"public_oracle": {
+"expected": "F31",
+"falsifier": "F32",
+"promises": [
+"P1",
+"P2",
+"P3"
+],
+"stimulus": "F30"
+},
+"records": {
+"agreement": [
+{
+"contract": "ITerminologyStore: terminology rows read and written through the scoped LighthouseAppContext",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/TerminologyStore.cs:1",
+"party": "Producer",
+"reason": "F64"
+},
+{
+"contract": "ITerminologyStore: terminology rows read and written through the scoped LighthouseAppContext",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/TerminologyService.cs:17",
+"party": "Consumer",
+"reason": "F65"
+},
+{
+"contract": "ITerminologyStore: terminology rows read and written through the scoped LighthouseAppContext",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelTerminologyRows.cs:11",
+"party": "Consumer",
+"reason": "F66"
+},
+{
+"contract": "Level write commits the changed terminology rows in the structure save",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs:9",
+"party": "Producer",
+"reason": "F67"
+},
+{
+"contract": "Level write commits the changed terminology rows in the structure save",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs:15",
+"party": "Consumer",
+"reason": "F68"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~TerminologyPortsArchUnitTest\"",
+"id": "T1",
+"obligation": "F130",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/TerminologyPortsArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F73",
+"driven_ports": [
+"F72"
+],
+"driving_port": "F71"
+},
+"claims": [
+{
+"admitted_input": "F97",
+"bypass": "F99",
+"constructor": "AddScoped<ITerminologyStore, TerminologyStore>() in OrganisationSetupModule; no IRepository<TerminologyEntry> registration",
+"consumer": "TerminologyService, LevelTerminologyRows",
+"harm": "F96",
+"id": "C1",
+"owner": "TerminologyPortsArchUnitTest",
+"proposition": "F95",
+"public_observation": "F98"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F104",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F103"
+},
+{
+"axis": "Inhabitation",
+"basis": "F106",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F105"
+},
+{
+"axis": "PublicReachability",
+"basis": "F108",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F107"
+},
+{
+"axis": "Liveness",
+"basis": "F110",
+"design": "Pass",
+"runtime": "Indeterminate",
+"subject": "F109"
+}
+],
+"equality": [
+{
+"definition": "F80",
+"under": "GetAll and stored rows"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/TerminologyService.cs:17",
+"reason": "F43"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelTerminologyRows.cs:11",
+"reason": "F44"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:19",
+"reason": "F45"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1287",
+"reason": "F46"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/TerminologyRepository.cs:6",
+"reason": "F47"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Seeding/TerminologySeeder.cs:8",
+"reason": "F48"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs:15",
+"reason": "F49"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAddBack.cs:11",
+"reason": "F50"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/ITerminologyService.cs:1",
+"reason": "F51"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/TerminologyServiceTest.cs:16",
+"reason": "F52"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelAboveBeforeTheUpgradeTest.cs:19",
+"reason": "F53"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelAdministrationServiceTest.cs:19",
+"reason": "F54"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigratorTest.cs:59",
+"reason": "F54"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LevelsShownTest.cs:37",
+"reason": "F55"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs:352",
+"reason": "F56"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs:365",
+"reason": "F56"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs:580",
+"reason": "F57"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs:288",
+"reason": "F58"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/TwoLevelsFromTerminologyTest.cs:350",
+"reason": "F56"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:271",
+"reason": "F56"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitServicesAsTheProductBuildsThem.cs:57",
+"reason": "F56"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortGivensGuardTest.cs:47",
+"reason": "F59"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupMembership.cs:88",
+"reason": "F60"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "build",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj:1",
+"reason": "F61"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/ITerminologyStore.cs:1",
+"reason": "F62"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/TerminologyStore.cs:1",
+"reason": "F63"
+}
+],
+"laws": [
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/TerminologyStoreTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TerminologyStoreParityOnBothProvidersTests.cs"
+],
+"id": "L1",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "TerminologyStore",
+"statement": "F81",
+"treatment": {
+"cases": [
+"F82",
+"F83",
+"F84"
+],
+"kind": "Finite",
+"reason": "F85"
+}
+},
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/TerminologyStoreTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TerminologyStoreParityOnBothProvidersTests.cs"
+],
+"id": "L2",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "TerminologyStore",
+"statement": "F86",
+"treatment": {
+"cases": [
+"F87",
+"F88"
+],
+"kind": "Finite",
+"reason": "F85"
+}
+},
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TerminologyStoreParityOnBothProvidersTests.cs"
+],
+"id": "L3",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "TerminologyStore",
+"statement": "F89",
+"treatment": {
+"cases": [
+"F90",
+"F91"
+],
+"kind": "Finite",
+"reason": "F85"
+}
+},
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs"
+],
+"id": "L4",
+"kind": "Refinement",
+"layer": "Application",
+"owner": "LevelTerminologyRows",
+"statement": "F92",
+"treatment": {
+"cases": [
+"F93",
+"F94"
+],
+"kind": "Finite",
+"reason": "F85"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F69"
+},
+{
+"analysis": "contract_tests",
+"reason": "F70"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F75",
+"description": "F74",
+"result_type": "IEnumerable<TerminologyEntry>"
+},
+{
+"cannot_distinguish": "F77",
+"description": "F76",
+"result_type": "IReadOnlyList<string> of type names"
+},
+{
+"cannot_distinguish": "F79",
+"description": "F78",
+"result_type": "list of command texts"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IAppSettingStore.cs:6",
+"reason": "F33",
+"symbol": "IAppSettingStore"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/AppSettingStore.cs:7",
+"reason": "F34",
+"symbol": "AppSettingStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/ITerminologyStore.cs:1",
+"reason": "F35",
+"symbol": "ITerminologyStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/TerminologyStore.cs:1",
+"reason": "F36",
+"symbol": "TerminologyStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/TerminologyService.cs:17",
+"reason": "F37",
+"symbol": "TerminologyService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelTerminologyRows.cs:11",
+"reason": "F38",
+"symbol": "LevelTerminologyRows"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs:26",
+"reason": "F39",
+"symbol": "TypesDependingOnRepository"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/TerminologyRepository.cs:6",
+"reason": "F40",
+"symbol": "TerminologyRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:19",
+"reason": "F41",
+"symbol": "OrganisationSetupModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1287",
+"reason": "F42",
+"symbol": "Program"
+}
+],
+"risks": [
+{
+"allowed": "F113",
+"forbidden": "F114",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "crafter",
+"preserved": "F112",
+"residue": "F115",
+"source": "F111"
+},
+{
+"allowed": "F118",
+"forbidden": "F119",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "TerminologyStore",
+"preserved": "F117",
+"residue": "F120",
+"source": "F116"
+},
+{
+"allowed": "F113",
+"forbidden": "F123",
+"id": "Y3",
+"kind": "SinglePointOfFailure",
+"owner": "TerminologyPortsArchUnitTest",
+"preserved": "F122",
+"residue": "F124",
+"source": "F121"
+},
+{
+"allowed": "F127",
+"forbidden": "F128",
+"id": "Y4",
+"kind": "Bypass",
+"owner": "crafter",
+"preserved": "F126",
+"residue": "F129",
+"source": "F125"
+}
+],
+"states": [
+{
+"kind": "Excluded",
+"owner": "TerminologyPortsArchUnitTest",
+"state": "F100"
+},
+{
+"kind": "Admitted",
+"owner": "OrganisationSetupModule",
+"state": "F101"
+},
+{
+"kind": "Unknown",
+"owner": "maintainer",
+"state": "F102"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/TerminologyStoreTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TerminologyStoreParityOnBothProvidersTests.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/TerminologyServiceTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelAboveBeforeTheUpgradeTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelAdministrationServiceTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigratorTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LevelsShownTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/TwoLevelsFromTerminologyTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitServicesAsTheProductBuildsThem.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/ITerminologyStore.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/TerminologyStore.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/TerminologyService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelTerminologyRows.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/TerminologyRepository.cs"
+}
+],
+"verification": [
+"systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~TerminologyPortsArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~TerminologyStoreTest|FullyQualifiedName~TerminologyServiceTest|FullyQualifiedName~LevelAboveBeforeTheUpgradeTest|FullyQualifiedName~LevelAdministrationServiceTest|FullyQualifiedName~OrganisationStructureMigratorTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~TerminologyStoreParityOnBothProvidersTests|FullyQualifiedName~RenameLevelTest|FullyQualifiedName~RemoveLevelAboveTest|FullyQualifiedName~LevelsShownTest\""
+]
+}
+}
 },
 "facts": {
 "F1": "S05h #6735 feature B2: the callers of the terminology table (TerminologyService, and LevelTerminologyRows, which Epic 6474 feature C added) stop injecting IRepository<TerminologyEntry> and depend on a named, role-specific port with only the members they use; behaviour unchanged. One slice. Design row B2 of docs/feature/story-6735-s05h-small-table-ports/feature-delta.md, re-checked against Epic 6474 feature C.",
 "F10": "One slice only: B2 is the only part of Story 6735 that remains. DISCUSS was settled at Story level (maintainer decisions of 2026-11-29 and 2026-11-30).",
+"F100": "A production caller holding IRepository<TerminologyEntry> outside the composition root and persistence adapters",
+"F101": "Any caller holding ITerminologyStore, and TerminologySeeder holding the context directly",
+"F102": "Production code that reaches TerminologyEntries through LighthouseAppContext directly, which the rule does not see",
+"F103": "Terminology callers reach the table only through ITerminologyStore",
+"F104": "Excluded state is observed by the architecture rule on production IL; checked by the oracle, not a formal checker.",
+"F105": "TerminologyService.UpdateTerminology and GetAll through ITerminologyStore",
+"F106": "Entries -> TerminologyService -> TerminologyStore.FindByKey/Save -> ITerminologyService; existing TerminologyServiceTest cases exercise each.",
+"F107": "Level write reaches the terminology rows through ITerminologyStore",
+"F108": "ILevelAdministration -> LevelAdministrationService -> LevelTerminologyRows.Follow -> ITerminologyStore.FindByKey -> scoped context -> OrganisationStructureStore.SaveIfUnchanged; RenameLevelTest drives it through the service port.",
+"F109": "Terminology store operations",
 "F11": "Ports are named after what the caller does: a port that only reads is a Reader, one that also writes is a Store.",
+"F110": "No liveness claim: every operation is a synchronous request-scoped call with no wait, retry or background step.",
+"F111": "Assumption: both stores share one scoped LighthouseAppContext. Negated: a second context for the terminology store.",
+"F112": "Rows changed by LevelTerminologyRows are committed with the level write.",
+"F113": "None.",
+"F114": "A level renamed while its terminology rows stay unchanged in the database.",
+"F115": "A future registration giving the store another context; RenameLevelTest and RemoveLevelAboveTest read rows from a fresh scope and would fail.",
+"F116": "Assumption: AllById may order in the database. Negated: a provider that orders differently.",
+"F117": "Id order for GetAll.",
+"F118": "None; Id is an integer key.",
+"F119": "Rows answered in another order on Postgres.",
 "F12": "Reads stay tracked and run in the database.",
+"F120": "None beyond the parity test over both providers.",
+"F121": "The architecture rule IL scan of the production module is the only guard of the closed door.",
+"F122": "A new generic repository caller is refused.",
+"F123": "A caller passes unseen.",
+"F124": "Context-direct access is not seen (Unknown state); the bystander control proves the rule pairs the table with the repository.",
+"F125": "Second stressor set: DbContext resolved directly, a stale list from a port mock, a second Save in one scope, two TerminologyService instances in one scope.",
+"F126": "Same rows, same order.",
+"F127": "A second Save writes no extra rows.",
+"F128": "A duplicate row, a lost update.",
+"F129": "Walked, not executed: none adds a write path; Save is SaveChangesAsync on the shared context as before.",
 "F13": "LevelTerminologyRows is in scope because it is a second caller of the same table.",
+"F130": "No production type outside the composition root and the persistence adapters depends on IRepository<TerminologyEntry>, with an empty exception list, and the rule names no bystander table.",
 "F14": "The maintainer opens the terminology callers and sees each one depend on a named port with only the members it uses; a new production use of the generic repository for this table is refused by a rule.",
 "F15": "not supplied",
 "F16": "A user works with terminology and levels exactly as before; nothing on screen, in the API or in usage data differs.",
 "F17": "The terminology table is reached by TerminologyService and LevelTerminologyRows only through a named, role-specific port, a rule refuses a new generic-repository caller, and terminology answers, writes, level-row sync and database-side filtering on SQLite and Postgres are unchanged, with no change visible to any user.",
+"F18": "Port ITerminologyStore in Modules/OrganisationSetup/Application, a Store because TerminologyService also writes. Members only what callers use: IReadOnlyList<TerminologyEntry> AllById() (all rows, tracked, ordered by Id in the database), TerminologyEntry? FindByKey(string key) (tracked, single row, Key condition sent to the database, same SingleOrDefault semantics as before), Task Save(). One interface, not a Reader plus a Store: the only member LevelTerminologyRows does not call is Save, and a second interface would hold one member.",
+"F19": "Adapter TerminologyStore in Modules/OrganisationSetup/Adapters/Persistence over LighthouseAppContext.TerminologyEntries, registered scoped in AddOrganisationSetup (beside ITerminologyService, which is registered there). LevelTerminologyRows (registered in AddOrganisationStructure) resolves it from the same scope. Both stores take the scope-shared LighthouseAppContext, so rows LevelTerminologyRows changes are tracked by that context and the structure store SaveIfUnchanged (SaveChangesAsync inside its transaction) commits them with the level write, as RepositoryBase did.",
 "F2": "The terminology table reaches its callers only through a named port, guarded by a rule that refuses a new generic-repository caller, which empties the last small table of Story 6735",
+"F20": "TerminologyService and LevelTerminologyRows take ITerminologyStore instead of IRepository<TerminologyEntry>. Behaviour preserved: GetAll orders by Id, an unknown key in UpdateTerminology is ignored, Follow changes tracked rows and does not save, SeededLevelAbove reads all rows.",
+"F21": "TerminologyRepository and the IRepository<TerminologyEntry> registration in Program.cs are deleted. Evidence: git grep finds no consumer of IRepository<TerminologyEntry> in production beyond these two callers; TerminologySeeder takes LighthouseAppContext directly, so it is unaffected. Keeping the repository would leave the generic door open that the rule closes; features A and B removed their repositories the same way.",
+"F22": "Rule: new architecture test TerminologyPortsArchUnitTest in Architecture/SmallTablePorts, same shape as AppSettingPortsArchUnitTest: SmallTablePortsRule.TypesDependingOnRepository(production, typeof(TerminologyEntry)) is empty with an empty exceptions list, plus the bystander control. It reuses the rule unchanged. PortGivensGuardTest discovers I...Store ports by name, so ITerminologyStore is covered without a row. OrganisationSetupMembership lists no store ports (IAppSettingStore and IBlackoutPeriodStore have no rows), so the new port and adapter need no row there; this corrects the proposal.",
+"F23": "Paradigm object_oriented, read from the repository (CLAUDE.md, services with constructor-injected ports). Domain decisions stay with their owners: TerminologyWords (level words, SeededLevelAbove) and TerminologyEntry.ValueRendering; the store holds no decision, it is a persistence adapter. No application-service decision about one entry data is added.",
+"F24": "Formal verification: No model for the port move: no shared state beyond the scoped DbContext, no multi-step protocol, no crash window the move changes. The single load-bearing claim (a level write commits the rows LevelTerminologyRows changed) is a same-context claim checked by existing acceptance tests RenameLevelTest and RemoveLevelAboveTest plus a unit test, not by Quint, TLA+ or Agda. Liveness: no liveness claim, the operations are synchronous request-scoped calls with no waiting or retry. Property testing: the lookup law is finite (a key present, a key absent, the Id order) and is tested as examples and in the provider parity test; no broad generator is justified.",
+"F25": "Cross-layer algebra. Domain: unchanged, TerminologyEntry rows keyed by Key, ordered by Id. Application: ITerminologyStore outcomes are a row or null for FindByKey and an Id-ordered list for AllById; refusals stay in TerminologyUpdateOutcome. Adapter: the same LINQ condition runs as SQL on SQLite and Postgres; a database failure propagates as an exception as before. Infrastructure: no new timeout, replay or recovery behaviour; the unit of work stays the scoped context.",
+"F26": "Carriers: decisions stay in TerminologyService (application) and TerminologyWords (domain); effects in TerminologyStore (adapter); errors as before (TerminologyUpdateOutcome, exceptions); per-process state none. No usage-data event, DTO or route changes; the DEVOPS usage-data answer is N/A because no user sees any change.",
+"F27": "No behaviour change: same answers in Id order, same rows written, level rows in step with a level write, filtering lookups run in the database on SQLite and Postgres. No screen, API route, DTO or usage-data event added or changed. Reads stay tracked. The generic GetAllByPredicate protection and the other small tables are out of scope.",
+"F28": "No input bound is added or changed: Key and Value keep their stored lengths and nullability; FindByKey accepts any string and answers null for an unknown key, as GetByPredicate did.",
+"F29": "Test budgets are the defaults: unit and architecture tests within the per-test budget, the parity test is one Postgres container test as its siblings; the feature adds no infrastructure suite and requests no derogation. Architecture classes run under systemd-run --user --scope -p MemoryMax=14G.",
 "F3": "P1: The terminology callers (TerminologyService and LevelTerminologyRows) each depend on a named, role-specific port with only the members they use. A rule refuses any new production dependency on the generic repository of TerminologyEntry outside the composition root and the persistence adapters.",
+"F30": "Run TerminologyPortsArchUnitTest through dotnet test: the rule scans the production assembly IL for types outside the composition root and persistence adapters that depend on IRepository<TerminologyEntry>; the adapter and parity tests call ITerminologyStore.FindByKey and AllById on SQLite and Postgres.",
+"F31": "The dependent list is empty (today it names TerminologyService and LevelTerminologyRows), the bystander control stays empty, FindByKey and AllById answer as the laws state, and the lookup SQL carries the key condition.",
+"F32": "A production type that takes IRepository<TerminologyEntry> is named by the rule; a FindByKey that reads the whole table or an AllById out of Id order fails the adapter and parity tests; a level rename leaving the rows unchanged fails RenameLevelTest.",
+"F33": "Sibling Store port: its placement, naming and scoped registration are the pattern. It is a different table, so it cannot own terminology rows.",
+"F34": "Sibling adapter over LighthouseAppContext: shape for TerminologyStore. Its table is app settings, so it cannot own terminology rows.",
+"F35": "No port owns the terminology table; the only access is IRepository<TerminologyEntry>, a whole-table generic door. Use the Store port named for the role.",
+"F36": "The adapter that implements the new port; TerminologyRepository is the generic repository being removed and cannot implement a role port without keeping the generic door.",
+"F37": "Owns the terminology answers and updates; only its dependency changes from the repository to the port.",
+"F38": "Owns keeping the level rows in step; only its dependency changes.",
+"F39": "The rule already pairs the generic repository with a named table and exempts the composition root and persistence adapters; used unchanged with typeof(TerminologyEntry).",
 "F4": "P2: Behaviour is unchanged: the same terminology answers in the same order (Id), the same rows are written, the level rows stay in step with a level write, and every lookup that filters sends its condition to the database on SQLite and Postgres.",
+"F40": "Replaced by TerminologyStore; no production consumer remains once the two callers move.",
+"F41": "Owns the module registrations; gains one scoped registration beside the sibling stores.",
+"F42": "Composition root; loses the generic terminology repository registration.",
+"F43": "Constructor takes ITerminologyStore; GetAll uses AllById, UpdateTerminology uses FindByKey and Save.",
+"F44": "Constructor takes ITerminologyStore; Follow uses FindByKey, SeededLevelAbove uses AllById.",
+"F45": "Registers ITerminologyStore as TerminologyStore scoped in AddOrganisationSetup.",
+"F46": "Removes the IRepository<TerminologyEntry> registration; nothing resolves it afterwards.",
+"F47": "File is deleted.",
+"F48": "Takes LighthouseAppContext directly, not the repository.",
+"F49": "Takes LevelTerminologyRows; its public members are unchanged and the structure save still commits the rows through the shared scoped context.",
 "F5": "P3: No user sees any change: no screen, API route, DTO or usage-data event is added or changed.",
+"F50": "Takes LevelTerminologyRows; unchanged.",
+"F51": "Public service port and API controller consumer unchanged.",
+"F52": "Mocks IRepository<TerminologyEntry>; moves to ITerminologyStore with the same cases.",
+"F53": "Mocks the repository for LevelTerminologyRows; moves to the port.",
+"F54": "Builds LevelTerminologyRows over a repository mock; moves to a port mock.",
+"F55": "Registers the repository and reads rows through it (line 136); registers ITerminologyStore and reads through it.",
+"F56": "Registers the repository; registers ITerminologyStore.",
+"F57": "Reads rows through the repository; reads through ITerminologyStore.AllById.",
+"F58": "Registers and reads the repository (lines 319, 435); moves to ITerminologyStore.",
+"F59": "Discovers I...Store ports by name; ITerminologyStore is covered without a row.",
 "F6": "The TerminologyEntry table, its two callers (TerminologyService and LevelTerminologyRows, added by Epic 6474 feature C), the named port, its EF adapter in Organisation set-up, its registration, the rule that refuses a new generic-repository caller, and the tests that name the old repository.",
+"F60": "Lists no store ports or adapters, so ITerminologyStore and TerminologyStore need no row; TerminologyService row stays.",
+"F61": "SDK-style project globs sources; new files need no manifest, lock or package change.",
+"F62": "New port file, consumed by TerminologyService and LevelTerminologyRows.",
+"F63": "New adapter file, registered in AddOrganisationSetup.",
+"F64": "New adapter implements the port over the scope-shared context.",
+"F65": "Moves from the repository to the port.",
+"F66": "Moves from the repository to the port; does not save, the structure store commits.",
+"F67": "SaveIfUnchanged calls SaveChangesAsync on the same scoped context, so rows tracked by TerminologyStore are written in that transaction.",
+"F68": "Calls LevelTerminologyRows.Follow then SaveIfUnchanged; same order, same context.",
+"F69": "Per touched file: TerminologyService.cs holds one type (TerminologyService), nothing moves; LevelTerminologyRows.cs holds one type, nothing moves; OrganisationSetupModule.cs holds one static class, nothing moves; Program.cs is a single top-level program, nothing moves; TerminologyRepository.cs holds one type and is deleted, not split; the two new files hold one type each. No file holds several types, and no preserving move makes the change easier.",
 "F7": "Any change to Terminology words, the terminology API or the terminology UI.",
+"F70": "Producer (TerminologyStore) and consumers (TerminologyService, LevelTerminologyRows) live in one deployable and change in one commit; no persisted or wire data outlives a producer version, because the table schema is untouched. The primary oracle and the adapter provider parity test cover the real adapter through the port.",
+"F71": "ITerminologyService (UpdateTerminology, GetAll) and ILevelAdministration, which drives LevelTerminologyRows",
+"F72": "ITerminologyStore (AllById, FindByKey, Save)",
+"F73": "Application (TerminologyService, LevelTerminologyRows) depends on the ITerminologyStore port in Application; TerminologyStore in Adapters/Persistence depends on Application and LighthouseAppContext; the composition root wires them; no Application type depends on IRepository<TerminologyEntry>.",
+"F74": "Terminology rows answered by TerminologyService.GetAll: Id order, level words answered from the structure.",
+"F75": "Whether the rows came from a repository or the store, or whether ordering ran in memory or the database.",
+"F76": "Which production types depend on IRepository<TerminologyEntry>.",
+"F77": "Runtime behaviour; it sees only IL dependencies.",
+"F78": "The SQL a FindByKey lookup sends, observed through a command-capturing interceptor on SQLite and Postgres.",
+"F79": "Query plans or timing.",
 "F8": "The other small tables, which features A and B of Story 6735 already moved.",
-"F9": "The generic GetAllByPredicate protection, which is later work in Epic 6507."
+"F80": "Two compositions are equal when GetAll gives the same sequence of (Id, Key, Description, DefaultValue, Value, NamesALevel) and the stored rows after the same updates hold the same Key and Value pairs.",
+"F81": "FindByKey(k) gives the single stored row whose Key is k, tracked so a change to it is written by the next save, and null when no row holds k.",
+"F82": "key held by a row",
+"F83": "key held by no row",
+"F84": "changed Value saved then read back",
+"F85": "Finite domain: a closed set of named cases, so examples are exhaustive; no broad generator is justified.",
+"F86": "AllById returns every stored row ordered by Id ascending, whatever the insertion order.",
+"F87": "rows inserted out of Id order",
+"F88": "empty table",
+"F89": "FindByKey sends its Key condition to the database and does not read the whole table, on SQLite and Postgres.",
+"F9": "The generic GetAllByPredicate protection, which is later work in Epic 6507.",
+"F90": "captured SELECT text holds the key as a WHERE parameter on SQLite",
+"F91": "same on Postgres",
+"F92": "A level write commits the rows LevelTerminologyRows changed in the same structure save.",
+"F93": "rename a level, then read rows through a fresh scope",
+"F94": "remove the level above, then read rows through a fresh scope",
+"F95": "No production type outside the composition root and persistence adapters can reach the terminology table through the generic repository.",
+"F96": "A caller reads or writes the whole table without a role-specific port, losing the database-side filtering guarantee.",
+"F97": "every type in the production assembly, including nested types",
+"F98": "SmallTablePortsRule.TypesDependingOnRepository(production, typeof(TerminologyEntry)) is empty",
+"F99": "Reflection, resolving LighthouseAppContext then Set<TerminologyEntry>(), and test assemblies are not seen by the rule."
 },
 "product": {
 "decisions": [

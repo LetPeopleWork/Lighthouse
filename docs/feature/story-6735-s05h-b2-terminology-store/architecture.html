@@ -1,0 +1,1249 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
+     this stylesheet; the nwave_ai page builder takes the same stack from
+     manifest.json. Both carriers are pinned by tests. */
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
+   so the chips stay aligned regardless of name length --- */
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
+   and the full row is a click away instead of a table to search */
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
+
+<h1>Architecture brief: story-6735-s05h-b2-terminology-store</h1>
+
+<h2>Paradigm</h2>
+
+<p>object_oriented</p>
+
+<h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Port ITerminologyStore in Modules/OrganisationSetup/Application, a Store because TerminologyService also writes. Members only what callers use: IReadOnlyList&lt;TerminologyEntry&gt; AllById() (all rows, tracked, ordered by Id in the database), TerminologyEntry? FindByKey(string key) (tracked, single row, Key condition sent to the database, same SingleOrDefault semantics as before), Task Save(). One interface, not a Reader plus a Store: the only member LevelTerminologyRows does not call is Save, and a second interface would hold one member.
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>Adapter TerminologyStore in Modules/OrganisationSetup/Adapters/Persistence over LighthouseAppContext.TerminologyEntries, registered scoped in AddOrganisationSetup (beside ITerminologyService, which is registered there). LevelTerminologyRows (registered in AddOrganisationStructure) resolves it from the same scope. Both stores take the scope-shared LighthouseAppContext, so rows LevelTerminologyRows changes are tracked by that context and the structure store SaveIfUnchanged (SaveChangesAsync inside its transaction) commits them with the level write, as RepositoryBase did.
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>TerminologyService and LevelTerminologyRows take ITerminologyStore instead of IRepository&lt;TerminologyEntry&gt;. Behaviour preserved: GetAll orders by Id, an unknown key in UpdateTerminology is ignored, Follow changes tracked rows and does not save, SeededLevelAbove reads all rows.
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>TerminologyRepository and the IRepository&lt;TerminologyEntry&gt; registration in Program.cs are deleted. Evidence: git grep finds no consumer of IRepository&lt;TerminologyEntry&gt; in production beyond these two callers; TerminologySeeder takes LighthouseAppContext directly, so it is unaffected. Keeping the repository would leave the generic door open that the rule closes; features A and B removed their repositories the same way.
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>Rule: new architecture test TerminologyPortsArchUnitTest in Architecture/SmallTablePorts, same shape as AppSettingPortsArchUnitTest: SmallTablePortsRule.TypesDependingOnRepository(production, typeof(TerminologyEntry)) is empty with an empty exceptions list, plus the bystander control. It reuses the rule unchanged. PortGivensGuardTest discovers I...Store ports by name, so ITerminologyStore is covered without a row. OrganisationSetupMembership lists no store ports (IAppSettingStore and IBlackoutPeriodStore have no rows), so the new port and adapter need no row there; this corrects the proposal.
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>Paradigm object_oriented, read from the repository (CLAUDE.md, services with constructor-injected ports). Domain decisions stay with their owners: TerminologyWords (level words, SeededLevelAbove) and TerminologyEntry.ValueRendering; the store holds no decision, it is a persistence adapter. No application-service decision about one entry data is added.
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>Formal verification: No model for the port move: no shared state beyond the scoped DbContext, no multi-step protocol, no crash window the move changes. The single load-bearing claim (a level write commits the rows LevelTerminologyRows changed) is a same-context claim checked by existing acceptance tests RenameLevelTest and RemoveLevelAboveTest plus a unit test, not by Quint, TLA+ or Agda. Liveness: no liveness claim, the operations are synchronous request-scoped calls with no waiting or retry. Property testing: the lookup law is finite (a key present, a key absent, the Id order) and is tested as examples and in the provider parity test; no broad generator is justified.
+</code></pre>
+
+<h4>D8</h4>
+
+<pre><code>Cross-layer algebra. Domain: unchanged, TerminologyEntry rows keyed by Key, ordered by Id. Application: ITerminologyStore outcomes are a row or null for FindByKey and an Id-ordered list for AllById; refusals stay in TerminologyUpdateOutcome. Adapter: the same LINQ condition runs as SQL on SQLite and Postgres; a database failure propagates as an exception as before. Infrastructure: no new timeout, replay or recovery behaviour; the unit of work stays the scoped context.
+</code></pre>
+
+<h4>D9</h4>
+
+<pre><code>Carriers: decisions stay in TerminologyService (application) and TerminologyWords (domain); effects in TerminologyStore (adapter); errors as before (TerminologyUpdateOutcome, exceptions); per-process state none. No usage-data event, DTO or route changes; the DEVOPS usage-data answer is N/A because no user sees any change.
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>No behaviour change: same answers in Id order, same rows written, level rows in step with a level write, filtering lookups run in the database on SQLite and Postgres. No screen, API route, DTO or usage-data event added or changed. Reads stay tracked. The generic GetAllByPredicate protection and the other small tables are out of scope.
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>No input bound is added or changed: Key and Value keep their stored lengths and nullability; FindByKey accepts any string and answers null for an unknown key, as GetByPredicate did.
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>Test budgets are the defaults: unit and architecture tests within the per-test budget, the parity test is one Postgres container test as its siblings; the feature adds no infrastructure suite and requests no derogation. Architecture classes run under systemd-run --user --scope -p MemoryMax=14G.
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>One slice only: B2 is the only part of Story 6735 that remains. DISCUSS was settled at Story level (maintainer decisions of 2026-11-29 and 2026-11-30).
+</code></pre>
+
+<h4>K5</h4>
+
+<pre><code>Ports are named after what the caller does: a port that only reads is a Reader, one that also writes is a Store.
+</code></pre>
+
+<h4>K6</h4>
+
+<pre><code>Reads stay tracked and run in the database.
+</code></pre>
+
+<h4>K7</h4>
+
+<pre><code>LevelTerminologyRows is in scope because it is a second caller of the same table.
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>None.</p>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>None.</p>
+
+<h3>Boundaries</h3>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<p>None.</p>
+
+<h3>Equality</h3>
+
+<p>None.</p>
+
+<h3>Constructors</h3>
+
+<p>None.</p>
+
+<h3>Laws</h3>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<p>None.</p>
+
+<h3>States</h3>
+
+<p>None.</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<p>None.</p>
+
+<h3>Architectural tests</h3>
+
+<p>None.</p>
+
+<h3>Contract tests</h3>
+
+<p>None.</p>
+
+<h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/ITerminologyStore.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/TerminologyStore.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/TerminologyService.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelTerminologyRows.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/TerminologyRepository.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/TerminologyPortsArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~TerminologyPortsArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~TerminologyStoreTest|FullyQualifiedName~TerminologyServiceTest|FullyQualifiedName~LevelAboveBeforeTheUpgradeTest|FullyQualifiedName~LevelAdministrationServiceTest|FullyQualifiedName~OrganisationStructureMigratorTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~TerminologyStoreParityOnBothProvidersTests|FullyQualifiedName~RenameLevelTest|FullyQualifiedName~RemoveLevelAboveTest|FullyQualifiedName~LevelsShownTest&quot;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/TerminologyStoreTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TerminologyStoreParityOnBothProvidersTests.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/TerminologyServiceTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelAboveBeforeTheUpgradeTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelAdministrationServiceTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigratorTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LevelsShownTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/TwoLevelsFromTerminologyTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitServicesAsTheProductBuildsThem.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Run TerminologyPortsArchUnitTest through dotnet test: the rule scans the production assembly IL for types outside the composition root and persistence adapters that depend on IRepository&lt;TerminologyEntry&gt;; the adapter and parity tests call ITerminologyStore.FindByKey and AllById on SQLite and Postgres.
+</code></pre>
+
+<pre><code>The dependent list is empty (today it names TerminologyService and LevelTerminologyRows), the bystander control stays empty, FindByKey and AllById answer as the laws state, and the lookup SQL carries the key condition.
+</code></pre>
+
+<pre><code>A production type that takes IRepository&lt;TerminologyEntry&gt; is named by the rule; a FindByKey that reads the whole table or an AllById out of Id order fails the adapter and parity tests; a level rename leaving the rows unchanged fails RenameLevelTest.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>IAppSettingStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IAppSettingStore.cs:6</p>
+
+<p>Reuse</p>
+
+<pre><code>Sibling Store port: its placement, naming and scoped registration are the pattern. It is a different table, so it cannot own terminology rows.
+</code></pre>
+
+<p>AppSettingStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/AppSettingStore.cs:7</p>
+
+<p>Reuse</p>
+
+<pre><code>Sibling adapter over LighthouseAppContext: shape for TerminologyStore. Its table is app settings, so it cannot own terminology rows.
+</code></pre>
+
+<p>ITerminologyStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/ITerminologyStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No port owns the terminology table; the only access is IRepository&lt;TerminologyEntry&gt;, a whole-table generic door. Use the Store port named for the role.
+</code></pre>
+
+<p>TerminologyStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/TerminologyStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>The adapter that implements the new port; TerminologyRepository is the generic repository being removed and cannot implement a role port without keeping the generic door.
+</code></pre>
+
+<p>TerminologyService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/TerminologyService.cs:17</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the terminology answers and updates; only its dependency changes from the repository to the port.
+</code></pre>
+
+<p>LevelTerminologyRows</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelTerminologyRows.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>Owns keeping the level rows in step; only its dependency changes.
+</code></pre>
+
+<p>TypesDependingOnRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs:26</p>
+
+<p>Reuse</p>
+
+<pre><code>The rule already pairs the generic repository with a named table and exempts the composition root and persistence adapters; used unchanged with typeof(TerminologyEntry).
+</code></pre>
+
+<p>TerminologyRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/TerminologyRepository.cs:6</p>
+
+<p>Replace</p>
+
+<pre><code>Replaced by TerminologyStore; no production consumer remains once the two callers move.
+</code></pre>
+
+<p>OrganisationSetupModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:19</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the module registrations; gains one scoped registration beside the sibling stores.
+</code></pre>
+
+<p>Program</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1287</p>
+
+<p>Extend</p>
+
+<pre><code>Composition root; loses the generic terminology repository registration.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/TerminologyService.cs:17</p>
+
+<p>Changed</p>
+
+<pre><code>Constructor takes ITerminologyStore; GetAll uses AllById, UpdateTerminology uses FindByKey and Save.
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelTerminologyRows.cs:11</p>
+
+<p>Changed</p>
+
+<pre><code>Constructor takes ITerminologyStore; Follow uses FindByKey, SeededLevelAbove uses AllById.
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:19</p>
+
+<p>Changed</p>
+
+<pre><code>Registers ITerminologyStore as TerminologyStore scoped in AddOrganisationSetup.
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1287</p>
+
+<p>Changed</p>
+
+<pre><code>Removes the IRepository&lt;TerminologyEntry&gt; registration; nothing resolves it afterwards.
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/TerminologyRepository.cs:6</p>
+
+<p>Changed</p>
+
+<pre><code>File is deleted.
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Seeding/TerminologySeeder.cs:8</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Takes LighthouseAppContext directly, not the repository.
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs:15</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Takes LevelTerminologyRows; its public members are unchanged and the structure save still commits the rows through the shared scoped context.
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAddBack.cs:11</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Takes LevelTerminologyRows; unchanged.
+</code></pre>
+
+<p>interface</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/ITerminologyService.cs:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Public service port and API controller consumer unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/TerminologyServiceTest.cs:16</p>
+
+<p>Migrated</p>
+
+<pre><code>Mocks IRepository&lt;TerminologyEntry&gt;; moves to ITerminologyStore with the same cases.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelAboveBeforeTheUpgradeTest.cs:19</p>
+
+<p>Migrated</p>
+
+<pre><code>Mocks the repository for LevelTerminologyRows; moves to the port.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelAdministrationServiceTest.cs:19</p>
+
+<p>Migrated</p>
+
+<pre><code>Builds LevelTerminologyRows over a repository mock; moves to a port mock.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Startup/OrganisationStructureMigratorTest.cs:59</p>
+
+<p>Migrated</p>
+
+<pre><code>Builds LevelTerminologyRows over a repository mock; moves to a port mock.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LevelsShownTest.cs:37</p>
+
+<p>Migrated</p>
+
+<pre><code>Registers the repository and reads rows through it (line 136); registers ITerminologyStore and reads through it.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs:352</p>
+
+<p>Migrated</p>
+
+<pre><code>Registers the repository; registers ITerminologyStore.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs:365</p>
+
+<p>Migrated</p>
+
+<pre><code>Registers the repository; registers ITerminologyStore.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs:580</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads rows through the repository; reads through ITerminologyStore.AllById.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs:288</p>
+
+<p>Migrated</p>
+
+<pre><code>Registers and reads the repository (lines 319, 435); moves to ITerminologyStore.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/TwoLevelsFromTerminologyTest.cs:350</p>
+
+<p>Migrated</p>
+
+<pre><code>Registers the repository; registers ITerminologyStore.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:271</p>
+
+<p>Migrated</p>
+
+<pre><code>Registers the repository; registers ITerminologyStore.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitServicesAsTheProductBuildsThem.cs:57</p>
+
+<p>Migrated</p>
+
+<pre><code>Registers the repository; registers ITerminologyStore.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortGivensGuardTest.cs:47</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Discovers I...Store ports by name; ITerminologyStore is covered without a row.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupMembership.cs:88</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Lists no store ports or adapters, so ITerminologyStore and TerminologyStore need no row; TerminologyService row stays.
+</code></pre>
+
+<p>build</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>SDK-style project globs sources; new files need no manifest, lock or package change.
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/ITerminologyStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New port file, consumed by TerminologyService and LevelTerminologyRows.
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/TerminologyStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New adapter file, registered in AddOrganisationSetup.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>ITerminologyStore: terminology rows read and written through the scoped LighthouseAppContext</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/TerminologyStore.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>New adapter implements the port over the scope-shared context.
+</code></pre>
+
+<p>ITerminologyStore: terminology rows read and written through the scoped LighthouseAppContext</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/TerminologyService.cs:17</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the repository to the port.
+</code></pre>
+
+<p>ITerminologyStore: terminology rows read and written through the scoped LighthouseAppContext</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelTerminologyRows.cs:11</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves from the repository to the port; does not save, the structure store commits.
+</code></pre>
+
+<p>Level write commits the changed terminology rows in the structure save</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/OrganisationStructureStore.cs:9</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>SaveIfUnchanged calls SaveChangesAsync on the same scoped context, so rows tracked by TerminologyStore are written in that transaction.
+</code></pre>
+
+<p>Level write commits the changed terminology rows in the structure save</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs:15</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Calls LevelTerminologyRows.Follow then SaveIfUnchanged; same order, same context.
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Per touched file: TerminologyService.cs holds one type (TerminologyService), nothing moves; LevelTerminologyRows.cs holds one type, nothing moves; OrganisationSetupModule.cs holds one static class, nothing moves; Program.cs is a single top-level program, nothing moves; TerminologyRepository.cs holds one type and is deleted, not split; the two new files hold one type each. No file holds several types, and no preserving move makes the change easier.
+</code></pre>
+
+<p>contract_tests</p>
+
+<pre><code>Producer (TerminologyStore) and consumers (TerminologyService, LevelTerminologyRows) live in one deployable and change in one commit; no persisted or wire data outlives a producer version, because the table schema is untouched. The primary oracle and the adapter provider parity test cover the real adapter through the port.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>ITerminologyService (UpdateTerminology, GetAll) and ILevelAdministration, which drives LevelTerminologyRows
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>ITerminologyStore (AllById, FindByKey, Save)
+</code></pre>
+
+<pre><code>Application (TerminologyService, LevelTerminologyRows) depends on the ITerminologyStore port in Application; TerminologyStore in Adapters/Persistence depends on Application and LighthouseAppContext; the composition root wires them; no Application type depends on IRepository&lt;TerminologyEntry&gt;.
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<pre><code>Terminology rows answered by TerminologyService.GetAll: Id order, level words answered from the structure.
+</code></pre>
+
+<p>IEnumerable&lt;TerminologyEntry&gt;</p>
+
+<pre><code>Whether the rows came from a repository or the store, or whether ordering ran in memory or the database.
+</code></pre>
+
+<pre><code>Which production types depend on IRepository&lt;TerminologyEntry&gt;.
+</code></pre>
+
+<p>IReadOnlyList&lt;string&gt; of type names</p>
+
+<pre><code>Runtime behaviour; it sees only IL dependencies.
+</code></pre>
+
+<pre><code>The SQL a FindByKey lookup sends, observed through a command-capturing interceptor on SQLite and Postgres.
+</code></pre>
+
+<p>list of command texts</p>
+
+<pre><code>Query plans or timing.
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>GetAll and stored rows</p>
+
+<pre><code>Two compositions are equal when GetAll gives the same sequence of (Id, Key, Description, DefaultValue, Value, NamesALevel) and the stored rows after the same updates hold the same Key and Value pairs.
+</code></pre>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<h6>L1</h6>
+
+<pre><code>FindByKey(k) gives the single stored row whose Key is k, tracked so a change to it is written by the next save, and null when no row holds k.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>TerminologyStore</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>key held by a row
+</code></pre>
+
+<pre><code>key held by no row
+</code></pre>
+
+<pre><code>changed Value saved then read back
+</code></pre>
+
+<pre><code>Finite domain: a closed set of named cases, so examples are exhaustive; no broad generator is justified.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/TerminologyStoreTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TerminologyStoreParityOnBothProvidersTests.cs</p>
+
+<h6>L2</h6>
+
+<pre><code>AllById returns every stored row ordered by Id ascending, whatever the insertion order.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>TerminologyStore</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>rows inserted out of Id order
+</code></pre>
+
+<pre><code>empty table
+</code></pre>
+
+<pre><code>Finite domain: a closed set of named cases, so examples are exhaustive; no broad generator is justified.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/TerminologyStoreTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TerminologyStoreParityOnBothProvidersTests.cs</p>
+
+<h6>L3</h6>
+
+<pre><code>FindByKey sends its Key condition to the database and does not read the whole table, on SQLite and Postgres.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>TerminologyStore</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>captured SELECT text holds the key as a WHERE parameter on SQLite
+</code></pre>
+
+<pre><code>same on Postgres
+</code></pre>
+
+<pre><code>Finite domain: a closed set of named cases, so examples are exhaustive; no broad generator is justified.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TerminologyStoreParityOnBothProvidersTests.cs</p>
+
+<h6>L4</h6>
+
+<pre><code>A level write commits the rows LevelTerminologyRows changed in the same structure save.
+</code></pre>
+
+<p>Refinement</p>
+
+<p>Application</p>
+
+<p>LevelTerminologyRows</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>rename a level, then read rows through a fresh scope
+</code></pre>
+
+<pre><code>remove the level above, then read rows through a fresh scope
+</code></pre>
+
+<pre><code>Finite domain: a closed set of named cases, so examples are exhaustive; no broad generator is justified.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RenameLevelTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RemoveLevelAboveTest.cs</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<h6>C1</h6>
+
+<pre><code>No production type outside the composition root and persistence adapters can reach the terminology table through the generic repository.
+</code></pre>
+
+<pre><code>A caller reads or writes the whole table without a role-specific port, losing the database-side filtering guarantee.
+</code></pre>
+
+<p>TerminologyPortsArchUnitTest</p>
+
+<pre><code>every type in the production assembly, including nested types
+</code></pre>
+
+<p>AddScoped&lt;ITerminologyStore, TerminologyStore&gt;() in OrganisationSetupModule; no IRepository&lt;TerminologyEntry&gt; registration</p>
+
+<p>TerminologyService, LevelTerminologyRows</p>
+
+<pre><code>SmallTablePortsRule.TypesDependingOnRepository(production, typeof(TerminologyEntry)) is empty
+</code></pre>
+
+<pre><code>Reflection, resolving LighthouseAppContext then Set&lt;TerminologyEntry&gt;(), and test assemblies are not seen by the rule.
+</code></pre>
+
+<h5>States</h5>
+
+<p>Excluded</p>
+
+<pre><code>A production caller holding IRepository&lt;TerminologyEntry&gt; outside the composition root and persistence adapters
+</code></pre>
+
+<p>TerminologyPortsArchUnitTest</p>
+
+<p>Admitted</p>
+
+<pre><code>Any caller holding ITerminologyStore, and TerminologySeeder holding the context directly
+</code></pre>
+
+<p>OrganisationSetupModule</p>
+
+<p>Unknown</p>
+
+<pre><code>Production code that reaches TerminologyEntries through LighthouseAppContext directly, which the rule does not see
+</code></pre>
+
+<p>maintainer</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>Terminology callers reach the table only through ITerminologyStore
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Excluded state is observed by the architecture rule on production IL; checked by the oracle, not a formal checker.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>TerminologyService.UpdateTerminology and GetAll through ITerminologyStore
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Entries -&gt; TerminologyService -&gt; TerminologyStore.FindByKey/Save -&gt; ITerminologyService; existing TerminologyServiceTest cases exercise each.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Level write reaches the terminology rows through ITerminologyStore
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>ILevelAdministration -&gt; LevelAdministrationService -&gt; LevelTerminologyRows.Follow -&gt; ITerminologyStore.FindByKey -&gt; scoped context -&gt; OrganisationStructureStore.SaveIfUnchanged; RenameLevelTest drives it through the service port.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Terminology store operations
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>Indeterminate</p>
+
+<pre><code>No liveness claim: every operation is a synchronous request-scoped call with no wait, retry or background step.
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y1</h6>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: both stores share one scoped LighthouseAppContext. Negated: a second context for the terminology store.
+</code></pre>
+
+<pre><code>Rows changed by LevelTerminologyRows are committed with the level write.
+</code></pre>
+
+<pre><code>None.
+</code></pre>
+
+<pre><code>A level renamed while its terminology rows stay unchanged in the database.
+</code></pre>
+
+<pre><code>A future registration giving the store another context; RenameLevelTest and RemoveLevelAboveTest read rows from a fresh scope and would fail.
+</code></pre>
+
+<p>crafter</p>
+
+<h6>Y2</h6>
+
+<p>Stressor</p>
+
+<pre><code>Assumption: AllById may order in the database. Negated: a provider that orders differently.
+</code></pre>
+
+<pre><code>Id order for GetAll.
+</code></pre>
+
+<pre><code>None; Id is an integer key.
+</code></pre>
+
+<pre><code>Rows answered in another order on Postgres.
+</code></pre>
+
+<pre><code>None beyond the parity test over both providers.
+</code></pre>
+
+<p>TerminologyStore</p>
+
+<h6>Y3</h6>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>The architecture rule IL scan of the production module is the only guard of the closed door.
+</code></pre>
+
+<pre><code>A new generic repository caller is refused.
+</code></pre>
+
+<pre><code>None.
+</code></pre>
+
+<pre><code>A caller passes unseen.
+</code></pre>
+
+<pre><code>Context-direct access is not seen (Unknown state); the bystander control proves the rule pairs the table with the repository.
+</code></pre>
+
+<p>TerminologyPortsArchUnitTest</p>
+
+<h6>Y4</h6>
+
+<p>Bypass</p>
+
+<pre><code>Second stressor set: DbContext resolved directly, a stale list from a port mock, a second Save in one scope, two TerminologyService instances in one scope.
+</code></pre>
+
+<pre><code>Same rows, same order.
+</code></pre>
+
+<pre><code>A second Save writes no extra rows.
+</code></pre>
+
+<pre><code>A duplicate row, a lost update.
+</code></pre>
+
+<pre><code>Walked, not executed: none adds a write path; Save is SaveChangesAsync on the shared context as before.
+</code></pre>
+
+<p>crafter</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T1</h6>
+
+<pre><code>No production type outside the composition root and the persistence adapters depends on IRepository&lt;TerminologyEntry&gt;, with an empty exception list, and the rule names no bystander table.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/TerminologyPortsArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~TerminologyPortsArchUnitTest&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h2>ADRs</h2>
+
+<p>None.</p>
+
+</body></html>
