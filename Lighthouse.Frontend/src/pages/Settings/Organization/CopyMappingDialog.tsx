@@ -126,7 +126,9 @@ const CopyMappingDialog: React.FC<CopyMappingDialogProps> = ({
 			);
 			onCopied();
 		} catch {
+			// The refusal may mean a mapping moved, so the next try is decided on what is stored now.
 			setCopyFailed(true);
+			fireAndForget(preview.refetch());
 		} finally {
 			setCopying(false);
 		}
@@ -181,7 +183,12 @@ const CopyMappingDialog: React.FC<CopyMappingDialogProps> = ({
 				<Button
 					variant="contained"
 					onClick={() => shown && fireAndForget(copy(shown))}
-					disabled={copying || shown === undefined || shown.alreadyTheSame}
+					disabled={
+						copying ||
+						preview.isFetching ||
+						shown === undefined ||
+						shown.alreadyTheSame
+					}
 				>
 					Copy mapping
 				</Button>

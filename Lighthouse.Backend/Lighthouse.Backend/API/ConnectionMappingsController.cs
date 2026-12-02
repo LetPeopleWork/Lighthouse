@@ -69,7 +69,7 @@ namespace Lighthouse.Backend.API
             return read switch
             {
                 CopyPreviewRead.Found found => Ok(MappingCopyPreviewDto.From(found.Preview)),
-                CopyPreviewRead.ConnectionNotFound => this.ConnectionNotFound(connectionId),
+                CopyPreviewRead.ConnectionNotFound => await MissingConnectionOfCopy(connectionId, from),
                 CopyPreviewRead.SameConnection => this.SameConnection(),
                 CopyPreviewRead.DifferentTrackerKind => this.DifferentTrackerKind(),
                 CopyPreviewRead.ConnectorUsesNoItemTypes => this.ConnectorUsesNoItemTypes(),
@@ -82,8 +82,18 @@ namespace Lighthouse.Backend.API
         public async Task<ActionResult> CopyMapping(int connectionId, [FromBody] MappingCopyRequest request)
         {
             var confirmedUnits = (request.ConfirmedUnits ?? []).Select(unit => unit.ToUnitId()).ToList();
-            var outcome = await mappingAdministration.Copy(connectionId, request.From ?? 0, request.TargetVersion ?? string.Empty, request.SourceVersion ?? string.Empty, confirmedUnits);
-            return Answer(outcome, connectionId, string.Empty);
+            var from = request.From ?? 0;
+            var outcome = await mappingAdministration.Copy(connectionId, from, request.TargetVersion ?? string.Empty, request.SourceVersion ?? string.Empty, confirmedUnits);
+            return outcome is MappingWriteOutcome.ConnectionNotFound
+                ? await MissingConnectionOfCopy(connectionId, from)
+                : Answer(outcome, connectionId, string.Empty);
+        }
+
+        // A copy names two connections; the refusal names the one that does not exist, the source when the target is there.
+        private async Task<ActionResult> MissingConnectionOfCopy(int targetId, int sourceId)
+        {
+            var target = await mappingAdministration.Read(targetId);
+            return this.ConnectionNotFound(target is MappingRead.ConnectionNotFound ? targetId : sourceId);
         }
 
         private ActionResult Answer(MappingWriteOutcome outcome, int connectionId, string level)
