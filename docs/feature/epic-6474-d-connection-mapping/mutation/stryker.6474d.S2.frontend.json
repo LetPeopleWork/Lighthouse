@@ -1,0 +1,44 @@
+{
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "../docs/feature/epic-6474-d-connection-mapping/mutation/vitest.stryker.mutation.S2.ts"
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "concurrency": 2,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "disableTypeChecks": false,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports"
+  ],
+  "mutate": [
+    "src/pages/Settings/Organization/CopyMappingDialog.tsx",
+    "src/pages/Settings/Organization/ConnectionMappingTab.tsx",
+    "src/pages/Settings/Organization/ConnectionMappingLevels.tsx",
+    "src/pages/Settings/Organization/useLevelWords.ts",
+    "src/services/Api/ConnectionMappingService.ts"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-6474d-S2-frontend.json"
+  },
+  "incremental": true,
+  "incrementalFile": "reports/mutation/stryker-incremental-6474d-S2.json",
+  "tempDirName": ".stryker-tmp-6474d-S2"
+}
