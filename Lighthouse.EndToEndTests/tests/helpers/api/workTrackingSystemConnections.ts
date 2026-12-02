@@ -142,6 +142,25 @@ export async function deleteWorkTrackingSystemConnection(
 	);
 }
 
+export async function findWorkTrackingSystemConnectionId(
+	api: APIRequestContext,
+	workTrackingSystemConnectionName: string,
+): Promise<number> {
+	const response = await api.get("/api/latest/worktrackingsystemconnections");
+	const workTrackingSystems: { id: number; name: string }[] =
+		await response.json();
+
+	const connection = workTrackingSystems.find(
+		(system) => system.name === workTrackingSystemConnectionName,
+	);
+	if (!connection) {
+		throw new Error(
+			`No connection named ${workTrackingSystemConnectionName} exists; create it before looking up its id.`,
+		);
+	}
+	return connection.id;
+}
+
 export async function deleteWorkTrackingSystemConnectionByName(
 	api: APIRequestContext,
 	workTrackingSystemConnectionName: string,

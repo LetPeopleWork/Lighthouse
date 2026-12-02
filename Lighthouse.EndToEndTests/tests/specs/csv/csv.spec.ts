@@ -1,4 +1,6 @@
 import { expect, test } from "../../fixutres/LighthouseFixture";
+import { addMappedType } from "../../helpers/api/connectionMappings";
+import { findWorkTrackingSystemConnectionId } from "../../helpers/api/workTrackingSystemConnections";
 import {
 	createPortfoliosCsvFile,
 	createTeamCsvFile,
@@ -9,6 +11,7 @@ import { TeamDetailPage } from "../../models/teams/TeamDetailPage";
 
 test("should be able to handle teams and portfolios defined via CSV", async ({
 	overviewPage,
+	request,
 }) => {
 	let teamCsvFile: { filePath: string; cleanup: () => void } | null = null;
 	let portfolioCsvFile: { filePath: string; cleanup: () => void } | null = null;
@@ -36,6 +39,16 @@ test("should be able to handle teams and portfolios defined via CSV", async ({
 		);
 
 		overviewPage = await workTrackingSystemCreationWizard.create();
+	});
+
+	await test.step("Map Task on the Team level of the connection", async () => {
+		// The CSV connection starts with User Story and Bug on the Team level; as a System
+		// Admin would, add Task on Organization > Connection mapping before a team ticks it.
+		const connectionId = await findWorkTrackingSystemConnectionId(
+			request,
+			workTrackingSystem.name,
+		);
+		await addMappedType(request, connectionId, "Team", "Task");
 	});
 
 	await test.step("Create CSV Team with file upload", async () => {
@@ -67,7 +80,7 @@ test("should be able to handle teams and portfolios defined via CSV", async ({
 		});
 
 		await test.step("Add Work Item Type Configuration", async () => {
-			await newTeamPage.resetWorkItemTypes([], ["User Story", "Bug", "Task"]);
+			await newTeamPage.selectWorkItemTypes(["User Story", "Bug", "Task"]);
 
 			// Expect Validation to be disabled because mandatory config is still missing
 			await expect(newTeamPage.nextButton).toBeDisabled();
@@ -169,7 +182,7 @@ test("should be able to handle teams and portfolios defined via CSV", async ({
 		});
 
 		await test.step("Add Work Item Type Configuration", async () => {
-			await newPortfolioPage.resetWorkItemTypes([], ["Epic"]);
+			await newPortfolioPage.selectWorkItemTypes(["Epic"]);
 
 			// Expect Validation to be disabled because mandatory config is still missing
 			await expect(newPortfolioPage.nextButton).toBeDisabled();

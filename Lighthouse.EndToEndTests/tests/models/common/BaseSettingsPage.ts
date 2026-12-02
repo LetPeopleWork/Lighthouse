@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import type { BaseWizard } from "./BaseWizard";
 import { BoardWizard } from "./BoardWizard";
 import { CsvUploadWizard } from "./CsvUploadWizard";
@@ -60,25 +60,50 @@ export abstract class BaseSettingsPage<T> {
 		);
 	}
 
-	async removeWorkItemType(workItemType: string): Promise<void> {
-		await this.removeChipItem(workItemType);
+	/**
+	 * Ticks exactly these types and unticks every other type the level offers on the
+	 * unit's connection. A type the connection's mapping does not list cannot be ticked:
+	 * a System Admin adds it under Organization > Connection mapping first.
+	 */
+	async selectWorkItemTypes(workItemTypes: string[]): Promise<void> {
+		const choices = this.workItemTypesSection.getByRole("checkbox");
+		await expect(choices.first()).toBeVisible();
+
+		const offered = await this.workItemTypesSection
+			.locator("label")
+			.allTextContents();
+		const missing = workItemTypes.filter((type) => !offered.includes(type));
+		if (missing.length > 0) {
+			throw new Error(
+				`Cannot tick ${missing.join(", ")}: the connection's mapping offers only ${offered.join(", ")}. Add the type with addMappedType (tests/helpers/api/connectionMappings.ts) before opening the unit.`,
+			);
+		}
+
+		for (const type of offered.filter((t) => workItemTypes.includes(t))) {
+			await this.workItemTypeCheckbox(type).setChecked(true);
+		}
+		for (const type of offered.filter((t) => !workItemTypes.includes(t))) {
+			await this.workItemTypeCheckbox(type).setChecked(false);
+		}
 	}
 
-	async addWorkItemType(workItemType: string): Promise<void> {
-		await this.page.getByLabel("New Work Item Type").fill(workItemType);
-		await this.page.keyboard.press("Enter");
+	workItemTypeCheckbox(workItemType: string): Locator {
+		return this.workItemTypesSection.getByRole("checkbox", {
+			name: workItemType,
+			exact: true,
+		});
+	}
 
-		// Reset the input field
-		await this.page.keyboard.press("Escape");
+	/** The types section: the checkboxes of the types the connection maps onto this unit's level. */
+	get workItemTypesSection(): Locator {
+		return this.page
+			.getByRole("heading", { name: "Work Item Types", exact: true, level: 6 })
+			.locator('xpath=ancestor::div[contains(@class,"MuiCard-root")][1]');
 	}
 
 	async removeChipItem(itemText: string): Promise<void> {
 		const chip = this.page.locator(".MuiChip-root", { hasText: itemText });
 		await chip.locator(".MuiChip-deleteIcon").click();
-	}
-
-	getWorkItemType(workItemType: string): Locator {
-		return this.page.getByRole("button", { name: workItemType });
 	}
 
 	async addState(
@@ -97,18 +122,10 @@ export abstract class BaseSettingsPage<T> {
 	}
 
 	async getWorkItemTypes(): Promise<string[]> {
-		const section = this.page
-			.locator(".MuiCard-root")
-			.filter({
-				has: this.page.getByRole("heading", {
-					name: "Work Item Types",
-					exact: true,
-					level: 6,
-				}),
-			})
-			.first();
-
-		return section.locator(".MuiChip-label").allTextContents();
+		const ticked = this.workItemTypesSection.locator(
+			"label:has(input:checked)",
+		);
+		return ticked.allTextContents();
 	}
 
 	async getItemsFromStateSubsection(
@@ -147,16 +164,6 @@ export abstract class BaseSettingsPage<T> {
 		return this.page.getByRole("button", { name: state, exact: true });
 	}
 
-	async resetWorkItemTypes(existingTypes: string[], newTypes: string[]) {
-		for (const existingType of existingTypes) {
-			await this.removeWorkItemType(existingType);
-		}
-
-		for (const itemType of newTypes) {
-			await this.addWorkItemType(itemType);
-		}
-	}
-
 	async resetStates(
 		existingStates: { toDo: string[]; doing: string[]; done: string[] },
 		newStates: { toDo: string[]; doing: string[]; done: string[] },
@@ -164,7 +171,7 @@ export abstract class BaseSettingsPage<T> {
 		for (const state of existingStates.toDo
 			.concat(existingStates.doing)
 			.concat(existingStates.done)) {
-			await this.removeWorkItemType(state);
+			await this.removeState(state);
 		}
 
 		for (const state of newStates.toDo) {
