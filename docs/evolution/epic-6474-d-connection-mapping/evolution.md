@@ -88,7 +88,8 @@ in the same range and are not listed. Commits by other work on `main` in the sam
 
 ## Left open (follow-ups)
 
-- Story 6748 (Epic 6474): a ticked type the level no longer lists is invisible in the form; switching connections
+- Accepted by the maintainer as they are (2026-12-02), not ticketed: a ticked type the level no longer lists is
+  invisible in the form; switching connections
   A→B→A in the create wizard can apply the mapping twice; three or more levels drop one from the set-up sentence.
 - Smaller review notes, not ticketed: an empty mapping version answers 409, not 400; no test pins when the settings'
   "not mapped" line clears; no fault-injection test of the all-or-nothing copy (a stated limit); copying equal lists onto
