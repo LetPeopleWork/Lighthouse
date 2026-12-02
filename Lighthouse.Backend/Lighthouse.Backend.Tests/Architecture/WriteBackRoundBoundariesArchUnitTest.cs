@@ -27,7 +27,10 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static string TrackerIntegration => @"^Lighthouse\.Backend\.Modules\.TrackerIntegration(\.|$)";
 
-        private static string TrackerIntegrationBeyondItsContracts => @"^Lighthouse\.Backend\.Modules\.TrackerIntegration(?!\.Contracts(\.|$))(\.|$)";
+        // Everything in Tracker integration except the one connection-reading port. The Contracts namespace also holds the
+        // write port and the delivery publisher, which Forecasting outside the round must not reach, so only that one
+        // type is let through (matched by full name, as the leading negative look-ahead tells the rule).
+        private static string TrackerIntegrationBeyondTheConnectionReader => @"^(?!(?:Lighthouse\.Backend\.Modules\.TrackerIntegration\.Contracts\.IConnectionReader)(?:[+/].*)?$)Lighthouse\.Backend\.Modules\.TrackerIntegration(\.|$)";
 
         private static string TheContextsThatMayNotJoinTheRound => @"^Lighthouse\.Backend\.Modules\.(Promises|Access|Licensing)(\.|$)";
 
@@ -74,9 +77,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
-        public void NothingInForecastingOutsideTheRoundReachesTrackerIntegrationBeyondItsContracts()
+        public void NothingInForecastingOutsideTheRoundReachesTrackerIntegrationBeyondTheConnectionReader()
         {
-            var verdict = ModuleRules.OutboundEdges(ProductionModule.Value, ForecastingOutsideTheRound, TrackerIntegrationBeyondItsContracts, [], "Only the write-back round reaches Tracker integration beyond its Contracts");
+            var verdict = ModuleRules.OutboundEdges(ProductionModule.Value, ForecastingOutsideTheRound, TrackerIntegrationBeyondTheConnectionReader, [], "Only the write-back round reaches Tracker integration, apart from the connection reader that the forecast updater reads connections through");
 
             var (unlisted, gone) = WhenTheEdgesAreComparedWithTheList(verdict.Edges, []);
 

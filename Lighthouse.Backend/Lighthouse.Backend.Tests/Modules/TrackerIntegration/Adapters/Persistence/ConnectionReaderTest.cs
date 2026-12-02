@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Persisten
             }
         }
 
-        /// <summary>L1: over any seeded set, finding and asking after a connection answers what was stored, tracked, with its three includes.</summary>
+        /// <summary>Over any seeded set, finding and asking after a connection answers what was stored, tracked, with its three includes.</summary>
         [Test]
         public async Task Finding_and_asking_after_any_stored_connection_answers_what_was_stored_over_seeded_sets()
         {
@@ -111,7 +111,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Persisten
             }
         }
 
-        /// <summary>L1: over any seeded set, listing answers every stored connection in stored order, tracked, with its three includes.</summary>
+        /// <summary>Over any seeded set, listing answers every stored connection in stored order, tracked, with its three includes.</summary>
         [Test]
         public async Task Listing_connections_answers_every_stored_connection_in_stored_order_over_seeded_sets()
         {
