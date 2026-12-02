@@ -1,8 +1,4 @@
-using System.Linq.Expressions;
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Services.Implementation;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
-using Microsoft.EntityFrameworkCore;
 using Moq;
 using System.Linq;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
@@ -13,7 +9,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
     public class TerminologyServiceTest
     {
         private TerminologyService terminologyService;
-        private Mock<IRepository<TerminologyEntry>> repositoryMock;
+        private Mock<ITerminologyStore> storeMock;
 
         private readonly List<TerminologyEntry> terminologyEntries = new List<TerminologyEntry>();
 
@@ -22,15 +18,13 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         {
             terminologyEntries.Clear();
 
-            repositoryMock = new Mock<IRepository<TerminologyEntry>>();
-            repositoryMock.Setup(r => r.GetAll())
-                .Returns(terminologyEntries.AsQueryable());
+            storeMock = new Mock<ITerminologyStore>();
+            storeMock.Setup(store => store.AllById())
+                .Returns(() => [.. terminologyEntries.OrderBy(entry => entry.Id)]);
+            storeMock.Setup(store => store.FindByKey(It.IsAny<string>()))
+                .Returns((string key) => terminologyEntries.SingleOrDefault(entry => entry.Key == key));
 
-
-            repositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<TerminologyEntry, bool>>>()))
-                .Returns((Expression<Func<TerminologyEntry, bool>> predicate) => terminologyEntries.SingleOrDefault(predicate.Compile()));
-
-            terminologyService = new TerminologyService(repositoryMock.Object);
+            terminologyService = new TerminologyService(storeMock.Object);
         }
 
         [Test]

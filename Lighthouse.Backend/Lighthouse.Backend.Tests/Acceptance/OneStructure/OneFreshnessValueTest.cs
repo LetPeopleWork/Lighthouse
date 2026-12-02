@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using System.Collections.Concurrent;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
@@ -349,7 +351,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 services.AddScoped<IRepository<Team>, TeamRepository>();
                 services.AddScoped<IPortfolioRepository, PortfolioRepository>();
                 services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<IPortfolioRepository>());
-                services.AddScoped<IRepository<TerminologyEntry>, TerminologyRepository>();
+                services.AddScoped<ITerminologyStore, TerminologyStore>();
                 services.AddScoped<ISeeder, AppSettingSeeder>();
                 services.AddScoped<TerminologySeeder>();
                 services.AddScoped<ISeeder>(provider => provider.GetRequiredService<TerminologySeeder>());

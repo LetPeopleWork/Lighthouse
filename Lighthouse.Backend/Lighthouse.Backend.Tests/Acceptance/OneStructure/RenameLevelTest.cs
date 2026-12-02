@@ -285,7 +285,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             var seen = announced;
             return new ServicePortHarness(services =>
             {
-                services.AddScoped<IRepository<TerminologyEntry>, TerminologyRepository>();
+                services.AddScoped<ITerminologyStore, TerminologyStore>();
                 services.AddScoped<TerminologySeeder>();
                 services.AddScoped<ITerminologyService, TerminologyService>();
                 services.AddOrganisationStructure();
@@ -316,15 +316,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private async Task GivenTheTerminologyRowsHold(IReadOnlyDictionary<string, string> rows)
         {
             using var scope = harness.NewScope();
-            var repository = scope.ServiceProvider.GetRequiredService<IRepository<TerminologyEntry>>();
+            var terminologyStore = scope.ServiceProvider.GetRequiredService<ITerminologyStore>();
             foreach (var (key, value) in rows)
             {
-                var row = repository.GetByPredicate(entry => entry.Key == key)
+                var row = terminologyStore.FindByKey(key)
                     ?? throw new InvalidOperationException($"The Terminology seeder wrote no row {key}.");
                 row.Value = value;
             }
 
-            await repository.Save();
+            await terminologyStore.Save();
         }
 
         // --- When ---
@@ -432,7 +432,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private Dictionary<string, string> TerminologyStored()
         {
             using var scope = harness.NewScope();
-            return scope.ServiceProvider.GetRequiredService<IRepository<TerminologyEntry>>().GetAll().ToDictionary(entry => entry.Key, entry => entry.Value);
+            return scope.ServiceProvider.GetRequiredService<ITerminologyStore>().AllById().ToDictionary(entry => entry.Key, entry => entry.Value);
         }
 
         private static string Show(IReadOnlyDictionary<string, string> words) => string.Join(", ", words.Select(word => $"{word.Key}={word.Value}"));

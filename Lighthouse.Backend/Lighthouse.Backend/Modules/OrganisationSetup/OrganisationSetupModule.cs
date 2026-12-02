@@ -27,6 +27,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
             serviceCollection.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures.OptionalFeatureApplierRegistry>();
             serviceCollection.AddScoped<IFeatureRankingService, FeatureRankingService>();
             serviceCollection.AddScoped<ITerminologyService, TerminologyService>();
+            serviceCollection.AddScoped<ITerminologyStore, TerminologyStore>();
             serviceCollection.AddScoped<IBlackoutPeriodStore, BlackoutPeriodStore>();
             serviceCollection.AddScoped<IRecurringBlackoutRuleStore, RecurringBlackoutRuleStore>();
             serviceCollection.AddScoped<IBlackoutPeriodService, BlackoutPeriodService>();

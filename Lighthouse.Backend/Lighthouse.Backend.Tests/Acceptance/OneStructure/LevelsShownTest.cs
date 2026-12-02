@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
@@ -34,7 +35,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         [SetUp]
         public void SetUp() => harness = new ServicePortHarness(services =>
         {
-            services.AddScoped<IRepository<TerminologyEntry>, TerminologyRepository>();
+            services.AddScoped<ITerminologyStore, TerminologyStore>();
             services.AddScoped<TerminologySeeder>();
             services.AddScoped<ITerminologyService, TerminologyService>();
             services.AddOrganisationStructure();
@@ -133,15 +134,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private async Task GivenTheTerminologyRowsHold(IReadOnlyDictionary<string, string> rows)
         {
             using var scope = harness.NewScope();
-            var repository = scope.ServiceProvider.GetRequiredService<IRepository<TerminologyEntry>>();
+            var terminologyStore = scope.ServiceProvider.GetRequiredService<ITerminologyStore>();
             foreach (var (key, value) in rows)
             {
-                var row = repository.GetByPredicate(entry => entry.Key == key)
+                var row = terminologyStore.FindByKey(key)
                     ?? throw new InvalidOperationException($"The Terminology seeder wrote no row {key}.");
                 row.Value = value;
             }
 
-            await repository.Save();
+            await terminologyStore.Save();
         }
 
         private async Task<StructureRead> WhenTheLevelsAreRead()

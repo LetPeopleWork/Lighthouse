@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
@@ -16,14 +17,14 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
     {
         private Mock<IOrganisationStructureStore> structureStore = null!;
 
-        private Mock<IRepository<TerminologyEntry>> terminologyRows = null!;
+        private Mock<ITerminologyStore> terminologyRows = null!;
 
         [SetUp]
         public void SetUp()
         {
             structureStore = new Mock<IOrganisationStructureStore>();
             structureStore.Setup(store => store.LoadForChange(It.IsAny<CancellationToken>())).ReturnsAsync((StructureForChange?)null);
-            terminologyRows = new Mock<IRepository<TerminologyEntry>>();
+            terminologyRows = new Mock<ITerminologyStore>();
         }
 
         [Test]

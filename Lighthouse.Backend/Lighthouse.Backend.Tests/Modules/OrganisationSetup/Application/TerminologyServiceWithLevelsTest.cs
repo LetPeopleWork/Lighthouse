@@ -1,9 +1,7 @@
-using System.Linq.Expressions;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
@@ -17,17 +15,16 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         private static readonly string[] TheLevelWordsAfterTheTeam = ["Crews", "Job", "Jobs", "Fleet", "Fleets", "Voyage", "Voyages"];
 
         private List<TerminologyEntry> rows = null!;
-        private Mock<IRepository<TerminologyEntry>> repository = null!;
+        private Mock<ITerminologyStore> store = null!;
         private Mock<IOrganisationStructureStore> structureStore = null!;
 
         [SetUp]
         public void SetUp()
         {
             rows = [.. TheEightKeys.Select((key, index) => new TerminologyEntry { Id = index + 1, Key = key, Value = $"Row {key}", DefaultValue = $"Default {key}" })];
-            repository = new Mock<IRepository<TerminologyEntry>>();
-            repository.Setup(r => r.GetAll()).Returns(() => rows);
-            repository.Setup(r => r.GetByPredicate(It.IsAny<Expression<Func<TerminologyEntry, bool>>>()))
-                .Returns((Expression<Func<TerminologyEntry, bool>> predicate) => rows.SingleOrDefault(predicate.Compile()));
+            store = new Mock<ITerminologyStore>();
+            store.Setup(s => s.AllById()).Returns(() => [.. rows.OrderBy(row => row.Id)]);
+            store.Setup(s => s.FindByKey(It.IsAny<string>())).Returns((string key) => rows.SingleOrDefault(row => row.Key == key));
             structureStore = new Mock<IOrganisationStructureStore>();
         }
 
@@ -44,7 +41,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
             rows.Add(new TerminologyEntry { Id = 0, Key = "wip", Value = "Load", DefaultValue = "WIP" });
             rows[0].Value = " ";
 
-            var answered = new TerminologyService(repository.Object, structureStore.Object).GetAll().ToList();
+            var answered = new TerminologyService(store.Object, structureStore.Object).GetAll().ToList();
 
             using (Assert.EnterMultipleScope())
             {
@@ -62,7 +59,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         {
             TheLevelsAre(null);
 
-            var answered = new TerminologyService(repository.Object, structureStore.Object).GetAll().ToList();
+            var answered = new TerminologyService(store.Object, structureStore.Object).GetAll().ToList();
 
             Assert.That(answered.Select(entry => entry.Value), Is.EqualTo(TheEightKeys.Select(key => $"Row {key}")));
         }
@@ -72,7 +69,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         {
             TheLevelsAre(Levels());
 
-            var outcome = await new TerminologyService(repository.Object, structureStore.Object).UpdateTerminology(
+            var outcome = await new TerminologyService(store.Object, structureStore.Object).UpdateTerminology(
                 [new TerminologyEntry { Key = "features", Value = "Outcomes" }, new TerminologyEntry { Key = "wip", Value = "Load" }, new TerminologyEntry { Key = "team", Value = "Squad" }]);
 
             using (Assert.EnterMultipleScope())
@@ -80,7 +77,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
                 Assert.That(outcome, Is.InstanceOf<TerminologyUpdateOutcome.KeysNameALevel>());
                 Assert.That((outcome as TerminologyUpdateOutcome.KeysNameALevel)?.Keys, Is.EqualTo(TheRefusedKeys));
                 Assert.That(rows.Select(row => row.Value), Is.EqualTo(TheEightKeys.Select(key => $"Row {key}")));
-                repository.Verify(r => r.Save(), Times.Never);
+                store.Verify(s => s.Save(), Times.Never);
                 structureStore.Verify(store => store.Save(It.IsAny<OrganisationStructure>(), It.IsAny<CancellationToken>()), Times.Never);
             }
         }
@@ -90,14 +87,14 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         {
             TheLevelsAre(null);
 
-            var outcome = await new TerminologyService(repository.Object, structureStore.Object).UpdateTerminology([new TerminologyEntry { Key = "team", Value = "Squad" }]);
+            var outcome = await new TerminologyService(store.Object, structureStore.Object).UpdateTerminology([new TerminologyEntry { Key = "team", Value = "Squad" }]);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(outcome, Is.InstanceOf<TerminologyUpdateOutcome.Updated>());
                 Assert.That(rows[0].Value, Is.EqualTo("Squad"));
                 structureStore.Verify(store => store.Save(It.IsAny<OrganisationStructure>(), It.IsAny<CancellationToken>()), Times.Never);
-                repository.Verify(r => r.Save(), Times.Once);
+                store.Verify(s => s.Save(), Times.Once);
             }
         }
     }

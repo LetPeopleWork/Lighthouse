@@ -268,7 +268,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped<IBlackoutPeriodStore, BlackoutPeriodStore>();
             services.AddScoped<IRecurringBlackoutRuleStore, RecurringBlackoutRuleStore>();
             services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
-            services.AddScoped<IRepository<TerminologyEntry>, TerminologyRepository>();
+            services.AddScoped<ITerminologyStore, TerminologyStore>();
             services.AddScoped<IDeliveryRepository, DeliveryRepository>();
             services.AddScoped<IDeliveryMetricSnapshotRepository, DeliveryMetricSnapshotRepository>();
             services.AddScoped<ISizingLogRepository, SizingLogRepository>();

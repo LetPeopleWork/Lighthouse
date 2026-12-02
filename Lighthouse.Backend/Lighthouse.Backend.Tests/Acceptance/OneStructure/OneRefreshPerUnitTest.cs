@@ -362,7 +362,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 services.AddScoped<IUnitReader, UnitReader>();
                 services.AddScoped<IUnitStore, UnitStore>();
                 services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
-                services.AddScoped<IRepository<TerminologyEntry>, TerminologyRepository>();
+                services.AddScoped<ITerminologyStore, TerminologyStore>();
                 services.AddScoped<TerminologySeeder>();
                 services.AddScoped<ITerminologyService, TerminologyService>();
                 services.AddScoped<IRuleEvaluator<Feature>, RuleEvaluator<Feature>>();

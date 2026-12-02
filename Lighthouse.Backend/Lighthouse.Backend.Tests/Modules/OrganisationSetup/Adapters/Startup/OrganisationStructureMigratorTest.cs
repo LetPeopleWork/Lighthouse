@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
@@ -56,8 +57,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Startup
         {
             var context = services.GetRequiredService<LighthouseAppContext>();
             var store = new OrganisationStructureStore(context);
-            var rows = new Mock<IRepository<TerminologyEntry>>();
-            rows.Setup(repository => repository.GetAll()).Returns(
+            var rows = new Mock<ITerminologyStore>();
+            rows.Setup(store => store.AllById()).Returns(
             [
                 new TerminologyEntry { Key = "portfolio", DefaultValue = "Portfolio" },
                 new TerminologyEntry { Key = "portfolios", DefaultValue = "Portfolios" },

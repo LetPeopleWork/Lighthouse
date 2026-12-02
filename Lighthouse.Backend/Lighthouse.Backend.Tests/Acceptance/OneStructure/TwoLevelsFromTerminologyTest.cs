@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup;
@@ -347,7 +348,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
                 services.AddSingleton<ICryptoService, FakeCryptoService>();
                 services.AddSingleton<ILighthouseClock>(new FakeLighthouseClock(TestToday.FrozenNow));
                 services.AddDbContext<LighthouseAppContext>(useDatabase);
-                services.AddScoped<IRepository<TerminologyEntry>, TerminologyRepository>();
+                services.AddScoped<ITerminologyStore, TerminologyStore>();
                 services.AddScoped<TerminologySeeder>();
                 services.AddScoped<ITerminologyService, TerminologyService>();
                 services.AddOrganisationStructure();

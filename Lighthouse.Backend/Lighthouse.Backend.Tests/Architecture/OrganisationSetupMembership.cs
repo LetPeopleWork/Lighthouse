@@ -113,10 +113,6 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "Services/Implementation/FeaturePositionMap.cs",
                 "Services/Interfaces/IFeaturePositionMap.cs"),
             .. Staying(
-                "Organisation set-up",
-                "a repository of terminology; repositories move when the persistence adapters are reshaped",
-                "Services/Implementation/Repositories/TerminologyRepository.cs"),
-            .. Staying(
                 "Teams",
                 "the Team repository moves when the Team persistence is reshaped",
                 "Services/Implementation/Repositories/TeamRepository.cs"),

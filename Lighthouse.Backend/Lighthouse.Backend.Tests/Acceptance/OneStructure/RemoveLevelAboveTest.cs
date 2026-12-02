@@ -577,7 +577,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private Dictionary<string, string> TerminologyStored()
         {
             using var scope = harness.NewScope();
-            return scope.ServiceProvider.GetRequiredService<IRepository<TerminologyEntry>>().GetAll().ToDictionary(entry => entry.Key, entry => entry.Value);
+            return scope.ServiceProvider.GetRequiredService<ITerminologyStore>().AllById().ToDictionary(entry => entry.Key, entry => entry.Value);
         }
 
         /// <summary>What Payments shows: its daily throughput, Work Item Age, cycle times and a When forecast for ten items.</summary>

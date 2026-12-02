@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
@@ -16,7 +17,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
     [TestFixture]
     public class LevelAdministrationServiceTest
     {
-        private static LevelTerminologyRows NoRows() => new(Mock.Of<IRepository<TerminologyEntry>>());
+        private static LevelTerminologyRows NoRows() => new(Mock.Of<ITerminologyStore>());
 
         [Test]
         public async Task Before_the_first_upgrade_a_dismissal_finds_no_line_and_stores_nothing()

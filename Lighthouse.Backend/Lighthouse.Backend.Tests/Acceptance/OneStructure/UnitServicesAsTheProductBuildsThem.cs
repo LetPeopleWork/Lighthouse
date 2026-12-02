@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access;
@@ -54,7 +55,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped<IRepository<Team>, TeamRepository>();
             services.AddScoped<IPortfolioRepository, PortfolioRepository>();
             services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<IPortfolioRepository>());
-            services.AddScoped<IRepository<TerminologyEntry>, TerminologyRepository>();
+            services.AddScoped<ITerminologyStore, TerminologyStore>();
             services.AddScoped<IRefreshLogStore, RefreshLogStore>();
             services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
             services.AddScoped<IApiKeyRepository, ApiKeyRepository>();

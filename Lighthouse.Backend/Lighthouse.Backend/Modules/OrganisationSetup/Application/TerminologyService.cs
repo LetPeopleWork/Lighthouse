@@ -1,7 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 {
@@ -14,11 +13,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
     /// The structure store is optional only because some compositions register Terminology without the levels; there,
     /// and before the upgrade has built the levels, the eight words are Terminology's own rows, as before the upgrade.
     /// </remarks>
-    public class TerminologyService(IRepository<TerminologyEntry> repository, IOrganisationStructureStore? structureStore = null) : ITerminologyService
+    public class TerminologyService(ITerminologyStore store, IOrganisationStructureStore? structureStore = null) : ITerminologyService
     {
         public IEnumerable<TerminologyEntry> GetAll()
         {
-            var entries = repository.GetAll().OrderBy(e => e.Id).ToList();
+            var entries = store.AllById();
             var structure = LoadTheStructure();
             var words = structure is null ? null : TerminologyWords.Of(structure);
 
@@ -38,11 +37,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
             foreach (var entry in entries)
             {
                 // An entry with an unknown key is ignored: Terminology holds the words its seeder wrote, and no others.
-                var existing = repository.GetByPredicate(e => e.Key == entry.Key);
+                var existing = store.FindByKey(entry.Key);
                 existing?.Value = entry.Value;
             }
 
-            await repository.Save();
+            await store.Save();
             return new TerminologyUpdateOutcome.Updated();
         }
 
