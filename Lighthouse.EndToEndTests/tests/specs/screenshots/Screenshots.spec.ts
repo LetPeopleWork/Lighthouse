@@ -3,6 +3,10 @@ import {
 	test,
 	testWithDemoData,
 } from "../../fixutres/LighthouseFixture";
+import {
+	addMappedType,
+	removeMappedType,
+} from "../../helpers/api/connectionMappings";
 import { createPortfolio } from "../../helpers/api/portfolios";
 import {
 	createTeam,
@@ -10,7 +14,10 @@ import {
 	followTheConnectionsEstimation,
 	keepHistoryFor,
 } from "../../helpers/api/teams";
-import { createJiraConnection } from "../../helpers/api/workTrackingSystemConnections";
+import {
+	createJiraConnection,
+	duplicateConnection,
+} from "../../helpers/api/workTrackingSystemConnections";
 import { formatLocalDate } from "../../helpers/dates";
 import {
 	takeDialogScreenshot,
@@ -53,6 +60,9 @@ const DEMO_SCENARIO_ID = 0;
 const testWithDemo = testWithDemoData(DEMO_SCENARIO_ID);
 
 test("Take @screenshot of empty overview page", async ({ overviewPage }) => {
+	await expect(overviewPage.levelsSentence).toBeVisible();
+	await expect(overviewPage.teamsOnlyQuestion).toBeVisible();
+
 	await takePageScreenshot(overviewPage.page, "installation/landingpage.png");
 });
 
@@ -134,12 +144,15 @@ test("Take @screenshot of the system configuration page", async ({
 	overviewPage,
 }) => {
 	const settingsPage = await overviewPage.lightHousePage.goToSettings();
-	const terminology = await settingsPage.goToTerminology();
+	const structureAndTerms = await settingsPage.goToStructureAndTerms();
 
-	await terminology.page.evaluate(() => window.scrollTo(0, 0));
-	await takePageScreenshot(terminology.page, "settings/configuration.png");
+	await structureAndTerms.page.evaluate(() => window.scrollTo(0, 0));
+	await takePageScreenshot(
+		structureAndTerms.page,
+		"settings/configuration.png",
+	);
 	await takeElementScreenshot(
-		terminology.terminologyConfiguration,
+		structureAndTerms.terminologyConfiguration,
 		"settings/terminologyConfiguration.png",
 	);
 
@@ -156,6 +169,138 @@ test("Take @screenshot of the system configuration page", async ({
 		);
 	}
 });
+
+test("Take @screenshot of the Structure & terms tab with its Levels box", async ({
+	overviewPage,
+}) => {
+	const settingsPage = await overviewPage.lightHousePage.goToSettings();
+	const structureAndTerms = await settingsPage.goToStructureAndTerms();
+	await structureAndTerms.waitUntilLevelsAreShown();
+
+	await structureAndTerms.page.evaluate(() => window.scrollTo(0, 0));
+	await takePageScreenshot(
+		structureAndTerms.page,
+		"settings/structureandterms.png",
+	);
+});
+
+test("Take @screenshot of renaming a level", async ({ overviewPage }) => {
+	const settingsPage = await overviewPage.lightHousePage.goToSettings();
+	const structureAndTerms = await settingsPage.goToStructureAndTerms();
+	await structureAndTerms.waitUntilLevelsAreShown();
+
+	const renameDialog = await structureAndTerms.openRenameLevel(1);
+	await takeDialogScreenshot(
+		renameDialog.dialog,
+		"settings/structure_rename_level.png",
+	);
+	await renameDialog.cancel();
+});
+
+// The mapping of the demo connection, and a second connection of the same tracker kind whose mapping
+// differs (Task instead of Bug on the Team level), so Copy mapping from… has something to preview.
+const SECOND_DEMO_CONNECTION = "Demo Data CSV Connector 2";
+
+testWithDemo(
+	"Take @screenshot of the connection mapping tab",
+	async ({ request, testData, overviewPage }) => {
+		const [connection] = testData.connections;
+		const second = await duplicateConnection(
+			request,
+			connection.id,
+			SECOND_DEMO_CONNECTION,
+		);
+		await addMappedType(request, second.id, "Team", "Task");
+		await removeMappedType(request, second.id, "Team", "Bug");
+
+		const settingsPage = await overviewPage.lightHousePage.goToSettings();
+		const mapping = await settingsPage.goToConnectionMapping();
+		await mapping.openConnection(connection.name);
+
+		await takePageScreenshot(mapping.page, "settings/connectionmapping.png");
+	},
+);
+
+testWithDemo(
+	"Take @screenshot of removing a type from the connection mapping",
+	async ({ testData, overviewPage }) => {
+		const [connection] = testData.connections;
+
+		const settingsPage = await overviewPage.lightHousePage.goToSettings();
+		const mapping = await settingsPage.goToConnectionMapping();
+		await mapping.openConnection(connection.name);
+
+		const removeDialog = await mapping.removeType("Bug");
+		await takeDialogScreenshot(
+			removeDialog.dialog,
+			"settings/connectionmapping_remove.png",
+		);
+		await removeDialog.cancel();
+	},
+);
+
+testWithDemo(
+	"Take @screenshot of copying a connection mapping",
+	async ({ request, testData, overviewPage }) => {
+		const [connection] = testData.connections;
+		const second = await duplicateConnection(
+			request,
+			connection.id,
+			SECOND_DEMO_CONNECTION,
+		);
+		await addMappedType(request, second.id, "Team", "Task");
+		await removeMappedType(request, second.id, "Team", "Bug");
+
+		const settingsPage = await overviewPage.lightHousePage.goToSettings();
+		const mapping = await settingsPage.goToConnectionMapping();
+		await mapping.openConnection(connection.name);
+
+		const copyDialog = await mapping.openCopyMappingFrom();
+		await takeDialogScreenshot(
+			copyDialog.dialog,
+			"settings/connectionmapping_copy.png",
+		);
+		await copyDialog.cancel();
+	},
+);
+
+testWithDemo(
+	"Take @screenshot of a Team's types as checkboxes",
+	async ({ testData, overviewPage }) => {
+		await overviewPage.lightHousePage.goToOverview();
+		const team = await overviewPage.goToTeam(testData.teams[0].name);
+		const settings = await team.editTeam();
+		await expect(settings.workItemTypesSection).toBeVisible();
+		await expect(
+			settings.workItemTypesSection.getByRole("checkbox").first(),
+		).toBeVisible();
+
+		await takeElementScreenshot(
+			settings.workItemTypesSection,
+			"features/team_types_checkboxes.png",
+		);
+	},
+);
+
+testWithDemo(
+	"Take @screenshot of a Portfolio's types as checkboxes",
+	async ({ testData, overviewPage }) => {
+		await overviewPage.lightHousePage.goToOverview();
+		const portfolio = await overviewPage.goToPortfolio(
+			testData.portfolios[0].name,
+		);
+		const settings = await portfolio.editPortfolio();
+		await expect(settings.workItemTypesSection).toBeVisible();
+		await expect(
+			settings.workItemTypesSection.getByRole("checkbox").first(),
+		).toBeVisible();
+
+		await takeElementScreenshot(
+			settings.workItemTypesSection,
+			"features/portfolio_types_checkboxes.png",
+		);
+	},
+);
 
 test("Take @screenshot of the system info settings page", async ({
 	overviewPage,

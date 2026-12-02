@@ -283,6 +283,16 @@ export class OverviewPage {
 		this.lightHousePage = lightHousePage;
 	}
 
+	/** The first-run set-up's sentence naming the levels, shown once they have been read. */
+	get levelsSentence(): Locator {
+		return this.page.getByText(/ work on .*, which roll up into /);
+	}
+
+	/** The first-run set-up's question whether Teams are grouped into a level above. */
+	get teamsOnlyQuestion(): Locator {
+		return this.page.getByText(/^Do you also group /);
+	}
+
 	get lighthousePage(): LighthousePage {
 		return this.lightHousePage;
 	}

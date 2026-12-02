@@ -6,8 +6,9 @@ import { DatabaseManagementPage } from "./DatabaseManagement/DatabaseManagementP
 import { EncryptionSettingsPage } from "./Encryption/EncryptionSettingsPage";
 import { LicensePage } from "./License/LicensePage";
 import { CalendarPage } from "./Organization/CalendarPage";
+import { ConnectionMappingPage } from "./Organization/ConnectionMappingPage";
 import { RefreshAndOrderingPage } from "./Organization/RefreshAndOrderingPage";
-import { TerminologyPage } from "./Organization/TerminologyPage";
+import { StructureAndTermsPage } from "./Organization/StructureAndTermsPage";
 import { SystemInfoPage } from "./SystemInfo/SystemInfoPage";
 import { SystemConnectionsPage } from "./WorkTrackingSystems/SystemConnectionsPage";
 
@@ -45,10 +46,17 @@ export class SettingsPage {
 		return new DemoDataPage(this.page);
 	}
 
-	async goToTerminology(): Promise<TerminologyPage> {
+	/** The tab that held only Terminology once; it now opens with the Levels box. */
+	async goToStructureAndTerms(): Promise<StructureAndTermsPage> {
 		await this.openTab("organization", "terminology-tab");
 
-		return new TerminologyPage(this.page);
+		return new StructureAndTermsPage(this.page);
+	}
+
+	async goToConnectionMapping(): Promise<ConnectionMappingPage> {
+		await this.openTab("organization", "connection-mapping-tab");
+
+		return new ConnectionMappingPage(this.page);
 	}
 
 	async goToCalendar(): Promise<CalendarPage> {

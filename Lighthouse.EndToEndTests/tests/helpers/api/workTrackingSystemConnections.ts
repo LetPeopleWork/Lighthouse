@@ -157,3 +157,27 @@ export async function deleteWorkTrackingSystemConnectionByName(
 		await deleteWorkTrackingSystemConnection(api, systemToDelete.id);
 	}
 }
+
+/** Creates a second connection of the same tracker kind, with the same options as the existing one. */
+export async function duplicateConnection(
+	api: APIRequestContext,
+	connectionId: number,
+	newName: string,
+): Promise<{ id: number; name: string }> {
+	const source = await (
+		await api.get(`/api/latest/worktrackingsystemconnections/${connectionId}`)
+	).json();
+
+	const response = await api.post("/api/latest/worktrackingsystemconnections", {
+		data: {
+			...source,
+			id: 0,
+			name: newName,
+			additionalFieldDefinitions: (source.additionalFieldDefinitions ?? []).map(
+				(field: AdditionalFieldDefinitions) => ({ ...field, id: 0 }),
+			),
+		},
+	});
+
+	return response.json();
+}

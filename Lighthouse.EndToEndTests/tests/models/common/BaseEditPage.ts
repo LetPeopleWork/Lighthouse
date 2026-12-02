@@ -23,6 +23,13 @@ export abstract class BaseEditPage<T> extends BaseSettingsPage<T> {
 			.getByLabel("Name", { exact: true });
 	}
 
+	/** The types section: the checkboxes of the types the connection maps onto this unit's level. */
+	get workItemTypesSection(): Locator {
+		return this.page
+			.getByRole("heading", { name: "Work Item Types", exact: true, level: 6 })
+			.locator('xpath=ancestor::div[contains(@class,"MuiCard-root")][1]');
+	}
+
 	async toggleAdvancedConfiguration(): Promise<void> {
 		await this.page
 			.getByRole("heading", { name: "Advanced Configuration" })
