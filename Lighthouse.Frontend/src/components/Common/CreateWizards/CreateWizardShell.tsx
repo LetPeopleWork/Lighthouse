@@ -10,7 +10,10 @@ import {
 import type { LicenseCheckStatus } from "../../../hooks/useLicenseRestrictions";
 import type { IBoardInformation } from "../../../models/Boards/BoardInformation";
 import type { IDataRetrievalWizard } from "../../../models/DataRetrievalWizard/DataRetrievalWizard";
-import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import type {
+	IWorkTrackingSystemConnection,
+	WorkTrackingSystemType,
+} from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import QueryTextField from "../BaseSettings/QueryTextField";
 import StatesList from "../StatesList/StatesList";
 import WizardPickerButton from "../WizardPickerButton/WizardPickerButton";
@@ -43,6 +46,11 @@ export interface CreateWizardShellProps {
 	onAddWorkItemType: (t: string) => void;
 	onRemoveWorkItemType: (t: string) => void;
 	isForTeam: boolean;
+	trackerKind?: WorkTrackingSystemType;
+	/** Ticked types a connection change unticked because the new connection does not map them. */
+	droppedWorkItemTypes?: readonly string[];
+	/** Board types Load from board left unticked because the connection does not map them. */
+	notMappedWorkItemTypes?: readonly string[];
 	toDoStates: string[];
 	doingStates: string[];
 	doneStates: string[];
@@ -101,6 +109,9 @@ const CreateWizardShell: React.FC<CreateWizardShellProps> = ({
 	onAddWorkItemType,
 	onRemoveWorkItemType,
 	isForTeam,
+	trackerKind,
+	droppedWorkItemTypes,
+	notMappedWorkItemTypes,
 	toDoStates,
 	doingStates,
 	doneStates,
@@ -245,14 +256,17 @@ const CreateWizardShell: React.FC<CreateWizardShellProps> = ({
 							onChange={(e) => onDataRetrievalChange(e.target.value)}
 						/>
 					)}
-					{showWorkItemTypes && (
-						<WorkItemTypesComponent
-							workItemTypes={workItemTypes}
-							onAddWorkItemType={onAddWorkItemType}
-							onRemoveWorkItemType={onRemoveWorkItemType}
-							isForTeam={isForTeam}
-						/>
-					)}
+					<WorkItemTypesComponent
+						workItemTypes={workItemTypes}
+						onAddWorkItemType={onAddWorkItemType}
+						onRemoveWorkItemType={onRemoveWorkItemType}
+						isForTeam={isForTeam}
+						connectionId={selectedConnectionId ?? undefined}
+						usesItemTypes={showWorkItemTypes}
+						trackerKind={trackerKind}
+						droppedTypes={droppedWorkItemTypes}
+						notMappedTypes={notMappedWorkItemTypes}
+					/>
 					<StatesList
 						toDoStates={toDoStates}
 						onAddToDoState={onAddToDoState}

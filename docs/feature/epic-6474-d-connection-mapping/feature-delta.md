@@ -114,3 +114,5 @@ for example Work Items refreshing the affected units). ADR-270 and `ARCHITECTURE
   Maintainer, later the same day: this becomes a read-only summary per level (types and default settings, from the
   first connection; more than one connection still to decide), handled in Epic 6349 and noted there, together with
   "Copy mapping from…" also copying the connection settings 6349 moves.
+- Maintainer, 2026-12-02: read the available item types from the connection itself (ask the tracker), so Add offers a
+  list instead of free text. Noted on Epic 6349, possibly a dedicated later Epic.

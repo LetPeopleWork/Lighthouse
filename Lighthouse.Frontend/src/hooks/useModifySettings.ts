@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { keepMappedTypes } from "../components/Common/WorkItemTypes/mappedTypes";
 import type { IStateMapping } from "../models/Common/StateMapping";
 import type {
 	IWorkTrackingSystemConnection,
 	WorkTrackingSystemType,
 } from "../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiError } from "../services/Api/ApiError";
+import { fireAndForget } from "../utils/fireAndForget";
 import { withoutIncompleteMappings } from "../utils/stateMappingValidation";
 
 export interface ModifySettingsBase {
@@ -57,6 +59,11 @@ interface UseModifySettingsOptions<TSettings extends ModifySettingsBase> {
 	autoSave?: AutoSaveOptions;
 	/** Whether the page edits the parent sources as a list on this tracker, rather than as the old single field. */
 	readsParentSources?: (tracker: WorkTrackingSystemType) => boolean;
+	/**
+	 * The type names a connection maps to the unit's level, which a connection change keeps from the ticked types.
+	 * Without it a connection change leaves the ticks as they are.
+	 */
+	mappedTypesOn?: (connectionId: number) => Promise<string[]>;
 }
 
 export const DEBOUNCE_MS = 300;
@@ -184,6 +191,7 @@ export function useModifySettings<TSettings extends ModifySettingsBase>({
 	initialFetch,
 	autoSave,
 	readsParentSources,
+	mappedTypesOn,
 }: UseModifySettingsOptions<TSettings>) {
 	const [saveState, setSaveState] = useState<SaveState>("idle");
 	const [refreshFailed, setRefreshFailed] = useState(false);
@@ -205,6 +213,12 @@ export function useModifySettings<TSettings extends ModifySettingsBase>({
 	const [selectedWorkTrackingSystem, setSelectedWorkTrackingSystem] =
 		useState<IWorkTrackingSystemConnection | null>(null);
 	const [validationError, setValidationError] = useState<string | null>(null);
+	const [droppedWorkItemTypes, setDroppedWorkItemTypes] = useState<string[]>(
+		[],
+	);
+	const settingsRef = useRef<TSettings | null>(null);
+	settingsRef.current = settings;
+	const selectedConnectionIdRef = useRef<number | null | undefined>(undefined);
 	const [validationTechnicalDetails, setValidationTechnicalDetails] = useState<
 		string | null
 	>(null);
@@ -377,6 +391,7 @@ export function useModifySettings<TSettings extends ModifySettingsBase>({
 		);
 		setSettings(freshSettings);
 		setSelectedWorkTrackingSystem(system);
+		selectedConnectionIdRef.current = system?.id;
 		setSaveState("idle");
 	}, [workTrackingSystems]);
 
@@ -482,6 +497,7 @@ export function useModifySettings<TSettings extends ModifySettingsBase>({
 				setSettings(fetchedSettings);
 				setWorkTrackingSystems(systems);
 				setSelectedWorkTrackingSystem(system);
+				selectedConnectionIdRef.current = system?.id;
 				// On mount, only load display-dependent data (e.g. the teams dropdown). Triggering a
 				// backend re-sync just because the edit view opened is bad UX; the sync runs on save
 				// (refreshOnSave) and on relevant changes (reloadDependentData), via additionalFetch.
@@ -510,21 +526,50 @@ export function useModifySettings<TSettings extends ModifySettingsBase>({
 		setSettings((prev) => (prev ? { ...prev, [key]: value } : prev));
 	};
 
+	// The answer for a connection applies only while it is still the one chosen, so a late answer for an earlier
+	// choice never changes the ticks; a failed read leaves them as they are and the types field says so.
+	const keepTheMappedTypes = async (
+		connectionId: number,
+		levelTypesOn: (connectionId: number) => Promise<string[]>,
+	) => {
+		try {
+			const levelTypes = await levelTypesOn(connectionId);
+			if (selectedConnectionIdRef.current !== connectionId) return;
+			const ticked = settingsRef.current?.workItemTypes ?? [];
+			const { kept, dropped } = keepMappedTypes(ticked, levelTypes);
+			setDroppedWorkItemTypes(dropped);
+			setSettings((prev) => (prev ? { ...prev, workItemTypes: kept } : prev));
+		} catch (error) {
+			console.error("Error reading the connection's mapping", error);
+		}
+	};
+
 	const handleWorkTrackingSystemChange = (name: string) => {
 		setValidationError(null);
 		setValidationTechnicalDetails(null);
 		const system = workTrackingSystems.find((s) => s.name === name) ?? null;
 		setSelectedWorkTrackingSystem(system);
+		selectedConnectionIdRef.current = system?.id;
+		setDroppedWorkItemTypes([]);
 		if (system) {
 			hasInteractedRef.current = true;
+			const schema = getSchemaForSystem(system);
 			setSettings((prev) =>
 				prev
 					? {
 							...prev,
-							dataRetrievalSchema: getSchemaForSystem(system),
+							dataRetrievalSchema: schema,
 						}
 					: prev,
 			);
+			const connectionId = system.id;
+			if (
+				mappedTypesOn &&
+				connectionId != null &&
+				schema?.isWorkItemTypesRequired !== false
+			) {
+				fireAndForget(keepTheMappedTypes(connectionId, mappedTypesOn));
+			}
 		}
 	};
 
@@ -597,6 +642,7 @@ export function useModifySettings<TSettings extends ModifySettingsBase>({
 		validationTechnicalDetails,
 		updateSettings,
 		handleWorkTrackingSystemChange,
+		droppedWorkItemTypes,
 		handleSave,
 		saveState,
 		refreshFailed,

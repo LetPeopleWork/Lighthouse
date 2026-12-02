@@ -102,7 +102,11 @@ const anAdminReachesTheLastStep = async (): Promise<HTMLElement> => {
 		<QueryClientProvider client={new QueryClient()}>
 			<ThemeProvider theme={tooltipsOpenAtOnce}>
 				<MemoryRouter>
-					<ApiServiceContext.Provider value={createMockApiServiceContext({})}>
+					<ApiServiceContext.Provider
+						value={createMockApiServiceContext({
+							connectionMappingService: aMappingListing("Team", ["Story"]),
+						})}
+					>
 						<TerminologyProvider>
 							<CreateTeamWizard
 								getConnections={vi.fn().mockResolvedValue([connection])}
@@ -142,6 +146,24 @@ const hoveringShows = async (action: HTMLElement, reason: string) => {
 	await user.unhover(action.parentElement ?? action);
 	await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
 };
+
+/** The connection maps the board's types to the level, so Load from board ticks all of them. */
+const aMappingListing = (level: string, types: string[]) => ({
+	getMapping: vi.fn((connectionId: number) =>
+		Promise.resolve({
+			connectionId,
+			usesItemTypes: true,
+			version: "v1",
+			levels: [
+				{
+					level,
+					unitCount: 0,
+					types: types.map((name) => ({ name, onBothLevels: false })),
+				},
+			],
+		}),
+	),
+});
 
 describe("Story 6406 (slice 02): the create-Team wizard's Create follows the licence check", () => {
 	it("while the licence is checked, Create is disabled and says nothing", async () => {

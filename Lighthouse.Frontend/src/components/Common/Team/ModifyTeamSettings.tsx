@@ -9,6 +9,7 @@ import {
 import Grid from "@mui/material/Grid";
 import type React from "react";
 import { useCallback, useContext, useMemo, useRef } from "react";
+import { useMappedTypesLoader } from "../../../hooks/useConnectionMapping";
 import { useModifySettings } from "../../../hooks/useModifySettings";
 import type { IBaseSettings } from "../../../models/Common/BaseSettings";
 import { getDefaultTeamSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
@@ -73,6 +74,8 @@ const ModifyTeamSettings: React.FC<ModifyTeamSettingsProps> = ({
 		}
 	}, [teamService]);
 
+	const mappedTypesOn = useMappedTypesLoader("Team");
+
 	const {
 		loading,
 		loadFailed,
@@ -90,12 +93,14 @@ const ModifyTeamSettings: React.FC<ModifyTeamSettingsProps> = ({
 		retry,
 		updateSettings,
 		handleWorkTrackingSystemChange,
+		droppedWorkItemTypes,
 		workItemTypeHandlers,
 		toDoHandlers,
 		doingHandlers,
 		doneHandlers,
 	} = useModifySettings<ITeamSettings>({
 		getWorkTrackingSystems,
+		mappedTypesOn,
 		getSettings: async () => settingsLoaded(await getTeamSettings()),
 		saveSettings: async (settings) => {
 			const saved = await saveTeamSettings(settings);
@@ -165,15 +170,19 @@ const ModifyTeamSettings: React.FC<ModifyTeamSettingsProps> = ({
 							saveState={saveState}
 						/>
 
-						{teamSettings.dataRetrievalSchema?.isWorkItemTypesRequired !==
-							false && (
-							<WorkItemTypesComponent
-								workItemTypes={teamSettings.workItemTypes || []}
-								onAddWorkItemType={workItemTypeHandlers.onAdd}
-								onRemoveWorkItemType={workItemTypeHandlers.onRemove}
-								isForTeam={true}
-							/>
-						)}
+						<WorkItemTypesComponent
+							workItemTypes={teamSettings.workItemTypes || []}
+							onAddWorkItemType={workItemTypeHandlers.onAdd}
+							onRemoveWorkItemType={workItemTypeHandlers.onRemove}
+							isForTeam={true}
+							connectionId={selectedWorkTrackingSystem?.id ?? undefined}
+							usesItemTypes={
+								teamSettings.dataRetrievalSchema?.isWorkItemTypesRequired !==
+								false
+							}
+							trackerKind={selectedWorkTrackingSystem?.workTrackingSystem}
+							droppedTypes={droppedWorkItemTypes}
+						/>
 
 						<StatesList
 							toDoStates={teamSettings.toDoStates || []}

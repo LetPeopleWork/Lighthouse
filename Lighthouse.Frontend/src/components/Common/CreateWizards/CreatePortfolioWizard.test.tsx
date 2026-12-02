@@ -71,18 +71,39 @@ const createMockWizard = (
 });
 
 // ---------- mock child components ----------
+/** The connection maps the board's types to the level, so Load from board ticks all of them. */
+const aMappingListing = (level: string, types: string[]) => ({
+	getMapping: vi.fn((connectionId: number) =>
+		Promise.resolve({
+			connectionId,
+			usesItemTypes: true,
+			version: "v1",
+			levels: [
+				{
+					level,
+					unitCount: 0,
+					types: types.map((name) => ({ name, onBothLevels: false })),
+				},
+			],
+		}),
+	),
+});
+
 vi.mock("../WorkItemTypes/WorkItemTypesComponent", () => ({
 	default: ({
 		workItemTypes,
 		onAddWorkItemType,
 		onRemoveWorkItemType,
+		usesItemTypes,
 	}: {
 		workItemTypes: string[];
 		onAddWorkItemType: (type: string) => void;
 		onRemoveWorkItemType: (type: string) => void;
+		usesItemTypes?: boolean;
 	}) => (
 		<div>
 			<div>WorkItemTypesComponent</div>
+			{usesItemTypes === false && <div>Uses no item types</div>}
 			{workItemTypes.map((type) => (
 				<span key={type}>{type}</span>
 			))}
@@ -219,6 +240,7 @@ const renderWizard = (options: RenderOptions = {}) => {
 
 	const mockApiServiceContext = createMockApiServiceContext({
 		terminologyService: mockTerminologyService,
+		connectionMappingService: aMappingListing("Portfolio", ["Epic", "Feature"]),
 	});
 
 	render(
@@ -612,7 +634,7 @@ describe("CreatePortfolioWizard", () => {
 			expect(screen.getByText("StatesListComponent")).toBeInTheDocument();
 		});
 
-		it("does not show WorkItemTypes for Linear portfolio (isWorkItemTypesRequired=false)", async () => {
+		it("says WorkItemTypes are not used for Linear portfolio (isWorkItemTypesRequired=false)", async () => {
 			const user = userEvent.setup();
 			mockGetWizardsForSystem.mockReturnValue([]);
 			renderWizard();
@@ -627,9 +649,7 @@ describe("CreatePortfolioWizard", () => {
 			await waitFor(() => {
 				expect(screen.getByText("StatesListComponent")).toBeInTheDocument();
 			});
-			expect(
-				screen.queryByText("WorkItemTypesComponent"),
-			).not.toBeInTheDocument();
+			expect(screen.getByText("Uses no item types")).toBeInTheDocument();
 		});
 	});
 

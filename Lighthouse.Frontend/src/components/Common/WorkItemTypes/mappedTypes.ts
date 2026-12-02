@@ -1,3 +1,10 @@
+import {
+	type IConnectionMapping,
+	type IMappedType,
+	itemTypeSpellingKey,
+} from "../../../models/Mapping/ConnectionMapping";
+import type { UnitLevel } from "../../../models/Mapping/UnitLevel";
+
 /** The board's types split into those the level lists, in the level's spelling, and those it does not. */
 export interface BoardTypesPartition {
 	ticked: string[];
@@ -10,12 +17,58 @@ export interface ConnectionChangeOutcome {
 	dropped: string[];
 }
 
-export const partitionBoardTypes: (
+interface ListedSplit {
+	listed: string[];
+	unlisted: string[];
+}
+
+const splitByLevel = (
+	names: readonly string[],
+	levelTypes: readonly string[],
+): ListedSplit => {
+	const levelSpelling = new Map(
+		levelTypes.map((name) => [itemTypeSpellingKey(name), name]),
+	);
+	const listed: string[] = [];
+	const unlisted: string[] = [];
+	for (const name of names) {
+		const spelling = levelSpelling.get(itemTypeSpellingKey(name));
+		if (spelling === undefined) {
+			unlisted.push(name);
+		} else {
+			listed.push(spelling);
+		}
+	}
+	return { listed, unlisted };
+};
+
+export const partitionBoardTypes = (
 	boardTypes: readonly string[],
 	levelTypes: readonly string[],
-) => BoardTypesPartition = () => ({ ticked: [], named: [] });
+): BoardTypesPartition => {
+	const { listed, unlisted } = splitByLevel(boardTypes, levelTypes);
+	return { ticked: listed, named: unlisted };
+};
 
-export const keepMappedTypes: (
+export const keepMappedTypes = (
 	tickedTypes: readonly string[],
 	levelTypes: readonly string[],
-) => ConnectionChangeOutcome = () => ({ kept: [], dropped: [] });
+): ConnectionChangeOutcome => {
+	const { listed, unlisted } = splitByLevel(tickedTypes, levelTypes);
+	return { kept: listed, dropped: unlisted };
+};
+
+/** The types a connection maps to one level; none when the connection holds no row for that level. */
+export const typesOnLevel = (
+	mapping: IConnectionMapping,
+	level: UnitLevel,
+): IMappedType[] =>
+	mapping.levels.find((mapped) => mapped.level === level)?.types ?? [];
+
+/** How a form names a board type that Load from board left unticked. */
+export const notMappedSentence = (type: string): string =>
+	`${type} is not mapped on this connection. A System Admin can add it in Organization.`;
+
+/** How a form names a ticked type that a connection change unticked. */
+export const untickedSentence = (type: string): string =>
+	`${type} is not mapped on this connection, so it was unticked. A System Admin can add it in Organization.`;

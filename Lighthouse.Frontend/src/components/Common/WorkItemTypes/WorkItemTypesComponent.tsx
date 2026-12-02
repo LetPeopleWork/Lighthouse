@@ -1,65 +1,183 @@
+import WarningAmberIcon from "@mui/icons-material/WarningAmber";
+import {
+	Box,
+	Checkbox,
+	Chip,
+	CircularProgress,
+	FormControlLabel,
+	Stack,
+	Typography,
+} from "@mui/material";
 import type React from "react";
-import { useContext, useEffect, useState } from "react";
+import { useConnectionMapping } from "../../../hooks/useConnectionMapping";
+import {
+	type IMappedType,
+	itemTypeSpellingKey,
+} from "../../../models/Mapping/ConnectionMapping";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
+import type { WorkTrackingSystemType } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { useTerminology } from "../../../services/TerminologyContext";
+import { nameOfTracker } from "../ConnectionDefault/parentSources";
 import InputGroup from "../InputGroup/InputGroup";
-import ItemListManager from "../ItemListManager/ItemListManager";
+import {
+	notMappedSentence,
+	typesOnLevel,
+	untickedSentence,
+} from "./mappedTypes";
 
 interface WorkItemTypesComponentProps {
 	workItemTypes: string[];
 	onAddWorkItemType: (type: string) => void;
 	onRemoveWorkItemType: (type: string) => void;
 	isForTeam?: boolean;
+	/** The connection whose mapping offers the types; the field waits while there is none. */
 	connectionId?: number;
+	/** False for a connector that reads no item types: the field then only says so. */
+	usesItemTypes?: boolean;
+	trackerKind?: WorkTrackingSystemType;
+	/** Ticked types a connection change unticked because the new connection does not map them. */
+	droppedTypes?: readonly string[];
+	/** Board types Load from board left unticked because the connection does not map them. */
+	notMappedTypes?: readonly string[];
 }
+
+const TypeLines: React.FC<{
+	droppedTypes: readonly string[];
+	notMappedTypes: readonly string[];
+}> = ({ droppedTypes, notMappedTypes }) => (
+	<>
+		{droppedTypes.map((type) => (
+			<Typography key={`dropped-${type}`} variant="body2" color="warning">
+				{untickedSentence(type)}
+			</Typography>
+		))}
+		{notMappedTypes.map((type) => (
+			<Typography key={`not-mapped-${type}`} variant="body2" color="warning">
+				{notMappedSentence(type)}
+			</Typography>
+		))}
+	</>
+);
+
+const ReadOnlyTypes: React.FC<{ workItemTypes: string[] }> = ({
+	workItemTypes,
+}) => (
+	<Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
+		{workItemTypes.map((type) => (
+			<Chip key={type} label={type} />
+		))}
+	</Stack>
+);
+
+const MappedTypeChoice: React.FC<{
+	type: IMappedType;
+	tickedAs: string | undefined;
+	onTick: (type: string) => void;
+	onUntick: (type: string) => void;
+}> = ({ type, tickedAs, onTick, onUntick }) => (
+	<Box sx={{ display: "flex", alignItems: "center" }}>
+		<FormControlLabel
+			label={type.name}
+			control={
+				<Checkbox
+					checked={tickedAs !== undefined}
+					onChange={() =>
+						tickedAs === undefined ? onTick(type.name) : onUntick(tickedAs)
+					}
+				/>
+			}
+		/>
+		{type.onBothLevels && (
+			<WarningAmberIcon
+				color="warning"
+				fontSize="small"
+				titleAccess={`${type.name} is on both levels`}
+				aria-label={`${type.name} is on both levels`}
+			/>
+		)}
+	</Box>
+);
 
 const WorkItemTypesComponent: React.FC<WorkItemTypesComponentProps> = ({
 	workItemTypes,
 	onAddWorkItemType,
 	onRemoveWorkItemType,
 	isForTeam = true,
+	connectionId,
+	usesItemTypes = true,
+	trackerKind,
+	droppedTypes = [],
+	notMappedTypes = [],
 }) => {
-	const [suggestions, setSuggestions] = useState<string[]>([]);
-	const [isLoading, setIsLoading] = useState<boolean>(false);
-	const { suggestionService } = useContext(ApiServiceContext);
 	const { getTerm } = useTerminology();
 	const workItemTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEM);
+	const unitTerm = getTerm(
+		isForTeam ? TERMINOLOGY_KEYS.TEAM : TERMINOLOGY_KEYS.PORTFOLIO,
+	);
+	const mapping = useConnectionMapping(
+		usesItemTypes ? connectionId : undefined,
+	);
+	const title = `${workItemTerm} Types`;
 
-	useEffect(() => {
-		const fetchWorkItemTypes = async () => {
-			setIsLoading(true);
-			try {
-				let availableTypes: string[];
-				if (isForTeam) {
-					availableTypes = await suggestionService.getWorkItemTypesForTeams();
-				} else {
-					availableTypes =
-						await suggestionService.getWorkItemTypesForProjects();
-				}
-				setSuggestions(availableTypes);
-			} catch (error) {
-				console.error(`Failed to fetch ${workItemTerm} types:`, error);
-			} finally {
-				setIsLoading(false);
-			}
-		};
+	if (!usesItemTypes) {
+		return (
+			<InputGroup title={title}>
+				<Typography>
+					{`Item types are not used by ${trackerKind ? nameOfTracker(trackerKind) : "this connection"}`}
+				</Typography>
+			</InputGroup>
+		);
+	}
 
-		fetchWorkItemTypes().catch((error) => {
-			console.error(`Failed to fetch ${workItemTerm} types:`, error);
-		});
-	}, [suggestionService, isForTeam, workItemTerm]);
+	const tickedSpelling = new Map(
+		workItemTypes.map((type) => [itemTypeSpellingKey(type), type]),
+	);
+	const offered = mapping.answer
+		? typesOnLevel(mapping.answer, isForTeam ? "Team" : "Portfolio")
+		: [];
 
 	return (
-		<InputGroup title={`${workItemTerm} Types`}>
-			<ItemListManager
-				title={`${workItemTerm} Type`}
-				items={workItemTypes}
-				onAddItem={onAddWorkItemType}
-				onRemoveItem={onRemoveWorkItemType}
-				suggestions={suggestions}
-				isLoading={isLoading}
-			/>
+		<InputGroup title={title}>
+			<Stack spacing={1} sx={{ width: "100%" }}>
+				{mapping.answer === undefined ? (
+					<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+						<ReadOnlyTypes workItemTypes={workItemTypes} />
+						{mapping.isFailed ? (
+							<Typography variant="body2" color="error">
+								Could not load the types. Your selection is kept.
+							</Typography>
+						) : (
+							<CircularProgress size={16} />
+						)}
+					</Stack>
+				) : (
+					<>
+						<Typography variant="body2" color="text.secondary">
+							{`From the ${unitTerm} level on this connection`}
+						</Typography>
+						<Box sx={{ display: "flex", flexWrap: "wrap", columnGap: 2 }}>
+							{offered.map((type) => (
+								<MappedTypeChoice
+									key={type.name}
+									type={type}
+									tickedAs={tickedSpelling.get(itemTypeSpellingKey(type.name))}
+									onTick={onAddWorkItemType}
+									onUntick={onRemoveWorkItemType}
+								/>
+							))}
+						</Box>
+						{workItemTypes.length === 0 && (
+							<Typography variant="body2" color="error">
+								Pick at least one type.
+							</Typography>
+						)}
+					</>
+				)}
+				<TypeLines
+					droppedTypes={droppedTypes}
+					notMappedTypes={notMappedTypes}
+				/>
+			</Stack>
 		</InputGroup>
 	);
 };

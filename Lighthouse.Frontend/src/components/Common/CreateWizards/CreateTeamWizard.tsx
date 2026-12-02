@@ -1,4 +1,5 @@
 import type React from "react";
+import { useMappedTypesLoader } from "../../../hooks/useConnectionMapping";
 import { useCreateWizard } from "../../../hooks/useCreateWizard";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { getDefaultTeamSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
@@ -23,6 +24,7 @@ const CreateTeamWizard: React.FC<CreateTeamWizardProps> = ({
 	saveTeamSettings,
 	onCancel,
 }) => {
+	const mappedTypesOn = useMappedTypesLoader("Team");
 	const wizard = useCreateWizard<ITeamSettings>({
 		entityType: "team",
 		defaultName: "New Team",
@@ -59,6 +61,7 @@ const CreateTeamWizard: React.FC<CreateTeamWizardProps> = ({
 		}),
 		validateSettings: validateTeamSettings,
 		saveSettings: saveTeamSettings,
+		mappedTypesOn,
 	});
 
 	const { status, canCreateTeam, maxTeamsWithoutPremium } =
@@ -76,6 +79,7 @@ const CreateTeamWizard: React.FC<CreateTeamWizardProps> = ({
 			nameLabel="Team Name"
 			isForTeam={true}
 			onSelectConnection={wizard.selectConnection}
+			trackerKind={wizard.selectedConnection?.workTrackingSystem}
 			onSetActiveWizard={wizard.setActiveWizard}
 			onWizardComplete={wizard.handleWizardComplete}
 			onWizardCancel={wizard.handleWizardCancel}

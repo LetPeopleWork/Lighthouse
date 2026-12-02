@@ -5,9 +5,11 @@ import {
 	Select,
 	type SelectChangeEvent,
 	TextField,
+	Typography,
 } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import { useEffect, useState } from "react";
+import { useMappedTypesLoader } from "../../../hooks/useConnectionMapping";
 import { useRbac } from "../../../hooks/useRbac";
 import type { IBoardInformation } from "../../../models/Boards/BoardInformation";
 import type { IBaseSettings } from "../../../models/Common/BaseSettings";
@@ -18,9 +20,14 @@ import type {
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { useTerminology } from "../../../services/TerminologyContext";
+import { fireAndForget } from "../../../utils/fireAndForget";
 import { getWizardsForSystem } from "../../DataRetrievalWizards";
 import InputGroup from "../InputGroup/InputGroup";
 import WizardPickerButton from "../WizardPickerButton/WizardPickerButton";
+import {
+	notMappedSentence,
+	partitionBoardTypes,
+} from "../WorkItemTypes/mappedTypes";
 import QueryTextField from "./QueryTextField";
 
 interface GeneralSettingsComponentProps<T extends IBaseSettings> {
@@ -49,6 +56,10 @@ const GeneralSettingsComponent = <T extends IBaseSettings>({
 	);
 	const { getTerm } = useTerminology();
 	const { isSystemAdmin } = useRbac();
+	const mappedTypesOn = useMappedTypesLoader(
+		settingsContext === "portfolio" ? "Portfolio" : "Team",
+	);
+	const [notMappedTypes, setNotMappedTypes] = useState<string[]>([]);
 	const workTrackingSystemTerm = getTerm(TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEM);
 
 	// Every wizard reads through /wizards/*, which only a system administrator may call, so
@@ -61,6 +72,24 @@ const GeneralSettingsComponent = <T extends IBaseSettings>({
 				)
 			: [];
 
+	// Load from board replaces the ticks with the board types the level lists; the others are named, never ticked.
+	// When the mapping cannot be read the ticks stay as they are and the types field says it could not load.
+	const tickTheMappedBoardTypes = async (
+		boardTypes: string[],
+		connectionId: number,
+	) => {
+		try {
+			const { ticked, named } = partitionBoardTypes(
+				boardTypes,
+				await mappedTypesOn(connectionId),
+			);
+			onSettingsChange("workItemTypes" as keyof T, ticked as T[keyof T]);
+			setNotMappedTypes(named);
+		} catch (error) {
+			console.error("Error reading the connection's mapping", error);
+		}
+	};
+
 	const handleWizardComplete = (boardInfo: IBoardInformation) => {
 		// Only update fields that have non-empty values to preserve existing data
 		if (boardInfo.dataRetrievalValue.trim() !== "") {
@@ -70,10 +99,15 @@ const GeneralSettingsComponent = <T extends IBaseSettings>({
 			);
 		}
 
-		if (boardInfo.workItemTypes.length > 0) {
-			onSettingsChange(
-				"workItemTypes" as keyof T,
-				boardInfo.workItemTypes as T[keyof T],
+		if (
+			boardInfo.workItemTypes.length > 0 &&
+			selectedWorkTrackingSystem?.id != null
+		) {
+			fireAndForget(
+				tickTheMappedBoardTypes(
+					boardInfo.workItemTypes,
+					selectedWorkTrackingSystem.id,
+				),
 			);
 		}
 
@@ -158,7 +192,7 @@ const GeneralSettingsComponent = <T extends IBaseSettings>({
 					}
 				/>
 			</Grid>
-			{showWorkTrackingSystemSelection && (
+			{showWorkTrackingSystemSelection && workTrackingSystems.length > 1 && (
 				<Grid size={{ xs: 12 }}>
 					<FormControl fullWidth margin="normal">
 						<InputLabel id="general-work-tracking-system-label">{`Select ${workTrackingSystemTerm}`}</InputLabel>
@@ -211,6 +245,13 @@ const GeneralSettingsComponent = <T extends IBaseSettings>({
 					))}
 				</Grid>
 			)}
+			{notMappedTypes.map((type) => (
+				<Grid key={type} size={{ xs: 12 }}>
+					<Typography variant="body2" color="warning">
+						{notMappedSentence(type)}
+					</Typography>
+				</Grid>
+			))}
 			{/* Render the active wizard dialog */}
 			{activeWizard && selectedWorkTrackingSystem?.id != null && (
 				<activeWizard.component

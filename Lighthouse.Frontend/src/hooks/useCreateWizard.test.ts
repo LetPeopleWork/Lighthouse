@@ -86,6 +86,9 @@ const emptyBoardInfo: IBoardInformation = {
 
 type SimpleDto = WizardDtoBase & { name: string };
 
+/** Every type the boards below answer, so a board merge ticks each of them unless a row says otherwise. */
+const TYPES_THE_LEVEL_LISTS = ["Story", "Bug", "Incident", "ExistingType"];
+
 const buildDto = (base: WizardDtoBase, name: string): SimpleDto => ({
 	...base,
 	name,
@@ -103,6 +106,7 @@ const makeHookArgs = (
 	buildDto,
 	validateSettings: vi.fn().mockResolvedValue(true),
 	saveSettings: vi.fn().mockResolvedValue(undefined),
+	mappedTypesOn: vi.fn().mockResolvedValue(TYPES_THE_LEVEL_LISTS),
 	...overrides,
 });
 
@@ -223,22 +227,46 @@ describe("useCreateWizard", () => {
 			expect(result.current.activeStep).toBe(STEP_CONFIGURE);
 		});
 
-		it("resets all config state on connection change", async () => {
+		it("resets the config on a connection change and keeps only the ticked types the new connection maps", async () => {
+			const args = makeHookArgs({
+				mappedTypesOn: vi.fn().mockResolvedValue(["story"]),
+			});
+			const { result } = renderHook(() => useCreateWizard(args));
+			await waitFor(() => expect(result.current.loading).toBe(false));
+			act(() => result.current.setDataRetrievalValue("old value"));
+			act(() => result.current.setWorkItemTypes(["Story", "OldType"]));
+			act(() => result.current.setToDoStates(["OldState"]));
+
+			act(() => result.current.selectConnection(makeConnection(2)));
+
+			expect(result.current.dataRetrievalValue).toBe("");
+			expect(result.current.toDoStates).toEqual([]);
+			await waitFor(() =>
+				expect(result.current.workItemTypes).toEqual(["story"]),
+			);
+			expect(result.current.droppedWorkItemTypes).toEqual(["OldType"]);
+			expect(args.mappedTypesOn).toHaveBeenCalledWith(2);
+		});
+
+		it("picks the only connection without a click", async () => {
+			const args = makeHookArgs({
+				getConnections: vi.fn().mockResolvedValue([makeConnection(7)]),
+			});
+			const { result } = renderHook(() => useCreateWizard(args));
+
+			await waitFor(() =>
+				expect(result.current.selectedConnection?.id).toBe(7),
+			);
+			expect(result.current.activeStep).not.toBe(STEP_CHOOSE_CONNECTION);
+		});
+
+		it("leaves the choice open when there are two connections", async () => {
 			const args = makeHookArgs();
 			const { result } = renderHook(() => useCreateWizard(args));
 			await waitFor(() => expect(result.current.loading).toBe(false));
 
-			// Set some state first
-			act(() => result.current.setDataRetrievalValue("old value"));
-			act(() => result.current.setWorkItemTypes(["OldType"]));
-			act(() => result.current.setToDoStates(["OldState"]));
-
-			// Select a new connection — should reset everything
-			act(() => result.current.selectConnection(makeConnection(2)));
-
-			expect(result.current.dataRetrievalValue).toBe("");
-			expect(result.current.workItemTypes).toEqual([]);
-			expect(result.current.toDoStates).toEqual([]);
+			expect(result.current.selectedConnection).toBeNull();
+			expect(result.current.activeStep).toBe(STEP_CHOOSE_CONNECTION);
 		});
 
 		it("sets the selected connection", async () => {
@@ -700,6 +728,9 @@ describe("useCreateWizard", () => {
 			act(() => {
 				finished = result.current.handleWizardComplete(fullBoardInfo);
 			});
+			expect(result.current.validating).toBe(true);
+			// The board's types are narrowed to the mapped ones before the instance is asked.
+			await waitFor(() => expect(validateSettings).toHaveBeenCalled());
 			expect(result.current.validating).toBe(true);
 
 			await act(async () => {

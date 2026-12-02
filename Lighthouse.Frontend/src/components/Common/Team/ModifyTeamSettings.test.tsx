@@ -138,13 +138,16 @@ vi.mock("../WorkItemTypes/WorkItemTypesComponent", () => ({
 	__esModule: true,
 	default: ({
 		onAddWorkItemType,
+		usesItemTypes,
 		onRemoveWorkItemType,
 	}: {
 		onAddWorkItemType: (type: string) => void;
+		usesItemTypes?: boolean;
 		onRemoveWorkItemType: (type: string) => void;
 	}) => (
 		<div>
 			<div>WorkItemTypesComponent</div>
+			{usesItemTypes === false && <div>Uses no item types</div>}
 			<button type="button" onClick={() => onAddWorkItemType("New Work Item")}>
 				Add Work Item
 			</button>
@@ -328,7 +331,20 @@ describe("ModifyTeamSettings", () => {
 			defaults: {},
 			supportedDefaults: [],
 		});
-		mockGetWorkTrackingSystems.mockResolvedValue([summaryConnection]);
+		// A second connection, because with only one there is nothing to choose and the field is hidden.
+		const otherConnection = new WorkTrackingSystemConnection({
+			id: 8,
+			name: "Other Jira",
+			workTrackingSystem: "Jira",
+			options: [],
+			additionalFieldDefinitions: [],
+			defaults: {},
+			supportedDefaults: [],
+		});
+		mockGetWorkTrackingSystems.mockResolvedValue([
+			summaryConnection,
+			otherConnection,
+		]);
 		mockGetTeamSettings.mockResolvedValue({
 			...createMockTeamSettings(),
 			workTrackingSystemConnectionId: 7,
@@ -649,7 +665,7 @@ describe("ModifyTeamSettings", () => {
 	});
 
 	describe("Linear schema-driven behavior", () => {
-		it("hides WorkItemTypesComponent when schema says isWorkItemTypesRequired is false", async () => {
+		it("tells WorkItemTypesComponent the connector uses no item types when schema says isWorkItemTypesRequired is false", async () => {
 			const linearTeamSettings = {
 				...createMockTeamSettings(),
 				dataRetrievalSchema: {
@@ -666,9 +682,7 @@ describe("ModifyTeamSettings", () => {
 
 			await renderModifyTeamSettings();
 
-			expect(
-				screen.queryByText("WorkItemTypesComponent"),
-			).not.toBeInTheDocument();
+			expect(screen.getByText("Uses no item types")).toBeInTheDocument();
 		});
 
 		it("shows WorkItemTypesComponent when schema says isWorkItemTypesRequired is true", async () => {

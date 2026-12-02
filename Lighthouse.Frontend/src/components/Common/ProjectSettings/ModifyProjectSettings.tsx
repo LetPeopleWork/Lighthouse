@@ -9,6 +9,7 @@ import {
 import Grid from "@mui/material/Grid";
 import type React from "react";
 import { useCallback, useContext, useMemo, useRef, useState } from "react";
+import { useMappedTypesLoader } from "../../../hooks/useConnectionMapping";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { useModifySettings } from "../../../hooks/useModifySettings";
 import type { IBaseSettings } from "../../../models/Common/BaseSettings";
@@ -98,6 +99,8 @@ const ModifyProjectSettings: React.FC<ModifyProjectSettingsProps> = ({
 		}
 	}, [loadTeams, portfolioService]);
 
+	const mappedTypesOn = useMappedTypesLoader("Portfolio");
+
 	const {
 		loading,
 		loadFailed,
@@ -115,12 +118,14 @@ const ModifyProjectSettings: React.FC<ModifyProjectSettingsProps> = ({
 		retry,
 		updateSettings,
 		handleWorkTrackingSystemChange,
+		droppedWorkItemTypes,
 		workItemTypeHandlers,
 		toDoHandlers,
 		doingHandlers,
 		doneHandlers,
 	} = useModifySettings<IPortfolioSettings>({
 		getWorkTrackingSystems,
+		mappedTypesOn,
 		getSettings: async () =>
 			sizingLoaded(parentSourcesLoaded(await getProjectSettings())),
 		saveSettings: async (settings) => {
@@ -185,15 +190,19 @@ const ModifyProjectSettings: React.FC<ModifyProjectSettingsProps> = ({
 							settingsContext="portfolio"
 						/>
 
-						{projectSettings.dataRetrievalSchema?.isWorkItemTypesRequired !==
-							false && (
-							<WorkItemTypesComponent
-								workItemTypes={projectSettings.workItemTypes || []}
-								onAddWorkItemType={workItemTypeHandlers.onAdd}
-								onRemoveWorkItemType={workItemTypeHandlers.onRemove}
-								isForTeam={false}
-							/>
-						)}
+						<WorkItemTypesComponent
+							workItemTypes={projectSettings.workItemTypes || []}
+							onAddWorkItemType={workItemTypeHandlers.onAdd}
+							onRemoveWorkItemType={workItemTypeHandlers.onRemove}
+							isForTeam={false}
+							connectionId={selectedWorkTrackingSystem?.id ?? undefined}
+							usesItemTypes={
+								projectSettings.dataRetrievalSchema?.isWorkItemTypesRequired !==
+								false
+							}
+							trackerKind={selectedWorkTrackingSystem?.workTrackingSystem}
+							droppedTypes={droppedWorkItemTypes}
+						/>
 
 						<StatesList
 							toDoStates={projectSettings.toDoStates || []}

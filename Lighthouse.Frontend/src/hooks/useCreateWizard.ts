@@ -1,5 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import {
+	keepMappedTypes,
+	partitionBoardTypes,
+} from "../components/Common/WorkItemTypes/mappedTypes";
 import { getWizardsForSystem } from "../components/DataRetrievalWizards";
 import type { IBoardInformation } from "../models/Boards/BoardInformation";
 import type { IDataRetrievalSchema } from "../models/Common/DataRetrievalSchema";
@@ -11,6 +15,7 @@ import type { WizardDtoBase } from "../models/Wizard/WizardDtoBase";
 import type { WizardEntityType } from "../models/Wizard/WizardEntityType";
 import type { IWorkTrackingSystemConnection } from "../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiError } from "../services/Api/ApiError";
+import { fireAndForget } from "../utils/fireAndForget";
 export const STEPS = [
 	"Choose Connection",
 	"Load Data",
@@ -40,6 +45,8 @@ interface UseCreateWizardOptions<TDto> {
 	buildDto: (base: WizardDtoBase, name: string) => TDto;
 	validateSettings: (settings: TDto) => Promise<boolean>;
 	saveSettings: (settings: TDto) => Promise<void>;
+	/** The type names a connection maps to the level of the unit being created. */
+	mappedTypesOn: (connectionId: number) => Promise<string[]>;
 }
 
 // The one definition of "Configure has everything it needs". It takes the values rather than reading
@@ -61,10 +68,12 @@ const hasEveryConfigInput = (
 	return hasValidDataRetrieval && hasValidWorkItemTypes && hasAllStates;
 };
 
-// A wizard fills in what it could work out and leaves the rest to whatever the user already typed.
+// A wizard fills in what it could work out and leaves the rest to whatever the user already typed. Its types
+// arrive already narrowed to the ones the level lists, or as null when they could not be.
 const mergedWith = (
 	boardInfo: IBoardInformation,
 	current: WizardDtoBase,
+	mappedBoardTypes: string[] | null,
 ): WizardDtoBase => ({
 	...current,
 	dataRetrievalValue:
@@ -72,8 +81,8 @@ const mergedWith = (
 			? current.dataRetrievalValue
 			: boardInfo.dataRetrievalValue,
 	workItemTypes:
-		boardInfo.workItemTypes.length > 0
-			? boardInfo.workItemTypes
+		boardInfo.workItemTypes.length > 0 && mappedBoardTypes !== null
+			? mappedBoardTypes
 			: current.workItemTypes,
 	toDoStates:
 		boardInfo.toDoStates.length > 0 ? boardInfo.toDoStates : current.toDoStates,
@@ -93,6 +102,7 @@ export function useCreateWizard<TDto>({
 	buildDto,
 	validateSettings,
 	saveSettings,
+	mappedTypesOn,
 }: UseCreateWizardOptions<TDto>) {
 	const [activeStep, setActiveStep] = useState(STEP_CHOOSE_CONNECTION);
 	const [loading, setLoading] = useState(true);
@@ -104,6 +114,15 @@ export function useCreateWizard<TDto>({
 
 	const [dataRetrievalValue, setDataRetrievalValue] = useState("");
 	const [workItemTypes, setWorkItemTypes] = useState<string[]>([]);
+	const [droppedWorkItemTypes, setDroppedWorkItemTypes] = useState<string[]>(
+		[],
+	);
+	const [notMappedWorkItemTypes, setNotMappedWorkItemTypes] = useState<
+		string[]
+	>([]);
+	const workItemTypesRef = useRef(workItemTypes);
+	workItemTypesRef.current = workItemTypes;
+	const selectedConnectionIdRef = useRef<number | null | undefined>(undefined);
 	const [toDoStates, setToDoStates] = useState<string[]>([]);
 	const [doingStates, setDoingStates] = useState<string[]>([]);
 	const [doneStates, setDoneStates] = useState<string[]>([]);
@@ -143,10 +162,37 @@ export function useCreateWizard<TDto>({
 		});
 	}, [getConnections]);
 
+	// The answer for a connection applies only while it is still the one chosen, so a late answer for an earlier
+	// choice never changes the ticks; a failed read leaves them as they are and the types field says so.
+	const keepTheMappedTypes = async (connectionId: number) => {
+		try {
+			const levelTypes = await mappedTypesOn(connectionId);
+			if (selectedConnectionIdRef.current !== connectionId) return;
+			const { kept, dropped } = keepMappedTypes(
+				workItemTypesRef.current,
+				levelTypes,
+			);
+			setWorkItemTypes(kept);
+			setDroppedWorkItemTypes(dropped);
+		} catch (error) {
+			console.error("Error reading the connection's mapping", error);
+		}
+	};
+
 	const selectConnection = (connection: IWorkTrackingSystemConnection) => {
 		setSelectedConnection(connection);
+		selectedConnectionIdRef.current = connection.id;
 		setDataRetrievalValue("");
-		setWorkItemTypes([]);
+		setDroppedWorkItemTypes([]);
+		setNotMappedWorkItemTypes([]);
+		if (
+			connection.id == null ||
+			getSchema(connection)?.isWorkItemTypesRequired === false
+		) {
+			setWorkItemTypes([]);
+		} else {
+			fireAndForget(keepTheMappedTypes(connection.id));
+		}
 		setToDoStates([]);
 		setDoingStates([]);
 		setDoneStates([]);
@@ -162,6 +208,14 @@ export function useCreateWizard<TDto>({
 			offersAnyWizard(wizards, connection) ? STEP_LOAD_DATA : STEP_CONFIGURE,
 		);
 	};
+
+	// With one connection there is nothing to choose, so the wizard picks it once, as soon as it is known.
+	const pickedTheOnlyConnectionRef = useRef(false);
+	useEffect(() => {
+		if (pickedTheOnlyConnectionRef.current || connections.length !== 1) return;
+		pickedTheOnlyConnectionRef.current = true;
+		selectConnection(connections[0]);
+	});
 
 	const currentBase = useCallback(
 		(): WizardDtoBase => ({
@@ -220,8 +274,31 @@ export function useCreateWizard<TDto>({
 		}
 	};
 
+	const mappedBoardTypes = async (
+		boardTypes: string[],
+	): Promise<string[] | null> => {
+		const connectionId = selectedConnection?.id;
+		if (boardTypes.length === 0 || connectionId == null) return null;
+		try {
+			const { ticked, named } = partitionBoardTypes(
+				boardTypes,
+				await mappedTypesOn(connectionId),
+			);
+			setNotMappedWorkItemTypes(named);
+			return ticked;
+		} catch (error) {
+			console.error("Error reading the connection's mapping", error);
+			return null;
+		}
+	};
+
 	const handleWizardComplete = async (boardInfo: IBoardInformation) => {
-		const merged = mergedWith(boardInfo, currentBase());
+		setValidating(true);
+		const merged = mergedWith(
+			boardInfo,
+			currentBase(),
+			await mappedBoardTypes(boardInfo.workItemTypes),
+		);
 
 		setDataRetrievalValue(merged.dataRetrievalValue);
 		setWorkItemTypes(merged.workItemTypes);
@@ -304,6 +381,8 @@ export function useCreateWizard<TDto>({
 		setDataRetrievalValue,
 		workItemTypes,
 		setWorkItemTypes,
+		droppedWorkItemTypes,
+		notMappedWorkItemTypes,
 		toDoStates,
 		setToDoStates,
 		doingStates,

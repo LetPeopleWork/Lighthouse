@@ -1,4 +1,5 @@
 import type React from "react";
+import { useMappedTypesLoader } from "../../../hooks/useConnectionMapping";
 import { useCreateWizard } from "../../../hooks/useCreateWizard";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { getDefaultPortfolioSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
@@ -22,6 +23,7 @@ const CreatePortfolioWizard: React.FC<CreatePortfolioWizardProps> = ({
 	savePortfolioSettings,
 	onCancel,
 }) => {
+	const mappedTypesOn = useMappedTypesLoader("Portfolio");
 	const wizard = useCreateWizard<IPortfolioSettings>({
 		entityType: "portfolio",
 		defaultName: "New Portfolio",
@@ -62,6 +64,7 @@ const CreatePortfolioWizard: React.FC<CreatePortfolioWizardProps> = ({
 		}),
 		validateSettings: validatePortfolioSettings,
 		saveSettings: savePortfolioSettings,
+		mappedTypesOn,
 	});
 
 	const { status, canCreatePortfolio, maxPortfoliosWithoutPremium } =
@@ -79,6 +82,7 @@ const CreatePortfolioWizard: React.FC<CreatePortfolioWizardProps> = ({
 			nameLabel="Portfolio Name"
 			isForTeam={false}
 			onSelectConnection={wizard.selectConnection}
+			trackerKind={wizard.selectedConnection?.workTrackingSystem}
 			onSetActiveWizard={wizard.setActiveWizard}
 			onWizardComplete={wizard.handleWizardComplete}
 			onWizardCancel={wizard.handleWizardCancel}

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { IBoardInformation } from "../../../models/Boards/BoardInformation";
@@ -7,6 +7,7 @@ import type {
 	IDataRetrievalWizard,
 } from "../../../models/DataRetrievalWizard/DataRetrievalWizard";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 
 // ---------- module mocks ----------
 
@@ -23,11 +24,14 @@ vi.mock("../LoadingAnimation/LoadingAnimation", () => ({
 vi.mock("../WorkItemTypes/WorkItemTypesComponent", () => ({
 	default: ({
 		onAddWorkItemType,
+		usesItemTypes,
 	}: {
 		onAddWorkItemType: (t: string) => void;
+		usesItemTypes?: boolean;
 	}) => (
 		<div>
 			<div>WorkItemTypesComponent</div>
+			{usesItemTypes === false && <div>Uses no item types</div>}
 			<button type="button" onClick={() => onAddWorkItemType("NewType")}>
 				Add Work Item Type
 			</button>
@@ -474,7 +478,7 @@ describe("CreateWizardShell", () => {
 			expect(screen.getByText("WorkItemTypesComponent")).toBeInTheDocument();
 		});
 
-		it("hides WorkItemTypesComponent when showWorkItemTypes=false", () => {
+		it("tells WorkItemTypesComponent the connector uses no item types when showWorkItemTypes=false", () => {
 			render(
 				<CreateWizardShell
 					{...baseProps()}
@@ -482,9 +486,7 @@ describe("CreateWizardShell", () => {
 					showWorkItemTypes={false}
 				/>,
 			);
-			expect(
-				screen.queryByText("WorkItemTypesComponent"),
-			).not.toBeInTheDocument();
+			expect(screen.getByText("Uses no item types")).toBeInTheDocument();
 		});
 
 		it("always renders StatesList", () => {

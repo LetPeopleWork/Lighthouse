@@ -1,10 +1,4 @@
-import {
-	fireEvent,
-	render,
-	screen,
-	waitFor,
-	within,
-} from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IPortfolioSettings } from "../../../models/Portfolio/PortfolioSettings";
@@ -22,6 +16,7 @@ import {
 	createMockTeamService,
 } from "../../../tests/MockApiServiceProvider";
 import { pastTheAutosaveDelay } from "../../../tests/pastTheAutosaveDelay";
+import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 import { createMockProjectSettings } from "../../../tests/TestDataProvider";
 import ModifyProjectSettings from "./ModifyProjectSettings";
 
@@ -117,13 +112,16 @@ vi.mock("../WorkItemTypes/WorkItemTypesComponent", () => ({
 	__esModule: true,
 	default: ({
 		onAddWorkItemType,
+		usesItemTypes,
 		onRemoveWorkItemType,
 	}: {
 		onAddWorkItemType: (type: string) => void;
+		usesItemTypes?: boolean;
 		onRemoveWorkItemType: (type: string) => void;
 	}) => (
 		<div>
 			<div>WorkItemTypesComponent</div>
+			{usesItemTypes === false && <div>Uses no item types</div>}
 			<button type="button" onClick={() => onAddWorkItemType("New Work Item")}>
 				Add Work Item
 			</button>
@@ -429,7 +427,20 @@ describe("ModifyProjectSettings", () => {
 			defaults: {},
 			supportedDefaults: [],
 		});
-		mockGetWorkTrackingSystems.mockResolvedValue([summaryConnection]);
+		// A second connection, because with only one there is nothing to choose and the field is hidden.
+		const otherConnection = new WorkTrackingSystemConnection({
+			id: 8,
+			name: "Other Jira",
+			workTrackingSystem: "Jira",
+			options: [],
+			additionalFieldDefinitions: [],
+			defaults: {},
+			supportedDefaults: [],
+		});
+		mockGetWorkTrackingSystems.mockResolvedValue([
+			summaryConnection,
+			otherConnection,
+		]);
 		mockGetProjectSettings.mockResolvedValue({
 			...createMockProjectSettings(),
 			workTrackingSystemConnectionId: 7,
@@ -778,7 +789,7 @@ describe("ModifyProjectSettings", () => {
 	}
 
 	describe("Linear schema-driven behavior", () => {
-		it("hides WorkItemTypesComponent when schema says isWorkItemTypesRequired is false", async () => {
+		it("tells WorkItemTypesComponent the connector uses no item types when schema says isWorkItemTypesRequired is false", async () => {
 			const linearPortfolioSettings = {
 				...projectSettings,
 				dataRetrievalSchema: {
@@ -808,9 +819,7 @@ describe("ModifyProjectSettings", () => {
 				expect(screen.queryByText("Loading...")).not.toBeInTheDocument(),
 			);
 
-			expect(
-				screen.queryByText("WorkItemTypesComponent"),
-			).not.toBeInTheDocument();
+			expect(screen.getByText("Uses no item types")).toBeInTheDocument();
 		});
 
 		it("validates successfully without work item types and data retrieval value for Linear portfolio", async () => {

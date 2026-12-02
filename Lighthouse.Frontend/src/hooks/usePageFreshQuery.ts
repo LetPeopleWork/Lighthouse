@@ -54,26 +54,44 @@ export function usePageFreshLoader<T>(
 	key: QueryKey,
 	ask: () => Promise<T>,
 ): () => Promise<T> {
+	const load = usePageFreshKeyedLoader(
+		() => key,
+		() => ask(),
+	);
+	return useCallback(() => load(undefined), [load]);
+}
+
+/**
+ * The promise-style read for a caller that picks which shared read it needs only when it asks, such as the read
+ * of the connection a person has just chosen.
+ */
+export function usePageFreshKeyedLoader<A, T>(
+	keyOf: (argument: A) => QueryKey,
+	ask: (argument: A) => Promise<T>,
+): (argument: A) => Promise<T> {
 	const page = useContext(PageMovesContext);
 	const queryClient = useQueryClient();
-	return useCallback(async () => {
-		try {
-			const fetched = await queryClient.query<
-				PageFreshAnswer<T>,
-				PageFreshFailure,
-				PageFreshAnswer<T>,
-				PageFreshAnswer<T>,
-				QueryKey
-			>({
-				queryKey: pageFreshQueryKey(key),
-				queryFn: askOnPage(ask, page),
-				...sharedAskOptions,
-			});
-			return fetched.answer;
-		} catch (error) {
-			throw error instanceof PageFreshFailure ? error.reason : error;
-		}
-	}, [queryClient, key, ask, page]);
+	return useCallback(
+		async (argument: A) => {
+			try {
+				const fetched = await queryClient.query<
+					PageFreshAnswer<T>,
+					PageFreshFailure,
+					PageFreshAnswer<T>,
+					PageFreshAnswer<T>,
+					QueryKey
+				>({
+					queryKey: pageFreshQueryKey(keyOf(argument)),
+					queryFn: askOnPage(() => ask(argument), page),
+					...sharedAskOptions,
+				});
+				return fetched.answer;
+			} catch (error) {
+				throw error instanceof PageFreshFailure ? error.reason : error;
+			}
+		},
+		[queryClient, keyOf, ask, page],
+	);
 }
 
 /**

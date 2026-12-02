@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { IDataRetrievalSchema } from "../../../models/Common/DataRetrievalSchema";
@@ -11,6 +11,7 @@ import {
 	createMockTerminologyService,
 	createMockWorkTrackingSystemService,
 } from "../../../tests/MockApiServiceProvider";
+import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 import { createMockTeamSettings } from "../../../tests/TestDataProvider";
 import { waitPastTheDebounce } from "../../../tests/waitPastTheDebounce";
 import GeneralSettingsComponent from "./GeneralSettingsComponent";
