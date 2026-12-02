@@ -2,9 +2,9 @@ import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking
 
 export const COULD_NOT_LOAD_THE_MAPPING = "Could not load the mapping.";
 
-/** What the tab says about a type that the connection maps onto both levels, once under the level rows. */
 const possessive = (unit: string) => `${unit}'s`;
 
+/** What the tab says about a type that the connection maps onto both levels, once under the level rows. */
 export const typeOnBothLevelsLine = (
 	type: string,
 	unitSingulars: readonly string[],
