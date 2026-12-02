@@ -1191,7 +1191,7 @@
 ],
 "still_passes_if": "F702",
 "test": "L7: ticks exactly the board types the level lists, in the level's spelling even when the board spells one in another case, and names every other board type once",
-"test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/mappedTypes.test.ts"
+"test_path": "Lighthouse.Frontend/src/models/Mapping/mappedTypes.test.ts"
 },
 "expected": "F700",
 "stimulus": "F699",
@@ -1210,7 +1210,7 @@
 ],
 "still_passes_if": "F782",
 "test": "L8: keeps exactly the ticked types the level lists, in the level's spelling even when it spells one in another case, and drops every other ticked type once, in its own spelling",
-"test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/mappedTypes.test.ts"
+"test_path": "Lighthouse.Frontend/src/models/Mapping/mappedTypes.test.ts"
 },
 "expected": "F780",
 "stimulus": "F779",

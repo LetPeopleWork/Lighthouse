@@ -2293,7 +2293,7 @@ No unmapped type is ticked and none is lost
 
 Tested
 
-Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/mappedTypes\.test\.ts
+Lighthouse\.Frontend\/src\/models\/Mapping\/mappedTypes\.test\.ts
 
 L7\: ticks exactly the board types the level lists\, in the level\'s spelling even when the board spells one in another case\, and names every other board type once
 
@@ -2325,7 +2325,7 @@ No unmapped type stays ticked and none is lost over a case difference
 
 Tested
 
-Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/mappedTypes\.test\.ts
+Lighthouse\.Frontend\/src\/models\/Mapping\/mappedTypes\.test\.ts
 
 L8\: keeps exactly the ticked types the level lists\, in the level\'s spelling even when it spells one in another case\, and drops every other ticked type once\, in its own spelling
 
