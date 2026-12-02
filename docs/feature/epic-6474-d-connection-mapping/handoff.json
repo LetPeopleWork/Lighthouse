@@ -1354,7 +1354,7 @@
 "test": "changes nothing when the System Admin chooses to have Teams and Portfolios",
 "test_path": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx"
 },
-"expected": "F841",
+"expected": "F864",
 "stimulus": "F840",
 "user_result": "F842"
 },
@@ -1443,7 +1443,7 @@
 "C": 1,
 "D": 15,
 "E": 21,
-"F": 863,
+"F": 864,
 "K": 7,
 "L": 9,
 "N": 4,
@@ -4248,7 +4248,6 @@
 "F839": "Hiding the Portfolio step locally without removing the level, or removing it without refreshing the sentence",
 "F84": "add to a level whose units tick other types",
 "F840": "The System Admin chooses Yes, Squads and Portfolios",
-"F841": "Nothing is written or reported; the two-level sentence and the Add Portfolio step stay",
 "F842": "Choosing both levels changes nothing",
 "F843": "Yes also removing the level or dropping the Portfolio step",
 "F844": "The set-up opens while one Portfolio already exists",
@@ -4273,6 +4272,7 @@
 "F861": "Two levels read: Squads work on Tasks, which roll up into Features of Portfolios., in either order; one level reads: Squads work on Tasks.",
 "F862": "The set-up names the levels in the organizations own words however the levels arrive",
 "F863": "Words taken from the defaults or from the order received; the one-level sentence still naming a second level",
+"F864": "No write of any kind reaches the levels service (no removal, add, rename or dismissal) and nothing is reported; the two-level sentence and the Add Portfolio step stay",
 "F87": "A single transition with three distinct cases.",
 "F88": "The readers previewed for a removal are exactly the units the removal narrows.",
 "F89": "two Teams tick Spike, one does not: preview and narrowed set are the two",

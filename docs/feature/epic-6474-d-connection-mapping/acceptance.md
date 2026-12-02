@@ -2637,7 +2637,7 @@ The System Admin chooses Yes, Squads and Portfolios
 ```
 
 ```text
-Nothing is written or reported; the two-level sentence and the Add Portfolio step stay
+No write of any kind reaches the levels service (no removal, add, rename or dismissal) and nothing is reported; the two-level sentence and the Add Portfolio step stay
 ```
 
 ```text

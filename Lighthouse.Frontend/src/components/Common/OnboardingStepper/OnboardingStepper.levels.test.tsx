@@ -87,6 +87,8 @@ type Setup = {
 	who: "premium admin" | "free-tier admin" | "team admin";
 	levels: () => Promise<ILevel[]>;
 	portfolios: Portfolio[];
+	/** Runs when the level above is removed through the levels service. */
+	onRemoved?: () => void;
 };
 
 /** The Overview of an installation with a connection and no Team yet, whose levels read answers as given. */
@@ -96,7 +98,10 @@ const openTheSetUp = (setup: Setup) => {
 
 	const levelService = createMockLevelService();
 	levelService.getLevels = vi.fn(setup.levels);
-	levelService.removeLevelAbove = vi.fn().mockResolvedValue(undefined);
+	levelService.removeLevelAbove = vi.fn(() => {
+		setup.onRemoved?.();
+		return Promise.resolve();
+	});
 	const rbacService = {
 		...createMockRbacService(),
 		getAuthorizationSummary: vi.fn().mockResolvedValue({
@@ -244,11 +249,10 @@ describe("The first-run set-up", () => {
 		const { levelService } = openTheSetUp({
 			who: "premium admin",
 			levels: () => Promise.resolve(flow.levels),
+			onRemoved: () => {
+				flow.levels = [squads];
+			},
 			...noPortfolio,
-		});
-		levelService.removeLevelAbove = vi.fn().mockImplementation(() => {
-			flow.levels = [squads];
-			return Promise.resolve();
 		});
 		await screen.findByText(TWO_LEVEL_SENTENCE);
 
@@ -274,6 +278,9 @@ describe("The first-run set-up", () => {
 		await userEvent.setup().click(screen.getByText(YES));
 
 		expect(levelService.removeLevelAbove).not.toHaveBeenCalled();
+		expect(levelService.addLevelAbove).not.toHaveBeenCalled();
+		expect(levelService.renameLevel).not.toHaveBeenCalled();
+		expect(levelService.dismissTypeOnBothLevels).not.toHaveBeenCalled();
 		expect(usageReported.report).not.toHaveBeenCalled();
 		expect(screen.getByText(TWO_LEVEL_SENTENCE)).toBeInTheDocument();
 		expect(screen.getAllByText("Add Portfolio").length).toBeGreaterThan(0);
@@ -287,6 +294,7 @@ describe("The first-run set-up", () => {
 		});
 
 		expect(await screen.findByText(TWO_LEVEL_SENTENCE)).toBeInTheDocument();
+		expect(await screen.findByText(aPortfolio.name)).toBeInTheDocument();
 		expect(screen.queryByText(QUESTION)).toBeNull();
 		expect(screen.queryByText(SQUADS_ONLY)).toBeNull();
 	});
