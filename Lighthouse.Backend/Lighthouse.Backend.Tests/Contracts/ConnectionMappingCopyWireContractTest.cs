@@ -150,7 +150,7 @@ namespace Lighthouse.Backend.Tests.Contracts
                 Assert.That(preview["stopReading"]!.AsArray().Select(unit => unit!.AsObject().Select(member => member.Key)), Has.All.SupersetOf(TheNamesOfAStoppingUnit),
                     $"WHAT: the preview came as {body}. WHY: the copy sends back the units it was shown by level and id, and the dialog names them. HOW: serialise each unit with level, id, name and types.");
                 Assert.That(preview["stopReading"]!.AsArray().Select(unit => $"{unit!["level"]} {unit["id"]} {unit["name"]}: {string.Join(", ", unit["types"]!.AsArray().Select(type => type!.GetValue<string>()))}").Order(),
-                    Is.EqualTo(new[] { $"Team {opsTeam} Ops Team: Spike", $"Team {platformTeam} Platform Team: Spike" }),
+                    Is.EquivalentTo(new[] { $"Team {opsTeam} Ops Team: Spike", $"Team {platformTeam} Platform Team: Spike" }),
                     $"WHAT: the preview came as {body}. WHY: both Teams tick the removed Spike. HOW: answer every unit that loses a type, by number, with the types it loses.");
                 Assert.That(preview["leftWithNone"]!.AsArray().Select(unit => unit!.AsObject().Select(member => member.Key)), Has.All.SupersetOf(TheNamesOfAUnitLeftWithNone),
                     $"WHAT: the preview came as {body}. WHY: the dialog names the units that wait for a type. HOW: serialise each unit with level, id and name.");
