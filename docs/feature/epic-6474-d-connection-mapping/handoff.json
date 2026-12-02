@@ -1143,13 +1143,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F690",
-"test": "in the create wizard, ticks the mapped board type and names the one that is not mapped",
+"still_passes_if": "F793",
+"test": "in the create wizard, unticks a type the board does not list, ticks the mapped board type and names the one that is not mapped",
 "test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
 },
-"expected": "F688",
-"stimulus": "F687",
-"user_result": "F689"
+"expected": "F791",
+"stimulus": "F790",
+"user_result": "F792"
 },
 {
 "covers": [
@@ -1161,7 +1161,7 @@
 "test": "keeps Story in the level's spelling and says Bug was unticked when the new connection maps only story",
 "test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
 },
-"expected": "F776",
+"expected": "F794",
 "stimulus": "F775",
 "user_result": "F777"
 },
@@ -1171,12 +1171,12 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F698",
-"test": "asks for a pick and will not go on when the new connection maps nothing to the Squad level",
+"still_passes_if": "F797",
+"test": "asks for a pick and will not go on, with everything else filled in, when the new connection maps nothing to the Squad level",
 "test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
 },
-"expected": "F696",
-"stimulus": "F695",
+"expected": "F796",
+"stimulus": "F795",
 "user_result": "F697"
 },
 {
@@ -1222,13 +1222,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F785",
+"still_passes_if": "F801",
 "test": "keeps Story in the level's spelling and says Bug was unticked when the new connection maps only story",
 "test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
 },
-"expected": "F776",
-"stimulus": "F783",
-"user_result": "F784"
+"expected": "F799",
+"stimulus": "F798",
+"user_result": "F800"
 },
 {
 "covers": [
@@ -1243,6 +1243,34 @@
 "expected": "F787",
 "stimulus": "F786",
 "user_result": "F788"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F805",
+"test": "goes on from Configure once the kept type and everything else is filled in",
+"test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
+},
+"expected": "F803",
+"stimulus": "F802",
+"user_result": "F804"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F809",
+"test": "follows the connection chosen last when the mapping of the one chosen before answers late",
+"test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
+},
+"expected": "F807",
+"stimulus": "F806",
+"user_result": "F808"
 }
 ]
 },
@@ -1251,7 +1279,7 @@
 "C": 1,
 "D": 15,
 "E": 21,
-"F": 789,
+"F": 809,
 "K": 7,
 "L": 8,
 "N": 4,
@@ -3878,15 +3906,8 @@
 "F678": "the selection is replaced wholesale through another settings change than add or remove",
 "F679": "An Initiative ticking Epic opens its settings on the only connection, which maps Epic to both levels",
 "F68": "The copy preview: per level the resulting list, removed types, units that stop reading a type, units left with none, alreadyTheSame",
-"F687": "In the Squad create wizard a System Admin completes Load from board answering Story and Sub-task",
-"F688": "On Configure Story is ticked, Sub-task is no checkbox, and the Sub-task note shows",
-"F689": "Creating a Squad from a board ticks only mapped types",
 "F69": "The order in which removals and adds are applied inside the one transaction",
-"F690": "the note shows on another step than Configure",
-"F695": "In the create wizard the same Squad chooses a connection that maps nothing to the Squad level",
-"F696": "Pick at least one type. shows and Next is disabled",
 "F697": "The Squad cannot be created without a type on a connector that uses types",
-"F698": "Create on the last step is still enabled if reached by another path",
 "F699": "Load from board on any board and level type lists of up to eight types, case variants included, and a board spelling a listed type in another case",
 "F7": "The clients' commands for levels and the mapping (slice 14, Story 6496): its own nwdes feature in the lighthouse-clients repository. A third level and adding levels beyond level 2 (Epic 6455). Templates and the guided set-up (Epic 6475). The per-level Data Freshness values moving off Refresh & ordering (Epic 6476 or 6455). A per-mapping title marker for one type on two levels.",
 "F70": "Two mappings of one connection are equal when every level the structure holds lists the same types in the same order with the same spelling (ordinal); version is excluded. Already the same is this equality between the source and target lists per level.",
@@ -3969,7 +3990,6 @@
 "F773": "The board replaces the ticks with its mapped types and names what is not mapped",
 "F774": "an earlier tick of Story spelled differently from the level is kept beside Story",
 "F775": "In the create wizard a Squad with Story and Bug from the board goes back and chooses a connection whose Squad level lists story only",
-"F776": "story is ticked in the level's spelling, Bug is no checkbox, and Bug is not mapped on this connection, so it was unticked. A System Admin can add it in Organization. shows",
 "F777": "A connection change in the wizard keeps what still applies and says what was unticked",
 "F778": "the dropped line shows on a later step only",
 "F779": "A connection change on any ticked list and level list of up to eight types, case variants included, a ticked type the level spells in another case, and a level listing none of the ticked types",
@@ -3977,16 +3997,33 @@
 "F780": "Kept equals the ticked types the level lists, ignoring case, in the level's spelling; dropped equals the rest in their own spelling; each ticked type in exactly one part",
 "F781": "No unmapped type stays ticked and none is lost over a case difference",
 "F782": "the order of kept or dropped differs from the ticked order",
-"F783": "In the settings of a Squad ticking Story and Bug on Northwind Jira, a System Admin changes the connection to one whose Squad level lists story only",
-"F784": "A connection change in the settings keeps what still applies and says what was unticked",
-"F785": "the change is applied after a late answer for a connection no longer selected",
 "F786": "In the settings of a Squad ticking Story and Bug, a System Admin changes the connection to one that maps nothing to the Squad level and waits past the autosave delay",
 "F787": "Pick at least one type. shows and the settings are not saved",
 "F788": "A Squad is never saved without a type on a connector that uses types",
 "F789": "the save is blocked but the empty-type reason of the save blockers is missing",
 "F79": "an empty level list",
+"F790": "In the Squad create wizard a System Admin loads a board answering Story and Bug, goes back and loads the board again, now answering Story and Sub-task",
+"F791": "On Configure Story is ticked, Bug is unticked, Sub-task is no checkbox, and Sub-task is not mapped on this connection. A System Admin can add it in Organization. shows",
+"F792": "Creating a Squad from a board ticks only the board's mapped types",
+"F793": "the wizard still holds Sub-task in the types it would send while rendering only mapped checkboxes",
+"F794": "From the Squad level on this connection shows; story is ticked in the level's spelling, Bug is no checkbox, and Bug is not mapped on this connection, so it was unticked. A System Admin can add it in Organization. shows",
+"F795": "In the create wizard the same Squad changes to a connection that maps nothing to the Squad level, then fills in the query and one state per column",
+"F796": "Pick at least one type. shows and Next stays disabled although everything else is filled in",
+"F797": "Next is enabled through another step check when a type is later ticked and unticked",
+"F798": "In the settings of a Squad ticking Story and Bug on Northwind Jira, a System Admin changes the connection to one whose Squad level lists story only and waits past the autosave delay",
+"F799": "story is ticked in the level's spelling, Bug is no checkbox, Bug is not mapped on this connection, so it was unticked. A System Admin can add it in Organization. shows, and the Squad is saved on the new connection with story as its only type",
 "F8": "Maintainer, 2026-11-27: the sketches of slices 08, 09 and 11 as recorded in the walk-through; M4 stands (no Add in unit forms, for anyone); renaming levels stays Premium, so 'Rename in Organization' in the set-up shows only for System Admins with Premium; the first-run Teams-only choice moved from slice 15 to slice 11; Copy mapping from… is its own slice 08b.",
 "F80": "drop one type at a time from the failing input and rerun",
+"F800": "A connection change in the settings keeps and saves what still applies and says what was unticked",
+"F801": "the Squad is saved twice, once with Bug still in its types",
+"F802": "In the create wizard a Squad with Story and Bug from the board changes to a connection whose Squad level lists story only, then fills in the query and one state per column",
+"F803": "Next is enabled",
+"F804": "With a kept type and the rest filled in the Squad can go on, so a disabled Next means a missing type",
+"F805": "Next is enabled whatever the types once query and states are filled",
+"F806": "In the settings of a Squad ticking Story and Bug, a System Admin changes the connection to one whose mapping answers late, then to one whose Squad level lists story only, and only then the first mapping answers",
+"F807": "story stays ticked, Bug is no checkbox, the Bug-unticked line stays, and no Pick at least one type. appears",
+"F808": "A slow answer for a connection no longer chosen never rewrites the Squad's types",
+"F809": "the late answer is applied to the saved settings but not to what the form shows",
 "F81": "a reference filter over plain string lists compared with OrdinalIgnoreCase",
 "F82": "an implementation that compares ordinally, or keeps the subset spelling",
 "F83": "Adding a type ticks it for no unit: every unit subset and needs-item-types mark is unchanged by Add, and the type appears last on that level.",

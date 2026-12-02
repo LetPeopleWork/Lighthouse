@@ -111,3 +111,6 @@ for example Work Items refreshing the affected units). ADR-270 and `ARCHITECTURE
 - Maintainer, 2026-12-02: most installations have exactly one connection. A small later improvement could show each
   level's mapped types in the Levels box on Structure & terms, with a quick link to the connection's mapping tab.
   Built as agreed for now (a separate Connection mapping tab).
+  Maintainer, later the same day: this becomes a read-only summary per level (types and default settings, from the
+  first connection; more than one connection still to decide), handled in Epic 6349 and noted there, together with
+  "Copy mapping from…" also copying the connection settings 6349 moves.

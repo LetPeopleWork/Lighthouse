@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type ReactNode, useState } from "react";
 import { MemoryRouter } from "react-router";
@@ -204,10 +204,22 @@ const aBoardAnswering = (workItemTypes: string[]): IBoardInformation => ({
 interface TheApp {
 	getMapping?: IConnectionMappingService["getMapping"];
 	board?: IBoardInformation;
+	/** The board's answers in turn, when Load from board runs more than once. */
+	boards?: IBoardInformation[];
 }
 
 /** The services as the organization answers them; the mapping read answers as the scenario says. */
-const theServices = ({ getMapping = vi.fn(theMappingOf), board }: TheApp) => {
+const theServices = ({
+	getMapping = vi.fn(theMappingOf),
+	board,
+	boards = [],
+}: TheApp) => {
+	const getBoardInformation = vi
+		.fn()
+		.mockResolvedValue(board ?? aBoardAnswering([]));
+	for (const answer of boards) {
+		getBoardInformation.mockResolvedValueOnce(answer);
+	}
 	const terminologyService = createMockTerminologyService();
 	terminologyService.getAllTerminology = vi.fn().mockResolvedValue(theWords());
 	const suggestionService = createMockSuggestionService();
@@ -237,9 +249,7 @@ const theServices = ({ getMapping = vi.fn(theMappingOf), board }: TheApp) => {
 		portfolioService,
 		wizardService: {
 			getBoards: vi.fn().mockResolvedValue([{ id: "7", name: "Northwind" }]),
-			getBoardInformation: vi
-				.fn()
-				.mockResolvedValue(board ?? aBoardAnswering([])),
+			getBoardInformation,
 		} as unknown as IApiServiceContext["wizardService"],
 		levelService: {
 			getLevels: vi.fn().mockResolvedValue(squadsAndInitiatives()),
@@ -360,10 +370,11 @@ const aSquadOnLinear = () => ({
 const theSquadSettingsOn = (
 	connections: IWorkTrackingSystemConnection[],
 	squad = aSavedSquad(),
+	getMapping?: IConnectionMappingService["getMapping"],
 ) => {
 	const saveTeamSettings = vi.fn().mockResolvedValue(undefined);
 	const services = renderInTheApp(
-		{},
+		{ getMapping },
 		<ModifyTeamSettings
 			title="Squad settings"
 			getWorkTrackingSystems={() => Promise.resolve(connections)}
@@ -377,9 +388,14 @@ const theSquadSettingsOn = (
 
 /** The Squad settings of a Squad ticking Story and Bug on Northwind Jira, with another connection to move to. */
 const theSquadSettingsWithAnotherConnection = async (
-	other: IWorkTrackingSystemConnection,
+	others: IWorkTrackingSystemConnection[],
+	getMapping?: IConnectionMappingService["getMapping"],
 ) => {
-	const settings = theSquadSettingsOn([northwindJira(), other]);
+	const settings = theSquadSettingsOn(
+		[northwindJira(), ...others],
+		aSavedSquad(),
+		getMapping,
+	);
 	await screen.findByRole("combobox", { name: "Select Work Tracking System" });
 	return settings;
 };
@@ -410,9 +426,10 @@ const theInitiativeSettingsOn = (
 const creatingASquad = (
 	connections: IWorkTrackingSystemConnection[],
 	board?: IBoardInformation,
+	boards?: IBoardInformation[],
 ) => {
 	renderInTheApp(
-		{ board },
+		{ board, boards },
 		<CreateTeamWizard
 			getConnections={vi.fn().mockResolvedValue(connections)}
 			validateTeamSettings={vi.fn().mockResolvedValue(true)}
@@ -438,6 +455,18 @@ const loadsTheBoard = async (user: User) => {
 	const confirm = within(dialog).getByRole("button", { name: "Confirm" });
 	await waitFor(() => expect(confirm).toBeEnabled());
 	await user.click(confirm);
+};
+
+/** Fills in the query and one state per column, so only the types decide whether the Configure step may go on. */
+const fillsInEverythingButTheTypes = async (user: User) => {
+	const query = await screen.findByLabelText("JQL Query");
+	await user.clear(query);
+	await user.type(query, "project = NW");
+	await user.tab();
+	const newState = (column: string) => screen.getByLabelText(`New ${column}`);
+	await user.type(newState("To Do States"), "Open{Enter}");
+	await user.type(newState("Doing States"), "In Progress{Enter}");
+	await user.type(newState("Done States"), "Closed{Enter}");
 };
 
 const goesBackToChoosingTheConnection = async (user: User) => {
@@ -658,17 +687,28 @@ describe("Load from board ticks only the types the connection maps", () => {
 		expect(typesSet.flat()).not.toContain("Sub-task");
 	});
 
-	it("in the create wizard, ticks the mapped board type and names the one that is not mapped", async () => {
+	it("in the create wizard, unticks a type the board does not list, ticks the mapped board type and names the one that is not mapped", async () => {
 		const user = creatingASquad(
 			[northwindJira(), aJiraConnection(SECOND_JIRA, "Second Jira")],
-			aBoardAnswering(["Story", "Sub-task"]),
+			undefined,
+			[
+				aBoardAnswering(["Story", "Bug"]),
+				aBoardAnswering(["Story", "Sub-task"]),
+			],
 		);
 		await choosesTheConnection(user, "Northwind Jira");
+		await loadsTheBoard(user);
+		await user.click(await screen.findByRole("button", { name: "Back" }));
 
 		await loadsTheBoard(user);
 
 		expect(await screen.findByText(SUB_TASK_NOT_MAPPED)).toBeVisible();
 		expectTicked("Story", true, "the board answers Story, which is mapped");
+		expectTicked(
+			"Bug",
+			false,
+			"Load from board replaces the ticks, and the board no longer lists Bug",
+		);
 		expectNoCheckboxFor(
 			"Sub-task",
 			"Sub-task is not mapped to the Squad level on this connection",
@@ -687,10 +727,29 @@ describe("changing a Squad's connection in the create wizard keeps what the new 
 		await choosesTheConnection(user, "Second Jira");
 
 		expect(await screen.findByText(BUG_WAS_UNTICKED)).toBeVisible();
+		expect(screen.getByText(FROM_THE_SQUAD_LEVEL)).toBeVisible();
 		expectStoryKeptInTheLevelsSpellingAndBugDropped();
 	});
 
-	it("asks for a pick and will not go on when the new connection maps nothing to the Squad level", async () => {
+	it("goes on from Configure once the kept type and everything else is filled in", async () => {
+		const user = await aSquadBeingCreatedWithStoryAndBugFromTheBoard([
+			northwindJira(),
+			aJiraConnection(SECOND_JIRA, "Second Jira", "jira.scopedtoken"),
+		]);
+		await goesBackToChoosingTheConnection(user);
+		await choosesTheConnection(user, "Second Jira");
+
+		await fillsInEverythingButTheTypes(user);
+
+		await waitFor(() =>
+			expect(
+				screen.getByRole("button", { name: "Next" }),
+				"WHAT: Next stays disabled with story kept and everything else filled in. WHY: the kept type is enough to go on. HOW: keep the mapped types across a connection change.",
+			).toBeEnabled(),
+		);
+	});
+
+	it("asks for a pick and will not go on, with everything else filled in, when the new connection maps nothing to the Squad level", async () => {
 		const user = await aSquadBeingCreatedWithStoryAndBugFromTheBoard([
 			northwindJira(),
 			aJiraConnection(EMPTY_JIRA, "Empty Jira", "jira.scopedtoken"),
@@ -698,6 +757,7 @@ describe("changing a Squad's connection in the create wizard keeps what the new 
 		await goesBackToChoosingTheConnection(user);
 
 		await choosesTheConnection(user, "Empty Jira");
+		await fillsInEverythingButTheTypes(user);
 
 		expect(await screen.findByText(PICK_AT_LEAST_ONE)).toBeVisible();
 		expect(
@@ -709,22 +769,34 @@ describe("changing a Squad's connection in the create wizard keeps what the new 
 
 describe("changing a Squad's connection in its settings keeps what the new connection maps", () => {
 	it("keeps Story in the level's spelling and says Bug was unticked when the new connection maps only story", async () => {
-		const { user } = await theSquadSettingsWithAnotherConnection(
-			aJiraConnection(SECOND_JIRA, "Second Jira"),
-		);
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		const { user, saveTeamSettings } =
+			await theSquadSettingsWithAnotherConnection([
+				aJiraConnection(SECOND_JIRA, "Second Jira"),
+			]);
 
 		await changesTheConnectionTo(user, "Second Jira");
 
 		expect(await screen.findByText(BUG_WAS_UNTICKED)).toBeVisible();
 		expectStoryKeptInTheLevelsSpellingAndBugDropped();
+		await pastTheAutosaveDelay();
+		expect(
+			saveTeamSettings,
+			"WHAT: the Squad was not saved with story alone after the change. WHY: a connection change that leaves a mapped type saves the kept types, spelled as the level spells them. HOW: write the kept types into the Squad's types and let autosave run.",
+		).toHaveBeenCalledWith(
+			expect.objectContaining({
+				workTrackingSystemConnectionId: SECOND_JIRA,
+				workItemTypes: ["story"],
+			}),
+		);
 	});
 
 	it("asks for a pick and saves nothing when the new connection maps nothing to the Squad level", async () => {
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 		const { user, saveTeamSettings } =
-			await theSquadSettingsWithAnotherConnection(
+			await theSquadSettingsWithAnotherConnection([
 				aJiraConnection(EMPTY_JIRA, "Empty Jira"),
-			);
+			]);
 
 		await changesTheConnectionTo(user, "Empty Jira");
 
@@ -734,5 +806,42 @@ describe("changing a Squad's connection in its settings keeps what the new conne
 			saveTeamSettings,
 			"WHAT: the Squad was saved with no type on a connector that uses types. WHY: a Squad with no type reads nothing. HOW: block the save until a type is picked.",
 		).not.toHaveBeenCalled();
+	});
+
+	it("follows the connection chosen last when the mapping of the one chosen before answers late", async () => {
+		let answerTheEmptyMapping: (mapping: IConnectionMapping) => void = () => {};
+		const getMapping = vi.fn((connectionId: number) =>
+			connectionId === EMPTY_JIRA
+				? new Promise<IConnectionMapping>((resolve) => {
+						answerTheEmptyMapping = resolve;
+					})
+				: theMappingOf(connectionId),
+		);
+		const { user } = await theSquadSettingsWithAnotherConnection(
+			[
+				aJiraConnection(EMPTY_JIRA, "Empty Jira"),
+				aJiraConnection(SECOND_JIRA, "Second Jira"),
+			],
+			getMapping,
+		);
+		await changesTheConnectionTo(user, "Empty Jira");
+		await changesTheConnectionTo(user, "Second Jira");
+		await waitFor(() =>
+			expect(
+				screen.getByRole("combobox", { name: "Select Work Tracking System" }),
+			).toHaveTextContent("Second Jira"),
+		);
+
+		await act(async () => {
+			answerTheEmptyMapping(theMappings[EMPTY_JIRA]);
+			await Promise.resolve();
+		});
+
+		expectStoryKeptInTheLevelsSpellingAndBugDropped();
+		expect(
+			screen.queryByText(PICK_AT_LEAST_ONE),
+			"WHAT: the late answer for Empty Jira emptied the types of a Squad now on Second Jira. WHY: only the answer for the connection still chosen may change the ticks. HOW: apply a mapping answer only while its connection is selected.",
+		).toBeNull();
+		expect(screen.getByText(BUG_WAS_UNTICKED)).toBeVisible();
 	});
 });

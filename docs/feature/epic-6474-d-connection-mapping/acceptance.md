@@ -2182,15 +2182,15 @@ None.
 P3
 
 ```text
-In the Squad create wizard a System Admin completes Load from board answering Story and Sub-task
+In the Squad create wizard a System Admin loads a board answering Story and Bug, goes back and loads the board again, now answering Story and Sub-task
 ```
 
 ```text
-On Configure Story is ticked, Sub-task is no checkbox, and the Sub-task note shows
+On Configure Story is ticked, Bug is unticked, Sub-task is no checkbox, and Sub-task is not mapped on this connection. A System Admin can add it in Organization. shows
 ```
 
 ```text
-Creating a Squad from a board ticks only mapped types
+Creating a Squad from a board ticks only the board's mapped types
 ```
 
 ##### Disposition
@@ -2199,10 +2199,10 @@ Tested
 
 Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
 
-in the create wizard\, ticks the mapped board type and names the one that is not mapped
+in the create wizard\, unticks a type the board does not list\, ticks the mapped board type and names the one that is not mapped
 
 ```text
-the note shows on another step than Configure
+the wizard still holds Sub-task in the types it would send while rendering only mapped checkboxes
 ```
 
 ###### Obligations
@@ -2218,7 +2218,7 @@ In the create wizard a Squad with Story and Bug from the board goes back and cho
 ```
 
 ```text
-story is ticked in the level's spelling, Bug is no checkbox, and Bug is not mapped on this connection, so it was unticked. A System Admin can add it in Organization. shows
+From the Squad level on this connection shows; story is ticked in the level's spelling, Bug is no checkbox, and Bug is not mapped on this connection, so it was unticked. A System Admin can add it in Organization. shows
 ```
 
 ```text
@@ -2246,11 +2246,11 @@ None.
 P3
 
 ```text
-In the create wizard the same Squad chooses a connection that maps nothing to the Squad level
+In the create wizard the same Squad changes to a connection that maps nothing to the Squad level, then fills in the query and one state per column
 ```
 
 ```text
-Pick at least one type. shows and Next is disabled
+Pick at least one type. shows and Next stays disabled although everything else is filled in
 ```
 
 ```text
@@ -2263,10 +2263,10 @@ Tested
 
 Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
 
-asks for a pick and will not go on when the new connection maps nothing to the Squad level
+asks for a pick and will not go on\, with everything else filled in\, when the new connection maps nothing to the Squad level
 
 ```text
-Create on the last step is still enabled if reached by another path
+Next is enabled through another step check when a type is later ticked and unticked
 ```
 
 ###### Obligations
@@ -2343,15 +2343,15 @@ the order of kept or dropped differs from the ticked order
 P3
 
 ```text
-In the settings of a Squad ticking Story and Bug on Northwind Jira, a System Admin changes the connection to one whose Squad level lists story only
+In the settings of a Squad ticking Story and Bug on Northwind Jira, a System Admin changes the connection to one whose Squad level lists story only and waits past the autosave delay
 ```
 
 ```text
-story is ticked in the level's spelling, Bug is no checkbox, and Bug is not mapped on this connection, so it was unticked. A System Admin can add it in Organization. shows
+story is ticked in the level's spelling, Bug is no checkbox, Bug is not mapped on this connection, so it was unticked. A System Admin can add it in Organization. shows, and the Squad is saved on the new connection with story as its only type
 ```
 
 ```text
-A connection change in the settings keeps what still applies and says what was unticked
+A connection change in the settings keeps and saves what still applies and says what was unticked
 ```
 
 ##### Disposition
@@ -2363,7 +2363,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesCompo
 keeps Story in the level\'s spelling and says Bug was unticked when the new connection maps only story
 
 ```text
-the change is applied after a late answer for a connection no longer selected
+the Squad is saved twice, once with Bug still in its types
 ```
 
 ###### Obligations
@@ -2396,6 +2396,70 @@ asks for a pick and saves nothing when the new connection maps nothing to the Sq
 
 ```text
 the save is blocked but the empty-type reason of the save blockers is missing
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+In the create wizard a Squad with Story and Bug from the board changes to a connection whose Squad level lists story only, then fills in the query and one state per column
+```
+
+```text
+Next is enabled
+```
+
+```text
+With a kept type and the rest filled in the Squad can go on, so a disabled Next means a missing type
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
+
+goes on from Configure once the kept type and everything else is filled in
+
+```text
+Next is enabled whatever the types once query and states are filled
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+In the settings of a Squad ticking Story and Bug, a System Admin changes the connection to one whose mapping answers late, then to one whose Squad level lists story only, and only then the first mapping answers
+```
+
+```text
+story stays ticked, Bug is no checkbox, the Bug-unticked line stays, and no Pick at least one type. appears
+```
+
+```text
+A slow answer for a connection no longer chosen never rewrites the Squad's types
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
+
+follows the connection chosen last when the mapping of the one chosen before answers late
+
+```text
+the late answer is applied to the saved settings but not to what the form shows
 ```
 
 ###### Obligations
