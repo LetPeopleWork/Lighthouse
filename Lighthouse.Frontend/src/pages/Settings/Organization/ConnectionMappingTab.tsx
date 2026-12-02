@@ -151,6 +151,14 @@ const ConnectionMappingPanel: React.FC<{
 	);
 };
 
+const MappingSection: React.FC<{ children: React.ReactNode }> = ({
+	children,
+}) => (
+	<InputGroup title="Connection mapping" initiallyExpanded={true}>
+		{children}
+	</InputGroup>
+);
+
 /** Organization, Connection mapping: a sub-tab per connection, each with how its item types map onto the levels. */
 const ConnectionMappingTab: React.FC = () => {
 	const connections = useConfiguredConnections();
@@ -159,16 +167,16 @@ const ConnectionMappingTab: React.FC = () => {
 
 	if (connections.status === "failed" || connections.status === "refused") {
 		return (
-			<InputGroup title="Connection mapping" initiallyExpanded={true}>
+			<MappingSection>
 				<CouldNotLoad onTryAgain={forgetConnections} />
-			</InputGroup>
+			</MappingSection>
 		);
 	}
 	if (connections.status === "loading") {
 		return (
-			<InputGroup title="Connection mapping" initiallyExpanded={true}>
+			<MappingSection>
 				<LoneSpinner />
-			</InputGroup>
+			</MappingSection>
 		);
 	}
 
@@ -176,7 +184,7 @@ const ConnectionMappingTab: React.FC = () => {
 		connections.connections.find((each) => each.id === selectedId) ??
 		connections.connections[0];
 	return (
-		<InputGroup title="Connection mapping" initiallyExpanded={true}>
+		<MappingSection>
 			<Box sx={{ width: "100%" }}>
 				{selected && (
 					<>
@@ -197,7 +205,7 @@ const ConnectionMappingTab: React.FC = () => {
 					</>
 				)}
 			</Box>
-		</InputGroup>
+		</MappingSection>
 	);
 };
 
