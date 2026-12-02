@@ -1,0 +1,22 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": ["Lighthouse.Backend.Tests.csproj"],
+    "mutate": [
+      "**/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReader.cs",
+      "**/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs",
+      "**/Modules/TrackerIntegration/Application/OAuth/OAuthService.cs",
+      "**/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs",
+      "**/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs",
+      "**/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandler.cs"
+    ],
+    "thresholds": { "high": 80, "low": 70, "break": 0 },
+    "coverage-analysis": "perTestInIsolation",
+    "test-case-filter": "(FullyQualifiedName~Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Persistence|FullyQualifiedName~ConnectionHealth|FullyQualifiedName~OAuthServiceTest|FullyQualifiedName~ForecastUpdaterTest|FullyQualifiedName~DemoBlockedHistoryBackfillHandler|FullyQualifiedName~DemoPercentilesBackfillHandler)&FullyQualifiedName!~Lighthouse.Backend.Tests.Acceptance&FullyQualifiedName!~Lighthouse.Backend.Tests.API.Integration&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": ["progress", "json", "cleartext"],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

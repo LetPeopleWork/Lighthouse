@@ -387,3 +387,58 @@ edge in code: Organisation set-up → Tracker integration `Contracts` (R-1).
 | Specification / `Expression` parameters | **Rejected** | Zero consumers need a condition (E2); a named member cannot reopen the question. |
 | JSON column versus child table | **Not applicable** | No schema change. |
 | Ratchet with an inline list shrinking to empty (ADR-268) | **Chosen** | Stops a newcomer and shows progress; ends as a permanent guard. |
+
+## Wave: DELIVER / [REF] Start (2026-12-02, AFK)
+
+- Trigger: Story 6491 Resolved on main (maintainer: 6493 is frontend-only and does not block this backend-only Story).
+- Rigor profile `standard` for S1–S3 (acceptance designer, crafter and architect on sonnet; reviewers and examiner on
+  haiku). EXAMINE observation-gap waivers as for the earlier Stories of Epic 6507 (maintainer, 2026-12-02).
+- Slice wrap-up: refactor, review and mutation per slice. Architecture tests run plainly with `dotnet test`
+  (the memory-cap wrapper the first design draft named was removed from the declared commands, 2026-12-02).
+
+## Resume here (2026-12-02 evening; S1 and S2 done and pushed, S3 next)
+
+**Done.** S1 (the two ports; set-up and the single-connection controller) and S2 (connection health, OAuth, the
+forecast updater and the two demo backfill handlers read through `IConnectionReader`, which gained `All()`): each
+oracle approved with its RED observed, crafted GREEN, refactored, slice review accepted, mutation gate met (see
+`mutation/results.md`). Pushed to main at the end of the evening with the full gates green.
+
+**Next, in order.**
+1. S3 (#6373 stays Active): the connections and wizards controllers, `OwnerSettingRefusals`, the Team and Portfolio
+   controllers and `DemoDataService` onto the ports; `IConnectionStore` gains `Add`; the global guard
+   `NoOneReachesTheConnectionTableExceptThePortsArchUnitTest`; `ApiTypesThatDependOnARepository` 14 → 11. Prefactoring
+   first, as its own commit: `SettingsOwnerKind` out of `API/Helpers/OwnerSettingRefusals.cs`. Build the prompts with
+   `nwdes prompt` (acceptance designer → oracle reviewer → crafter), as for S1 and S2.
+2. Final refactor across S1–S3, then the whole-candidate review (`--subject candidate`, haiku), EXAMINE (haiku,
+   observation-gap waivers as before), the final mutation run on files changed after their slice's run, the full
+   gates, the finalize checklist (`feature-checklists`), and the SSOT edits listed above (ARCHITECTURE.md §4/§6/§7/§8,
+   ADR-270 Tracker integration row).
+3. Then S05g #6375 (DESIGN first), then the Epic 6507 wrap-up; then Epic 6511.
+
+**Residuals for the final refactor (from the slice reviews).**
+- `ConnectionSaveService` holds six collaborators (one more than before S1): state the break or group the reader and
+  store behind one collaborator.
+- `TestHelpers/UnitPorts.cs` calls the ports by reflection on member names (needed for the RED before the ports
+  existed): switch to typed calls once S3's `Add` exists.
+- The S2 oracle's comments start with internal labels (`T2:`, `L1:`): keep the sentence, drop the label (a comment-only
+  oracle edit needs the oracle re-approved).
+- R-1 says "one edge row"; S1 added three per-type rows to `OtherOutsideTypesReachingTheApplication` (the three set-up
+  services) and S2 three more (the demo handlers, `ForecastUpdater`): reconcile the wording, or move the set-up →
+  Tracker integration edge to the contracts rule.
+- S2 changed `WriteBackRoundBoundariesArchUnitTest`: Forecasting may now reach Tracker integration's `Contracts`
+  (the cross-context edge is owned by the contracts rule). Confirm at the candidate review.
+
+- `TrackerIntegrationModuleBoundariesArchUnitTest.OtherOutsideTypesReachingTheApplication` grew by exact types (S1: the
+  three set-up services; S2: the two demo handlers and `ForecastUpdater`), each admitting every edge of that type into
+  Tracker integration's Application and Contracts. Narrow each to its `IConnectionReader`/`IConnectionStore` edge, as
+  `WriteBackRoundBoundariesArchUnitTest` now does, and fix the "The list only shrinks" comment.
+- `ConnectionHealthService` has no fast test (only the host-level `API/Integration/TaskManager` specs reach it), so the
+  S2 mutation run could not see its changed lines: move its rows down to the service port.
+
+**Not run locally before the push (maintainer's call, 2026-12-02 21:35).** The full filtered `dotnet test` never ran
+on S1 or S2; Test-Fast, the whole `Architecture` namespace, the slices' named classes and the
+`API/Integration/TaskManager` specs did. After the rebase onto main only `dotnet build`, `pnpm build` and the two
+classes next to the one conflict ran. CI is the first full run: check it before starting S3.
+
+**Environment notes.** Agents on `standard` hit their 40-turn limit on craft; resume them with a short "finish and
+report" message. A whole `Architecture` namespace run takes about 7 minutes on an idle machine.

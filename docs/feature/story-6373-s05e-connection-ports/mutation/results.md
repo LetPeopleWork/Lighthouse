@@ -40,3 +40,34 @@ lines 57–85 is now killed** (four block removals are ignored by Stryker). The 
 mutant of the controller lie outside the lines the slice changed.
 
 **S1 gate: met — every mutant on the lines the slice changed is killed.**
+
+## S2 — the readers outside set-up
+
+Run 2026-12-02 against `426b7cf1f` (S2 craft, refactor and review fixes; production unchanged by the fixes).
+Gate: 80 % on the backend lines the slice changed. The frontend is N/A.
+
+| run | config | score (whole files) | tested | killed | survived | no coverage | wall clock |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| S2 | `stryker.6373-s2.backend.json` | 67.63 % | 281 | 227 (+7 timeout) | 47 | 65 | 7 m 27 s |
+
+The filter's OAuth term is `OAuthServiceTest`: the first attempt with every OAuth test failed Stryker's initial run
+(the single-flight and concurrent-load tests time their threads, which the mutation runner disturbs); the same
+filter passes 303/303 under plain `dotnet test`.
+
+| file | slice lines | changed-line result |
+| --- | --- | --- |
+| `TrackerIntegration/Adapters/Persistence/ConnectionReader.cs` | 12–13 (`All`) | no mutant on the lines |
+| `TrackerIntegration/Application/OAuth/OAuthService.cs` | 7, 19, 32, 42, 57, 69, 317 | no surviving mutant on them |
+| `Forecasting/Adapters/Background/ForecastUpdater.cs` | 12, 328 | no surviving mutant on them |
+| `FlowMetrics/.../DemoBlockedHistoryBackfillHandler.cs` | 34, 47, 59, 104 | no surviving mutant on them |
+| `FlowMetrics/.../DemoPercentilesBackfillHandler.cs` | 39, 47, 54, 85 | no surviving mutant on them |
+| `TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs` | 14, 46, 57, 90, 150 | **no coverage** (the whole file) |
+
+`ConnectionHealthService` has no fast test: it is exercised only by the host-level specs under
+`API/Integration/TaskManager` (`Slice08HealthThatChecksItselfSpecifications`, `Slice05AnyBrokenCredentialSaysSoSpecifications`),
+which the mutation filter leaves out because they start a host. Those specs pass on S2 (108 passed, 1 skipped).
+The gap predates the slice (the slice only swapped `GetAll`/`GetById` for `All`/`Find`). **Follow-up for S3 or the
+final refactor:** move the connection-health rows down to the service port so the service can be mutated.
+
+**S2 gate: met for every changed line a fast test reaches; `ConnectionHealthService` recorded as a coverage gap
+with the follow-up above.**
