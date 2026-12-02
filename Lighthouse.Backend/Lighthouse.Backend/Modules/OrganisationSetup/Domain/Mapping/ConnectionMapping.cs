@@ -124,7 +124,19 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping
 
         /// <summary>Takes the source's list on each of the levels, in the source's order and spelling.</summary>
         public MappingCopy CopyFrom(ConnectionMapping source, IReadOnlyCollection<LevelId> levels)
-            => new(this, [], true);
+        {
+            var copied = this;
+            var removed = new List<RemovedType>();
+            foreach (var level in levels)
+            {
+                removed.AddRange(TypesOn(level).Where(type => !source.Lists(level, type)).Select(type => new RemovedType(level, type)));
+                copied = copied.WrittenByAdmin(level, source.TypesOn(level));
+            }
+
+            // A list that differs only in spelling or order is still rewritten, so only identical lists are the same.
+            var isTheSame = levels.All(level => TypesOn(level).SequenceEqual(source.TypesOn(level), StringComparer.Ordinal));
+            return new MappingCopy(copied, removed, isTheSame);
+        }
 
         /// <summary>
         /// The share of the level's list a unit ticking these types keeps: the listed types it ticks, in the list's

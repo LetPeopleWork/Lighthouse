@@ -10,6 +10,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
         /// <summary>The unit stops reading a type, so the admin is shown it before the edit.</summary>
         public bool StopsReadingAType => Change is SubsetChange.Narrowed;
 
+        /// <summary>The types the unit ticked that its level no longer lists, in the unit's spelling.</summary>
+        public IReadOnlyList<string> StoppedTypes => Change is SubsetChange.Narrowed narrowed ? narrowed.Dropped : [];
+
         public bool IsRewritten => Change is not SubsetChange.Unchanged;
 
         public IReadOnlyList<string> TypesAfter => Change switch

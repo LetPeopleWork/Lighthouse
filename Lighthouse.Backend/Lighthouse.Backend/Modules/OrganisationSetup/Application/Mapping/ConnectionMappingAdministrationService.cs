@@ -86,16 +86,89 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             return read.Mapping.Add(levelId, named.Name) switch
             {
                 MappingEditOutcome.AlreadyOnLevel already => new MappingWriteOutcome.AlreadyOnLevel(already.Type),
-                MappingEditOutcome.Changed changed => await Committed(changed.Mapping, levelId, version, () => true),
+                MappingEditOutcome.Changed changed => await Committed(changed.Mapping, [levelId], version, () => true),
                 var other => throw new InvalidOperationException($"Adding {named.Name} to {level} of connection {connectionId} answered {other}, which an add never answers."),
             };
         }
 
-        public Task<CopyPreviewRead> CopyPreview(int targetConnectionId, int sourceConnectionId)
-            => Task.FromResult<CopyPreviewRead>(new CopyPreviewRead.ConnectionNotFound());
+        public async Task<CopyPreviewRead> CopyPreview(int targetConnectionId, int sourceConnectionId)
+        {
+            switch (CopyRefusalOf(targetConnectionId, sourceConnectionId))
+            {
+                case CopyRefusal.ConnectionNotFound:
+                    return new CopyPreviewRead.ConnectionNotFound();
+                case CopyRefusal.SameConnection:
+                    return new CopyPreviewRead.SameConnection();
+                case CopyRefusal.DifferentTrackerKind:
+                    return new CopyPreviewRead.DifferentTrackerKind();
+                case CopyRefusal.ConnectorUsesNoItemTypes:
+                    return new CopyPreviewRead.ConnectorUsesNoItemTypes();
+            }
 
-        public Task<MappingWriteOutcome> Copy(int targetConnectionId, int sourceConnectionId, string targetVersion, string sourceVersion, IReadOnlyList<UnitId> confirmedUnits)
-            => Task.FromResult<MappingWriteOutcome>(new MappingWriteOutcome.ConnectionNotFound());
+            var structure = await structureStore.Load(CancellationToken.None);
+            var levels = LevelsHeldBy(structure);
+            var target = await mappingStore.LoadForChange(targetConnectionId, CancellationToken.None);
+            var source = await mappingStore.LoadForChange(sourceConnectionId, CancellationToken.None);
+            var copy = target.Mapping.CopyFrom(source.Mapping, levels);
+            var narrowings = NarrowingsByCopy(copy.Result, levels).Where(each => each.StopsReadingAType).ToList();
+            var tracker = connectionRepository.GetById(targetConnectionId)!.WorkTrackingSystem;
+            var onBothLevels = structure is null ? copy.Result.TypesOnBothLevels() : copy.Result.TypesOnBothLevelsIn(structure);
+
+            return new CopyPreviewRead.Found(new MappingCopyPreview(
+                targetConnectionId,
+                sourceConnectionId,
+                target.Version,
+                source.Version,
+                [.. levels.Select(level => new MappedLevel(
+                    level.Key,
+                    UnitCountOn(level, targetConnectionId),
+                    [.. copy.Result.TypesOn(level).Select(type => new MappedType(type, onBothLevels.Contains(type, ItemTypeSpelling.Comparer)))]))],
+                [.. copy.Removed.Select(removed => new MappingCopyPreview.RemovedTypeView(removed.Level.Key, removed.Type))],
+                [.. narrowings.Select(each => new UnitStoppingReading(each.Id, each.Unit.Name, each.StoppedTypes))],
+                [.. narrowings.Where(each => ConnectionMapping.NeedsItemTypes(tracker, each.TypesAfter)).Select(each => new UnitReading(each.Id, each.Unit.Name))],
+                copy.IsAlreadyTheSame));
+        }
+
+        public async Task<MappingWriteOutcome> Copy(int targetConnectionId, int sourceConnectionId, string targetVersion, string sourceVersion, IReadOnlyList<UnitId> confirmedUnits)
+        {
+            switch (CopyRefusalOf(targetConnectionId, sourceConnectionId))
+            {
+                case CopyRefusal.ConnectionNotFound:
+                    return new MappingWriteOutcome.ConnectionNotFound();
+                case CopyRefusal.SameConnection:
+                    return new MappingWriteOutcome.SameConnection();
+                case CopyRefusal.DifferentTrackerKind:
+                    return new MappingWriteOutcome.DifferentTrackerKind();
+                case CopyRefusal.ConnectorUsesNoItemTypes:
+                    return new MappingWriteOutcome.ConnectorUsesNoItemTypes();
+            }
+
+            var levels = LevelsHeldBy(await structureStore.Load(CancellationToken.None));
+            var target = await mappingStore.LoadForChange(targetConnectionId, CancellationToken.None);
+            var source = await mappingStore.LoadForChange(sourceConnectionId, CancellationToken.None);
+            var copy = target.Mapping.CopyFrom(source.Mapping, levels);
+            if (copy.IsAlreadyTheSame)
+            {
+                return new MappingWriteOutcome.AlreadyTheSame();
+            }
+
+            IReadOnlyList<UnitNarrowing> rewritten = [];
+            var outcome = await Committed(copy.Result, levels, targetVersion, () =>
+            {
+                var narrowings = NarrowingsByCopy(copy.Result, levels);
+                if (!AreTheUnitsConfirmed(narrowings, confirmedUnits))
+                {
+                    return false;
+                }
+
+                rewritten = [.. narrowings.Where(each => each.IsRewritten)];
+                Narrow(rewritten, targetConnectionId);
+                return true;
+            }, new ReadMapping(sourceConnectionId, sourceVersion));
+
+            await PublishNarrowed(outcome, targetConnectionId, rewritten);
+            return outcome;
+        }
 
         public async Task<MappingWriteOutcome> Remove(int connectionId, string level, string type, string version, IReadOnlyList<UnitId> confirmedUnits)
         {
@@ -117,7 +190,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             }
 
             IReadOnlyList<UnitNarrowing> rewritten = [];
-            var outcome = await Committed(changed.Mapping, levelId, version, () =>
+            var outcome = await Committed(changed.Mapping, [levelId], version, () =>
             {
                 var narrowings = NarrowingsBy(changed.Mapping, levelId);
                 if (!AreTheUnitsConfirmed(narrowings, confirmedUnits))
@@ -130,6 +203,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
                 return true;
             });
 
+            await PublishNarrowed(outcome, connectionId, rewritten);
+            return outcome;
+        }
+
+        private async Task PublishNarrowed(MappingWriteOutcome outcome, int connectionId, IReadOnlyList<UnitNarrowing> rewritten)
+        {
             if (outcome is MappingWriteOutcome.Done && rewritten.Count > 0)
             {
                 await domainEventDispatcher.PublishAsync(new ConnectionFetchShapeChanged(
@@ -137,17 +216,21 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
                     [.. rewritten.Where(each => each.Id.IsTeam).Select(each => each.Id.Number)],
                     [.. rewritten.Where(each => each.Id.IsPortfolio).Select(each => each.Id.Number)]));
             }
-
-            return outcome;
         }
 
-        // The level row is taken first, so the units found after it are the ones the edit narrows; the mapping and the
-        // narrowed units are then written in the same transaction.
-        private async Task<MappingWriteOutcome> Committed(ConnectionMapping changed, LevelId level, string version, Func<bool> alongside)
+        // The level rows are taken first, so the units found after them are the ones the edit narrows; the mapping and
+        // the narrowed units are then written in the same transaction. A mapping the edit only read is taken for the
+        // same levels, so a change to it since the admin looked refuses the write too.
+        private async Task<MappingWriteOutcome> Committed(ConnectionMapping changed, IReadOnlyCollection<LevelId> levels, string version, Func<bool> alongside, ReadMapping? alsoRead = null)
         {
             var committed = await mappingStore.InOneTransaction(async cancellationToken =>
             {
-                if (!await mappingStore.TakeIfUnchanged(changed.ConnectionId, [level], version, cancellationToken))
+                if (!await mappingStore.TakeIfUnchanged(changed.ConnectionId, levels, version, cancellationToken))
+                {
+                    return false;
+                }
+
+                if (alsoRead is not null && !await mappingStore.TakeIfUnchanged(alsoRead.ConnectionId, levels, alsoRead.Version, cancellationToken))
                 {
                     return false;
                 }
@@ -164,6 +247,31 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 
             return committed ? new MappingWriteOutcome.Done() : new MappingWriteOutcome.ChangedMeanwhile();
         }
+
+        private CopyRefusal CopyRefusalOf(int targetConnectionId, int sourceConnectionId)
+        {
+            var target = connectionRepository.GetById(targetConnectionId);
+            var source = connectionRepository.GetById(sourceConnectionId);
+            if (target is null || source is null)
+            {
+                return CopyRefusal.ConnectionNotFound;
+            }
+
+            if (targetConnectionId == sourceConnectionId)
+            {
+                return CopyRefusal.SameConnection;
+            }
+
+            if (target.WorkTrackingSystem != source.WorkTrackingSystem)
+            {
+                return CopyRefusal.DifferentTrackerKind;
+            }
+
+            return ConnectionMapping.UsesItemTypes(target.WorkTrackingSystem) ? CopyRefusal.None : CopyRefusal.ConnectorUsesNoItemTypes;
+        }
+
+        private List<UnitNarrowing> NarrowingsByCopy(ConnectionMapping copied, IReadOnlyList<LevelId> levels)
+            => [.. levels.SelectMany(level => NarrowingsBy(copied, level))];
 
         private static bool AreTheUnitsConfirmed(IReadOnlyList<UnitNarrowing> narrowings, IReadOnlyList<UnitId> confirmedUnits)
             => narrowings.Where(each => each.StopsReadingAType).Select(each => each.Id).ToHashSet().SetEquals(confirmedUnits);

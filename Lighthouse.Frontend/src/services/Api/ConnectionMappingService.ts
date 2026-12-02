@@ -6,7 +6,10 @@ import {
 	type IUnitReading,
 	UnitReadingSchema,
 } from "../../models/Mapping/ConnectionMapping";
-import type { IMappingCopyPreview } from "../../models/Mapping/MappingCopyPreview";
+import {
+	type IMappingCopyPreview,
+	MappingCopyPreviewSchema,
+} from "../../models/Mapping/MappingCopyPreview";
 import { BaseApiService } from "./BaseApiService";
 
 /** How each connection's item types are mapped onto the levels, and the System Admin's changes to it. */
@@ -109,19 +112,35 @@ export class ConnectionMappingService
 	}
 
 	public getCopyPreview(
-		_targetConnectionId: number,
-		_sourceConnectionId: number,
+		targetConnectionId: number,
+		sourceConnectionId: number,
 	): Promise<IMappingCopyPreview> {
-		return Promise.reject(new Error("Copying a mapping is not built yet."));
+		return this.withErrorHandling(async () => {
+			const response = await this.apiService.get<unknown>(
+				`/connection-mappings/${targetConnectionId}/copy-preview`,
+				{ params: { from: sourceConnectionId } },
+			);
+			return BaseApiService.parse(MappingCopyPreviewSchema, response.data);
+		});
 	}
 
 	public copyMapping(
-		_targetConnectionId: number,
-		_sourceConnectionId: number,
-		_targetVersion: string,
-		_sourceVersion: string,
-		_confirmedUnits: IUnitKey[],
+		targetConnectionId: number,
+		sourceConnectionId: number,
+		targetVersion: string,
+		sourceVersion: string,
+		confirmedUnits: IUnitKey[],
 	): Promise<void> {
-		return Promise.reject(new Error("Copying a mapping is not built yet."));
+		return this.withErrorHandling(async () => {
+			await this.apiService.post(
+				`/connection-mappings/${targetConnectionId}/copies`,
+				{
+					from: sourceConnectionId,
+					targetVersion,
+					sourceVersion,
+					confirmedUnits,
+				},
+			);
+		});
 	}
 }

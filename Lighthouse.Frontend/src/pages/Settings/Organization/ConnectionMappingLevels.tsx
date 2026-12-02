@@ -23,10 +23,14 @@ interface ConnectionMappingLevelsProps {
 	readonly wordsOf: (level: string) => LevelWords;
 	readonly onAdd: (level: IMappedLevel) => void;
 	readonly onRemove: (level: IMappedLevel, type: string) => void;
+	/** Opens the copy dialog; absent when no other connection of the same tracker kind exists. */
+	readonly onCopy?: () => void;
 }
 
 /** Each type on both levels once, in the spelling of the first level that lists it. */
-export const typesOnBothLevels = (mapping: IConnectionMapping): string[] => {
+export const typesOnBothLevels = (
+	mapping: Pick<IConnectionMapping, "levels">,
+): string[] => {
 	const seen = new Set<string>();
 	return mapping.levels
 		.flatMap((level) => level.types)
@@ -75,12 +79,18 @@ const ConnectionMappingLevels: React.FC<ConnectionMappingLevelsProps> = ({
 	wordsOf,
 	onAdd,
 	onRemove,
+	onCopy,
 }) => {
 	const unitSingulars = mapping.levels.map(
 		(level) => wordsOf(level.level).unitSingular,
 	);
 	return (
 		<Box>
+			{onCopy && (
+				<Button size="small" onClick={onCopy} sx={{ mb: 2 }}>
+					Copy mapping from…
+				</Button>
+			)}
 			{mapping.levels.map((level) => (
 				<LevelRow
 					key={level.level}

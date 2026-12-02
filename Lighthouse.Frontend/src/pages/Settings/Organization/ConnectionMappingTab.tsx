@@ -12,17 +12,16 @@ import {
 	useForgetConfiguredConnections,
 } from "../../../hooks/useConfiguredConnections";
 import { useConnectionMapping } from "../../../hooks/useConnectionMapping";
-import { useLevels } from "../../../hooks/useLevels";
 import type { IMappedLevel } from "../../../models/Mapping/ConnectionMapping";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { WidgetBody } from "../../Common/MetricsView/WidgetShell";
 import AddItemTypeDialog from "./AddItemTypeDialog";
-import ConnectionMappingLevels, {
-	type LevelWords,
-} from "./ConnectionMappingLevels";
+import ConnectionMappingLevels from "./ConnectionMappingLevels";
+import CopyMappingDialog from "./CopyMappingDialog";
 import { COULD_NOT_LOAD_THE_MAPPING } from "./connectionMappingWords";
 import RemoveItemTypeDialog from "./RemoveItemTypeDialog";
+import { useLevelWords } from "./useLevelWords";
 
 const CouldNotLoad: React.FC<{ onTryAgain: () => void }> = ({ onTryAgain }) => (
 	<Box sx={{ display: "flex", alignItems: "center", gap: 1, p: 2 }}>
@@ -46,25 +45,17 @@ const LoneSpinner: React.FC = () => (
 	</WidgetBody>
 );
 
-/** The words of each level as the organisation named them; the stored key stands in until the levels are read. */
-const useLevelWords = (): ((level: string) => LevelWords) => {
-	const levels = useLevels();
-	return (level) => {
-		const named = levels.answer?.find((each) => each.level === level);
-		return named
-			? { unitSingular: named.unitSingular, unitPlural: named.unitPlural }
-			: { unitSingular: level, unitPlural: `${level}s` };
-	};
-};
-
 type Editing =
 	| { kind: "adding"; level: IMappedLevel }
-	| { kind: "removing"; level: IMappedLevel; type: string };
+	| { kind: "removing"; level: IMappedLevel; type: string }
+	| { kind: "copying" };
 
 /** One connection's mapping: its level rows, and the add and remove dialogs a System Admin edits it with. */
 const ConnectionMappingPanel: React.FC<{
 	connection: IWorkTrackingSystemConnection;
-}> = ({ connection }) => {
+	/** The other connections of the same tracker kind, which a mapping can be copied from. */
+	sources: IWorkTrackingSystemConnection[];
+}> = ({ connection, sources }) => {
 	const connectionId = connection.id ?? 0;
 	const mapping = useConnectionMapping(connectionId);
 	const { connectionMappingService } = useContext(ApiServiceContext);
@@ -105,7 +96,22 @@ const ConnectionMappingPanel: React.FC<{
 				onRemove={(level, type) =>
 					setEditing({ kind: "removing", level, type })
 				}
+				onCopy={
+					sources.length > 0 ? () => setEditing({ kind: "copying" }) : undefined
+				}
 			/>
+			{editing?.kind === "copying" && (
+				<CopyMappingDialog
+					open
+					target={connection}
+					sources={sources}
+					onClose={stopEditing}
+					onCopied={() => {
+						mapping.askAgain();
+						stopEditing();
+					}}
+				/>
+			)}
 			{editing?.kind === "adding" && (
 				<AddItemTypeDialog
 					{...wordsOf(editing.level.level)}
@@ -198,7 +204,15 @@ const ConnectionMappingTab: React.FC = () => {
 								/>
 							))}
 						</Tabs>
-						<ConnectionMappingPanel key={selected.id} connection={selected} />
+						<ConnectionMappingPanel
+							key={selected.id}
+							connection={selected}
+							sources={connections.connections.filter(
+								(each) =>
+									each.id !== selected.id &&
+									each.workTrackingSystem === selected.workTrackingSystem,
+							)}
+						/>
 					</>
 				)}
 			</Box>
