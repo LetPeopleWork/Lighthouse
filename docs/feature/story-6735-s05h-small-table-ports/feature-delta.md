@@ -597,3 +597,24 @@ one `ITerminologyStore` and deletes `TerminologyRepository`.
   push autonomously, rebase before a push if needed).
 - UI sketch review: N/A, because nothing a user sees changes.
 - DEVOPS: no platform risk; usage-data event N/A, because the move is behaviour-free for users.
+
+## Story 6735 done (2026-12-02, AFK)
+
+All three features are delivered and pushed to `main`: A (optional features, app settings, blackout stores,
+OAuth credentials and the Feature type swap, licence), B (refresh log; user profiles and API-key permissions) and
+B2 (Terminology, through `ITerminologyRows` and `ITerminologyStore`; `TerminologyRepository` deleted). None of
+the eleven small tables is reached through a generic repository outside the composition root and the persistence
+adapters, and `Architecture/SmallTablePorts` holds one rule per table. Records:
+`docs/evolution/story-6735-s05h-a-small-table-ports/`, `docs/evolution/story-6735-s05h-b-small-table-ports/`,
+`docs/evolution/story-6735-s05h-b2-terminology-store/`.
+
+**Follow-ups to raise (none blocks the Story):**
+- The small-table parity classes run over the 34 s per-class CI budget (BlackoutStores 126 s, the others 43 to
+  48 s, now one more); one shared Postgres fixture across them would fix most of it.
+- 23 oracle test summaries in feature B start with internal ids (`L7/F175:`); clean them on the next change.
+- The seeder tests do not pin "no read or save when nothing to reconcile".
+
+**Resume here (next session: new worktree, maybe another machine, all on `main`).** The maintainer holds after
+this Story. Next, in order: Epic 6474 feature D; then the rest of Epic 6507, S05e #6373 and S05g #6375 (S05g also
+looks at the four Forecasting files that still read Portfolios through `IPortfolioRepository`), and the Epic's
+wrap-up; then Epic 6511, before production Epic 6455.
