@@ -826,4 +826,86 @@ describe("useCreateWizard", () => {
 			expect(result.current.getDataRetrievalLabel()).toBe("Query");
 		});
 	});
+	describe("the types a connection maps", () => {
+		it("starts with no type named as not mapped", async () => {
+			const { result } = renderHook(() => useCreateWizard(makeHookArgs()));
+			await waitFor(() => expect(result.current.loading).toBe(false));
+
+			expect(result.current.notMappedWorkItemTypes).toEqual([]);
+		});
+
+		it("clears the ticks and asks for no mapping when the connection reads no item types", async () => {
+			const args = makeHookArgs({
+				getSchema: vi
+					.fn()
+					.mockReturnValue({ ...adoSchema, isWorkItemTypesRequired: false }),
+			});
+			const { result } = renderHook(() => useCreateWizard(args));
+			await waitFor(() => expect(result.current.loading).toBe(false));
+			act(() => result.current.setWorkItemTypes(["Story"]));
+
+			act(() => result.current.selectConnection(makeConnection(2)));
+
+			expect(result.current.workItemTypes).toEqual([]);
+			expect(args.mappedTypesOn).not.toHaveBeenCalled();
+		});
+
+		it("forgets the types an earlier board named as not mapped when the connection changes", async () => {
+			const args = makeHookArgs({
+				mappedTypesOn: vi.fn().mockResolvedValue(["Story"]),
+			});
+			const { result } = renderHook(() => useCreateWizard(args));
+			await waitFor(() => expect(result.current.loading).toBe(false));
+			act(() => result.current.selectConnection(makeConnection(1)));
+			await act(() => result.current.handleWizardComplete(fullBoardInfo));
+			expect(result.current.notMappedWorkItemTypes).toEqual(["Bug"]);
+
+			act(() => result.current.selectConnection(makeConnection(2)));
+
+			expect(result.current.notMappedWorkItemTypes).toEqual([]);
+		});
+
+		it("keeps the ticks when the mapping cannot be read after a board loads", async () => {
+			const error = vi.spyOn(console, "error").mockImplementation(() => {});
+			const failure = new Error("down");
+			const mappedTypesOn = vi.fn().mockResolvedValue(["Story"]);
+			const args = makeHookArgs({ mappedTypesOn });
+			const { result } = renderHook(() => useCreateWizard(args));
+			await waitFor(() => expect(result.current.loading).toBe(false));
+			act(() => result.current.selectConnection(makeConnection(1)));
+			act(() => result.current.setWorkItemTypes(["ExistingType"]));
+			mappedTypesOn.mockRejectedValueOnce(failure);
+
+			await act(() => result.current.handleWizardComplete(fullBoardInfo));
+
+			expect(result.current.workItemTypes).toEqual(["ExistingType"]);
+			expect(error).toHaveBeenCalledWith(
+				"Error reading the connection's mapping",
+				failure,
+			);
+			error.mockRestore();
+		});
+
+		it("asks for no mapping when the board lists no types", async () => {
+			const args = makeHookArgs();
+			const { result } = renderHook(() => useCreateWizard(args));
+			await waitFor(() => expect(result.current.loading).toBe(false));
+			act(() => result.current.selectConnection(makeConnection(1)));
+			await waitFor(() => expect(args.mappedTypesOn).toHaveBeenCalledTimes(1));
+
+			await act(() => result.current.handleWizardComplete(emptyBoardInfo));
+
+			expect(args.mappedTypesOn).toHaveBeenCalledTimes(1);
+		});
+
+		it("asks for no mapping when a board loads before a connection is chosen", async () => {
+			const args = makeHookArgs();
+			const { result } = renderHook(() => useCreateWizard(args));
+			await waitFor(() => expect(result.current.loading).toBe(false));
+
+			await act(() => result.current.handleWizardComplete(fullBoardInfo));
+
+			expect(args.mappedTypesOn).not.toHaveBeenCalled();
+		});
+	});
 });

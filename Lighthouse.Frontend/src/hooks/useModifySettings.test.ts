@@ -963,4 +963,57 @@ describe("useModifySettings", () => {
 			}
 		});
 	});
+
+	describe("the types a new connection maps", () => {
+		it("asks for no mapping when the new connection reads no item types", async () => {
+			const mappedTypesOn = vi.fn().mockResolvedValue(["Story"]);
+			const args = makeHookArgs({
+				mappedTypesOn,
+				getSchemaForSystem: vi.fn().mockReturnValue({
+					isRequired: true,
+					isWorkItemTypesRequired: false,
+				}),
+			});
+			const { result } = renderHook(() => useModifySettings(args));
+			await waitFor(() => expect(result.current.settings).not.toBeNull());
+
+			act(() => result.current.handleWorkTrackingSystemChange("System 2"));
+
+			expect(mappedTypesOn).not.toHaveBeenCalled();
+			expect(result.current.settings?.workItemTypes).toEqual(["Story", "Bug"]);
+		});
+
+		it("asks for the mapping of a new connection that has no schema", async () => {
+			const mappedTypesOn = vi.fn().mockResolvedValue(["Story"]);
+			const args = makeHookArgs({
+				mappedTypesOn,
+				getSchemaForSystem: vi.fn().mockReturnValue(undefined),
+			});
+			const { result } = renderHook(() => useModifySettings(args));
+			await waitFor(() => expect(result.current.settings).not.toBeNull());
+
+			act(() => result.current.handleWorkTrackingSystemChange("System 2"));
+
+			expect(mappedTypesOn).toHaveBeenCalledWith(2);
+			await waitFor(() =>
+				expect(result.current.settings?.workItemTypes).toEqual(["Story"]),
+			);
+		});
+
+		it("still loads the dependent data when the saved connection is gone", async () => {
+			const initialFetch = vi.fn().mockResolvedValue(undefined);
+			const args = makeHookArgs({
+				initialFetch,
+				getSettings: vi
+					.fn()
+					.mockResolvedValue(
+						makeSettings({ workTrackingSystemConnectionId: 99 }),
+					),
+			});
+			const { result } = renderHook(() => useModifySettings(args));
+
+			await waitFor(() => expect(result.current.loading).toBe(false));
+			expect(initialFetch).toHaveBeenCalled();
+		});
+	});
 });

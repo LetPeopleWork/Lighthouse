@@ -101,6 +101,9 @@ describe("GeneralSettingsComponent", () => {
 
 		expect(screen.getByLabelText("Name")).toHaveValue("Test Settings");
 		expect(screen.getByLabelText("JQL Query")).toHaveValue("Test Query");
+		expect(
+			screen.queryByText(/is not mapped on this connection/),
+		).not.toBeInTheDocument();
 	});
 
 	it("calls onSettingsChange with correct arguments when name changes", () => {
