@@ -221,17 +221,15 @@ afterEach(() => {
 // ---------------------------------------------------------------------------------------------
 
 describe("Organization, Connection mapping", () => {
-	it("names each connection's sub-tab after the host of its address, or after its name when it has none", async () => {
+	it("names each connection's sub-tab after the connection's name, as System, Connections does, even when it has an address", async () => {
 		openConnectionMapping({ getMapping: vi.fn(mappingOf) });
 
 		await theWholeMappingIsShown();
-		expect(
-			screen.getByRole("tab", { name: "letpeoplework.atlassian.net" }),
-		).toBeVisible();
+		expect(screen.getByRole("tab", { name: "Jira Cloud" })).toBeVisible();
 		expect(screen.getByRole("tab", { name: "Linear" })).toBeVisible();
 		expect(
-			screen.queryByRole("tab", { name: "Jira Cloud" }),
-			"a connection with an address is named by it, not by its name",
+			screen.queryByRole("tab", { name: "letpeoplework.atlassian.net" }),
+			"a connection with an address is named by its name, not by the host of its address",
 		).toBeNull();
 	});
 
