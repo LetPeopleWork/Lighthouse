@@ -1,7 +1,10 @@
-import type {
-	IConnectionMapping,
-	IUnitKey,
-	IUnitReading,
+import { z } from "zod";
+import {
+	ConnectionMappingSchema,
+	type IConnectionMapping,
+	type IUnitKey,
+	type IUnitReading,
+	UnitReadingSchema,
 } from "../../models/Mapping/ConnectionMapping";
 import { BaseApiService } from "./BaseApiService";
 
@@ -31,26 +34,63 @@ export interface IConnectionMappingService {
 	): Promise<void>;
 }
 
-const notBuilt = (): Promise<never> =>
-	Promise.reject(new Error("The connection mapping is not built yet."));
+const levelPath = (connectionId: number, level: string) =>
+	`/connection-mappings/${connectionId}/levels/${encodeURIComponent(level)}`;
 
 export class ConnectionMappingService
 	extends BaseApiService
 	implements IConnectionMappingService
 {
-	public getMapping(): Promise<IConnectionMapping> {
-		return notBuilt();
+	public getMapping(connectionId: number): Promise<IConnectionMapping> {
+		return this.withErrorHandling(async () => {
+			const response = await this.apiService.get<unknown>(
+				`/connection-mappings/${connectionId}`,
+			);
+			return BaseApiService.parse(ConnectionMappingSchema, response.data);
+		});
 	}
 
-	public getReaders(): Promise<IUnitReading[]> {
-		return notBuilt();
+	public getReaders(
+		connectionId: number,
+		level: string,
+		type: string,
+	): Promise<IUnitReading[]> {
+		return this.withErrorHandling(async () => {
+			const response = await this.apiService.get<unknown>(
+				`${levelPath(connectionId, level)}/readers`,
+				{ params: { type } },
+			);
+			return BaseApiService.parse(z.array(UnitReadingSchema), response.data);
+		});
 	}
 
-	public addType(): Promise<void> {
-		return notBuilt();
+	public addType(
+		connectionId: number,
+		level: string,
+		type: string,
+		version: string,
+	): Promise<void> {
+		return this.withErrorHandling(async () => {
+			await this.apiService.post(`${levelPath(connectionId, level)}/types`, {
+				type,
+				version,
+			});
+		});
 	}
 
-	public removeType(): Promise<void> {
-		return notBuilt();
+	public removeType(
+		connectionId: number,
+		level: string,
+		type: string,
+		version: string,
+		confirmedUnits: IUnitKey[],
+	): Promise<void> {
+		return this.withErrorHandling(async () => {
+			await this.apiService.post(`${levelPath(connectionId, level)}/removals`, {
+				type,
+				version,
+				confirmedUnits,
+			});
+		});
 	}
 }

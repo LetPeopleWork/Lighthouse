@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
@@ -199,6 +200,15 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         }
 
         private UnitSettingsService CreateSubject()
-            => new(unitReaderMock.Object, unitStoreMock.Object, unitRefreshMock.Object, Mock.Of<IUnitItemTypes>(), domainEventDispatcherMock.Object);
+            => new(unitReaderMock.Object, unitStoreMock.Object, unitRefreshMock.Object, Mock.Of<IUnitItemTypes>(), domainEventDispatcherMock.Object, AMappingStoreThatCommitsTheWork());
+
+        // The save runs its work in the mapping store's transaction; here every transaction commits what it runs.
+        private static IConnectionMappingStore AMappingStoreThatCommitsTheWork()
+        {
+            var store = new Mock<IConnectionMappingStore>();
+            store.Setup(each => each.InOneTransaction(It.IsAny<Func<CancellationToken, Task<bool>>>(), It.IsAny<CancellationToken>()))
+                .Returns((Func<CancellationToken, Task<bool>> work, CancellationToken cancellationToken) => work(cancellationToken));
+            return store.Object;
+        }
     }
 }

@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -12,7 +13,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
         IUnitStore unitStore,
         IUnitRefresh unitRefresh,
         IUnitItemTypes unitItemTypes,
-        IDomainEventDispatcher domainEventDispatcher) : IUnitSettings
+        IDomainEventDispatcher domainEventDispatcher,
+        IConnectionMappingStore mappingStore) : IUnitSettings
     {
         public Task<UnitSaveOutcome> SaveTeam(int teamId, Action<Team> applyRequestedSettings, CancellationToken cancellationToken)
             => Saved(unitReader.FindTeam(teamId), unitStore.Update, UnitId.ForTeam(teamId), applyRequestedSettings, cancellationToken);
@@ -70,9 +72,16 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             }
 
             update(stored);
-            await unitStore.SaveChanges();
 
-            return new UnitSaveOutcome.UnitSaved(unit);
+            // A mapping edit that changed the level row this save read its types from refuses the save: the unit
+            // would otherwise keep a type its level no longer lists.
+            var saved = await mappingStore.InOneTransaction(async _ =>
+            {
+                await unitStore.SaveChanges();
+                return true;
+            }, cancellationToken);
+
+            return saved ? new UnitSaveOutcome.UnitSaved(unit) : new UnitSaveOutcome.ChangedMeanwhile();
         }
 
         // The request is published before the fetch is queued: the reactions run, awaited, one after the other, so a

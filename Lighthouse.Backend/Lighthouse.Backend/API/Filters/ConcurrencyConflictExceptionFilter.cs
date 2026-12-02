@@ -8,7 +8,7 @@ namespace Lighthouse.Backend.API.Filters
     {
         internal const string ConflictCode = "concurrency-conflict";
 
-        private const string ConflictMessage =
+        internal const string ConflictMessage =
             "This item was changed by someone else since you loaded it. Reload and re-apply your change.";
 
         private readonly ILogger<ConcurrencyConflictExceptionFilter> logger;

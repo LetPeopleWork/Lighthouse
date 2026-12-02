@@ -167,6 +167,7 @@ namespace Lighthouse.Backend.API
         {
             UnitSaveOutcome.ItemTypeNotMapped refused => this.ItemTypeNotOnLevel(UnitRefusals.TeamItemTypeNotOnLevel, refused),
             UnitSaveOutcome.UnitSaved when savedTeam is not null => Ok(new TeamSettingDto(savedTeam, clock.Today)),
+            UnitSaveOutcome.ChangedMeanwhile => this.SavedByAnotherMeanwhile(),
             _ => NotFound(),
         };
 

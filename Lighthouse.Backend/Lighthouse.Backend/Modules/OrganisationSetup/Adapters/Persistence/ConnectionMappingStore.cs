@@ -54,16 +54,91 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
         }
 
         public async Task<MappingForChange> LoadForChange(int connectionId, CancellationToken cancellationToken)
-            => new(await Peek(connectionId, cancellationToken), string.Empty);
+        {
+            var stored = await context.ConnectionMappings.AsNoTracking()
+                .Include(mapping => mapping.Levels)
+                .SingleOrDefaultAsync(mapping => mapping.ConnectionId == connectionId, cancellationToken);
 
-        public Task<bool> TakeIfUnchanged(int connectionId, IReadOnlyCollection<LevelId> levels, string version, CancellationToken cancellationToken)
-            => Task.FromResult(false);
+            return stored is null
+                ? new MappingForChange(await CreateDefaultsOf(connectionId, cancellationToken), MappingVersion.NothingStored)
+                : new MappingForChange(ToMapping(stored), MappingVersion.Of(stored.Levels));
+        }
+
+        /// <remarks>
+        /// Each row is claimed by one conditional update on the token it was read with, so of two writes that read the
+        /// same row exactly one takes it. A level that had no row when it was read must still have none.
+        /// </remarks>
+        public async Task<bool> TakeIfUnchanged(int connectionId, IReadOnlyCollection<LevelId> levels, string version, CancellationToken cancellationToken)
+        {
+            if (MappingVersion.Parse(version) is not { } tokens)
+            {
+                return false;
+            }
+
+            foreach (var level in levels)
+            {
+                if (!await TakeIfUnchanged(connectionId, level, tokens.GetValueOrDefault(level.Key), cancellationToken))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
 
         public Task ConfirmUnchanged(int connectionId, LevelId level, CancellationToken cancellationToken)
-            => Task.CompletedTask;
+        {
+            var read = context.ChangeTracker.Entries<ConnectionLevelMappingRecord>()
+                .FirstOrDefault(entry => entry.Entity.ConnectionId == connectionId && entry.Entity.LevelKey == level.Key && entry.State == EntityState.Unchanged);
 
-        public Task<bool> InOneTransaction(Func<CancellationToken, Task<bool>> work, CancellationToken cancellationToken)
-            => Task.FromResult(false);
+            // Written back with the token it was read with: the save then fails as a conflict once an admin edit has
+            // changed the row, and two unit saves that confirm the same row do not refuse each other.
+            if (read is not null)
+            {
+                read.Property(record => record.ConcurrencyToken).IsModified = true;
+            }
+
+            return Task.CompletedTask;
+        }
+
+        public async Task<bool> InOneTransaction(Func<CancellationToken, Task<bool>> work, CancellationToken cancellationToken)
+        {
+            var strategy = context.Database.CreateExecutionStrategy();
+            try
+            {
+                return await strategy.ExecuteAsync(async () =>
+                {
+                    await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+                    if (!await work(cancellationToken))
+                    {
+                        await transaction.RollbackAsync(cancellationToken);
+                        return false;
+                    }
+
+                    await transaction.CommitAsync(cancellationToken);
+                    return true;
+                });
+            }
+            catch (DbUpdateConcurrencyException conflict) when (conflict.Entries.All(entry => entry.Entity is ConnectionLevelMappingRecord or ConnectionMappingRecord))
+            {
+                // Another write changed a mapping row this work read or confirmed; nothing of the work was kept.
+                return false;
+            }
+        }
+
+        private async Task<bool> TakeIfUnchanged(int connectionId, LevelId level, Guid? readToken, CancellationToken cancellationToken)
+        {
+            var rows = context.ConnectionLevelMappings.Where(row => row.ConnectionId == connectionId && row.LevelKey == level.Key);
+            if (readToken is not { } token)
+            {
+                return !await rows.AnyAsync(cancellationToken);
+            }
+
+            var nextToken = Guid.NewGuid();
+            var taken = await rows.Where(row => row.ConcurrencyToken == token)
+                .ExecuteUpdateAsync(row => row.SetProperty(stored => stored.ConcurrencyToken, nextToken), cancellationToken);
+            return taken == 1;
+        }
 
         private async Task<ConnectionMapping> CreateDefaultsOf(int connectionId, CancellationToken cancellationToken)
         {

@@ -100,6 +100,54 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping
         public IReadOnlyList<string> TypesOnBothLevelsIn(OrganisationStructure structure)
             => structure.Holds(LevelId.Portfolio) ? TypesOnBothLevels() : [];
 
+        /// <summary>Puts the type last on the level, unless the level holds it already in any spelling.</summary>
+        public MappingEditOutcome Add(LevelId level, ItemTypeName type)
+        {
+            var held = TypesOn(level).FirstOrDefault(listed => ItemTypeSpelling.AreSame(listed, type.Value));
+            if (held is not null)
+            {
+                return new MappingEditOutcome.AlreadyOnLevel(held);
+            }
+
+            return new MappingEditOutcome.Changed(WrittenByAdmin(level, [.. TypesOn(level), type.Value]));
+        }
+
+        public MappingEditOutcome Remove(LevelId level, ItemTypeName type)
+        {
+            if (!Lists(level, type.Value))
+            {
+                return new MappingEditOutcome.NotOnLevel();
+            }
+
+            return new MappingEditOutcome.Changed(WrittenByAdmin(level, [.. TypesOn(level).Where(listed => !ItemTypeSpelling.AreSame(listed, type.Value))]));
+        }
+
+        /// <summary>
+        /// The share of the level's list a unit ticking these types keeps: the listed types it ticks, in the list's
+        /// order and spelling. A unit whose every type is still listed in the list's spelling is unchanged.
+        /// </summary>
+        public SubsetChange NarrowedSubset(LevelId level, IReadOnlyList<string> subset)
+        {
+            var kept = TypesOn(level).Where(listed => subset.Contains(listed, ItemTypeSpelling.Comparer)).ToList();
+            var dropped = subset.Where(ticked => !Lists(level, ticked)).ToList();
+            if (dropped.Count > 0)
+            {
+                return new SubsetChange.Narrowed(kept, dropped);
+            }
+
+            return kept.ToHashSet(StringComparer.Ordinal).SetEquals(subset) ? new SubsetChange.Unchanged() : new SubsetChange.Respelled(kept);
+        }
+
+        // Once an admin wrote a level, only an admin decides what it lists; it never goes back to the create defaults.
+        private ConnectionMapping WrittenByAdmin(LevelId level, IReadOnlyList<string> types)
+        {
+            var written = typesByLevel.ToDictionary(each => each.Key, each => each.Value);
+            written[level] = types;
+            var origins = originByLevel.ToDictionary(each => each.Key, each => each.Value);
+            origins[level] = MappingOrigin.WrittenByAdmin;
+            return new ConnectionMapping(ConnectionId, written, origins);
+        }
+
         private ConnectionMapping WidenedBy(LevelId level, IEnumerable<string> added)
         {
             var widened = typesByLevel.ToDictionary(each => each.Key, each => each.Value);

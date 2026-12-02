@@ -38,6 +38,15 @@ export const SETTINGS_TABS: readonly SettingsTab[] = [
 	},
 	{
 		area: "organization",
+		slug: "connection-mapping",
+		label: "Connection mapping",
+		testId: "connection-mapping-tab",
+		panelTestId: "connection-mapping-panel",
+		whoMayOpen: "system-admin",
+		earlierSlugs: [],
+	},
+	{
+		area: "organization",
 		slug: "calendar",
 		label: "Calendar",
 		testId: "calendar-tab",

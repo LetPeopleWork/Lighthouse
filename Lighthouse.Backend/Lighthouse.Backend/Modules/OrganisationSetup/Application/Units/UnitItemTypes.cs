@@ -12,16 +12,17 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
         IOrganisationStructureStore structureStore) : IUnitItemTypes
     {
         public Task<UnitSaveOutcome.ItemTypeNotMapped?> NarrowToItsLevel(WorkTrackingSystemOptionsOwner unit, CancellationToken cancellationToken)
-            => Resolved(unit, mappingStore.ForConnection, mappingStore.Stage, cancellationToken);
+            => Resolved(unit, mappingStore.ForConnection, KeepOrConfirm, cancellationToken);
 
         public Task<UnitSaveOutcome.ItemTypeNotMapped?> Validate(WorkTrackingSystemOptionsOwner unit, CancellationToken cancellationToken)
-            => Resolved(unit, mappingStore.Peek, (_, _) => Task.CompletedTask, cancellationToken);
+            => Resolved(unit, mappingStore.Peek, (_, _, _, _) => Task.CompletedTask, cancellationToken);
 
-        // A save and a check read the same list and get the same answer; only a save keeps a level it widened.
+        // A save and a check read the same list and get the same answer; only a save keeps a level it widened, or
+        // confirms the level it read is still the same when it commits.
         private async Task<UnitSaveOutcome.ItemTypeNotMapped?> Resolved(
             WorkTrackingSystemOptionsOwner unit,
             Func<int, CancellationToken, Task<ConnectionMapping>> mappingOf,
-            Func<ConnectionMapping, CancellationToken, Task> keepWidened,
+            Func<ConnectionMapping, ConnectionMapping, LevelId, CancellationToken, Task> keepOrConfirm,
             CancellationToken cancellationToken)
         {
             // An unknown connection is refused by the settings checks before any save; there is no list to narrow to.
@@ -40,7 +41,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
                 case ResolveOutcome.TypeNotMapped refused:
                     return new UnitSaveOutcome.ItemTypeNotMapped(refused.Type, await UnitWordOf(level, cancellationToken), connection.Name);
                 case ResolveOutcome.MappedSubset subset:
-                    await KeepWhenWidened(mapping, subset.Mapping, keepWidened, cancellationToken);
+                    await keepOrConfirm(mapping, subset.Mapping, level, cancellationToken);
                     unit.ReadOnly(subset.Types, ConnectionMapping.NeedsItemTypes(connection.WorkTrackingSystem, subset.Types));
                     return null;
                 default:
@@ -48,8 +49,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Units
             }
         }
 
-        private static Task KeepWhenWidened(ConnectionMapping read, ConnectionMapping resolved, Func<ConnectionMapping, CancellationToken, Task> keepWidened, CancellationToken cancellationToken)
-            => ReferenceEquals(read, resolved) ? Task.CompletedTask : keepWidened(resolved, cancellationToken);
+        // A save that read a list an admin edit changed before it committed would keep a type the level no longer
+        // lists, so the save confirms the row it read; a widened row is written conditionally anyway.
+        private Task KeepOrConfirm(ConnectionMapping read, ConnectionMapping resolved, LevelId level, CancellationToken cancellationToken)
+            => ReferenceEquals(read, resolved)
+                ? mappingStore.ConfirmUnchanged(read.ConnectionId, level, cancellationToken)
+                : mappingStore.Stage(resolved, cancellationToken);
 
         // The level is named as the organisation names its units, so the refusal reads in the person's own words.
         private async Task<string> UnitWordOf(LevelId level, CancellationToken cancellationToken)

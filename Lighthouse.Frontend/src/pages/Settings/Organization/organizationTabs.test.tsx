@@ -253,18 +253,26 @@ afterEach(() => {
 // ---------------------------------------------------------------------------------------------
 
 describe("Organization holds only how the organisation works", () => {
-	it("offers Structure & terms, Calendar and Refresh & ordering with their icons, opens on Structure & terms and keeps the other tabs' sections out of it", async () => {
+	it("offers Structure & terms, Connection mapping, Calendar and Refresh & ordering with their icons, opens on Structure & terms and keeps the other tabs' sections out of it", async () => {
 		openSettingsAt("/settings/organization", aHealthyInstance());
 
 		expect(await screen.findByText("Terminology Configuration")).toBeVisible();
 		expect(
 			theTabNames(),
-			"Organization lists exactly these three tabs, in this order, because the old Configuration tab held three separate jobs",
-		).toEqual(["Structure & terms", "Calendar", "Refresh & ordering"]);
+			"Organization lists exactly these four tabs, in this order: the old Configuration tab's three separate jobs, with the connection mapping right after the structure it maps onto",
+		).toEqual([
+			"Structure & terms",
+			"Connection mapping",
+			"Calendar",
+			"Refresh & ordering",
+		]);
 		expect(theSelectedTab()).toEqual(["Structure & terms"]);
 		expect(whereWeAre()).toBe("/settings/organization/terminology");
 		expect(
 			within(theTab("Structure & terms")).getByTestId("TranslateIcon"),
+		).toBeInTheDocument();
+		expect(
+			within(theTab("Connection mapping")).getByTestId("AccountTreeIcon"),
 		).toBeInTheDocument();
 		expect(
 			within(theTab("Calendar")).getByTestId("EventBusyIcon"),

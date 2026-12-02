@@ -2,6 +2,7 @@ using Lighthouse.Backend.Modules.WorkItems.Application.Policies;
 using System.Text.RegularExpressions;
 using ArchUnitNET.NUnit;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using ArchitectureModel = ArchUnitNET.Domain.Architecture;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
@@ -15,7 +16,8 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string Because =
             "Telling every Team and Portfolio on a connection to update sets off a full re-download of each " +
-            "of them, so no sync path or other service may start it. Only the connection save, the " +
+            "of them, so no sync path or other service may start it. Only the connection save, a System Admin's " +
+            "removal of a mapped item type (which re-downloads exactly the units it narrowed), the " +
             "event itself, its handler and the composition root that registers the handler may name the " +
             "event. The rule cannot tell which of the connection controller's requests calls the save, so it does not hold the settings " +
             "page's read of a connection, which quietly registers the connector's own fields; the acceptance " +
@@ -28,6 +30,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             Types().That()
                 .DoNotHaveFullNameMatching(TheTypeOrOneNestedInIt(typeof(ConnectionSaveService))).And()
+                .DoNotHaveFullNameMatching(TheTypeOrOneNestedInIt(typeof(ConnectionMappingAdministrationService))).And()
                 .DoNotHaveFullNameMatching(TheTypeOrOneNestedInIt(typeof(ConnectionFetchShapeChanged))).And()
                 .DoNotHaveFullNameMatching(TheTypeOrOneNestedInIt(typeof(ConnectionFetchShapeChangedUpdateTriggerHandler))).And()
                 .DoNotHaveFullNameMatching(TheTypeOrOneNestedInIt(typeof(Program)))
@@ -43,6 +46,16 @@ namespace Lighthouse.Backend.Tests.Architecture
                 .HaveFullNameMatching(TheTypeOrOneNestedInIt(typeof(ConnectionSaveService)))
                 .Should().DependOnAny(Types().That().Are(typeof(ConnectionFetchShapeChanged)))
                 .Because("the rule above only means something while it can see the one save that does publish the event")
+                .Check(Architecture);
+        }
+
+        [Test]
+        public void TheMappingRemoval_IsSeenToPublishThatAConnectionsFetchShapeChanged()
+        {
+            Types().That()
+                .HaveFullNameMatching(TheTypeOrOneNestedInIt(typeof(ConnectionMappingAdministrationService)))
+                .Should().DependOnAny(Types().That().Are(typeof(ConnectionFetchShapeChanged)))
+                .Because("the rule above only means something while it can see the mapping removal that does publish the event")
                 .Check(Architecture);
         }
 

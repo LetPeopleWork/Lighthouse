@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
+using Lighthouse.Backend.API.Filters;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Lighthouse.Backend.API.Helpers
@@ -35,6 +36,14 @@ namespace Lighthouse.Backend.API.Helpers
                 LevelsController.LevelChangedMeanwhileCode,
                 "Levels changed meanwhile",
                 LevelsController.LevelsChangedMeanwhileDetail);
+
+        /// <summary>The answer a save gets that someone else's change overtook, the same a stale unit token gets.</summary>
+        public static ObjectResult SavedByAnotherMeanwhile(this ControllerBase controller)
+            => controller.RefusedWithCode(
+                StatusCodes.Status409Conflict,
+                ConcurrencyConflictExceptionFilter.ConflictCode,
+                "Concurrency conflict",
+                ConcurrencyConflictExceptionFilter.ConflictMessage);
 
         public static ObjectResult NeedsItemTypes(this ControllerBase controller)
             => controller.RefusedWithCode(

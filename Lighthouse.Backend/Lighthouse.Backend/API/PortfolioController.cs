@@ -184,6 +184,7 @@ namespace Lighthouse.Backend.API
         {
             UnitSaveOutcome.ItemTypeNotMapped refused => this.ItemTypeNotOnLevel(UnitRefusals.PortfolioItemTypeNotOnLevel, refused),
             UnitSaveOutcome.UnitSaved when savedPortfolio is not null => Ok(savedPortfolio.ToPortfolioSettingDto(sizeGuess)),
+            UnitSaveOutcome.ChangedMeanwhile => this.SavedByAnotherMeanwhile(),
             _ => NotFound(),
         };
 
