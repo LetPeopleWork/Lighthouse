@@ -17,6 +17,10 @@ import type {
 	IDataRetrievalWizard,
 	SettingsContext,
 } from "../../../models/DataRetrievalWizard/DataRetrievalWizard";
+import {
+	notMappedSentence,
+	partitionBoardTypes,
+} from "../../../models/Mapping/mappedTypes";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { useTerminology } from "../../../services/TerminologyContext";
@@ -24,10 +28,6 @@ import { fireAndForget } from "../../../utils/fireAndForget";
 import { getWizardsForSystem } from "../../DataRetrievalWizards";
 import InputGroup from "../InputGroup/InputGroup";
 import WizardPickerButton from "../WizardPickerButton/WizardPickerButton";
-import {
-	notMappedSentence,
-	partitionBoardTypes,
-} from "../WorkItemTypes/mappedTypes";
 import QueryTextField from "./QueryTextField";
 
 interface GeneralSettingsComponentProps<T extends IBaseSettings> {

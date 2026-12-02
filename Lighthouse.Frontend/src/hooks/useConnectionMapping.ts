@@ -1,6 +1,6 @@
 import { useCallback, useContext } from "react";
-import { typesOnLevel } from "../components/Common/WorkItemTypes/mappedTypes";
 import type { IConnectionMapping } from "../models/Mapping/ConnectionMapping";
+import { typesOnLevel } from "../models/Mapping/mappedTypes";
 import type { UnitLevel } from "../models/Mapping/UnitLevel";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import type { PageFreshRead } from "./PageFreshRead";

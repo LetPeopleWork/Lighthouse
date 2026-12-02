@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { partitionBoardTypes } from "../components/Common/WorkItemTypes/mappedTypes";
 import { getWizardsForSystem } from "../components/DataRetrievalWizards";
 import type { IBoardInformation } from "../models/Boards/BoardInformation";
 import type { IDataRetrievalSchema } from "../models/Common/DataRetrievalSchema";
@@ -8,6 +7,7 @@ import {
 	type IDataRetrievalWizard,
 	isWizardUsable,
 } from "../models/DataRetrievalWizard/DataRetrievalWizard";
+import { partitionBoardTypes } from "../models/Mapping/mappedTypes";
 import type { WizardDtoBase } from "../models/Wizard/WizardDtoBase";
 import type { WizardEntityType } from "../models/Wizard/WizardEntityType";
 import type { IWorkTrackingSystemConnection } from "../models/WorkTracking/WorkTrackingSystemConnection";

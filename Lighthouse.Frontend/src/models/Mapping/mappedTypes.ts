@@ -2,8 +2,8 @@ import {
 	type IConnectionMapping,
 	type IMappedType,
 	itemTypeSpellingKey,
-} from "../../../models/Mapping/ConnectionMapping";
-import type { UnitLevel } from "../../../models/Mapping/UnitLevel";
+} from "./ConnectionMapping";
+import type { UnitLevel } from "./UnitLevel";
 
 /** The board's types split into those the level lists, in the level's spelling, and those it does not. */
 export interface BoardTypesPartition {

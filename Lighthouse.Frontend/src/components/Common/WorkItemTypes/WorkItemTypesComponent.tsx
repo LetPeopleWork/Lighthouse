@@ -14,16 +14,16 @@ import {
 	type IMappedType,
 	itemTypeSpellingKey,
 } from "../../../models/Mapping/ConnectionMapping";
+import {
+	notMappedSentence,
+	typesOnLevel,
+	untickedSentence,
+} from "../../../models/Mapping/mappedTypes";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { WorkTrackingSystemType } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { nameOfTracker } from "../ConnectionDefault/parentSources";
 import InputGroup from "../InputGroup/InputGroup";
-import {
-	notMappedSentence,
-	typesOnLevel,
-	untickedSentence,
-} from "./mappedTypes";
 
 interface WorkItemTypesComponentProps {
 	workItemTypes: string[];

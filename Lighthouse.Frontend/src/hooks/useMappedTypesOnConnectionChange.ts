@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { keepMappedTypes } from "../components/Common/WorkItemTypes/mappedTypes";
+import { keepMappedTypes } from "../models/Mapping/mappedTypes";
 import { fireAndForget } from "../utils/fireAndForget";
 
 interface MappedTypesOnConnectionChangeOptions {
