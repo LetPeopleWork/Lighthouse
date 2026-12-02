@@ -1,0 +1,1464 @@
+{
+"counters": {
+"B": 2,
+"C": 2,
+"D": 11,
+"F": 199,
+"K": 5,
+"L": 4,
+"P": 3,
+"S": 3,
+"T": 3,
+"Y": 6
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"agreement": [
+{
+"contract": "IConnectionReader and IConnectionStore (connection persistence ports)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReader.cs:1",
+"party": "Producer",
+"reason": "F41"
+},
+{
+"contract": "IConnectionReader and IConnectionStore (connection persistence ports)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:13",
+"party": "Consumer",
+"reason": "F42"
+},
+{
+"contract": "IConnectionReader and IConnectionStore (connection persistence ports)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs:15",
+"party": "Consumer",
+"reason": "F43"
+},
+{
+"contract": "IConnectionReader and IConnectionStore (connection persistence ports)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs:73",
+"party": "Consumer",
+"reason": "F44"
+},
+{
+"contract": "IRepository<WorkTrackingSystemConnection>",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IRepository.cs:6",
+"party": "Consumer",
+"reason": "F45"
+}
+],
+"boundaries": {
+"dependency_direction": "F49",
+"driven_ports": [
+"F48"
+],
+"driving_port": "F47",
+"failures": [
+{
+"condition": "F50",
+"id": "B1",
+"observation": "F51",
+"outcome": "Refusal"
+},
+{
+"condition": "F52",
+"id": "B2",
+"observation": "F53",
+"outcome": "Indeterminate"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F92",
+"bypass": "F94",
+"constructor": "IConnectionReader and IConnectionStore injected by TrackerIntegrationModule registrations",
+"consumer": "the 15 consumer types",
+"harm": "F91",
+"id": "C1",
+"owner": "SmallTablePortsRule",
+"proposition": "F90",
+"public_observation": "F93"
+},
+{
+"admitted_input": "F97",
+"bypass": "F99",
+"constructor": "ConnectionReader and ConnectionStore delegation to the repository",
+"consumer": "the 15 consumer types",
+"harm": "F96",
+"id": "C2",
+"owner": "ConnectionReader",
+"proposition": "F95",
+"public_observation": "F98"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F105",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F104"
+},
+{
+"axis": "Inhabitation",
+"basis": "F106",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F104"
+},
+{
+"axis": "PublicReachability",
+"basis": "F107",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F104"
+},
+{
+"axis": "Liveness",
+"basis": "F108",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F104"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F23"
+},
+{
+"id": "K2",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F24"
+},
+{
+"id": "K3",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F25"
+},
+{
+"id": "K4",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F26"
+},
+{
+"id": "K5",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F27"
+}
+],
+"constructors": [
+{
+"name": "ConnectionReader",
+"signature": "ConnectionReader(IRepository<WorkTrackingSystemConnection> repository)"
+},
+{
+"name": "ConnectionStore",
+"signature": "ConnectionStore(IRepository<WorkTrackingSystemConnection> repository)"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F12"
+},
+{
+"id": "D2",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F13"
+},
+{
+"id": "D3",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F14"
+},
+{
+"id": "D4",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F15"
+},
+{
+"id": "D5",
+"slices": [
+"S1",
+"S3"
+],
+"text": "F16"
+},
+{
+"id": "D6",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F17"
+},
+{
+"id": "D7",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F18"
+},
+{
+"id": "D8",
+"slices": [
+"S3"
+],
+"text": "F19"
+},
+{
+"id": "D9",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F20"
+},
+{
+"id": "D10",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F21"
+},
+{
+"id": "D11",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F22"
+}
+],
+"equality": [
+{
+"definition": "F60",
+"under": "port versus repository"
+}
+],
+"impact": [
+{
+"decision": "UnchangedCompatible",
+"kind": "program-registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1286",
+"reason": "F33"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "repository-and-context",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IRepository.cs:6",
+"reason": "F34"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "public-api-and-wire",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:28",
+"reason": "F35"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "build-and-package-metadata",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj:1",
+"reason": "F36"
+},
+{
+"decision": "Migrated",
+"kind": "test-files-mocking-repository",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveServiceTest.cs:1",
+"reason": "F37"
+},
+{
+"decision": "Changed",
+"kind": "architecture-lists",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:52",
+"reason": "F38"
+},
+{
+"decision": "Changed",
+"kind": "test-support",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/UnitPorts.cs:17",
+"reason": "F39"
+},
+{
+"decision": "Changed",
+"kind": "architecture-docs",
+"locator": "ARCHITECTURE.md:1",
+"reason": "F40"
+}
+],
+"laws": [
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReaderTest.cs"
+],
+"id": "L1",
+"kind": "Refinement",
+"layer": "Adapter",
+"owner": "ConnectionReader",
+"statement": "F61",
+"treatment": {
+"falsifier": "F68",
+"generator": {
+"depth_bound": "one level: connection with its options",
+"domain": "F62",
+"must_include": [
+"F63",
+"F64",
+"F65"
+],
+"seed_policy": "seeded System.Random, seed printed on failure for replay",
+"shrinking": "F66",
+"size_bound": "0 to 15 connections, 0 to 6 options each"
+},
+"independent_observation": "F67",
+"kind": "Broad"
+}
+},
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/NoOneReachesTheConnectionTableExceptThePortsArchUnitTest.cs"
+],
+"id": "L2",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "SmallTablePortsRule",
+"statement": "F69",
+"treatment": {
+"cases": [
+"F70",
+"F71",
+"F72",
+"F73"
+],
+"kind": "Finite",
+"reason": "F74"
+}
+},
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest.cs"
+],
+"id": "L3",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "IConnectionReader",
+"statement": "F75",
+"treatment": {
+"cases": [
+"F76",
+"F77"
+],
+"kind": "Finite",
+"reason": "F78"
+}
+},
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveAtThePortTest.cs"
+],
+"id": "L4",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "ConnectionSaveService",
+"statement": "F79",
+"treatment": {
+"cases": [
+"F80",
+"F81",
+"F82"
+],
+"kind": "Finite",
+"reason": "F83"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F46"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F55",
+"description": "F54",
+"result_type": "WorkTrackingSystemConnection or null; IReadOnlyList<WorkTrackingSystemConnection>; bool"
+},
+{
+"cannot_distinguish": "F57",
+"description": "F56",
+"result_type": "raw database rows read through a second context; thrown concurrency refusal"
+},
+{
+"cannot_distinguish": "F59",
+"description": "F58",
+"result_type": "IReadOnlyList<string> of type names; signature type names"
+}
+],
+"refuted": [
+{
+"cause": "F85",
+"counterexample": "F86",
+"statement": "F84"
+},
+{
+"cause": "F88",
+"counterexample": "F89",
+"statement": "F87"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkTrackingSystemConnectionRepository.cs:7",
+"reason": "F28",
+"symbol": "WorkTrackingSystemConnectionRepository"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RepositoryBase.cs:30",
+"reason": "F29",
+"symbol": "ApplyConcurrencyTokenForEdit"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/OAuthCredentialStore.cs:7",
+"reason": "F30",
+"symbol": "OAuthCredentialStore"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs:29",
+"reason": "F31",
+"symbol": "TypesDependingOnRepository"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IConnectionMappingStore.cs:7",
+"reason": "F32",
+"symbol": "IConnectionMappingStore"
+}
+],
+"risks": [
+{
+"allowed": "F111",
+"forbidden": "F112",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "ConnectionReader",
+"preserved": "F110",
+"residue": "F113",
+"source": "F109"
+},
+{
+"allowed": "F116",
+"forbidden": "F117",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "solution-architect",
+"preserved": "F115",
+"residue": "F118",
+"source": "F114"
+},
+{
+"allowed": "F121",
+"forbidden": "F122",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "host",
+"preserved": "F120",
+"residue": "F123",
+"source": "F119"
+},
+{
+"allowed": "F126",
+"forbidden": "F127",
+"id": "Y4",
+"kind": "Stressor",
+"owner": "SmallTablePortsRule",
+"preserved": "F125",
+"residue": "F128",
+"source": "F124"
+},
+{
+"allowed": "F131",
+"forbidden": "F132",
+"id": "Y5",
+"kind": "SinglePointOfFailure",
+"owner": "ConnectionReader",
+"preserved": "F130",
+"residue": "F133",
+"source": "F129"
+},
+{
+"allowed": "F136",
+"forbidden": "F137",
+"id": "Y6",
+"kind": "Bypass",
+"owner": "SmallTablePortsRule",
+"preserved": "F135",
+"residue": "F138",
+"source": "F134"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "IConnectionStore",
+"state": "F100"
+},
+{
+"kind": "Excluded",
+"owner": "SmallTablePortsRule",
+"state": "F101"
+},
+{
+"kind": "Excluded",
+"owner": "IConnectionReader",
+"state": "F102"
+},
+{
+"kind": "Unknown",
+"owner": "solution-architect",
+"state": "F103"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs",
+"move": "F152",
+"preserved": "F153",
+"verification": [
+"systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RepositoryLeakRatchetArchUnitTest\""
+]
+},
+"public_oracle": {
+"expected": "F150",
+"falsifier": "F151",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F149"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest\"",
+"id": "T1",
+"obligation": "F162",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Migrated",
+"kind": "consumers",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:13",
+"reason": "F157"
+},
+{
+"decision": "Migrated",
+"kind": "consumers",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:28",
+"reason": "F158"
+},
+{
+"decision": "Migrated",
+"kind": "consumers",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:18",
+"reason": "F159"
+},
+{
+"decision": "Migrated",
+"kind": "consumers",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitItemTypes.cs:11",
+"reason": "F159"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs:49",
+"reason": "F160"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionReader.cs:1",
+"reason": "F161"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionStore.cs:1",
+"reason": "F161"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReader.cs:1",
+"reason": "F161"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionStore.cs:1",
+"reason": "F161"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/APIHelpers.cs:1",
+"reason": "F161"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs:1",
+"reason": "F154",
+"symbol": "WorkTrackingSystemConnectionController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs:1",
+"reason": "F154",
+"symbol": "ConnectionSaveService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:1",
+"reason": "F154",
+"symbol": "ConnectionMappingAdministrationService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitItemTypes.cs:1",
+"reason": "F154",
+"symbol": "UnitItemTypes"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1",
+"reason": "F154",
+"symbol": "RepositoryLeakRatchetArchUnitTest"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionReader.cs:1",
+"reason": "F155",
+"symbol": "IConnectionReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionStore.cs:1",
+"reason": "F156",
+"symbol": "IConnectionStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReader.cs:1",
+"reason": "F156",
+"symbol": "ConnectionReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionStore.cs:1",
+"reason": "F156",
+"symbol": "ConnectionStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs:1",
+"reason": "F154",
+"symbol": "TrackerIntegrationModule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/APIHelpers.cs:1",
+"reason": "F154",
+"symbol": "ApiHelpers"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/UnitPorts.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ServicePortHarness.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReaderTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Persistence/ConnectionStoreTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveAtThePortTest.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionReader.cs",
+"reason": "F139"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionStore.cs",
+"reason": "F140"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReader.cs",
+"reason": "F141"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionStore.cs",
+"reason": "F142"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs",
+"reason": "F143"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/APIHelpers.cs",
+"reason": "F144"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionController.cs",
+"reason": "F145"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/ConnectionSaveService.cs",
+"reason": "F146"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs",
+"reason": "F147"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitItemTypes.cs",
+"reason": "F147"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs",
+"reason": "F148"
+}
+],
+"verification": [
+"systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ConnectionSaveAtThePortTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ConnectionReaderTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ConnectionStoreTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ConnectionSaveServiceTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkTrackingSystemConnectionControllerTest\""
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest.cs",
+"public_oracle": {
+"expected": "F171",
+"falsifier": "F172",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F170"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest\"",
+"id": "T2",
+"obligation": "F180",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Migrated",
+"kind": "consumers",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs:15",
+"reason": "F174"
+},
+{
+"decision": "Migrated",
+"kind": "consumers",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthService.cs:19",
+"reason": "F175"
+},
+{
+"decision": "Migrated",
+"kind": "consumers",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:327",
+"reason": "F176"
+},
+{
+"decision": "Migrated",
+"kind": "consumers",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs:34",
+"reason": "F177"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionReader.cs:1",
+"reason": "F161"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReader.cs:1",
+"reason": "F161"
+},
+{
+"decision": "Migrated",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandler.cs:1",
+"reason": "F178"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs:1",
+"reason": "F161"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F179"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs:1",
+"reason": "F154",
+"symbol": "TrackerIntegrationModuleBoundariesArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs:1",
+"reason": "F154",
+"symbol": "ConnectionHealthService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthService.cs:1",
+"reason": "F154",
+"symbol": "OAuthService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:1",
+"reason": "F154",
+"symbol": "ForecastUpdater"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs:1",
+"reason": "F154",
+"symbol": "DemoBlockedHistoryBackfillHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandler.cs:1",
+"reason": "F154",
+"symbol": "DemoPercentilesBackfillHandler"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionReader.cs:1",
+"reason": "F173",
+"symbol": "IConnectionReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReader.cs:1",
+"reason": "F173",
+"symbol": "ConnectionReader"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/UnitPorts.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ServicePortHarness.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReaderTest.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionReader.cs",
+"reason": "F163"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReader.cs",
+"reason": "F164"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs",
+"reason": "F165"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/OAuth/OAuthService.cs",
+"reason": "F166"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs",
+"reason": "F167"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs",
+"reason": "F168"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandler.cs",
+"reason": "F168"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs",
+"reason": "F169"
+}
+],
+"verification": [
+"systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ConnectionReaderTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~OAuthServiceTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ForecastUpdaterTest\""
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/NoOneReachesTheConnectionTableExceptThePortsArchUnitTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/OwnerSettingRefusalsTest.cs",
+"move": "F193",
+"preserved": "F194",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~OwnerSettingRefusalsTest\""
+]
+},
+"public_oracle": {
+"expected": "F191",
+"falsifier": "F192",
+"promises": [
+"P1",
+"P2",
+"P3"
+],
+"stimulus": "F190"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NoOneReachesTheConnectionTableExceptThePortsArchUnitTest\"",
+"id": "T3",
+"obligation": "F199",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/NoOneReachesTheConnectionTableExceptThePortsArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Migrated",
+"kind": "consumers",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:28",
+"reason": "F195"
+},
+{
+"decision": "Migrated",
+"kind": "consumers",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs:73",
+"reason": "F196"
+},
+{
+"decision": "Migrated",
+"kind": "consumers",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WizardsController.cs:19",
+"reason": "F197"
+},
+{
+"decision": "Migrated",
+"kind": "consumers",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/OwnerSettingRefusals.cs:26",
+"reason": "F159"
+},
+{
+"decision": "Migrated",
+"kind": "consumers",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:30",
+"reason": "F198"
+},
+{
+"decision": "Migrated",
+"kind": "consumers",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:33",
+"reason": "F159"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionStore.cs:1",
+"reason": "F161"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionStore.cs:1",
+"reason": "F161"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs:1",
+"reason": "F154",
+"symbol": "DemoDataService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1",
+"reason": "F154",
+"symbol": "RepositoryLeakRatchetArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs:1",
+"reason": "F154",
+"symbol": "WorkTrackingSystemConnectionsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WizardsController.cs:1",
+"reason": "F154",
+"symbol": "WizardsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/OwnerSettingRefusals.cs:1",
+"reason": "F154",
+"symbol": "OwnerSettingRefusals"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs:1",
+"reason": "F154",
+"symbol": "TeamsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs:1",
+"reason": "F154",
+"symbol": "PortfoliosController"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionStore.cs:1",
+"reason": "F173",
+"symbol": "IConnectionStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionStore.cs:1",
+"reason": "F173",
+"symbol": "ConnectionStore"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/UnitPorts.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ServicePortHarness.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Persistence/ConnectionStoreTest.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IConnectionStore.cs",
+"reason": "F181"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionStore.cs",
+"reason": "F182"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs",
+"reason": "F183"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/WizardsController.cs",
+"reason": "F184"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/OwnerSettingRefusals.cs",
+"reason": "F185"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamsController.cs",
+"reason": "F186"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfoliosController.cs",
+"reason": "F187"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/DemoData/DemoDataService.cs",
+"reason": "F188"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs",
+"reason": "F189"
+}
+],
+"verification": [
+"systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NoOneReachesTheConnectionTableExceptThePortsArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ConnectionStoreTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DemoDataServiceTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkTrackingSystemConnectionsControllerTest\""
+]
+}
+}
+},
+"facts": {
+"F1": "Story #6373 S05e: move the 15 production consumers of IRepository<WorkTrackingSystemConnection> onto new IConnectionReader / IConnectionStore ports (Tracker integration contracts), per the DESIGN record docs/feature/story-6373-s05e-connection-ports/feature-delta.md.",
+"F10": "Tracker integration (connection health, OAuth), Forecasting (forecast updater) and the two Flow metrics demo backfill handlers read connections through the reader",
+"F100": "A consumer reads a connection through Find, Exists or All and writes through Add, Update, Remove, ApplyConcurrencyTokenForEdit, SaveChanges",
+"F101": "A production type other than Program and the persistence adapters depends on IRepository<WorkTrackingSystemConnection> (after S3, ratchet-excluded, not type-excluded)",
+"F102": "A port member exposing IQueryable, Expression, Func, Action or a delegate (constructively excluded by the closed member list, pinned by the oracle)",
+"F103": "Whether an existing module-boundary or membership rule forbids the new Organisation set-up to Tracker integration Contracts edge or the new Contracts types",
+"F104": "connection ports and consumer moves",
+"F105": "Closed member list without query or delegate types; repository dependence excluded outside Program and adapters by the IL ratchet (checker: IL scan, not a model). Reads tracked and save awaits SaveChangesAsync by delegation. Bypasses named in the claims.",
+"F106": "Every consumer need has a member: GetById is Find, GetAll is All, Exists(int) is Exists, Update, Remove(int), ApplyConcurrencyTokenForEdit, Save are on the store, Add at S3; measured over the 15 consumers (lexical, noisy grade).",
+"F107": "Seeded connection -> ConnectionReader/ConnectionStore (new, Modules/TrackerIntegration/Adapters/Persistence) -> consumer (for example ConnectionSaveService.Commit) -> dotnet test ConnectionSaveAtThePortTest and the ConnectionPorts architecture oracles; no cycle: adapters depend on the repository only.",
+"F108": "Not applicable: no scheduling, queue, retry policy or background work is added; each port call is one synchronous-or-awaited delegation to an existing repository call.",
+"F109": "Assumption negated: reads stay tracked",
+"F11": "The connections and wizards controllers, the owner-setting refusals, the Team and Portfolio controllers and the demo reset use the ports, and a global guard keeps every type off the connection repository except the composition root and the adapters",
+"F110": "Secrets stored encrypted; token check applied",
+"F111": "none",
+"F112": "An untracked read, a synchronous SaveChanges or a second context stores plaintext or skips the token check",
+"F113": "Tracked reads are read-by-design not type-excluded; guarded by the adapter tracked assertion and ConnectionSaveAtThePortTest",
+"F114": "Assumption negated: the set-up to Tracker integration Contracts edge is allowed by module rules",
+"F115": "Behaviour and the ports in Tracker integration Contracts",
+"F116": "Adding one row to a module-boundary or membership list in S1",
+"F117": "Weakening a boundary rule to pass",
+"F118": "Unmeasured; the whole Architecture namespace runs after S1; fallback is moving the ports to Organisation set-up Contracts with the two Tracker integration edges added by ADR-270 amendment",
+"F119": "Assumption negated: Epic 6474 feature D S4 touches none of the target files",
+"F12": "D-1 Two ports in Tracker integration Contracts: IConnectionReader and IConnectionStore (reader for read-only callers, store for callers that also write). Adapters ConnectionReader and ConnectionStore in Modules/TrackerIntegration/Adapters/Persistence, scoped, registered in TrackerIntegrationModule. Members are named reads and writes, no id-keyed generic access. Rejected: placement in Organisation set-up Contracts (Tracker integration would reach set-up beyond its single allowed edge), one IConnectionRepository (a renamed IRepository<T>), a generic ISmallTableStore<T>. Fallback if a module rule forbids the new set-up to Tracker integration Contracts edge: move both ports to Organisation set-up Contracts, consumers change only by a using.",
+"F120": "Targets as listed",
+"F121": "Rebase over a changed target",
+"F122": "Copying a changed target",
+"F123": "Before S2 and S3 the host re-runs git diff --stat over the target list",
+"F124": "Second stressor set walked over the finished design: a newcomer injects the repository later; a scope-per-connection pass resolves another context; All() materialisation changes query count; a seeder uses LighthouseAppContext directly",
+"F125": "Same answers and one dependency guard",
+"F126": "ConnectionHealthService reads once instead of twice on one path",
+"F127": "A new dependent passing silently; a port resolved as a singleton",
+"F128": "S3 guard fails on a newcomer; ports are scoped; seeders are not repository consumers and stay out of scope. Walked by reading, not executed.",
+"F129": "WorkTrackingSystemConnectionRepository is the one owner of the include shape and the save path",
+"F13": "D-2 Adapters delegate to the existing IRepository<WorkTrackingSystemConnection> (allowed: a persistence adapter), so the include shape (Options, AdditionalFieldDefinitions, WriteBackMappingDefinitions), tracking and the save path keep one owner and every port member equals the repository member by construction. The repository class and its registration stay. Rejected: plain adapters over LighthouseAppContext (would copy the include shape and force the later repository-narrowing Story to reconcile two owners).",
+"F130": "Rows, includes, token and encryption behaviour",
+"F131": "A later Story replaces the delegation",
+"F132": "Two owners of the include shape",
+"F133": "Adapters must keep delegating; a copy would fork the shape",
+"F134": "IRepository<WorkTrackingSystemConnection> stays registered in Program.cs and resolvable",
+"F135": "Dependency guard",
+"F136": "Container seeding in 35 test files; the persistence adapters",
+"F137": "A production type resolving it through GetRequiredService, reflection or a foreign process",
+"F138": "The IL scan sees a generic argument in a method body but not string-based or reflective lookup; accepted and named",
+"F139": "Reader port: Find, Exists; no query or delegate types",
+"F14": "D-3 Ports hand out answers only: no IQueryable, Expression, Func, Action or delegate in any public member of either port. Pinned by the S1 oracle and re-checked at S2 and S3.",
+"F140": "Store port: Update, Remove(int), ApplyConcurrencyTokenForEdit, SaveChanges",
+"F141": "Delegates to IRepository<WorkTrackingSystemConnection>",
+"F142": "Delegates to IRepository<WorkTrackingSystemConnection>; SaveChanges awaits Save()",
+"F143": "Two scoped registrations",
+"F144": "One GetEntityByIdAnExecuteAction variant over IConnectionReader; the generic one stays for other entities",
+"F145": "Inject the two ports instead of the repository; call names only",
+"F146": "Inject the two ports; call names only",
+"F147": "Inject IConnectionReader; Find replaces GetById",
+"F148": "ApiTypesThatDependOnARepository 15 to 14 (WorkTrackingSystemConnectionController leaves); the prefactoring move first places the fixture types in a file of their own beside it",
+"F149": "systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest\" (IL scan of the production assembly), and dotnet test ... --filter \"FullyQualifiedName~ConnectionSaveAtThePortTest\" (ConnectionSaveService.Open and Commit on ServicePortHarness)",
+"F15": "D-4 Members grow by consumer need. IConnectionReader: Find(int connectionId) returning WorkTrackingSystemConnection or null (tracked, three includes), Exists(int connectionId) (S1); All() returning IReadOnlyList (tracked, same includes, materialised; S2). IConnectionStore: Update(WorkTrackingSystemConnection), Remove(int connectionId), ApplyConcurrencyTokenForEdit(IConcurrencyTokenEntity, Guid), SaveChanges() (S1); Add(WorkTrackingSystemConnection) (S3). No Remove(entity), no condition member. Reads stay tracked and SaveChanges awaits the scoped context SaveChangesAsync through the repository Save(), because secret encryption and the token check act on tracked Added/Modified entries. Rejected: an untracked All(), the synchronous SaveChanges, all members up front.",
+"F150": "The scan lists no dependent among the set-up Application types and WorkTrackingSystemConnectionController; the port signatures hold no banned type; the raw secret column differs from the plaintext and decrypts to it; a stale token leaves the row unchanged; the current token succeeds and the token moves.",
+"F151": "Re-injecting IRepository<WorkTrackingSystemConnection> into UnitItemTypes fails the scan naming the type; ConnectionStore.SaveChanges skipping SaveChangesAsync, or reading untracked, fails the scenario.",
+"F152": "RepositoryLeakRatchetArchUnitTest.cs holds the ratchet class and nine fixture types (ConstructorDependent, GenericArgumentDependent, ConcreteRepositoryDependent, LambdaDependent, AsyncDependent, ReadContractDependent, OuterWithAnInnerType, UnrelatedType, nested Inner): split-now, move the fixture types into one file of their own beside it, namespace and names unchanged, as a separate commit before the list edit; if the crafter finds the move changes what the ratchet scans, record not-applicable for this file with that reason. Follow-up change it makes easier: the ApiTypesThatDependOnARepository list edit. Other S1 files, one decision each: IConnectionReader.cs, IConnectionStore.cs, ConnectionReader.cs, ConnectionStore.cs new files, not-applicable; WorkTrackingSystemConnectionController.cs, ConnectionSaveService.cs, ConnectionMappingAdministrationService.cs, UnitItemTypes.cs, ApiHelpers (static class) and TrackerIntegrationModule (static class) each hold one top-level type, not-applicable.",
+"F153": "The ratchet scan and the lists compared both ways; behaviour unchanged, namespace and type names unchanged",
+"F154": "Existing owner of this responsibility; only its connection dependency or members change.",
+"F155": "No candidate owns a named closed read surface over connections.",
+"F156": "No candidate owns a named closed connection surface; pattern from the OAuth credential pair.",
+"F157": "Constructor type and call names only: GetById to Find, Update, ApplyConcurrencyTokenForEdit and Save to the store.",
+"F158": "Constructor type and call names; Exists(int), Remove(int), Update, Save on the ports.",
+"F159": "Reader only.",
+"F16": "D-5 Secrets and token path unchanged: nothing in LighthouseAppContext (PreprocessDataBeforeSave, EncryptSecrets, SaveWithRetry, ApplyConcurrencyTokenForEdit) or RepositoryBase changes. The token advances only on the human-edit path (ConnectionSaveService.Commit with a client token); ConnectionHealthService and OAuthService never apply one.",
+"F160": "Two scoped registrations added.",
+"F161": "New or extended port member, adapter, registration or list edit.",
+"F162": "No Organisation set-up Application type and not WorkTrackingSystemConnectionController depends on IRepository<WorkTrackingSystemConnection>; both ports exist and no public signature holds IQueryable, Expression, Func, Action or a delegate; the rule names constructor, field and generic-argument-in-method-body fixtures. Also: the whole Architecture namespace stays green (module-boundary and membership lists, RepositoryLeakRatchet 15 to 14).",
+"F163": "Adds All() returning IReadOnlyList",
+"F164": "All() is GetAll().ToList(), tracked, same includes, materialised",
+"F165": "Inject IConnectionReader; All and Find",
+"F166": "Inject IConnectionReader in the field and both constructors; Find",
+"F167": "Resolves IConnectionReader from its scope where it resolves the repository today",
+"F168": "Inject IConnectionReader; Find",
+"F169": "List lines for OAuthService or ConnectionHealthService to IRepository`1 leave only if the type no longer reaches a repository (ConnectionHealthService still holds ConnectionHealthVerdictRepository, so its entry may stay); the test at OnlyTheOAuthAndConnectionHealthServices_ReachARepository_AndBothAreListed follows",
+"F17": "D-6 Ratchet: one oracle file per slice under Lighthouse.Backend.Tests/Architecture/ConnectionPorts, all reusing SmallTablePortsRule.TypesDependingOnRepository(production module, typeof(WorkTrackingSystemConnection)). S1 and S2 scan their consumer groups; S3 scans the whole production assembly with an empty allow-list (only Program and Modules.TrackerIntegration.Adapters.Persistence may depend on the repository). A fixture per way of depending (constructor, field, generic argument in a method body) proves the rule names them. The S05a list ApiTypesThatDependOnARepository only shrinks (15 to 14 at S1, to 11 at S3).",
+"F170": "systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest\" (IL scan), plus the ConnectionReader All() adapter test row",
+"F171": "No dependent among the five types; All() returns every seeded connection with Options, AdditionalFieldDefinitions and WriteBackMappingDefinitions loaded, tracked, in the repository order, and a connection added after the call is absent from the earlier list.",
+"F172": "Resolving IRepository<WorkTrackingSystemConnection> in ForecastUpdater again fails the scan; an untracked or lazy All() fails the adapter row.",
+"F173": "Type created in S1 (the file does not exist at DESIGN time, so Extend cannot resolve); this slice only adds one member to it, no second owner.",
+"F174": "Constructor type and call names; the one path that read twice now reads once (output equal).",
+"F175": "Field and both constructors take the reader.",
+"F176": "GetRequiredService<IConnectionReader> from the same scope; a generic argument in a method body, seen by the IL rule.",
+"F177": "Reader only; the sibling handler likewise.",
+"F178": "Constructor type and call names move to the connection ports; behaviour unchanged.",
+"F179": "Per file, no move: ConnectionHealthService.cs, OAuthService.cs, ForecastUpdater.cs, DemoBlockedHistoryBackfillHandler.cs, DemoPercentilesBackfillHandler.cs each hold one top-level type (read); IConnectionReader.cs and ConnectionReader.cs hold one type each; TrackerIntegrationModuleBoundariesArchUnitTest.cs is a list-line edit of one test class.",
+"F18": "D-7 IRepository<WorkTrackingSystemConnection> registration (Program.cs), WorkTrackingSystemConnectionRepository and its test stay: the adapters and 35 seeding test files use them. Narrowing role interfaces and removing the repository belong to a later Story.",
+"F180": "None of ConnectionHealthService, OAuthService, ForecastUpdater, DemoBlockedHistoryBackfillHandler, DemoPercentilesBackfillHandler depends on IRepository<WorkTrackingSystemConnection> (ForecastUpdater is a generic argument in a method body); ports still free of banned types; whole Architecture namespace green.",
+"F181": "Adds Add(WorkTrackingSystemConnection)",
+"F182": "Add delegates to the repository Add",
+"F183": "Reader and store instead of the repository (field and constructor)",
+"F184": "Reader through the ApiHelpers IConnectionReader variant",
+"F185": "Reader; SettingsOwnerKind first moves to API/Helpers/SettingsOwnerKind.cs (prefactoring)",
+"F186": "Reader (Find, All); keeps IPortfolioRepository",
+"F187": "Reader (Find); keeps IPortfolioRepository",
+"F188": "All, Add, Remove, SaveChanges through the ports",
+"F189": "ApiTypesThatDependOnARepository 14 to 11 (WorkTrackingSystemConnectionsController, WizardsController, OwnerSettingRefusals leave; TeamsController and PortfoliosController stay for IPortfolioRepository)",
+"F19": "D-8 No new ADR. Story-scale decisions live here and in the ARCHITECTURE.md and ADR-270 edits at S3.",
+"F190": "systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NoOneReachesTheConnectionTableExceptThePortsArchUnitTest\" (assembly-wide IL scan), plus the ConnectionStore Add adapter test row",
+"F191": "The assembly-wide scan equals the allowed homes (Program and the persistence adapters); Add then SaveChanges stores a new connection with its secrets encrypted and a generated id.",
+"F192": "Adding GetRequiredService<IRepository<WorkTrackingSystemConnection>>() anywhere in production fails the scan; a store Add that skips SaveChangesAsync stores nothing or plaintext and fails the adapter row.",
+"F193": "OwnerSettingRefusals.cs holds SettingsOwnerKind (a value record with its own codes) and OwnerSettingRefusals, not variants of one sum type: split-now, move SettingsOwnerKind to API/Helpers/SettingsOwnerKind.cs, same namespace, behaviour unchanged, as a separate commit before the type swap (the nested private record SourcedSetting stays with its owner). Follow-up change it makes easier: swapping the repository dependency of OwnerSettingRefusals. Other S3 files, one decision each: WorkTrackingSystemConnectionsController.cs, WizardsController.cs, TeamsController.cs, PortfoliosController.cs each hold one top-level type, not-applicable; DemoDataService.cs holds one top-level type (its two private records at the end are nested and unrelated), not-applicable; IConnectionStore.cs and ConnectionStore.cs one type each, not-applicable; RepositoryLeakRatchetArchUnitTest.cs follows the S1 decision.",
+"F194": "OwnerSettingRefusalsTest GREEN before and after the move with an unchanged oracle; namespace and member behaviour unchanged",
+"F195": "GetAll, Add, Save, GetById to the ports; list is materialised, same rows and order.",
+"F196": "Reset removes every connection; the materialised list makes removal while looping safe.",
+"F197": "Reader only through ApiHelpers variant.",
+"F198": "Reader; filters All() in memory as before.",
+"F199": "Over the whole production assembly only Program and Modules.TrackerIntegration.Adapters.Persistence types depend on IRepository<WorkTrackingSystemConnection> (empty allow-list otherwise); ports free of banned types; ApiTypesThatDependOnARepository 14 to 11 only shrinks; whole Architecture namespace green.",
+"F2": "Every module reads and writes work tracking connections through two intention-revealing connection ports with named members, so no caller can read the connection table by an ad-hoc condition and the connection model can change behind one adapter.",
+"F20": "D-9 Improve the tests you touch: a touched unit-test class swaps Mock<IRepository<WorkTrackingSystemConnection>> for Mock<IConnectionReader> or Mock<IConnectionStore>; a touched HostUsersStillToMove row moves to the service port or unit level in the same commit. The 35 container-seeding files stay.",
+"F21": "D-10 Formal verification: no model, per claim. (a) Port member equals repository member: no shared state, protocol, concurrency or crash window is added, each member is one call to the same method on the same scoped context; covered by adapter tests with independently built expectations and a seeded generator law. (b) Dependency law: a structural property of compiled IL, checked by the IL scan (Mono.Cecil via SmallTablePortsRule) with fixtures, not a state model. (c) Secrets encrypted and token applied: unchanged code, covered by the port-level scenario. (d) Liveness: no liveness claim, no scheduling, queue or background work is added. No checker was run; none is needed. Agda, Quint and TLA+ are not applicable. Jev: unavailable (unauthorized by configuration). code-fact: not used (it crashed under load); counts are lexical, noisy grade, the IL ratchet is the exact check.",
+"F22": "D-11 OO ownership: decisions about one connection data stay on WorkTrackingSystemConnection and its options; adapters hold no domain decision and only delegate. Carriers: decisions and per-process state none new; effects and errors are those of the repository (EF exceptions, concurrency-token refusal raised by the context) unchanged, owner Tracker integration adapters. No anemic entity or service-held decision is introduced. OO smell catalogue applied: feature envy (a consumer deciding from the repository query shape) is removed by named members; no new class holds data.",
+"F23": "Behaviour-free: same rows, order, loaded options, additional fields and write-back mappings, tracked state, concurrency-token checks, save scope and secrets stored encrypted on save, for every caller. No route, DTO, status code, schema, migration, configuration key, UI or frontend file changes. Authority bounds: no numeric bound on connection count or options is stated; the seeded law generator range (0 to 15 connections, 0 to 6 options) is a test choice, not a product bound.",
+"F24": "Both ports are scoped and share the scope DbContext exactly as the repository does; nothing is cached in a singleton; a new scope (ConnectionHealthService per connection, ForecastUpdater, demo handlers) resolves its own reader and store.",
+"F25": "Public members of IConnectionReader and IConnectionStore carry no IQueryable, Expression, Func, Action or delegate type in any parameter or return type; All() returns a materialised IReadOnlyList.",
+"F26": "Out of scope: narrowing role interfaces that inherit IRepository<T>, making GetAllByPredicate protected, removing the connection repository or its Program.cs registration, the connector capability split, any schema, route, response or UI change.",
+"F27": "Test substrate: NUnit through dotnet test on Lighthouse.Backend.Tests; architecture oracles read the compiled production assembly through IlDependencies.ReadModule and SmallTablePortsRule (Mono.Cecil, ArchUnitNET: declared and present); adapter and scenario tests use ServicePortHarness (LighthouseAppContext on SQLite in memory). No new package. Default per-test budgets, no derogation requested. Architecture classes load a very large test host: run under systemd-run with MemoryMax=14G, one FullyQualifiedName~ term, as a background job. Property law without a property library: seeded System.Random generator with a halving shrink loop written in the test; shrinking not executed at design time.",
+"F28": "Sole owner of the connection include shape (GetAll, GetById load Options, AdditionalFieldDefinitions, WriteBackMappingDefinitions, tracked). The new adapters delegate to it.",
+"F29": "Token handling reached through the same call; no second owner of the token rule.",
+"F3": "Outside the composition root and the connection persistence adapters, no production type reads or writes a work tracking connection through IRepository<WorkTrackingSystemConnection> or its repository; it uses IConnectionReader or IConnectionStore, whose public members take and return no IQueryable, Expression, Func or Action.",
+"F30": "Pattern and home: a Reader and Store pair in Tracker integration Adapters/Persistence behind a Contracts interface, registered in TrackerIntegrationModule. Not a duplicate: it owns another table.",
+"F31": "Already names IRepository<T> for any table type (constructor, field, property, signature, generic argument in a method body). One decider of repository dependence; no new rule.",
+"F32": "Mapping already has its own narrowed port in Organisation set-up; untouched. The new ports cover connection rows only, so no overlapping authority.",
+"F33": "Keeps IRepository<WorkTrackingSystemConnection>; the adapters and 35 seeding test files resolve it. The new ports are registered in TrackerIntegrationModule.",
+"F34": "IRepository<T>, WorkTrackingSystemConnectionRepository, RepositoryBase and LighthouseAppContext (PreprocessDataBeforeSave, SaveWithRetry) are untouched; other entities use them.",
+"F35": "Routes, DTOs, payloads and status codes unchanged; the new ports are public interfaces with no consumer outside the 15 files; no frontend, Clients, docs asset or migration change.",
+"F36": "No project reference, package, manifest, lock or EF migration change; no schema change.",
+"F37": "19 test files build a consumer on a mock of the repository and move to a mock of the port in the slice that moves the type (found by the compile); 35 files that only seed through the container do not change.",
+"F38": "ApiTypesThatDependOnARepository shrinks 15 to 14 (S1) to 11 (S3); FilesThatCallGetAllByPredicate unchanged. TrackerIntegrationModuleBoundariesArchUnitTest lines naming OAuthService or ConnectionHealthService to IRepository`1 leave at S2 only if the type no longer reaches a repository. Module-membership and context-contract lists gain the new ports and the one set-up to Tracker integration edge if a rule requires it. Lists only shrink except that one edge row.",
+"F39": "The harness container registers the two ports through TrackerIntegrationModule own registration so a test mirrors production (owner: acceptance designer).",
+"F4": "An architecture guard fails if any production type other than the composition root and the connection persistence adapters depends on the connection repository.",
+"F40": "At S3: ARCHITECTURE.md sections 4, 6, 7, 8 and ADR-270 (Tracker integration row, ratchet list, set-up to Tracker integration edge, repository Stories sentence) and the epic catalogue row for this Story, per the SSOT list of the record.",
+"F41": "New adapters ConnectionReader and ConnectionStore produce the ports by delegation to the repository (created in S1; All in S2, Add in S3).",
+"F42": "Moves in S1 together with ConnectionMappingAdministrationService, UnitItemTypes and WorkTrackingSystemConnectionController.",
+"F43": "Moves in S2 with OAuthService, ForecastUpdater and the two Flow metrics demo backfill handlers.",
+"F44": "Moves in S3 with WorkTrackingSystemConnectionsController, WizardsController, OwnerSettingRefusals, TeamsController and PortfoliosController.",
+"F45": "After S3 only Program (composition root) and the two persistence adapters consume it; the 35 seeding test files keep resolving it from the container.",
+"F46": "Producer (adapters) and all 15 consumers sit in one deployable and change in the same commits; no wire or persisted data changes, no other owner or release schedule. The primary oracles cover them.",
+"F47": "dotnet test on Lighthouse.Backend.Tests: ConnectionPorts architecture oracles over the compiled production assembly (IlDependencies.ReadModule); application-service port ConnectionSaveService.Open/Commit on ServicePortHarness; adapter tests ConnectionReader and ConnectionStore on ServicePortHarness",
+"F48": "IConnectionReader and IConnectionStore (Tracker integration Contracts), implemented by ConnectionReader and ConnectionStore delegating to IRepository<WorkTrackingSystemConnection> over LighthouseAppContext",
+"F49": "Consumers in API, Organisation set-up, Tracker integration, Flow metrics, Forecasting and Platform depend inward on Tracker integration Contracts; adapters depend on the repository; only Program and the persistence adapters may name IRepository<WorkTrackingSystemConnection>; Contracts depend on the WorkTrackingSystemConnection model only.",
+"F5": "Every caller gets the same answers as before: same rows, order, loaded options, additional fields and write-back mappings, tracking, concurrency-token checks, save scope, and secrets stored encrypted on save.",
+"F50": "ConnectionSaveService.Commit with a stale client concurrency token",
+"F51": "Commit is refused and the connection row is unchanged (read back through a second context)",
+"F52": "SaveChanges interrupted by a database failure",
+"F53": "The exception of the repository Save() reaches the caller unchanged; the port adds no retry or translation, and no adapter fault injection is added (no derogation requested)",
+"F54": "Rows returned by Find, All and Exists for a seeded set: same ids, order, loaded Options, AdditionalFieldDefinitions and WriteBackMappingDefinitions, tracked state",
+"F55": "Whether the port or the repository produced the row; query count; lazy versus materialised enumeration timing",
+"F56": "Persisted state after Update, Remove, Add then SaveChanges: raw secret column encrypted, token moved or refused, row set",
+"F57": "Which adapter wrote; retries inside SaveWithRetry",
+"F58": "Set of production types depending on IRepository<WorkTrackingSystemConnection> (constructor, field, property, signature, generic argument in a method body), and the public member signatures of the two ports",
+"F59": "Reflection or typeof use and runtime service location by string; whether a dependent type actually calls the repository",
+"F6": "The 15 production consumers of IRepository<WorkTrackingSystemConnection>, the 19 test files that mock it, the repository-leak ratchet lists and the module registration, as listed in the DESIGN record",
+"F60": "Two answers are equal when they agree on the observations above for the same seeded database: same connection ids in the same order, equal scalar fields, same option, field-definition and write-back-mapping sets, same tracked state, same raw encrypted columns after save. Query count and enumeration laziness are excluded.",
+"F61": "Each port member returns what the repository member it delegates to returns, over any seeded set of connections: Find equals GetById, All equals GetAll materialised in the same order, Exists equals Exists(int), all tracked with the three includes; Update, Add, Remove and ApplyConcurrencyTokenForEdit followed by SaveChanges leave the same persisted rows as the repository calls.",
+"F62": "a seeded set of connections built through WorkTrackingSystemFactory, each with a generated name and type and a list of options with a mix of secret and plain options and optional additional fields and write-back mappings",
+"F63": "a connection with a secret option",
+"F64": "a connection with no options",
+"F65": "an id absent from the set",
+"F66": "halving loop over the connection list then the option list written in the test; not executed at design time",
+"F67": "expected rows and options built from the seed itself and read back through a second context, never produced by the repository",
+"F68": "Reading untracked, dropping an include, a different order, or SaveChanges skipping SaveChangesAsync makes the comparison fail",
+"F69": "After slice N no type of its consumer group depends on IRepository<WorkTrackingSystemConnection>; after S3 only Program and Modules.TrackerIntegration.Adapters.Persistence types do, over the whole production assembly.",
+"F7": "Narrowing the role interfaces that inherit IRepository<T> and making GetAllByPredicate protected (S05g #6375); removing the connection repository or its Program.cs registration",
+"F70": "S1 group: Organisation set-up Application types and WorkTrackingSystemConnectionController",
+"F71": "S2 group: ConnectionHealthService, OAuthService, ForecastUpdater, the two demo backfill handlers",
+"F72": "S3: whole assembly, empty allow-list",
+"F73": "fixtures: constructor, field, generic argument in a method body each named by the rule",
+"F74": "Closed finite set of compiled types; a structural IL property, no generated input domain.",
+"F75": "No public member of IConnectionReader or IConnectionStore has a parameter or return type that is IQueryable, an Expression, Func, Action or any delegate (including generic arguments).",
+"F76": "every public method of IConnectionReader",
+"F77": "every public method of IConnectionStore",
+"F78": "Closed finite member list read from metadata.",
+"F79": "A changed secret option committed through ConnectionSaveService is stored encrypted (raw column differs from the plaintext and decrypts to it); a commit with a stale client token is refused and leaves the row unchanged; a commit with the current token succeeds and moves the token.",
+"F8": "The connector capability split (S06) and any schema, route, response or UI change",
+"F80": "changed secret option stored encrypted",
+"F81": "stale token refused, row unchanged",
+"F82": "current token accepted, token advances",
+"F83": "Three singular observations at the application-service port; the encryption and token code is unchanged, so no generated domain.",
+"F84": "An untracked All() is equivalent for the list endpoints and the demo reset",
+"F85": "Carrier distinction: EncryptSecrets looks only at tracked Added or Modified options; an untracked copy re-attached by Update marks the whole graph Modified and changes what is encrypted and written",
+"F86": "DemoDataService and WorkTrackingSystemConnectionsController mutate or remove what they read; an untracked read stores a plaintext secret",
+"F87": "A port SaveChanges calling the synchronous context SaveChanges is equivalent",
+"F88": "Boundary distinction: only SaveChangesAsync runs SaveWithRetry",
+"F89": "ConnectionStore.SaveChanges must await the repository Save(); the port-level scenario fails if a stale token is accepted or a secret stored plain",
+"F9": "The connection reader and store exist; Organisation set-up (connection save, mapping administration, unit item types) and the single-connection controller use them, and a saved secret is still stored encrypted with the concurrency token checked",
+"F90": "Outside Program and the persistence adapters no production type reads or writes a connection through IRepository<WorkTrackingSystemConnection>",
+"F91": "A caller reads the connection table by an ad-hoc condition and the connection model cannot change behind one adapter",
+"F92": "the compiled production assembly",
+"F93": "NoOneReachesTheConnectionTableExceptThePortsArchUnitTest lists no dependent",
+"F94": "The repository registration stays (resolvable by any code via the container, GetRequiredService by reflection, typeof); seeders using LighthouseAppContext directly; foreign assemblies. The IL scan sees constructor, field, property, signature and generic argument in method body, not string-based or reflective service location. Checker strength: IL scan in CI, no compiler-enforced exclusion.",
+"F95": "Every caller gets the same answers as before through the ports",
+"F96": "Silent behaviour change: secrets stored in plaintext, token check skipped, other rows or order",
+"F97": "any seeded connection set within the generator bounds",
+"F98": "adapter tests, ConnectionSaveAtThePortTest and the existing slice proof tests",
+"F99": "Equality is by delegation, read not executed at design time; a consumer passing a wrong int id is not prevented (no ConnectionId type, no measured confusion)."
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+}
+],
+"scope_in": [
+"F6"
+],
+"scope_out": [
+"F7",
+"F8"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F9",
+"promises": [
+"P1",
+"P3"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F10",
+"promises": [
+"P1",
+"P3"
+]
+},
+{
+"depends_on": [
+"S1",
+"S2"
+],
+"id": "S3",
+"observation": "F11",
+"promises": [
+"P1",
+"P2",
+"P3"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6373-s05e-connection-ports",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}
