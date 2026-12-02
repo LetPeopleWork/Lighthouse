@@ -1,0 +1,259 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json.Nodes;
+using Lighthouse.Backend.Data;
+using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.TrackerIntegration.Application;
+using Lighthouse.Backend.Platform.Seeding;
+using Lighthouse.Backend.Tests.TestHelpers;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace Lighthouse.Backend.Tests.Contracts
+{
+    /// <summary>
+    /// What the Connection mapping tab and the separately released clients read and send on the wire: any signed-in
+    /// user reads a connection's mapping with its levels, types, unit counts and version; a System Admin reads who ticks
+    /// a type, adds a type and removes one for the units they confirmed; the refusals carry codes a caller tells apart;
+    /// and a signed-in user who is no admin cannot change a mapping.
+    ///
+    /// The installation is an upgraded one: a Jira connection whose Team level lists Story, Bug, Spike from Team A
+    /// (Story, Bug, Spike) and Team B (Spike), and whose Portfolio level lists Epic; a Linear connection holds no unit.
+    /// </summary>
+    public class ConnectionMappingWireContractTest : WireContractTest
+    {
+        private const string Jira = "letpeoplework.atlassian.net";
+
+        private static readonly string[] TheNamesOfAMapping = ["connectionId", "usesItemTypes", "version", "levels"];
+
+        private static readonly string[] TheNamesOfALevel = ["level", "unitCount", "types"];
+
+        private static readonly string[] TheNamesOfAType = ["name", "onBothLevels"];
+
+        private static readonly string[] TheNamesOfAReader = ["level", "id", "name"];
+
+        private static readonly string[] TheLevelKeys = ["Team", "Portfolio"];
+
+        private static readonly string[] StoryBugSpike = ["Story", "Bug", "Spike"];
+
+        private static readonly string[] StoryBugSpikeTask = ["Story", "Bug", "Spike", "Task"];
+
+        private static readonly string[] StoryBug = ["Story", "Bug"];
+
+        private int jira;
+
+        private int linear;
+
+        private int teamA;
+
+        private int teamB;
+
+        protected override WebApplicationFactory<Program> AdjustTheHost(TestWebApplicationFactory<Program> unchanged)
+            => TestWebApplicationFactory<Program>.WithTestAuthentication(unchanged);
+
+        [SetUp]
+        public async Task AnUpgradedJiraConnectionHoldsTwoTeams()
+        {
+            using (var scope = NewScope())
+            {
+                var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+                var jiraConnection = AConnection(WorkTrackingSystems.Jira, Jira);
+                var linearConnection = AConnection(WorkTrackingSystems.Linear, "linear.app/letpeoplework");
+                dbContext.WorkTrackingSystemConnections.AddRange(jiraConnection, linearConnection);
+                await dbContext.SaveChangesAsync();
+
+                var teams = new[] { ATeam("Team A", jiraConnection.Id, ["Story", "Bug", "Spike"]), ATeam("Team B", jiraConnection.Id, ["Spike"]) };
+                dbContext.Teams.AddRange(teams);
+                await dbContext.SaveChangesAsync();
+                (jira, linear, teamA, teamB) = (jiraConnection.Id, linearConnection.Id, teams[0].Id, teams[1].Id);
+            }
+
+            using (var scope = NewScope())
+            {
+                foreach (var seeder in scope.ServiceProvider.GetServices<ISeeder>())
+                {
+                    await seeder.Seed();
+                }
+            }
+        }
+
+        [TestCase("/api/latest/connection-mappings/{0}")]
+        [TestCase("/api/v1/connection-mappings/{0}")]
+        public async Task A_signed_in_user_who_is_no_admin_reads_a_connections_mapping_by_level(string route)
+        {
+            var path = string.Format(System.Globalization.CultureInfo.InvariantCulture, route, jira);
+
+            using var response = await Client.AsViewer().GetAsync(path);
+            var body = await response.Content.ReadAsStringAsync();
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK),
+                $"WHAT: GET {path} answered {(int)response.StatusCode} {body} to a signed-in viewer. WHY: the unit forms of every signed-in user offer the mapped types. HOW: answer the mapping to any signed-in user.");
+            var mapping = JsonNode.Parse(body)!.AsObject();
+            var levels = mapping["levels"]!.AsArray();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(mapping.Select(member => member.Key), Is.SupersetOf(TheNamesOfAMapping),
+                    $"WHAT: the mapping came as {body}. WHY: the tab and the clients read connectionId, usesItemTypes, version and levels. HOW: serialise the mapping with those names.");
+                Assert.That(mapping["connectionId"]!.GetValue<int>(), Is.EqualTo(jira), $"WHAT: the mapping came as {body}. WHY: a caller matches the mapping to its connection. HOW: answer the connection's id.");
+                Assert.That(mapping["usesItemTypes"]!.GetValue<bool>(), Is.True, $"WHAT: the mapping came as {body}. WHY: Jira uses item types. HOW: answer usesItemTypes as a boolean.");
+                Assert.That(mapping["version"]!.GetValue<string>(), Is.Not.Empty, $"WHAT: the mapping came as {body}. WHY: every write sends the version back. HOW: answer the version as a string.");
+                Assert.That(levels.Select(level => level!["level"]!.GetValue<string>()), Is.EqualTo(TheLevelKeys),
+                    $"WHAT: the mapping came as {body}. WHY: writes address a level by the stored key the read gives, the Team level first. HOW: answer each level's key as level.");
+                Assert.That(levels.Select(level => level!.AsObject().Select(member => member.Key)), Has.All.SupersetOf(TheNamesOfALevel),
+                    $"WHAT: the mapping came as {body}. WHY: the tab reads level, unitCount and types of each level. HOW: serialise the levels with those names.");
+                Assert.That(levels[0]!["unitCount"]!.GetValue<int>(), Is.EqualTo(2), $"WHAT: the mapping came as {body}. WHY: the add dialog says how many Teams could read a type. HOW: answer unitCount as a number.");
+                Assert.That(levels[0]!["types"]!.AsArray().Select(type => type!.AsObject().Select(member => member.Key)), Has.All.SupersetOf(TheNamesOfAType),
+                    $"WHAT: the mapping came as {body}. WHY: each chip reads its name and whether it sits on both levels. HOW: serialise the types with name and onBothLevels.");
+                Assert.That(TypesOnTheTeamLevel(mapping), Is.EqualTo(StoryBugSpike), $"WHAT: the mapping came as {body}. WHY: the chips show the list in its order. HOW: answer the types in list order.");
+            }
+        }
+
+        [Test]
+        public async Task A_System_Admin_reads_who_ticks_a_type_by_level_id_and_name()
+        {
+            using var response = await Client.AsSystemAdmin().GetAsync($"/api/latest/connection-mappings/{jira}/levels/Team/readers?type=Spike");
+            var body = await response.Content.ReadAsStringAsync();
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK),
+                $"WHAT: GET readers answered {(int)response.StatusCode} {body}. WHY: the removal dialog names the units that stop reading the type. HOW: answer the readers to a System Admin.");
+            var readers = JsonNode.Parse(body)!.AsArray();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(readers.Select(reader => reader!.AsObject().Select(member => member.Key)), Has.All.SupersetOf(TheNamesOfAReader),
+                    $"WHAT: the readers came as {body}. WHY: the dialog names each reader and the removal sends it back by level and id. HOW: serialise each reader with level, id and name.");
+                Assert.That(readers.Select(reader => $"{reader!["level"]} {reader["id"]} {reader["name"]}"), Is.EqualTo(new[] { $"Team {teamA} Team A", $"Team {teamB} Team B" }),
+                    $"WHAT: the readers came as {body}. WHY: both Teams tick Spike. HOW: answer every Team that ticks it, by number.");
+            }
+        }
+
+        [Test]
+        public async Task A_System_Admin_adds_a_type_and_is_answered_no_content()
+        {
+            var version = await TheVersionOf(jira);
+
+            using var response = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/Team/types", new { type = "Task", version });
+            var after = await TheMappingOf(jira);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NoContent),
+                    $"WHAT: POST types answered {(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}. WHY: the add dialog closes on success. HOW: answer 204 for a done add.");
+                Assert.That(TypesOnTheTeamLevel(after), Is.EqualTo(StoryBugSpikeTask), $"WHAT: after the add the Team level lists [{string.Join(", ", TypesOnTheTeamLevel(after))}]. WHY: the body names type and version. HOW: read type and version from the body.");
+            }
+        }
+
+        [Test]
+        public async Task A_System_Admin_removes_a_type_for_the_units_confirmed_and_is_answered_no_content()
+        {
+            var version = await TheVersionOf(jira);
+            var confirmedUnits = new[] { new { level = "Team", id = teamA }, new { level = "Team", id = teamB } };
+
+            using var response = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/Team/removals", new { type = "Spike", version, confirmedUnits });
+            var after = await TheMappingOf(jira);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NoContent),
+                    $"WHAT: POST removals answered {(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}. WHY: the removal dialog closes on success. HOW: answer 204 for a done removal.");
+                Assert.That(TypesOnTheTeamLevel(after), Is.EqualTo(StoryBug), $"WHAT: after the removal the Team level lists [{string.Join(", ", TypesOnTheTeamLevel(after))}]. WHY: the body names type, version and the confirmed units by level and id. HOW: read them from the body.");
+            }
+        }
+
+        [Test]
+        public async Task Adding_a_type_already_on_the_level_is_answered_409_item_type_already_on_level()
+        {
+            var version = await TheVersionOf(jira);
+
+            using var response = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/Team/types", new { type = "bug", version });
+
+            await ThenTheRefusalIs(response, HttpStatusCode.Conflict, "item-type-already-on-level");
+        }
+
+        [Test]
+        public async Task A_removal_sent_with_an_outdated_version_is_answered_409_mapping_changed_meanwhile()
+        {
+            var outdated = await TheVersionOf(jira);
+            using (var added = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/Team/types", new { type = "Task", version = outdated }))
+            {
+                Assert.That(added.StatusCode, Is.EqualTo(HttpStatusCode.NoContent), $"Setting up the scenario: adding Task answered {(int)added.StatusCode}.");
+            }
+
+            using var response = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/Team/removals",
+                new { type = "Bug", version = outdated, confirmedUnits = new[] { new { level = "Team", id = teamA } } });
+
+            await ThenTheRefusalIs(response, HttpStatusCode.Conflict, "mapping-changed-meanwhile");
+        }
+
+        [Test]
+        public async Task Adding_a_type_to_a_Linear_connection_is_answered_400_connector_uses_no_item_types()
+        {
+            var version = await TheVersionOf(linear);
+
+            using var response = await Client.AsSystemAdmin().PostAsJsonAsync($"/api/latest/connection-mappings/{linear}/levels/Team/types", new { type = "Issue", version });
+
+            await ThenTheRefusalIs(response, HttpStatusCode.BadRequest, "connector-uses-no-item-types");
+        }
+
+        [Test]
+        public async Task A_signed_in_user_who_is_no_admin_cannot_change_a_mapping()
+        {
+            var version = await TheVersionOf(jira);
+
+            using var response = await Client.AsViewer().PostAsJsonAsync($"/api/latest/connection-mappings/{jira}/levels/Team/types", new { type = "Task", version });
+            var after = await TheMappingOf(jira);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden),
+                    $"WHAT: a viewer's POST types answered {(int)response.StatusCode}. WHY: only a System Admin maps item types. HOW: guard the write for System Admins.");
+                Assert.That(TypesOnTheTeamLevel(after), Is.EqualTo(StoryBugSpike), "WHAT: a viewer's add changed the mapping. WHY: a refused write writes nothing. HOW: refuse before writing.");
+            }
+        }
+
+        private static async Task ThenTheRefusalIs(HttpResponseMessage response, HttpStatusCode status, string code)
+        {
+            var body = await response.Content.ReadAsStringAsync();
+            var problem = string.IsNullOrWhiteSpace(body) || !body.TrimStart().StartsWith('{') ? null : JsonNode.Parse(body);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(response.StatusCode, Is.EqualTo(status), $"WHAT: the write answered {(int)response.StatusCode} {body}. WHY: a caller tells this refusal from success and other refusals. HOW: answer {(int)status}.");
+                Assert.That(problem?["code"]?.GetValue<string>(), Is.EqualTo(code), $"WHAT: the refusal carries code {problem?["code"]?.ToJsonString() ?? "none"}. WHY: the dialog and the clients tell refusals apart by code. HOW: set code {code}.");
+                Assert.That(problem?["detail"]?.GetValue<string>(), Is.Not.Null.And.Not.Empty, $"WHAT: the refusal reads {body}. WHY: the person learns what went wrong and what to do. HOW: say what, why and how in detail.");
+            }
+        }
+
+        private async Task<string> TheVersionOf(int connection) => (await TheMappingOf(connection))["version"]!.GetValue<string>();
+
+        private async Task<JsonObject> TheMappingOf(int connection)
+        {
+            using var response = await Client.AsViewer().GetAsync($"/api/latest/connection-mappings/{connection}");
+            var body = await response.Content.ReadAsStringAsync();
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK),
+                $"WHAT: GET connection-mappings/{connection} answered {(int)response.StatusCode} {body}. WHY: the tab reads the mapping before every write. HOW: answer the mapping of a stored connection.");
+            return JsonNode.Parse(body)!.AsObject();
+        }
+
+        private static string[] TypesOnTheTeamLevel(JsonObject mapping)
+            => [.. mapping["levels"]!.AsArray().First(level => level!["level"]!.GetValue<string>() == "Team")!["types"]!.AsArray().Select(type => type!["name"]!.GetValue<string>())];
+
+        private static WorkTrackingSystemConnection AConnection(WorkTrackingSystems system, string name)
+        {
+            var connection = new WorkTrackingSystemFactory(NullLogger<WorkTrackingSystemFactory>.Instance).CreateDefaultConnectionForWorkTrackingSystem(system);
+            connection.Name = name;
+            return connection;
+        }
+
+        private static Team ATeam(string name, int connectionId, List<string> types) => new()
+        {
+            Name = name,
+            WorkTrackingSystemConnectionId = connectionId,
+            DataRetrievalValue = $"project = {name.Replace(' ', '_').ToUpperInvariant()}",
+            WorkItemTypes = types,
+            ToDoStates = ["To Do"],
+            DoingStates = ["In Progress"],
+            DoneStates = ["Done"],
+            ThroughputHistory = 30,
+        };
+    }
+}

@@ -1,10 +1,476 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F375",
+"test": "The_mapping_read_lists_each_levels_types_in_order_with_how_many_units_could_read_them",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs"
+},
+"expected": "F373",
+"stimulus": "F372",
+"user_result": "F374"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F84"
+],
+"still_passes_if": "F379",
+"test": "Adding_a_type_puts_it_last_on_its_level_and_ticks_it_for_no_Team",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs"
+},
+"expected": "F377",
+"stimulus": "F376",
+"user_result": "F378"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"still_passes_if": "F383",
+"test": "An_add_makes_the_level_the_admins_so_a_Portfolio_naming_a_type_it_does_not_list_is_refused",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs"
+},
+"expected": "F381",
+"stimulus": "F380",
+"user_result": "F382"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F95"
+],
+"still_passes_if": "F387",
+"test": "With_level_two_removed_the_read_answers_the_Team_level_only_and_flags_no_type",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs"
+},
+"expected": "F385",
+"stimulus": "F384",
+"user_result": "F386"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F391",
+"test": "After_a_removal_a_Team_saving_the_removed_type_is_refused",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs"
+},
+"expected": "F389",
+"stimulus": "F388",
+"user_result": "F390"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F73"
+],
+"still_passes_if": "F395",
+"test": "A_Team_that_ticked_the_type_before_the_admin_looked_is_narrowed_too",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs"
+},
+"expected": "F393",
+"stimulus": "F392",
+"user_result": "F394"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F399",
+"test": "A_removal_confirmed_for_fewer_Teams_than_read_the_type_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs"
+},
+"expected": "F397",
+"stimulus": "F396",
+"user_result": "F398"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F403",
+"test": "A_removal_decided_on_an_outdated_mapping_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs"
+},
+"expected": "F401",
+"stimulus": "F400",
+"user_result": "F402"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F72"
+],
+"still_passes_if": "F407",
+"test": "A_Team_save_that_read_the_list_before_a_removal_committed_is_refused_and_the_Team_keeps_its_types",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs"
+},
+"expected": "F405",
+"stimulus": "F404",
+"user_result": "F406"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F74"
+],
+"still_passes_if": "F411",
+"test": "Two_Teams_saved_at_the_same_moment_on_one_level_are_both_saved",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs"
+},
+"expected": "F409",
+"stimulus": "F408",
+"user_result": "F410"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F85",
+"L5/F93",
+"L5/F94"
+],
+"still_passes_if": "F415",
+"test": "A_type_added_to_the_Portfolio_level_that_the_Team_level_lists_is_accepted_and_flagged_on_both_levels",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs"
+},
+"expected": "F413",
+"stimulus": "F412",
+"user_result": "F414"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F89",
+"L4/F90"
+],
+"still_passes_if": "F419",
+"test": "Removing_a_type_narrows_exactly_the_Teams_the_admin_was_shown_and_asks_for_their_data_again",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs"
+},
+"expected": "F417",
+"stimulus": "F416",
+"user_result": "F418"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F423",
+"test": "A_Linear_connection_has_no_types_to_map_and_refuses_an_add",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs"
+},
+"expected": "F421",
+"stimulus": "F420",
+"user_result": "F422"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F427",
+"test": "Reading_the_mapping_of_a_connection_that_does_not_exist_is_refused_as_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs"
+},
+"expected": "F425",
+"stimulus": "F424",
+"user_result": "F426"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F86"
+],
+"still_passes_if": "F431",
+"test": "A_refused_write_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs"
+},
+"expected": "F429",
+"stimulus": "F428",
+"user_result": "F430"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F435"
+},
+"expected": "F433",
+"stimulus": "F432",
+"user_result": "F434"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F439",
+"test": "A_signed_in_user_who_is_no_admin_reads_a_connections_mapping_by_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs"
+},
+"expected": "F437",
+"stimulus": "F436",
+"user_result": "F438"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F443",
+"test": "A_System_Admin_removes_a_type_for_the_units_confirmed_and_is_answered_no_content",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs"
+},
+"expected": "F441",
+"stimulus": "F440",
+"user_result": "F442"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F447",
+"test": "Adding_a_type_already_on_the_level_is_answered_409_item_type_already_on_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs"
+},
+"expected": "F445",
+"stimulus": "F444",
+"user_result": "F446"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F451",
+"test": "OrganisationSetupModuleBoundariesArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F449",
+"stimulus": "F448",
+"user_result": "F450"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F455",
+"test": "RepositoryLeakRatchetArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs"
+},
+"expected": "F453",
+"stimulus": "F452",
+"user_result": "F454"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F487",
+"test": "shows a System Admin the tab after Structure & terms, a row of chips per level and the warning for a type on both levels",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.test.tsx"
+},
+"expected": "F485",
+"stimulus": "F484",
+"user_result": "F486"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F490",
+"test": "adds a type after saying how many Squads could read it, sending the version it read",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.test.tsx"
+},
+"expected": "F489",
+"stimulus": "F488",
+"user_result": "F462"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F467",
+"test": "names the Teams that stop reading a removed type and removes it for exactly those Teams once confirmed",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.test.tsx"
+},
+"expected": "F491",
+"stimulus": "F464",
+"user_result": "F466"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F471",
+"test": "says a Linear connection has nothing to map, with no chips and no + Add type",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.test.tsx"
+},
+"expected": "F469",
+"stimulus": "F468",
+"user_result": "F470"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F475",
+"test": "shows a lone spinner, never an empty mapping, while the mapping is on its way",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.test.tsx"
+},
+"expected": "F473",
+"stimulus": "F472",
+"user_result": "F474"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F479",
+"test": "says it could not load the mapping, never an empty one, and shows it after Try again",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.test.tsx"
+},
+"expected": "F477",
+"stimulus": "F476",
+"user_result": "F478"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F483",
+"test": "is not offered to a person who is no System Admin, and reads no mapping for them",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.test.tsx"
+},
+"expected": "F481",
+"stimulus": "F480",
+"user_result": "F482"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F495",
+"test": "names each connection's sub-tab after the host of its address, or after its name when it has none",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.test.tsx"
+},
+"expected": "F493",
+"stimulus": "F492",
+"user_result": "F494"
+}
+]
+},
 "counters": {
 "B": 4,
 "C": 1,
 "D": 15,
 "E": 20,
-"F": 371,
+"F": 495,
 "K": 7,
 "L": 7,
 "N": 4,
@@ -2089,19 +2555,135 @@
 "F369": "Signature step of this slice: sum type of the preview answer",
 "F370": "Signature step of this slice: record of a unit and the types it stops reading",
 "F371": "Signature step of this slice: getCopyPreview and copyMapping in the mock",
+"F372": "A System Admin reads the mapping of an upgraded Jira connection whose Team level lists Story, Bug, Spike from Teams A, B and C and whose Portfolio level lists Epic",
+"F373": "Both levels in order, Team level with 3 units and Story, Bug, Spike, Portfolio level with 0 units and Epic, uses item types, a version",
+"F374": "The admin sees each level's types in order and how many units could read them",
+"F375": "A read that answers the unit count of the whole connection instead of per level would fail; a read ordering levels by name would also fail; a version that never changes would still pass here and is caught by the outdated-removal test",
+"F376": "The admin adds Task to the Team level with the version they read",
+"F377": "Done; Task last on the Team level; Teams A, B and C keep their types and marks; nothing is asked to fetch again",
+"F378": "A new type is offered on the level and no Team starts reading it until it ticks it",
+"F379": "An add that also ticks the type for Teams that read every type would fail on Team A; an add that inserts the type first would fail on the order",
 "F38": "The aggregate that already owns the level lists, their spelling, the origin and the two-level check; add, remove, copy and narrowing are decisions about its own data.",
+"F380": "After the admin added Story to the Portfolio level (still on its create defaults), a Portfolio naming Initiative is created",
+"F381": "The create is refused naming Initiative; the mapping is unchanged",
+"F382": "Once an admin wrote a level only the admin decides what it lists",
+"F383": "Marking only the Team level as written by the admin would fail; the Team level, already filled from units, cannot show the mark and relies on the removal test",
+"F384": "Story was added to the Portfolio level, then level 2 is removed, then the mapping is read",
+"F385": "Only the Team level, Story not flagged",
+"F386": "A removed level is neither shown nor counted for the warning",
+"F387": "A flag computed over stored rows rather than the levels the structure holds would fail",
+"F388": "After Spike was removed, Team C is saved reading Story and Spike",
+"F389": "Refused naming Spike; C keeps Story",
 "F39": "The one store of mappings; gains LoadForChange with the row versions, the compare-and-set write and ConfirmUnchanged for unit saves.",
+"F390": "No Team can read a type the admin removed",
+"F391": "A removal that keeps the level on its defaults would widen the list and fail",
+"F392": "Team C saved Story and Spike before the admin looked; the admin removes Spike confirming A, B and C",
+"F393": "Done; C keeps Story; the fetch-shape change names A, B and C",
+"F394": "A Team that ticked the type before the admin looked is narrowed too",
+"F395": "Narrowing only the units from an older readers list would fail on C",
+"F396": "The admin saw A and B reading Spike; then Team C saved Spike; the admin removes Spike confirming A and B",
+"F397": "ChangedMeanwhile; mapping, Teams and events unchanged",
+"F398": "A removal never narrows a unit the admin was not shown",
+"F399": "A removal that narrows only the confirmed units and leaves C ticking Spike would fail on the outcome and C",
 "F4": "On a connection's sub-tab, 'Copy mapping from…' opens a dialog 'Copy mapping to {connection}' where a System Admin picks another connection of the same tracker kind (the button is hidden when none exists and Linear never has it). The dialog shows the result per level, the types removed, the units that stop reading a type and the units left with no type, before 'Copy mapping'. The copy replaces the target's mapping per level as a removal plus an add, in one go, with the two-level warning where a type lands on both levels. 'The mapping is already the same.' disables Copy when nothing would change. Loading: a lone spinner in the dialog. Failure: 'Could not copy. Try again.', the dialog stays open. System Admins only, any licence.",
 "F40": "Its level rows already carry the ConcurrencyToken EF treats as a concurrency token; no new table.",
+"F400": "The admin read the version, another add of Task followed, then the admin removes Bug with the old version",
+"F401": "ChangedMeanwhile; Task stays, Bug stays, no Team changes, no event",
+"F402": "A removal decided on an outdated view changes nothing",
+"F403": "A version that never changes would fail; a write checking only the confirmed units would fail",
+"F404": "Team C is saved reading Story and Spike; after the save resolved its types, a removal of Spike confirmed for A and B commits",
+"F405": "Removal Done; the save is refused as a conflict; C keeps Story; Team level Story, Bug",
+"F406": "No Team keeps fetching a type the admin removed while it was being saved",
+"F407": "A save that confirms nothing would commit Spike and fail; a removal reading units before taking the row would still pass here and is the model mutant m1",
+"F408": "Team A is saved reading Story and Spike while Team B's save of Bug and Spike commits in between",
+"F409": "Both saved with their types",
 "F41": "The one place every unit save and create resolves its types against the mapping; it is where the save confirms the level row it resolved against.",
+"F410": "Two Teams saving at once never refuse each other",
+"F411": "Bumping the level version on every unit save would fail",
+"F412": "The admin adds Story, or story, to the Portfolio level while the Team level lists Story",
+"F413": "Done; Story is flagged on both levels on each level; nothing is asked to fetch",
+"F414": "A type may sit on both levels and is shown with a warning on each",
+"F415": "A flag compared ordinally would fail the story case; a flag set on the added level only would fail on the Team level",
+"F416": "The admin reads who ticks Spike, then removes Spike confirming those Teams",
+"F417": "Readers A and B; Done; Team level Story, Bug; A reads Story, Bug; B reads none and needs item types; C keeps Story; one fetch-shape change naming A and B",
+"F418": "The admin is told exactly who stops reading the type, and only those Teams are narrowed and fetched again",
+"F419": "A removal that announces every Team of the connection would fail on the event; one that leaves B unmarked would fail; a readers list in another order would fail",
 "F42": "Already the fact that these units now fetch differently, with Work Items as its reactor; a narrowing is that fact.",
+"F420": "The admin reads a Linear connection and adds Issue",
+"F421": "usesItemTypes false; add refused as connector uses no item types; mapping unchanged",
+"F422": "Linear has nothing to map",
+"F423": "A Linear read with usesItemTypes true would fail; a refusal that still writes the type would fail",
+"F424": "The admin reads the mapping of a connection that does not exist",
+"F425": "Refused as connection not found",
+"F426": "The tab reloads the connections when one is gone",
+"F427": "Answering create defaults for any id would fail",
+"F428": "The admin adds bug next to Bug, a blank type, a type to a level the structure does not hold, a type to a missing connection, and removes a type the level does not list",
+"F429": "AlreadyOnLevel Bug, TypeMissing, LevelNotFound, ConnectionNotFound, NotOnLevel Task; mapping, Teams and events unchanged",
 "F43": "Triggers a refresh of each named Team and Portfolio, Teams first; nothing to add.",
+"F430": "Each refused write says why and changes nothing",
+"F431": "An already-on-level answer in the caller's spelling would fail; a case-sensitive duplicate check would fail",
+"F432": "Level lists and unit subsets drawn from a pool of eight type names in random case, including a case variant of a listed type and an empty level list, narrowed to the level",
+"F433": "The narrowed subset equals the level list filtered to members of the subset ignoring case, in list spelling and order",
+"F434": "A unit keeps every type still listed, in the list's spelling, and loses only the removed ones",
+"F435": "The seeded generated law is on ConnectionMapping.NarrowedSubset, a domain member the declared signatures the oracle compiles against do not include, and its generator over many cases is too slow at the port; the port scenarios observe its removal examples. The crafter adds the seeded unit property in a new unit test file once the member exists",
+"F436": "A signed-in viewer reads the mapping under api/latest and api/v1",
+"F437": "200 with connectionId, usesItemTypes, version, levels with level, unitCount, types with name and onBothLevels, Team level first",
+"F438": "The tab and the clients read the mapping in one stable shape",
+"F439": "Extra fields are allowed; renamed fields or a level order by name would fail",
 "F44": "Already answers unit counts per connection and the units stored on a connection; the count and the readers come from it.",
+"F440": "A System Admin reads who ticks Spike, adds Task, and removes Spike for the two confirmed Teams over the wire",
+"F441": "Readers with level, id and name; 204 on add and removal, with the list changed accordingly",
+"F442": "The dialogs and clients send and read the units by level and id",
+"F443": "A body read with other field names leaves the list unchanged and fails; the add and readers rows run in the same class",
+"F444": "Over the wire: a duplicate add, a removal with an outdated version, an add to Linear, and a viewer's add",
+"F445": "409 item-type-already-on-level, 409 mapping-changed-meanwhile, 400 connector-uses-no-item-types, each with a detail; 403 for the viewer with the mapping unchanged",
+"F446": "Callers tell refusals apart by code, and only System Admins change a mapping",
+"F447": "A refusal with the right status and another code would fail; the other refusal rows are sibling tests in the same class",
+"F448": "The module boundary rule runs over the new mapping types",
+"F449": "Domain reaches only the kernel and Models; Application reaches no API, adapter or EF Core",
 "F45": "The one writer of a unit subset, its old column and the needs-item-types mark; narrowing goes through it.",
+"F450": "Not user-visible: the mapping code stays in its layers",
+"F451": "An existing rule, already satisfied; it covers every later type of the module",
+"F452": "The repository leak rule runs over the new store members",
+"F453": "No repository or DbContext outside the module adapters",
+"F454": "Not user-visible: the compare-and-set lives in the store adapter",
+"F455": "An existing rule, already satisfied",
 "F46": "LevelAdministrationService is the closest owner of admin writes but changes the structure aggregate under its own token; the mapping is another aggregate with its own store, versions and reasons to change.",
+"F462": "The admin knows who could read the type before adding it",
+"F464": "The admin deletes the Spike chip and confirms",
+"F466": "The admin confirms exactly who stops reading the type",
+"F467": "A dialog that names readers in another wording would pass as long as both names show",
+"F468": "The admin opens the Linear sub-tab",
+"F469": "Linear does not use types; nothing to map.; no chips, no + Add type",
 "F47": "LevelsController serves the levels resource; mappings are a resource per connection with their own routes.",
+"F470": "Linear shows nothing to map",
+"F471": "Showing the line beside empty rows with + Add type would fail",
+"F472": "The mapping never answers",
+"F473": "A spinner, no + Add type, no failure line",
+"F474": "While loading the admin sees a spinner, never an empty mapping",
+"F475": "A spinner beside an empty level row without + Add type would still pass",
+"F476": "The mapping read fails once, then the admin clicks Try again",
+"F477": "Could not load the mapping. with Try again and no + Add type; after Try again the chips show",
+"F478": "A failed load is said as such and can be retried",
+"F479": "A Try again that reloads the whole page would pass",
 "F48": "The house keyed shared read with isFailed and askAgain; useConnectionMapping is one call to it, as useLevels is.",
+"F480": "A person who is no System Admin opens Organization, Connection mapping",
+"F481": "No Connection mapping tab, no mapping read",
+"F482": "The tab is for System Admins only",
+"F483": "Passes before the tab exists; after GREEN a tab shown to everyone would fail",
+"F484": "A System Admin of an organization calling its Teams Squads and its Portfolios Initiatives opens Organization, Connection mapping on a Jira connection where Story is on both levels",
+"F485": "The tab right after Structure & terms; Story chips on both levels with the warning icon, Bug, Spike, Epic once; two + Add type; one line: Story is on both levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each Squad's and Initiative's query decides which Storys it reads.",
+"F486": "The admin sees each level's types and which type is on both levels, in the organization's own words",
+"F487": "A warning on every chip would fail on Bug; seeded words instead of the configured ones would fail the line",
+"F488": "The admin clicks + Add type on the Squad row and adds Task",
+"F489": "The dialog says 3 Squads on this connection could read it. None reads it until it is ticked.; the add is sent with the Jira id, Team, Task and the read version",
 "F49": "HTTP api/latest/connection-mappings (API/ConnectionMappingsController.cs) calling IConnectionMappingAdministration; unit saves and creates through IUnitSettings and IUnitLifecycle (unchanged ports); frontend components calling ConnectionMappingService, LevelService and the existing unit services",
+"F490": "A count of all units of the connection would show 3 here too; the port test pins the per-level count",
+"F491": "The dialog names Team A and Team B and To move it to another level, Squads must tick it again there.; nothing is sent until Remove; then the removal is sent with the version and both Teams by level and id",
+"F492": "A System Admin opens Connection mapping with a Jira connection named Jira Cloud whose address is https://letpeoplework.atlassian.net/ and a Linear connection named Linear with no address",
+"F493": "Sub-tabs letpeoplework.atlassian.net and Linear; no sub-tab Jira Cloud",
+"F494": "Each connection is found by its address, or by its name when it has none",
+"F495": "A label of the full URL with scheme and slash would fail; a label of the name for every connection would fail",
 "F5": "A Team's or Portfolio's settings and create wizard show the item types its connection maps to the unit's level as checkboxes ('From the {Team} level on this connection'), with the warning on a type that is on both levels; a unit can untick but never add a type, for anyone, System Admins included. Load from board ticks the board's types that are mapped and names the others ('Sub-task is not mapped on this connection. A System Admin can add it in Organization.'). Changing the connection keeps the types the new one maps on that level, names the dropped ones, and requires 'Pick at least one type.' with Save disabled when none is left. The connection field is picked and hidden when only one connection exists. Linear units read 'Item types are not used by Linear'. Loading shows read-only chips with a spinner; failure reads 'Could not load the types. Your selection is kept.'",
 "F50": "IConnectionMappingStore (Adapters/Persistence/ConnectionMappingStore.cs)",
 "F51": "IUnitReader and IUnitStore (unit counts, readers, narrowing)",

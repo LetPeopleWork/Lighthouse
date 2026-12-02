@@ -156,6 +156,797 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A System Admin reads the mapping of an upgraded Jira connection whose Team level lists Story, Bug, Spike from Teams A, B and C and whose Portfolio level lists Epic
+</code></pre>
+
+<pre><code>Both levels in order, Team level with 3 units and Story, Bug, Spike, Portfolio level with 0 units and Epic, uses item types, a version
+</code></pre>
+
+<pre><code>The admin sees each level&#x27;s types in order and how many units could read them
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs</p>
+
+<p>The_mapping_read_lists_each_levels_types_in_order_with_how_many_units_could_read_them</p>
+
+<pre><code>A read that answers the unit count of the whole connection instead of per level would fail; a read ordering levels by name would also fail; a version that never changes would still pass here and is caught by the outdated-removal test
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The admin adds Task to the Team level with the version they read
+</code></pre>
+
+<pre><code>Done; Task last on the Team level; Teams A, B and C keep their types and marks; nothing is asked to fetch again
+</code></pre>
+
+<pre><code>A new type is offered on the level and no Team starts reading it until it ticks it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs</p>
+
+<p>Adding_a_type_puts_it_last_on_its_level_and_ticks_it_for_no_Team</p>
+
+<pre><code>An add that also ticks the type for Teams that read every type would fail on Team A; an add that inserts the type first would fail on the order
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>After the admin added Story to the Portfolio level (still on its create defaults), a Portfolio naming Initiative is created
+</code></pre>
+
+<pre><code>The create is refused naming Initiative; the mapping is unchanged
+</code></pre>
+
+<pre><code>Once an admin wrote a level only the admin decides what it lists
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs</p>
+
+<p>An_add_makes_the_level_the_admins_so_a_Portfolio_naming_a_type_it_does_not_list_is_refused</p>
+
+<pre><code>Marking only the Team level as written by the admin would fail; the Team level, already filled from units, cannot show the mark and relies on the removal test
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Story was added to the Portfolio level, then level 2 is removed, then the mapping is read
+</code></pre>
+
+<pre><code>Only the Team level, Story not flagged
+</code></pre>
+
+<pre><code>A removed level is neither shown nor counted for the warning
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs</p>
+
+<p>With_level_two_removed_the_read_answers_the_Team_level_only_and_flags_no_type</p>
+
+<pre><code>A flag computed over stored rows rather than the levels the structure holds would fail
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>After Spike was removed, Team C is saved reading Story and Spike
+</code></pre>
+
+<pre><code>Refused naming Spike; C keeps Story
+</code></pre>
+
+<pre><code>No Team can read a type the admin removed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs</p>
+
+<p>After_a_removal_a_Team_saving_the_removed_type_is_refused</p>
+
+<pre><code>A removal that keeps the level on its defaults would widen the list and fail
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Team C saved Story and Spike before the admin looked; the admin removes Spike confirming A, B and C
+</code></pre>
+
+<pre><code>Done; C keeps Story; the fetch-shape change names A, B and C
+</code></pre>
+
+<pre><code>A Team that ticked the type before the admin looked is narrowed too
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs</p>
+
+<p>A_Team_that_ticked_the_type_before_the_admin_looked_is_narrowed_too</p>
+
+<pre><code>Narrowing only the units from an older readers list would fail on C
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The admin saw A and B reading Spike; then Team C saved Spike; the admin removes Spike confirming A and B
+</code></pre>
+
+<pre><code>ChangedMeanwhile; mapping, Teams and events unchanged
+</code></pre>
+
+<pre><code>A removal never narrows a unit the admin was not shown
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs</p>
+
+<p>A_removal_confirmed_for_fewer_Teams_than_read_the_type_changes_nothing</p>
+
+<pre><code>A removal that narrows only the confirmed units and leaves C ticking Spike would fail on the outcome and C
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The admin read the version, another add of Task followed, then the admin removes Bug with the old version
+</code></pre>
+
+<pre><code>ChangedMeanwhile; Task stays, Bug stays, no Team changes, no event
+</code></pre>
+
+<pre><code>A removal decided on an outdated view changes nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs</p>
+
+<p>A_removal_decided_on_an_outdated_mapping_changes_nothing</p>
+
+<pre><code>A version that never changes would fail; a write checking only the confirmed units would fail
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Team C is saved reading Story and Spike; after the save resolved its types, a removal of Spike confirmed for A and B commits
+</code></pre>
+
+<pre><code>Removal Done; the save is refused as a conflict; C keeps Story; Team level Story, Bug
+</code></pre>
+
+<pre><code>No Team keeps fetching a type the admin removed while it was being saved
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs</p>
+
+<p>A_Team_save_that_read_the_list_before_a_removal_committed_is_refused_and_the_Team_keeps_its_types</p>
+
+<pre><code>A save that confirms nothing would commit Spike and fail; a removal reading units before taking the row would still pass here and is the model mutant m1
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Team A is saved reading Story and Spike while Team B&#x27;s save of Bug and Spike commits in between
+</code></pre>
+
+<pre><code>Both saved with their types
+</code></pre>
+
+<pre><code>Two Teams saving at once never refuse each other
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs</p>
+
+<p>Two_Teams_saved_at_the_same_moment_on_one_level_are_both_saved</p>
+
+<pre><code>Bumping the level version on every unit save would fail
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The admin adds Story, or story, to the Portfolio level while the Team level lists Story
+</code></pre>
+
+<pre><code>Done; Story is flagged on both levels on each level; nothing is asked to fetch
+</code></pre>
+
+<pre><code>A type may sit on both levels and is shown with a warning on each
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs</p>
+
+<p>A_type_added_to_the_Portfolio_level_that_the_Team_level_lists_is_accepted_and_flagged_on_both_levels</p>
+
+<pre><code>A flag compared ordinally would fail the story case; a flag set on the added level only would fail on the Team level
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The admin reads who ticks Spike, then removes Spike confirming those Teams
+</code></pre>
+
+<pre><code>Readers A and B; Done; Team level Story, Bug; A reads Story, Bug; B reads none and needs item types; C keeps Story; one fetch-shape change naming A and B
+</code></pre>
+
+<pre><code>The admin is told exactly who stops reading the type, and only those Teams are narrowed and fetched again
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs</p>
+
+<p>Removing_a_type_narrows_exactly_the_Teams_the_admin_was_shown_and_asks_for_their_data_again</p>
+
+<pre><code>A removal that announces every Team of the connection would fail on the event; one that leaves B unmarked would fail; a readers list in another order would fail
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The admin reads a Linear connection and adds Issue
+</code></pre>
+
+<pre><code>usesItemTypes false; add refused as connector uses no item types; mapping unchanged
+</code></pre>
+
+<pre><code>Linear has nothing to map
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs</p>
+
+<p>A_Linear_connection_has_no_types_to_map_and_refuses_an_add</p>
+
+<pre><code>A Linear read with usesItemTypes true would fail; a refusal that still writes the type would fail
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The admin reads the mapping of a connection that does not exist
+</code></pre>
+
+<pre><code>Refused as connection not found
+</code></pre>
+
+<pre><code>The tab reloads the connections when one is gone
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs</p>
+
+<p>Reading_the_mapping_of_a_connection_that_does_not_exist_is_refused_as_not_found</p>
+
+<pre><code>Answering create defaults for any id would fail
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The admin adds bug next to Bug, a blank type, a type to a level the structure does not hold, a type to a missing connection, and removes a type the level does not list
+</code></pre>
+
+<pre><code>AlreadyOnLevel Bug, TypeMissing, LevelNotFound, ConnectionNotFound, NotOnLevel Task; mapping, Teams and events unchanged
+</code></pre>
+
+<pre><code>Each refused write says why and changes nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs</p>
+
+<p>A_refused_write_changes_nothing</p>
+
+<pre><code>An already-on-level answer in the caller&#x27;s spelling would fail; a case-sensitive duplicate check would fail
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Level lists and unit subsets drawn from a pool of eight type names in random case, including a case variant of a listed type and an empty level list, narrowed to the level
+</code></pre>
+
+<pre><code>The narrowed subset equals the level list filtered to members of the subset ignoring case, in list spelling and order
+</code></pre>
+
+<pre><code>A unit keeps every type still listed, in the list&#x27;s spelling, and loses only the removed ones
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>The seeded generated law is on ConnectionMapping.NarrowedSubset, a domain member the declared signatures the oracle compiles against do not include, and its generator over many cases is too slow at the port; the port scenarios observe its removal examples. The crafter adds the seeded unit property in a new unit test file once the member exists
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A signed-in viewer reads the mapping under api/latest and api/v1
+</code></pre>
+
+<pre><code>200 with connectionId, usesItemTypes, version, levels with level, unitCount, types with name and onBothLevels, Team level first
+</code></pre>
+
+<pre><code>The tab and the clients read the mapping in one stable shape
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs</p>
+
+<p>A_signed_in_user_who_is_no_admin_reads_a_connections_mapping_by_level</p>
+
+<pre><code>Extra fields are allowed; renamed fields or a level order by name would fail
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A System Admin reads who ticks Spike, adds Task, and removes Spike for the two confirmed Teams over the wire
+</code></pre>
+
+<pre><code>Readers with level, id and name; 204 on add and removal, with the list changed accordingly
+</code></pre>
+
+<pre><code>The dialogs and clients send and read the units by level and id
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs</p>
+
+<p>A_System_Admin_removes_a_type_for_the_units_confirmed_and_is_answered_no_content</p>
+
+<pre><code>A body read with other field names leaves the list unchanged and fails; the add and readers rows run in the same class
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Over the wire: a duplicate add, a removal with an outdated version, an add to Linear, and a viewer&#x27;s add
+</code></pre>
+
+<pre><code>409 item-type-already-on-level, 409 mapping-changed-meanwhile, 400 connector-uses-no-item-types, each with a detail; 403 for the viewer with the mapping unchanged
+</code></pre>
+
+<pre><code>Callers tell refusals apart by code, and only System Admins change a mapping
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs</p>
+
+<p>Adding_a_type_already_on_the_level_is_answered_409_item_type_already_on_level</p>
+
+<pre><code>A refusal with the right status and another code would fail; the other refusal rows are sibling tests in the same class
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The module boundary rule runs over the new mapping types
+</code></pre>
+
+<pre><code>Domain reaches only the kernel and Models; Application reaches no API, adapter or EF Core
+</code></pre>
+
+<pre><code>Not user-visible: the mapping code stays in its layers
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs</p>
+
+<p>OrganisationSetupModuleBoundariesArchUnitTest</p>
+
+<pre><code>An existing rule, already satisfied; it covers every later type of the module
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The repository leak rule runs over the new store members
+</code></pre>
+
+<pre><code>No repository or DbContext outside the module adapters
+</code></pre>
+
+<pre><code>Not user-visible: the compare-and-set lives in the store adapter
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs</p>
+
+<p>RepositoryLeakRatchetArchUnitTest</p>
+
+<pre><code>An existing rule, already satisfied
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A System Admin of an organization calling its Teams Squads and its Portfolios Initiatives opens Organization, Connection mapping on a Jira connection where Story is on both levels
+</code></pre>
+
+<pre><code>The tab right after Structure &amp; terms; Story chips on both levels with the warning icon, Bug, Spike, Epic once; two + Add type; one line: Story is on both levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each Squad&#x27;s and Initiative&#x27;s query decides which Storys it reads.
+</code></pre>
+
+<pre><code>The admin sees each level&#x27;s types and which type is on both levels, in the organization&#x27;s own words
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.test.tsx</p>
+
+<p>shows a System Admin the tab after Structure &amp; terms, a row of chips per level and the warning for a type on both levels</p>
+
+<pre><code>A warning on every chip would fail on Bug; seeded words instead of the configured ones would fail the line
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The admin clicks + Add type on the Squad row and adds Task
+</code></pre>
+
+<pre><code>The dialog says 3 Squads on this connection could read it. None reads it until it is ticked.; the add is sent with the Jira id, Team, Task and the read version
+</code></pre>
+
+<pre><code>The admin knows who could read the type before adding it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.test.tsx</p>
+
+<p>adds a type after saying how many Squads could read it, sending the version it read</p>
+
+<pre><code>A count of all units of the connection would show 3 here too; the port test pins the per-level count
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The admin deletes the Spike chip and confirms
+</code></pre>
+
+<pre><code>The dialog names Team A and Team B and To move it to another level, Squads must tick it again there.; nothing is sent until Remove; then the removal is sent with the version and both Teams by level and id
+</code></pre>
+
+<pre><code>The admin confirms exactly who stops reading the type
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.test.tsx</p>
+
+<p>names the Teams that stop reading a removed type and removes it for exactly those Teams once confirmed</p>
+
+<pre><code>A dialog that names readers in another wording would pass as long as both names show
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The admin opens the Linear sub-tab
+</code></pre>
+
+<pre><code>Linear does not use types; nothing to map.; no chips, no + Add type
+</code></pre>
+
+<pre><code>Linear shows nothing to map
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.test.tsx</p>
+
+<p>says a Linear connection has nothing to map, with no chips and no + Add type</p>
+
+<pre><code>Showing the line beside empty rows with + Add type would fail
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The mapping never answers
+</code></pre>
+
+<pre><code>A spinner, no + Add type, no failure line
+</code></pre>
+
+<pre><code>While loading the admin sees a spinner, never an empty mapping
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.test.tsx</p>
+
+<p>shows a lone spinner, never an empty mapping, while the mapping is on its way</p>
+
+<pre><code>A spinner beside an empty level row without + Add type would still pass
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The mapping read fails once, then the admin clicks Try again
+</code></pre>
+
+<pre><code>Could not load the mapping. with Try again and no + Add type; after Try again the chips show
+</code></pre>
+
+<pre><code>A failed load is said as such and can be retried
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.test.tsx</p>
+
+<p>says it could not load the mapping, never an empty one, and shows it after Try again</p>
+
+<pre><code>A Try again that reloads the whole page would pass
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A person who is no System Admin opens Organization, Connection mapping
+</code></pre>
+
+<pre><code>No Connection mapping tab, no mapping read
+</code></pre>
+
+<pre><code>The tab is for System Admins only
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.test.tsx</p>
+
+<p>is not offered to a person who is no System Admin, and reads no mapping for them</p>
+
+<pre><code>Passes before the tab exists; after GREEN a tab shown to everyone would fail
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A System Admin opens Connection mapping with a Jira connection named Jira Cloud whose address is https://letpeoplework.atlassian.net/ and a Linear connection named Linear with no address
+</code></pre>
+
+<pre><code>Sub-tabs letpeoplework.atlassian.net and Linear; no sub-tab Jira Cloud
+</code></pre>
+
+<pre><code>Each connection is found by its address, or by its name when it has none
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.test.tsx</p>
+
+<p>names each connection&#x27;s sub-tab after the host of its address, or after its name when it has none</p>
+
+<pre><code>A label of the full URL with scheme and slash would fail; a label of the name for every connection would fail
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
 
 <h2>Expectations</h2>
