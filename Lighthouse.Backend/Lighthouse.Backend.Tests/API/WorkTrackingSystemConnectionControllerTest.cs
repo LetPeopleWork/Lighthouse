@@ -601,6 +601,99 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
+        [Test]
+        public async Task GetWorkTrackingSystemConnection_PredefinedFieldMissing_AddsItAsPredefinedAndSavesOnce()
+        {
+            var connection = JiraConnectionWithPredefinedFields(new AdditionalFieldDefinition { DisplayName = "Parent", Reference = "parent" });
+            var subject = CreateSubject();
+
+            var result = await subject.GetWorkTrackingSystemConnection(12);
+
+            var added = connection.AdditionalFieldDefinitions.Single();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(added.IsPredefined, Is.True);
+                Assert.That(added.DisplayName, Is.EqualTo("Parent"));
+                Assert.That(added.Reference, Is.EqualTo("parent"));
+                Assert.That(((OkObjectResult)result.Result!).Value, Is.InstanceOf<WorkTrackingSystemConnectionDto>());
+            }
+
+            connectionStoreMock.Verify(x => x.Update(connection), Times.Once);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Once);
+        }
+
+        [Test]
+        public async Task GetWorkTrackingSystemConnection_PredefinedFieldWithDriftedReference_UpdatesReferenceInPlaceAndSaves()
+        {
+            var connection = JiraConnectionWithPredefinedFields(new AdditionalFieldDefinition { DisplayName = "Parent", Reference = "customfield_10014" });
+            var stored = new AdditionalFieldDefinition { Id = 7, DisplayName = "Parent", Reference = "parent", IsPredefined = true };
+            connection.AdditionalFieldDefinitions.Add(stored);
+            var subject = CreateSubject();
+
+            await subject.GetWorkTrackingSystemConnection(12);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(connection.AdditionalFieldDefinitions, Has.Count.EqualTo(1));
+                Assert.That(connection.AdditionalFieldDefinitions.Single(), Is.SameAs(stored));
+                Assert.That(stored.Reference, Is.EqualTo("customfield_10014"));
+                Assert.That(stored.IsPredefined, Is.True);
+            }
+
+            connectionStoreMock.Verify(x => x.Update(connection), Times.Once);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Once);
+        }
+
+        [Test]
+        public async Task GetWorkTrackingSystemConnection_PredefinedFieldAlreadyIdentical_DoesNotUpdateOrSave()
+        {
+            var connection = JiraConnectionWithPredefinedFields(new AdditionalFieldDefinition { DisplayName = "Parent", Reference = "parent" });
+            connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 7, DisplayName = "Parent", Reference = "parent", IsPredefined = true });
+            var subject = CreateSubject();
+
+            await subject.GetWorkTrackingSystemConnection(12);
+
+            Assert.That(connection.AdditionalFieldDefinitions, Has.Count.EqualTo(1));
+            connectionStoreMock.Verify(x => x.Update(It.IsAny<WorkTrackingSystemConnection>()), Times.Never);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Never);
+        }
+
+        [Test]
+        public async Task GetWorkTrackingSystemConnection_UserFieldSharesDisplayNameWithPredefinedField_AddsPredefinedRowAndLeavesUserFieldAlone()
+        {
+            var connection = JiraConnectionWithPredefinedFields(new AdditionalFieldDefinition { DisplayName = "Parent", Reference = "parent" });
+            var userField = new AdditionalFieldDefinition { Id = 7, DisplayName = "Parent", Reference = "customfield_1", IsPredefined = false };
+            connection.AdditionalFieldDefinitions.Add(userField);
+            var subject = CreateSubject();
+
+            await subject.GetWorkTrackingSystemConnection(12);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(connection.AdditionalFieldDefinitions, Has.Count.EqualTo(2));
+                Assert.That(userField.Reference, Is.EqualTo("customfield_1"));
+                Assert.That(userField.IsPredefined, Is.False);
+                var predefined = connection.AdditionalFieldDefinitions.Single(f => f.IsPredefined);
+                Assert.That(predefined.DisplayName, Is.EqualTo("Parent"));
+                Assert.That(predefined.Reference, Is.EqualTo("parent"));
+            }
+
+            connectionStoreMock.Verify(x => x.Update(connection), Times.Once);
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Once);
+        }
+
+        private WorkTrackingSystemConnection JiraConnectionWithPredefinedFields(params AdditionalFieldDefinition[] predefined)
+        {
+            var connection = new WorkTrackingSystemConnection { Id = 12, Name = "Jira", WorkTrackingSystem = WorkTrackingSystems.Jira };
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(connection);
+
+            var connector = new Mock<IWorkTrackingConnector>();
+            connector.Setup(c => c.GetPredefinedAdditionalFields(connection)).Returns(predefined);
+            workTrackingConnectorFactoryMock.Setup(f => f.GetWorkTrackingConnector(WorkTrackingSystems.Jira)).Returns(connector.Object);
+
+            return connection;
+        }
+
         private sealed class PlainProblemDetailsFactory : ProblemDetailsFactory
         {
             public override ProblemDetails CreateProblemDetails(
