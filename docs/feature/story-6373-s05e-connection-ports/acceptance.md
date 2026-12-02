@@ -2,6 +2,137 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+```text
+Scan the compiled product for types in Organisation set-up and the single-connection controller that still depend on the connection repository, and inspect the public members of the two connection ports
+```
+
+```text
+No dependent is listed; both ports exist and no public member mentions a query, expression or delegate; the rule itself names a constructor, field and method-body dependent and leaves another table alone
+```
+
+```text
+A maintainer or CI sees that set-up and the connection controller can no longer reach the whole connection table
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ConnectionPorts\/SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest\.cs
+
+SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest
+
+```text
+A type that takes the repository through a property only is still named by the scan; a port that is registered but never injected is not detected here
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Read connections by id and ask whether they exist through the reader, over fixed and seeded sets with 0 to 15 connections
+```
+
+```text
+Each connection comes back with its options, additional fields and write-back mappings and tracked; an absent id finds nothing
+```
+
+```text
+Callers get the same connection data as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Persistence\/ConnectionReaderTest\.cs
+
+ConnectionReaderTest
+
+```text
+A different row order is not asserted
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Update, remove and save connections through the store, over fixed and seeded sets
+```
+
+```text
+A changed option is stored on save; removing an absent id changes nothing; rows left equal those predicted from the seed
+```
+
+```text
+Edits and removals leave the same stored rows as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Persistence\/ConnectionStoreTest\.cs
+
+ConnectionStoreTest
+
+```text
+A store saving through the synchronous path is caught by the save scenario, not here
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+An admin edits a connection name and secret and saves through the connection save, with no token, a stale token and the current token
+```
+
+```text
+The secret is stored encrypted and decrypts to the plaintext; a stale token is refused and the row is unchanged; the current token succeeds and the token moves
+```
+
+```text
+A saved secret is still encrypted and two admins cannot overwrite each other
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Application\/Connections\/ConnectionSaveAtThePortTest\.cs
+
+ConnectionSaveAtThePortTest
+
+```text
+Already satisfied today; fails only if the ports break encryption or the token check
+```
+
+###### Obligations
+
 None.
 
 ## Expectations

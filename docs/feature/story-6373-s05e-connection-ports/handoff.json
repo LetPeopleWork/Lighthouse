@@ -1,10 +1,75 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F209",
+"test": "SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest.cs"
+},
+"expected": "F207",
+"stimulus": "F206",
+"user_result": "F208"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F213",
+"test": "ConnectionReaderTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReaderTest.cs"
+},
+"expected": "F211",
+"stimulus": "F210",
+"user_result": "F212"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F217",
+"test": "ConnectionStoreTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Persistence/ConnectionStoreTest.cs"
+},
+"expected": "F215",
+"stimulus": "F214",
+"user_result": "F216"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F221",
+"test": "ConnectionSaveAtThePortTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveAtThePortTest.cs"
+},
+"expected": "F219",
+"stimulus": "F218",
+"user_result": "F220"
+}
+]
+},
 "counters": {
 "B": 2,
 "C": 2,
 "D": 11,
 "E": 3,
-"F": 205,
+"F": 221,
 "K": 5,
 "L": 4,
 "P": 3,
@@ -1344,8 +1409,24 @@
 "F203": "The guard's failure behaviour and its coverage of future types are not visible to a product user; a passing run shows only the current tree.",
 "F204": "Connection reads, saves, health checks, demo data and write-backs return the same rows, order, loaded options, additional fields, write-back mappings, concurrency-token outcomes and encrypted-on-save secrets as before the change.",
 "F205": "Only the captured public surfaces are observable; callers and concurrency or save-scope edge cases that no observation exercises remain unseen.",
+"F206": "Scan the compiled product for types in Organisation set-up and the single-connection controller that still depend on the connection repository, and inspect the public members of the two connection ports",
+"F207": "No dependent is listed; both ports exist and no public member mentions a query, expression or delegate; the rule itself names a constructor, field and method-body dependent and leaves another table alone",
+"F208": "A maintainer or CI sees that set-up and the connection controller can no longer reach the whole connection table",
+"F209": "A type that takes the repository through a property only is still named by the scan; a port that is registered but never injected is not detected here",
 "F21": "D-10 Formal verification: no model, per claim. (a) Port member equals repository member: no shared state, protocol, concurrency or crash window is added, each member is one call to the same method on the same scoped context; covered by adapter tests with independently built expectations and a seeded generator law. (b) Dependency law: a structural property of compiled IL, checked by the IL scan (Mono.Cecil via SmallTablePortsRule) with fixtures, not a state model. (c) Secrets encrypted and token applied: unchanged code, covered by the port-level scenario. (d) Liveness: no liveness claim, no scheduling, queue or background work is added. No checker was run; none is needed. Agda, Quint and TLA+ are not applicable. Jev: unavailable (unauthorized by configuration). code-fact: not used (it crashed under load); counts are lexical, noisy grade, the IL ratchet is the exact check.",
+"F210": "Read connections by id and ask whether they exist through the reader, over fixed and seeded sets with 0 to 15 connections",
+"F211": "Each connection comes back with its options, additional fields and write-back mappings and tracked; an absent id finds nothing",
+"F212": "Callers get the same connection data as before",
+"F213": "A different row order is not asserted",
+"F214": "Update, remove and save connections through the store, over fixed and seeded sets",
+"F215": "A changed option is stored on save; removing an absent id changes nothing; rows left equal those predicted from the seed",
+"F216": "Edits and removals leave the same stored rows as before",
+"F217": "A store saving through the synchronous path is caught by the save scenario, not here",
+"F218": "An admin edits a connection name and secret and saves through the connection save, with no token, a stale token and the current token",
+"F219": "The secret is stored encrypted and decrypts to the plaintext; a stale token is refused and the row is unchanged; the current token succeeds and the token moves",
 "F22": "D-11 OO ownership: decisions about one connection data stay on WorkTrackingSystemConnection and its options; adapters hold no domain decision and only delegate. Carriers: decisions and per-process state none new; effects and errors are those of the repository (EF exceptions, concurrency-token refusal raised by the context) unchanged, owner Tracker integration adapters. No anemic entity or service-held decision is introduced. OO smell catalogue applied: feature envy (a consumer deciding from the repository query shape) is removed by named members; no new class holds data.",
+"F220": "A saved secret is still encrypted and two admins cannot overwrite each other",
+"F221": "Already satisfied today; fails only if the ports break encryption or the token check",
 "F23": "Behaviour-free: same rows, order, loaded options, additional fields and write-back mappings, tracked state, concurrency-token checks, save scope and secrets stored encrypted on save, for every caller. No route, DTO, status code, schema, migration, configuration key, UI or frontend file changes. Authority bounds: no numeric bound on connection count or options is stated; the seeded law generator range (0 to 15 connections, 0 to 6 options) is a test choice, not a product bound.",
 "F24": "Both ports are scoped and share the scope DbContext exactly as the repository does; nothing is cached in a singleton; a new scope (ConnectionHealthService per connection, ForecastUpdater, demo handlers) resolves its own reader and store.",
 "F25": "Public members of IConnectionReader and IConnectionStore carry no IQueryable, Expression, Func, Action or delegate type in any parameter or return type; All() returns a materialised IReadOnlyList.",
