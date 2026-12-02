@@ -2,7 +2,8 @@
 "counters": {
 "C": 1,
 "D": 9,
-"F": 130,
+"E": 6,
+"F": 142,
 "K": 7,
 "L": 4,
 "P": 3,
@@ -636,6 +637,70 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "no",
+"id": "E1",
+"isolated": "no",
+"lacuna": "F132",
+"promises": [
+"P1"
+],
+"text": "F131"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"isolated": "no",
+"lacuna": "F134",
+"promises": [
+"P2"
+],
+"text": "F133"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"isolated": "no",
+"lacuna": "F136",
+"promises": [
+"P2"
+],
+"text": "F135"
+},
+{
+"blocking": "no",
+"id": "E4",
+"isolated": "yes",
+"lacuna": "F138",
+"promises": [
+"P2"
+],
+"text": "F137"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"isolated": "no",
+"lacuna": "F140",
+"promises": [
+"P3"
+],
+"text": "F139"
+},
+{
+"blocking": "yes",
+"id": "E6",
+"isolated": "no",
+"lacuna": "F142",
+"promises": [
+"P3"
+],
+"text": "F141"
+}
+]
+},
 "facts": {
 "F1": "S05h #6735 feature B2: the callers of the terminology table (TerminologyService, and LevelTerminologyRows, which Epic 6474 feature C added) stop injecting IRepository<TerminologyEntry> and depend on a named, role-specific port with only the members they use; behaviour unchanged. One slice. Design row B2 of docs/feature/story-6735-s05h-small-table-ports/feature-delta.md, re-checked against Epic 6474 feature C.",
 "F10": "One slice only: B2 is the only part of Story 6735 that remains. DISCUSS was settled at Story level (maintainer decisions of 2026-11-29 and 2026-11-30).",
@@ -673,7 +738,19 @@
 "F129": "Walked, not executed: none adds a write path; Save is SaveChangesAsync on the shared context as before.",
 "F13": "LevelTerminologyRows is in scope because it is a second caller of the same table.",
 "F130": "No production type outside the composition root and the persistence adapters depends on IRepository<TerminologyEntry>, with an empty exception list, and the rule names no bystander table.",
+"F131": "Terminology names shown in the product still come out the same after the internal callers switch to narrower, role-specific data access; a user sees no difference in any terminology label.",
+"F132": "User view cannot see which data port a caller uses or whether new code reaches the generic repository; only a structural architecture rule can show that.",
+"F133": "Terminology answers come back in the same order as before, sorted by Id, for every terminology lookup a user triggers.",
+"F134": "Only the orderings the capture exercises are seen; ordering under ties or with many rows is not visible from a single screen.",
+"F135": "After a level is written, its terminology rows match that level change exactly as before: the same rows are written and none are missing or extra.",
+"F136": "User view sees the resulting labels but not the rows written underneath; a missing or duplicate hidden row with the same visible label is not observable.",
+"F137": "Filtered terminology lookups return the same matching answers on SQLite and on Postgres, as they did before.",
+"F138": "User view sees answers, not where the filter ran; whether the condition reached the database rather than being applied in memory is only visible to query capture, and only on the two providers exercised.",
+"F139": "No screen, API route, response field or usage-data event changes for the user: every terminology screen and API answer looks as it did before this change.",
 "F14": "The maintainer opens the terminology callers and sees each one depend on a named port with only the members it uses; a new production use of the generic repository for this table is refused by a rule.",
+"F140": "Only the screens and routes captured are seen; an unexercised route or response field can change without a captured observation.",
+"F141": "The set of usage-data events a user can produce stays the same: this change adds no new event.",
+"F142": "Usage-data emission is seen only when the captured flows trigger it; an event fired in an uncaptured flow is not observable from the user view.",
 "F15": "not supplied",
 "F16": "A user works with terminology and levels exactly as before; nothing on screen, in the API or in usage data differs.",
 "F17": "The terminology table is reached by TerminologyService and LevelTerminologyRows only through a named, role-specific port, a rule refuses a new generic-repository caller, and terminology answers, writes, level-row sync and database-side filtering on SQLite and Postgres are unchanged, with no change visible to any user.",
