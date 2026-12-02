@@ -68,18 +68,27 @@ Independent of the [Work Item Query](#work-item-query), Lighthouse needs to know
 {: .recommendation}
 Common examples for item types on portfolio level are "Epic" in Jira and Azure DevOps, and additionally "Feature" for Azure DevOps.
 
-You can remove types by hitting the remove icon, and add new ones by typing them in and hit *Add Work Item Type*.
+![Types as checkboxes](../assets/features/portfolio_types_checkboxes.png)
+
+You tick the types from a list. You do not type them and there is no *Add* button. The list is headed *From the Portfolio level on this connection*: the types the connection's [Connection mapping](../settings/connectionmapping.html) holds for Portfolios. A type that is also on the Team level shows a warning icon.
 
 {: .note}
-You have to type the exact type name as it's used in your Work Tracking System. Make sure to use the exact spelling and casing. Spaces (for example in 'User Story') are supported.  
-While you can add multiple types, usually it makes sense to focus on a single one. Either use "Epics" or "Features", but dont mix them up.
+While you can tick multiple types, usually it makes sense to focus on a single one. Either use "Epics" or "Features" of your tracker, but do not mix them up.
 
 ### The types a connection lists for its Portfolios
-Each Work Tracking System connection keeps one list of the item types its Portfolios read. A Portfolio picks its types from that list. When you upgrade, the list holds every type the Portfolios of that connection read before, so no Portfolio reads anything different.
+Each Work Tracking System connection keeps one list of the item types its Portfolios read. When you upgrade, the list holds every type the Portfolios of that connection read before, so no Portfolio reads anything different.
 
-If you add a type that is not on the list, Lighthouse does not save the change and tells you which type is not on the Portfolio level of which connection, for example *Initiative is not on the Portfolio level of letpeoplework.atlassian.net*. This applies to everyone, System Administrators included, and to changes made through the API. On a connection that had no Portfolios when you upgraded, or one you added later, a type you add is accepted and joins the list.
+A type that is not on the list is refused: Lighthouse does not save it. This applies to everyone, System Administrators included, and to changes made through the API.
 
-A Jira, Azure DevOps or CSV Portfolio that reads no item types is not updated, neither on schedule nor when you start an update, and keeps the Features it has. Add at least one type and update it again.
+A System Administrator adds a missing type on [Connection mapping](../settings/connectionmapping.html).
+
+### When a type is not mapped
+- When *Load from board* finds a type the connection does not map, the type stays unticked and a line says *{type} is not mapped on this connection. A System Admin can add it in Organization.*
+- When you change the connection, ticked types the new connection does not map are unticked, and a line says *{type} is not mapped on this connection, so it was unticked. A System Admin can add it in Organization.*
+
+While the list loads, the field shows your current types with a spinner. If the list cannot be loaded, it says *Could not load the types. Your selection is kept.*
+
+A Portfolio with no type ticked shows *Pick at least one type.* and cannot be saved or created. A Jira, Azure DevOps or CSV Portfolio that reads no item types is not updated, neither on schedule nor when you start an update, and keeps the Features it has. Tick at least one type and update it again.
 
 # States
 In order for Lighthouse to judge whether an item is *done*, *in progress*, or not even started, you must specify which *states* map to which *category*.

@@ -15,7 +15,7 @@ The **Settings** menu in the header opens three areas, and the menu shows only t
 
 | Area | For | Tabs |
 |------|-----|------|
-| **Organization** | How we work | Terminology, Calendar, Refresh & ordering |
+| **Organization** | How we work | Structure & terms, Connection mapping, Calendar, Refresh & ordering |
 | **Access** | Who may do what | System-wide access, API Keys |
 | **System** | Running this server | Connections, Database, Encryption, Demo Data, Usage Data, System Info, Logs, Refresh History, License |
 
@@ -24,8 +24,11 @@ Most tabs are for System Administrators only. *API Keys*, *System Info*, *Logs*,
 ## Configuration Areas
 
 ### [Organization](organization.html)
-#### [Terminology](terminology.html)
-Your own words for Feature, Work Item, Team and the rest.
+#### [Structure & terms](terminology.html)
+The levels of your organization, and your own words for Feature, Work Item, Team and the rest.
+
+#### [Connection mapping](connectionmapping.html)
+Which item types of each connection count as Work Items and which as Features.
 
 #### [Calendar](calendar.html)
 Blackout Periods and Recurring Rules: the days nobody works, for forecasts and charts.

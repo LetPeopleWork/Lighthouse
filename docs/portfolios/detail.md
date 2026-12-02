@@ -50,7 +50,10 @@ The list is read in one request, so it appears in one go, even for a Portfolio h
 - **All hidden**: *All 12 Features are completed. Turn off Hide Completed Features to see them.* Every Feature the Portfolio holds is completed, and [Hide Completed Features](#hide-completed-features) is on. The number is how many completed Features the Portfolio holds.
 
 {: .note}
-The names in these messages follow your [Terminology](../settings/terminology.html) settings, so they read as your own words for Feature and Portfolio.
+The names in these messages follow your words on [Structure & terms](../settings/terminology.html), so they read as your own words for Feature and Portfolio.
+
+{: .note}
+If your organization works with Teams only (one level), Portfolios, Features and Deliveries are not shown. See [Work with Teams only](../settings/terminology.html#work-with-teams-only).
 
 ### Feature Order
 Features are ordered based on the [order in your Work Tracking System](../../concepts/concepts.html#feature-order). To change it, adjust your Work Tracking System and [Refresh the Features](#refresh-features).
@@ -375,7 +378,7 @@ Features keep the same colour here as on the fever chart above, and hold their p
 Click **Legend** to open it, then click features to show only those bars — useful once a delivery carries more than a handful. The Count line is a delivery-level fact and is never filtered.
 
 {: .note}
-> This chart uses whatever you call features in **Settings → Organization → Terminology**, so it may be titled *Epics over Time*, *Initiatives over Time*, or something else on your instance.
+> This chart uses whatever you call features in **Settings → Organization → Structure & terms**, so it may be titled *Epics over Time*, *Initiatives over Time*, or something else on your instance.
 
 {: .note}
 > The feature **count** is drawn from the same daily snapshots the other charts use, so it goes back as far as this delivery's history. Feature **sizes** and the estimated/counted distinction were added later and are recorded from that point forward, so bars begin on the first day Lighthouse recorded them — earlier days show the count line alone. Features with no items at all are not counted.
@@ -480,7 +483,7 @@ That is the timeline reporting your board, not misreading it. The forecast is te
 Where one team works several features in sequence, you will see each bar begin on the same day the one above it ends, with no gap. That is correct. A team that finishes a feature part-way through a day pulls the next one the same day, so the handover is not a day long. A gap appears only where a *different* team has to pick the work up.
 
 {: .note}
-> This tab uses whatever you call features in **Settings → Organization → Terminology**, so its bars may be titled with your own word for them throughout.
+> This tab uses whatever you call features in **Settings → Organization → Structure & terms**, so its bars may be titled with your own word for them throughout.
 
 # Metrics
 Similar to the Team Details, the Portfolio contains metrics. The visuals are mostly the same as for the teams, the difference is that they are applied at feature level on the Portfolio. Check the [Metrics Page](../metrics/metrics.html) for more details.

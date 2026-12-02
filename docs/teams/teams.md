@@ -20,7 +20,7 @@ Long names are cut with an ellipsis and show in full on hover or keyboard focus.
 The *Reports* column shows each team's [reports](../reports/reports.html#reports-on-the-overview): at most two by name, then a *+N more* link to the team's Reports tab.
 
 # Create a new Team
-If you want to create a new team, click on the *Add New* button on top. That will bring you to the [Team Creation Page](./edit.html).
+If you want to create a new team, click on the *Add New* button on top. That will bring you to the [Team Creation Page](./edit.html). The wizard picks the connection by itself when there is only one, and the Team's item types are ticked from that connection's [Connection mapping](../settings/connectionmapping.html).
 
 # Navigate to the Team Details
 If you want to see more details for a specific team, either click on the ℹ️ icon on the right side of the team or the team name to navigate to the [Team Details](./detail.html).

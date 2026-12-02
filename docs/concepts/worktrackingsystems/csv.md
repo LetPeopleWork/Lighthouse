@@ -77,8 +77,11 @@ The file should only contain items for a specific team, as you will not have a w
 {: .definition}
 The work items we look for on team level are the ones that you plan with on that level. Often this would be *User Stories* and *Bugs*. They should be delivering value and you should be able to consistently close them. *Tasks* tend to be too detailed and technical (so they do not deliver value), while *Epics* and *Features* may be too big (see [Portfolios](#portfolios) for more details on how to handle this). This is the general guidance, but your context might be different, so adjust this as needed.
 
+{: .note}
+Which item types count as Work Items, and which as Features, is chosen per connection on [Connection mapping](../../settings/connectionmapping.html). A Team ticks its types from that list.
+
 # Portfolios
-Portfolios are made up of items that have *child items* - in Lighthouse this is called a *Feature*. In many contexts this means either *Epics* or *Features*. But it could be other (custom) types as well.
+Portfolios are made up of items that have *child items* - in Lighthouse this is called a *Feature*. In many contexts this means either *Epics* or *Features*. But it could be other (custom) types as well. The types a Portfolio reads are chosen on [Connection mapping](../../settings/connectionmapping.html).
 
 For portfolios to work properly, the child items must be linked to these *Features*. This happens through the [Parent Column](#work-tracking-system-options). When you import a csv for a team, make sure that the parent item id is set if you want to make use the portfolio feature.
 

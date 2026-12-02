@@ -57,6 +57,16 @@ You should see the (empty) landing page:
 
 ---
 
+## First Start
+
+A new instance shows a **Get Started** panel on the Overview. Its first line says how the levels fit together in your organization's words, with the seeded words: *Teams work on Work Items, which roll up into Features of Portfolios.* A System Administrator with a [Premium license](../licensing/licensing.html#licensed-features) sees a **Rename in Organization** link that opens [Structure & terms](../settings/terminology.html#rename-a-level).
+
+The panel then leads you through three steps: connect a Work Tracking System, add a Team, and add a Portfolio.
+
+While no Portfolio exists, a System Administrator is also asked *Do you also group Teams into Portfolios?* Choose **Yes, Teams and Portfolios** to keep both levels. Choose **Teams only** to remove the level above; the panel then drops the Portfolio step. You can add the level back later in [Structure & terms](../settings/terminology.html#work-with-teams-only). *Yes* saves nothing, so the panel asks again after a reload until a Portfolio exists.
+
+---
+
 ## Docker
 
 The easiest way to run Lighthouse is via Docker. Lighthouse is available as a container hosted in the [GitHub Container Registry](https://github.com/LetPeopleWork/Lighthouse/pkgs/container/lighthouse):

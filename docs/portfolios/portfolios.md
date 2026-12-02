@@ -20,7 +20,7 @@ Long names are cut with an ellipsis and show in full on hover or keyboard focus.
 The *Deliveries* and *Reports* columns show at most two entries each: a chip per Delivery, and each [report](../reports/reports.html#reports-on-the-overview) by name. When a portfolio has more, a *+N more* link under them opens its Deliveries or Reports tab. While a cell is loading it shows a small spinner, and if its data cannot be loaded it says *Couldn't load Deliveries* or *Couldn't load Reports* rather than claiming there are none.
 
 # Create a new Portfolio
-If you want to create a new portfolio, click on the *Add New* button on top. That will bring you to the [Portfolio Creation Page](./edit.html).
+If you want to create a new portfolio, click on the *Add New* button on top. That will bring you to the [Portfolio Creation Page](./edit.html). The wizard picks the connection by itself when there is only one, and the Portfolio's item types are ticked from that connection's [Connection mapping](../settings/connectionmapping.html). If your organization works with [Teams only](../settings/terminology.html#work-with-teams-only), a Portfolio cannot be created.
 
 # Navigate to the Portfolio Details
 If you want to see more details for a specific portfolio, either click on the ℹ️ icon on the right side of the portfolio or the portfolio name to navigate to the [Portfolio Details](./detail.html).

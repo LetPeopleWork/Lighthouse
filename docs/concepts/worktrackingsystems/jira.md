@@ -223,6 +223,9 @@ When you create a new team, you will have to define a query that will get the it
 {: .definition}
 The work items we look for on team level are the ones that you plan with on that level. Often this would be *Stories* and *Bugs*. They should be delivering value and you should be able to consistently close them. *Subtasks* tend to be too detailed and technical (so they do not deliver value), while *Epics* may be too big (see [Projects](#projects) for more details on how to handle this). This is the general guidance, but your context might be different, so adjust this as needed.
 
+{: .note}
+Which item types count as Work Items, and which as Features, is chosen per connection on [Connection mapping](../../settings/connectionmapping.html). A Team ticks its types from that list.
+
 What should be in there is everything else that defines whether an item is belonging to a team or not, like:
 - Project (via *project*)
 - Label (via *label*)
@@ -239,7 +242,7 @@ YourCustomField = "crypticValueThatIdentifesYourTeam"
 The whole syntax of JQL is at your disposal. Remember, with great power comes great responsibility. Lighthouse will not be able to validate if what you write is making sense or not. There is a minimal verification on saving of a team, that makes sure that at least one item is found by the query. As long as that's the case, Lighthouse will assume it's correct.
 
 # Projects
-Projects are made up of items that have *child items* - in Lighthouse this is called a *Feature*. In a Jira context, this often means *Epics*. But it could be other (custom) types as well.
+Projects are made up of items that have *child items* - in Lighthouse this is called a *Feature*. In a Jira context, this often means *Epics*. But it could be other (custom) types as well. The types a Portfolio reads are chosen on [Connection mapping](../../settings/connectionmapping.html).
 
 When creating a project, you need to specify a query that will fetch the features that are relevant for this project. This may be via:
 - Release (*fixVersion*)

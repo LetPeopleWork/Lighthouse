@@ -22,6 +22,7 @@ Lighthouse has a few basic components that you need to be aware of:
 - Queries are how you can filter data for Teams and Portfolios
 - Team are entities that have a Throughput and work on a dedicated backlog
 - Portfolios are having Features where one or more teams work on
+- Levels tie these together: Teams work on Work Items, which roll up into Features of Portfolios
 
 The following chart shows those building blocks and how they interact.
 
@@ -38,6 +39,13 @@ flowchart TD
     F -->|connects to| E(Azure DevOps)
     F -->|connects to| I(...)
 ```
+
+# Levels
+Lighthouse has two levels. On the first level, **Teams** work on **Work Items**. On the second level, **Portfolios** hold **Features**, and Work Items roll up into the Features they belong to. These are the seeded words; your organization may use its own on [Structure & terms](../settings/terminology.html#levels).
+
+Which item types of a Work Tracking System count at each level is decided once per connection on [Connection mapping](../settings/connectionmapping.html). Teams and Portfolios tick their types from that list.
+
+If you only work with Teams, you can remove the second level. Lighthouse then has one level: Teams and their Work Items, and no Portfolios, Features or Deliveries. See [Work with Teams only](../settings/terminology.html#work-with-teams-only).
 
 # Work Tracking System
 The Work Tracking System is the place where your backlog lives. Lighthouse is designed to onboard more systems as needed, join our Slack or reach out via email if you'd like to see a new system supported.

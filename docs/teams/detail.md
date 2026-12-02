@@ -54,7 +54,10 @@ The list is read in one request, so it appears in one go, even for a Team involv
 - **All hidden**: *All 12 Features are completed. Turn off Hide Completed Features to see them.* Every Feature listed is completed, and [Hide Completed Features](#hide-completed-features) is on. The number is how many completed Features the Team has.
 
 {: .note}
-The names in these messages follow your [Terminology](../settings/terminology.html) settings, so they read as your own words for Feature and Team.
+The names in these messages follow your words on [Structure & terms](../settings/terminology.html), so they read as your own words for Feature and Team.
+
+{: .note}
+If your organization works with Teams only (one level), Portfolios, Features and Deliveries are not shown. See [Work with Teams only](../settings/terminology.html#work-with-teams-only).
 
 ## Feature Order
 The Features are listed in the order Lighthouse forecasts them — this Team's slice of an instance-wide sequence, so the Features of Portfolios this Team does not work on sit invisibly in between. The [Features page](../features/features.html) shows the whole sequence.
