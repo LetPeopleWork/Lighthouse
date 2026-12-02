@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import {
-	keepMappedTypes,
-	partitionBoardTypes,
-} from "../components/Common/WorkItemTypes/mappedTypes";
+import { partitionBoardTypes } from "../components/Common/WorkItemTypes/mappedTypes";
 import { getWizardsForSystem } from "../components/DataRetrievalWizards";
 import type { IBoardInformation } from "../models/Boards/BoardInformation";
 import type { IDataRetrievalSchema } from "../models/Common/DataRetrievalSchema";
@@ -15,7 +12,7 @@ import type { WizardDtoBase } from "../models/Wizard/WizardDtoBase";
 import type { WizardEntityType } from "../models/Wizard/WizardEntityType";
 import type { IWorkTrackingSystemConnection } from "../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiError } from "../services/Api/ApiError";
-import { fireAndForget } from "../utils/fireAndForget";
+import { useMappedTypesOnConnectionChange } from "./useMappedTypesOnConnectionChange";
 export const STEPS = [
 	"Choose Connection",
 	"Load Data",
@@ -114,15 +111,16 @@ export function useCreateWizard<TDto>({
 
 	const [dataRetrievalValue, setDataRetrievalValue] = useState("");
 	const [workItemTypes, setWorkItemTypes] = useState<string[]>([]);
-	const [droppedWorkItemTypes, setDroppedWorkItemTypes] = useState<string[]>(
-		[],
-	);
 	const [notMappedWorkItemTypes, setNotMappedWorkItemTypes] = useState<
 		string[]
 	>([]);
 	const workItemTypesRef = useRef(workItemTypes);
 	workItemTypesRef.current = workItemTypes;
-	const selectedConnectionIdRef = useRef<number | null | undefined>(undefined);
+	const mappedTypesOnChange = useMappedTypesOnConnectionChange({
+		mappedTypesOn,
+		tickedTypes: () => workItemTypesRef.current,
+		keepOnly: setWorkItemTypes,
+	});
 	const [toDoStates, setToDoStates] = useState<string[]>([]);
 	const [doingStates, setDoingStates] = useState<string[]>([]);
 	const [doneStates, setDoneStates] = useState<string[]>([]);
@@ -162,36 +160,16 @@ export function useCreateWizard<TDto>({
 		});
 	}, [getConnections]);
 
-	// The answer for a connection applies only while it is still the one chosen, so a late answer for an earlier
-	// choice never changes the ticks; a failed read leaves them as they are and the types field says so.
-	const keepTheMappedTypes = async (connectionId: number) => {
-		try {
-			const levelTypes = await mappedTypesOn(connectionId);
-			if (selectedConnectionIdRef.current !== connectionId) return;
-			const { kept, dropped } = keepMappedTypes(
-				workItemTypesRef.current,
-				levelTypes,
-			);
-			setWorkItemTypes(kept);
-			setDroppedWorkItemTypes(dropped);
-		} catch (error) {
-			console.error("Error reading the connection's mapping", error);
-		}
-	};
-
 	const selectConnection = (connection: IWorkTrackingSystemConnection) => {
 		setSelectedConnection(connection);
-		selectedConnectionIdRef.current = connection.id;
 		setDataRetrievalValue("");
-		setDroppedWorkItemTypes([]);
 		setNotMappedWorkItemTypes([]);
-		if (
-			connection.id == null ||
-			getSchema(connection)?.isWorkItemTypesRequired === false
-		) {
+		const askedForMapping = mappedTypesOnChange.changeConnection(
+			connection.id,
+			getSchema(connection)?.isWorkItemTypesRequired !== false,
+		);
+		if (!askedForMapping) {
 			setWorkItemTypes([]);
-		} else {
-			fireAndForget(keepTheMappedTypes(connection.id));
 		}
 		setToDoStates([]);
 		setDoingStates([]);
@@ -381,7 +359,7 @@ export function useCreateWizard<TDto>({
 		setDataRetrievalValue,
 		workItemTypes,
 		setWorkItemTypes,
-		droppedWorkItemTypes,
+		droppedWorkItemTypes: mappedTypesOnChange.droppedTypes,
 		notMappedWorkItemTypes,
 		toDoStates,
 		setToDoStates,
