@@ -54,10 +54,8 @@ export function usePageFreshLoader<T>(
 	key: QueryKey,
 	ask: () => Promise<T>,
 ): () => Promise<T> {
-	const load = usePageFreshKeyedLoader(
-		() => key,
-		() => ask(),
-	);
+	const keyOf = useCallback(() => key, [key]);
+	const load = usePageFreshKeyedLoader(keyOf, ask);
 	return useCallback(() => load(undefined), [load]);
 }
 
