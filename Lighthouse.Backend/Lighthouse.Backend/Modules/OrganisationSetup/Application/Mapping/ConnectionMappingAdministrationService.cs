@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             return read.Mapping.Add(levelId, named.Name) switch
             {
                 MappingEditOutcome.AlreadyOnLevel already => new MappingWriteOutcome.AlreadyOnLevel(already.Type),
-                MappingEditOutcome.Changed changed => await Committed(changed.Mapping, levelId, version, _ => Task.FromResult(true)),
+                MappingEditOutcome.Changed changed => await Committed(changed.Mapping, levelId, version, () => true),
                 var other => throw new InvalidOperationException($"Adding {named.Name} to {level} of connection {connectionId} answered {other}, which an add never answers."),
             };
         }
@@ -111,17 +111,17 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
             }
 
             IReadOnlyList<UnitNarrowing> rewritten = [];
-            var outcome = await Committed(changed.Mapping, levelId, version, _ =>
+            var outcome = await Committed(changed.Mapping, levelId, version, () =>
             {
                 var narrowings = NarrowingsBy(changed.Mapping, levelId);
                 if (!AreTheUnitsConfirmed(narrowings, confirmedUnits))
                 {
-                    return Task.FromResult(false);
+                    return false;
                 }
 
                 rewritten = [.. narrowings.Where(each => each.IsRewritten)];
                 Narrow(rewritten, connectionId);
-                return Task.FromResult(true);
+                return true;
             });
 
             if (outcome is MappingWriteOutcome.Done && rewritten.Count > 0)
@@ -137,7 +137,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 
         // The level row is taken first, so the units found after it are the ones the edit narrows; the mapping and the
         // narrowed units are then written in the same transaction.
-        private async Task<MappingWriteOutcome> Committed(ConnectionMapping changed, LevelId level, string version, Func<CancellationToken, Task<bool>> alongside)
+        private async Task<MappingWriteOutcome> Committed(ConnectionMapping changed, LevelId level, string version, Func<bool> alongside)
         {
             var committed = await mappingStore.InOneTransaction(async cancellationToken =>
             {
@@ -146,7 +146,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
                     return false;
                 }
 
-                if (!await alongside(cancellationToken))
+                if (!alongside())
                 {
                     return false;
                 }
