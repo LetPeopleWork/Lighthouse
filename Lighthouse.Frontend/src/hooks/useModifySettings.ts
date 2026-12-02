@@ -219,6 +219,8 @@ export function useModifySettings<TSettings extends ModifySettingsBase>({
 	const settingsRef = useRef<TSettings | null>(null);
 	settingsRef.current = settings;
 	const selectedConnectionIdRef = useRef<number | null | undefined>(undefined);
+	// A save while the new connection's mapping loads would carry the old ticks onto a connection that may not map them.
+	const [awaitingMapping, setAwaitingMapping] = useState(false);
 	const [validationTechnicalDetails, setValidationTechnicalDetails] = useState<
 		string | null
 	>(null);
@@ -424,7 +426,7 @@ export function useModifySettings<TSettings extends ModifySettingsBase>({
 
 	useEffect(() => {
 		unsentAutoSaveRef.current = null;
-		if (!autoSaveEnabled || !autoSaveCanSave || !formValid) {
+		if (!autoSaveEnabled || !autoSaveCanSave || !formValid || awaitingMapping) {
 			return;
 		}
 		if (!hasInteractedRef.current || !settings || hasConflictRef.current) {
@@ -460,6 +462,7 @@ export function useModifySettings<TSettings extends ModifySettingsBase>({
 		autoSaveCanSave,
 		autoSaveDebounceMs,
 		formValid,
+		awaitingMapping,
 		settings,
 		selectedConnectionId,
 		selectedTracker,
@@ -539,8 +542,12 @@ export function useModifySettings<TSettings extends ModifySettingsBase>({
 			const { kept, dropped } = keepMappedTypes(ticked, levelTypes);
 			setDroppedWorkItemTypes(dropped);
 			setSettings((prev) => (prev ? { ...prev, workItemTypes: kept } : prev));
+			setAwaitingMapping(false);
 		} catch (error) {
 			console.error("Error reading the connection's mapping", error);
+			if (selectedConnectionIdRef.current === connectionId) {
+				setAwaitingMapping(false);
+			}
 		}
 	};
 
@@ -551,6 +558,7 @@ export function useModifySettings<TSettings extends ModifySettingsBase>({
 		setSelectedWorkTrackingSystem(system);
 		selectedConnectionIdRef.current = system?.id;
 		setDroppedWorkItemTypes([]);
+		setAwaitingMapping(false);
 		if (system) {
 			hasInteractedRef.current = true;
 			const schema = getSchemaForSystem(system);
@@ -568,6 +576,7 @@ export function useModifySettings<TSettings extends ModifySettingsBase>({
 				connectionId != null &&
 				schema?.isWorkItemTypesRequired !== false
 			) {
+				setAwaitingMapping(true);
 				fireAndForget(keepTheMappedTypes(connectionId, mappedTypesOn));
 			}
 		}
