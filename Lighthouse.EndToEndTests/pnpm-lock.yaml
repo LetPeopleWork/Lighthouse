@@ -207,7 +207,7 @@ importers:
         specifier: ^1.65.1
         version: 1.65.1
       '@types/node':
-        specifier: ^26.6.7
+        specifier: ^26.6.8
         version: 26.6.11
       cross-env:
         specifier: ^10.1.0
