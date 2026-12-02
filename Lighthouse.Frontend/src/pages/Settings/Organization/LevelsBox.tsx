@@ -41,11 +41,6 @@ const COULD_NOT_LOAD_THE_LEVELS = "Could not load the levels.";
 // The level where the work is done is always level 1; every level above it groups the one below.
 const isWhereTheWorkIsDone = (level: ILevel): boolean => level.ordinal === 1;
 
-const whatTheLevelDoes = (level: ILevel): string =>
-	isWhereTheWorkIsDone(level)
-		? "Where the work is done"
-		: "Groups the level below";
-
 /** How a System Admin renames a level from its row; undefined for anybody else. */
 interface LevelRenaming {
 	readonly isPremium: boolean;
@@ -82,11 +77,6 @@ const LevelRow: React.FC<{
 		<TableCell>{level.ordinal}</TableCell>
 		<TableCell>{`${level.unitSingular} · ${level.unitPlural}`}</TableCell>
 		<TableCell>{`${level.itemSingular} · ${level.itemPlural}`}</TableCell>
-		<TableCell>
-			<Typography variant="body2" color="text.secondary">
-				{whatTheLevelDoes(level)}
-			</Typography>
-		</TableCell>
 		{renaming && (
 			<TableCell align="right">
 				<EditLevel level={level} renaming={renaming} />
@@ -109,7 +99,6 @@ const LevelTable: React.FC<{
 				<TableCell>Level</TableCell>
 				<TableCell>Unit</TableCell>
 				<TableCell>Item</TableCell>
-				<TableCell />
 				{renaming && <TableCell />}
 			</TableRow>
 		</TableHead>

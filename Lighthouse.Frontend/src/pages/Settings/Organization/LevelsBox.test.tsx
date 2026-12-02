@@ -104,7 +104,6 @@ const thenTheLevelReads = (
 	number: string,
 	unitWords: RegExp,
 	itemWords: RegExp,
-	role: string,
 ) => {
 	const row = theLevelRow(unit);
 	expect(
@@ -113,7 +112,6 @@ const thenTheLevelReads = (
 	).toBeVisible();
 	expect(row).toHaveTextContent(unitWords);
 	expect(row).toHaveTextContent(itemWords);
-	expect(row).toHaveTextContent(role);
 };
 
 const somethingIsDimmed = () =>
@@ -158,20 +156,17 @@ describe("Structure & terms tab", () => {
 		openStructureAndTerms(getLevels);
 
 		const sentence = await screen.findByText(TWO_LEVELS);
-		thenTheLevelReads(
-			/Squad · Squads/,
-			"1",
-			/Squad · Squads/,
-			/Task · Tasks/,
-			"Where the work is done",
-		);
+		thenTheLevelReads(/Squad · Squads/, "1", /Squad · Squads/, /Task · Tasks/);
 		thenTheLevelReads(
 			/Portfolio · Portfolios/,
 			"2",
 			/Portfolio · Portfolios/,
 			/Feature · Features/,
-			"Groups the level below",
 		);
+		expect(
+			screen.queryByText(/where the work is done|groups the level below/i),
+			"The box shows no role per level; the number already tells the order",
+		).toBeNull();
 		expect(theLevelRows(), "One row per level, two levels in all").toHaveLength(
 			2,
 		);

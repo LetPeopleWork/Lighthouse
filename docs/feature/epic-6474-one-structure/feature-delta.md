@@ -1861,6 +1861,8 @@ a connection and narrows. #6474 stays at two fixed levels; only where the types 
   Done states stay its own (D13); a default per connection and level comes later.
 - **VR14. Words.** Users see "Where the work is done" and "Groups the level below", never leaf. Docs say **work level**
   and **levels above**. Code keeps `leaf`. Slice 05's mark "generates throughput" becomes "Where the work is done".
+  **Maintainer decision 2026-12-02:** the Levels box no longer shows this mark at all. Level 1 is always the work level, so
+  the column repeated what the level number already says and read as a non-info. No replacement; the words stay for docs.
 - **VR15. A connection without a mapping, and rollback** (ADR-274 rules 8 and 13). No row means an empty list. At each
   start a connection without a mapping gets one from its units' types, and a subset the previous release changed is
   derived again against the unit's current connection. A type not mapped is dropped and recorded, never added to the
