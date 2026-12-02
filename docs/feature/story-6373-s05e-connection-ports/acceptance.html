@@ -273,6 +273,90 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Scan the compiled product for what connection health, OAuth, the forecast updater and the two demo backfill handlers depend on
+</code></pre>
+
+<pre><code>None of the five depends on the connection repository, as constructor parameter, field or generic argument in a method body
+</code></pre>
+
+<pre><code>Connections are read by these services only through the closed reader, with no query to build on
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest.cs</p>
+
+<p>A_service_that_only_reads_connections_does_not_reach_them_through_a_repository</p>
+
+<pre><code>A type that resolves the repository only inside a method body, or only one of the five migrated
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>List all connections from the reader over seeded stored sets and an example, then add one more connection
+</code></pre>
+
+<pre><code>Every stored connection, in stored order, with options, additional fields and write-back mappings, tracked; the later connection is absent from the earlier list
+</code></pre>
+
+<pre><code>Callers see the same connections, order and details as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReaderTest.cs</p>
+
+<p>All_connections_come_in_stored_order_with_their_includes_tracked_and_a_connection_added_afterwards_is_not_in_the_list</p>
+
+<pre><code>A lazy or untracked list, or one that drops an include or reorders
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>List all connections over seeded sets of 0 to 15 connections with 0 to 6 options
+</code></pre>
+
+<pre><code>The list equals what was stored, in order, tracked, for every seeded set
+</code></pre>
+
+<pre><code>Callers see the same connections for any amount of data
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReaderTest.cs</p>
+
+<p>Listing_connections_answers_every_stored_connection_in_stored_order_over_seeded_sets</p>
+
+<pre><code>A list correct only for small or empty sets
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

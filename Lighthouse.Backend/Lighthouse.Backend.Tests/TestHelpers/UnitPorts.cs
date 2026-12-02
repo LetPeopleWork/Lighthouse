@@ -40,6 +40,9 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         public static WorkTrackingSystemConnection? FindConnection(IServiceScope scope, int connectionId)
             => (WorkTrackingSystemConnection?)CallPort(scope, ConnectionReaderName, "Find", connectionId);
 
+        public static IReadOnlyList<WorkTrackingSystemConnection> AllConnections(IServiceScope scope)
+            => (IReadOnlyList<WorkTrackingSystemConnection>)CallPort(scope, ConnectionReaderName, "All")!;
+
         public static bool ConnectionExists(IServiceScope scope, int connectionId)
             => (bool)CallPort(scope, ConnectionReaderName, "Exists", connectionId)!;
 
@@ -105,11 +108,14 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
             Assert.That(port, Is.Not.Null, $"WHAT: the container resolves no {type!.Name}. WHY: a caller that asks for the port gets nothing and cannot start. HOW: register the port, scoped, in the Tracker integration module.");
 
-            var method = type.GetMethods().Single(candidate => candidate.Name == member);
+            var method = type.GetMethods().SingleOrDefault(candidate => candidate.Name == member);
+
+            Assert.That(method, Is.Not.Null, $"WHAT: {type.Name} has no member {member}. WHY: callers need this named read or write instead of the repository. HOW: declare {member} on the port and implement it in its adapter.");
+            
 
             try
             {
-                return method.Invoke(port, arguments);
+                return method!.Invoke(port, arguments);
             }
             catch (TargetInvocationException failure) when (failure.InnerException is not null)
             {

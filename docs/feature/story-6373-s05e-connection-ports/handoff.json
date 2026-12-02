@@ -62,6 +62,60 @@
 "stimulus": "F218",
 "user_result": "F220"
 }
+],
+"S2": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2",
+"L4/F80"
+],
+"still_passes_if": "F229",
+"test": "A_service_that_only_reads_connections_does_not_reach_them_through_a_repository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest.cs"
+},
+"expected": "F227",
+"stimulus": "F226",
+"user_result": "F228"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F233",
+"test": "All_connections_come_in_stored_order_with_their_includes_tracked_and_a_connection_added_afterwards_is_not_in_the_list",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReaderTest.cs"
+},
+"expected": "F231",
+"stimulus": "F230",
+"user_result": "F232"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F237",
+"test": "Listing_connections_answers_every_stored_connection_in_stored_order_over_seeded_sets",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReaderTest.cs"
+},
+"expected": "F235",
+"stimulus": "F234",
+"user_result": "F236"
+}
 ]
 },
 "counters": {
@@ -69,7 +123,7 @@
 "C": 2,
 "D": 11,
 "E": 3,
-"F": 225,
+"F": 237,
 "K": 5,
 "L": 4,
 "P": 3,
@@ -1428,7 +1482,19 @@
 "F223": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest\" (IL scan of the production assembly), and dotnet test ... --filter \"FullyQualifiedName~ConnectionSaveAtThePortTest\" (ConnectionSaveService.Open and Commit on ServicePortHarness)",
 "F224": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest\" (IL scan), plus the ConnectionReader All() adapter test row",
 "F225": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NoOneReachesTheConnectionTableExceptThePortsArchUnitTest\" (assembly-wide IL scan), plus the ConnectionStore Add adapter test row",
+"F226": "Scan the compiled product for what connection health, OAuth, the forecast updater and the two demo backfill handlers depend on",
+"F227": "None of the five depends on the connection repository, as constructor parameter, field or generic argument in a method body",
+"F228": "Connections are read by these services only through the closed reader, with no query to build on",
+"F229": "A type that resolves the repository only inside a method body, or only one of the five migrated",
 "F23": "Behaviour-free: same rows, order, loaded options, additional fields and write-back mappings, tracked state, concurrency-token checks, save scope and secrets stored encrypted on save, for every caller. No route, DTO, status code, schema, migration, configuration key, UI or frontend file changes. Authority bounds: no numeric bound on connection count or options is stated; the seeded law generator range (0 to 15 connections, 0 to 6 options) is a test choice, not a product bound.",
+"F230": "List all connections from the reader over seeded stored sets and an example, then add one more connection",
+"F231": "Every stored connection, in stored order, with options, additional fields and write-back mappings, tracked; the later connection is absent from the earlier list",
+"F232": "Callers see the same connections, order and details as before",
+"F233": "A lazy or untracked list, or one that drops an include or reorders",
+"F234": "List all connections over seeded sets of 0 to 15 connections with 0 to 6 options",
+"F235": "The list equals what was stored, in order, tracked, for every seeded set",
+"F236": "Callers see the same connections for any amount of data",
+"F237": "A list correct only for small or empty sets",
 "F24": "Both ports are scoped and share the scope DbContext exactly as the repository does; nothing is cached in a singleton; a new scope (ConnectionHealthService per connection, ForecastUpdater, demo handlers) resolves its own reader and store.",
 "F25": "Public members of IConnectionReader and IConnectionStore carry no IQueryable, Expression, Func, Action or delegate type in any parameter or return type; All() returns a materialised IReadOnlyList.",
 "F26": "Out of scope: narrowing role interfaces that inherit IRepository<T>, making GetAllByPredicate protected, removing the connection repository or its Program.cs registration, the connector capability split, any schema, route, response or UI change.",

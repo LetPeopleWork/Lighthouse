@@ -80,6 +80,65 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Persisten
             Assert.That(failure, Is.Null, $"WHAT: the reader answered something other than what was stored; first failure: {failure}. WHY: every caller gets the rows, options, fields and mappings it had before, tracked. HOW: delegate to the same read with the same includes, tracked.");
         }
 
+        [Test]
+        public async Task All_connections_come_in_stored_order_with_their_includes_tracked_and_a_connection_added_afterwards_is_not_in_the_list()
+        {
+            var first = new UnitPorts.ConnectionSpec(
+                "Payments Jira",
+                WorkTrackingSystems.Jira,
+                [new UnitPorts.OptionSpec("url", "https://payments.example", false), new UnitPorts.OptionSpec("apiToken", "t0ken", true)],
+                TheTwoFields,
+                2);
+            var second = new UnitPorts.ConnectionSpec("Billing Jira", WorkTrackingSystems.Jira, [new UnitPorts.OptionSpec("url", "https://billing.example", false)], [], 0);
+            await UnitPorts.ConnectionSets.Stored(harness, [first, second]);
+
+            using var scope = harness.NewScope();
+            var listed = UnitPorts.AllConnections(scope);
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var allTracked = listed.All(connection => context.Entry(connection).State != EntityState.Detached);
+            var listedBefore = listed.Count;
+            await UnitPorts.Stored(harness, other => other.WorkTrackingSystemConnections.Add(new WorkTrackingSystemConnection { Name = "Late Jira", WorkTrackingSystem = WorkTrackingSystems.Jira }));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(
+                    listed.Select(UnitPorts.ConnectionSets.Described),
+                    Is.EqualTo(new[] { UnitPorts.ConnectionSets.Described(first), UnitPorts.ConnectionSets.Described(second) }),
+                    "WHAT: the list of connections lacks a stored connection, holds them in another order or lacks loaded options, additional fields or write-back mappings. WHY: callers iterate every connection and read those from this one answer. HOW: return every connection in the repository's order with the same includes.");
+                Assert.That(allTracked, Is.True, "WHAT: a listed connection is not tracked by the scope's context. WHY: a saved secret is encrypted and a stale token refused only for entries the context tracks. HOW: read the list tracked.");
+                Assert.That(listed, Has.Count.EqualTo(listedBefore).And.Count.EqualTo(2), "WHAT: the list changed after a connection was added. WHY: callers that walk the list while saving must see a fixed list. HOW: materialise the list before returning it.");
+                Assert.That(listed.Select(connection => connection.Name), Does.Not.Contain("Late Jira"), "WHAT: a connection added after the call is in the earlier list. WHY: the list is an answer, not a live query. HOW: materialise the list before returning it.");
+            }
+        }
+
+        /// <summary>L1: over any seeded set, listing answers every stored connection in stored order, tracked, with its three includes.</summary>
+        [Test]
+        public async Task Listing_connections_answers_every_stored_connection_in_stored_order_over_seeded_sets()
+        {
+            var failure = await UnitPorts.ConnectionSets.FirstFailure(ListMatchesWhatWasStored);
+
+            Assert.That(failure, Is.Null, $"WHAT: the reader listed something other than what was stored; first failure: {failure}. WHY: every caller gets the rows, order, options, fields and mappings it had before, tracked. HOW: delegate to the same read with the same includes, tracked, materialised.");
+        }
+
+        private static async Task<string?> ListMatchesWhatWasStored(IReadOnlyList<UnitPorts.ConnectionSpec> set)
+        {
+            using var harness = UnitPorts.NewHarness();
+            await UnitPorts.ConnectionSets.Stored(harness, set);
+
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var listed = UnitPorts.AllConnections(scope);
+            var expected = set.Select(UnitPorts.ConnectionSets.Described).ToList();
+            var actual = listed.Select(UnitPorts.ConnectionSets.Described).ToList();
+
+            if (!expected.SequenceEqual(actual))
+            {
+                return $"listed [{string.Join("; ", actual)}] but stored [{string.Join("; ", expected)}]";
+            }
+
+            return listed.Any(connection => context.Entry(connection).State == EntityState.Detached) ? "a listed connection was not tracked" : null;
+        }
+
         private static async Task<string?> AnswersMatchWhatWasStored(IReadOnlyList<UnitPorts.ConnectionSpec> set)
         {
             using var harness = UnitPorts.NewHarness();

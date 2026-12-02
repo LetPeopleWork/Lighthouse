@@ -135,6 +135,102 @@ Already satisfied today; fails only if the ports break encryption or the token c
 
 None.
 
+### S2
+
+##### Covers
+
+P1
+
+```text
+Scan the compiled product for what connection health, OAuth, the forecast updater and the two demo backfill handlers depend on
+```
+
+```text
+None of the five depends on the connection repository, as constructor parameter, field or generic argument in a method body
+```
+
+```text
+Connections are read by these services only through the closed reader, with no query to build on
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ConnectionPorts\/ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest\.cs
+
+A\_service\_that\_only\_reads\_connections\_does\_not\_reach\_them\_through\_a\_repository
+
+```text
+A type that resolves the repository only inside a method body, or only one of the five migrated
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+List all connections from the reader over seeded stored sets and an example, then add one more connection
+```
+
+```text
+Every stored connection, in stored order, with options, additional fields and write-back mappings, tracked; the later connection is absent from the earlier list
+```
+
+```text
+Callers see the same connections, order and details as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Persistence\/ConnectionReaderTest\.cs
+
+All\_connections\_come\_in\_stored\_order\_with\_their\_includes\_tracked\_and\_a\_connection\_added\_afterwards\_is\_not\_in\_the\_list
+
+```text
+A lazy or untracked list, or one that drops an include or reorders
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+List all connections over seeded sets of 0 to 15 connections with 0 to 6 options
+```
+
+```text
+The list equals what was stored, in order, tracked, for every seeded set
+```
+
+```text
+Callers see the same connections for any amount of data
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Persistence\/ConnectionReaderTest\.cs
+
+Listing\_connections\_answers\_every\_stored\_connection\_in\_stored\_order\_over\_seeded\_sets
+
+```text
+A list correct only for small or empty sets
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
