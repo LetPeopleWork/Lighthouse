@@ -5,17 +5,19 @@ import type { ILevel } from "../../../models/Levels/Level";
 import { fireAndForget } from "../../../utils/fireAndForget";
 
 interface TeamsOnlyQuestionProps {
-	/** The level the work happens on, then the level above it. */
+	/** The two levels, in whatever order they arrive. */
 	levels: readonly [ILevel, ILevel];
 	onKeepBothLevels: () => void;
 	onTeamsOnly: () => Promise<void>;
 }
 
 const TeamsOnlyQuestion: React.FC<TeamsOnlyQuestionProps> = ({
-	levels: [lower, upper],
+	levels,
 	onKeepBothLevels,
 	onTeamsOnly,
 }) => {
+	const [lower, upper] =
+		levels[0].ordinal < levels[1].ordinal ? levels : [levels[1], levels[0]];
 	const [isRemoving, setIsRemoving] = useState(false);
 	const [removalFailed, setRemovalFailed] = useState(false);
 
