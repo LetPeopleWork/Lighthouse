@@ -2202,3 +2202,44 @@ shows that the feature is used. The level events stay with their slices: `LevelR
 `LevelRemoved` (formerly `LevelSwitchedOff`) with slice 15, each taking the next free `UsageDataEventName` integer when
 it is emitted (22 and 23 are taken by the report events). Whether "Add a level above" needs its own event is decided
 at feature C.
+
+## Feature D walk-through and AFK options (maintainer, 2026-12-02)
+
+Feature D is slices 08, 08b, 09, 11 and 14 (Stories #6490, #6708, #6491, #6493, #6496), delivered in that order.
+08, 09, 11 and 14 are built as agreed on 2026-11-27; no new walk-through for them. With the Levels box's role column
+gone (`ca7d754cc`), no screen shows "Where the work is done" any more; slice 09's checkbox caption ("From the {Team}
+level on this connection") is not affected.
+
+**Slice 08b, Copy mapping from… (sketch agreed).** A "Copy mapping from…" button sits above the level rows of each
+connection's sub-tab on Organization → Connection mapping. It opens a dialog "Copy mapping to {connection}":
+
+```
+┌─ Copy mapping to lpw-writeback.atlassian.net ───────┐
+│ From: [ letpeoplework.atlassian.net      ▾ ]         │
+│                                                     │
+│ Feature level: Epic, Initiative                     │
+│ Team level:    Story, Bug, Task                     │
+│                                                     │
+│ Removed: Spike (Team level)                         │
+│ Platform Team stops reading Spike.                  │
+│ Ops Team reads no Work Item types and is not        │
+│ refreshed until one is ticked.                      │
+│                                                     │
+│                       [ Cancel ]  [ Copy mapping ]  │
+└─────────────────────────────────────────────────────┘
+```
+
+- The copy **replaces** the target's mapping per level: a removal plus an add (ADR-274 rule 8), units narrowed in the
+  same transaction, the needs-a-type mark where a unit is left with none, a type landing on both levels carries the
+  two-level warning.
+- Only connections of the **same tracker kind** can be the source. The button is hidden when there is none, and
+  Linear never shows it.
+- Nothing would change: "The mapping is already the same." with Copy disabled. Loading: a lone spinner in the dialog.
+  Failure: "Could not copy. Try again.", the dialog stays open.
+- System Admins only, any licence, like slice 08. Level and term words render from the levels and Terminology.
+
+**AFK options for feature D.** Each slice wraps up with refactor, review and mutation, and is pushed on its own with CI
+watched; a rebase before a push is allowed when trunk moved. Rigor: `thorough` for 08 and 09, `standard` for 08b, 11
+and 14. The run starts once Story #6735 is Resolved, after a rebase onto origin/main. After D's final gates it also
+runs D's finalize checklist (docs prose and screenshots stay with the Epic wrap-up), then holds. Feature C's finalize
+checklist runs before D, as a local commit pushed with D's first slice.
