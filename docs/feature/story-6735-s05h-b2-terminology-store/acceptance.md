@@ -354,7 +354,113 @@ None.
 
 ### Waivers
 
-None.
+#### E1
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-02T08:22:31Z
+```
+
+```text
+The maintainer waived, on 2026-12-02, every expectation of this behaviour-free persistence move that the admitted public probes cannot observe: no probe shows which port a caller uses, the SQL sent, the row order, a live screen or API payload, or usage-data events.
+```
+
+```text
+Covered by the oracle rule and the store's unit and parity tests the examiner ran (TerminologyPortsArchUnitTest 2/2, TerminologyStore 9/9 on SQLite and Postgres), by RenameLevelTest (219/219), by the whole-candidate review and by mutation (22 of 22 killed).
+```
+
+#### E2
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-02T08:22:32Z
+```
+
+```text
+The maintainer waived, on 2026-12-02, every expectation of this behaviour-free persistence move that the admitted public probes cannot observe: no probe shows which port a caller uses, the SQL sent, the row order, a live screen or API payload, or usage-data events.
+```
+
+```text
+Covered by the oracle rule and the store's unit and parity tests the examiner ran (TerminologyPortsArchUnitTest 2/2, TerminologyStore 9/9 on SQLite and Postgres), by RenameLevelTest (219/219), by the whole-candidate review and by mutation (22 of 22 killed).
+```
+
+#### E3
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-02T08:22:32Z
+```
+
+```text
+The maintainer waived, on 2026-12-02, every expectation of this behaviour-free persistence move that the admitted public probes cannot observe: no probe shows which port a caller uses, the SQL sent, the row order, a live screen or API payload, or usage-data events.
+```
+
+```text
+Covered by the oracle rule and the store's unit and parity tests the examiner ran (TerminologyPortsArchUnitTest 2/2, TerminologyStore 9/9 on SQLite and Postgres), by RenameLevelTest (219/219), by the whole-candidate review and by mutation (22 of 22 killed).
+```
+
+#### E4
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-02T08:22:32Z
+```
+
+```text
+The maintainer waived, on 2026-12-02, every expectation of this behaviour-free persistence move that the admitted public probes cannot observe: no probe shows which port a caller uses, the SQL sent, the row order, a live screen or API payload, or usage-data events.
+```
+
+```text
+Covered by the oracle rule and the store's unit and parity tests the examiner ran (TerminologyPortsArchUnitTest 2/2, TerminologyStore 9/9 on SQLite and Postgres), by RenameLevelTest (219/219), by the whole-candidate review and by mutation (22 of 22 killed).
+```
+
+#### E5
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-02T08:22:32Z
+```
+
+```text
+The maintainer waived, on 2026-12-02, every expectation of this behaviour-free persistence move that the admitted public probes cannot observe: no probe shows which port a caller uses, the SQL sent, the row order, a live screen or API payload, or usage-data events.
+```
+
+```text
+Covered by the oracle rule and the store's unit and parity tests the examiner ran (TerminologyPortsArchUnitTest 2/2, TerminologyStore 9/9 on SQLite and Postgres), by RenameLevelTest (219/219), by the whole-candidate review and by mutation (22 of 22 killed).
+```
+
+#### E6
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-02T08:22:33Z
+```
+
+```text
+The maintainer waived, on 2026-12-02, every expectation of this behaviour-free persistence move that the admitted public probes cannot observe: no probe shows which port a caller uses, the SQL sent, the row order, a live screen or API payload, or usage-data events.
+```
+
+```text
+Covered by the oracle rule and the store's unit and parity tests the examiner ran (TerminologyPortsArchUnitTest 2/2, TerminologyStore 9/9 on SQLite and Postgres), by RenameLevelTest (219/219), by the whole-candidate review and by mutation (22 of 22 killed).
+```
 
 ## Charter
 
@@ -380,7 +486,24 @@ observation_gap
 
 #### Waiver
 
-None.
+```text
+Benjamin Huser-Berta (maintainer)
+
+```
+
+```text
+2026-12-02T08:22:31Z
+```
+
+```text
+The maintainer waived, on 2026-12-02, every expectation of this behaviour-free persistence move that the admitted public probes cannot observe: no probe shows which port a caller uses, the SQL sent, the row order, a live screen or API payload, or usage-data events.
+
+```
+
+```text
+Covered by the oracle rule and the store's unit and parity tests the examiner ran (TerminologyPortsArchUnitTest 2/2, TerminologyStore 9/9 on SQLite and Postgres), by RenameLevelTest (219/219), by the whole-candidate review and by mutation (22 of 22 killed).
+
+```
 
 ### E2
 
@@ -396,7 +519,24 @@ observation_gap
 
 #### Waiver
 
-None.
+```text
+Benjamin Huser-Berta (maintainer)
+
+```
+
+```text
+2026-12-02T08:22:32Z
+```
+
+```text
+The maintainer waived, on 2026-12-02, every expectation of this behaviour-free persistence move that the admitted public probes cannot observe: no probe shows which port a caller uses, the SQL sent, the row order, a live screen or API payload, or usage-data events.
+
+```
+
+```text
+Covered by the oracle rule and the store's unit and parity tests the examiner ran (TerminologyPortsArchUnitTest 2/2, TerminologyStore 9/9 on SQLite and Postgres), by RenameLevelTest (219/219), by the whole-candidate review and by mutation (22 of 22 killed).
+
+```
 
 ### E3
 
@@ -412,7 +552,24 @@ observation_gap
 
 #### Waiver
 
-None.
+```text
+Benjamin Huser-Berta (maintainer)
+
+```
+
+```text
+2026-12-02T08:22:32Z
+```
+
+```text
+The maintainer waived, on 2026-12-02, every expectation of this behaviour-free persistence move that the admitted public probes cannot observe: no probe shows which port a caller uses, the SQL sent, the row order, a live screen or API payload, or usage-data events.
+
+```
+
+```text
+Covered by the oracle rule and the store's unit and parity tests the examiner ran (TerminologyPortsArchUnitTest 2/2, TerminologyStore 9/9 on SQLite and Postgres), by RenameLevelTest (219/219), by the whole-candidate review and by mutation (22 of 22 killed).
+
+```
 
 ### E4
 
@@ -428,7 +585,24 @@ observation_gap
 
 #### Waiver
 
-None.
+```text
+Benjamin Huser-Berta (maintainer)
+
+```
+
+```text
+2026-12-02T08:22:32Z
+```
+
+```text
+The maintainer waived, on 2026-12-02, every expectation of this behaviour-free persistence move that the admitted public probes cannot observe: no probe shows which port a caller uses, the SQL sent, the row order, a live screen or API payload, or usage-data events.
+
+```
+
+```text
+Covered by the oracle rule and the store's unit and parity tests the examiner ran (TerminologyPortsArchUnitTest 2/2, TerminologyStore 9/9 on SQLite and Postgres), by RenameLevelTest (219/219), by the whole-candidate review and by mutation (22 of 22 killed).
+
+```
 
 ### E5
 
@@ -444,7 +618,24 @@ observation_gap
 
 #### Waiver
 
-None.
+```text
+Benjamin Huser-Berta (maintainer)
+
+```
+
+```text
+2026-12-02T08:22:32Z
+```
+
+```text
+The maintainer waived, on 2026-12-02, every expectation of this behaviour-free persistence move that the admitted public probes cannot observe: no probe shows which port a caller uses, the SQL sent, the row order, a live screen or API payload, or usage-data events.
+
+```
+
+```text
+Covered by the oracle rule and the store's unit and parity tests the examiner ran (TerminologyPortsArchUnitTest 2/2, TerminologyStore 9/9 on SQLite and Postgres), by RenameLevelTest (219/219), by the whole-candidate review and by mutation (22 of 22 killed).
+
+```
 
 ### E6
 
@@ -460,4 +651,21 @@ observation_gap
 
 #### Waiver
 
-None.
+```text
+Benjamin Huser-Berta (maintainer)
+
+```
+
+```text
+2026-12-02T08:22:33Z
+```
+
+```text
+The maintainer waived, on 2026-12-02, every expectation of this behaviour-free persistence move that the admitted public probes cannot observe: no probe shows which port a caller uses, the SQL sent, the row order, a live screen or API payload, or usage-data events.
+
+```
+
+```text
+Covered by the oracle rule and the store's unit and parity tests the examiner ran (TerminologyPortsArchUnitTest 2/2, TerminologyStore 9/9 on SQLite and Postgres), by RenameLevelTest (219/219), by the whole-candidate review and by mutation (22 of 22 killed).
+
+```

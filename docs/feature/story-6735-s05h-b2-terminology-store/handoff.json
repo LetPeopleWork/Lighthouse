@@ -132,7 +132,7 @@
 "C": 1,
 "D": 9,
 "E": 6,
-"F": 183,
+"F": 189,
 "K": 7,
 "L": 4,
 "P": 3,
@@ -800,42 +800,78 @@
 "F180",
 "F181"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F184",
+"coverage": "F187",
+"reason": "F186",
+"waived_at": "F185"
+}
 },
 "E2": {
 "class": "observation_gap",
 "observations": [
 "F182"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F184",
+"coverage": "F187",
+"reason": "F186",
+"waived_at": "F188"
+}
 },
 "E3": {
 "class": "observation_gap",
 "observations": [
 "F183"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F184",
+"coverage": "F187",
+"reason": "F186",
+"waived_at": "F188"
+}
 },
 "E4": {
 "class": "observation_gap",
 "observations": [
 "F182"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F184",
+"coverage": "F187",
+"reason": "F186",
+"waived_at": "F188"
+}
 },
 "E5": {
 "class": "observation_gap",
 "observations": [
 "F181"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F184",
+"coverage": "F187",
+"reason": "F186",
+"waived_at": "F188"
+}
 },
 "E6": {
 "class": "observation_gap",
 "observations": [
 "F181"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F184",
+"coverage": "F187",
+"reason": "F186",
+"waived_at": "F189"
+}
 }
 },
 "expectations": {
@@ -900,7 +936,45 @@
 ],
 "text": "F141"
 }
-]
+],
+"waivers": {
+"E1": {
+"by": "F184",
+"coverage": "F187",
+"reason": "F186",
+"waived_at": "F185"
+},
+"E2": {
+"by": "F184",
+"coverage": "F187",
+"reason": "F186",
+"waived_at": "F188"
+},
+"E3": {
+"by": "F184",
+"coverage": "F187",
+"reason": "F186",
+"waived_at": "F188"
+},
+"E4": {
+"by": "F184",
+"coverage": "F187",
+"reason": "F186",
+"waived_at": "F188"
+},
+"E5": {
+"by": "F184",
+"coverage": "F187",
+"reason": "F186",
+"waived_at": "F188"
+},
+"E6": {
+"by": "F184",
+"coverage": "F187",
+"reason": "F186",
+"waived_at": "F189"
+}
+}
 },
 "facts": {
 "F1": "S05h #6735 feature B2: the callers of the terminology table (TerminologyService, and LevelTerminologyRows, which Epic 6474 feature C added) stop injecting IRepository<TerminologyEntry> and depend on a named, role-specific port with only the members they use; behaviour unchanged. One slice. Design row B2 of docs/feature/story-6735-s05h-small-table-ports/feature-delta.md, re-checked against Epic 6474 feature C.",
@@ -997,6 +1071,12 @@
 "F181": "No admitted probe in this examination captured a screen, UI label, API route, response field, DTO or usage-data event. Only the architecture-rules, backend-tests RenameLevelTest and backend-tests TerminologyStore probes ran (O1-O3). Therefore no user-visible label, route, DTO or usage-event comparison exists in the supplied capture.",
 "F182": "Probe backend-tests TerminologyStore (dotnet test, exit 0): 9 of 9 passed. Visible names: A_key_no_row_holds_gives_nothing; A_value_changed_on_the_row_found_by_key_is_read_back_by_the_next_reader_and_leaves_the_other_row_alone; An_empty_table_gives_an_empty_list; A_lookup_by_key_gives_the_single_row_that_filtering_all_rows_by_that_key_gives (Sqlite, Postgres); A_lookup_by_key_sends_its_key_condition_to_the_database (Sqlite, Postgres); All_rows_come_in_Id_order_whatever_the_order_they_were_inserted_in (Sqlite, Postgres). Output shows test outcomes only; no SQL text, query log or result set was shown.",
 "F183": "Probe backend-tests RenameLevelTest (dotnet test, Debug, exit 0): 219 of 219 passed, 0 failed, 0 skipped; 'Test Run Successful'. Visible names cover: admin rename of level one answered by Levels and Terminology; names trimmed; rename of missing level refused with nothing changed; overtaken rename refused; empty field refused naming each empty field with nothing changed; Terminology change saved whole or refused whole naming level-word clashes. Output shows test outcomes only; the level-row contents written (E3 rows, Id order, SQL) were not shown in any captured line.",
+"F184": "Benjamin Huser-Berta (maintainer)\n",
+"F185": "2026-12-02T08:22:31Z",
+"F186": "The maintainer waived, on 2026-12-02, every expectation of this behaviour-free persistence move that the admitted public probes cannot observe: no probe shows which port a caller uses, the SQL sent, the row order, a live screen or API payload, or usage-data events.\n",
+"F187": "Covered by the oracle rule and the store's unit and parity tests the examiner ran (TerminologyPortsArchUnitTest 2/2, TerminologyStore 9/9 on SQLite and Postgres), by RenameLevelTest (219/219), by the whole-candidate review and by mutation (22 of 22 killed).\n",
+"F188": "2026-12-02T08:22:32Z",
+"F189": "2026-12-02T08:22:33Z",
 "F19": "Adapter TerminologyStore in Modules/OrganisationSetup/Adapters/Persistence over LighthouseAppContext.TerminologyEntries, registered scoped in AddOrganisationSetup (beside ITerminologyService, which is registered there). LevelTerminologyRows (registered in AddOrganisationStructure) resolves it from the same scope. Both stores take the scope-shared LighthouseAppContext, so rows LevelTerminologyRows changes are tracked by that context and the structure store SaveIfUnchanged (SaveChangesAsync inside its transaction) commits them with the level write, as RepositoryBase did.",
 "F2": "The terminology table reaches its callers only through a named port, guarded by a rule that refuses a new generic-repository caller, which empties the last small table of Story 6735",
 "F20": "TerminologyService and LevelTerminologyRows take ITerminologyStore instead of IRepository<TerminologyEntry>. Behaviour preserved: GetAll orders by Id, an unknown key in UpdateTerminology is ignored, Follow changes tracked rows and does not save, SeededLevelAbove reads all rows.",
