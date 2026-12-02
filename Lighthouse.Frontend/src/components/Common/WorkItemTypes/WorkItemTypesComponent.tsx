@@ -11,6 +11,7 @@ interface WorkItemTypesComponentProps {
 	onAddWorkItemType: (type: string) => void;
 	onRemoveWorkItemType: (type: string) => void;
 	isForTeam?: boolean;
+	connectionId?: number;
 }
 
 const WorkItemTypesComponent: React.FC<WorkItemTypesComponentProps> = ({
