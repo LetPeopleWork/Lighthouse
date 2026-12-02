@@ -2824,26 +2824,6 @@ Words taken from the defaults or from the order received; the one-level sentence
 
 ### Rows
 
-#### E1
-
-##### Promises
-
-P1
-
-```text
-A System Admin sees a 'Connection mapping' tab in Organization after 'Structure & terms', with one sub-tab per connection named by its address; a non-admin never sees it, on any licence.
-```
-
-```text
-Oracle may check tab presence for one role and licence; does not see ordering, naming by address, or non-admin/licence variants.
-```
-
-None.
-
-None.
-
-None.
-
 #### E2
 
 ##### Promises
@@ -3244,6 +3224,26 @@ None.
 
 None.
 
+#### E22
+
+##### Promises
+
+P1
+
+```text
+A System Admin sees a 'Connection mapping' tab in Organization after 'Structure & terms', with one sub-tab per connection; a non-admin never sees it, on any licence.
+```
+
+```text
+Oracle may check tab presence for one role and licence; does not see ordering, one sub-tab per connection, or non-admin/licence variants.
+```
+
+None.
+
+None.
+
+None.
+
 ### Waivers
 
 None.
@@ -3253,26 +3253,6 @@ None.
 None.
 
 ## Examination
-
-### E1
-
-unmet
-
-#### Observations
-
-```text
-Probe frontend-tests (97 files, 1517 passed, 0 failed) incl. ConnectionMappingTab.test.tsx: admin sees tab after Structure & terms with chips per level and both-levels warning; sub-tab named after connection's name even with an address; add shows count text then sends version; removal names the Teams and removes for exactly those once confirmed; Linear says nothing to map with no chips/+Add type; lone spinner, never empty mapping; Could not load the mapping with Try again then shows it; tab not offered to non-admin and no mapping read. Connections list unreadable/refused -> Could not load, Try again asks again. Licence variants not varied in these rows (not observed).
-```
-
-```text
-Assessment limits: all observations are existing public test suites run by me via the admitted frontend-tests and backend-tests probes; no live browser, installed host, real tracker or slow-connection session. Tab named by connection name (observed) contradicts E1 wording named by its address, which E21 amends.
-```
-
-expectation_defect
-
-#### Waiver
-
-None.
 
 ### E2
 

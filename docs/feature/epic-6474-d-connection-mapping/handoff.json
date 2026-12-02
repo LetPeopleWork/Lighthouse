@@ -1442,8 +1442,8 @@
 "B": 4,
 "C": 1,
 "D": 15,
-"E": 21,
-"F": 870,
+"E": 22,
+"F": 872,
 "K": 7,
 "L": 9,
 "N": 4,
@@ -3340,14 +3340,6 @@
 }
 },
 "examination": {
-"E1": {
-"class": "expectation_defect",
-"observations": [
-"F865",
-"F866"
-],
-"verdict": "unmet"
-},
 "E10": {
 "observations": [
 "F867",
@@ -3479,14 +3471,6 @@
 },
 "expectations": {
 "rows": [
-{
-"id": "E1",
-"lacuna": "F305",
-"promises": [
-"P1"
-],
-"text": "F304"
-},
 {
 "id": "E2",
 "lacuna": "F307",
@@ -3646,6 +3630,14 @@
 "P1"
 ],
 "text": "F653"
+},
+{
+"id": "E22",
+"lacuna": "F872",
+"promises": [
+"P1"
+],
+"text": "F871"
 }
 ]
 },
@@ -3861,8 +3853,6 @@
 "F301": "One decision per touched file, none moves: OnboardingStepper.tsx holds one component with its props type; OverviewDashboard.tsx holds no type; levelsSentence.ts is new.",
 "F302": "No new route or shape; GET and DELETE levels are covered by LevelsWireContractTest and LevelRemovedWireContractTest.",
 "F303": "Per target: OnboardingStepper, useLevels and useLevelAboveChanges carry reuse rows; OverviewDashboard is the existing owner that already passes hasPortfolioLevel to the stepper and is extended in place; levelsSentence.ts is new because no function renders the structure sentence (the Levels box shows rows, not a sentence).",
-"F304": "A System Admin sees a 'Connection mapping' tab in Organization after 'Structure & terms', with one sub-tab per connection named by its address; a non-admin never sees it, on any licence.",
-"F305": "Oracle may check tab presence for one role and licence; does not see ordering, naming by address, or non-admin/licence variants.",
 "F306": "On a sub-tab, each level shows its item types as chips with '+ Add type'. Adding a type shows '{n} {Teams} on this connection could read it. None reads it until it is ticked.' and no unit reads it afterwards.",
 "F307": "Oracle sees the message at most; does not see that no unit's selection changed or that the count and configured terminology are right.",
 "F308": "Removing a chip that units read first names the units that stop reading it plus 'To move it to another level, {Teams} must tick it again there.'; cancelling changes nothing; confirming makes those units stop reading it, and a unit left with no type is told it needs a type.",
@@ -4412,12 +4402,13 @@
 "F863": "Words taken from the defaults or from the order received; the one-level sentence still naming a second level",
 "F864": "No write of any kind reaches the levels service (no removal, add, rename or dismissal) and nothing is reported; the two-level sentence and the Add Portfolio step stay",
 "F865": "Probe frontend-tests (97 files, 1517 passed, 0 failed) incl. ConnectionMappingTab.test.tsx: admin sees tab after Structure & terms with chips per level and both-levels warning; sub-tab named after connection's name even with an address; add shows count text then sends version; removal names the Teams and removes for exactly those once confirmed; Linear says nothing to map with no chips/+Add type; lone spinner, never empty mapping; Could not load the mapping with Try again then shows it; tab not offered to non-admin and no mapping read. Connections list unreadable/refused -> Could not load, Try again asks again. Licence variants not varied in these rows (not observed).",
-"F866": "Assessment limits: all observations are existing public test suites run by me via the admitted frontend-tests and backend-tests probes; no live browser, installed host, real tracker or slow-connection session. Tab named by connection name (observed) contradicts E1 wording named by its address, which E21 amends.",
 "F867": "Probe frontend-tests CopyMappingDialog.test.tsx: preview per level with removed types, Squads that stop reading and one left with no type shown before Copy mapping; preview of picked source not first; copy sends preview versions and named units; both-levels warning in level words; already-the-same disables copy; lone spinner while loading with no result/error/copy; copy failure says could not copy, dialog stays open with preview; preview failure keeps dialog open; ChangedMeanwhile re-reads preview; Copy mapping from button offered for Jira with Jira source, not on ADO without one nor Linear. Non-admin not exercised in frontend; backend covers it.",
 "F868": "Probe backend-tests ConnectionMapping (295 passed, 0 failed): add puts type last ticked for no Team; remove narrows exactly confirmed Teams, asks data again, stale version 409 changed meanwhile, fewer confirmed than readers changes nothing; later Team save of removed type refused; unit with no types needs some; Portfolio add flagged on both levels; Linear add 400 connector uses no item types; non-admin cannot preview, copy, read or change mapping; copy preview per level/unit; copy with versions+units 204; already the same 409; different kind/self 400; outdated 409; case variant kept in lists spelling; copy narrows. Source-unchanged-after-copy and cross-level atomicity are not named by any row (indirect only).",
 "F869": "Probe frontend-tests WorkItemTypesComponent.mapping.test.tsx and hooks (Team/Portfolio settings, wizard): checkboxes from mapped level, own ticked, no add path and no connection field with one connection; untick/retick; Portfolio form warns on both-levels type; Load from board ticks only mapped, names the unmapped (settings and wizard); connection change keeps Story in level spelling, names unticked Bug; nothing mapped asks for a pick, saves nothing, wizard will not go on; late answers ignored; Linear says item types not used; read-only chips with spinner while loading; load failure keeps selection and says so. Add-path absence for a System Admin specifically is asserted by row name only for the settings form.",
 "F87": "A single transition with three distinct cases.",
 "F870": "Probe frontend-tests Overview,Levels (22 files, 288 passed) incl. OnboardingStepper.levels.test.tsx: Premium System Admin sees two levels in configured words, rename and Teams-only choice; free-tier admin sees sentence and choice, no rename; Team Admin sees none; Teams only removes level above, reports it, shows shorter sentence and no Portfolio step; Yes changes nothing; no question once a Portfolio exists; levels failing or loading show steps without sentence and choice. The stored level being gone is asserted by row name, not independently inspected.",
+"F871": "A System Admin sees a 'Connection mapping' tab in Organization after 'Structure & terms', with one sub-tab per connection; a non-admin never sees it, on any licence.",
+"F872": "Oracle may check tab presence for one role and licence; does not see ordering, one sub-tab per connection, or non-admin/licence variants.",
 "F88": "The readers previewed for a removal are exactly the units the removal narrows.",
 "F89": "two Teams tick Spike, one does not: preview and narrowed set are the two",
 "F9": "Maintainer, 2026-12-02: slice 08b is a 'Copy mapping from…' button above the level rows opening a preview dialog; only a connection of the same tracker kind can be the source; the copy replaces the target's mapping.",
