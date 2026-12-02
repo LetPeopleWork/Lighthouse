@@ -103,6 +103,74 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
+        private static IEnumerable<TestCaseData> CopyRefusals()
+        {
+            yield return CopyRefusal(new MappingWriteOutcome.SameConnection(), StatusCodes.Status400BadRequest, "same-connection", "Same connection",
+                "The mapping cannot be copied from a connection onto itself, so nothing was changed. Pick another connection of the same kind of tracker as the source.");
+            yield return CopyRefusal(new MappingWriteOutcome.DifferentTrackerKind(), StatusCodes.Status400BadRequest, "different-tracker-kind", "Different tracker kind",
+                "Copy a mapping only from a connection to the same kind of tracker.");
+            yield return CopyRefusal(new MappingWriteOutcome.AlreadyTheSame(), StatusCodes.Status409Conflict, "mapping-already-the-same", "Mapping already the same",
+                "The mapping is already the same.");
+        }
+
+        private static TestCaseData CopyRefusal(MappingWriteOutcome outcome, int status, string code, string title, string detail)
+            => new TestCaseData(outcome, status, code, title, detail).SetArgDisplayNames(outcome.GetType().Name);
+
+        [TestCaseSource(nameof(CopyRefusals))]
+        public async Task A_refused_copy_says_why_and_what_to_do(MappingWriteOutcome outcome, int status, string code, string title, string detail)
+        {
+            var administration = new Mock<IConnectionMappingAdministration>();
+            administration.Setup(each => each.Copy(ConnectionId, 9, "t1", "s1", It.IsAny<IReadOnlyList<UnitId>>())).ReturnsAsync(outcome);
+
+            var response = await Subject(administration).CopyMapping(ConnectionId, new MappingCopyRequest(9, "t1", "s1", []));
+
+            var problem = response.TheProblem();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(((ObjectResult)response).StatusCode, Is.EqualTo(status));
+                Assert.That(problem?.Extensions["code"], Is.EqualTo(code));
+                Assert.That(problem?.Title, Is.EqualTo(title));
+                Assert.That(problem?.Detail, Is.EqualTo(detail));
+            }
+        }
+
+        [Test]
+        public async Task A_copy_request_without_a_source_or_versions_or_units_hands_the_copy_zero_empty_text_and_no_units()
+        {
+            var administration = new Mock<IConnectionMappingAdministration>();
+            administration.Setup(each => each.Copy(ConnectionId, 0, string.Empty, string.Empty, It.Is<IReadOnlyList<UnitId>>(units => units.Count == 0)))
+                .ReturnsAsync(new MappingWriteOutcome.SameConnection());
+
+            var response = await Subject(administration).CopyMapping(ConnectionId, new MappingCopyRequest(null, null, null, null));
+
+            Assert.That(response.TheProblem()?.Extensions["code"], Is.EqualTo("same-connection"),
+                "WHAT: a copy request without a source, versions or units was not asked as zero, empty text and no units.");
+        }
+
+        [Test]
+        public async Task A_copy_whose_target_connection_is_missing_is_refused_naming_the_target()
+        {
+            var administration = new Mock<IConnectionMappingAdministration>();
+            administration.Setup(each => each.Copy(ConnectionId, 9, "t", "s", It.IsAny<IReadOnlyList<UnitId>>())).ReturnsAsync(new MappingWriteOutcome.ConnectionNotFound());
+            administration.Setup(each => each.Read(ConnectionId)).ReturnsAsync(new MappingRead.ConnectionNotFound());
+
+            var response = await Subject(administration).CopyMapping(ConnectionId, new MappingCopyRequest(9, "t", "s", []));
+
+            Assert.That(response.TheProblem()?.Detail, Does.StartWith("There is no connection 4,"));
+        }
+
+        [Test]
+        public async Task A_copy_whose_source_connection_is_missing_is_refused_naming_the_source()
+        {
+            var administration = new Mock<IConnectionMappingAdministration>();
+            administration.Setup(each => each.Copy(ConnectionId, 9, "t", "s", It.IsAny<IReadOnlyList<UnitId>>())).ReturnsAsync(new MappingWriteOutcome.ConnectionNotFound());
+            administration.Setup(each => each.Read(ConnectionId)).ReturnsAsync(new MappingRead.Found(null!));
+
+            var response = await Subject(administration).CopyMapping(ConnectionId, new MappingCopyRequest(9, "t", "s", []));
+
+            Assert.That(response.TheProblem()?.Detail, Does.StartWith("There is no connection 9,"));
+        }
+
         private static ConnectionMappingsController Subject(Mock<IConnectionMappingAdministration> administration)
             => new ConnectionMappingsController(administration.Object).AnsweringWithProblemDetails();
     }
