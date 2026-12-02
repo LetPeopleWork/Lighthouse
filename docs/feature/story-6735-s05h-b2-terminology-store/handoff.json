@@ -132,7 +132,7 @@
 "C": 1,
 "D": 9,
 "E": 6,
-"F": 174,
+"F": 179,
 "K": 7,
 "L": 4,
 "P": 3,
@@ -322,7 +322,9 @@
 }
 ],
 "decisions": [
-"F171"
+"F171",
+"F176",
+"F177"
 ],
 "equality": [
 {
@@ -498,6 +500,12 @@
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneUnitTestPlacementTest.cs:65",
 "reason": "F174"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/ITerminologyRows.cs:1",
+"reason": "F179"
 }
 ],
 "laws": [
@@ -649,12 +657,6 @@
 "symbol": "TypesDependingOnRepository"
 },
 {
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/TerminologyRepository.cs:6",
-"reason": "F40",
-"symbol": "TerminologyRepository"
-},
-{
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:19",
 "reason": "F41",
@@ -665,6 +667,12 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1287",
 "reason": "F42",
 "symbol": "Program"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/ITerminologyRows.cs:1",
+"reason": "F178",
+"symbol": "ITerminologyRows"
 }
 ],
 "risks": [
@@ -772,8 +780,9 @@
 "path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs"
 },
 {
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/TerminologyRepository.cs"
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/ITerminologyRows.cs",
+"reason": "F175"
 }
 ],
 "verification": [
@@ -933,6 +942,11 @@
 "F172": "Line 118 names Services/Implementation/Repositories/TerminologyRepository.cs, which S1 deletes; the entry moves to the Organisation set-up persistence adapter path.",
 "F173": "Mocks IRepository<TerminologyEntry> (lines 20, 27); moves to ITerminologyStore with the same cases.",
 "F174": "Line 65 names Services/Implementation/Repositories/TerminologyRepository.cs, which S1 deletes; the entry moves to the Organisation set-up persistence adapter path.",
+"F175": "Narrow tracked-read port for LevelTerminologyRows: AllById() and FindByKey(string).",
+"F176": "Ports: ITerminologyRows (Application) has AllById() and FindByKey(string), tracked, database-side filter; a caller may change a row's Value and a later save of the scope's context commits it, which is how LevelTerminologyRows works with the structure save. ITerminologyStore : ITerminologyRows adds Task Save(). LevelTerminologyRows depends on ITerminologyRows; TerminologyService depends on ITerminologyStore. One TerminologyStore adapter implements both, registered scoped once with ITerminologyRows forwarded to it, so both resolve to the same instance per scope.",
+"F177": "The member-set constraint (each caller depends on a port with only the members it uses) is checked by the slice and candidate reviews, not by an oracle row, as in sibling features A and B; the oracle is unchanged.",
+"F178": "LevelTerminologyRows only reads tracked rows and never saves; no existing port offers AllById and FindByKey without Save, so ITerminologyStore alone would give it a member it does not use.",
+"F179": "New port; ITerminologyStore extends it and adds Task Save(); TerminologyStore implements both and OrganisationSetupModule registers the adapter once, forwarding ITerminologyRows to the same scoped instance.",
 "F18": "Port ITerminologyStore in Modules/OrganisationSetup/Application, a Store because TerminologyService also writes. Members only what callers use: IReadOnlyList<TerminologyEntry> AllById() (all rows, tracked, ordered by Id in the database), TerminologyEntry? FindByKey(string key) (tracked, single row, Key condition sent to the database, same SingleOrDefault semantics as before), Task Save(). One interface, not a Reader plus a Store: the only member LevelTerminologyRows does not call is Save, and a second interface would hold one member.",
 "F19": "Adapter TerminologyStore in Modules/OrganisationSetup/Adapters/Persistence over LighthouseAppContext.TerminologyEntries, registered scoped in AddOrganisationSetup (beside ITerminologyService, which is registered there). LevelTerminologyRows (registered in AddOrganisationStructure) resolves it from the same scope. Both stores take the scope-shared LighthouseAppContext, so rows LevelTerminologyRows changes are tracked by that context and the structure store SaveIfUnchanged (SaveChangesAsync inside its transaction) commits them with the level write, as RepositoryBase did.",
 "F2": "The terminology table reaches its callers only through a named port, guarded by a rule that refuses a new generic-repository caller, which empties the last small table of Story 6735",
@@ -958,7 +972,6 @@
 "F38": "Owns keeping the level rows in step; only its dependency changes.",
 "F39": "The rule already pairs the generic repository with a named table and exempts the composition root and persistence adapters; used unchanged with typeof(TerminologyEntry).",
 "F4": "P2: Behaviour is unchanged: the same terminology answers in the same order (Id), the same rows are written, the level rows stay in step with a level write, and every lookup that filters sends its condition to the database on SQLite and Postgres.",
-"F40": "Replaced by TerminologyStore; no production consumer remains once the two callers move.",
 "F41": "Owns the module registrations; gains one scoped registration beside the sibling stores.",
 "F42": "Composition root; loses the generic terminology repository registration.",
 "F43": "Constructor takes ITerminologyStore; GetAll uses AllById, UpdateTerminology uses FindByKey and Save.",

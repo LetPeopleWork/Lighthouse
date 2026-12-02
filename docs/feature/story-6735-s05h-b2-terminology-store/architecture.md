@@ -216,11 +216,13 @@ Extend
 
 None.
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/TerminologyRepository\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/ITerminologyRows\.cs
 
-Extend
+Create
 
-None.
+```text
+Narrow tracked-read port for LevelTerminologyRows: AllById() and FindByKey(string).
+```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/SmallTablePorts\/TerminologyPortsArchUnitTest\.cs
 
@@ -306,6 +308,14 @@ None.
 The S1 oracle carries no positive control of its own: the shared SmallTablePortsRule's positive control lives in BlackoutPortsArchUnitTest and covers the rule for every small-table oracle.
 ```
 
+```text
+Ports: ITerminologyRows (Application) has AllById() and FindByKey(string), tracked, database-side filter; a caller may change a row's Value and a later save of the scope's context commits it, which is how LevelTerminologyRows works with the structure save. ITerminologyStore : ITerminologyRows adds Task Save(). LevelTerminologyRows depends on ITerminologyRows; TerminologyService depends on ITerminologyStore. One TerminologyStore adapter implements both, registered scoped once with ITerminologyRows forwarded to it, so both resolve to the same instance per scope.
+```
+
+```text
+The member-set constraint (each caller depends on a port with only the members it uses) is checked by the slice and candidate reviews, not by an oracle row, as in sibling features A and B; the oracle is unchanged.
+```
+
 ##### Constraints
 
 None.
@@ -382,16 +392,6 @@ Reuse
 The rule already pairs the generic repository with a named table and exempts the composition root and persistence adapters; used unchanged with typeof(TerminologyEntry).
 ```
 
-TerminologyRepository
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/TerminologyRepository\.cs\:6
-
-Replace
-
-```text
-Replaced by TerminologyStore; no production consumer remains once the two callers move.
-```
-
 OrganisationSetupModule
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/OrganisationSetupModule\.cs\:19
@@ -410,6 +410,16 @@ Extend
 
 ```text
 Composition root; loses the generic terminology repository registration.
+```
+
+ITerminologyRows
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/ITerminologyRows\.cs\:1
+
+CreateNew
+
+```text
+LevelTerminologyRows only reads tracked rows and never saves; no existing port offers AllById and FindByKey without Save, so ITerminologyStore alone would give it a member it does not use.
 ```
 
 ##### Impact
@@ -692,6 +702,16 @@ Migrated
 
 ```text
 Line 65 names Services/Implementation/Repositories/TerminologyRepository.cs, which S1 deletes; the entry moves to the Organisation set-up persistence adapter path.
+```
+
+interface
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/ITerminologyRows\.cs\:1
+
+Changed
+
+```text
+New port; ITerminologyStore extends it and adds Task Save(); TerminologyStore implements both and OrganisationSetupModule registers the adapter once, forwarding ITerminologyRows to the same scoped instance.
 ```
 
 ##### Agreement
