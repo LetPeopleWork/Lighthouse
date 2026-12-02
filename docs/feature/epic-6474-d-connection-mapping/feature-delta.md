@@ -55,6 +55,23 @@ release only if client code changed. If nothing needs fixing, it needs no nwdes 
   "Storys"). Asked at 10:35 with this as the default; no reply by 10:50.
 - Expectation rows are append-only, so E1 still says "named by its address". E21 holds the amended wording;
   EXAMINE is expected to find E1 an expectation defect for its naming part.
+- **S3 holes, AFK defaults (2026-12-02, revisit at the end):** found by the S3 acceptance designer, settled with the
+  default the agreed slice 09 sketch points to.
+  1. The three connection-change cases apply wherever a unit's connection can change: the create wizard and the
+     Team and Portfolio settings.
+  2. Every type the connection maps to the level is a checkbox that can be ticked and unticked. "No Add" (M4) means
+     no type outside the mapping; it does not stop ticking a mapped one.
+  3. A connection change names each dropped type in one line, worded after the agreed Load-from-board sentence:
+     "Bug is not mapped on this connection, so it was unticked. A System Admin can add it in Organization."
+  4. Kept types compare ignoring case and take the level's spelling, as Load from board does.
+  5. Load from board replaces the ticks with the board types the level lists; a type ticked before but not on the
+     board is unticked, as Load from board works today.
+  6. A connector that uses no item types shows its line ("Item types are not used by Linear") in the form where the
+     type field would be, instead of hiding the field without a word.
+  7. That line names the connection's tracker kind, which the form knows from the connection.
+  8. The warning on a type on both levels carries an accessible name: the S1 sentence "{type} is on both levels".
+  9. Settings save as they type; with no type ticked on a typed connector they do not save and show
+     "Pick at least one type." The wizard keeps Next disabled.
 - S2's copy runs in one transaction by design; no test injects a failure halfway, because a fault-injection suite
   needs an infrastructure grant the project does not give per feature. Stated limit, from the S2 oracle review.
 - DESIGN landed ADR-274 as `docs/product/architecture/ADR-012.md` (nwdes's file name, as feature C's ADR-010 and

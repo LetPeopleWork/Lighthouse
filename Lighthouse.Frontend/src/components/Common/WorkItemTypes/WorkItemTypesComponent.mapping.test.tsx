@@ -1,0 +1,649 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { type ReactNode, useState } from "react";
+import { MemoryRouter } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { IBoardInformation } from "../../../models/Boards/BoardInformation";
+import type { IConnectionMapping } from "../../../models/Mapping/ConnectionMapping";
+import type { ITerminology } from "../../../models/Terminology";
+import {
+	type IWorkTrackingSystemConnection,
+	WorkTrackingSystemConnection,
+} from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import {
+	ApiServiceContext,
+	type IApiServiceContext,
+} from "../../../services/Api/ApiServiceContext";
+import type { IConnectionMappingService } from "../../../services/Api/ConnectionMappingService";
+import { TerminologyProvider } from "../../../services/TerminologyContext";
+import {
+	createMockApiServiceContext,
+	createMockLicensingService,
+	createMockPortfolioService,
+	createMockSuggestionService,
+	createMockTeamService,
+	createMockTerminologyService,
+} from "../../../tests/MockApiServiceProvider";
+import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
+import {
+	createMockProjectSettings,
+	createMockTeamSettings,
+} from "../../../tests/TestDataProvider";
+import GeneralSettingsComponent from "../BaseSettings/GeneralSettingsComponent";
+import CreateTeamWizard from "../CreateWizards/CreateTeamWizard";
+import ModifyProjectSettings from "../ProjectSettings/ModifyProjectSettings";
+import ModifyTeamSettings from "../Team/ModifyTeamSettings";
+import WorkItemTypesComponent from "./WorkItemTypesComponent";
+
+// Every person here is a System Admin, so a form that offered adding a type to anyone would offer it here.
+vi.mock("../../../hooks/useRbac", () => ({
+	useRbac: () => ({
+		isLoading: false,
+		isRbacEnabled: true,
+		isSystemAdmin: true,
+		canCreateTeam: true,
+		canCreatePortfolio: true,
+		isTeamAdmin: () => true,
+		isPortfolioAdmin: () => true,
+		summary: {
+			isRbacEnabled: true,
+			isSystemAdmin: true,
+			canCreateTeam: true,
+			canCreatePortfolio: true,
+			adminTeamIds: [],
+			adminPortfolioIds: [],
+		},
+	}),
+}));
+
+vi.mock("../../../hooks/useLicenseRestrictions", () => ({
+	useLicenseRestrictions: () => ({
+		status: "ready",
+		canCreateTeam: true,
+		canUpdateTeamData: true,
+		canCreatePortfolio: true,
+		canUpdatePortfolioData: true,
+		licenseStatus: null,
+		maxTeamsWithoutPremium: 3,
+		maxPortfoliosWithoutPremium: 1,
+	}),
+}));
+
+// ---------------------------------------------------------------------------------------------
+// The organization: its words, its connections and how each connection maps its types
+// ---------------------------------------------------------------------------------------------
+
+const NORTHWIND_JIRA = 1;
+const SECOND_JIRA = 2;
+const EMPTY_JIRA = 3;
+const LINEAR = 4;
+
+const FROM_THE_SQUAD_LEVEL = "From the Squad level on this connection";
+const FROM_THE_INITIATIVE_LEVEL =
+	"From the Initiative level on this connection";
+const SUB_TASK_NOT_MAPPED =
+	"Sub-task is not mapped on this connection. A System Admin can add it in Organization.";
+const PICK_AT_LEAST_ONE = "Pick at least one type.";
+const NOT_USED_BY_LINEAR = "Item types are not used by Linear";
+const COULD_NOT_LOAD = "Could not load the types. Your selection is kept.";
+
+const aMapping = (
+	connectionId: number,
+	teamTypes: string[],
+	portfolioTypes: { name: string; onBothLevels: boolean }[] = [],
+	usesItemTypes = true,
+): IConnectionMapping => ({
+	connectionId,
+	usesItemTypes,
+	version: `v-${connectionId}`,
+	levels: [
+		{
+			level: "Team",
+			unitCount: 2,
+			types: teamTypes.map((name) => ({ name, onBothLevels: false })),
+		},
+		{ level: "Portfolio", unitCount: 1, types: portfolioTypes },
+	],
+});
+
+/** Northwind Jira maps Story, Bug and Task to the Team level, and Epic, also on the other level, to the Portfolio level. */
+const theMappings: Record<number, IConnectionMapping> = {
+	[NORTHWIND_JIRA]: aMapping(
+		NORTHWIND_JIRA,
+		["Story", "Bug", "Task"],
+		[{ name: "Epic", onBothLevels: true }],
+	),
+	[SECOND_JIRA]: aMapping(SECOND_JIRA, ["Story"]),
+	[EMPTY_JIRA]: aMapping(EMPTY_JIRA, []),
+	[LINEAR]: aMapping(LINEAR, [], [], false),
+};
+
+const theMappingOf = (connectionId: number) =>
+	Promise.resolve(theMappings[connectionId]);
+
+const aMappingThatNeverArrives = () =>
+	new Promise<IConnectionMapping>(() => {});
+
+const aMappingThatFails = () =>
+	Promise.reject(new Error("the mapping could not be read"));
+
+const aJiraConnection = (
+	id: number,
+	name: string,
+	authenticationMethodKey = "jira.cloud",
+) =>
+	new WorkTrackingSystemConnection({
+		id,
+		name,
+		workTrackingSystem: "Jira",
+		options: [],
+		authenticationMethodKey,
+	});
+
+const northwindJira = () => aJiraConnection(NORTHWIND_JIRA, "Northwind Jira");
+
+const theWords = (): ITerminology[] =>
+	[
+		["team", "Team", "Squad"],
+		["teams", "Teams", "Squads"],
+		["portfolio", "Portfolio", "Initiative"],
+		["portfolios", "Portfolios", "Initiatives"],
+	].map(([key, defaultValue, value], index) => ({
+		id: index + 1,
+		key,
+		defaultValue,
+		description: key,
+		value,
+	}));
+
+const squadsAndInitiatives = () => [
+	{
+		level: "Team",
+		ordinal: 1,
+		unitSingular: "Squad",
+		unitPlural: "Squads",
+		itemSingular: "Work Item",
+		itemPlural: "Work Items",
+		unitCount: 2,
+	},
+	{
+		level: "Portfolio",
+		ordinal: 2,
+		unitSingular: "Initiative",
+		unitPlural: "Initiatives",
+		itemSingular: "Feature",
+		itemPlural: "Features",
+		unitCount: 1,
+	},
+];
+
+const aBoardAnswering = (workItemTypes: string[]): IBoardInformation => ({
+	dataRetrievalValue: "project = NW",
+	workItemTypes,
+	toDoStates: [],
+	doingStates: [],
+	doneStates: [],
+});
+
+// ---------------------------------------------------------------------------------------------
+// Steps
+// ---------------------------------------------------------------------------------------------
+
+interface TheApp {
+	getMapping?: IConnectionMappingService["getMapping"];
+	board?: IBoardInformation;
+}
+
+/** The services as the organization answers them; the mapping read answers as the scenario says. */
+const theServices = ({ getMapping = vi.fn(theMappingOf), board }: TheApp) => {
+	const terminologyService = createMockTerminologyService();
+	terminologyService.getAllTerminology = vi.fn().mockResolvedValue(theWords());
+	const suggestionService = createMockSuggestionService();
+	suggestionService.getWorkItemTypesForTeams = vi.fn().mockResolvedValue([]);
+	suggestionService.getWorkItemTypesForProjects = vi.fn().mockResolvedValue([]);
+	suggestionService.getStatesForProjects = vi
+		.fn()
+		.mockResolvedValue({ toDoStates: [], doingStates: [], doneStates: [] });
+	const licensingService = createMockLicensingService();
+	licensingService.getLicenseStatus = vi.fn().mockResolvedValue({
+		hasLicense: true,
+		isValid: true,
+		canUsePremiumFeatures: true,
+	});
+	const teamService = createMockTeamService();
+	teamService.getTeams = vi.fn().mockResolvedValue([]);
+	teamService.updateTeamData = vi.fn().mockResolvedValue(undefined);
+	teamService.getForecastFilterSchema = vi.fn().mockResolvedValue(null);
+	const portfolioService = createMockPortfolioService();
+	portfolioService.getPortfolios = vi.fn().mockResolvedValue([]);
+
+	const context: IApiServiceContext = createMockApiServiceContext({
+		terminologyService,
+		suggestionService,
+		licensingService,
+		teamService,
+		portfolioService,
+		wizardService: {
+			getBoards: vi.fn().mockResolvedValue([{ id: "7", name: "Northwind" }]),
+			getBoardInformation: vi
+				.fn()
+				.mockResolvedValue(board ?? aBoardAnswering([])),
+		} as unknown as IApiServiceContext["wizardService"],
+		levelService: {
+			getLevels: vi.fn().mockResolvedValue(squadsAndInitiatives()),
+		},
+		connectionMappingService: { getMapping },
+	});
+	return { context, getMapping };
+};
+
+const renderInTheApp = (app: TheApp, ui: ReactNode) => {
+	const services = theServices(app);
+	renderWithQueryClient(
+		<MemoryRouter>
+			<ApiServiceContext.Provider value={services.context}>
+				<TerminologyProvider>{ui}</TerminologyProvider>
+			</ApiServiceContext.Provider>
+		</MemoryRouter>,
+	);
+	return services;
+};
+
+/** A Squad's types on a connection, held the way a form holds them, so a tick or an untick shows. */
+const ASquadsTypes = ({
+	ticked,
+	connectionId,
+	onAdd,
+	onRemove,
+}: {
+	ticked: string[];
+	connectionId: number;
+	onAdd: (type: string) => void;
+	onRemove: (type: string) => void;
+}) => {
+	const [types, setTypes] = useState(ticked);
+	return (
+		<WorkItemTypesComponent
+			workItemTypes={types}
+			onAddWorkItemType={(type) => {
+				onAdd(type);
+				setTypes((current) => [...current, type]);
+			}}
+			onRemoveWorkItemType={(type) => {
+				onRemove(type);
+				setTypes((current) => current.filter((t) => t !== type));
+			}}
+			isForTeam={true}
+			connectionId={connectionId}
+		/>
+	);
+};
+
+const aSquadTicking = (
+	ticked: string[],
+	connectionId: number,
+	getMapping?: IConnectionMappingService["getMapping"],
+) => {
+	const onAdd = vi.fn();
+	const onRemove = vi.fn();
+	renderInTheApp(
+		{ getMapping },
+		<ASquadsTypes
+			ticked={ticked}
+			connectionId={connectionId}
+			onAdd={onAdd}
+			onRemove={onRemove}
+		/>,
+	);
+	return { onAdd, onRemove, user: userEvent.setup() };
+};
+
+const aSavedSquad = () => ({
+	...createMockTeamSettings(),
+	name: "Platform Squad",
+	workItemTypes: ["Story", "Bug"],
+	workTrackingSystemConnectionId: NORTHWIND_JIRA,
+	dataRetrievalValue: "project = NW",
+	dataRetrievalSchema: {
+		key: "jira.jql",
+		displayLabel: "JQL Query",
+		inputKind: "freetext" as const,
+		isRequired: true,
+		isWorkItemTypesRequired: true,
+		wizardHint: null,
+	},
+});
+
+const aSavedInitiative = () => ({
+	...createMockProjectSettings(),
+	name: "Checkout Initiative",
+	workItemTypes: ["Epic"],
+	workTrackingSystemConnectionId: NORTHWIND_JIRA,
+	dataRetrievalValue: "type = Epic",
+	dataRetrievalSchema: {
+		key: "jira.jql",
+		displayLabel: "JQL Query",
+		inputKind: "freetext" as const,
+		isRequired: true,
+		isWorkItemTypesRequired: true,
+		wizardHint: null,
+	},
+});
+
+const theSquadSettingsOn = (connections: IWorkTrackingSystemConnection[]) =>
+	renderInTheApp(
+		{},
+		<ModifyTeamSettings
+			title="Squad settings"
+			getWorkTrackingSystems={() => Promise.resolve(connections)}
+			getTeamSettings={() => Promise.resolve(aSavedSquad())}
+			saveTeamSettings={vi.fn().mockResolvedValue(undefined)}
+			validateTeamSettings={() => Promise.resolve(true)}
+		/>,
+	);
+
+const theInitiativeSettingsOn = (
+	connections: IWorkTrackingSystemConnection[],
+) =>
+	renderInTheApp(
+		{},
+		<ModifyProjectSettings
+			title="Initiative settings"
+			getWorkTrackingSystems={() => Promise.resolve(connections)}
+			getProjectSettings={() => Promise.resolve(aSavedInitiative())}
+			getAllTeams={() => Promise.resolve([])}
+			saveProjectSettings={vi.fn().mockResolvedValue(undefined)}
+			validateProjectSettings={() => Promise.resolve(true)}
+		/>,
+	);
+
+/** A System Admin starts creating a Squad, with every connection the scenario names to choose from. */
+const creatingASquad = (
+	connections: IWorkTrackingSystemConnection[],
+	board?: IBoardInformation,
+) => {
+	renderInTheApp(
+		{ board },
+		<CreateTeamWizard
+			getConnections={vi.fn().mockResolvedValue(connections)}
+			validateTeamSettings={vi.fn().mockResolvedValue(true)}
+			saveTeamSettings={vi.fn().mockResolvedValue(undefined)}
+			onCancel={vi.fn()}
+		/>,
+	);
+	return userEvent.setup();
+};
+
+type User = ReturnType<typeof userEvent.setup>;
+
+const choosesTheConnection = async (user: User, name: string) =>
+	user.click(await screen.findByRole("button", { name }));
+
+const loadsTheBoard = async (user: User) => {
+	await user.click(
+		await screen.findByRole("button", { name: "Select Jira Board" }),
+	);
+	const dialog = await screen.findByRole("dialog");
+	await user.click(await within(dialog).findByRole("combobox"));
+	await user.click(await screen.findByRole("option", { name: "Northwind" }));
+	const confirm = within(dialog).getByRole("button", { name: "Confirm" });
+	await waitFor(() => expect(confirm).toBeEnabled());
+	await user.click(confirm);
+};
+
+const goesBackToChoosingTheConnection = async (user: User) => {
+	await user.click(screen.getByRole("button", { name: "Back" }));
+	await user.click(await screen.findByRole("button", { name: "Back" }));
+};
+
+/** A Squad's types on Northwind Jira ticked from its board, on the Configure step of the create wizard. */
+const aSquadBeingCreatedWithStoryAndBugFromTheBoard = async (
+	connections: IWorkTrackingSystemConnection[],
+) => {
+	const user = creatingASquad(connections, aBoardAnswering(["Story", "Bug"]));
+	await choosesTheConnection(user, "Northwind Jira");
+	await loadsTheBoard(user);
+	await screen.findByRole("button", { name: "Next" });
+	return user;
+};
+
+// ---------------------------------------------------------------------------------------------
+// Assertions
+// ---------------------------------------------------------------------------------------------
+
+const theTypeCheckbox = (name: string) =>
+	screen.queryByRole("checkbox", { name });
+
+const theTypeCheckboxes = () => screen.queryAllByRole("checkbox");
+
+const expectTicked = (name: string, ticked: boolean, why: string) => {
+	const box = theTypeCheckbox(name);
+	expect(
+		box,
+		`WHAT: no checkbox for ${name}. WHY: ${why}. HOW: offer each type the connection maps to the unit's level as a checkbox.`,
+	).not.toBeNull();
+	if (ticked) {
+		expect(box, `WHAT: ${name} is not ticked. WHY: ${why}.`).toBeChecked();
+	} else {
+		expect(box, `WHAT: ${name} is ticked. WHY: ${why}.`).not.toBeChecked();
+	}
+};
+
+const expectNoCheckboxFor = (name: string, why: string) =>
+	expect(
+		theTypeCheckbox(name),
+		`WHAT: ${name} is offered as a checkbox. WHY: ${why}. HOW: offer only the types the connection maps to the unit's level.`,
+	).toBeNull();
+
+const expectNoWayToAddAType = () => {
+	expect(
+		screen.queryByRole("button", { name: /add/i }),
+		"WHAT: the form offers an add control. WHY: a unit only picks from what its connection maps; no one, System Admins included, adds a type there. HOW: remove the add control from unit forms.",
+	).toBeNull();
+	expect(
+		screen.queryByRole("textbox", { name: /type/i }),
+		"WHAT: the form offers a field to type a type's name. WHY: a unit only picks from what its connection maps. HOW: offer checkboxes only.",
+	).toBeNull();
+};
+
+const theWarningOn = (name: string) =>
+	theTypeCheckbox(name)
+		?.closest("label")
+		?.querySelector('[data-testid^="Warning"]') ?? null;
+
+afterEach(() => {
+	vi.restoreAllMocks();
+});
+
+// ---------------------------------------------------------------------------------------------
+// Scenarios
+// ---------------------------------------------------------------------------------------------
+
+describe("a Squad's settings offer the types its connection maps to the Squad level", () => {
+	it("shows the Squad level's types as checkboxes with the Squad's own ticked, no way to add one, and no connection field when only one connection exists", async () => {
+		const { getMapping } = theSquadSettingsOn([northwindJira()]);
+
+		expect(await screen.findByText(FROM_THE_SQUAD_LEVEL)).toBeVisible();
+		expectTicked("Story", true, "the Squad ticks Story");
+		expectTicked("Bug", true, "the Squad ticks Bug");
+		expectTicked(
+			"Task",
+			false,
+			"Task is mapped but the Squad does not tick it",
+		);
+		expectNoWayToAddAType();
+		expect(
+			screen.queryByRole("combobox", { name: "Select Work Tracking System" }),
+			"WHAT: the connection field shows with a single connection. WHY: with one connection there is nothing to choose. HOW: pick that connection and hide the field.",
+		).toBeNull();
+		expect(getMapping).toHaveBeenCalledWith(NORTHWIND_JIRA);
+	});
+
+	it("unticks a type the Squad no longer wants", async () => {
+		const { onRemove, user } = aSquadTicking(["Story", "Bug"], NORTHWIND_JIRA);
+
+		await user.click(await screen.findByRole("checkbox", { name: "Bug" }));
+
+		expectTicked("Bug", false, "the Squad unticked Bug");
+		expectTicked("Story", true, "unticking Bug leaves Story ticked");
+		expect(onRemove).toHaveBeenCalledWith("Bug");
+	});
+
+	it("asks for a pick when the connection maps nothing to the Squad level", async () => {
+		aSquadTicking([], EMPTY_JIRA);
+
+		expect(await screen.findByText(PICK_AT_LEAST_ONE)).toBeVisible();
+		expect(theTypeCheckboxes()).toEqual([]);
+		expectNoWayToAddAType();
+	});
+
+	it("says a Linear connection does not use item types, and offers none", async () => {
+		aSquadTicking([], LINEAR);
+
+		expect(await screen.findByText(NOT_USED_BY_LINEAR)).toBeVisible();
+		expect(theTypeCheckboxes()).toEqual([]);
+		expect(screen.queryByText(PICK_AT_LEAST_ONE)).toBeNull();
+		expectNoWayToAddAType();
+	});
+
+	it("shows the Squad's own types as read-only chips beside a spinner while the mapping is on its way", async () => {
+		aSquadTicking(["Story", "Bug"], NORTHWIND_JIRA, aMappingThatNeverArrives);
+
+		expect(await screen.findByText("Story")).toBeVisible();
+		expect(screen.getByText("Bug")).toBeVisible();
+		expect(screen.getByRole("progressbar")).toBeVisible();
+		expect(
+			theTypeCheckboxes(),
+			"WHAT: checkboxes show before the mapping arrived. WHY: nothing is known yet about what may be ticked. HOW: show the ticked types as read-only chips.",
+		).toEqual([]);
+		expect(
+			screen.queryByTestId("CancelIcon"),
+			"WHAT: a chip can be removed while loading. WHY: the chips are read-only until the mapping arrives.",
+		).toBeNull();
+		expectNoWayToAddAType();
+	});
+
+	it("keeps the Squad's selection and says so when the mapping cannot be loaded", async () => {
+		const { onAdd, onRemove } = aSquadTicking(
+			["Story", "Bug"],
+			NORTHWIND_JIRA,
+			aMappingThatFails,
+		);
+
+		expect(await screen.findByText(COULD_NOT_LOAD)).toBeVisible();
+		expect(screen.getByText("Story")).toBeVisible();
+		expect(screen.getByText("Bug")).toBeVisible();
+		expect(screen.queryByRole("progressbar")).toBeNull();
+		expect(
+			onRemove,
+			"WHAT: a failed load changed the selection. WHY: the stored selection must stay as it is. HOW: leave the ticked types untouched on failure.",
+		).not.toHaveBeenCalled();
+		expect(onAdd).not.toHaveBeenCalled();
+	});
+});
+
+describe("an Initiative's settings offer the types its connection maps to the Initiative level", () => {
+	it("warns on a type the connection also maps to the other level", async () => {
+		theInitiativeSettingsOn([northwindJira()]);
+
+		expect(await screen.findByText(FROM_THE_INITIATIVE_LEVEL)).toBeVisible();
+		expectTicked("Epic", true, "the Initiative ticks Epic");
+		expect(
+			theWarningOn("Epic"),
+			"WHAT: Epic carries no warning. WHY: the connection maps Epic to both levels, which is allowed but warned about. HOW: put the warning icon on a type on both levels.",
+		).not.toBeNull();
+		expectNoCheckboxFor(
+			"Story",
+			"Story is mapped to the Squad level, not the Initiative level",
+		);
+	});
+});
+
+describe("Load from board ticks only the types the connection maps", () => {
+	it("in a Squad's settings, ticks the mapped board type and names the one that is not mapped", async () => {
+		const onSettingsChange = vi.fn();
+		renderInTheApp(
+			{ board: aBoardAnswering(["Story", "Sub-task"]) },
+			<GeneralSettingsComponent
+				settings={aSavedSquad()}
+				onSettingsChange={onSettingsChange}
+				workTrackingSystems={[
+					northwindJira(),
+					aJiraConnection(SECOND_JIRA, "Second Jira"),
+				]}
+				selectedWorkTrackingSystem={northwindJira()}
+				showWorkTrackingSystemSelection={true}
+				settingsContext="team"
+			/>,
+		);
+		const user = userEvent.setup();
+
+		await loadsTheBoard(user);
+
+		expect(await screen.findByText(SUB_TASK_NOT_MAPPED)).toBeVisible();
+		const typesSet = onSettingsChange.mock.calls
+			.filter(([key]) => key === "workItemTypes")
+			.map(([, types]) => types as string[]);
+		expect(typesSet.at(-1)).toContain("Story");
+		expect(
+			typesSet.flat(),
+			"WHAT: Sub-task was ticked from the board. WHY: Sub-task is not mapped to the Squad level on this connection. HOW: tick only the board types the level lists.",
+		).not.toContain("Sub-task");
+	});
+
+	it("in the create wizard, ticks the mapped board type and names the one that is not mapped", async () => {
+		const user = creatingASquad(
+			[northwindJira(), aJiraConnection(SECOND_JIRA, "Second Jira")],
+			aBoardAnswering(["Story", "Sub-task"]),
+		);
+		await choosesTheConnection(user, "Northwind Jira");
+
+		await loadsTheBoard(user);
+
+		expect(await screen.findByText(SUB_TASK_NOT_MAPPED)).toBeVisible();
+		expectTicked("Story", true, "the board answers Story, which is mapped");
+		expectNoCheckboxFor(
+			"Sub-task",
+			"Sub-task is not mapped to the Squad level on this connection",
+		);
+	});
+});
+
+describe("changing a Squad's connection in the create wizard keeps what the new connection maps", () => {
+	it("keeps Story and names Bug as dropped when the new connection maps only Story", async () => {
+		const user = await aSquadBeingCreatedWithStoryAndBugFromTheBoard([
+			northwindJira(),
+			aJiraConnection(SECOND_JIRA, "Second Jira", "jira.scopedtoken"),
+		]);
+		await goesBackToChoosingTheConnection(user);
+
+		await choosesTheConnection(user, "Second Jira");
+
+		await screen.findByRole("button", { name: "Next" });
+		expectTicked("Story", true, "the new connection maps Story too");
+		expectNoCheckboxFor(
+			"Bug",
+			"the new connection does not map Bug to the Squad level",
+		);
+		expect(
+			screen.queryAllByText(/\bBug\b/).length,
+			"WHAT: Bug disappeared without a word. WHY: a type the new connection does not map is dropped, and the person must be told which. HOW: name each dropped type.",
+		).toBeGreaterThan(0);
+	});
+
+	it("asks for a pick and will not go on when the new connection maps nothing to the Squad level", async () => {
+		const user = await aSquadBeingCreatedWithStoryAndBugFromTheBoard([
+			northwindJira(),
+			aJiraConnection(EMPTY_JIRA, "Empty Jira", "jira.scopedtoken"),
+		]);
+		await goesBackToChoosingTheConnection(user);
+
+		await choosesTheConnection(user, "Empty Jira");
+
+		expect(await screen.findByText(PICK_AT_LEAST_ONE)).toBeVisible();
+		expect(
+			screen.getByRole("button", { name: "Next" }),
+			"WHAT: the wizard goes on with no type on a connector that uses types. WHY: a Squad with no type reads nothing. HOW: keep going on disabled until a type is picked.",
+		).toBeDisabled();
+	});
+});

@@ -1919,6 +1919,424 @@ A dialog that re-sends the old preview's versions and is refused again every tim
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P3
+
+```text
+A System Admin opens the settings of a Squad ticking Story and Bug on the only connection, which maps Story, Bug and Task to the Squad level
+```
+
+```text
+Story, Bug and Task are checkboxes under From the Squad level on this connection, Story and Bug ticked, Task not; no add control or type-name field; no connection field; the mapping of that connection is read
+```
+
+```text
+The Squad picks its types from what its connection maps and cannot add one, even as System Admin
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
+
+shows the Squad level\'s types as checkboxes with the Squad\'s own ticked\, no way to add one\, and no connection field when only one connection exists
+
+```text
+the checkboxes sit outside the group headed by the level sentence; an add control named without the word add
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A Squad ticking Story and Bug unticks Bug
+```
+
+```text
+Bug is unticked, Story stays ticked, the form is told Bug was removed
+```
+
+```text
+The Squad stops reading Bug
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
+
+unticks a type the Squad no longer wants
+
+```text
+an unticked mapped type can no longer be ticked again
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A Squad on a connection that maps nothing to the Squad level, with nothing ticked
+```
+
+```text
+Pick at least one type. shows, no checkbox, no add control
+```
+
+```text
+The Squad is told it must pick a type
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
+
+asks for a pick when the connection maps nothing to the Squad level
+
+```text
+the sentence shows but the parent form still saves
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A Squad on a Linear connection
+```
+
+```text
+Item types are not used by Linear shows; no checkbox, no pick request, no add control
+```
+
+```text
+A Linear Squad is not asked for types
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
+
+says a Linear connection does not use item types\, and offers none
+
+```text
+the Linear word hard-coded for any connector that uses no types
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A Squad ticking Story and Bug while the mapping read never answers
+```
+
+```text
+Story and Bug show as chips that cannot be removed, beside a spinner; no checkbox, no add control
+```
+
+```text
+The Squad sees its selection while the types load
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
+
+shows the Squad\'s own types as read\-only chips beside a spinner while the mapping is on its way
+
+```text
+the chips show another selection than the stored one
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A Squad ticking Story and Bug when the mapping read fails
+```
+
+```text
+Could not load the types. Your selection is kept. shows, Story and Bug still shown, no spinner, the selection is neither added to nor removed from
+```
+
+```text
+The Squad keeps its selection when the types cannot load
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
+
+keeps the Squad\'s selection and says so when the mapping cannot be loaded
+
+```text
+the selection is replaced wholesale through another settings change than add or remove
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+An Initiative ticking Epic opens its settings on the only connection, which maps Epic to both levels
+```
+
+```text
+Epic is a ticked checkbox under From the Initiative level on this connection with the warning icon; Story (Squad level only) is not offered
+```
+
+```text
+The Initiative sees which of its types sits on both levels
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
+
+warns on a type the connection also maps to the other level
+
+```text
+the warning icon carries no accessible name
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+In a Squad's settings a System Admin completes Load from board answering Story and Sub-task
+```
+
+```text
+Story is set as ticked, Sub-task never; Sub-task is not mapped on this connection. A System Admin can add it in Organization. shows
+```
+
+```text
+The board fills in only mapped types and names what is not mapped
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
+
+in a Squad\'s settings\, ticks the mapped board type and names the one that is not mapped
+
+```text
+Bug, ticked before, is kept or dropped (the design does not say which)
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+In the Squad create wizard a System Admin completes Load from board answering Story and Sub-task
+```
+
+```text
+On Configure Story is ticked, Sub-task is no checkbox, and the Sub-task note shows
+```
+
+```text
+Creating a Squad from a board ticks only mapped types
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
+
+in the create wizard\, ticks the mapped board type and names the one that is not mapped
+
+```text
+the note shows on another step than Configure
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+In the create wizard a Squad with Story and Bug from the board goes back and chooses a connection that maps only Story
+```
+
+```text
+Story stays ticked, Bug is no checkbox, and Bug is named on the page
+```
+
+```text
+A connection change keeps what still applies and says what was dropped
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
+
+keeps Story and names Bug as dropped when the new connection maps only Story
+
+```text
+Bug named in some wording other than a dropped note
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+In the create wizard the same Squad chooses a connection that maps nothing to the Squad level
+```
+
+```text
+Pick at least one type. shows and Next is disabled
+```
+
+```text
+The Squad cannot be created without a type on a connector that uses types
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
+
+asks for a pick and will not go on when the new connection maps nothing to the Squad level
+
+```text
+Create on the last step is still enabled if reached by another path
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Load from board on any board and level type lists of up to eight types, case variants included, and a board spelling a listed type in another case
+```
+
+```text
+Ticked equals the board types the level lists, in the level's spelling, ignoring case; named equals the rest; each board type in exactly one part
+```
+
+```text
+No unmapped type is ticked and none is lost
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/mappedTypes\.test\.ts
+
+L7\: ticks exactly the board types the level lists\, in the level\'s spelling even when the board spells one in another case\, and names every other board type once
+
+```text
+the order of ticked or named differs from the board's order
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+A connection change with Story and Bug ticked onto connections mapping all, only Story, and none
+```
+
+```text
+Kept Story and Bug with nothing dropped; kept Story dropped Bug; kept none dropped both
+```
+
+```text
+Changing connection keeps what the new connection maps and names the rest
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/mappedTypes\.test\.ts
+
+keeps the ticked types the new connection maps and names the others as dropped
+
+```text
+a ticked type spelled in another case than the new mapping is dropped
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

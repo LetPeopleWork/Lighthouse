@@ -2462,7 +2462,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/mappedTypes\.ts
 Create
 
 ```text
-pure rules: board types split into mapped and named, a connection change keeps the mapped ones and names the dropped
+pure rules: Load from board splits the board types into the ones the level lists (ticked, in the level's spelling) and the rest (named); a connection change keeps the ticked types the new connection lists on the level, comparing ignoring case and taking the level's spelling, and names the dropped
 ```
 
 Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.tsx
@@ -2470,7 +2470,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesCompo
 Extend
 
 ```text
-checkboxes of the types the connection maps to the unit level, untick only, warning on a type on both levels, loading and failure looks, Linear line
+every type the connection maps to the unit's level is a checkbox that ticks and unticks, under 'From the {Team} level on this connection'; no add control or free text for anyone; a type on both levels carries a warning icon whose accessible name is '{type} is on both levels'; one line per dropped type; 'Pick at least one type.' when a typed connector has nothing ticked; for a connector without item types only the line 'Item types are not used by {tracker kind}' (nameOfTracker); read-only chips with a spinner while loading; 'Could not load the types. Your selection is kept.' on failure
 ```
 
 Lighthouse\.Frontend\/src\/components\/Common\/BaseSettings\/GeneralSettingsComponent\.tsx
@@ -2478,7 +2478,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/BaseSettings\/GeneralSettingsComp
 Extend
 
 ```text
-Load from board ticks mapped types and names the others; connection field picked and hidden with one connection
+Load from board replaces the ticks with partitionBoardTypes' ticked types and names the others ('{type} is not mapped on this connection. A System Admin can add it in Organization.'); a board with no types keeps the ticks; connection field picked and hidden with one connection
 ```
 
 Lighthouse\.Frontend\/src\/hooks\/useCreateWizard\.ts
@@ -2486,7 +2486,7 @@ Lighthouse\.Frontend\/src\/hooks\/useCreateWizard\.ts
 Extend
 
 ```text
-board merge and connection change go through mappedTypes
+board merge goes through partitionBoardTypes; a connection change applies keepMappedTypes to the new connection's level list and holds the dropped types; Next stays disabled with no type on a typed connector (existing step check)
 ```
 
 Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/CreateWizardShell\.tsx
@@ -2494,7 +2494,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/CreateWizardShell\
 Extend
 
 ```text
-passes connection and level to the types and the dropped-type note
+always renders the types field, passing connection, level, tracker kind, whether the connector uses item types (showWorkItemTypes) and the dropped types, so a connector without item types shows its line instead of an absent field
 ```
 
 Lighthouse\.Frontend\/src\/components\/Common\/Team\/ModifyTeamSettings\.tsx
@@ -2502,7 +2502,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/Team\/ModifyTeamSettings\.tsx
 Extend
 
 ```text
-passes connection and the Team level
+always renders the types field (no longer hidden when isWorkItemTypesRequired is false), passing connection, the Team level, tracker kind, whether the connector uses item types and the dropped types from useModifySettings
 ```
 
 Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/ModifyProjectSettings\.tsx
@@ -2510,7 +2510,63 @@ Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/ModifyProjectSet
 Extend
 
 ```text
-passes connection and the Portfolio level
+always renders the types field (no longer hidden when isWorkItemTypesRequired is false), passing connection, the Portfolio level, tracker kind, whether the connector uses item types and the dropped types from useModifySettings
+```
+
+Lighthouse\.Frontend\/src\/hooks\/useModifySettings\.ts
+
+Extend
+
+```text
+the settings' connection change: after selecting the connection, reads its mapping through the shared connection-mapping query key, applies keepMappedTypes to the level's list, writes the kept types into workItemTypes and holds the dropped types; a late answer for a connection no longer selected is ignored; a failed read keeps the selection
+```
+
+Lighthouse\.Frontend\/src\/components\/Common\/Team\/ModifyTeamSettings\.test\.tsx
+
+Extend
+
+```text
+the Linear row asserting the types field is absent now asserts the not-used line
+```
+
+Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/ModifyProjectSettings\.test\.tsx
+
+Extend
+
+```text
+the Linear row asserting the types field is absent now asserts the not-used line
+```
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/CreateWizardShell\.test\.tsx
+
+Extend
+
+```text
+the row asserting the types field is hidden with showWorkItemTypes false now asserts the not-used line
+```
+
+Lighthouse\.Frontend\/src\/hooks\/useCreateWizard\.test\.ts
+
+Extend
+
+```text
+rows whose board merge or connection change now goes through the connection's mapping are updated to the mapped behaviour; rows it does not reach stay as they are
+```
+
+Lighthouse\.Frontend\/src\/components\/Common\/BaseSettings\/GeneralSettingsComponent\.test\.tsx
+
+Extend
+
+```text
+rows whose board merge or connection change now goes through the connection's mapping are updated to the mapped behaviour; rows it does not reach stay as they are
+```
+
+Lighthouse\.Frontend\/src\/hooks\/useModifySettings\.test\.ts
+
+Extend
+
+```text
+rows whose board merge or connection change now goes through the connection's mapping are updated to the mapped behaviour; rows it does not reach stay as they are
 ```
 
 Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
@@ -2533,15 +2589,15 @@ None.
 #### Public oracle
 
 ```text
-Render the Team settings and the Team create wizard (and the Portfolio settings) with a ConnectionMappingService answering for a Jira connection Team level Story, Bug, Task with Epic flagged onBothLevels on the Portfolio level, a unit ticking Story and Bug; untick Bug; complete Load from board answering Story, Sub-task; change the connection to one mapping Story only, then to one mapping nothing on the Team level; a Linear connection; a single configured connection; a service that never answers and one that fails.
+Render the Team settings, the Portfolio settings and the Team create wizard with a ConnectionMappingService answering for a Jira connection Team level Story, Bug, Task, with Epic flagged onBothLevels on the Portfolio level, a unit ticking Story and Bug; untick Bug and tick it again; complete Load from board answering Story, Sub-task (with Bug ticked before); in the wizard and in the Team settings change the connection to one whose Team level lists 'story' only, then to one mapping nothing on the Team level; a Linear connection; a single configured connection; a service that never answers and one that fails.
 ```
 
 ```text
-Checkboxes Story, Bug, Task under From the Team level on this connection, Story and Bug ticked, no add control for anyone including a System Admin; Bug unticks; Load from board ticks Story and shows Sub-task is not mapped on this connection. A System Admin can add it in Organization.; the first connection change keeps Story and names Bug as dropped; the second shows Pick at least one type. with Save disabled; Epic shows the warning on the Portfolio form; Linear reads Item types are not used by Linear; with one connection the field is not shown and that connection is used; while loading the ticked types show as read-only chips with a spinner; on failure Could not load the types. Your selection is kept. and the selection is unchanged.
+Checkboxes Story, Bug, Task under From the Team level on this connection, Story and Bug ticked, no add control or free-text field for anyone including a System Admin; Bug unticks and ticks again; Load from board leaves Story the only ticked type (Bug unticked) and shows 'Sub-task is not mapped on this connection. A System Admin can add it in Organization.'; the first connection change, in the wizard and in the settings, keeps Story spelled as the level spells it and shows 'Bug is not mapped on this connection, so it was unticked. A System Admin can add it in Organization.'; the second shows 'Pick at least one type.', the settings save nothing and the wizard's Next is disabled; on the Portfolio form Epic carries a warning whose accessible name is 'Epic is on both levels'; a Linear connection shows 'Item types are not used by Linear' where the types would be; with one connection the field is not shown and that connection is used; while loading the ticked types show as read-only chips with a spinner; on failure 'Could not load the types. Your selection is kept.' and the selection is unchanged.
 ```
 
 ```text
-An add or free-text field in a unit form; a board type not mapped being ticked; a dropped type kept silently; Save enabled with no type on a typed connector; the selection cleared on a load failure.
+An add or free-text field in a unit form; a mapped type that cannot be ticked again; a board type not mapped being ticked, or a type ticked before Load from board kept when the board does not list it; a dropped type kept silently or a kept type lost over a case difference; the connection change applied in the wizard only; Save or Next possible with no type on a typed connector; the Linear form without its line; a both-levels warning without its accessible name; the selection cleared on a load failure.
 ```
 
 ##### Promises
@@ -2570,7 +2626,33 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/CreateWizar
 
 ##### Decisions
 
-None.
+```text
+A unit's connection can change in the create wizard and in the Team and Portfolio settings, and the same rule applies in all three: keepMappedTypes over the new connection's level list. The wizard state is owned by useCreateWizard, the settings state by useModifySettings; each applies the rule to the types it owns and holds the dropped types, which the form passes to WorkItemTypesComponent. useModifySettings reads the new mapping through the connection-mapping query key useConnectionMapping uses, so both share one cached read; it applies the answer only while that connection is still selected, and a failed read leaves the ticks unchanged (the types field shows its failure line).
+```
+
+```text
+Every type the connection maps to the unit's level is a checkbox that can be ticked and unticked. M4 (no Add, for anyone) means no type from outside the mapping and no free-text field; it does not stop ticking a mapped type.
+```
+
+```text
+Copy: a connection change shows one line per dropped type, worded after the Load-from-board line: '{type} is not mapped on this connection, so it was unticked. A System Admin can add it in Organization.' Load from board names each board type the level does not list with '{type} is not mapped on this connection. A System Admin can add it in Organization.'
+```
+
+```text
+Load from board replaces the ticks with the board types the level lists (partitionBoardTypes' ticked, in the level's spelling); a type ticked before but not on the board is unticked, as Load from board works today. A board that lists no types leaves the ticks unchanged, as today.
+```
+
+```text
+A connector that uses no item types (dataRetrievalSchema.isWorkItemTypesRequired false, the signal the forms use today) shows its line where the types field would be: ModifyTeamSettings and ModifyProjectSettings stop hiding WorkItemTypesComponent behind that flag, and CreateWizardShell renders it with showWorkItemTypes as its uses-item-types input instead of omitting it. The line names the connection's tracker kind through nameOfTracker: 'Item types are not used by {tracker}', e.g. 'Item types are not used by Linear'.
+```
+
+```text
+The warning icon on a type on both levels carries the accessible name '{type} is on both levels', the start of the S1 sentence.
+```
+
+```text
+With no type ticked on a typed connector, WorkItemTypesComponent shows 'Pick at least one type.'; the settings do not save because teamAutoSaveBlockers and portfolioAutoSaveBlockers already block autosave on an empty type list (reused unchanged, their listed reason keeps its existing wording), and the wizard keeps Next disabled through its existing step check in useCreateWizard.
+```
 
 ##### Constraints
 
@@ -2578,7 +2660,185 @@ None.
 
 ##### Reuse
 
-None.
+nameOfTracker
+
+Lighthouse\.Frontend\/src\/components\/Common\/ConnectionDefault\/parentSources\.ts\:141
+
+Reuse
+
+```text
+already writes a tracker kind as a person reads it ('Azure DevOps'); the not-used line needs exactly that
+```
+
+teamAutoSaveBlockers
+
+Lighthouse\.Frontend\/src\/components\/Common\/Team\/teamAutoSaveBlockers\.ts\:11
+
+Reuse
+
+```text
+already blocks a Team's autosave on an empty type list for a typed connector
+```
+
+portfolioAutoSaveBlockers
+
+Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/portfolioAutoSaveBlockers\.ts\:10
+
+Reuse
+
+```text
+already blocks a Portfolio's autosave on an empty type list for a typed connector
+```
+
+handleWorkTrackingSystemChange
+
+Lighthouse\.Frontend\/src\/hooks\/useModifySettings\.ts\:513
+
+Extend
+
+```text
+the one place the settings' connection changes; it gains the keep-mapped step instead of a second handler in each settings component
+```
+
+keepMappedTypes
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/mappedTypes\.ts\:18
+
+Reuse
+
+```text
+the single rule for a connection change, used by both useCreateWizard and useModifySettings
+```
+
+WorkItemTypesComponent
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.tsx\:17
+
+Extend
+
+```text
+the existing owner of a unit's types field in every form; it reads the S1 useConnectionMapping and turns into checkboxes
+```
+
+mergedWith
+
+Lighthouse\.Frontend\/src\/hooks\/useCreateWizard\.ts\:64
+
+Extend
+
+```text
+the wizard's board merge; its type part goes through partitionBoardTypes
+```
+
+GeneralSettingsComponent
+
+Lighthouse\.Frontend\/src\/components\/Common\/BaseSettings\/GeneralSettingsComponent\.tsx\:64
+
+Extend
+
+```text
+existing owner of the settings' Load from board and connection field
+```
+
+CreateWizardShell
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/CreateWizardShell\.tsx\:248
+
+Extend
+
+```text
+existing owner of the wizard's types field placement
+```
+
+ModifyTeamSettings
+
+Lighthouse\.Frontend\/src\/components\/Common\/Team\/ModifyTeamSettings\.tsx\:168
+
+Extend
+
+```text
+existing owner of the Team form's types field placement
+```
+
+ModifyProjectSettings
+
+Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/ModifyProjectSettings\.tsx\:188
+
+Extend
+
+```text
+existing owner of the Portfolio form's types field placement
+```
+
+partitionBoardTypes
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/mappedTypes\.ts\:14
+
+CreateNew
+
+```text
+no function decides which board or kept types a level lists; GeneralSettingsComponent and useCreateWizard take board types as given today
+```
+
+ModifyTeamSettings
+
+Lighthouse\.Frontend\/src\/components\/Common\/Team\/ModifyTeamSettings\.test\.tsx\:1
+
+Extend
+
+```text
+existing test class of the extended unit; its affected rows move to the mapped behaviour in place
+```
+
+ModifyProjectSettings
+
+Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/ModifyProjectSettings\.test\.tsx\:1
+
+Extend
+
+```text
+existing test class of the extended unit; its affected rows move to the mapped behaviour in place
+```
+
+CreateWizardShell
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/CreateWizardShell\.test\.tsx\:1
+
+Extend
+
+```text
+existing test class of the extended unit; its affected rows move to the mapped behaviour in place
+```
+
+useCreateWizard
+
+Lighthouse\.Frontend\/src\/hooks\/useCreateWizard\.test\.ts\:1
+
+Extend
+
+```text
+existing test class of the extended unit; its affected rows move to the mapped behaviour in place
+```
+
+GeneralSettingsComponent
+
+Lighthouse\.Frontend\/src\/components\/Common\/BaseSettings\/GeneralSettingsComponent\.test\.tsx\:1
+
+Extend
+
+```text
+existing test class of the extended unit; its affected rows move to the mapped behaviour in place
+```
+
+useModifySettings
+
+Lighthouse\.Frontend\/src\/hooks\/useModifySettings\.test\.ts\:1
+
+Extend
+
+```text
+existing test class of the extended unit; its affected rows move to the mapped behaviour in place
+```
 
 ##### Impact
 
@@ -2652,6 +2912,96 @@ Changed
 Extended: passes connection and the Portfolio level; every caller of the changed members is in this slice
 ```
 
+implementation
+
+Lighthouse\.Frontend\/src\/hooks\/useModifySettings\.ts\:513
+
+Changed
+
+```text
+Extended: the connection change keeps the mapped types and holds the dropped; its callers ModifyTeamSettings and ModifyProjectSettings are in this slice
+```
+
+test
+
+Lighthouse\.Frontend\/src\/components\/Common\/Team\/ModifyTeamSettings\.test\.tsx\:1
+
+Changed
+
+```text
+existing rows reached by the mapped types field or the mapped merge and connection change are updated; others unchanged
+```
+
+test
+
+Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/ModifyProjectSettings\.test\.tsx\:1
+
+Changed
+
+```text
+existing rows reached by the mapped types field or the mapped merge and connection change are updated; others unchanged
+```
+
+test
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/CreateWizardShell\.test\.tsx\:1
+
+Changed
+
+```text
+existing rows reached by the mapped types field or the mapped merge and connection change are updated; others unchanged
+```
+
+test
+
+Lighthouse\.Frontend\/src\/hooks\/useCreateWizard\.test\.ts\:1
+
+Changed
+
+```text
+existing rows reached by the mapped types field or the mapped merge and connection change are updated; others unchanged
+```
+
+test
+
+Lighthouse\.Frontend\/src\/components\/Common\/BaseSettings\/GeneralSettingsComponent\.test\.tsx\:1
+
+Changed
+
+```text
+existing rows reached by the mapped types field or the mapped merge and connection change are updated; others unchanged
+```
+
+test
+
+Lighthouse\.Frontend\/src\/hooks\/useModifySettings\.test\.ts\:1
+
+Changed
+
+```text
+existing rows reached by the mapped types field or the mapped merge and connection change are updated; others unchanged
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/components\/Common\/Team\/teamAutoSaveBlockers\.ts\:11
+
+UnchangedCompatible
+
+```text
+reused unchanged to hold the save with no type ticked
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/portfolioAutoSaveBlockers\.ts\:10
+
+UnchangedCompatible
+
+```text
+reused unchanged to hold the save with no type ticked
+```
+
 ##### Agreement
 
 GET api\/latest\/connection\-mappings\/\{connectionId\} wire shape \(ConnectionMappingDto\)
@@ -2684,12 +3034,6 @@ contract_tests
 
 ```text
 No new route or shape: S3 consumes the S1 read covered by ConnectionMappingWireContractTest and the feature A refusal covered by UnmappedItemTypeWireContractTest.
-```
-
-reuse
-
-```text
-Per target: WorkItemTypesComponent and mergedWith carry reuse rows; GeneralSettingsComponent, CreateWizardShell, ModifyTeamSettings and ModifyProjectSettings are the existing owners of the unit forms, extended in place to pass the connection and level; mappedTypes.ts is new because no function decides which board or kept types a level lists (GeneralSettingsComponent and useCreateWizard take board types as given today); the read is the S1 useConnectionMapping hook.
 ```
 
 ##### Boundaries
@@ -2760,6 +3104,60 @@ ticking a type the level does not list, or losing a board type from both parts
 
 None.
 
+###### L8
+
+```text
+A connection change partitions the ticked types: kept equals the ticked types the new connection's level lists, compared ignoring case and spelled as the level spells them; dropped equals the other ticked types in their own spelling; together they are all ticked types, each once.
+```
+
+Algebraic
+
+Application
+
+keepMappedTypes
+
+###### Treatment
+
+Broad
+
+###### Generator
+
+```text
+fast-check arrays of type names from a pool of 8 with case variants for the ticked types and the level list
+```
+
+0 to 8 names each
+
+fast\-check default random seed\, printed and replayable
+
+###### Must include
+
+```text
+a ticked type differing from a listed one only in case
+```
+
+```text
+a level list that lists none of the ticked types
+```
+
+None.
+
+```text
+fast-check built-in shrinking
+```
+
+```text
+a reference partition with toLowerCase comparison that looks the level spelling up in the level list
+```
+
+```text
+keeping a type the level does not list, dropping one it lists in another case, keeping the ticked spelling instead of the level's, or losing a ticked type from both parts
+```
+
+###### Evidence
+
+None.
+
 ##### Refuted
 
 None.
@@ -2782,7 +3180,57 @@ None.
 
 ##### Risks
 
-None.
+###### Y8
+
+Stressor
+
+```text
+assumption negated: the mapping answer for a connection change arrives before the person changes the connection again
+```
+
+```text
+the ticks follow the connection currently selected
+```
+
+```text
+the dropped line appears once the answer lands
+```
+
+```text
+a late answer for an earlier connection rewriting the ticks
+```
+
+```text
+useModifySettings and useCreateWizard apply an answer only while its connection is still selected
+```
+
+useModifySettings
+
+###### Y9
+
+Stressor
+
+```text
+assumption negated: the list reason in the blockers uses the form's verbs
+```
+
+```text
+no save with no type on a typed connector
+```
+
+```text
+the existing blocker reason keeps the word Add beside a field without an add control
+```
+
+```text
+a save with no type
+```
+
+```text
+wording of the reused blocker reason left for the maintainer's end-of-feature AFK revisit
+```
+
+maintainer
 
 ##### Architectural tests
 

@@ -1023,6 +1023,194 @@
 "stimulus": "F649",
 "user_result": "F651"
 }
+],
+"S3": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F658",
+"test": "shows the Squad level's types as checkboxes with the Squad's own ticked, no way to add one, and no connection field when only one connection exists",
+"test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
+},
+"expected": "F656",
+"stimulus": "F655",
+"user_result": "F657"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F662",
+"test": "unticks a type the Squad no longer wants",
+"test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
+},
+"expected": "F660",
+"stimulus": "F659",
+"user_result": "F661"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F666",
+"test": "asks for a pick when the connection maps nothing to the Squad level",
+"test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
+},
+"expected": "F664",
+"stimulus": "F663",
+"user_result": "F665"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F670",
+"test": "says a Linear connection does not use item types, and offers none",
+"test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
+},
+"expected": "F668",
+"stimulus": "F667",
+"user_result": "F669"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F674",
+"test": "shows the Squad's own types as read-only chips beside a spinner while the mapping is on its way",
+"test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
+},
+"expected": "F672",
+"stimulus": "F671",
+"user_result": "F673"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F678",
+"test": "keeps the Squad's selection and says so when the mapping cannot be loaded",
+"test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
+},
+"expected": "F676",
+"stimulus": "F675",
+"user_result": "F677"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F682",
+"test": "warns on a type the connection also maps to the other level",
+"test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
+},
+"expected": "F680",
+"stimulus": "F679",
+"user_result": "F681"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F686",
+"test": "in a Squad's settings, ticks the mapped board type and names the one that is not mapped",
+"test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
+},
+"expected": "F684",
+"stimulus": "F683",
+"user_result": "F685"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F690",
+"test": "in the create wizard, ticks the mapped board type and names the one that is not mapped",
+"test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
+},
+"expected": "F688",
+"stimulus": "F687",
+"user_result": "F689"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F694",
+"test": "keeps Story and names Bug as dropped when the new connection maps only Story",
+"test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
+},
+"expected": "F692",
+"stimulus": "F691",
+"user_result": "F693"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F698",
+"test": "asks for a pick and will not go on when the new connection maps nothing to the Squad level",
+"test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx"
+},
+"expected": "F696",
+"stimulus": "F695",
+"user_result": "F697"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7",
+"L7/F287"
+],
+"still_passes_if": "F702",
+"test": "L7: ticks exactly the board types the level lists, in the level's spelling even when the board spells one in another case, and names every other board type once",
+"test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/mappedTypes.test.ts"
+},
+"expected": "F700",
+"stimulus": "F699",
+"user_result": "F701"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F706",
+"test": "keeps the ticked types the new connection maps and names the others as dropped",
+"test_path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/mappedTypes.test.ts"
+},
+"expected": "F704",
+"stimulus": "F703",
+"user_result": "F705"
+}
 ]
 },
 "counters": {
@@ -1030,14 +1218,14 @@
 "C": 1,
 "D": 15,
 "E": 21,
-"F": 654,
+"F": 759,
 "K": 7,
-"L": 7,
+"L": 8,
 "N": 4,
 "P": 4,
 "S": 4,
 "T": 4,
-"Y": 7
+"Y": 9
 },
 "design": {
 "adrs": [
@@ -2421,12 +2609,12 @@
 ]
 },
 "public_oracle": {
-"expected": "F270",
-"falsifier": "F271",
+"expected": "F719",
+"falsifier": "F720",
 "promises": [
 "P3"
 ],
-"stimulus": "F269"
+"stimulus": "F718"
 },
 "records": {
 "agreement": [
@@ -2444,6 +2632,15 @@
 "party": "Producer",
 "reason": "F282"
 }
+],
+"decisions": [
+"F721",
+"F722",
+"F723",
+"F724",
+"F725",
+"F726",
+"F727"
 ],
 "impact": [
 {
@@ -2487,6 +2684,60 @@
 "kind": "implementation",
 "locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.tsx:1",
 "reason": "F280"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/hooks/useModifySettings.ts:513",
+"reason": "F741"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.test.tsx:1",
+"reason": "F742"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.test.tsx:1",
+"reason": "F742"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.test.tsx:1",
+"reason": "F742"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/hooks/useCreateWizard.test.ts:1",
+"reason": "F742"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/components/Common/BaseSettings/GeneralSettingsComponent.test.tsx:1",
+"reason": "F742"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/hooks/useModifySettings.test.ts:1",
+"reason": "F742"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/components/Common/Team/teamAutoSaveBlockers.ts:11",
+"reason": "F743"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/portfolioAutoSaveBlockers.ts:10",
+"reason": "F743"
 }
 ],
 "laws": [
@@ -2510,16 +2761,166 @@
 "independent_observation": "F289",
 "kind": "Broad"
 }
+},
+{
+"id": "L8",
+"kind": "Algebraic",
+"layer": "Application",
+"owner": "keepMappedTypes",
+"statement": "F744",
+"treatment": {
+"falsifier": "F749",
+"generator": {
+"domain": "F745",
+"must_include": [
+"F746",
+"F747"
+],
+"seed_policy": "fast-check default random seed, printed and replayable",
+"shrinking": "F288",
+"size_bound": "0 to 8 names each"
+},
+"independent_observation": "F748",
+"kind": "Broad"
+}
 }
 ],
 "not_applicable": [
 {
 "analysis": "contract_tests",
 "reason": "F283"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/components/Common/ConnectionDefault/parentSources.ts:141",
+"reason": "F728",
+"symbol": "nameOfTracker"
 },
 {
-"analysis": "reuse",
-"reason": "F284"
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/components/Common/Team/teamAutoSaveBlockers.ts:11",
+"reason": "F729",
+"symbol": "teamAutoSaveBlockers"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/portfolioAutoSaveBlockers.ts:10",
+"reason": "F730",
+"symbol": "portfolioAutoSaveBlockers"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/hooks/useModifySettings.ts:513",
+"reason": "F731",
+"symbol": "handleWorkTrackingSystemChange"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/mappedTypes.ts:18",
+"reason": "F732",
+"symbol": "keepMappedTypes"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.tsx:17",
+"reason": "F733",
+"symbol": "WorkItemTypesComponent"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/hooks/useCreateWizard.ts:64",
+"reason": "F734",
+"symbol": "mergedWith"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/BaseSettings/GeneralSettingsComponent.tsx:64",
+"reason": "F735",
+"symbol": "GeneralSettingsComponent"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx:248",
+"reason": "F736",
+"symbol": "CreateWizardShell"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.tsx:168",
+"reason": "F737",
+"symbol": "ModifyTeamSettings"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.tsx:188",
+"reason": "F738",
+"symbol": "ModifyProjectSettings"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/mappedTypes.ts:14",
+"reason": "F739",
+"symbol": "partitionBoardTypes"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.test.tsx:1",
+"reason": "F740",
+"symbol": "ModifyTeamSettings"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.test.tsx:1",
+"reason": "F740",
+"symbol": "ModifyProjectSettings"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.test.tsx:1",
+"reason": "F740",
+"symbol": "CreateWizardShell"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/hooks/useCreateWizard.test.ts:1",
+"reason": "F740",
+"symbol": "useCreateWizard"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/BaseSettings/GeneralSettingsComponent.test.tsx:1",
+"reason": "F740",
+"symbol": "GeneralSettingsComponent"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/hooks/useModifySettings.test.ts:1",
+"reason": "F740",
+"symbol": "useModifySettings"
+}
+],
+"risks": [
+{
+"allowed": "F752",
+"forbidden": "F753",
+"id": "Y8",
+"kind": "Stressor",
+"owner": "useModifySettings",
+"preserved": "F751",
+"residue": "F754",
+"source": "F750"
+},
+{
+"allowed": "F757",
+"forbidden": "F758",
+"id": "Y9",
+"kind": "Stressor",
+"owner": "maintainer",
+"preserved": "F756",
+"residue": "F759",
+"source": "F755"
 }
 ]
 },
@@ -2530,37 +2931,72 @@
 {
 "change": "Create",
 "path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/mappedTypes.ts",
-"reason": "F262"
+"reason": "F707"
 },
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.tsx",
-"reason": "F263"
+"reason": "F708"
 },
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/components/Common/BaseSettings/GeneralSettingsComponent.tsx",
-"reason": "F264"
+"reason": "F709"
 },
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/hooks/useCreateWizard.ts",
-"reason": "F265"
+"reason": "F710"
 },
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx",
-"reason": "F266"
+"reason": "F711"
 },
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.tsx",
-"reason": "F267"
+"reason": "F712"
 },
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.tsx",
-"reason": "F268"
+"reason": "F713"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/useModifySettings.ts",
+"reason": "F714"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.test.tsx",
+"reason": "F715"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.test.tsx",
+"reason": "F715"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.test.tsx",
+"reason": "F716"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/useCreateWizard.test.ts",
+"reason": "F717"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/BaseSettings/GeneralSettingsComponent.test.tsx",
+"reason": "F717"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/useModifySettings.test.ts",
+"reason": "F717"
 }
 ],
 "verification": [
@@ -3002,17 +3438,7 @@
 "F26": "Domain events: no new event. After commit, a removal or copy that narrowed or respelled units publishes the existing ConnectionFetchShapeChanged(ConnectionId, TeamIds, PortfolioIds) from Modules/OrganisationSetup/Contracts with exactly those units; Work Items reacts through the existing ConnectionFetchShapeChangedUpdateTriggerHandler, which triggers a refresh of each, Teams first; the Team and Portfolio updaters keep a unit marked needs-item-types without fetching, as today. An add changes no unit and publishes nothing. ADR-274 rules 7 and 8 named a ConnectionItemTypesChanged event; the existing event replaces it, since it already means the fetch of these units changed and already has its one reactor. Rejected: a new ConnectionItemTypesChanged (no consumer reads Added or Removed; a second event and handler for the same refresh).",
 "F260": "The mapping read and the admin write refusals keep their shape for the frontend and the separately released Lighthouse-Clients (slice 14)",
 "F261": "Real host answer of GET, POST types and POST removals: JSON field names, enum strings, 409 item-type-already-on-level, 409 mapping-changed-meanwhile, 400 connector-uses-no-item-types and 403 for a non-admin write",
-"F262": "pure rules: board types split into mapped and named, a connection change keeps the mapped ones and names the dropped",
-"F263": "checkboxes of the types the connection maps to the unit level, untick only, warning on a type on both levels, loading and failure looks, Linear line",
-"F264": "Load from board ticks mapped types and names the others; connection field picked and hidden with one connection",
-"F265": "board merge and connection change go through mappedTypes",
-"F266": "passes connection and level to the types and the dropped-type note",
-"F267": "passes connection and the Team level",
-"F268": "passes connection and the Portfolio level",
-"F269": "Render the Team settings and the Team create wizard (and the Portfolio settings) with a ConnectionMappingService answering for a Jira connection Team level Story, Bug, Task with Epic flagged onBothLevels on the Portfolio level, a unit ticking Story and Bug; untick Bug; complete Load from board answering Story, Sub-task; change the connection to one mapping Story only, then to one mapping nothing on the Team level; a Linear connection; a single configured connection; a service that never answers and one that fails.",
 "F27": "The count in {n} {Teams} on this connection could read it comes from IUnitReader.TeamCountsByConnection and PortfolioCountsByConnection (Reuse), answered per level as unitCount; the readers named before a removal come from IUnitReader.TeamsStoredOnConnection and PortfoliosStoredOnConnection filtered by ConnectionMapping.NarrowedSubset, the same decision the write applies, so the preview and the write name the same units.",
-"F270": "Checkboxes Story, Bug, Task under From the Team level on this connection, Story and Bug ticked, no add control for anyone including a System Admin; Bug unticks; Load from board ticks Story and shows Sub-task is not mapped on this connection. A System Admin can add it in Organization.; the first connection change keeps Story and names Bug as dropped; the second shows Pick at least one type. with Save disabled; Epic shows the warning on the Portfolio form; Linear reads Item types are not used by Linear; with one connection the field is not shown and that connection is used; while loading the ticked types show as read-only chips with a spinner; on failure Could not load the types. Your selection is kept. and the selection is unchanged.",
-"F271": "An add or free-text field in a unit form; a board type not mapped being ticked; a dropped type kept silently; Save enabled with no type on a typed connector; the selection cleared on a load failure.",
 "F272": "L1 file layout, one decision per touched file. hooks/useCreateWizard.ts holds WizardEntityType, WizardDtoBase and UseCreateWizardOptions, not variants of one sum type: split-now, moving WizardEntityType to models/Wizard/WizardEntityType.ts and WizardDtoBase to models/Wizard/WizardDtoBase.ts and updating importers, leaving the hook with its options type, in a separate refactor commit before the board-merge change it eases. mappedTypes.ts: not-applicable, new. WorkItemTypesComponent.tsx, GeneralSettingsComponent.tsx, CreateWizardShell.tsx, ModifyTeamSettings.tsx, ModifyProjectSettings.tsx: not-applicable, each holds one component with its props type.",
 "F273": "Every wizard step, merge of board information and DTO sent unchanged",
 "F274": "New file: pure rules: board types split into mapped and named, a connection change keeps the mapped ones and names the dropped",
@@ -3026,7 +3452,6 @@
 "F281": "Reads the S1 shape unchanged",
 "F282": "Feature A refusal kept; the forms no longer send unmapped types",
 "F283": "No new route or shape: S3 consumes the S1 read covered by ConnectionMappingWireContractTest and the feature A refusal covered by UnmappedItemTypeWireContractTest.",
-"F284": "Per target: WorkItemTypesComponent and mergedWith carry reuse rows; GeneralSettingsComponent, CreateWizardShell, ModifyTeamSettings and ModifyProjectSettings are the existing owners of the unit forms, extended in place to pass the connection and level; mappedTypes.ts is new because no function decides which board or kept types a level lists (GeneralSettingsComponent and useCreateWizard take board types as given today); the read is the S1 useConnectionMapping hook.",
 "F285": "Load from board partitions the board types: ticked equals board types the level lists (list spelling, ignoring case) and named equals the rest; together they are all board types, each once.",
 "F286": "fast-check arrays of type names from a pool of 8 with case variants for the board and the level list",
 "F287": "a board type differing from a listed one only in case",
@@ -3400,17 +3825,122 @@
 "F652": "A dialog that re-sends the old preview's versions and is refused again every time",
 "F653": "Each sub-tab of Connection mapping is named after the connection's name, as on System → Connections, also for a connection that has an address (amended P1; this replaces the naming part of E1).",
 "F654": "Oracle sees the tab names for one Jira and one Linear connection; it does not see a CSV or ServiceNow connection.",
+"F655": "A System Admin opens the settings of a Squad ticking Story and Bug on the only connection, which maps Story, Bug and Task to the Squad level",
+"F656": "Story, Bug and Task are checkboxes under From the Squad level on this connection, Story and Bug ticked, Task not; no add control or type-name field; no connection field; the mapping of that connection is read",
+"F657": "The Squad picks its types from what its connection maps and cannot add one, even as System Admin",
+"F658": "the checkboxes sit outside the group headed by the level sentence; an add control named without the word add",
+"F659": "A Squad ticking Story and Bug unticks Bug",
 "F66": "A unit subset as the unit settings read answers it (workItemTypes, needsItemTypes)",
+"F660": "Bug is unticked, Story stays ticked, the form is told Bug was removed",
+"F661": "The Squad stops reading Bug",
+"F662": "an unticked mapped type can no longer be ticked again",
+"F663": "A Squad on a connection that maps nothing to the Squad level, with nothing ticked",
+"F664": "Pick at least one type. shows, no checkbox, no add control",
+"F665": "The Squad is told it must pick a type",
+"F666": "the sentence shows but the parent form still saves",
+"F667": "A Squad on a Linear connection",
+"F668": "Item types are not used by Linear shows; no checkbox, no pick request, no add control",
+"F669": "A Linear Squad is not asked for types",
 "F67": "Whether a type left the subset by a removal, a copy or a connection change",
+"F670": "the Linear word hard-coded for any connector that uses no types",
+"F671": "A Squad ticking Story and Bug while the mapping read never answers",
+"F672": "Story and Bug show as chips that cannot be removed, beside a spinner; no checkbox, no add control",
+"F673": "The Squad sees its selection while the types load",
+"F674": "the chips show another selection than the stored one",
+"F675": "A Squad ticking Story and Bug when the mapping read fails",
+"F676": "Could not load the types. Your selection is kept. shows, Story and Bug still shown, no spinner, the selection is neither added to nor removed from",
+"F677": "The Squad keeps its selection when the types cannot load",
+"F678": "the selection is replaced wholesale through another settings change than add or remove",
+"F679": "An Initiative ticking Epic opens its settings on the only connection, which maps Epic to both levels",
 "F68": "The copy preview: per level the resulting list, removed types, units that stop reading a type, units left with none, alreadyTheSame",
+"F680": "Epic is a ticked checkbox under From the Initiative level on this connection with the warning icon; Story (Squad level only) is not offered",
+"F681": "The Initiative sees which of its types sits on both levels",
+"F682": "the warning icon carries no accessible name",
+"F683": "In a Squad's settings a System Admin completes Load from board answering Story and Sub-task",
+"F684": "Story is set as ticked, Sub-task never; Sub-task is not mapped on this connection. A System Admin can add it in Organization. shows",
+"F685": "The board fills in only mapped types and names what is not mapped",
+"F686": "Bug, ticked before, is kept or dropped (the design does not say which)",
+"F687": "In the Squad create wizard a System Admin completes Load from board answering Story and Sub-task",
+"F688": "On Configure Story is ticked, Sub-task is no checkbox, and the Sub-task note shows",
+"F689": "Creating a Squad from a board ticks only mapped types",
 "F69": "The order in which removals and adds are applied inside the one transaction",
+"F690": "the note shows on another step than Configure",
+"F691": "In the create wizard a Squad with Story and Bug from the board goes back and chooses a connection that maps only Story",
+"F692": "Story stays ticked, Bug is no checkbox, and Bug is named on the page",
+"F693": "A connection change keeps what still applies and says what was dropped",
+"F694": "Bug named in some wording other than a dropped note",
+"F695": "In the create wizard the same Squad chooses a connection that maps nothing to the Squad level",
+"F696": "Pick at least one type. shows and Next is disabled",
+"F697": "The Squad cannot be created without a type on a connector that uses types",
+"F698": "Create on the last step is still enabled if reached by another path",
+"F699": "Load from board on any board and level type lists of up to eight types, case variants included, and a board spelling a listed type in another case",
 "F7": "The clients' commands for levels and the mapping (slice 14, Story 6496): its own nwdes feature in the lighthouse-clients repository. A third level and adding levels beyond level 2 (Epic 6455). Templates and the guided set-up (Epic 6475). The per-level Data Freshness values moving off Refresh & ordering (Epic 6476 or 6455). A per-mapping title marker for one type on two levels.",
 "F70": "Two mappings of one connection are equal when every level the structure holds lists the same types in the same order with the same spelling (ordinal); version is excluded. Already the same is this equality between the source and target lists per level.",
+"F700": "Ticked equals the board types the level lists, in the level's spelling, ignoring case; named equals the rest; each board type in exactly one part",
+"F701": "No unmapped type is ticked and none is lost",
+"F702": "the order of ticked or named differs from the board's order",
+"F703": "A connection change with Story and Bug ticked onto connections mapping all, only Story, and none",
+"F704": "Kept Story and Bug with nothing dropped; kept Story dropped Bug; kept none dropped both",
+"F705": "Changing connection keeps what the new connection maps and names the rest",
+"F706": "a ticked type spelled in another case than the new mapping is dropped",
+"F707": "pure rules: Load from board splits the board types into the ones the level lists (ticked, in the level's spelling) and the rest (named); a connection change keeps the ticked types the new connection lists on the level, comparing ignoring case and taking the level's spelling, and names the dropped",
+"F708": "every type the connection maps to the unit's level is a checkbox that ticks and unticks, under 'From the {Team} level on this connection'; no add control or free text for anyone; a type on both levels carries a warning icon whose accessible name is '{type} is on both levels'; one line per dropped type; 'Pick at least one type.' when a typed connector has nothing ticked; for a connector without item types only the line 'Item types are not used by {tracker kind}' (nameOfTracker); read-only chips with a spinner while loading; 'Could not load the types. Your selection is kept.' on failure",
+"F709": "Load from board replaces the ticks with partitionBoardTypes' ticked types and names the others ('{type} is not mapped on this connection. A System Admin can add it in Organization.'); a board with no types keeps the ticks; connection field picked and hidden with one connection",
 "F71": "After any admin edit committed alongside or against unit saves, every unit subset is contained in its connection list for its level, ignoring case (noUnmappedTick).",
+"F710": "board merge goes through partitionBoardTypes; a connection change applies keepMappedTypes to the new connection's level list and holds the dropped types; Next stays disabled with no type on a typed connector (existing step check)",
+"F711": "always renders the types field, passing connection, level, tracker kind, whether the connector uses item types (showWorkItemTypes) and the dropped types, so a connector without item types shows its line instead of an absent field",
+"F712": "always renders the types field (no longer hidden when isWorkItemTypesRequired is false), passing connection, the Team level, tracker kind, whether the connector uses item types and the dropped types from useModifySettings",
+"F713": "always renders the types field (no longer hidden when isWorkItemTypesRequired is false), passing connection, the Portfolio level, tracker kind, whether the connector uses item types and the dropped types from useModifySettings",
+"F714": "the settings' connection change: after selecting the connection, reads its mapping through the shared connection-mapping query key, applies keepMappedTypes to the level's list, writes the kept types into workItemTypes and holds the dropped types; a late answer for a connection no longer selected is ignored; a failed read keeps the selection",
+"F715": "the Linear row asserting the types field is absent now asserts the not-used line",
+"F716": "the row asserting the types field is hidden with showWorkItemTypes false now asserts the not-used line",
+"F717": "rows whose board merge or connection change now goes through the connection's mapping are updated to the mapped behaviour; rows it does not reach stay as they are",
+"F718": "Render the Team settings, the Portfolio settings and the Team create wizard with a ConnectionMappingService answering for a Jira connection Team level Story, Bug, Task, with Epic flagged onBothLevels on the Portfolio level, a unit ticking Story and Bug; untick Bug and tick it again; complete Load from board answering Story, Sub-task (with Bug ticked before); in the wizard and in the Team settings change the connection to one whose Team level lists 'story' only, then to one mapping nothing on the Team level; a Linear connection; a single configured connection; a service that never answers and one that fails.",
+"F719": "Checkboxes Story, Bug, Task under From the Team level on this connection, Story and Bug ticked, no add control or free-text field for anyone including a System Admin; Bug unticks and ticks again; Load from board leaves Story the only ticked type (Bug unticked) and shows 'Sub-task is not mapped on this connection. A System Admin can add it in Organization.'; the first connection change, in the wizard and in the settings, keeps Story spelled as the level spells it and shows 'Bug is not mapped on this connection, so it was unticked. A System Admin can add it in Organization.'; the second shows 'Pick at least one type.', the settings save nothing and the wizard's Next is disabled; on the Portfolio form Epic carries a warning whose accessible name is 'Epic is on both levels'; a Linear connection shows 'Item types are not used by Linear' where the types would be; with one connection the field is not shown and that connection is used; while loading the ticked types show as read-only chips with a spinner; on failure 'Could not load the types. Your selection is kept.' and the selection is unchanged.",
 "F72": "removal committed while a unit save resolved before it: the save is refused 409",
+"F720": "An add or free-text field in a unit form; a mapped type that cannot be ticked again; a board type not mapped being ticked, or a type ticked before Load from board kept when the board does not list it; a dropped type kept silently or a kept type lost over a case difference; the connection change applied in the wizard only; Save or Next possible with no type on a typed connector; the Linear form without its line; a both-levels warning without its accessible name; the selection cleared on a load failure.",
+"F721": "A unit's connection can change in the create wizard and in the Team and Portfolio settings, and the same rule applies in all three: keepMappedTypes over the new connection's level list. The wizard state is owned by useCreateWizard, the settings state by useModifySettings; each applies the rule to the types it owns and holds the dropped types, which the form passes to WorkItemTypesComponent. useModifySettings reads the new mapping through the connection-mapping query key useConnectionMapping uses, so both share one cached read; it applies the answer only while that connection is still selected, and a failed read leaves the ticks unchanged (the types field shows its failure line).",
+"F722": "Every type the connection maps to the unit's level is a checkbox that can be ticked and unticked. M4 (no Add, for anyone) means no type from outside the mapping and no free-text field; it does not stop ticking a mapped type.",
+"F723": "Copy: a connection change shows one line per dropped type, worded after the Load-from-board line: '{type} is not mapped on this connection, so it was unticked. A System Admin can add it in Organization.' Load from board names each board type the level does not list with '{type} is not mapped on this connection. A System Admin can add it in Organization.'",
+"F724": "Load from board replaces the ticks with the board types the level lists (partitionBoardTypes' ticked, in the level's spelling); a type ticked before but not on the board is unticked, as Load from board works today. A board that lists no types leaves the ticks unchanged, as today.",
+"F725": "A connector that uses no item types (dataRetrievalSchema.isWorkItemTypesRequired false, the signal the forms use today) shows its line where the types field would be: ModifyTeamSettings and ModifyProjectSettings stop hiding WorkItemTypesComponent behind that flag, and CreateWizardShell renders it with showWorkItemTypes as its uses-item-types input instead of omitting it. The line names the connection's tracker kind through nameOfTracker: 'Item types are not used by {tracker}', e.g. 'Item types are not used by Linear'.",
+"F726": "The warning icon on a type on both levels carries the accessible name '{type} is on both levels', the start of the S1 sentence.",
+"F727": "With no type ticked on a typed connector, WorkItemTypesComponent shows 'Pick at least one type.'; the settings do not save because teamAutoSaveBlockers and portfolioAutoSaveBlockers already block autosave on an empty type list (reused unchanged, their listed reason keeps its existing wording), and the wizard keeps Next disabled through its existing step check in useCreateWizard.",
+"F728": "already writes a tracker kind as a person reads it ('Azure DevOps'); the not-used line needs exactly that",
+"F729": "already blocks a Team's autosave on an empty type list for a typed connector",
 "F73": "unit save committed before the removal takes the row: the removal narrows that unit too",
+"F730": "already blocks a Portfolio's autosave on an empty type list for a typed connector",
+"F731": "the one place the settings' connection changes; it gains the keep-mapped step instead of a second handler in each settings component",
+"F732": "the single rule for a connection change, used by both useCreateWizard and useModifySettings",
+"F733": "the existing owner of a unit's types field in every form; it reads the S1 useConnectionMapping and turns into checkboxes",
+"F734": "the wizard's board merge; its type part goes through partitionBoardTypes",
+"F735": "existing owner of the settings' Load from board and connection field",
+"F736": "existing owner of the wizard's types field placement",
+"F737": "existing owner of the Team form's types field placement",
+"F738": "existing owner of the Portfolio form's types field placement",
+"F739": "no function decides which board or kept types a level lists; GeneralSettingsComponent and useCreateWizard take board types as given today",
 "F74": "two unit saves on one level: both saved",
+"F740": "existing test class of the extended unit; its affected rows move to the mapped behaviour in place",
+"F741": "Extended: the connection change keeps the mapped types and holds the dropped; its callers ModifyTeamSettings and ModifyProjectSettings are in this slice",
+"F742": "existing rows reached by the mapped types field or the mapped merge and connection change are updated; others unchanged",
+"F743": "reused unchanged to hold the save with no type ticked",
+"F744": "A connection change partitions the ticked types: kept equals the ticked types the new connection's level lists, compared ignoring case and spelled as the level spells them; dropped equals the other ticked types in their own spelling; together they are all ticked types, each once.",
+"F745": "fast-check arrays of type names from a pool of 8 with case variants for the ticked types and the level list",
+"F746": "a ticked type differing from a listed one only in case",
+"F747": "a level list that lists none of the ticked types",
+"F748": "a reference partition with toLowerCase comparison that looks the level spelling up in the level list",
+"F749": "keeping a type the level does not list, dropping one it lists in another case, keeping the ticked spelling instead of the level's, or losing a ticked type from both parts",
 "F75": "The interleavings are a finite protocol checked in Quint; the port tests pin the two race outcomes by staging the save between read and commit.",
+"F750": "assumption negated: the mapping answer for a connection change arrives before the person changes the connection again",
+"F751": "the ticks follow the connection currently selected",
+"F752": "the dropped line appears once the answer lands",
+"F753": "a late answer for an earlier connection rewriting the ticks",
+"F754": "useModifySettings and useCreateWizard apply an answer only while its connection is still selected",
+"F755": "assumption negated: the list reason in the blockers uses the form's verbs",
+"F756": "no save with no type on a typed connector",
+"F757": "the existing blocker reason keeps the word Add beside a field without an add control",
+"F758": "a save with no type",
+"F759": "wording of the reused blocker reason left for the maintainer's end-of-feature AFK revisit",
 "F76": "Narrowing keeps every type still listed and drops only types no longer listed: NarrowedSubset(level, s) equals the level list filtered to members of s ignoring case, in list spelling and order, and a unit keeps its subset when nothing it ticks left the list.",
 "F77": "level lists and subsets drawn from a pool of 8 type names with random case variants",
 "F78": "a subset holding a case variant of a listed type",
