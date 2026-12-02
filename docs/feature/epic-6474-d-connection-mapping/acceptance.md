@@ -911,6 +911,827 @@ A label of the full URL with scheme and slash would fail; a label of the name fo
 
 None.
 
+### S2
+
+##### Covers
+
+P2
+
+```text
+A System Admin previews copying one Jira connection's mapping onto another whose Team level lists Story, Spike, Bug and whose Platform Team ticks Story and Spike and Ops Team ticks Spike only
+```
+
+```text
+Result per level Story, Bug, Task and Epic, Initiative; removed Spike (Team level); Platform Team and Ops Team stop reading Spike; only Ops Team is left with no type; not already the same; distinct versions
+```
+
+```text
+The admin sees what the copy would do before making it
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/CopyMappingTest\.cs
+
+The\_preview\_shows\_each\_levels\_new\_list\_the\_removed\_types\_and\_the\_Teams\_that\_stop\_reading
+
+```text
+A preview that lists the merged lists, names only Ops Team as stopping, or lists Platform Team as left with none
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P2
+
+```text
+The admin copies after the preview, confirming the Teams it named
+```
+
+```text
+The target lists Story, Bug, Task and Epic, Initiative, replacing Spike; the source mapping is unchanged
+```
+
+```text
+The second connection gets the first one's mapping in one step
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/CopyMappingTest\.cs
+
+The\_copy\_makes\_the\_target\_list\_what\_the\_source\_lists\_on\_both\_levels\_and\_leaves\_the\_source\_as\_it\_was
+
+```text
+A copy that merges the lists, keeps Spike, or writes the source
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P2
+
+```text
+The admin copies after the preview
+```
+
+```text
+Platform Team reads Story only, Ops Team reads nothing and needs a type, the untouched source Team keeps its types, and one fetch-shape announcement names exactly Platform Team and Ops Team
+```
+
+```text
+Teams stop reading what the target no longer lists and refresh once
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/CopyMappingTest\.cs
+
+The\_copy\_narrows\_the\_Teams\_that\_read\_a\_removed\_type\_marks\_the\_one\_left\_with\_none\_and\_asks\_for\_their\_data\_again
+
+```text
+A copy that keeps Spike for a Team, marks Platform Team, or announces nothing or each Team separately
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P2
+
+```text
+After a copy, a Portfolio naming Theme is created and the same copy is previewed again
+```
+
+```text
+The Portfolio is refused for the unlisted type; the second preview reports already the same
+```
+
+```text
+A copied level belongs to the admin and a repeated copy shows nothing to do
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/CopyMappingTest\.cs
+
+After\_a\_copy\_a\_Portfolio\_naming\_a\_type\_the\_copied\_list\_does\_not\_hold\_is\_refused\_and\_a\_second\_preview\_is\_already\_the\_same
+
+```text
+A copy that leaves the Portfolio level on its create defaults, or a second preview that still reports changes
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+The admin copies a mapping that already equals the source
+```
+
+```text
+The copy is refused as already the same, the target is unchanged and nothing is announced
+```
+
+```text
+Nothing is written when nothing would change
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/CopyMappingTest\.cs
+
+A\_copy\_when\_the\_mapping\_is\_already\_the\_same\_changes\_nothing\_and\_asks\_for\_nothing
+
+```text
+A copy that writes again and announces a fetch
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The source lists Story on the Team level and story on the Portfolio level and is copied
+```
+
+```text
+The copy is done and the preview and the target flag the type on both levels, whatever its case
+```
+
+```text
+A type on both levels is allowed and warned about
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/CopyMappingTest\.cs
+
+A\_type\_the\_copy\_puts\_on\_both\_levels\_is\_allowed\_and\_flagged\_on\_both\_in\_the\_preview\_and\_the\_target
+
+```text
+A copy refused for a type on both levels, or one that flags only a level
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P2
+
+```text
+A preview and a copy from the same connection, from an Azure DevOps connection onto Jira, onto a missing connection, and between two Linear connections
+```
+
+```text
+Each is refused with its own reason (same connection, different tracker kind, connection not found, connector uses no item types); the target mapping, Teams and announcements are unchanged
+```
+
+```text
+A copy across tracker kinds or onto itself never happens
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/CopyMappingTest\.cs
+
+A\_refused\_copy\_changes\_nothing
+
+```text
+A copy across kinds that succeeds, or a refusal that writes before refusing
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The source mapping gains a type after the preview, then the copy is made with the old versions
+```
+
+```text
+The copy answers changed meanwhile and nothing is written, narrowed or announced
+```
+
+```text
+A copy never differs from the preview the admin saw
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/CopyMappingTest\.cs
+
+A\_copy\_decided\_before\_the\_source\_mapping\_changed\_changes\_nothing
+
+```text
+A copy that ignores the source version and writes a different result
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The target mapping gains a type after the preview, then the copy is made with the old versions
+```
+
+```text
+The copy answers changed meanwhile and nothing is written, narrowed or announced
+```
+
+```text
+A copy never overwrites an edit the admin did not see
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/CopyMappingTest\.cs
+
+A\_copy\_decided\_before\_the\_target\_mapping\_changed\_changes\_nothing
+
+```text
+A copy that ignores the target version and overwrites the new type
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The copy confirms only Ops Team although Platform Team also stops reading
+```
+
+```text
+The copy answers changed meanwhile and nothing is written or announced
+```
+
+```text
+Teams are narrowed only after the admin confirmed all of them
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/CopyMappingTest\.cs
+
+A\_copy\_confirmed\_for\_fewer\_Teams\_than\_stop\_reading\_changes\_nothing
+
+```text
+A copy that narrows the unconfirmed Platform Team anyway
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+200 generated pairs of mappings, with shared types in different case, empty levels and each source type dropped in turn, are copied for both levels and for the Team level only
+```
+
+```text
+Each copied level lists exactly the source list in source spelling and order, written by the admin; removed types are the target types the source lacks ignoring case; a second copy is already the same; uncopied levels are untouched
+```
+
+```text
+A copy gives exactly the source's list, never a mix
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/CopyMappingTest\.cs
+
+Copy\_replaces\_every\_level\_with\_the\_source\_list\_and\_a\_second\_copy\_is\_already\_the\_same\_for\_the\_seed
+
+```text
+A merge, a copy keeping the target spelling, or a copy that respells a type as removed
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P2
+
+```text
+A System Admin asks for the copy preview on the latest and on the v1 route
+```
+
+```text
+200 with the preview names, levels in order, removed, stopping units and the unit left with none by level and id, versions, alreadyTheSame false
+```
+
+```text
+Clients and the dialog read one stable preview shape
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/ConnectionMappingCopyWireContractTest\.cs
+
+A\_System\_Admin\_reads\_what\_a\_copy\_would\_change\_per\_level\_and\_per\_unit
+
+```text
+A preview that renames a field or drops a unit's level or id
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A System Admin posts the copy with from, both versions and the confirmed units
+```
+
+```text
+204 and the target Team level lists Story, Bug, Task
+```
+
+```text
+The dialog closes when the copy is done
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/ConnectionMappingCopyWireContractTest\.cs
+
+A\_System\_Admin\_copies\_the\_mapping\_with\_the\_versions\_and\_units\_the\_preview\_named\_and\_is\_answered\_no\_content
+
+```text
+A copy that answers 200 with a body or ignores the posted body names
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A signed-in viewer asks for the preview and posts a copy
+```
+
+```text
+403 for both and the target mapping unchanged
+```
+
+```text
+Only System Admins copy a mapping
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/ConnectionMappingCopyWireContractTest\.cs
+
+A\_signed\_in\_user\_who\_is\_no\_admin\_can\_neither\_preview\_nor\_copy\_a\_mapping
+
+```text
+A guard on one route only, or a copy that writes before refusing
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A preview and a copy from an Azure DevOps connection and from the same connection
+```
+
+```text
+400 with code different-tracker-kind and same-connection and a detail
+```
+
+```text
+The admin learns why the copy is refused
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/ConnectionMappingCopyWireContractTest\.cs
+
+A\_preview\_or\_copy\_across\_tracker\_kinds\_or\_onto\_itself\_is\_answered\_400\_with\_its\_code
+
+```text
+A 404 or an unnamed 400 for these refusals
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A copy is posted after an identical copy was done
+```
+
+```text
+409 with code mapping-already-the-same and a detail
+```
+
+```text
+The admin is told the mapping is already the same
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/ConnectionMappingCopyWireContractTest\.cs
+
+A\_copy\_when\_the\_mapping\_is\_already\_the\_same\_is\_answered\_409\_mapping\_already\_the\_same
+
+```text
+A 204 for a copy that changes nothing
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A copy is posted after the target gained a type since the preview
+```
+
+```text
+409 with code mapping-changed-meanwhile and the target keeps its list
+```
+
+```text
+The admin is told to look again
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/ConnectionMappingCopyWireContractTest\.cs
+
+A\_copy\_sent\_with\_an\_outdated\_version\_is\_answered\_409\_mapping\_changed\_meanwhile
+
+```text
+A copy that overwrites the new type
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The dialog opens on the target with a preview answered
+```
+
+```text
+Heading Copy mapping to the target, Squad level and Program level lists, Removed: Spike (Squad level), Platform Team stops reading Spike, Ops Team reads no Work Item types, Copy mapping enabled
+```
+
+```text
+The admin reads the copy's effect in the organization's words
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/CopyMappingDialog\.test\.tsx
+
+shows\_the\_result\_per\_level\_the\_removed\_types\_the\_Squads\_that\_stop\_reading\_and\_the\_one\_left\_with\_no\_type\_before\_Copy\_mapping
+
+```text
+A dialog that shows tracker words or omits the unit left with none
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The admin clicks Copy mapping
+```
+
+```text
+The copy is sent with both versions and both stopping units, and the tab is told
+```
+
+```text
+The copy is exactly the one previewed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/CopyMappingDialog\.test\.tsx
+
+copies\_with\_the\_versions\_it\_was\_shown\_and\_every\_Squad\_the\_preview\_named\_then\_tells\_the\_tab\_it\_is\_done
+
+```text
+A copy that sends no confirmed units or other versions
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The admin picks the second connection in From
+```
+
+```text
+The preview of the second connection is asked for and shown; the first preview is gone
+```
+
+```text
+The admin picks the source
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/CopyMappingDialog\.test\.tsx
+
+shows\_the\_preview\_of\_the\_connection\_picked\_in\_From\_not\_the\_first\_one
+
+```text
+A dialog that keeps the first source's preview
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The preview lists Story on both levels
+```
+
+```text
+One warning line names Story in the words Squad and Program
+```
+
+```text
+A type on both levels is warned about once
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/CopyMappingDialog\.test\.tsx
+
+warns\_about\_a\_type\_the\_copy\_puts\_on\_both\_levels\_in\_the\_words\_of\_the\_levels
+
+```text
+No warning, or one line per level
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The preview says already the same
+```
+
+```text
+The mapping is already the same. is shown and Copy mapping is disabled and sends nothing
+```
+
+```text
+Nothing to copy
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/CopyMappingDialog\.test\.tsx
+
+says\_the\_mapping\_is\_already\_the\_same\_and\_does\_not\_allow\_the\_copy
+
+```text
+A copy button that stays enabled
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The preview has not answered
+```
+
+```text
+A spinner is shown with no lists, no error and Copy mapping disabled
+```
+
+```text
+The admin sees it is loading
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/CopyMappingDialog\.test\.tsx
+
+shows\_a\_lone\_spinner\_while\_the\_preview\_loads\_with\_no\_result\_no\_error\_and\_no\_way\_to\_copy\_yet
+
+```text
+A dialog that shows an empty result that looks like no change
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The preview fails
+```
+
+```text
+Could not copy. Try again. is shown, the dialog stays open, nothing is copied
+```
+
+```text
+A failed load is never an empty preview
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/CopyMappingDialog\.test\.tsx
+
+says\_it\_could\_not\_copy\_when\_the\_preview\_fails\_keeps\_the\_dialog\_open\_and\_copies\_nothing
+
+```text
+A closed dialog or an empty area
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The copy fails and is tried again
+```
+
+```text
+Could not copy. Try again. is shown, the dialog stays open with the preview, onCopied is not called, and the second try copies
+```
+
+```text
+A failed copy loses nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/CopyMappingDialog\.test\.tsx
+
+says\_it\_could\_not\_copy\_when\_the\_copy\_fails\_keeps\_the\_dialog\_open\_with\_the\_preview\_and\_lets\_the\_admin\_try\_again
+
+```text
+A dialog that closes on failure or tells the tab it is done
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A System Admin visits the sub-tabs of two Jira, one Azure DevOps and two Linear connections
+```
+
+```text
+The button shows above the rows only on a Jira sub-tab and opens the dialog for it; Azure DevOps with no same-kind source and both Linear sub-tabs show none (non-admins never reach the tab, which the existing tab oracle observes)
+```
+
+```text
+Only a connection with a source offers a copy
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/CopyMappingDialog\.test\.tsx
+
+offers\_the\_button\_above\_the\_level\_rows\_of\_a\_Jira\_connection\_that\_has\_a\_Jira\_source\_and\_on\_no\_Azure\_DevOps\_connection\_without\_one\_and\_no\_Linear\_connection
+
+```text
+A button on Linear or on the only connection of its kind
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

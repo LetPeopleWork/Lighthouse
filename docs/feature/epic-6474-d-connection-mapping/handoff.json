@@ -463,6 +463,463 @@
 "stimulus": "F492",
 "user_result": "F494"
 }
+],
+"S2": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F72",
+"L2/F78",
+"L3/F84",
+"L4/F89"
+],
+"still_passes_if": "F504",
+"test": "The_preview_shows_each_levels_new_list_the_removed_types_and_the_Teams_that_stop_reading",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CopyMappingTest.cs"
+},
+"expected": "F502",
+"stimulus": "F501",
+"user_result": "F503"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6",
+"L1/F73",
+"L2/F79"
+],
+"still_passes_if": "F508",
+"test": "The_copy_makes_the_target_list_what_the_source_lists_on_both_levels_and_leaves_the_source_as_it_was",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CopyMappingTest.cs"
+},
+"expected": "F506",
+"stimulus": "F505",
+"user_result": "F507"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F74",
+"L2/F79",
+"L3/F85",
+"L4/F90"
+],
+"still_passes_if": "F512",
+"test": "The_copy_narrows_the_Teams_that_read_a_removed_type_marks_the_one_left_with_none_and_asks_for_their_data_again",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CopyMappingTest.cs"
+},
+"expected": "F510",
+"stimulus": "F509",
+"user_result": "F511"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6",
+"L3/F86"
+],
+"still_passes_if": "F516",
+"test": "After_a_copy_a_Portfolio_naming_a_type_the_copied_list_does_not_hold_is_refused_and_a_second_preview_is_already_the_same",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CopyMappingTest.cs"
+},
+"expected": "F514",
+"stimulus": "F513",
+"user_result": "F515"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"still_passes_if": "F520",
+"test": "A_copy_when_the_mapping_is_already_the_same_changes_nothing_and_asks_for_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CopyMappingTest.cs"
+},
+"expected": "F518",
+"stimulus": "F517",
+"user_result": "F519"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F93",
+"L5/F94",
+"L5/F95"
+],
+"still_passes_if": "F524",
+"test": "A_type_the_copy_puts_on_both_levels_is_allowed_and_flagged_on_both_in_the_preview_and_the_target",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CopyMappingTest.cs"
+},
+"expected": "F522",
+"stimulus": "F521",
+"user_result": "F523"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F528",
+"test": "A_refused_copy_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CopyMappingTest.cs"
+},
+"expected": "F526",
+"stimulus": "F525",
+"user_result": "F527"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F72"
+],
+"still_passes_if": "F532",
+"test": "A_copy_decided_before_the_source_mapping_changed_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CopyMappingTest.cs"
+},
+"expected": "F530",
+"stimulus": "F529",
+"user_result": "F531"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F73"
+],
+"still_passes_if": "F535",
+"test": "A_copy_decided_before_the_target_mapping_changed_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CopyMappingTest.cs"
+},
+"expected": "F530",
+"stimulus": "F533",
+"user_result": "F534"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F74"
+],
+"still_passes_if": "F539",
+"test": "A_copy_confirmed_for_fewer_Teams_than_stop_reading_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CopyMappingTest.cs"
+},
+"expected": "F537",
+"stimulus": "F536",
+"user_result": "F538"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6",
+"L6/F195",
+"L6/F196"
+],
+"still_passes_if": "F543",
+"test": "Copy_replaces_every_level_with_the_source_list_and_a_second_copy_is_already_the_same_for_the_seed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CopyMappingTest.cs"
+},
+"expected": "F541",
+"stimulus": "F540",
+"user_result": "F542"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F547",
+"test": "A_System_Admin_reads_what_a_copy_would_change_per_level_and_per_unit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingCopyWireContractTest.cs"
+},
+"expected": "F545",
+"stimulus": "F544",
+"user_result": "F546"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F551",
+"test": "A_System_Admin_copies_the_mapping_with_the_versions_and_units_the_preview_named_and_is_answered_no_content",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingCopyWireContractTest.cs"
+},
+"expected": "F549",
+"stimulus": "F548",
+"user_result": "F550"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F555",
+"test": "A_signed_in_user_who_is_no_admin_can_neither_preview_nor_copy_a_mapping",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingCopyWireContractTest.cs"
+},
+"expected": "F553",
+"stimulus": "F552",
+"user_result": "F554"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F559",
+"test": "A_preview_or_copy_across_tracker_kinds_or_onto_itself_is_answered_400_with_its_code",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingCopyWireContractTest.cs"
+},
+"expected": "F557",
+"stimulus": "F556",
+"user_result": "F558"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F563",
+"test": "A_copy_when_the_mapping_is_already_the_same_is_answered_409_mapping_already_the_same",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingCopyWireContractTest.cs"
+},
+"expected": "F561",
+"stimulus": "F560",
+"user_result": "F562"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F567",
+"test": "A_copy_sent_with_an_outdated_version_is_answered_409_mapping_changed_meanwhile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingCopyWireContractTest.cs"
+},
+"expected": "F565",
+"stimulus": "F564",
+"user_result": "F566"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F571",
+"test": "shows_the_result_per_level_the_removed_types_the_Squads_that_stop_reading_and_the_one_left_with_no_type_before_Copy_mapping",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/CopyMappingDialog.test.tsx"
+},
+"expected": "F569",
+"stimulus": "F568",
+"user_result": "F570"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F575",
+"test": "copies_with_the_versions_it_was_shown_and_every_Squad_the_preview_named_then_tells_the_tab_it_is_done",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/CopyMappingDialog.test.tsx"
+},
+"expected": "F573",
+"stimulus": "F572",
+"user_result": "F574"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F579",
+"test": "shows_the_preview_of_the_connection_picked_in_From_not_the_first_one",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/CopyMappingDialog.test.tsx"
+},
+"expected": "F577",
+"stimulus": "F576",
+"user_result": "F578"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F93"
+],
+"still_passes_if": "F583",
+"test": "warns_about_a_type_the_copy_puts_on_both_levels_in_the_words_of_the_levels",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/CopyMappingDialog.test.tsx"
+},
+"expected": "F581",
+"stimulus": "F580",
+"user_result": "F582"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F587",
+"test": "says_the_mapping_is_already_the_same_and_does_not_allow_the_copy",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/CopyMappingDialog.test.tsx"
+},
+"expected": "F585",
+"stimulus": "F584",
+"user_result": "F586"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F591",
+"test": "shows_a_lone_spinner_while_the_preview_loads_with_no_result_no_error_and_no_way_to_copy_yet",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/CopyMappingDialog.test.tsx"
+},
+"expected": "F589",
+"stimulus": "F588",
+"user_result": "F590"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F595",
+"test": "says_it_could_not_copy_when_the_preview_fails_keeps_the_dialog_open_and_copies_nothing",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/CopyMappingDialog.test.tsx"
+},
+"expected": "F593",
+"stimulus": "F592",
+"user_result": "F594"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F599",
+"test": "says_it_could_not_copy_when_the_copy_fails_keeps_the_dialog_open_with_the_preview_and_lets_the_admin_try_again",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/CopyMappingDialog.test.tsx"
+},
+"expected": "F597",
+"stimulus": "F596",
+"user_result": "F598"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F603",
+"test": "offers_the_button_above_the_level_rows_of_a_Jira_connection_that_has_a_Jira_source_and_on_no_Azure_DevOps_connection_without_one_and_no_Linear_connection",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/CopyMappingDialog.test.tsx"
+},
+"expected": "F601",
+"stimulus": "F600",
+"user_result": "F602"
+}
 ]
 },
 "counters": {
@@ -470,7 +927,7 @@
 "C": 1,
 "D": 15,
 "E": 20,
-"F": 500,
+"F": 603,
 "K": 7,
 "L": 7,
 "N": 4,
@@ -2686,17 +3143,120 @@
 "F5": "A Team's or Portfolio's settings and create wizard show the item types its connection maps to the unit's level as checkboxes ('From the {Team} level on this connection'), with the warning on a type that is on both levels; a unit can untick but never add a type, for anyone, System Admins included. Load from board ticks the board's types that are mapped and names the others ('Sub-task is not mapped on this connection. A System Admin can add it in Organization.'). Changing the connection keeps the types the new one maps on that level, names the dropped ones, and requires 'Pick at least one type.' with Save disabled when none is left. The connection field is picked and hidden when only one connection exists. Linear units read 'Item types are not used by Linear'. Loading shows read-only chips with a spinner; failure reads 'Could not load the types. Your selection is kept.'",
 "F50": "IConnectionMappingStore (Adapters/Persistence/ConnectionMappingStore.cs)",
 "F500": "A dialog that names readers in another wording would pass as long as both names show; a Cancel that removes and re-adds the type would fail on the removal call",
+"F501": "A System Admin previews copying one Jira connection's mapping onto another whose Team level lists Story, Spike, Bug and whose Platform Team ticks Story and Spike and Ops Team ticks Spike only",
+"F502": "Result per level Story, Bug, Task and Epic, Initiative; removed Spike (Team level); Platform Team and Ops Team stop reading Spike; only Ops Team is left with no type; not already the same; distinct versions",
+"F503": "The admin sees what the copy would do before making it",
+"F504": "A preview that lists the merged lists, names only Ops Team as stopping, or lists Platform Team as left with none",
+"F505": "The admin copies after the preview, confirming the Teams it named",
+"F506": "The target lists Story, Bug, Task and Epic, Initiative, replacing Spike; the source mapping is unchanged",
+"F507": "The second connection gets the first one's mapping in one step",
+"F508": "A copy that merges the lists, keeps Spike, or writes the source",
+"F509": "The admin copies after the preview",
 "F51": "IUnitReader and IUnitStore (unit counts, readers, narrowing)",
+"F510": "Platform Team reads Story only, Ops Team reads nothing and needs a type, the untouched source Team keeps its types, and one fetch-shape announcement names exactly Platform Team and Ops Team",
+"F511": "Teams stop reading what the target no longer lists and refresh once",
+"F512": "A copy that keeps Spike for a Team, marks Platform Team, or announces nothing or each Team separately",
+"F513": "After a copy, a Portfolio naming Theme is created and the same copy is previewed again",
+"F514": "The Portfolio is refused for the unlisted type; the second preview reports already the same",
+"F515": "A copied level belongs to the admin and a repeated copy shows nothing to do",
+"F516": "A copy that leaves the Portfolio level on its create defaults, or a second preview that still reports changes",
+"F517": "The admin copies a mapping that already equals the source",
+"F518": "The copy is refused as already the same, the target is unchanged and nothing is announced",
+"F519": "Nothing is written when nothing would change",
 "F52": "IRepository<WorkTrackingSystemConnection> (tracker kind and name)",
+"F520": "A copy that writes again and announces a fetch",
+"F521": "The source lists Story on the Team level and story on the Portfolio level and is copied",
+"F522": "The copy is done and the preview and the target flag the type on both levels, whatever its case",
+"F523": "A type on both levels is allowed and warned about",
+"F524": "A copy refused for a type on both levels, or one that flags only a level",
+"F525": "A preview and a copy from the same connection, from an Azure DevOps connection onto Jira, onto a missing connection, and between two Linear connections",
+"F526": "Each is refused with its own reason (same connection, different tracker kind, connection not found, connector uses no item types); the target mapping, Teams and announcements are unchanged",
+"F527": "A copy across tracker kinds or onto itself never happens",
+"F528": "A copy across kinds that succeeds, or a refusal that writes before refusing",
+"F529": "The source mapping gains a type after the preview, then the copy is made with the old versions",
 "F53": "IOrganisationStructureStore (levels the structure holds)",
+"F530": "The copy answers changed meanwhile and nothing is written, narrowed or announced",
+"F531": "A copy never differs from the preview the admin saw",
+"F532": "A copy that ignores the source version and writes a different result",
+"F533": "The target mapping gains a type after the preview, then the copy is made with the old versions",
+"F534": "A copy never overwrites an edit the admin did not see",
+"F535": "A copy that ignores the target version and overwrites the new type",
+"F536": "The copy confirms only Ops Team although Platform Team also stops reading",
+"F537": "The copy answers changed meanwhile and nothing is written or announced",
+"F538": "Teams are narrowed only after the admin confirmed all of them",
+"F539": "A copy that narrows the unconfirmed Platform Team anyway",
 "F54": "IDomainEventDispatcher (ConnectionFetchShapeChanged)",
+"F540": "200 generated pairs of mappings, with shared types in different case, empty levels and each source type dropped in turn, are copied for both levels and for the Team level only",
+"F541": "Each copied level lists exactly the source list in source spelling and order, written by the admin; removed types are the target types the source lacks ignoring case; a second copy is already the same; uncopied levels are untouched",
+"F542": "A copy gives exactly the source's list, never a mix",
+"F543": "A merge, a copy keeping the target spelling, or a copy that respells a type as removed",
+"F544": "A System Admin asks for the copy preview on the latest and on the v1 route",
+"F545": "200 with the preview names, levels in order, removed, stopping units and the unit left with none by level and id, versions, alreadyTheSame false",
+"F546": "Clients and the dialog read one stable preview shape",
+"F547": "A preview that renames a field or drops a unit's level or id",
+"F548": "A System Admin posts the copy with from, both versions and the confirmed units",
+"F549": "204 and the target Team level lists Story, Bug, Task",
 "F55": "API controllers -> OrganisationSetup Application ports -> Domain/Mapping; adapters implement Application ports; Domain reaches only the shared kernel and Models; Work Items reaches OrganisationSetup only through Contracts (OrganisationSetupModuleBoundariesArchUnitTest).",
+"F550": "The dialog closes when the copy is done",
+"F551": "A copy that answers 200 with a body or ignores the posted body names",
+"F552": "A signed-in viewer asks for the preview and posts a copy",
+"F553": "403 for both and the target mapping unchanged",
+"F554": "Only System Admins copy a mapping",
+"F555": "A guard on one route only, or a copy that writes before refusing",
+"F556": "A preview and a copy from an Azure DevOps connection and from the same connection",
+"F557": "400 with code different-tracker-kind and same-connection and a detail",
+"F558": "The admin learns why the copy is refused",
+"F559": "A 404 or an unnamed 400 for these refusals",
 "F56": "An admin write whose sent version no longer matches a level row, or whose confirmed units differ from the units found after the row is taken",
+"F560": "A copy is posted after an identical copy was done",
+"F561": "409 with code mapping-already-the-same and a detail",
+"F562": "The admin is told the mapping is already the same",
+"F563": "A 204 for a copy that changes nothing",
+"F564": "A copy is posted after the target gained a type since the preview",
+"F565": "409 with code mapping-changed-meanwhile and the target keeps its list",
+"F566": "The admin is told to look again",
+"F567": "A copy that overwrites the new type",
+"F568": "The dialog opens on the target with a preview answered",
+"F569": "Heading Copy mapping to the target, Squad level and Program level lists, Removed: Spike (Squad level), Platform Team stops reading Spike, Ops Team reads no Work Item types, Copy mapping enabled",
 "F57": "409 mapping-changed-meanwhile; nothing written, no event; the dialog reloads the mapping and readers",
+"F570": "The admin reads the copy's effect in the organization's words",
+"F571": "A dialog that shows tracker words or omits the unit left with none",
+"F572": "The admin clicks Copy mapping",
+"F573": "The copy is sent with both versions and both stopping units, and the tab is told",
+"F574": "The copy is exactly the one previewed",
+"F575": "A copy that sends no confirmed units or other versions",
+"F576": "The admin picks the second connection in From",
+"F577": "The preview of the second connection is asked for and shown; the first preview is gone",
+"F578": "The admin picks the source",
+"F579": "A dialog that keeps the first source's preview",
 "F58": "A unit save or create resolved against a level row that an admin edit changed before the save committed",
+"F580": "The preview lists Story on both levels",
+"F581": "One warning line names Story in the words Squad and Program",
+"F582": "A type on both levels is warned about once",
+"F583": "No warning, or one line per level",
+"F584": "The preview says already the same",
+"F585": "The mapping is already the same. is shown and Copy mapping is disabled and sends nothing",
+"F586": "Nothing to copy",
+"F587": "A copy button that stays enabled",
+"F588": "The preview has not answered",
+"F589": "A spinner is shown with no lists, no error and Copy mapping disabled",
 "F59": "The existing unit save conflict 409; nothing saved; the form reloads and offers the current types",
+"F590": "The admin sees it is loading",
+"F591": "A dialog that shows an empty result that looks like no change",
+"F592": "The preview fails",
+"F593": "Could not copy. Try again. is shown, the dialog stays open, nothing is copied",
+"F594": "A failed load is never an empty preview",
+"F595": "A closed dialog or an empty area",
+"F596": "The copy fails and is tried again",
+"F597": "Could not copy. Try again. is shown, the dialog stays open with the preview, onCopied is not called, and the second try copies",
+"F598": "A failed copy loses nothing",
+"F599": "A dialog that closes on failure or tells the tab it is done",
 "F6": "The first-run set-up shows '{Teams} work on {Work Items}, which roll up into {Features} of {Portfolios}.' with 'Rename in Organization' only for System Admins with Premium, and asks 'Do you also group {Teams} into {Portfolios}?' with 'Yes, {Teams} and {Portfolios}' or '{Teams} only — you can add the level above later in Organization.' Teams only removes level 2, leaves out the Portfolio step and shortens the sentence to '{Teams} work on {Work Items}.' The choice shows only while no Portfolio exists. When the levels cannot be loaded, the steps show without the sentence and the choice.",
 "F60": "The database is unreachable during a mapping write",
+"F600": "A System Admin visits the sub-tabs of two Jira, one Azure DevOps and two Linear connections",
+"F601": "The button shows above the rows only on a Jira sub-tab and opens the dialog for it; Azure DevOps with no same-kind source and both Linear sub-tabs show none (non-admins never reach the tab, which the existing tab oracle observes)",
+"F602": "Only a connection with a source offers a copy",
+"F603": "A button on Linear or on the only connection of its kind",
 "F61": "500 from the host; the transaction rolls back; the dialog stays open with Could not save. Try again. (S1) or Could not copy. Try again. (S2)",
 "F62": "The connection was deleted between the read and the write, or the copy source is gone",
 "F63": "404 connection-not-found; the tab reloads the connections",
