@@ -3246,7 +3246,23 @@ None.
 
 ### Waivers
 
-None.
+#### E3
+
+```text
+The maintainer, 2026-12-02, in the AFK session
+```
+
+```text
+2026-12-02T18:18:21Z
+```
+
+```text
+The third and last examination found no observation of cancelling the type-removal dialog; the maintainer chose to waive the gap without a new test.
+```
+
+```text
+Removing a type, the units-stop-reading list and confirming are observed; cancelling the removal dialog leaving the mapping unchanged is not covered by any test.
+```
 
 ## Charter
 
@@ -3261,25 +3277,49 @@ met
 #### Observations
 
 ```text
-Probe frontend-tests (97 files, 1517 passed, 0 failed) incl. ConnectionMappingTab.test.tsx: admin sees tab after Structure & terms with chips per level and both-levels warning; sub-tab named after connection's name even with an address; add shows count text then sends version; removal names the Teams and removes for exactly those once confirmed; Linear says nothing to map with no chips/+Add type; lone spinner, never empty mapping; Could not load the mapping with Try again then shows it; tab not offered to non-admin and no mapping read. Connections list unreadable/refused -> Could not load, Try again asks again. Licence variants not varied in these rows (not observed).
+Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.
 ```
 
 ```text
-Probe frontend-tests CopyMappingDialog.test.tsx: preview per level with removed types, Squads that stop reading and one left with no type shown before Copy mapping; preview of picked source not first; copy sends preview versions and named units; both-levels warning in level words; already-the-same disables copy; lone spinner while loading with no result/error/copy; copy failure says could not copy, dialog stays open with preview; preview failure keeps dialog open; ChangedMeanwhile re-reads preview; Copy mapping from button offered for Jira with Jira source, not on ADO without one nor Linear. Non-admin not exercised in frontend; backend covers it.
+Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.
+```
+
+```text
+Probe frontend-tests Setup,FirstRun,Onboarding,Organization/...: 29 files 170 passed. First-run set-up: Premium admin sees levels in configured words plus rename plus Teams-only choice; free-tier admin sentence and choice no rename; Team Admin none; Teams only removes level above, reports it, shorter sentence, no Portfolio step; Yes changes nothing; no question once Portfolio exists; steps shown without sentence and choice on load failure and while loading. Organization tab offers Structure & terms, Connection mapping, Calendar, Refresh & ordering in that order, opens on Structure & terms.
 ```
 
 ### E3
 
-met
+unmet
 
 #### Observations
 
 ```text
-Probe frontend-tests (97 files, 1517 passed, 0 failed) incl. ConnectionMappingTab.test.tsx: admin sees tab after Structure & terms with chips per level and both-levels warning; sub-tab named after connection's name even with an address; add shows count text then sends version; removal names the Teams and removes for exactly those once confirmed; Linear says nothing to map with no chips/+Add type; lone spinner, never empty mapping; Could not load the mapping with Try again then shows it; tab not offered to non-admin and no mapping read. Connections list unreadable/refused -> Could not load, Try again asks again. Licence variants not varied in these rows (not observed).
+Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.
 ```
 
 ```text
-Probe frontend-tests CopyMappingDialog.test.tsx: preview per level with removed types, Squads that stop reading and one left with no type shown before Copy mapping; preview of picked source not first; copy sends preview versions and named units; both-levels warning in level words; already-the-same disables copy; lone spinner while loading with no result/error/copy; copy failure says could not copy, dialog stays open with preview; preview failure keeps dialog open; ChangedMeanwhile re-reads preview; Copy mapping from button offered for Jira with Jira source, not on ADO without one nor Linear. Non-admin not exercised in frontend; backend covers it.
+Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.
+```
+
+observation_gap
+
+#### Waiver
+
+```text
+The maintainer, 2026-12-02, in the AFK session
+```
+
+```text
+2026-12-02T18:18:21Z
+```
+
+```text
+The third and last examination found no observation of cancelling the type-removal dialog; the maintainer chose to waive the gap without a new test.
+```
+
+```text
+Removing a type, the units-stop-reading list and confirming are observed; cancelling the removal dialog leaving the mapping unchanged is not covered by any test.
 ```
 
 ### E4
@@ -3289,11 +3329,15 @@ met
 #### Observations
 
 ```text
-Probe frontend-tests (97 files, 1517 passed, 0 failed) incl. ConnectionMappingTab.test.tsx: admin sees tab after Structure & terms with chips per level and both-levels warning; sub-tab named after connection's name even with an address; add shows count text then sends version; removal names the Teams and removes for exactly those once confirmed; Linear says nothing to map with no chips/+Add type; lone spinner, never empty mapping; Could not load the mapping with Try again then shows it; tab not offered to non-admin and no mapping read. Connections list unreadable/refused -> Could not load, Try again asks again. Licence variants not varied in these rows (not observed).
+Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.
 ```
 
 ```text
-Probe frontend-tests CopyMappingDialog.test.tsx: preview per level with removed types, Squads that stop reading and one left with no type shown before Copy mapping; preview of picked source not first; copy sends preview versions and named units; both-levels warning in level words; already-the-same disables copy; lone spinner while loading with no result/error/copy; copy failure says could not copy, dialog stays open with preview; preview failure keeps dialog open; ChangedMeanwhile re-reads preview; Copy mapping from button offered for Jira with Jira source, not on ADO without one nor Linear. Non-admin not exercised in frontend; backend covers it.
+Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.
+```
+
+```text
+Probe frontend-tests Setup,FirstRun,Onboarding,Organization/...: 29 files 170 passed. First-run set-up: Premium admin sees levels in configured words plus rename plus Teams-only choice; free-tier admin sentence and choice no rename; Team Admin none; Teams only removes level above, reports it, shorter sentence, no Portfolio step; Yes changes nothing; no question once Portfolio exists; steps shown without sentence and choice on load failure and while loading. Organization tab offers Structure & terms, Connection mapping, Calendar, Refresh & ordering in that order, opens on Structure & terms.
 ```
 
 ### E5
@@ -3303,11 +3347,15 @@ met
 #### Observations
 
 ```text
-Probe frontend-tests (97 files, 1517 passed, 0 failed) incl. ConnectionMappingTab.test.tsx: admin sees tab after Structure & terms with chips per level and both-levels warning; sub-tab named after connection's name even with an address; add shows count text then sends version; removal names the Teams and removes for exactly those once confirmed; Linear says nothing to map with no chips/+Add type; lone spinner, never empty mapping; Could not load the mapping with Try again then shows it; tab not offered to non-admin and no mapping read. Connections list unreadable/refused -> Could not load, Try again asks again. Licence variants not varied in these rows (not observed).
+Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.
 ```
 
 ```text
-Probe frontend-tests CopyMappingDialog.test.tsx: preview per level with removed types, Squads that stop reading and one left with no type shown before Copy mapping; preview of picked source not first; copy sends preview versions and named units; both-levels warning in level words; already-the-same disables copy; lone spinner while loading with no result/error/copy; copy failure says could not copy, dialog stays open with preview; preview failure keeps dialog open; ChangedMeanwhile re-reads preview; Copy mapping from button offered for Jira with Jira source, not on ADO without one nor Linear. Non-admin not exercised in frontend; backend covers it.
+Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.
+```
+
+```text
+Probe frontend-tests Setup,FirstRun,Onboarding,Organization/...: 29 files 170 passed. First-run set-up: Premium admin sees levels in configured words plus rename plus Teams-only choice; free-tier admin sentence and choice no rename; Team Admin none; Teams only removes level above, reports it, shorter sentence, no Portfolio step; Yes changes nothing; no question once Portfolio exists; steps shown without sentence and choice on load failure and while loading. Organization tab offers Structure & terms, Connection mapping, Calendar, Refresh & ordering in that order, opens on Structure & terms.
 ```
 
 ### E6
@@ -3317,7 +3365,15 @@ met
 #### Observations
 
 ```text
-Probe frontend-tests (97 files, 1517 passed, 0 failed) incl. ConnectionMappingTab.test.tsx: admin sees tab after Structure & terms with chips per level and both-levels warning; sub-tab named after connection's name even with an address; add shows count text then sends version; removal names the Teams and removes for exactly those once confirmed; Linear says nothing to map with no chips/+Add type; lone spinner, never empty mapping; Could not load the mapping with Try again then shows it; tab not offered to non-admin and no mapping read. Connections list unreadable/refused -> Could not load, Try again asks again. Licence variants not varied in these rows (not observed).
+Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.
+```
+
+```text
+Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.
+```
+
+```text
+Probe frontend-tests Setup,FirstRun,Onboarding,Organization/...: 29 files 170 passed. First-run set-up: Premium admin sees levels in configured words plus rename plus Teams-only choice; free-tier admin sentence and choice no rename; Team Admin none; Teams only removes level above, reports it, shorter sentence, no Portfolio step; Yes changes nothing; no question once Portfolio exists; steps shown without sentence and choice on load failure and while loading. Organization tab offers Structure & terms, Connection mapping, Calendar, Refresh & ordering in that order, opens on Structure & terms.
 ```
 
 ### E7
@@ -3327,11 +3383,15 @@ met
 #### Observations
 
 ```text
-Probe frontend-tests CopyMappingDialog.test.tsx: preview per level with removed types, Squads that stop reading and one left with no type shown before Copy mapping; preview of picked source not first; copy sends preview versions and named units; both-levels warning in level words; already-the-same disables copy; lone spinner while loading with no result/error/copy; copy failure says could not copy, dialog stays open with preview; preview failure keeps dialog open; ChangedMeanwhile re-reads preview; Copy mapping from button offered for Jira with Jira source, not on ADO without one nor Linear. Non-admin not exercised in frontend; backend covers it.
+Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.
 ```
 
 ```text
-Probe frontend-tests (97 files, 1517 passed, 0 failed) incl. ConnectionMappingTab.test.tsx: admin sees tab after Structure & terms with chips per level and both-levels warning; sub-tab named after connection's name even with an address; add shows count text then sends version; removal names the Teams and removes for exactly those once confirmed; Linear says nothing to map with no chips/+Add type; lone spinner, never empty mapping; Could not load the mapping with Try again then shows it; tab not offered to non-admin and no mapping read. Connections list unreadable/refused -> Could not load, Try again asks again. Licence variants not varied in these rows (not observed).
+Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.
+```
+
+```text
+Probe frontend-tests Setup,FirstRun,Onboarding,Organization/...: 29 files 170 passed. First-run set-up: Premium admin sees levels in configured words plus rename plus Teams-only choice; free-tier admin sentence and choice no rename; Team Admin none; Teams only removes level above, reports it, shorter sentence, no Portfolio step; Yes changes nothing; no question once Portfolio exists; steps shown without sentence and choice on load failure and while loading. Organization tab offers Structure & terms, Connection mapping, Calendar, Refresh & ordering in that order, opens on Structure & terms.
 ```
 
 ### E8
@@ -3341,11 +3401,15 @@ met
 #### Observations
 
 ```text
-Probe frontend-tests CopyMappingDialog.test.tsx: preview per level with removed types, Squads that stop reading and one left with no type shown before Copy mapping; preview of picked source not first; copy sends preview versions and named units; both-levels warning in level words; already-the-same disables copy; lone spinner while loading with no result/error/copy; copy failure says could not copy, dialog stays open with preview; preview failure keeps dialog open; ChangedMeanwhile re-reads preview; Copy mapping from button offered for Jira with Jira source, not on ADO without one nor Linear. Non-admin not exercised in frontend; backend covers it.
+Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.
 ```
 
 ```text
-Probe backend-tests ConnectionMapping (295 passed, 0 failed): add puts type last ticked for no Team; remove narrows exactly confirmed Teams, asks data again, stale version 409 changed meanwhile, fewer confirmed than readers changes nothing; later Team save of removed type refused; unit with no types needs some; Portfolio add flagged on both levels; Linear add 400 connector uses no item types; non-admin cannot preview, copy, read or change mapping; copy preview per level/unit; copy with versions+units 204; already the same 409; different kind/self 400; outdated 409; case variant kept in lists spelling; copy narrows. Source-unchanged-after-copy and cross-level atomicity are not named by any row (indirect only).
+Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.
+```
+
+```text
+Probe frontend-tests Setup,FirstRun,Onboarding,Organization/...: 29 files 170 passed. First-run set-up: Premium admin sees levels in configured words plus rename plus Teams-only choice; free-tier admin sentence and choice no rename; Team Admin none; Teams only removes level above, reports it, shorter sentence, no Portfolio step; Yes changes nothing; no question once Portfolio exists; steps shown without sentence and choice on load failure and while loading. Organization tab offers Structure & terms, Connection mapping, Calendar, Refresh & ordering in that order, opens on Structure & terms.
 ```
 
 ### E9
@@ -3355,11 +3419,15 @@ met
 #### Observations
 
 ```text
-Probe backend-tests ConnectionMapping (295 passed, 0 failed): add puts type last ticked for no Team; remove narrows exactly confirmed Teams, asks data again, stale version 409 changed meanwhile, fewer confirmed than readers changes nothing; later Team save of removed type refused; unit with no types needs some; Portfolio add flagged on both levels; Linear add 400 connector uses no item types; non-admin cannot preview, copy, read or change mapping; copy preview per level/unit; copy with versions+units 204; already the same 409; different kind/self 400; outdated 409; case variant kept in lists spelling; copy narrows. Source-unchanged-after-copy and cross-level atomicity are not named by any row (indirect only).
+Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.
 ```
 
 ```text
-Probe frontend-tests CopyMappingDialog.test.tsx: preview per level with removed types, Squads that stop reading and one left with no type shown before Copy mapping; preview of picked source not first; copy sends preview versions and named units; both-levels warning in level words; already-the-same disables copy; lone spinner while loading with no result/error/copy; copy failure says could not copy, dialog stays open with preview; preview failure keeps dialog open; ChangedMeanwhile re-reads preview; Copy mapping from button offered for Jira with Jira source, not on ADO without one nor Linear. Non-admin not exercised in frontend; backend covers it.
+Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.
+```
+
+```text
+Probe frontend-tests Setup,FirstRun,Onboarding,Organization/...: 29 files 170 passed. First-run set-up: Premium admin sees levels in configured words plus rename plus Teams-only choice; free-tier admin sentence and choice no rename; Team Admin none; Teams only removes level above, reports it, shorter sentence, no Portfolio step; Yes changes nothing; no question once Portfolio exists; steps shown without sentence and choice on load failure and while loading. Organization tab offers Structure & terms, Connection mapping, Calendar, Refresh & ordering in that order, opens on Structure & terms.
 ```
 
 ### E10
@@ -3369,11 +3437,15 @@ met
 #### Observations
 
 ```text
-Probe frontend-tests CopyMappingDialog.test.tsx: preview per level with removed types, Squads that stop reading and one left with no type shown before Copy mapping; preview of picked source not first; copy sends preview versions and named units; both-levels warning in level words; already-the-same disables copy; lone spinner while loading with no result/error/copy; copy failure says could not copy, dialog stays open with preview; preview failure keeps dialog open; ChangedMeanwhile re-reads preview; Copy mapping from button offered for Jira with Jira source, not on ADO without one nor Linear. Non-admin not exercised in frontend; backend covers it.
+Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.
 ```
 
 ```text
-Probe backend-tests ConnectionMapping (295 passed, 0 failed): add puts type last ticked for no Team; remove narrows exactly confirmed Teams, asks data again, stale version 409 changed meanwhile, fewer confirmed than readers changes nothing; later Team save of removed type refused; unit with no types needs some; Portfolio add flagged on both levels; Linear add 400 connector uses no item types; non-admin cannot preview, copy, read or change mapping; copy preview per level/unit; copy with versions+units 204; already the same 409; different kind/self 400; outdated 409; case variant kept in lists spelling; copy narrows. Source-unchanged-after-copy and cross-level atomicity are not named by any row (indirect only).
+Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.
+```
+
+```text
+Probe frontend-tests Setup,FirstRun,Onboarding,Organization/...: 29 files 170 passed. First-run set-up: Premium admin sees levels in configured words plus rename plus Teams-only choice; free-tier admin sentence and choice no rename; Team Admin none; Teams only removes level above, reports it, shorter sentence, no Portfolio step; Yes changes nothing; no question once Portfolio exists; steps shown without sentence and choice on load failure and while loading. Organization tab offers Structure & terms, Connection mapping, Calendar, Refresh & ordering in that order, opens on Structure & terms.
 ```
 
 ### E11
@@ -3383,7 +3455,15 @@ met
 #### Observations
 
 ```text
-Probe frontend-tests CopyMappingDialog.test.tsx: preview per level with removed types, Squads that stop reading and one left with no type shown before Copy mapping; preview of picked source not first; copy sends preview versions and named units; both-levels warning in level words; already-the-same disables copy; lone spinner while loading with no result/error/copy; copy failure says could not copy, dialog stays open with preview; preview failure keeps dialog open; ChangedMeanwhile re-reads preview; Copy mapping from button offered for Jira with Jira source, not on ADO without one nor Linear. Non-admin not exercised in frontend; backend covers it.
+Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.
+```
+
+```text
+Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.
+```
+
+```text
+Probe frontend-tests Setup,FirstRun,Onboarding,Organization/...: 29 files 170 passed. First-run set-up: Premium admin sees levels in configured words plus rename plus Teams-only choice; free-tier admin sentence and choice no rename; Team Admin none; Teams only removes level above, reports it, shorter sentence, no Portfolio step; Yes changes nothing; no question once Portfolio exists; steps shown without sentence and choice on load failure and while loading. Organization tab offers Structure & terms, Connection mapping, Calendar, Refresh & ordering in that order, opens on Structure & terms.
 ```
 
 ### E12
@@ -3393,7 +3473,15 @@ met
 #### Observations
 
 ```text
-Probe frontend-tests WorkItemTypesComponent.mapping.test.tsx and hooks (Team/Portfolio settings, wizard): checkboxes from mapped level, own ticked, no add path and no connection field with one connection; untick/retick; Portfolio form warns on both-levels type; Load from board ticks only mapped, names the unmapped (settings and wizard); connection change keeps Story in level spelling, names unticked Bug; nothing mapped asks for a pick, saves nothing, wizard will not go on; late answers ignored; Linear says item types not used; read-only chips with spinner while loading; load failure keeps selection and says so. Add-path absence for a System Admin specifically is asserted by row name only for the settings form.
+Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.
+```
+
+```text
+Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.
+```
+
+```text
+Probe frontend-tests Setup,FirstRun,Onboarding,Organization/...: 29 files 170 passed. First-run set-up: Premium admin sees levels in configured words plus rename plus Teams-only choice; free-tier admin sentence and choice no rename; Team Admin none; Teams only removes level above, reports it, shorter sentence, no Portfolio step; Yes changes nothing; no question once Portfolio exists; steps shown without sentence and choice on load failure and while loading. Organization tab offers Structure & terms, Connection mapping, Calendar, Refresh & ordering in that order, opens on Structure & terms.
 ```
 
 ### E13
@@ -3403,7 +3491,15 @@ met
 #### Observations
 
 ```text
-Probe frontend-tests WorkItemTypesComponent.mapping.test.tsx and hooks (Team/Portfolio settings, wizard): checkboxes from mapped level, own ticked, no add path and no connection field with one connection; untick/retick; Portfolio form warns on both-levels type; Load from board ticks only mapped, names the unmapped (settings and wizard); connection change keeps Story in level spelling, names unticked Bug; nothing mapped asks for a pick, saves nothing, wizard will not go on; late answers ignored; Linear says item types not used; read-only chips with spinner while loading; load failure keeps selection and says so. Add-path absence for a System Admin specifically is asserted by row name only for the settings form.
+Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.
+```
+
+```text
+Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.
+```
+
+```text
+Probe frontend-tests Setup,FirstRun,Onboarding,Organization/...: 29 files 170 passed. First-run set-up: Premium admin sees levels in configured words plus rename plus Teams-only choice; free-tier admin sentence and choice no rename; Team Admin none; Teams only removes level above, reports it, shorter sentence, no Portfolio step; Yes changes nothing; no question once Portfolio exists; steps shown without sentence and choice on load failure and while loading. Organization tab offers Structure & terms, Connection mapping, Calendar, Refresh & ordering in that order, opens on Structure & terms.
 ```
 
 ### E14
@@ -3413,7 +3509,15 @@ met
 #### Observations
 
 ```text
-Probe frontend-tests WorkItemTypesComponent.mapping.test.tsx and hooks (Team/Portfolio settings, wizard): checkboxes from mapped level, own ticked, no add path and no connection field with one connection; untick/retick; Portfolio form warns on both-levels type; Load from board ticks only mapped, names the unmapped (settings and wizard); connection change keeps Story in level spelling, names unticked Bug; nothing mapped asks for a pick, saves nothing, wizard will not go on; late answers ignored; Linear says item types not used; read-only chips with spinner while loading; load failure keeps selection and says so. Add-path absence for a System Admin specifically is asserted by row name only for the settings form.
+Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.
+```
+
+```text
+Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.
+```
+
+```text
+Probe frontend-tests Setup,FirstRun,Onboarding,Organization/...: 29 files 170 passed. First-run set-up: Premium admin sees levels in configured words plus rename plus Teams-only choice; free-tier admin sentence and choice no rename; Team Admin none; Teams only removes level above, reports it, shorter sentence, no Portfolio step; Yes changes nothing; no question once Portfolio exists; steps shown without sentence and choice on load failure and while loading. Organization tab offers Structure & terms, Connection mapping, Calendar, Refresh & ordering in that order, opens on Structure & terms.
 ```
 
 ### E15
@@ -3423,7 +3527,15 @@ met
 #### Observations
 
 ```text
-Probe frontend-tests WorkItemTypesComponent.mapping.test.tsx and hooks (Team/Portfolio settings, wizard): checkboxes from mapped level, own ticked, no add path and no connection field with one connection; untick/retick; Portfolio form warns on both-levels type; Load from board ticks only mapped, names the unmapped (settings and wizard); connection change keeps Story in level spelling, names unticked Bug; nothing mapped asks for a pick, saves nothing, wizard will not go on; late answers ignored; Linear says item types not used; read-only chips with spinner while loading; load failure keeps selection and says so. Add-path absence for a System Admin specifically is asserted by row name only for the settings form.
+Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.
+```
+
+```text
+Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.
+```
+
+```text
+Probe frontend-tests Setup,FirstRun,Onboarding,Organization/...: 29 files 170 passed. First-run set-up: Premium admin sees levels in configured words plus rename plus Teams-only choice; free-tier admin sentence and choice no rename; Team Admin none; Teams only removes level above, reports it, shorter sentence, no Portfolio step; Yes changes nothing; no question once Portfolio exists; steps shown without sentence and choice on load failure and while loading. Organization tab offers Structure & terms, Connection mapping, Calendar, Refresh & ordering in that order, opens on Structure & terms.
 ```
 
 ### E16
@@ -3433,7 +3545,15 @@ met
 #### Observations
 
 ```text
-Probe frontend-tests WorkItemTypesComponent.mapping.test.tsx and hooks (Team/Portfolio settings, wizard): checkboxes from mapped level, own ticked, no add path and no connection field with one connection; untick/retick; Portfolio form warns on both-levels type; Load from board ticks only mapped, names the unmapped (settings and wizard); connection change keeps Story in level spelling, names unticked Bug; nothing mapped asks for a pick, saves nothing, wizard will not go on; late answers ignored; Linear says item types not used; read-only chips with spinner while loading; load failure keeps selection and says so. Add-path absence for a System Admin specifically is asserted by row name only for the settings form.
+Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.
+```
+
+```text
+Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.
+```
+
+```text
+Probe frontend-tests Setup,FirstRun,Onboarding,Organization/...: 29 files 170 passed. First-run set-up: Premium admin sees levels in configured words plus rename plus Teams-only choice; free-tier admin sentence and choice no rename; Team Admin none; Teams only removes level above, reports it, shorter sentence, no Portfolio step; Yes changes nothing; no question once Portfolio exists; steps shown without sentence and choice on load failure and while loading. Organization tab offers Structure & terms, Connection mapping, Calendar, Refresh & ordering in that order, opens on Structure & terms.
 ```
 
 ### E17
@@ -3443,7 +3563,15 @@ met
 #### Observations
 
 ```text
-Probe frontend-tests Overview,Levels (22 files, 288 passed) incl. OnboardingStepper.levels.test.tsx: Premium System Admin sees two levels in configured words, rename and Teams-only choice; free-tier admin sees sentence and choice, no rename; Team Admin sees none; Teams only removes level above, reports it, shows shorter sentence and no Portfolio step; Yes changes nothing; no question once a Portfolio exists; levels failing or loading show steps without sentence and choice. The stored level being gone is asserted by row name, not independently inspected.
+Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.
+```
+
+```text
+Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.
+```
+
+```text
+Probe frontend-tests Setup,FirstRun,Onboarding,Organization/...: 29 files 170 passed. First-run set-up: Premium admin sees levels in configured words plus rename plus Teams-only choice; free-tier admin sentence and choice no rename; Team Admin none; Teams only removes level above, reports it, shorter sentence, no Portfolio step; Yes changes nothing; no question once Portfolio exists; steps shown without sentence and choice on load failure and while loading. Organization tab offers Structure & terms, Connection mapping, Calendar, Refresh & ordering in that order, opens on Structure & terms.
 ```
 
 ### E18
@@ -3453,7 +3581,15 @@ met
 #### Observations
 
 ```text
-Probe frontend-tests Overview,Levels (22 files, 288 passed) incl. OnboardingStepper.levels.test.tsx: Premium System Admin sees two levels in configured words, rename and Teams-only choice; free-tier admin sees sentence and choice, no rename; Team Admin sees none; Teams only removes level above, reports it, shows shorter sentence and no Portfolio step; Yes changes nothing; no question once a Portfolio exists; levels failing or loading show steps without sentence and choice. The stored level being gone is asserted by row name, not independently inspected.
+Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.
+```
+
+```text
+Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.
+```
+
+```text
+Probe frontend-tests Setup,FirstRun,Onboarding,Organization/...: 29 files 170 passed. First-run set-up: Premium admin sees levels in configured words plus rename plus Teams-only choice; free-tier admin sentence and choice no rename; Team Admin none; Teams only removes level above, reports it, shorter sentence, no Portfolio step; Yes changes nothing; no question once Portfolio exists; steps shown without sentence and choice on load failure and while loading. Organization tab offers Structure & terms, Connection mapping, Calendar, Refresh & ordering in that order, opens on Structure & terms.
 ```
 
 ### E19
@@ -3463,7 +3599,15 @@ met
 #### Observations
 
 ```text
-Probe frontend-tests Overview,Levels (22 files, 288 passed) incl. OnboardingStepper.levels.test.tsx: Premium System Admin sees two levels in configured words, rename and Teams-only choice; free-tier admin sees sentence and choice, no rename; Team Admin sees none; Teams only removes level above, reports it, shows shorter sentence and no Portfolio step; Yes changes nothing; no question once a Portfolio exists; levels failing or loading show steps without sentence and choice. The stored level being gone is asserted by row name, not independently inspected.
+Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.
+```
+
+```text
+Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.
+```
+
+```text
+Probe frontend-tests Setup,FirstRun,Onboarding,Organization/...: 29 files 170 passed. First-run set-up: Premium admin sees levels in configured words plus rename plus Teams-only choice; free-tier admin sentence and choice no rename; Team Admin none; Teams only removes level above, reports it, shorter sentence, no Portfolio step; Yes changes nothing; no question once Portfolio exists; steps shown without sentence and choice on load failure and while loading. Organization tab offers Structure & terms, Connection mapping, Calendar, Refresh & ordering in that order, opens on Structure & terms.
 ```
 
 ### E20
@@ -3473,7 +3617,15 @@ met
 #### Observations
 
 ```text
-Probe frontend-tests Overview,Levels (22 files, 288 passed) incl. OnboardingStepper.levels.test.tsx: Premium System Admin sees two levels in configured words, rename and Teams-only choice; free-tier admin sees sentence and choice, no rename; Team Admin sees none; Teams only removes level above, reports it, shows shorter sentence and no Portfolio step; Yes changes nothing; no question once a Portfolio exists; levels failing or loading show steps without sentence and choice. The stored level being gone is asserted by row name, not independently inspected.
+Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.
+```
+
+```text
+Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.
+```
+
+```text
+Probe frontend-tests Setup,FirstRun,Onboarding,Organization/...: 29 files 170 passed. First-run set-up: Premium admin sees levels in configured words plus rename plus Teams-only choice; free-tier admin sentence and choice no rename; Team Admin none; Teams only removes level above, reports it, shorter sentence, no Portfolio step; Yes changes nothing; no question once Portfolio exists; steps shown without sentence and choice on load failure and while loading. Organization tab offers Structure & terms, Connection mapping, Calendar, Refresh & ordering in that order, opens on Structure & terms.
 ```
 
 ### E21
@@ -3483,5 +3635,31 @@ met
 #### Observations
 
 ```text
-Probe frontend-tests (97 files, 1517 passed, 0 failed) incl. ConnectionMappingTab.test.tsx: admin sees tab after Structure & terms with chips per level and both-levels warning; sub-tab named after connection's name even with an address; add shows count text then sends version; removal names the Teams and removes for exactly those once confirmed; Linear says nothing to map with no chips/+Add type; lone spinner, never empty mapping; Could not load the mapping with Try again then shows it; tab not offered to non-admin and no mapping read. Connections list unreadable/refused -> Could not load, Try again asks again. Licence variants not varied in these rows (not observed).
+Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.
+```
+
+```text
+Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.
+```
+
+```text
+Probe frontend-tests Setup,FirstRun,Onboarding,Organization/...: 29 files 170 passed. First-run set-up: Premium admin sees levels in configured words plus rename plus Teams-only choice; free-tier admin sentence and choice no rename; Team Admin none; Teams only removes level above, reports it, shorter sentence, no Portfolio step; Yes changes nothing; no question once Portfolio exists; steps shown without sentence and choice on load failure and while loading. Organization tab offers Structure & terms, Connection mapping, Calendar, Refresh & ordering in that order, opens on Structure & terms.
+```
+
+### E22
+
+met
+
+#### Observations
+
+```text
+Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.
+```
+
+```text
+Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.
+```
+
+```text
+Probe frontend-tests Setup,FirstRun,Onboarding,Organization/...: 29 files 170 passed. First-run set-up: Premium admin sees levels in configured words plus rename plus Teams-only choice; free-tier admin sentence and choice no rename; Team Admin none; Teams only removes level above, reports it, shorter sentence, no Portfolio step; Yes changes nothing; no question once Portfolio exists; steps shown without sentence and choice on load failure and while loading. Organization tab offers Structure & terms, Connection mapping, Calendar, Refresh & ordering in that order, opens on Structure & terms.
 ```

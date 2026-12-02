@@ -1443,7 +1443,7 @@
 "C": 1,
 "D": 15,
 "E": 22,
-"F": 872,
+"F": 878,
 "K": 7,
 "L": 9,
 "N": 4,
@@ -3342,129 +3342,175 @@
 "examination": {
 "E10": {
 "observations": [
-"F867",
-"F868"
+"F876",
+"F877",
+"F878"
 ],
 "verdict": "met"
 },
 "E11": {
 "observations": [
-"F867"
+"F876",
+"F877",
+"F878"
 ],
 "verdict": "met"
 },
 "E12": {
 "observations": [
-"F869"
+"F876",
+"F877",
+"F878"
 ],
 "verdict": "met"
 },
 "E13": {
 "observations": [
-"F869"
+"F876",
+"F877",
+"F878"
 ],
 "verdict": "met"
 },
 "E14": {
 "observations": [
-"F869"
+"F876",
+"F877",
+"F878"
 ],
 "verdict": "met"
 },
 "E15": {
 "observations": [
-"F869"
+"F876",
+"F877",
+"F878"
 ],
 "verdict": "met"
 },
 "E16": {
 "observations": [
-"F869"
+"F876",
+"F877",
+"F878"
 ],
 "verdict": "met"
 },
 "E17": {
 "observations": [
-"F870"
+"F876",
+"F877",
+"F878"
 ],
 "verdict": "met"
 },
 "E18": {
 "observations": [
-"F870"
+"F876",
+"F877",
+"F878"
 ],
 "verdict": "met"
 },
 "E19": {
 "observations": [
-"F870"
+"F876",
+"F877",
+"F878"
 ],
 "verdict": "met"
 },
 "E2": {
 "observations": [
-"F865",
-"F867"
+"F876",
+"F877",
+"F878"
 ],
 "verdict": "met"
 },
 "E20": {
 "observations": [
-"F870"
+"F876",
+"F877",
+"F878"
 ],
 "verdict": "met"
 },
 "E21": {
 "observations": [
-"F865"
+"F876",
+"F877",
+"F878"
+],
+"verdict": "met"
+},
+"E22": {
+"observations": [
+"F876",
+"F877",
+"F878"
 ],
 "verdict": "met"
 },
 "E3": {
+"class": "observation_gap",
 "observations": [
-"F865",
-"F867"
+"F876",
+"F877"
 ],
-"verdict": "met"
+"verdict": "unmet",
+"waiver": {
+"by": "F607",
+"coverage": "F875",
+"reason": "F874",
+"waived_at": "F873"
+}
 },
 "E4": {
 "observations": [
-"F865",
-"F867"
+"F876",
+"F877",
+"F878"
 ],
 "verdict": "met"
 },
 "E5": {
 "observations": [
-"F865",
-"F867"
+"F876",
+"F877",
+"F878"
 ],
 "verdict": "met"
 },
 "E6": {
 "observations": [
-"F865"
+"F876",
+"F877",
+"F878"
 ],
 "verdict": "met"
 },
 "E7": {
 "observations": [
-"F867",
-"F865"
+"F876",
+"F877",
+"F878"
 ],
 "verdict": "met"
 },
 "E8": {
 "observations": [
-"F867",
-"F868"
+"F876",
+"F877",
+"F878"
 ],
 "verdict": "met"
 },
 "E9": {
 "observations": [
-"F868",
-"F867"
+"F876",
+"F877",
+"F878"
 ],
 "verdict": "met"
 }
@@ -3639,7 +3685,15 @@
 ],
 "text": "F871"
 }
-]
+],
+"waivers": {
+"E3": {
+"by": "F607",
+"coverage": "F875",
+"reason": "F874",
+"waived_at": "F873"
+}
+}
 },
 "facts": {
 "F1": "Epic 6474 feature D: slices 08, 08b, 09 and 11 of docs/feature/epic-6474-one-structure, as agreed in the slice walk-throughs of 2026-11-27 and 2026-12-02 (feature-delta.md, 'Slice walk-through at the start of DELIVER' and 'Feature D walk-through and AFK options'). Organization gets a 'Connection mapping' tab where a System Admin maps each connection's item types onto the levels and can copy the mapping from another connection of the same tracker kind; a Team or Portfolio ticks its types from what its connection maps to its level; the first-run set-up shows the two levels and offers Teams only. Slice 14 (the clients) runs as its own nwdes feature in the lighthouse-clients repository.",
@@ -4401,14 +4455,15 @@
 "F862": "The set-up names the levels in the organizations own words however the levels arrive",
 "F863": "Words taken from the defaults or from the order received; the one-level sentence still naming a second level",
 "F864": "No write of any kind reaches the levels service (no removal, add, rename or dismissal) and nothing is reported; the two-level sentence and the Add Portfolio step stay",
-"F865": "Probe frontend-tests (97 files, 1517 passed, 0 failed) incl. ConnectionMappingTab.test.tsx: admin sees tab after Structure & terms with chips per level and both-levels warning; sub-tab named after connection's name even with an address; add shows count text then sends version; removal names the Teams and removes for exactly those once confirmed; Linear says nothing to map with no chips/+Add type; lone spinner, never empty mapping; Could not load the mapping with Try again then shows it; tab not offered to non-admin and no mapping read. Connections list unreadable/refused -> Could not load, Try again asks again. Licence variants not varied in these rows (not observed).",
-"F867": "Probe frontend-tests CopyMappingDialog.test.tsx: preview per level with removed types, Squads that stop reading and one left with no type shown before Copy mapping; preview of picked source not first; copy sends preview versions and named units; both-levels warning in level words; already-the-same disables copy; lone spinner while loading with no result/error/copy; copy failure says could not copy, dialog stays open with preview; preview failure keeps dialog open; ChangedMeanwhile re-reads preview; Copy mapping from button offered for Jira with Jira source, not on ADO without one nor Linear. Non-admin not exercised in frontend; backend covers it.",
-"F868": "Probe backend-tests ConnectionMapping (295 passed, 0 failed): add puts type last ticked for no Team; remove narrows exactly confirmed Teams, asks data again, stale version 409 changed meanwhile, fewer confirmed than readers changes nothing; later Team save of removed type refused; unit with no types needs some; Portfolio add flagged on both levels; Linear add 400 connector uses no item types; non-admin cannot preview, copy, read or change mapping; copy preview per level/unit; copy with versions+units 204; already the same 409; different kind/self 400; outdated 409; case variant kept in lists spelling; copy narrows. Source-unchanged-after-copy and cross-level atomicity are not named by any row (indirect only).",
-"F869": "Probe frontend-tests WorkItemTypesComponent.mapping.test.tsx and hooks (Team/Portfolio settings, wizard): checkboxes from mapped level, own ticked, no add path and no connection field with one connection; untick/retick; Portfolio form warns on both-levels type; Load from board ticks only mapped, names the unmapped (settings and wizard); connection change keeps Story in level spelling, names unticked Bug; nothing mapped asks for a pick, saves nothing, wizard will not go on; late answers ignored; Linear says item types not used; read-only chips with spinner while loading; load failure keeps selection and says so. Add-path absence for a System Admin specifically is asserted by row name only for the settings form.",
 "F87": "A single transition with three distinct cases.",
-"F870": "Probe frontend-tests Overview,Levels (22 files, 288 passed) incl. OnboardingStepper.levels.test.tsx: Premium System Admin sees two levels in configured words, rename and Teams-only choice; free-tier admin sees sentence and choice, no rename; Team Admin sees none; Teams only removes level above, reports it, shows shorter sentence and no Portfolio step; Yes changes nothing; no question once a Portfolio exists; levels failing or loading show steps without sentence and choice. The stored level being gone is asserted by row name, not independently inspected.",
 "F871": "A System Admin sees a 'Connection mapping' tab in Organization after 'Structure & terms', with one sub-tab per connection; a non-admin never sees it, on any licence.",
 "F872": "Oracle may check tab presence for one role and licence; does not see ordering, one sub-tab per connection, or non-admin/licence variants.",
+"F873": "2026-12-02T18:18:21Z",
+"F874": "The third and last examination found no observation of cancelling the type-removal dialog; the maintainer chose to waive the gap without a new test.",
+"F875": "Removing a type, the units-stop-reading list and confirming are observed; cancelling the removal dialog leaving the mapping unchanged is not covered by any test.",
+"F876": "Probe frontend-tests (ConnectionMapping,Mapping,Overview,ItemType,Team/Portfolio settings+wizards...): 74 files, 1195 passed, 0 failed. Rows seen: tab sub-tabs named after connection even with address; chips per level and both-levels warning; add after saying how many could read it; remove dialog names units, removes for exactly those; Linear nothing to map with no chips/+Add; lone spinner; could not load + Try again; non-admin not offered; Copy dialog preview per level with removed types, stops-reading units, left-with-none; already same disables copy; lone spinner; copy failure keeps dialog open; button hidden for no source/Linear; unit forms: checkboxes, no add path, untick/retick, warning on Initiative/Portfolio both-levels type, Load from board unmapped named, connection change in wizard and settings keeps/drops and requires pick with Save/Next blocked, Linear line, one-connection hides field, read-only chips with spinner while loading, selection kept on failure. Test names cite but do not quote exact texts for many rows; no test named for cancelling the remove dialog; no tab-per-licence variant seen for non-admin beyond one non-admin test.",
+"F877": "Probe backend-tests Mapping: 833 passed, 0 failed. Includes Linear read/add refusal 400, copy between Linear refused, ChangedMeanwhile refusal, copy request refusals, MappingRemoval publishes fetch-shape-changed event, only Linear uses no item types.",
+"F878": "Probe frontend-tests Setup,FirstRun,Onboarding,Organization/...: 29 files 170 passed. First-run set-up: Premium admin sees levels in configured words plus rename plus Teams-only choice; free-tier admin sentence and choice no rename; Team Admin none; Teams only removes level above, reports it, shorter sentence, no Portfolio step; Yes changes nothing; no question once Portfolio exists; steps shown without sentence and choice on load failure and while loading. Organization tab offers Structure & terms, Connection mapping, Calendar, Refresh & ordering in that order, opens on Structure & terms.",
 "F88": "The readers previewed for a removal are exactly the units the removal narrows.",
 "F89": "two Teams tick Spike, one does not: preview and narrowed set are the two",
 "F9": "Maintainer, 2026-12-02: slice 08b is a 'Copy mapping from…' button above the level rows opening a preview dialog; only a connection of the same tracker kind can be the source; the copy replaces the target's mapping.",
