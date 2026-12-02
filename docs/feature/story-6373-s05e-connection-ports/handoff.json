@@ -69,7 +69,7 @@
 "C": 2,
 "D": 11,
 "E": 3,
-"F": 221,
+"F": 225,
 "K": 5,
 "L": 4,
 "P": 3,
@@ -236,7 +236,7 @@
 "S2",
 "S3"
 ],
-"text": "F27"
+"text": "F222"
 }
 ],
 "constructors": [
@@ -649,7 +649,7 @@
 "move": "F152",
 "preserved": "F153",
 "verification": [
-"systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RepositoryLeakRatchetArchUnitTest\""
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RepositoryLeakRatchetArchUnitTest\""
 ]
 },
 "public_oracle": {
@@ -659,12 +659,12 @@
 "P1",
 "P3"
 ],
-"stimulus": "F149"
+"stimulus": "F223"
 },
 "records": {
 "architectural_tests": [
 {
-"command": "systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest\"",
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest\"",
 "id": "T1",
 "obligation": "F162",
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest.cs"
@@ -867,7 +867,7 @@
 }
 ],
 "verification": [
-"systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest\"",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ConnectionSaveAtThePortTest\"",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ConnectionReaderTest\"",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ConnectionStoreTest\"",
@@ -884,12 +884,12 @@
 "P1",
 "P3"
 ],
-"stimulus": "F170"
+"stimulus": "F224"
 },
 "records": {
 "architectural_tests": [
 {
-"command": "systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest\"",
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest\"",
 "id": "T2",
 "obligation": "F180",
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest.cs"
@@ -1051,7 +1051,7 @@
 }
 ],
 "verification": [
-"systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest\"",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ConnectionReaderTest\"",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~OAuthServiceTest\"",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ForecastUpdaterTest\""
@@ -1075,12 +1075,12 @@
 "P2",
 "P3"
 ],
-"stimulus": "F190"
+"stimulus": "F225"
 },
 "records": {
 "architectural_tests": [
 {
-"command": "systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NoOneReachesTheConnectionTableExceptThePortsArchUnitTest\"",
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NoOneReachesTheConnectionTableExceptThePortsArchUnitTest\"",
 "id": "T3",
 "obligation": "F199",
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/NoOneReachesTheConnectionTableExceptThePortsArchUnitTest.cs"
@@ -1247,7 +1247,7 @@
 }
 ],
 "verification": [
-"systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NoOneReachesTheConnectionTableExceptThePortsArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NoOneReachesTheConnectionTableExceptThePortsArchUnitTest\"",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ConnectionStoreTest\"",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DemoDataServiceTest\"",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkTrackingSystemConnectionsControllerTest\""
@@ -1345,7 +1345,6 @@
 "F146": "Inject the two ports; call names only",
 "F147": "Inject IConnectionReader; Find replaces GetById",
 "F148": "ApiTypesThatDependOnARepository 15 to 14 (WorkTrackingSystemConnectionController leaves); the prefactoring move first places the fixture types in a file of their own beside it",
-"F149": "systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest\" (IL scan of the production assembly), and dotnet test ... --filter \"FullyQualifiedName~ConnectionSaveAtThePortTest\" (ConnectionSaveService.Open and Commit on ServicePortHarness)",
 "F15": "D-4 Members grow by consumer need. IConnectionReader: Find(int connectionId) returning WorkTrackingSystemConnection or null (tracked, three includes), Exists(int connectionId) (S1); All() returning IReadOnlyList (tracked, same includes, materialised; S2). IConnectionStore: Update(WorkTrackingSystemConnection), Remove(int connectionId), ApplyConcurrencyTokenForEdit(IConcurrencyTokenEntity, Guid), SaveChanges() (S1); Add(WorkTrackingSystemConnection) (S3). No Remove(entity), no condition member. Reads stay tracked and SaveChanges awaits the scoped context SaveChangesAsync through the repository Save(), because secret encryption and the token check act on tracked Added/Modified entries. Rejected: an untracked All(), the synchronous SaveChanges, all members up front.",
 "F150": "The scan lists no dependent among the set-up Application types and WorkTrackingSystemConnectionController; the port signatures hold no banned type; the raw secret column differs from the plaintext and decrypts to it; a stale token leaves the row unchanged; the current token succeeds and the token moves.",
 "F151": "Re-injecting IRepository<WorkTrackingSystemConnection> into UnitItemTypes fails the scan naming the type; ConnectionStore.SaveChanges skipping SaveChangesAsync, or reading untracked, fails the scenario.",
@@ -1369,7 +1368,6 @@
 "F168": "Inject IConnectionReader; Find",
 "F169": "List lines for OAuthService or ConnectionHealthService to IRepository`1 leave only if the type no longer reaches a repository (ConnectionHealthService still holds ConnectionHealthVerdictRepository, so its entry may stay); the test at OnlyTheOAuthAndConnectionHealthServices_ReachARepository_AndBothAreListed follows",
 "F17": "D-6 Ratchet: one oracle file per slice under Lighthouse.Backend.Tests/Architecture/ConnectionPorts, all reusing SmallTablePortsRule.TypesDependingOnRepository(production module, typeof(WorkTrackingSystemConnection)). S1 and S2 scan their consumer groups; S3 scans the whole production assembly with an empty allow-list (only Program and Modules.TrackerIntegration.Adapters.Persistence may depend on the repository). A fixture per way of depending (constructor, field, generic argument in a method body) proves the rule names them. The S05a list ApiTypesThatDependOnARepository only shrinks (15 to 14 at S1, to 11 at S3).",
-"F170": "systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest\" (IL scan), plus the ConnectionReader All() adapter test row",
 "F171": "No dependent among the five types; All() returns every seeded connection with Options, AdditionalFieldDefinitions and WriteBackMappingDefinitions loaded, tracked, in the repository order, and a connection added after the call is absent from the earlier list.",
 "F172": "Resolving IRepository<WorkTrackingSystemConnection> in ForecastUpdater again fails the scan; an untracked or lazy All() fails the adapter row.",
 "F173": "Type created in S1 (the file does not exist at DESIGN time, so Extend cannot resolve); this slice only adds one member to it, no second owner.",
@@ -1391,7 +1389,6 @@
 "F188": "All, Add, Remove, SaveChanges through the ports",
 "F189": "ApiTypesThatDependOnARepository 14 to 11 (WorkTrackingSystemConnectionsController, WizardsController, OwnerSettingRefusals leave; TeamsController and PortfoliosController stay for IPortfolioRepository)",
 "F19": "D-8 No new ADR. Story-scale decisions live here and in the ARCHITECTURE.md and ADR-270 edits at S3.",
-"F190": "systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NoOneReachesTheConnectionTableExceptThePortsArchUnitTest\" (assembly-wide IL scan), plus the ConnectionStore Add adapter test row",
 "F191": "The assembly-wide scan equals the allowed homes (Program and the persistence adapters); Add then SaveChanges stores a new connection with its secrets encrypted and a generated id.",
 "F192": "Adding GetRequiredService<IRepository<WorkTrackingSystemConnection>>() anywhere in production fails the scan; a store Add that skips SaveChangesAsync stores nothing or plaintext and fails the adapter row.",
 "F193": "OwnerSettingRefusals.cs holds SettingsOwnerKind (a value record with its own codes) and OwnerSettingRefusals, not variants of one sum type: split-now, move SettingsOwnerKind to API/Helpers/SettingsOwnerKind.cs, same namespace, behaviour unchanged, as a separate commit before the type swap (the nested private record SourcedSetting stays with its owner). Follow-up change it makes easier: swapping the repository dependency of OwnerSettingRefusals. Other S3 files, one decision each: WorkTrackingSystemConnectionsController.cs, WizardsController.cs, TeamsController.cs, PortfoliosController.cs each hold one top-level type, not-applicable; DemoDataService.cs holds one top-level type (its two private records at the end are nested and unrelated), not-applicable; IConnectionStore.cs and ConnectionStore.cs one type each, not-applicable; RepositoryLeakRatchetArchUnitTest.cs follows the S1 decision.",
@@ -1427,11 +1424,14 @@
 "F22": "D-11 OO ownership: decisions about one connection data stay on WorkTrackingSystemConnection and its options; adapters hold no domain decision and only delegate. Carriers: decisions and per-process state none new; effects and errors are those of the repository (EF exceptions, concurrency-token refusal raised by the context) unchanged, owner Tracker integration adapters. No anemic entity or service-held decision is introduced. OO smell catalogue applied: feature envy (a consumer deciding from the repository query shape) is removed by named members; no new class holds data.",
 "F220": "A saved secret is still encrypted and two admins cannot overwrite each other",
 "F221": "Already satisfied today; fails only if the ports break encryption or the token check",
+"F222": "Test substrate: NUnit through dotnet test on Lighthouse.Backend.Tests; architecture oracles read the compiled production assembly through IlDependencies.ReadModule and SmallTablePortsRule (Mono.Cecil, ArchUnitNET: declared and present); adapter and scenario tests use ServicePortHarness (LighthouseAppContext on SQLite in memory). No new package. Default per-test budgets, no derogation requested. Architecture classes load a very large test host: run plainly (no memory cap), one FullyQualifiedName~ term, as a background job. Property law without a property library: seeded System.Random generator with a halving shrink loop written in the test; shrinking not executed at design time.",
+"F223": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest\" (IL scan of the production assembly), and dotnet test ... --filter \"FullyQualifiedName~ConnectionSaveAtThePortTest\" (ConnectionSaveService.Open and Commit on ServicePortHarness)",
+"F224": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest\" (IL scan), plus the ConnectionReader All() adapter test row",
+"F225": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NoOneReachesTheConnectionTableExceptThePortsArchUnitTest\" (assembly-wide IL scan), plus the ConnectionStore Add adapter test row",
 "F23": "Behaviour-free: same rows, order, loaded options, additional fields and write-back mappings, tracked state, concurrency-token checks, save scope and secrets stored encrypted on save, for every caller. No route, DTO, status code, schema, migration, configuration key, UI or frontend file changes. Authority bounds: no numeric bound on connection count or options is stated; the seeded law generator range (0 to 15 connections, 0 to 6 options) is a test choice, not a product bound.",
 "F24": "Both ports are scoped and share the scope DbContext exactly as the repository does; nothing is cached in a singleton; a new scope (ConnectionHealthService per connection, ForecastUpdater, demo handlers) resolves its own reader and store.",
 "F25": "Public members of IConnectionReader and IConnectionStore carry no IQueryable, Expression, Func, Action or delegate type in any parameter or return type; All() returns a materialised IReadOnlyList.",
 "F26": "Out of scope: narrowing role interfaces that inherit IRepository<T>, making GetAllByPredicate protected, removing the connection repository or its Program.cs registration, the connector capability split, any schema, route, response or UI change.",
-"F27": "Test substrate: NUnit through dotnet test on Lighthouse.Backend.Tests; architecture oracles read the compiled production assembly through IlDependencies.ReadModule and SmallTablePortsRule (Mono.Cecil, ArchUnitNET: declared and present); adapter and scenario tests use ServicePortHarness (LighthouseAppContext on SQLite in memory). No new package. Default per-test budgets, no derogation requested. Architecture classes load a very large test host: run under systemd-run with MemoryMax=14G, one FullyQualifiedName~ term, as a background job. Property law without a property library: seeded System.Random generator with a halving shrink loop written in the test; shrinking not executed at design time.",
 "F28": "Sole owner of the connection include shape (GetAll, GetById load Options, AdditionalFieldDefinitions, WriteBackMappingDefinitions, tracked). The new adapters delegate to it.",
 "F29": "Token handling reached through the same call; no second owner of the token rule.",
 "F3": "Outside the composition root and the connection persistence adapters, no production type reads or writes a work tracking connection through IRepository<WorkTrackingSystemConnection> or its repository; it uses IConnectionReader or IConnectionStore, whose public members take and return no IQueryable, Expression, Func or Action.",

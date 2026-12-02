@@ -189,7 +189,7 @@ are new `Architecture` tests, one file per slice, under `Lighthouse.Backend.Test
 
 Test commands share one prefix, from the checkout root: `dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~<one term>"`
 (a single term, no OR, never a bare `TestCategory=Integration`). Architecture classes load a very large test host
-(MEMORY: about 13 GB): run them as `systemd-run --user --scope -p MemoryMax=14G dotnet test … --filter "FullyQualifiedName~<term>"`,
+(MEMORY: about 13 GB): run them plainly as `dotnet test … --filter "FullyQualifiedName~<term>"`,
 as a background job per the long-command rule, and `dotnet build-server shutdown` afterwards.
 
 | Id | Delivers (plain words) | Production targets (files; **count**) | Oracle (RED before: the consumer still injects the repository) | Existing GREEN proof |
@@ -288,7 +288,7 @@ Test time: default per-test budgets; no derogation requested, none needed (SQLit
 
 | Slice | User observation (maintainer/CI) | Stimulus through the public port | Independent expected observation | Falsifier |
 |---|---|---|---|---|
-| S1 | The set-up types and the connection controller no longer depend on the connection repository; a connection save still stores secrets encrypted and refuses a stale token. | `systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest"`; and `--filter "FullyQualifiedName~ConnectionSaveAtThePortTest"` (the application-service port, `ConnectionSaveService`, on `ServicePortHarness`) | IL scan lists no dependent; the port signatures hold none of the banned types; the raw secret column differs from the plaintext and decrypts to it; a stale token leaves the row unchanged. | Re-injecting `IRepository<WorkTrackingSystemConnection>` into `UnitItemTypes` fails the scan naming the type; making `ConnectionStore.SaveChanges` skip `SaveChangesAsync`, or reading untracked, fails the scenario. |
+| S1 | The set-up types and the connection controller no longer depend on the connection repository; a connection save still stores secrets encrypted and refuses a stale token. | `dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest"`; and `--filter "FullyQualifiedName~ConnectionSaveAtThePortTest"` (the application-service port, `ConnectionSaveService`, on `ServicePortHarness`) | IL scan lists no dependent; the port signatures hold none of the banned types; the raw secret column differs from the plaintext and decrypts to it; a stale token leaves the row unchanged. | Re-injecting `IRepository<WorkTrackingSystemConnection>` into `UnitItemTypes` fails the scan naming the type; making `ConnectionStore.SaveChanges` skip `SaveChangesAsync`, or reading untracked, fails the scenario. |
 | S2 | Tracker integration, Forecasting and Flow metrics read connections through the reader. | `… --filter "FullyQualifiedName~ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest"` | No dependent among the five types; `All()` equals the seeded set, tracked, materialised. | Resolving `IRepository<WorkTrackingSystemConnection>` in `ForecastUpdater` again fails it. |
 | S3 | Only `Program` and the persistence adapters touch the connection repository; the connection list, wizard and demo reset answer as before. | `… --filter "FullyQualifiedName~NoOneReachesTheConnectionTableExceptThePortsArchUnitTest"` | Assembly-wide scan equals the allowed homes; `Add` then `SaveChanges` stores an encrypted new connection. | Adding a `GetRequiredService<IRepository<WorkTrackingSystemConnection>>()` anywhere fails it. |
 
@@ -324,7 +324,7 @@ ratchets, per the backend test rules; the one port-level scenario (S1) pins the 
 | R-3 | `All()` materialises (a list), which changes query count for `ConnectionHealthService` (one read instead of two on one path). | Output equal; fewer reads; recorded as equivalent (self-falsification #5). |
 | R-4 | Feature D S4 (slice 11) is not yet written and could touch a target. | Before S2 and S3 re-run `git diff --stat <S1 base>..HEAD -- <the target list>`; a change to a target is rebased over, never copied. S4 is first-run set-up and levels (Overview, structure), so none is expected. |
 | R-5 | Size: S3 has 6 consumer files, 3 of which are controllers with many call sites. | Mechanical: a constructor type and about 9 call names; `OwnerSettingRefusals` split first as its own commit. |
-| R-6 | Architecture classes load a very large test host. | Memory-capped `systemd-run` argv above, background job, one slice's gates at a time, build server shut down between. |
+| R-6 | Architecture classes load a very large test host. | Plain `dotnet test` argv above (no memory cap), background job, one slice's gates at a time, build server shut down between. |
 | R-7 | The brief and catalogue are out of date (names 7 consumers, claims two lists shrink). | Corrected here; the catalogue row for S05e is updated at finalize (SSOT list). |
 
 ## Wave: DESIGN / [REF] SSOT edits pending (applied at S3, in the same Story)

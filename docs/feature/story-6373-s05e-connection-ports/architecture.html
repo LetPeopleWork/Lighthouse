@@ -256,7 +256,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>K5</h4>
 
-<pre><code>Test substrate: NUnit through dotnet test on Lighthouse.Backend.Tests; architecture oracles read the compiled production assembly through IlDependencies.ReadModule and SmallTablePortsRule (Mono.Cecil, ArchUnitNET: declared and present); adapter and scenario tests use ServicePortHarness (LighthouseAppContext on SQLite in memory). No new package. Default per-test budgets, no derogation requested. Architecture classes load a very large test host: run under systemd-run with MemoryMax=14G, one FullyQualifiedName~ term, as a background job. Property law without a property library: seeded System.Random generator with a halving shrink loop written in the test; shrinking not executed at design time.
+<pre><code>Test substrate: NUnit through dotnet test on Lighthouse.Backend.Tests; architecture oracles read the compiled production assembly through IlDependencies.ReadModule and SmallTablePortsRule (Mono.Cecil, ArchUnitNET: declared and present); adapter and scenario tests use ServicePortHarness (LighthouseAppContext on SQLite in memory). No new package. Default per-test budgets, no derogation requested. Architecture classes load a very large test host: run plainly (no memory cap), one FullyQualifiedName~ term, as a background job. Property law without a property library: seeded System.Random generator with a halving shrink loop written in the test; shrinking not executed at design time.
 </code></pre>
 <p>Governed slices: S1, S2, S3</p>
 
@@ -1065,7 +1065,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Verification</h4>
 
-<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest&quot;
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest&quot;
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ConnectionSaveAtThePortTest&quot;
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ConnectionReaderTest&quot;
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ConnectionStoreTest&quot;
@@ -1093,7 +1093,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <h4>Public oracle</h4>
 
-<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest&quot; (IL scan of the production assembly), and dotnet test ... --filter &quot;FullyQualifiedName~ConnectionSaveAtThePortTest&quot; (ConnectionSaveService.Open and Commit on ServicePortHarness)
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest&quot; (IL scan of the production assembly), and dotnet test ... --filter &quot;FullyQualifiedName~ConnectionSaveAtThePortTest&quot; (ConnectionSaveService.Open and Commit on ServicePortHarness)
 </code></pre>
 
 <pre><code>The scan lists no dependent among the set-up Application types and WorkTrackingSystemConnectionController; the port signatures hold no banned type; the raw secret column differs from the plaintext and decrypts to it; a stale token leaves the row unchanged; the current token succeeds and the token moves.
@@ -1120,7 +1120,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <h5>Verification</h5>
 
-<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~RepositoryLeakRatchetArchUnitTest&quot;
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~RepositoryLeakRatchetArchUnitTest&quot;
 </code></pre>
 
 <h4>Records</h4>
@@ -1387,7 +1387,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest.cs</p>
 
-<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest&quot;
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest&quot;
 </code></pre>
 
 <h5>Contract tests</h5>
@@ -1458,7 +1458,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <h4>Verification</h4>
 
-<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest&quot;
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest&quot;
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ConnectionReaderTest&quot;
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~OAuthServiceTest&quot;
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ForecastUpdaterTest&quot;
@@ -1480,7 +1480,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <h4>Public oracle</h4>
 
-<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest&quot; (IL scan), plus the ConnectionReader All() adapter test row
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest&quot; (IL scan), plus the ConnectionReader All() adapter test row
 </code></pre>
 
 <pre><code>No dependent among the five types; All() returns every seeded connection with Options, AdditionalFieldDefinitions and WriteBackMappingDefinitions loaded, tracked, in the repository order, and a connection added after the call is absent from the earlier list.
@@ -1721,7 +1721,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest.cs</p>
 
-<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest&quot;
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest&quot;
 </code></pre>
 
 <h5>Contract tests</h5>
@@ -1799,7 +1799,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <h4>Verification</h4>
 
-<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~NoOneReachesTheConnectionTableExceptThePortsArchUnitTest&quot;
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~NoOneReachesTheConnectionTableExceptThePortsArchUnitTest&quot;
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ConnectionStoreTest&quot;
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~DemoDataServiceTest&quot;
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~WorkTrackingSystemConnectionsControllerTest&quot;
@@ -1821,7 +1821,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <h4>Public oracle</h4>
 
-<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~NoOneReachesTheConnectionTableExceptThePortsArchUnitTest&quot; (assembly-wide IL scan), plus the ConnectionStore Add adapter test row
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~NoOneReachesTheConnectionTableExceptThePortsArchUnitTest&quot; (assembly-wide IL scan), plus the ConnectionStore Add adapter test row
 </code></pre>
 
 <pre><code>The assembly-wide scan equals the allowed homes (Program and the persistence adapters); Add then SaveChanges stores a new connection with its secrets encrypted and a generated id.
@@ -2081,7 +2081,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/NoOneReachesTheConnectionTableExceptThePortsArchUnitTest.cs</p>
 
-<pre><code>systemd-run --user --scope -p MemoryMax=14G dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~NoOneReachesTheConnectionTableExceptThePortsArchUnitTest&quot;
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~NoOneReachesTheConnectionTableExceptThePortsArchUnitTest&quot;
 </code></pre>
 
 <h5>Contract tests</h5>
