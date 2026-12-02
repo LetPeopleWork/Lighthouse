@@ -747,7 +747,7 @@ describe("ModifyTeamSettings", () => {
 			await renderModifyTeamSettings();
 
 			const warning = await screen.findByTestId("settings-blocking-warning");
-			expect(warning).toHaveTextContent("Add at least one Work Item Type");
+			expect(warning).toHaveTextContent("Pick at least one type.");
 		});
 
 		it("holds back autosave while a mapping is named after a Doing state it does not group, and saves once it is renamed", async () => {
