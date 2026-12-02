@@ -316,7 +316,7 @@ importers:
         specifier: ^4.0.9
         version: 4.0.9
       '@types/node':
-        specifier: ^26.6.8
+        specifier: ^26.6.10
         version: 26.6.11
       '@types/react':
         specifier: ^19.3.1
