@@ -187,8 +187,9 @@ carries a `// biome-ignore lint/plugin: <reason>`.
   the owning card, heading, row or name cell (`[data-field="name"]`), and pass `{ exact: true }` for
   short or prefix-colliding names. Not automated because: whether a locator is unique depends on the
   pages and data at run time; the plugins catch only the fixed shapes.
-- **Renaming copy breaks a page object in another project**: an accessible name or label prefix that a
-  page object keys on fails silently or vacuously (`toHaveCount(0)` on a dead selector passes). The
+- **Renaming copy, or hiding a control, breaks a page object in another project**: an accessible name or
+  label prefix that a page object keys on, or a control a new condition now hides (a field shown only when
+  there is a choice to make), fails silently or vacuously (`toHaveCount(0)` on a dead selector passes). The
   `@screenshot` suite is excluded from the normal E2E run. Fix: in the same edit,
   `grep -rn "<old text>" Lighthouse.EndToEndTests/`, and grep for any page object that parses a value
   whose display format you change (a `~`/`>` prefix, capping, units). Test ids are checked by
