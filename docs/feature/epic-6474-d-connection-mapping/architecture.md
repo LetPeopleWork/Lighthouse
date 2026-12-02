@@ -2457,7 +2457,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedN
 
 #### Targets
 
-Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/mappedTypes\.ts
+Lighthouse\.Frontend\/src\/models\/Mapping\/mappedTypes\.ts
 
 Create
 
@@ -2702,7 +2702,7 @@ the one place the settings' connection changes; it gains the keep-mapped step in
 
 keepMappedTypes
 
-Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/mappedTypes\.ts\:18
+Lighthouse\.Frontend\/src\/models\/Mapping\/mappedTypes\.ts\:53
 
 Reuse
 
@@ -2772,7 +2772,7 @@ existing owner of the Portfolio form's types field placement
 
 partitionBoardTypes
 
-Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/mappedTypes\.ts\:14
+Lighthouse\.Frontend\/src\/models\/Mapping\/mappedTypes\.ts\:45
 
 CreateNew
 
@@ -2844,12 +2844,12 @@ existing test class of the extended unit; its affected rows move to the mapped b
 
 implementation
 
-Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/mappedTypes\.ts\:1
+Lighthouse\.Frontend\/src\/models\/Mapping\/mappedTypes\.ts\:1
 
 Changed
 
 ```text
-New file: pure rules: board types split into mapped and named, a connection change keeps the mapped ones and names the dropped
+New file: pure rules: board types split into mapped and named, a connection change keeps the mapped ones (ignoring case, in the level's spelling) and names the dropped; kept in models, below the hooks that use them
 ```
 
 implementation
@@ -3249,7 +3249,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/OnboardingStepper\/OnboardingStep
 Extend
 
 ```text
-levels sentence, Rename in Organization for System Admin with Premium, the Teams-only choice
+takes the levels from useLevels; while it shows, puts levelsSentence(levels) above the steps, the 'Rename in Organization' role link to Organization, Structure & terms for a System Admin with Premium, and the Teams-only question while no Portfolio exists; without loaded levels shows the steps alone
 ```
 
 Lighthouse\.Frontend\/src\/components\/Common\/OnboardingStepper\/levelsSentence\.ts
@@ -3257,7 +3257,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/OnboardingStepper\/levelsSentence
 Create
 
 ```text
-pure: the sentence for one or two levels in the configured words
+pure levelsSentence(levels: readonly ILevel[]): string, the sentence for one or two levels in the configured words
 ```
 
 Lighthouse\.Frontend\/src\/pages\/Overview\/OverviewDashboard\.tsx
@@ -3311,7 +3311,17 @@ None.
 
 ##### Decisions
 
-None.
+```text
+levelsSentence is a pure function in levelsSentence.ts taking readonly ILevel[] as useLevels answers them (unitSingular, unitPlural, itemSingular, itemPlural per level, ordinal 1 and 2), because useLevels already carries each level's configured words and the stepper reads it; it orders by ordinal and returns '{Teams} work on {Work Items}, which roll up into {Features} of {Portfolios}.' for two levels and '{Teams} work on {Work Items}.' for one. The stepper calls it only with a loaded answer of one or two levels.
+```
+
+```text
+'Rename in Organization' is a link with role link (MUI Link through the router, not a button) to settingsTabPath('organization', 'terminology'), the Organization, Structure & terms tab; it renders only for a System Admin with Premium.
+```
+
+```text
+The sentence, the link and the Teams-only question show only while the set-up stepper shows: OnboardingStepper returns nothing once set-up is complete (every step done) or dismissed, and the new parts live inside it. Their words come from the levels (useLevels: unitPlural and itemPlural of each level), not from Terminology defaults; the question reads 'Do you also group {L1.unitPlural} into {L2.unitPlural}?' with 'Yes, {L1.unitPlural} and {L2.unitPlural}' and '{L1.unitPlural} only — you can add the level above later in Organization.'
+```
 
 ##### Constraints
 
@@ -3401,9 +3411,43 @@ None.
 
 ##### Constructors
 
-None.
+levelsSentence
+
+levelsSentence\(levels\: readonly ILevel\[\]\)\: string — levels as useLevels answers them\, ordered by ordinal\; two levels give \'\{L1\.unitPlural\} work on \{L1\.itemPlural\}\, which roll up into \{L2\.itemPlural\} of \{L2\.unitPlural\}\.\'\, one level gives \'\{L1\.unitPlural\} work on \{L1\.itemPlural\}\.\'
 
 ##### Laws
+
+###### L9
+
+```text
+levelsSentence names the levels in their configured plurals: for two levels it reads '{L1 unit plural} work on {L1 item plural}, which roll up into {L2 item plural} of {L2 unit plural}.' whatever order the levels arrive in, and for one level '{L1 unit plural} work on {L1 item plural}.'
+```
+
+Algebraic
+
+Application
+
+levelsSentence
+
+###### Treatment
+
+Finite
+
+###### Cases
+
+```text
+two levels Squad/Squads, Task/Tasks and Portfolio/Portfolios, Feature/Features, given level 2 first
+```
+
+```text
+one level Squad/Squads, Task/Tasks
+```
+
+```text
+the level count has two admitted values and the words are copied, not computed; one example per count with non-default words falsifies defaults, a wrong order and a missing clause
+```
+
+###### Evidence
 
 None.
 

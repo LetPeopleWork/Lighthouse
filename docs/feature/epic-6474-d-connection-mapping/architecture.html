@@ -2328,7 +2328,7 @@ pnpm --dir Lighthouse.Frontend exec tsc -b
 
 <h4>Targets</h4>
 
-<p>Lighthouse.Frontend/src/components/Common/WorkItemTypes/mappedTypes.ts</p>
+<p>Lighthouse.Frontend/src/models/Mapping/mappedTypes.ts</p>
 
 <p>Create</p>
 
@@ -2541,7 +2541,7 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/WorkItemTyp
 
 <p>keepMappedTypes</p>
 
-<p>Lighthouse.Frontend/src/components/Common/WorkItemTypes/mappedTypes.ts:18</p>
+<p>Lighthouse.Frontend/src/models/Mapping/mappedTypes.ts:53</p>
 
 <p>Reuse</p>
 
@@ -2604,7 +2604,7 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/WorkItemTyp
 
 <p>partitionBoardTypes</p>
 
-<p>Lighthouse.Frontend/src/components/Common/WorkItemTypes/mappedTypes.ts:14</p>
+<p>Lighthouse.Frontend/src/models/Mapping/mappedTypes.ts:45</p>
 
 <p>CreateNew</p>
 
@@ -2669,11 +2669,11 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/WorkItemTyp
 
 <p>implementation</p>
 
-<p>Lighthouse.Frontend/src/components/Common/WorkItemTypes/mappedTypes.ts:1</p>
+<p>Lighthouse.Frontend/src/models/Mapping/mappedTypes.ts:1</p>
 
 <p>Changed</p>
 
-<pre><code>New file: pure rules: board types split into mapped and named, a connection change keeps the mapped ones and names the dropped
+<pre><code>New file: pure rules: board types split into mapped and named, a connection change keeps the mapped ones (ignoring case, in the level&#x27;s spelling) and names the dropped; kept in models, below the hooks that use them
 </code></pre>
 
 <p>implementation</p>
@@ -3031,14 +3031,14 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/WorkItemTyp
 
 <p>Extend</p>
 
-<pre><code>levels sentence, Rename in Organization for System Admin with Premium, the Teams-only choice
+<pre><code>takes the levels from useLevels; while it shows, puts levelsSentence(levels) above the steps, the &#x27;Rename in Organization&#x27; role link to Organization, Structure &amp; terms for a System Admin with Premium, and the Teams-only question while no Portfolio exists; without loaded levels shows the steps alone
 </code></pre>
 
 <p>Lighthouse.Frontend/src/components/Common/OnboardingStepper/levelsSentence.ts</p>
 
 <p>Create</p>
 
-<pre><code>pure: the sentence for one or two levels in the configured words
+<pre><code>pure levelsSentence(levels: readonly ILevel[]): string, the sentence for one or two levels in the configured words
 </code></pre>
 
 <p>Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx</p>
@@ -3087,7 +3087,14 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/OnboardingS
 
 <h5>Decisions</h5>
 
-<p>None.</p>
+<pre><code>levelsSentence is a pure function in levelsSentence.ts taking readonly ILevel[] as useLevels answers them (unitSingular, unitPlural, itemSingular, itemPlural per level, ordinal 1 and 2), because useLevels already carries each level&#x27;s configured words and the stepper reads it; it orders by ordinal and returns &#x27;{Teams} work on {Work Items}, which roll up into {Features} of {Portfolios}.&#x27; for two levels and &#x27;{Teams} work on {Work Items}.&#x27; for one. The stepper calls it only with a loaded answer of one or two levels.
+</code></pre>
+
+<pre><code>&#x27;Rename in Organization&#x27; is a link with role link (MUI Link through the router, not a button) to settingsTabPath(&#x27;organization&#x27;, &#x27;terminology&#x27;), the Organization, Structure &amp; terms tab; it renders only for a System Admin with Premium.
+</code></pre>
+
+<pre><code>The sentence, the link and the Teams-only question show only while the set-up stepper shows: OnboardingStepper returns nothing once set-up is complete (every step done) or dismissed, and the new parts live inside it. Their words come from the levels (useLevels: unitPlural and itemPlural of each level), not from Terminology defaults; the question reads &#x27;Do you also group {L1.unitPlural} into {L2.unitPlural}?&#x27; with &#x27;Yes, {L1.unitPlural} and {L2.unitPlural}&#x27; and &#x27;{L1.unitPlural} only — you can add the level above later in Organization.&#x27;
+</code></pre>
 
 <h5>Constraints</h5>
 
@@ -3170,9 +3177,39 @@ pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/OnboardingS
 
 <h5>Constructors</h5>
 
-<p>None.</p>
+<p>levelsSentence</p>
+
+<p>levelsSentence(levels: readonly ILevel[]): string — levels as useLevels answers them, ordered by ordinal; two levels give &#x27;{L1.unitPlural} work on {L1.itemPlural}, which roll up into {L2.itemPlural} of {L2.unitPlural}.&#x27;, one level gives &#x27;{L1.unitPlural} work on {L1.itemPlural}.&#x27;</p>
 
 <h5>Laws</h5>
+
+<h6>L9</h6>
+
+<pre><code>levelsSentence names the levels in their configured plurals: for two levels it reads &#x27;{L1 unit plural} work on {L1 item plural}, which roll up into {L2 item plural} of {L2 unit plural}.&#x27; whatever order the levels arrive in, and for one level &#x27;{L1 unit plural} work on {L1 item plural}.&#x27;
+</code></pre>
+
+<p>Algebraic</p>
+
+<p>Application</p>
+
+<p>levelsSentence</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>two levels Squad/Squads, Task/Tasks and Portfolio/Portfolios, Feature/Features, given level 2 first
+</code></pre>
+
+<pre><code>one level Squad/Squads, Task/Tasks
+</code></pre>
+
+<pre><code>the level count has two admitted values and the words are copied, not computed; one example per count with non-default words falsifies defaults, a wrong order and a missing clause
+</code></pre>
+
+<h6>Evidence</h6>
 
 <p>None.</p>
 

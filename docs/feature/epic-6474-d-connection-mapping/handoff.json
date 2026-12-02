@@ -1293,9 +1293,9 @@
 "C": 1,
 "D": 15,
 "E": 21,
-"F": 813,
+"F": 823,
 "K": 7,
-"L": 8,
+"L": 9,
 "N": 4,
 "P": 4,
 "S": 4,
@@ -2721,8 +2721,8 @@
 {
 "decision": "Changed",
 "kind": "implementation",
-"locator": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/mappedTypes.ts:1",
-"reason": "F274"
+"locator": "Lighthouse.Frontend/src/models/Mapping/mappedTypes.ts:1",
+"reason": "F823"
 },
 {
 "decision": "Changed",
@@ -2893,7 +2893,7 @@
 },
 {
 "decision": "Reuse",
-"locator": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/mappedTypes.ts:18",
+"locator": "Lighthouse.Frontend/src/models/Mapping/mappedTypes.ts:53",
 "reason": "F732",
 "symbol": "keepMappedTypes"
 },
@@ -2935,7 +2935,7 @@
 },
 {
 "decision": "CreateNew",
-"locator": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/mappedTypes.ts:14",
+"locator": "Lighthouse.Frontend/src/models/Mapping/mappedTypes.ts:45",
 "reason": "F739",
 "symbol": "partitionBoardTypes"
 },
@@ -3005,7 +3005,7 @@
 "targets": [
 {
 "change": "Create",
-"path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/mappedTypes.ts",
+"path": "Lighthouse.Frontend/src/models/Mapping/mappedTypes.ts",
 "reason": "F707"
 },
 {
@@ -3099,6 +3099,17 @@
 "reason": "F300"
 }
 ],
+"constructors": [
+{
+"name": "levelsSentence",
+"signature": "levelsSentence(levels: readonly ILevel[]): string — levels as useLevels answers them, ordered by ordinal; two levels give '{L1.unitPlural} work on {L1.itemPlural}, which roll up into {L2.itemPlural} of {L2.unitPlural}.', one level gives '{L1.unitPlural} work on {L1.itemPlural}.'"
+}
+],
+"decisions": [
+"F816",
+"F817",
+"F818"
+],
 "impact": [
 {
 "decision": "Changed",
@@ -3117,6 +3128,23 @@
 "kind": "implementation",
 "locator": "Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx:1",
 "reason": "F299"
+}
+],
+"laws": [
+{
+"id": "L9",
+"kind": "Algebraic",
+"layer": "Application",
+"owner": "levelsSentence",
+"statement": "F819",
+"treatment": {
+"cases": [
+"F820",
+"F821"
+],
+"kind": "Finite",
+"reason": "F822"
+}
 }
 ],
 "not_applicable": [
@@ -3141,12 +3169,12 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.tsx",
-"reason": "F291"
+"reason": "F814"
 },
 {
 "change": "Create",
 "path": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/levelsSentence.ts",
-"reason": "F292"
+"reason": "F815"
 },
 {
 "change": "Extend",
@@ -3516,7 +3544,6 @@
 "F27": "The count in {n} {Teams} on this connection could read it comes from IUnitReader.TeamCountsByConnection and PortfolioCountsByConnection (Reuse), answered per level as unitCount; the readers named before a removal come from IUnitReader.TeamsStoredOnConnection and PortfoliosStoredOnConnection filtered by ConnectionMapping.NarrowedSubset, the same decision the write applies, so the preview and the write name the same units.",
 "F272": "L1 file layout, one decision per touched file. hooks/useCreateWizard.ts holds WizardEntityType, WizardDtoBase and UseCreateWizardOptions, not variants of one sum type: split-now, moving WizardEntityType to models/Wizard/WizardEntityType.ts and WizardDtoBase to models/Wizard/WizardDtoBase.ts and updating importers, leaving the hook with its options type, in a separate refactor commit before the board-merge change it eases. mappedTypes.ts: not-applicable, new. WorkItemTypesComponent.tsx, GeneralSettingsComponent.tsx, CreateWizardShell.tsx, ModifyTeamSettings.tsx, ModifyProjectSettings.tsx: not-applicable, each holds one component with its props type.",
 "F273": "Every wizard step, merge of board information and DTO sent unchanged",
-"F274": "New file: pure rules: board types split into mapped and named, a connection change keeps the mapped ones and names the dropped",
 "F275": "Extended: checkboxes of the types the connection maps to the unit level, untick only, warning on a type on both levels, loading and failure looks, Linear line; every caller of the changed members is in this slice",
 "F276": "Extended: Load from board ticks mapped types and names the others; connection field picked and hidden with one connection; every caller of the changed members is in this slice",
 "F277": "Extended: board merge and connection change go through mappedTypes; every caller of the changed members is in this slice",
@@ -3534,8 +3561,6 @@
 "F289": "a reference partition with toLowerCase comparison",
 "F29": "Loading and failure looks, reusing existing ones: Connection mapping tab: a lone spinner (the WidgetBody lone-spinner look) until the connections and the selected mapping are loaded; on failure Could not load the mapping. with Try again calling askAgain, never an empty mapping. Add and remove dialogs: Save disabled while saving; a failed or refused write keeps the dialog open with the couldNotSave.ts sentence; a 409 mapping-changed-meanwhile reloads the mapping and the readers. Copy dialog (S2): lone spinner while the preview loads; Could not copy. Try again. on a failed preview or copy, dialog stays open. Unit forms (S3): while the mapping loads, the current types as read-only chips beside a small spinner; on failure Could not load the types. Your selection is kept. with the stored selection unchanged. Set-up (S4): while the levels load or when they fail, the steps show without the sentence and the choice (useLevels keeps two levels while unknown).",
 "F290": "ticking a type the level does not list, or losing a board type from both parts",
-"F291": "levels sentence, Rename in Organization for System Admin with Premium, the Teams-only choice",
-"F292": "pure: the sentence for one or two levels in the configured words",
 "F293": "passes levels, Premium, System Admin and the removal of useLevelAboveChanges to the stepper",
 "F294": "Render the Overview with the first-run set-up and a LevelService answering two levels (Squad/Squads, Task/Tasks; Portfolio/Portfolios, Feature/Features) and no Portfolio, as a System Admin with Premium, as a System Admin on the free tier, and as a Team Admin; choose Squads only; then with one Portfolio; then with levels that fail to load.",
 "F295": "Squads work on Tasks, which roll up into Features of Portfolios. with Rename in Organization only for the Premium System Admin; Do you also group Squads into Portfolios? with Yes, Squads and Portfolios and Squads only, you can add the level above later in Organization. Choosing Squads only removes level 2 through DELETE levels/Portfolio, reports LevelRemoved, then shows Squads work on Tasks. and no Portfolio step. With a Portfolio the choice is gone. With levels failing the steps show without sentence and choice.",
@@ -4043,7 +4068,17 @@
 "F811": "No save is made while the mapping loads; once it answers, the Squad is saved on the new connection with story as its only type",
 "F812": "A connection change never sends the old types to a connection that may refuse them",
 "F813": "a save made while loading carries no types at all",
+"F814": "takes the levels from useLevels; while it shows, puts levelsSentence(levels) above the steps, the 'Rename in Organization' role link to Organization, Structure & terms for a System Admin with Premium, and the Teams-only question while no Portfolio exists; without loaded levels shows the steps alone",
+"F815": "pure levelsSentence(levels: readonly ILevel[]): string, the sentence for one or two levels in the configured words",
+"F816": "levelsSentence is a pure function in levelsSentence.ts taking readonly ILevel[] as useLevels answers them (unitSingular, unitPlural, itemSingular, itemPlural per level, ordinal 1 and 2), because useLevels already carries each level's configured words and the stepper reads it; it orders by ordinal and returns '{Teams} work on {Work Items}, which roll up into {Features} of {Portfolios}.' for two levels and '{Teams} work on {Work Items}.' for one. The stepper calls it only with a loaded answer of one or two levels.",
+"F817": "'Rename in Organization' is a link with role link (MUI Link through the router, not a button) to settingsTabPath('organization', 'terminology'), the Organization, Structure & terms tab; it renders only for a System Admin with Premium.",
+"F818": "The sentence, the link and the Teams-only question show only while the set-up stepper shows: OnboardingStepper returns nothing once set-up is complete (every step done) or dismissed, and the new parts live inside it. Their words come from the levels (useLevels: unitPlural and itemPlural of each level), not from Terminology defaults; the question reads 'Do you also group {L1.unitPlural} into {L2.unitPlural}?' with 'Yes, {L1.unitPlural} and {L2.unitPlural}' and '{L1.unitPlural} only — you can add the level above later in Organization.'",
+"F819": "levelsSentence names the levels in their configured plurals: for two levels it reads '{L1 unit plural} work on {L1 item plural}, which roll up into {L2 item plural} of {L2 unit plural}.' whatever order the levels arrive in, and for one level '{L1 unit plural} work on {L1 item plural}.'",
 "F82": "an implementation that compares ordinally, or keeps the subset spelling",
+"F820": "two levels Squad/Squads, Task/Tasks and Portfolio/Portfolios, Feature/Features, given level 2 first",
+"F821": "one level Squad/Squads, Task/Tasks",
+"F822": "the level count has two admitted values and the words are copied, not computed; one example per count with non-default words falsifies defaults, a wrong order and a missing clause",
+"F823": "New file: pure rules: board types split into mapped and named, a connection change keeps the mapped ones (ignoring case, in the level's spelling) and names the dropped; kept in models, below the hooks that use them",
 "F83": "Adding a type ticks it for no unit: every unit subset and needs-item-types mark is unchanged by Add, and the type appears last on that level.",
 "F84": "add to a level whose units tick other types",
 "F85": "add a type already on the other level: accepted with onBothLevels on both",
