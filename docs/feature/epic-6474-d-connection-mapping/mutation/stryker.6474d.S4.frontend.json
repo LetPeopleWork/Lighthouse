@@ -1,0 +1,50 @@
+{
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "../docs/feature/epic-6474-d-connection-mapping/mutation/vitest.stryker.mutation.S4.ts"
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "concurrency": 2,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "disableTypeChecks": false,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports"
+  ],
+  "mutate": [
+    "src/components/Common/OnboardingStepper/levelsSentence.ts",
+    "src/components/Common/OnboardingStepper/TeamsOnlyQuestion.tsx",
+    "src/components/Common/OnboardingStepper/OnboardingStepper.tsx:79-82",
+    "src/components/Common/OnboardingStepper/OnboardingStepper.tsx:89-89",
+    "src/components/Common/OnboardingStepper/OnboardingStepper.tsx:103-110",
+    "src/components/Common/OnboardingStepper/OnboardingStepper.tsx:190-204",
+    "src/components/Common/OnboardingStepper/OnboardingStepper.tsx:248-254",
+    "src/pages/Overview/OverviewDashboard.tsx:54-55",
+    "src/pages/Overview/OverviewDashboard.tsx:107-107",
+    "src/pages/Overview/OverviewDashboard.tsx:109-112",
+    "src/pages/Overview/OverviewDashboard.tsx:277-280"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-6474d-S4-frontend.json"
+  },
+  "incremental": true,
+  "incrementalFile": "reports/mutation/stryker-incremental-6474d-S4.json",
+  "tempDirName": ".stryker-tmp-6474d-S4"
+}
