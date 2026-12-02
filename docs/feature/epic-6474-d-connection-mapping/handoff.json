@@ -1,0 +1,1903 @@
+{
+"counters": {
+"B": 4,
+"C": 1,
+"D": 15,
+"F": 303,
+"K": 7,
+"L": 7,
+"N": 4,
+"P": 4,
+"S": 4,
+"T": 4,
+"Y": 7
+},
+"design": {
+"adrs": [
+{
+"key": "012",
+"status": "Accepted",
+"title": "A connection maps its item types onto the levels, and a unit only narrows them"
+}
+],
+"paradigm": "object_oriented",
+"shared": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~OrganisationSetupModuleBoundariesArchUnitTest",
+"id": "T1",
+"obligation": "F160",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~RepositoryLeakRatchetArchUnitTest",
+"id": "T2",
+"obligation": "F161",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F55",
+"driven_ports": [
+"F50",
+"F51",
+"F52",
+"F53",
+"F54"
+],
+"driving_port": "F49",
+"failures": [
+{
+"condition": "F56",
+"id": "B1",
+"observation": "F57",
+"outcome": "Refusal"
+},
+{
+"condition": "F58",
+"id": "B2",
+"observation": "F59",
+"outcome": "Refusal"
+},
+{
+"condition": "F60",
+"id": "B3",
+"observation": "F61",
+"outcome": "Indeterminate"
+},
+{
+"condition": "F62",
+"id": "B4",
+"observation": "F63",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F102",
+"bypass": "F104",
+"constructor": "ConnectionMapping.NarrowedSubset",
+"consumer": "WorkItemService and FetchFingerprint through WorkTrackingSystemOptionsOwner.WorkItemTypes",
+"harm": "F101",
+"id": "C1",
+"owner": "ConnectionMappingAdministrationService",
+"proposition": "F100",
+"public_observation": "F103"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F120",
+"design": "Pass",
+"evidence": [
+"docs/feature/epic-6474-d-connection-mapping/models/mapping_edit.qnt"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F119"
+},
+{
+"axis": "Inhabitation",
+"basis": "F122",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F121"
+},
+{
+"axis": "PublicReachability",
+"basis": "F124",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F123"
+},
+{
+"axis": "Liveness",
+"basis": "F126",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F125"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"text": "F34"
+},
+{
+"id": "K2",
+"text": "F35"
+},
+{
+"id": "K3",
+"text": "F36"
+},
+{
+"id": "K5",
+"text": "F8"
+},
+{
+"id": "K6",
+"text": "F9"
+},
+{
+"id": "K7",
+"text": "F10"
+}
+],
+"constructors": [
+{
+"name": "ItemTypeName.From",
+"signature": "static ItemTypeNameOutcome From(string raw) (Named(ItemTypeName) | Missing)"
+},
+{
+"name": "ConnectionMapping.Add",
+"signature": "MappingEditOutcome Add(LevelId level, ItemTypeName type)"
+},
+{
+"name": "ConnectionMapping.Remove",
+"signature": "MappingEditOutcome Remove(LevelId level, ItemTypeName type)"
+},
+{
+"name": "ConnectionMapping.CopyFrom",
+"signature": "MappingCopy CopyFrom(ConnectionMapping source, IReadOnlyCollection<LevelId> levels)"
+},
+{
+"name": "ConnectionMapping.NarrowedSubset",
+"signature": "SubsetChange NarrowedSubset(LevelId level, IReadOnlyList<string> subset)"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"slices": [
+"S3"
+],
+"text": "F19"
+},
+{
+"id": "D2",
+"slices": [
+"S4"
+],
+"text": "F20"
+},
+{
+"id": "D3",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F21"
+},
+{
+"id": "D4",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F22"
+},
+{
+"id": "D5",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F23"
+},
+{
+"id": "D6",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F24"
+},
+{
+"id": "D7",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F25"
+},
+{
+"id": "D8",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F26"
+},
+{
+"id": "D9",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F27"
+},
+{
+"id": "D10",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F28"
+},
+{
+"id": "D11",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F29"
+},
+{
+"id": "D12",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F30"
+},
+{
+"id": "D13",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F31"
+},
+{
+"id": "D14",
+"slices": [
+"S1",
+"S2"
+],
+"text": "F32"
+},
+{
+"id": "D15",
+"slices": [
+"S1",
+"S3",
+"S4"
+],
+"text": "F33"
+}
+],
+"equality": [
+{
+"definition": "F70",
+"under": "ConnectionMappingDto"
+}
+],
+"laws": [
+{
+"evidence": [
+"docs/feature/epic-6474-d-connection-mapping/models/mapping_edit.qnt"
+],
+"id": "L1",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "ConnectionMappingAdministrationService",
+"statement": "F71",
+"treatment": {
+"cases": [
+"F72",
+"F73",
+"F74"
+],
+"kind": "Finite",
+"reason": "F75"
+}
+},
+{
+"id": "L2",
+"kind": "Algebraic",
+"layer": "Domain",
+"owner": "ConnectionMapping",
+"statement": "F76",
+"treatment": {
+"falsifier": "F82",
+"generator": {
+"domain": "F77",
+"must_include": [
+"F78",
+"F79"
+],
+"seed_policy": "fixed seeds 1 to 200, printed on failure",
+"shrinking": "F80",
+"size_bound": "0 to 6 types per list"
+},
+"independent_observation": "F81",
+"kind": "Broad"
+}
+},
+{
+"id": "L3",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "ConnectionMappingAdministrationService",
+"statement": "F83",
+"treatment": {
+"cases": [
+"F84",
+"F85",
+"F86"
+],
+"kind": "Finite",
+"reason": "F87"
+}
+},
+{
+"id": "L4",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "ConnectionMappingAdministrationService",
+"statement": "F88",
+"treatment": {
+"cases": [
+"F89",
+"F90"
+],
+"kind": "Finite",
+"reason": "F91"
+}
+},
+{
+"id": "L5",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "ConnectionMapping",
+"statement": "F92",
+"treatment": {
+"cases": [
+"F93",
+"F94",
+"F95"
+],
+"kind": "Finite",
+"reason": "F96"
+}
+}
+],
+"models": [
+{
+"assumptions": [
+"F115",
+"F116"
+],
+"atoms": [
+{
+"kind": "State",
+"name": "mapping",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionLevelMappingRecord.cs:11",
+"symbol": "ConnectionLevelMappingRecord.ItemTypes"
+},
+{
+"kind": "State",
+"name": "token",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionLevelMappingRecord.cs:17",
+"symbol": "ConnectionLevelMappingRecord.ConcurrencyToken"
+},
+{
+"kind": "State",
+"name": "subsets",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs:27",
+"symbol": "WorkTrackingSystemOptionsOwner.ItemTypeSubset"
+},
+{
+"atomicity": "F112",
+"kind": "Action",
+"name": "adminTakesTheRow",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingStore.cs:9",
+"symbol": "ConnectionMappingStore.TakeIfUnchanged"
+},
+{
+"kind": "Action",
+"name": "adminReadsUnits",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:1",
+"symbol": "ConnectionMappingAdministrationService.ReadersOf"
+},
+{
+"atomicity": "F113",
+"kind": "Action",
+"name": "adminCommits",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:1",
+"symbol": "ConnectionMappingAdministrationService.Remove"
+},
+{
+"atomicity": "F114",
+"kind": "Action",
+"name": "unitCommits",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitItemTypes.cs:9",
+"symbol": "IConnectionMappingStore.ConfirmUnchanged"
+}
+],
+"language": "Quint",
+"mutants": [
+{
+"description": "F117",
+"id": "N3",
+"kills": [
+"noUnmappedTick"
+]
+},
+{
+"description": "F118",
+"id": "N4",
+"kills": [
+"noUnmappedTick"
+]
+}
+],
+"path": "docs/feature/epic-6474-d-connection-mapping/models/mapping_edit.qnt",
+"properties": [
+{
+"kind": "Invariant",
+"name": "noUnmappedTick",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:1",
+"statement": "F111",
+"symbol": "ConnectionMappingAdministrationService"
+}
+]
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F65",
+"description": "F64",
+"result_type": "ConnectionMappingDto"
+},
+{
+"cannot_distinguish": "F67",
+"description": "F66",
+"result_type": "TeamSettingDto"
+},
+{
+"cannot_distinguish": "F69",
+"description": "F68",
+"result_type": "MappingCopyPreviewDto"
+}
+],
+"refuted": [
+{
+"cause": "F98",
+"counterexample": "F99",
+"statement": "F97"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs:10",
+"reason": "F38",
+"symbol": "ConnectionMapping"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IConnectionMappingStore.cs:5",
+"reason": "F39",
+"symbol": "IConnectionMappingStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingStore.cs:9",
+"reason": "F40",
+"symbol": "ConnectionMappingStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitItemTypes.cs:9",
+"reason": "F41",
+"symbol": "UnitItemTypes"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/ConnectionFetchShapeChanged.cs:5",
+"reason": "F42",
+"symbol": "ConnectionFetchShapeChanged"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/ConnectionFetchShapeChangedUpdateTriggerHandler.cs:8",
+"reason": "F43",
+"symbol": "ConnectionFetchShapeChangedUpdateTriggerHandler"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:21",
+"reason": "F44",
+"symbol": "IUnitReader"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystemOptionsOwner.cs:39",
+"reason": "F45",
+"symbol": "ReadOnly"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs:9",
+"reason": "F46",
+"symbol": "ConnectionMappingAdministrationService"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs:17",
+"reason": "F47",
+"symbol": "ConnectionMappingsController"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/hooks/usePageFreshQuery.ts:1",
+"reason": "F48",
+"symbol": "usePageFreshQuery"
+}
+],
+"risks": [
+{
+"allowed": "F129",
+"forbidden": "F130",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "nw-solution-architect",
+"preserved": "F128",
+"residue": "F131",
+"source": "F127"
+},
+{
+"allowed": "F134",
+"forbidden": "F135",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "nw-solution-architect",
+"preserved": "F133",
+"residue": "F136",
+"source": "F132"
+},
+{
+"allowed": "F139",
+"forbidden": "F140",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "nw-solution-architect",
+"preserved": "F138",
+"residue": "F136",
+"source": "F137"
+},
+{
+"allowed": "F143",
+"forbidden": "F144",
+"id": "Y4",
+"kind": "Bypass",
+"owner": "nw-solution-architect",
+"preserved": "F142",
+"residue": "F145",
+"source": "F141"
+},
+{
+"allowed": "F148",
+"forbidden": "F149",
+"id": "Y5",
+"kind": "SinglePointOfFailure",
+"owner": "nw-platform-architect",
+"preserved": "F147",
+"residue": "F150",
+"source": "F146"
+},
+{
+"allowed": "F153",
+"forbidden": "F154",
+"id": "Y6",
+"kind": "Stressor",
+"owner": "nw-solution-architect",
+"preserved": "F152",
+"residue": "F155",
+"source": "F151"
+},
+{
+"allowed": "F136",
+"forbidden": "F158",
+"id": "Y7",
+"kind": "Stressor",
+"owner": "nw-solution-architect",
+"preserved": "F157",
+"residue": "F159",
+"source": "F156"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"state": "F105"
+},
+{
+"kind": "Admitted",
+"state": "F106"
+},
+{
+"kind": "Excluded",
+"state": "F107"
+},
+{
+"kind": "Excluded",
+"state": "F108"
+},
+{
+"kind": "Excluded",
+"state": "F109"
+},
+{
+"kind": "Unknown",
+"owner": "nw-solution-architect",
+"state": "F110"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ConnectionMappingEditTest.cs",
+"public_oracle": {
+"expected": "F228",
+"falsifier": "F229",
+"promises": [
+"P1"
+],
+"stimulus": "F227"
+},
+"records": {
+"agreement": [
+{
+"contract": "GET api/latest/connection-mappings/{connectionId} wire shape (ConnectionMappingDto)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs:1",
+"party": "Producer",
+"reason": "F255"
+},
+{
+"contract": "GET api/latest/connection-mappings/{connectionId} wire shape (ConnectionMappingDto)",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/models/Mapping/ConnectionMapping.ts:1",
+"party": "Consumer",
+"reason": "F256"
+},
+{
+"contract": "Unit save conflict 409 (existing UnitSaveOutcome conflict)",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitSettingsService.cs:9",
+"party": "Producer",
+"reason": "F257"
+}
+],
+"contract_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ConnectionMappingWireContractTest",
+"consumer": "Lighthouse.Frontend/src/services/Api/ConnectionMappingService.ts:1",
+"contract": "api/latest/connection-mappings routes and refusal codes",
+"id": "T4",
+"obligation": "F260",
+"observation": "F261",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs",
+"producer": "Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs:1"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ItemTypeName.cs:1",
+"reason": "F230"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/MappingEditOutcome.cs:1",
+"reason": "F231"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/SubsetChange.cs:1",
+"reason": "F232"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs:1",
+"reason": "F233"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/IConnectionMappingAdministration.cs:1",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:1",
+"reason": "F235"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/MappingWriteOutcome.cs:1",
+"reason": "F236"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/MappingForChange.cs:1",
+"reason": "F237"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingDetail.cs:1",
+"reason": "F238"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IConnectionMappingStore.cs:1",
+"reason": "F239"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingStore.cs:1",
+"reason": "F240"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitItemTypes.cs:1",
+"reason": "F241"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs:1",
+"reason": "F242"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs:1",
+"reason": "F243"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/MappingRefusals.cs:1",
+"reason": "F244"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/models/Mapping/ConnectionMapping.ts:1",
+"reason": "F185"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/services/Api/ConnectionMappingService.ts:1",
+"reason": "F245"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts:1",
+"reason": "F246"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/hooks/useConnectionMapping.ts:1",
+"reason": "F247"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Frontend/src/models/Settings/SettingsTab.ts:1",
+"reason": "F248"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/models/Settings/settingsAreas.ts:1",
+"reason": "F249"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Frontend/src/pages/Settings/settingsPanels.tsx:1",
+"reason": "F250"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.tsx:1",
+"reason": "F251"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingLevels.tsx:1",
+"reason": "F252"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/AddItemTypeDialog.tsx:1",
+"reason": "F253"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/RemoveItemTypeDialog.tsx:1",
+"reason": "F254"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F258"
+},
+{
+"analysis": "reuse",
+"reason": "F259"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.test.tsx",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingWireContractTest.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ItemTypeName.cs",
+"reason": "F202"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/MappingEditOutcome.cs",
+"reason": "F203"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/SubsetChange.cs",
+"reason": "F204"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs",
+"reason": "F205"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/IConnectionMappingAdministration.cs",
+"reason": "F206"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs",
+"reason": "F207"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/MappingWriteOutcome.cs",
+"reason": "F208"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/MappingForChange.cs",
+"reason": "F209"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingDetail.cs",
+"reason": "F210"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/IConnectionMappingStore.cs",
+"reason": "F211"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/ConnectionMappingStore.cs",
+"reason": "F212"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Units/UnitItemTypes.cs",
+"reason": "F213"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs",
+"reason": "F214"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs",
+"reason": "F215"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/MappingRefusals.cs",
+"reason": "F216"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/models/Mapping/ConnectionMapping.ts",
+"reason": "F170"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/services/Api/ConnectionMappingService.ts",
+"reason": "F217"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts",
+"reason": "F218"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/hooks/useConnectionMapping.ts",
+"reason": "F219"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Settings/SettingsTab.ts",
+"reason": "F220"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Settings/settingsAreas.ts",
+"reason": "F221"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/settingsPanels.tsx",
+"reason": "F222"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingTab.tsx",
+"reason": "F223"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingLevels.tsx",
+"reason": "F224"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/AddItemTypeDialog.tsx",
+"reason": "F225"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/RemoveItemTypeDialog.tsx",
+"reason": "F226"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ConnectionMappingEditTest",
+"pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/ConnectionMappingTab.test.tsx",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ConnectionMappingWireContractTest"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/CopyMappingTest.cs",
+"public_oracle": {
+"expected": "F175",
+"falsifier": "F176",
+"promises": [
+"P2"
+],
+"stimulus": "F174"
+},
+"records": {
+"agreement": [
+{
+"contract": "GET copy-preview and POST copies wire shape",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs:1",
+"party": "Producer",
+"reason": "F189"
+},
+{
+"contract": "GET copy-preview and POST copies wire shape",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/models/Mapping/MappingCopyPreview.ts:1",
+"party": "Consumer",
+"reason": "F190"
+}
+],
+"contract_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ConnectionMappingCopyWireContractTest",
+"consumer": "Lighthouse.Frontend/src/services/Api/ConnectionMappingService.ts:1",
+"contract": "copy-preview and copies routes and refusal codes",
+"id": "T3",
+"obligation": "F200",
+"observation": "F201",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingCopyWireContractTest.cs",
+"producer": "Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs:1"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/MappingCopy.cs:1",
+"reason": "F177"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs:1",
+"reason": "F178"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/IConnectionMappingAdministration.cs:1",
+"reason": "F179"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs:1",
+"reason": "F180"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/MappingWriteOutcome.cs:1",
+"reason": "F181"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/MappingCopyPreview.cs:1",
+"reason": "F182"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs:1",
+"reason": "F183"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/MappingRefusals.cs:1",
+"reason": "F184"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/models/Mapping/MappingCopyPreview.ts:1",
+"reason": "F185"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/services/Api/ConnectionMappingService.ts:1",
+"reason": "F186"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/CopyMappingDialog.tsx:1",
+"reason": "F187"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingLevels.tsx:1",
+"reason": "F188"
+}
+],
+"laws": [
+{
+"id": "L6",
+"kind": "Algebraic",
+"layer": "Domain",
+"owner": "ConnectionMapping",
+"statement": "F193",
+"treatment": {
+"falsifier": "F199",
+"generator": {
+"domain": "F194",
+"must_include": [
+"F195",
+"F196"
+],
+"seed_policy": "fixed seeds 1 to 200, printed on failure",
+"shrinking": "F197",
+"size_bound": "0 to 6 types per level"
+},
+"independent_observation": "F198",
+"kind": "Broad"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F191"
+},
+{
+"analysis": "reuse",
+"reason": "F192"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/pages/Settings/Organization/CopyMappingDialog.test.tsx",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionMappingCopyWireContractTest.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/MappingCopy.cs",
+"reason": "F162"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/Mapping/ConnectionMapping.cs",
+"reason": "F163"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/IConnectionMappingAdministration.cs",
+"reason": "F164"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/ConnectionMappingAdministrationService.cs",
+"reason": "F165"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/MappingWriteOutcome.cs",
+"reason": "F166"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Mapping/MappingCopyPreview.cs",
+"reason": "F167"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/ConnectionMappingsController.cs",
+"reason": "F168"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/MappingRefusals.cs",
+"reason": "F169"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/models/Mapping/MappingCopyPreview.ts",
+"reason": "F170"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/Api/ConnectionMappingService.ts",
+"reason": "F171"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/CopyMappingDialog.tsx",
+"reason": "F172"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingLevels.tsx",
+"reason": "F173"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~CopyMappingTest",
+"pnpm --dir Lighthouse.Frontend exec vitest run src/pages/Settings/Organization/CopyMappingDialog.test.tsx",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~ConnectionMappingCopyWireContractTest"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateTeamWizard.test.tsx",
+"move": "F272",
+"preserved": "F273",
+"verification": [
+"pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/CreateWizards src/hooks"
+]
+},
+"public_oracle": {
+"expected": "F270",
+"falsifier": "F271",
+"promises": [
+"P3"
+],
+"stimulus": "F269"
+},
+"records": {
+"agreement": [
+{
+"contract": "GET api/latest/connection-mappings/{connectionId} wire shape (ConnectionMappingDto)",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.tsx:16",
+"party": "Consumer",
+"reason": "F281"
+},
+{
+"contract": "Unit save 400 team-item-type-not-on-level and portfolio-item-type-not-on-level",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/UnitRefusals.cs:7",
+"party": "Producer",
+"reason": "F282"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/mappedTypes.ts:1",
+"reason": "F274"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.tsx:1",
+"reason": "F275"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/components/Common/BaseSettings/GeneralSettingsComponent.tsx:1",
+"reason": "F276"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/hooks/useCreateWizard.ts:1",
+"reason": "F277"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx:1",
+"reason": "F278"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.tsx:1",
+"reason": "F279"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.tsx:1",
+"reason": "F280"
+}
+],
+"laws": [
+{
+"id": "L7",
+"kind": "Algebraic",
+"layer": "Application",
+"owner": "mappedTypes",
+"statement": "F285",
+"treatment": {
+"falsifier": "F290",
+"generator": {
+"domain": "F286",
+"must_include": [
+"F287"
+],
+"seed_policy": "fast-check default random seed, printed and replayable",
+"shrinking": "F288",
+"size_bound": "0 to 8 names each"
+},
+"independent_observation": "F289",
+"kind": "Broad"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F283"
+},
+{
+"analysis": "reuse",
+"reason": "F284"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/components/Common/WorkItemTypes/mappedTypes.test.ts"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/mappedTypes.ts",
+"reason": "F262"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.tsx",
+"reason": "F263"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/BaseSettings/GeneralSettingsComponent.tsx",
+"reason": "F264"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/useCreateWizard.ts",
+"reason": "F265"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateWizardShell.tsx",
+"reason": "F266"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Team/ModifyTeamSettings.tsx",
+"reason": "F267"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/ModifyProjectSettings.tsx",
+"reason": "F268"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/WorkItemTypes/WorkItemTypesComponent.mapping.test.tsx",
+"pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/WorkItemTypes/mappedTypes.test.ts"
+]
+},
+"S4": {
+"oracle": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx",
+"public_oracle": {
+"expected": "F295",
+"falsifier": "F296",
+"promises": [
+"P4"
+],
+"stimulus": "F294"
+},
+"records": {
+"agreement": [
+{
+"contract": "GET and DELETE api/latest/levels (feature C)",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/LevelsController.cs:17",
+"party": "Producer",
+"reason": "F300"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.tsx:1",
+"reason": "F297"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/levelsSentence.ts:1",
+"reason": "F298"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx:1",
+"reason": "F299"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F301"
+},
+{
+"analysis": "contract_tests",
+"reason": "F302"
+},
+{
+"analysis": "reuse",
+"reason": "F303"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/components/Common/OnboardingStepper/levelsSentence.test.ts"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.tsx",
+"reason": "F291"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/levelsSentence.ts",
+"reason": "F292"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx",
+"reason": "F293"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/OnboardingStepper/OnboardingStepper.levels.test.tsx",
+"pnpm --dir Lighthouse.Frontend exec vitest run src/components/Common/OnboardingStepper/levelsSentence.test.ts"
+]
+}
+}
+},
+"facts": {
+"F1": "Epic 6474 feature D: slices 08, 08b, 09 and 11 of docs/feature/epic-6474-one-structure, as agreed in the slice walk-throughs of 2026-11-27 and 2026-12-02 (feature-delta.md, 'Slice walk-through at the start of DELIVER' and 'Feature D walk-through and AFK options'). Organization gets a 'Connection mapping' tab where a System Admin maps each connection's item types onto the levels and can copy the mapping from another connection of the same tracker kind; a Team or Portfolio ticks its types from what its connection maps to its level; the first-run set-up shows the two levels and offers Teams only. Slice 14 (the clients) runs as its own nwdes feature in the lighthouse-clients repository.",
+"F10": "Maintainer, 2026-11-27: a type may sit on several levels of one connection, with a non-blocking warning; each unit's query separates the items.",
+"F100": "No unit subset holds a type its connection no longer lists for its level after an admin edit commits.",
+"F101": "A unit keeps fetching and counting items of a type the admin removed, while the confirmation told them it stops.",
+"F102": "An admin add, removal or copy request with its version and confirmed units; a unit save or create with its types",
+"F103": "GET team or portfolio settings workItemTypes after the edit",
+"F104": "A previous release after rollback writes WorkItemTypes (handled by the existing start-up re-derivation); DemoDataFactory sets types through ReadOnly with create defaults; direct database edits; the CreateDefaults widening, which only adds to a list",
+"F105": "A type listed on both levels of one connection, flagged with the warning",
+"F106": "A unit with an empty subset on a connector that uses types, marked needs-item-types and not fetched",
+"F107": "A unit ticking a type its connection level does not list after an admin edit commits",
+"F108": "One type twice on one level, ignoring case",
+"F109": "A copy between connections of different tracker kinds, or onto itself",
+"F11": "A System Admin maps each connection's item types onto the levels on Organization, Connection mapping (slice 08, Story 6490).",
+"F110": "A connection deleted while an admin edit holds its rows: the delete path is outside this feature",
+"F111": "every unit subset is contained in the level list",
+"F112": "one conditional UPDATE per level row",
+"F113": "one transaction",
+"F114": "inside the unit SaveChanges",
+"F115": "One connection, one level, two units, one admin edit and one unit save per behaviour",
+"F116": "Row locks are held until commit and reads after taking a row see committed data (Postgres read committed; SQLite single writer)",
+"F117": "m1: the admin reads the units that tick a dropped type before taking the row",
+"F118": "m2: the unit save commits without confirming the level row unchanged",
+"F119": "unit subsets after an admin edit",
+"F12": "What counts on each level is said once per connection.",
+"F120": "noUnmappedTick holds in quint run (20000 samples, 10 steps) and quint verify (8 steps); both mutants violate it",
+"F121": "admin-written mapping",
+"F122": "An admin add on a stored or not yet stored connection produces a WrittenByAdmin level listing the type (S1 public oracle)",
+"F123": "mapping, copy, unit types and set-up",
+"F124": "S1 and S2 reach api/latest/connection-mappings through ConnectionMappingsController and the Organization tab; S3 reaches the unit forms through GET connection-mappings; S4 reaches the Overview stepper through GET and DELETE levels",
+"F125": "mapping edits",
+"F126": "No liveness claim: every operation is one synchronous request that answers or refuses; the refresh after a narrowing is the existing queue, unchanged by this feature",
+"F127": "Assumption: nobody saves a unit while an admin edits its level (negated)",
+"F128": "Every subset stays inside its list",
+"F129": "The later writer is refused 409 and re-reads",
+"F13": "A System Admin copies the type mapping of one connection onto another of the same tracker kind after a preview (slice 08b, Story 6708).",
+"F130": "A unit keeping a removed type",
+"F131": "None beyond the bypasses named in the claim",
+"F132": "Assumption: the admin screen is current when confirming (negated: another admin or a new tick in between)",
+"F133": "Only the confirmed units are narrowed",
+"F134": "409 mapping-changed-meanwhile and a reload",
+"F135": "Narrowing a unit the admin was not shown",
+"F136": "None",
+"F137": "Assumption: the copy source stays as previewed (negated)",
+"F138": "The copy applies what the preview showed",
+"F139": "409 via sourceVersion",
+"F14": "A second connection to the same tracker gets its mapping in one step.",
+"F140": "A copy different from its preview",
+"F141": "A previous release after rollback writes WorkItemTypes outside the protocol",
+"F142": "The start-up re-derivation narrows such a unit to the list (feature A rule 13)",
+"F143": "Until the next start the old release reads its own column",
+"F144": "This release fetching an unmapped type",
+"F145": "Covered by the existing migrator check",
+"F146": "The database holding mapping rows and units",
+"F147": "A write commits whole or not at all",
+"F148": "500 and a retry by the admin",
+"F149": "A list changed without its narrowed units",
+"F15": "A Team or Portfolio ticks its item types from what its connection maps to its level (slice 09, Story 6491).",
+"F150": "Availability of the database is out of scope",
+"F151": "Second set, walked against the finished design: level 2 removed while a connection holds Portfolio rows",
+"F152": "GET and copy cover only the levels the structure holds; stored Portfolio rows stay for an add-back (feature C)",
+"F153": "Rows of a removed level are neither shown nor copied",
+"F154": "Showing or editing a level that does not exist",
+"F155": "Walkthrough, not executed; the S1 oracle includes a one-level case",
+"F156": "Second set: a Linear connection, and a connection without a mapping row (walkthrough)",
+"F157": "Linear answers usesItemTypes false and refuses writes; a missing row reads as create defaults and is created by the first write",
+"F158": "An empty mapping shown as a failure, or a write that creates two rows",
+"F159": "Concurrent first writes resolve on the key as 409",
+"F16": "Units pick types instead of typing them.",
+"F160": "New mapping types stay in their Organisation set-up layers: Domain reaches only the kernel and Models, Application reaches no API, adapter or EF Core; covers every later type of the module.",
+"F161": "No repository or DbContext outside the module adapters (the compare-and-set and ConfirmUnchanged live in ConnectionMappingStore).",
+"F162": "per level new list, removed types, already the same",
+"F163": "CopyFrom",
+"F164": "CopyPreview and Copy",
+"F165": "preview and copy in one transaction, same tracker kind only",
+"F166": "SameConnection, DifferentTrackerKind, AlreadyTheSame",
+"F167": "read model of the preview",
+"F168": "GET copy-preview, POST copies",
+"F169": "copy refusals",
+"F17": "The first-run set-up names the two levels and offers Teams only (slice 11, Story 6493).",
+"F170": "type and zod schema",
+"F171": "getCopyPreview, copyMapping",
+"F172": "Copy mapping to {connection} dialog with the preview",
+"F173": "Copy mapping from button above the rows, hidden without a same-kind source and on Linear",
+"F174": "Backend, through IConnectionMappingAdministration: two Jira connections, source listing Epic, Initiative on the Feature level and Story, Bug, Task on the Team level; target listing Epic on the Feature level and Story, Bug, Spike on the Team level, with Platform Team ticking Story and Spike and Ops Team ticking Spike only; CopyPreview then Copy with the versions and both Teams confirmed; a second CopyPreview; a copy from an Azure DevOps connection; a copy onto itself; a Copy whose source changed after the preview. Frontend: the dialog with a preview, with no answer yet, with a failing copy, and with alreadyTheSame.",
+"F175": "The preview shows Feature level Epic, Initiative; Team level Story, Bug, Task; removed Spike (Team level); Platform Team stops reading Spike; Ops Team reads no Work Item types and is not refreshed until one is ticked. Copy makes the target lists equal to the source per level in source spelling and order, WrittenByAdmin, narrows both Teams and marks Ops Team, and publishes one ConnectionFetchShapeChanged naming them. The second preview reports already the same. Different kind answers DifferentTrackerKind, same connection SameConnection, a changed source ChangedMeanwhile with nothing written. The dialog shows a lone spinner while loading, The mapping is already the same. with Copy disabled, Could not copy. Try again. and stays open on failure; the button is hidden with no same-kind source and on Linear.",
+"F176": "A copy that merges instead of replaces, keeps Spike for a Team, copies across tracker kinds, writes a copy different from its preview, or closes the dialog on failure.",
+"F177": "New file: per level new list, removed types, already the same",
+"F178": "Extended: CopyFrom; every caller of the changed members is in this slice",
+"F179": "Extended: CopyPreview and Copy; every caller of the changed members is in this slice",
+"F18": "A first admin sees the structure before setting it up.",
+"F180": "Extended: preview and copy in one transaction, same tracker kind only; every caller of the changed members is in this slice",
+"F181": "Extended: SameConnection, DifferentTrackerKind, AlreadyTheSame; every caller of the changed members is in this slice",
+"F182": "New file: read model of the preview",
+"F183": "Extended: GET copy-preview, POST copies; every caller of the changed members is in this slice",
+"F184": "Extended: copy refusals; every caller of the changed members is in this slice",
+"F185": "New file: type and zod schema",
+"F186": "Extended: getCopyPreview, copyMapping; every caller of the changed members is in this slice",
+"F187": "New file: Copy mapping to {connection} dialog with the preview",
+"F188": "Extended: Copy mapping from button above the rows, hidden without a same-kind source and on Linear; every caller of the changed members is in this slice",
+"F189": "New routes in this slice",
+"F19": "S3 server side: the existing feature A refusal (400 team-item-type-not-on-level or portfolio-item-type-not-on-level, every role) already refuses a type an admin-written level does not list, and IUnitItemTypes already resolves against the new connection after a connection change, so S3 adds no backend behaviour; it reads GET connection-mappings/{connectionId}. The forms offer only the mapped types as checkboxes, untick only, for everyone. Load from board ticks the board types the level lists, in the list spelling, and names each other one; a connection change keeps the ticked types the new connection lists on that level and names the dropped ones; with none left on a connector that uses types it shows Pick at least one type. with Save disabled. With one connection the field is picked and hidden. Linear (usesItemTypes false) reads Item types are not used by Linear. The pure rules live in components/Common/WorkItemTypes/mappedTypes.ts (CreateNew).",
+"F190": "New schema in the same slice",
+"F191": "One decision per touched file, none moves: ConnectionMapping.cs, ConnectionMappingAdministrationService.cs, IConnectionMappingAdministration.cs, MappingWriteOutcome.cs (variants of one sum type), ConnectionMappingsController.cs, MappingRefusals.cs, ConnectionMappingService.ts and ConnectionMappingLevels.tsx hold one type each after S1; new files hold one type.",
+"F192": "Every target is a mapping type created in S1 or new; the shared reuse rows (ConnectionMapping, IConnectionMappingStore, ConnectionFetchShapeChanged) cover the owners it extends.",
+"F193": "Copy replaces: after CopyFrom, every level the structure holds lists exactly the source list (spelling and order), and a second CopyFrom of the same source reports IsAlreadyTheSame.",
+"F194": "pairs of mappings over a pool of 8 type names with random case variants",
+"F195": "source and target sharing a type in different case",
+"F196": "source with an empty level",
+"F197": "drop one type at a time and rerun",
+"F198": "list equality on plain strings, ordinal",
+"F199": "a merge (union) or a copy keeping target spelling",
+"F2": "A System Admin says once, per connection, which tracker types count on each level, and every unit picks from that list instead of typing types again, so the structure of Epic 6474 is complete before Epic 6455 adds further levels.",
+"F20": "S4 is frontend only: OnboardingStepper reads useLevels for the sentence ({Teams} work on {Work Items}, which roll up into {Features} of {Portfolios}. with two levels; {Teams} work on {Work Items}. with one) and shows Rename in Organization only when useRbac says System Admin and the licensing hook says Premium (the pair TerminologyConfiguration uses). The choice shows while level 2 exists and no Portfolio exists; Teams only calls the existing useLevelAboveChanges removal (DELETE levels/Portfolio, feature C), which reports LevelRemoved and refreshes levels, words and unit lists; the Portfolio step then leaves through the existing hasPortfolioLevel. Yes writes nothing.",
+"F200": "The copy preview and copy keep their shape for the frontend and Lighthouse-Clients",
+"F201": "Real host answer: preview fields, 400 different-tracker-kind, 400 same-connection, 409 mapping-already-the-same, 409 mapping-changed-meanwhile",
+"F202": "value object: a trimmed non-empty type name",
+"F203": "Changed, AlreadyOnLevel, NotOnLevel",
+"F204": "Unchanged, Narrowed, Respelled",
+"F205": "Add, Remove, NarrowedSubset; edited levels become WrittenByAdmin",
+"F206": "driving application port: Read, ReadersOf, Add, Remove",
+"F207": "takes the rows, reads readers, narrows, commits, publishes ConnectionFetchShapeChanged",
+"F208": "closed write outcomes",
+"F209": "a mapping with the level row versions it was read at",
+"F21": "Paradigm: object_oriented, as CLAUDE.md and features A to C evidence it (ConnectionMapping and OrganisationStructure aggregates, outcome sum types, application services behind ports, controllers in API/ that only translate outcomes to HTTP). Every mapping decision lives on ConnectionMapping in Modules/OrganisationSetup/Domain/Mapping; the application service loads, asks the aggregate, saves and publishes.",
+"F210": "read model: levels, types, onBothLevels, unit counts, version, usesItemTypes",
+"F211": "LoadForChange, TakeIfUnchanged, ConfirmUnchanged",
+"F212": "compare-and-set by ExecuteUpdateAsync; ConfirmUnchanged stages the row with its read token as original value",
+"F213": "a save confirms the level row it resolved against unchanged",
+"F214": "registers IConnectionMappingAdministration",
+"F215": "GET mapping, GET readers, POST types, POST removals",
+"F216": "problem bodies with what, why and how",
+"F217": "getMapping, getReaders, addType, removeType",
+"F218": "registers connectionMappingService",
+"F219": "keyed shared read of one connection mapping",
+"F22": "Domain carrier (Domain/Mapping/ConnectionMapping.cs, Extend): Add(LevelId, ItemTypeName) and Remove(LevelId, ItemTypeName) return MappingEditOutcome {Changed(ConnectionMapping), AlreadyOnLevel(spelling held), NotOnLevel} (Domain/Mapping/MappingEditOutcome.cs); S2 adds CopyFrom(ConnectionMapping source, IReadOnlyCollection<LevelId> levels) returning MappingCopy (Domain/Mapping/MappingCopy.cs: per level the new list and the types removed, IsAlreadyTheSame). Every change sets the edited levels to MappingOrigin.WrittenByAdmin, never back, so a level an admin wrote refuses unmapped types on every unit save (feature A). NarrowedSubset(LevelId, IReadOnlyList<string> subset) returns SubsetChange {Unchanged, Narrowed(types, dropped), Respelled(types)} (Domain/Mapping/SubsetChange.cs): the subset intersected with the level list ignoring case, in the list spelling. ItemTypeName (Domain/Mapping/ItemTypeName.cs, CreateNew value object) refuses an empty or blank name and holds it trimmed. A unit applies a SubsetChange through the existing WorkTrackingSystemOptionsOwner.ReadOnly with ConnectionMapping.NeedsItemTypes, so the needs-a-type mark keeps its one writer path.",
+"F220": "slug connection-mapping",
+"F221": "Connection mapping tab after Structure & terms, system-admin",
+"F222": "panel of the new tab",
+"F223": "sub-tab per connection, loading and failure looks, Linear line",
+"F224": "chip rows per level and the two-level warning line",
+"F225": "add with the could-read count",
+"F226": "removal confirmation naming the readers",
+"F227": "Backend, through IConnectionMappingAdministration built as the product builds it: on a Jira connection whose Team level an upgrade filled with Story, Bug, Spike and whose Portfolio level lists Epic, with Teams A and B ticking Spike and Team C ticking Story only: Read; Add Team-level Task with the read version; Add Portfolio-level Story; ReadersOf Team-level Spike; Remove Team-level Spike with the version and units A and B confirmed; Remove Team-level Bug with an old version; a unit save of Team C staged between a removal reading the row and committing; a Linear connection Read and Add. Frontend: render Organization, Connection mapping with services answering two connections, never answering, and failing then succeeding on Try again.",
+"F228": "Read answers both levels with unitCount 3 on the Team level and usesItemTypes true. Task is added last on the Team level, ticked by no Team, the level becomes WrittenByAdmin, no event. Story on the Portfolio level is accepted and flagged onBothLevels on both levels. ReadersOf names A and B. The removal leaves Story, Bug, Task, narrows A and B, marks a Team left with none needs-item-types, and publishes one ConnectionFetchShapeChanged naming A and B; a later Team save naming Spike is refused 400. The stale removal answers ChangedMeanwhile and changes nothing; the racing save is refused as a conflict and Team C keeps Story. Linear answers usesItemTypes false and refuses the add. The tab shows a sub-tab per connection, chips per level, + Add type, the add text {n} Teams on this connection could read it. None reads it until it is ticked., the removal text naming A and B and To move it to another level, Teams must tick it again there., the warning icon on both Story chips and the line under the rows; a lone spinner while loading; Could not load the mapping. with Try again on failure; Linear does not use types; nothing to map.",
+"F229": "An add that ticks the type for a unit; a removal that narrows a unit not confirmed or leaves one ticking Spike; a stale version written; an event on add or none on removal; a duplicate type on one level; an empty mapping shown while loading or on failure; the tab shown to a non-admin.",
+"F23": "Application port (Application/Mapping/IConnectionMappingAdministration.cs and ConnectionMappingAdministrationService.cs, CreateNew; scoped, no per-process state): Read(connectionId) -> MappingRead {Found(ConnectionMappingDetail), ConnectionNotFound}; ReadersOf(connectionId, level, type) -> the units that tick it; Add(connectionId, level, type, version); Remove(connectionId, level, type, version, confirmedUnits); S2 adds CopyPreview(targetId, sourceId) and Copy(targetId, sourceId, targetVersion, sourceVersion, confirmedUnits). Writes answer MappingWriteOutcome (Application/Mapping/MappingWriteOutcome.cs): Done, ConnectionNotFound, LevelNotFound, TypeMissing, AlreadyOnLevel(type), NotOnLevel(type), ChangedMeanwhile, ConnectorUsesNoItemTypes, and for S2 SameConnection, DifferentTrackerKind, AlreadyTheSame. Rejected: extending LevelAdministrationService (it writes the structure aggregate; the mapping is another aggregate with its own store and reasons to change).",
+"F230": "New file: value object: a trimmed non-empty type name",
+"F231": "New file: Changed, AlreadyOnLevel, NotOnLevel",
+"F232": "New file: Unchanged, Narrowed, Respelled",
+"F233": "Extended: Add, Remove, NarrowedSubset; edited levels become WrittenByAdmin; every caller of the changed members is in this slice",
+"F234": "New file: driving application port: Read, ReadersOf, Add, Remove",
+"F235": "New file: takes the rows, reads readers, narrows, commits, publishes ConnectionFetchShapeChanged",
+"F236": "New file: closed write outcomes",
+"F237": "New file: a mapping with the level row versions it was read at",
+"F238": "New file: read model: levels, types, onBothLevels, unit counts, version, usesItemTypes",
+"F239": "Extended: LoadForChange, TakeIfUnchanged, ConfirmUnchanged; every caller of the changed members is in this slice",
+"F24": "Driving adapter API/ConnectionMappingsController.cs (CreateNew; controllers live in API/), routes under api/v1 and api/latest: GET connection-mappings/{connectionId} [SignedInOnly] answers ConnectionMappingDto {connectionId, usesItemTypes, version, levels: [{level, unitCount, types: [{name, onBothLevels}]}]} for the levels the structure holds (S1; read again by the unit forms in S3); GET connection-mappings/{connectionId}/levels/{level}/readers?type= [RbacGuard SystemAdmin] answers [{unitId, name}] (S1); POST connection-mappings/{connectionId}/levels/{level}/types {type, version} and POST connection-mappings/{connectionId}/levels/{level}/removals {type, version, confirmedUnitIds} [RbacGuard SystemAdmin, any licence] (S1); GET connection-mappings/{connectionId}/copy-preview?from= and POST connection-mappings/{connectionId}/copies {from, targetVersion, sourceVersion, confirmedUnitIds} [RbacGuard SystemAdmin, any licence] (S2). Refusals live in API/Helpers/MappingRefusals.cs (CreateNew) as problem bodies whose detail states what, why and how: 404 connection-not-found; 400 level-not-found; 400 item-type-missing; 409 item-type-already-on-level; 409 item-type-not-on-level; 400 connector-uses-no-item-types (Linear does not use types; nothing to map.); 409 mapping-changed-meanwhile (The mapping or the units reading it changed since you looked. Load the mapping again and confirm.); 400 same-connection; 400 different-tracker-kind (Copy a mapping only from a connection to the same kind of tracker.); 409 mapping-already-the-same (The mapping is already the same.). Rejected: one PUT of the whole mapping (it loses which units the admin confirmed).",
+"F240": "Extended: compare-and-set by ExecuteUpdateAsync; ConfirmUnchanged stages the row with its read token as original value; every caller of the changed members is in this slice",
+"F241": "Extended: a save confirms the level row it resolved against unchanged; every caller of the changed members is in this slice",
+"F242": "Extended: registers IConnectionMappingAdministration; every caller of the changed members is in this slice",
+"F243": "New file: GET mapping, GET readers, POST types, POST removals",
+"F244": "New file: problem bodies with what, why and how",
+"F245": "New file: getMapping, getReaders, addType, removeType",
+"F246": "Extended: registers connectionMappingService; every caller of the changed members is in this slice",
+"F247": "New file: keyed shared read of one connection mapping",
+"F248": "Extended: slug connection-mapping; every caller of the changed members is in this slice",
+"F249": "Extended: Connection mapping tab after Structure & terms, system-admin; every caller of the changed members is in this slice",
+"F25": "Concurrency (checked by the Quint model mapping_edit.qnt): every admin write is decided on what the admin saw. GET answers version, the ConcurrencyToken of each stored level row joined in level order. An admin write first takes each level row it changes by compare-and-set on the version sent (ExecuteUpdateAsync where ConnectionId and LevelKey match and ConcurrencyToken equals the sent one, setting a new token; one affected row per level or 409 mapping-changed-meanwhile), only then reads the units that tick a dropped type, narrows them and commits, all in one transaction run by the execution strategy. A removal or copy whose units found now differ from confirmedUnitIds answers 409 mapping-changed-meanwhile and rolls back. A unit save or create that resolves its types against a stored level row confirms that row unchanged in the same SaveChanges: UnitItemTypes stages the row with its read token as the original value (IConnectionMappingStore.ConfirmUnchanged), so EF updates it conditionally without changing it, and a concurrent admin edit fails the save as the existing unit save conflict (409). Two unit saves do not conflict with each other. A connection with no row yet gets the create defaults inside the admin write, as ForConnection does today; a concurrent insert loses on the key and answers 409 mapping-changed-meanwhile. Rejected: intersecting a subset with the mapping at fetch time (ADR-274 rule 5 as drafted; not built, and it moves a mapping read into Work Items and the fingerprint); a database-wide lock or serializable isolation (provider-specific); bumping the level token on every unit save (two Team saves would refuse each other).",
+"F250": "Extended: panel of the new tab; every caller of the changed members is in this slice",
+"F251": "New file: sub-tab per connection, loading and failure looks, Linear line",
+"F252": "New file: chip rows per level and the two-level warning line",
+"F253": "New file: add with the could-read count",
+"F254": "New file: removal confirmation naming the readers",
+"F255": "New route and DTO produced by this slice",
+"F256": "The zod schema parses the new shape in the same slice",
+"F257": "A save refused by a concurrent admin edit answers the conflict it already answers for a stale unit token",
+"F258": "One decision per touched file, none moves: ConnectionMapping.cs, ConnectionMappingStore.cs, IConnectionMappingStore.cs, UnitItemTypes.cs, OrganisationSetupModule.cs hold one type each; ApiServiceContext.ts holds one interface with its context; settingsPanels.tsx holds one interface with the panel table; settingsAreas.ts holds only constants and functions; SettingsTab.ts holds SettingsTab with the two unions that type its fields, kept together by feature C prefactoring and not split again here; every new file holds one type.",
+"F259": "Per target: the extended targets (ConnectionMapping, IConnectionMappingStore, ConnectionMappingStore, UnitItemTypes) carry shared reuse rows; ApiServiceContext, SettingsTab, settingsAreas, settingsPanels and OrganisationSetupModule are the existing registration points, extended in place; every created target (outcome records, ItemTypeName, the application service and port, the controller and refusals, the frontend model, service, hook, tab, level rows and dialogs) has no existing owner: the shared CreateNew rows name the closest candidates (LevelAdministrationService, LevelsController) and why they do not own mappings; the dialogs follow RenameLevelDialog and RemoveLevelDialog but show different facts.",
+"F26": "Domain events: no new event. After commit, a removal or copy that narrowed or respelled units publishes the existing ConnectionFetchShapeChanged(ConnectionId, TeamIds, PortfolioIds) from Modules/OrganisationSetup/Contracts with exactly those units; Work Items reacts through the existing ConnectionFetchShapeChangedUpdateTriggerHandler, which triggers a refresh of each, Teams first; the Team and Portfolio updaters keep a unit marked needs-item-types without fetching, as today. An add changes no unit and publishes nothing. ADR-274 rules 7 and 8 named a ConnectionItemTypesChanged event; the existing event replaces it, since it already means the fetch of these units changed and already has its one reactor. Rejected: a new ConnectionItemTypesChanged (no consumer reads Added or Removed; a second event and handler for the same refresh).",
+"F260": "The mapping read and the admin write refusals keep their shape for the frontend and the separately released Lighthouse-Clients (slice 14)",
+"F261": "Real host answer of GET, POST types and POST removals: JSON field names, enum strings, 409 item-type-already-on-level, 409 mapping-changed-meanwhile, 400 connector-uses-no-item-types and 403 for a non-admin write",
+"F262": "pure rules: board types split into mapped and named, a connection change keeps the mapped ones and names the dropped",
+"F263": "checkboxes of the types the connection maps to the unit level, untick only, warning on a type on both levels, loading and failure looks, Linear line",
+"F264": "Load from board ticks mapped types and names the others; connection field picked and hidden with one connection",
+"F265": "board merge and connection change go through mappedTypes",
+"F266": "passes connection and level to the types and the dropped-type note",
+"F267": "passes connection and the Team level",
+"F268": "passes connection and the Portfolio level",
+"F269": "Render the Team settings and the Team create wizard (and the Portfolio settings) with a ConnectionMappingService answering for a Jira connection Team level Story, Bug, Task with Epic flagged onBothLevels on the Portfolio level, a unit ticking Story and Bug; untick Bug; complete Load from board answering Story, Sub-task; change the connection to one mapping Story only, then to one mapping nothing on the Team level; a Linear connection; a single configured connection; a service that never answers and one that fails.",
+"F27": "The count in {n} {Teams} on this connection could read it comes from IUnitReader.TeamCountsByConnection and PortfolioCountsByConnection (Reuse), answered per level as unitCount; the readers named before a removal come from IUnitReader.TeamsStoredOnConnection and PortfoliosStoredOnConnection filtered by ConnectionMapping.NarrowedSubset, the same decision the write applies, so the preview and the write name the same units.",
+"F270": "Checkboxes Story, Bug, Task under From the Team level on this connection, Story and Bug ticked, no add control for anyone including a System Admin; Bug unticks; Load from board ticks Story and shows Sub-task is not mapped on this connection. A System Admin can add it in Organization.; the first connection change keeps Story and names Bug as dropped; the second shows Pick at least one type. with Save disabled; Epic shows the warning on the Portfolio form; Linear reads Item types are not used by Linear; with one connection the field is not shown and that connection is used; while loading the ticked types show as read-only chips with a spinner; on failure Could not load the types. Your selection is kept. and the selection is unchanged.",
+"F271": "An add or free-text field in a unit form; a board type not mapped being ticked; a dropped type kept silently; Save enabled with no type on a typed connector; the selection cleared on a load failure.",
+"F272": "L1 file layout, one decision per touched file. hooks/useCreateWizard.ts holds WizardEntityType, WizardDtoBase and UseCreateWizardOptions, not variants of one sum type: split-now, moving WizardEntityType to models/Wizard/WizardEntityType.ts and WizardDtoBase to models/Wizard/WizardDtoBase.ts and updating importers, leaving the hook with its options type, in a separate refactor commit before the board-merge change it eases. mappedTypes.ts: not-applicable, new. WorkItemTypesComponent.tsx, GeneralSettingsComponent.tsx, CreateWizardShell.tsx, ModifyTeamSettings.tsx, ModifyProjectSettings.tsx: not-applicable, each holds one component with its props type.",
+"F273": "Every wizard step, merge of board information and DTO sent unchanged",
+"F274": "New file: pure rules: board types split into mapped and named, a connection change keeps the mapped ones and names the dropped",
+"F275": "Extended: checkboxes of the types the connection maps to the unit level, untick only, warning on a type on both levels, loading and failure looks, Linear line; every caller of the changed members is in this slice",
+"F276": "Extended: Load from board ticks mapped types and names the others; connection field picked and hidden with one connection; every caller of the changed members is in this slice",
+"F277": "Extended: board merge and connection change go through mappedTypes; every caller of the changed members is in this slice",
+"F278": "Extended: passes connection and level to the types and the dropped-type note; every caller of the changed members is in this slice",
+"F279": "Extended: passes connection and the Team level; every caller of the changed members is in this slice",
+"F28": "Frontend: models/Mapping/ConnectionMapping.ts (zod schema), services/Api/ConnectionMappingService.ts registered in ApiServiceContext, hooks/useConnectionMapping.ts over usePageFreshQuery with key [connection-mapping, connectionId] (keyed, so a late answer for another connection never lands); every mapping write invalidates that key. Organization gets the tab slug connection-mapping, label Connection mapping, right after Structure & terms, whoMayOpen system-admin (SettingsTab.ts, settingsAreas.ts, settingsPanels.tsx). pages/Settings/Organization/ConnectionMappingTab.tsx lists the connections from the existing connections read as MUI sub-tabs and renders ConnectionMappingLevels per connection: a row of chips per level (warning icon when onBothLevels, one warning line under the rows per such type), + Add type opening AddItemTypeDialog, a chip delete opening RemoveItemTypeDialog, which reads the readers first. Level and unit words come from useLevels and useTerminology, never Epic or Story.",
+"F280": "Extended: passes connection and the Portfolio level; every caller of the changed members is in this slice",
+"F281": "Reads the S1 shape unchanged",
+"F282": "Feature A refusal kept; the forms no longer send unmapped types",
+"F283": "No new route or shape: S3 consumes the S1 read covered by ConnectionMappingWireContractTest and the feature A refusal covered by UnmappedItemTypeWireContractTest.",
+"F284": "Per target: WorkItemTypesComponent and mergedWith carry reuse rows; GeneralSettingsComponent, CreateWizardShell, ModifyTeamSettings and ModifyProjectSettings are the existing owners of the unit forms, extended in place to pass the connection and level; mappedTypes.ts is new because no function decides which board or kept types a level lists (GeneralSettingsComponent and useCreateWizard take board types as given today); the read is the S1 useConnectionMapping hook.",
+"F285": "Load from board partitions the board types: ticked equals board types the level lists (list spelling, ignoring case) and named equals the rest; together they are all board types, each once.",
+"F286": "fast-check arrays of type names from a pool of 8 with case variants for the board and the level list",
+"F287": "a board type differing from a listed one only in case",
+"F288": "fast-check built-in shrinking",
+"F289": "a reference partition with toLowerCase comparison",
+"F29": "Loading and failure looks, reusing existing ones: Connection mapping tab: a lone spinner (the WidgetBody lone-spinner look) until the connections and the selected mapping are loaded; on failure Could not load the mapping. with Try again calling askAgain, never an empty mapping. Add and remove dialogs: Save disabled while saving; a failed or refused write keeps the dialog open with the couldNotSave.ts sentence; a 409 mapping-changed-meanwhile reloads the mapping and the readers. Copy dialog (S2): lone spinner while the preview loads; Could not copy. Try again. on a failed preview or copy, dialog stays open. Unit forms (S3): while the mapping loads, the current types as read-only chips beside a small spinner; on failure Could not load the types. Your selection is kept. with the stored selection unchanged. Set-up (S4): while the levels load or when they fail, the steps show without the sentence and the choice (useLevels keeps two levels while unknown).",
+"F290": "ticking a type the level does not list, or losing a board type from both parts",
+"F291": "levels sentence, Rename in Organization for System Admin with Premium, the Teams-only choice",
+"F292": "pure: the sentence for one or two levels in the configured words",
+"F293": "passes levels, Premium, System Admin and the removal of useLevelAboveChanges to the stepper",
+"F294": "Render the Overview with the first-run set-up and a LevelService answering two levels (Squad/Squads, Task/Tasks; Portfolio/Portfolios, Feature/Features) and no Portfolio, as a System Admin with Premium, as a System Admin on the free tier, and as a Team Admin; choose Squads only; then with one Portfolio; then with levels that fail to load.",
+"F295": "Squads work on Tasks, which roll up into Features of Portfolios. with Rename in Organization only for the Premium System Admin; Do you also group Squads into Portfolios? with Yes, Squads and Portfolios and Squads only, you can add the level above later in Organization. Choosing Squads only removes level 2 through DELETE levels/Portfolio, reports LevelRemoved, then shows Squads work on Tasks. and no Portfolio step. With a Portfolio the choice is gone. With levels failing the steps show without sentence and choice.",
+"F296": "Default words instead of the stored ones; Rename shown on the free tier or to a non-admin; the choice shown while a Portfolio exists; Teams only without removing the level; a Portfolio step left after removal.",
+"F297": "Extended: levels sentence, Rename in Organization for System Admin with Premium, the Teams-only choice; every caller of the changed members is in this slice",
+"F298": "New file: pure: the sentence for one or two levels in the configured words",
+"F299": "Extended: passes levels, Premium, System Admin and the removal of useLevelAboveChanges to the stepper; every caller of the changed members is in this slice",
+"F3": "Organization gets a 'Connection mapping' tab after 'Structure & terms', with one sub-tab per connection named by its address. Per level a row of type chips with '+ Add type'. Adding says '{n} {Teams} on this connection could read it. None reads it until it is ticked.' and ticks it for no unit. Removing a chip that units read names the units that stop reading it, adds 'To move it to another level, {Teams} must tick it again there.', and changes nothing unless confirmed; confirmed, those units stop reading it and a unit left with none needs a type. A type on both levels carries a warning on each chip and one line under the rows: '{type} is on both levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each {Team}'s and {Portfolio}'s query decides which {type}s it reads.' Linear connections read 'Linear does not use types; nothing to map.' Loading: a lone spinner in the tab. Failure: 'Could not load the mapping.' with Try again, never an empty mapping. System Admins only, on any licence.",
+"F30": "Usage data confirmed as DEVOPS answered: no new event for S1, S2 and S3; S4 removes level 2 through the existing useLevelAboveChanges path, which reports the existing LevelRemoved (35) after the 204. Nothing is added to UsageDataEventName or docs/settings/usagedata.md.",
+"F300": "Used as feature C built them",
+"F301": "One decision per touched file, none moves: OnboardingStepper.tsx holds one component with its props type; OverviewDashboard.tsx holds no type; levelsSentence.ts is new.",
+"F302": "No new route or shape; GET and DELETE levels are covered by LevelsWireContractTest and LevelRemovedWireContractTest.",
+"F303": "Per target: OnboardingStepper, useLevels and useLevelAboveChanges carry reuse rows; OverviewDashboard is the existing owner that already passes hasPortfolioLevel to the stepper and is extended in place; levelsSentence.ts is new because no function renders the structure sentence (the Levels box shows rows, not a sentence).",
+"F31": "Context map (ADR-270 and ARCHITECTURE.md section 4 are updated at finalize): Organisation set-up owns mapping edits, copies and unit subsets; Work Items reacts to ConnectionFetchShapeChanged by refreshing the narrowed units; Tracker integration is used only through the existing board read for Load from board. New glossary terms in Organisation set-up: connection mapping, mapped type, copy mapping (replace a connection mapping per level with one of the same tracker kind), type on both levels (allowed, warned). UI surfaces (ADR-271): Organization, Connection mapping (new tab, a sub-tab per connection); Team and Portfolio settings and create wizards; the Overview first-run set-up.",
+"F32": "Claim-to-checker map: the safety claim that no unit ticks a type its connection no longer maps to its level, under an admin edit (add, remove or copy, each a replacement of a level list) racing a unit save, is checked by Quint on docs/feature/epic-6474-d-connection-mapping/models/mapping_edit.qnt (quint run and quint verify with Apalache); Quint suffices because it is a state invariant over a two-writer protocol, so TLA+/TLC and Agda are not needed. Copy, narrowing, already-the-same, the two-level warning and the Load from board partition are pure functions: laws with seeded-generator tests on the backend (no PBT library there) and fast-check on the frontend, not a model. No liveness claim: every operation is one synchronous request that answers or refuses; the refresh after a narrowing is the existing queue, unchanged.",
+"F33": "Open, owner Product (each built as the recommendation until Product answers, because each changes what a user sees and no walk-through settles it): (1) the sub-tab name of a connection without an address (CSV, any connector without a URL): recommended the connection name, and the host of its URL otherwise; (2) the Add type dialog for an empty name and for a type already on the level: recommended Needs a name and {type} is already on this level., both with Add disabled; (3) a failed or changed-meanwhile add or removal: recommended Could not save. Try again. in the open dialog, which reloads the units; (4) whether a level still on its create defaults keeps taking the types a unit names through the API (maintainer option 1 of 2026-11-29, stated until feature D): recommended keep, since the forms never add and API-created units on a fresh connection still work; ending it is a change in ConnectionMapping.Resolve; (5) the first-run Teams-only choice shows only to System Admins, because removing a level is System Admin only: recommended.",
+"F34": "An item type name is non-empty after trimming; the authority sets no maximum length and none is added (unit type lists store unbounded text today). Within one level of one connection a type appears once, ignoring case; across levels a type may repeat, with the warning, never blocked.",
+"F35": "Mapping writes (add, remove, copy) are System Admin only on every licence; the mapping read is for any signed-in user; the readers preview is System Admin only. Unit forms never add a type, for anyone. A connector without item types (Linear) has nothing to map and refuses writes; a copy needs another connection of the same tracker kind.",
+"F36": "New backend code lives in Modules/OrganisationSetup plus driving adapters in API/; no repository or DbContext outside module adapters; no migration is needed (ConnectionLevelMappings already carries ItemTypes, Origin and ConcurrencyToken); any migration is expand-only through Create-Migration.ps1. American spelling; configurable terms rendered from levels and Terminology; no code comment cites an internal id.",
+"F38": "The aggregate that already owns the level lists, their spelling, the origin and the two-level check; add, remove, copy and narrowing are decisions about its own data.",
+"F39": "The one store of mappings; gains LoadForChange with the row versions, the compare-and-set write and ConfirmUnchanged for unit saves.",
+"F4": "On a connection's sub-tab, 'Copy mapping from…' opens a dialog 'Copy mapping to {connection}' where a System Admin picks another connection of the same tracker kind (the button is hidden when none exists and Linear never has it). The dialog shows the result per level, the types removed, the units that stop reading a type and the units left with no type, before 'Copy mapping'. The copy replaces the target's mapping per level as a removal plus an add, in one go, with the two-level warning where a type lands on both levels. 'The mapping is already the same.' disables Copy when nothing would change. Loading: a lone spinner in the dialog. Failure: 'Could not copy. Try again.', the dialog stays open. System Admins only, any licence.",
+"F40": "Its level rows already carry the ConcurrencyToken EF treats as a concurrency token; no new table.",
+"F41": "The one place every unit save and create resolves its types against the mapping; it is where the save confirms the level row it resolved against.",
+"F42": "Already the fact that these units now fetch differently, with Work Items as its reactor; a narrowing is that fact.",
+"F43": "Triggers a refresh of each named Team and Portfolio, Teams first; nothing to add.",
+"F44": "Already answers unit counts per connection and the units stored on a connection; the count and the readers come from it.",
+"F45": "The one writer of a unit subset, its old column and the needs-item-types mark; narrowing goes through it.",
+"F46": "LevelAdministrationService is the closest owner of admin writes but changes the structure aggregate under its own token; the mapping is another aggregate with its own store, versions and reasons to change.",
+"F47": "LevelsController serves the levels resource; mappings are a resource per connection with their own routes.",
+"F48": "The house keyed shared read with isFailed and askAgain; useConnectionMapping is one call to it, as useLevels is.",
+"F49": "HTTP api/latest/connection-mappings (API/ConnectionMappingsController.cs) calling IConnectionMappingAdministration; unit saves and creates through IUnitSettings and IUnitLifecycle (unchanged ports); frontend components calling ConnectionMappingService, LevelService and the existing unit services",
+"F5": "A Team's or Portfolio's settings and create wizard show the item types its connection maps to the unit's level as checkboxes ('From the {Team} level on this connection'), with the warning on a type that is on both levels; a unit can untick but never add a type, for anyone, System Admins included. Load from board ticks the board's types that are mapped and names the others ('Sub-task is not mapped on this connection. A System Admin can add it in Organization.'). Changing the connection keeps the types the new one maps on that level, names the dropped ones, and requires 'Pick at least one type.' with Save disabled when none is left. The connection field is picked and hidden when only one connection exists. Linear units read 'Item types are not used by Linear'. Loading shows read-only chips with a spinner; failure reads 'Could not load the types. Your selection is kept.'",
+"F50": "IConnectionMappingStore (Adapters/Persistence/ConnectionMappingStore.cs)",
+"F51": "IUnitReader and IUnitStore (unit counts, readers, narrowing)",
+"F52": "IRepository<WorkTrackingSystemConnection> (tracker kind and name)",
+"F53": "IOrganisationStructureStore (levels the structure holds)",
+"F54": "IDomainEventDispatcher (ConnectionFetchShapeChanged)",
+"F55": "API controllers -> OrganisationSetup Application ports -> Domain/Mapping; adapters implement Application ports; Domain reaches only the shared kernel and Models; Work Items reaches OrganisationSetup only through Contracts (OrganisationSetupModuleBoundariesArchUnitTest).",
+"F56": "An admin write whose sent version no longer matches a level row, or whose confirmed units differ from the units found after the row is taken",
+"F57": "409 mapping-changed-meanwhile; nothing written, no event; the dialog reloads the mapping and readers",
+"F58": "A unit save or create resolved against a level row that an admin edit changed before the save committed",
+"F59": "The existing unit save conflict 409; nothing saved; the form reloads and offers the current types",
+"F6": "The first-run set-up shows '{Teams} work on {Work Items}, which roll up into {Features} of {Portfolios}.' with 'Rename in Organization' only for System Admins with Premium, and asks 'Do you also group {Teams} into {Portfolios}?' with 'Yes, {Teams} and {Portfolios}' or '{Teams} only — you can add the level above later in Organization.' Teams only removes level 2, leaves out the Portfolio step and shortens the sentence to '{Teams} work on {Work Items}.' The choice shows only while no Portfolio exists. When the levels cannot be loaded, the steps show without the sentence and the choice.",
+"F60": "The database is unreachable during a mapping write",
+"F61": "500 from the host; the transaction rolls back; the dialog stays open with Could not save. Try again. (S1) or Could not copy. Try again. (S2)",
+"F62": "The connection was deleted between the read and the write, or the copy source is gone",
+"F63": "404 connection-not-found; the tab reloads the connections",
+"F64": "GET connection-mappings/{connectionId}: per level the types in list order and spelling, onBothLevels per type, unitCount, usesItemTypes and version",
+"F65": "MappingOrigin (CreateDefaults versus WrittenByAdmin) and who wrote a type",
+"F66": "A unit subset as the unit settings read answers it (workItemTypes, needsItemTypes)",
+"F67": "Whether a type left the subset by a removal, a copy or a connection change",
+"F68": "The copy preview: per level the resulting list, removed types, units that stop reading a type, units left with none, alreadyTheSame",
+"F69": "The order in which removals and adds are applied inside the one transaction",
+"F7": "The clients' commands for levels and the mapping (slice 14, Story 6496): its own nwdes feature in the lighthouse-clients repository. A third level and adding levels beyond level 2 (Epic 6455). Templates and the guided set-up (Epic 6475). The per-level Data Freshness values moving off Refresh & ordering (Epic 6476 or 6455). A per-mapping title marker for one type on two levels.",
+"F70": "Two mappings of one connection are equal when every level the structure holds lists the same types in the same order with the same spelling (ordinal); version is excluded. Already the same is this equality between the source and target lists per level.",
+"F71": "After any admin edit committed alongside or against unit saves, every unit subset is contained in its connection list for its level, ignoring case (noUnmappedTick).",
+"F72": "removal committed while a unit save resolved before it: the save is refused 409",
+"F73": "unit save committed before the removal takes the row: the removal narrows that unit too",
+"F74": "two unit saves on one level: both saved",
+"F75": "The interleavings are a finite protocol checked in Quint; the port tests pin the two race outcomes by staging the save between read and commit.",
+"F76": "Narrowing keeps every type still listed and drops only types no longer listed: NarrowedSubset(level, s) equals the level list filtered to members of s ignoring case, in list spelling and order, and a unit keeps its subset when nothing it ticks left the list.",
+"F77": "level lists and subsets drawn from a pool of 8 type names with random case variants",
+"F78": "a subset holding a case variant of a listed type",
+"F79": "an empty level list",
+"F8": "Maintainer, 2026-11-27: the sketches of slices 08, 09 and 11 as recorded in the walk-through; M4 stands (no Add in unit forms, for anyone); renaming levels stays Premium, so 'Rename in Organization' in the set-up shows only for System Admins with Premium; the first-run Teams-only choice moved from slice 15 to slice 11; Copy mapping from… is its own slice 08b.",
+"F80": "drop one type at a time from the failing input and rerun",
+"F81": "a reference filter over plain string lists compared with OrdinalIgnoreCase",
+"F82": "an implementation that compares ordinally, or keeps the subset spelling",
+"F83": "Adding a type ticks it for no unit: every unit subset and needs-item-types mark is unchanged by Add, and the type appears last on that level.",
+"F84": "add to a level whose units tick other types",
+"F85": "add a type already on the other level: accepted with onBothLevels on both",
+"F86": "add a case variant of a type on the level: 409 item-type-already-on-level",
+"F87": "A single transition with three distinct cases.",
+"F88": "The readers previewed for a removal are exactly the units the removal narrows.",
+"F89": "two Teams tick Spike, one does not: preview and narrowed set are the two",
+"F9": "Maintainer, 2026-12-02: slice 08b is a 'Copy mapping from…' button above the level rows opening a preview dialog; only a connection of the same tracker kind can be the source; the copy replaces the target's mapping.",
+"F90": "a Team whose only type is removed is named and marked needs-item-types",
+"F91": "Both use NarrowedSubset; examples pin the two outcomes.",
+"F92": "A type is flagged onBothLevels exactly when both levels the structure holds list it, ignoring case.",
+"F93": "Epic on both levels",
+"F94": "epic and Epic on the two levels",
+"F95": "level 2 removed: no flag",
+"F96": "Existing TypesOnBothLevelsIn decides it; three cases cover it.",
+"F97": "ADR-274 rule 5 as drafted: a race between a type removal and a unit save is harmless because what a unit reads is its subset intersected with the mapping.",
+"F98": "No read-time intersection exists: WorkItemService and FetchFingerprint read the stored WorkItemTypes, so the subset carrier itself must exclude the unmapped type; the cure is the commit protocol, not a new guard at fetch.",
+"F99": "A Team save resolves Spike against the list, the admin removal commits reading the Team without Spike, the save commits Spike: the Team fetches Spike forever (quint mutant m2 and m1 traces)."
+},
+"product": {
+"decisions": [
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F8"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F9"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F10"
+}
+],
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+}
+],
+"scope_out": [
+"F7"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F11",
+"promises": [
+"P1"
+],
+"work": {
+"size": "M",
+"value": "F12"
+}
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F13",
+"promises": [
+"P2"
+],
+"work": {
+"size": "M",
+"value": "F14"
+}
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S3",
+"observation": "F15",
+"promises": [
+"P3"
+],
+"work": {
+"size": "M",
+"value": "F16"
+}
+},
+{
+"id": "S4",
+"observation": "F17",
+"promises": [
+"P4"
+],
+"work": {
+"size": "M",
+"value": "F18"
+}
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "epic-6474-d-connection-mapping",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "L",
+"value": "F2"
+}
+}
