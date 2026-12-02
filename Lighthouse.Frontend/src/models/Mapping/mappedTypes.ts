@@ -65,10 +65,12 @@ export const typesOnLevel = (
 ): IMappedType[] =>
 	mapping.levels.find((mapped) => mapped.level === level)?.types ?? [];
 
+const WHO_CAN_MAP_IT = "A System Admin can add it in Organization.";
+
 /** How a form names a board type that Load from board left unticked. */
 export const notMappedSentence = (type: string): string =>
-	`${type} is not mapped on this connection. A System Admin can add it in Organization.`;
+	`${type} is not mapped on this connection. ${WHO_CAN_MAP_IT}`;
 
 /** How a form names a ticked type that a connection change unticked. */
 export const untickedSentence = (type: string): string =>
-	`${type} is not mapped on this connection, so it was unticked. A System Admin can add it in Organization.`;
+	`${type} is not mapped on this connection, so it was unticked. ${WHO_CAN_MAP_IT}`;
