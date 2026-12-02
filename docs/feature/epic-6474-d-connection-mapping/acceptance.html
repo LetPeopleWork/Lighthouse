@@ -732,7 +732,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>A System Admin of an organization calling its Teams Squads and its Portfolios Initiatives opens Organization, Connection mapping on a Jira connection where Story is on both levels
 </code></pre>
 
-<pre><code>The tab right after Structure &amp; terms; Story chips on both levels with the warning icon, Bug, Spike, Epic once; two + Add type; one line: Story is on both levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each Squad&#x27;s and Initiative&#x27;s query decides which Storys it reads.
+<pre><code>The tab right after Structure &amp; terms; Story chips on both levels with the warning icon, Bug, Spike, Epic once; two + Add type; one line: Story is on both levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each Squad&#x27;s and Initiative&#x27;s query decides which Story items it reads.
 </code></pre>
 
 <pre><code>The admin sees each level&#x27;s types and which type is on both levels, in the organization&#x27;s own words
@@ -785,13 +785,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>The admin deletes the Spike chip and confirms
+<pre><code>The admin deletes the Spike chip and cancels, then deletes it again and confirms
 </code></pre>
 
-<pre><code>The dialog names Team A and Team B and To move it to another level, Squads must tick it again there.; nothing is sent until Remove; then the removal is sent with the version and both Teams by level and id
+<pre><code>Cancel closes the dialog, sends nothing and keeps the chip; the second dialog names Team A and Team B and To move it to another level, Squads must tick it again there.; nothing is sent until Remove; then the removal is sent with the version and both Teams by level and id
 </code></pre>
 
-<pre><code>The admin confirms exactly who stops reading the type
+<pre><code>The admin can back out of a removal, and confirms exactly who stops reading the type
 </code></pre>
 
 <h5>Disposition</h5>
@@ -802,7 +802,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>names the Teams that stop reading a removed type and removes it for exactly those Teams once confirmed</p>
 
-<pre><code>A dialog that names readers in another wording would pass as long as both names show
+<pre><code>A dialog that names readers in another wording would pass as long as both names show; a Cancel that removes and re-adds the type would fail on the removal call
 </code></pre>
 
 <h6>Obligations</h6>

@@ -41,8 +41,9 @@ hold. The clients are pushed but not released: nothing is released before the wh
 - A level still on its create defaults (no admin has edited it) keeps taking the types a unit names through the API,
   as since feature A; once a System Admin edits that level's mapping, unit saves naming a type it does not list get
   the 400. Recommended by DESIGN so API-created units on a fresh connection keep working; the forms never add types.
-- The both-levels line reads "Each {Team}'s and {Portfolio}'s query decides which {type}s it reads." with the type's
-  own name: "...which Epics it reads."
+- The both-levels line ends "Each {Team}'s and {Portfolio}'s query decides which {type} items it reads." ("...which
+  Story items it reads."), not "{type}s": Lighthouse cannot form an English plural from a tracker's type name (it gave
+  "Storys"). Asked at 10:35 with this as the default; no reply by 10:50.
 - DESIGN landed ADR-274 as `docs/product/architecture/ADR-012.md` (nwdes's file name, as feature C's ADR-010 and
   ADR-011). The mapping change reuses `ConnectionFetchShapeChanged` (Work Items refreshes the narrowed units) instead
   of a new `ConnectionItemTypesChanged`.

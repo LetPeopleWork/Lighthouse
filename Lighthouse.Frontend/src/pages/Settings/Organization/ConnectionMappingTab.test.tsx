@@ -103,7 +103,7 @@ const aMappingThatNeverArrives = () =>
 
 const COULD_NOT_LOAD = "Could not load the mapping.";
 const BOTH_LEVELS_LINE =
-	"Story is on both levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each Squad's and Initiative's query decides which Storys it reads.";
+	"Story is on both levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each Squad's and Initiative's query decides which Story items it reads.";
 
 /** The organization calls its Teams Squads and its Portfolios Initiatives, in its levels and its terminology alike. */
 const squadsAndInitiatives = () => [
@@ -304,8 +304,20 @@ describe("Organization, Connection mapping", () => {
 		});
 		await theWholeMappingIsShown();
 
-		const spike = theChips("Spike")[0];
-		fireEvent.click(within(spike).getByTestId("CancelIcon"));
+		fireEvent.click(within(theChips("Spike")[0]).getByTestId("CancelIcon"));
+		const declined = await screen.findByRole("dialog");
+		fireEvent.click(within(declined).getByRole("button", { name: "Cancel" }));
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		expect(
+			removeType,
+			"a cancelled removal sends nothing",
+		).not.toHaveBeenCalled();
+		expect(
+			theChips("Spike"),
+			"a cancelled removal keeps the chip",
+		).toHaveLength(1);
+
+		fireEvent.click(within(theChips("Spike")[0]).getByTestId("CancelIcon"));
 		const dialog = await screen.findByRole("dialog");
 		expect(await within(dialog).findByText(/Team A/)).toBeVisible();
 		expect(within(dialog).getByText(/Team B/)).toBeVisible();

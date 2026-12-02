@@ -664,7 +664,7 @@ A System Admin of an organization calling its Teams Squads and its Portfolios In
 ```
 
 ```text
-The tab right after Structure & terms; Story chips on both levels with the warning icon, Bug, Spike, Epic once; two + Add type; one line: Story is on both levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each Squad's and Initiative's query decides which Storys it reads.
+The tab right after Structure & terms; Story chips on both levels with the warning icon, Bug, Spike, Epic once; two + Add type; one line: Story is on both levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each Squad's and Initiative's query decides which Story items it reads.
 ```
 
 ```text
@@ -724,15 +724,15 @@ None.
 P1
 
 ```text
-The admin deletes the Spike chip and confirms
+The admin deletes the Spike chip and cancels, then deletes it again and confirms
 ```
 
 ```text
-The dialog names Team A and Team B and To move it to another level, Squads must tick it again there.; nothing is sent until Remove; then the removal is sent with the version and both Teams by level and id
+Cancel closes the dialog, sends nothing and keeps the chip; the second dialog names Team A and Team B and To move it to another level, Squads must tick it again there.; nothing is sent until Remove; then the removal is sent with the version and both Teams by level and id
 ```
 
 ```text
-The admin confirms exactly who stops reading the type
+The admin can back out of a removal, and confirms exactly who stops reading the type
 ```
 
 ##### Disposition
@@ -744,7 +744,7 @@ Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionMappingTab\.
 names the Teams that stop reading a removed type and removes it for exactly those Teams once confirmed
 
 ```text
-A dialog that names readers in another wording would pass as long as both names show
+A dialog that names readers in another wording would pass as long as both names show; a Cancel that removes and re-adds the type would fail on the removal call
 ```
 
 ###### Obligations
