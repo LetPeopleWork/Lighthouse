@@ -174,11 +174,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping
 
         private List<UnitNarrowing> NarrowingsBy(ConnectionMapping changed, LevelId level)
         {
-            var units = level == LevelId.Team
-                ? unitReader.TeamsStoredOnConnection(changed.ConnectionId).OrderBy(team => team.Id).Select(team => ((WorkTrackingSystemOptionsOwner)team, UnitId.ForTeam(team.Id)))
-                : unitReader.PortfoliosStoredOnConnection(changed.ConnectionId).OrderBy(portfolio => portfolio.Id).Select(portfolio => ((WorkTrackingSystemOptionsOwner)portfolio, UnitId.ForPortfolio(portfolio.Id)));
+            UnitNarrowing NarrowingOf(WorkTrackingSystemOptionsOwner unit, UnitId id) => new(unit, id, changed.NarrowedSubset(level, unit.WorkItemTypes));
 
-            return [.. units.Select(each => new UnitNarrowing(each.Item1, each.Item2, changed.NarrowedSubset(level, each.Item1.WorkItemTypes)))];
+            return level == LevelId.Team
+                ? [.. unitReader.TeamsStoredOnConnection(changed.ConnectionId).OrderBy(team => team.Id).Select(team => NarrowingOf(team, UnitId.ForTeam(team.Id)))]
+                : [.. unitReader.PortfoliosStoredOnConnection(changed.ConnectionId).OrderBy(portfolio => portfolio.Id).Select(portfolio => NarrowingOf(portfolio, UnitId.ForPortfolio(portfolio.Id)))];
         }
 
         private async Task<MappingWriteOutcome?> RefusalOf(int connectionId, LevelId level)
