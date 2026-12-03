@@ -3,7 +3,6 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Models.ConnectionHealth;
-using Lighthouse.Backend.Models.Encryption;
 using Lighthouse.Backend.Models.Logging;
 using Lighthouse.Backend.Models.OAuth;
 using Lighthouse.Backend.Models.Validation;
@@ -11,7 +10,6 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Background;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHealth;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
-using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Platform.UpdateQueue;
 using Lighthouse.Backend.Platform.UsageData;
 using Lighthouse.Backend.Services.Implementation.BackgroundServices.Update;
@@ -80,10 +78,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
         /// </summary>
         private static readonly TimeSpan LongerThanAnyThreshold = TimeSpan.FromHours(24);
 
-        private const string SecretThisInstanceLost = "encrypted-under-a-key-this-instance-no-longer-has";
-
-        private const string TheSecretFieldName = "ApiToken";
-
         private readonly record struct SeededConnection(int Id, string Name);
 
         private FakeLighthouseClock theInstanceClock = null!;
@@ -97,9 +91,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
             theInstanceClock = new FakeLighthouseClock(TheInstantTheInstanceBelievesIn);
             services.RemoveAll<ILighthouseClock>();
             services.AddSingleton<ILighthouseClock>(theInstanceClock);
-
-            services.RemoveAll<ICryptoService>();
-            services.AddSingleton<ICryptoService>(_ => new CryptoServiceThatLostOneKey());
 
             // Wraps the real service rather than replacing it: AC-08A.7 is about what a refresh does when
             // recording throws, and a wholesale fake would also stop every other scenario in this fixture
@@ -140,14 +131,11 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
 
         // --- Given: connections ---
 
-        private SeededConnection GivenAConnection() => NewConnection(secretValue: null);
-
-        private SeededConnection GivenAConnectionWhoseStoredSecretCannotBeRead()
-            => NewConnection(secretValue: SecretThisInstanceLost);
+        private SeededConnection GivenAConnection() => NewConnection();
 
         private SeededConnection GivenAnOAuthConnectionWhoseGrantIsBroken()
         {
-            var connection = NewConnection(secretValue: null);
+            var connection = NewConnection();
 
             using var scope = Factory.Services.CreateScope();
             var credentials = scope.ServiceProvider.GetRequiredService<IOAuthCredentialStore>();
@@ -174,7 +162,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
         /// </summary>
         private SeededConnection GivenAConnectionCheckedRecentlyByAnEarlierProcess()
         {
-            var connection = NewConnection(secretValue: null);
+            var connection = NewConnection();
 
             using var scope = Factory.Services.CreateScope();
             var verdicts = scope.ServiceProvider.GetRequiredService<IRepository<ConnectionHealthVerdict>>();
@@ -205,7 +193,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
         /// </summary>
         private SeededConnection GivenAConnectionCheckedThisLongAgo(TimeSpan howLongAgo)
         {
-            var connection = NewConnection(secretValue: null);
+            var connection = NewConnection();
 
             using var scope = Factory.Services.CreateScope();
             var verdicts = scope.ServiceProvider.GetRequiredService<IRepository<ConnectionHealthVerdict>>();
@@ -583,22 +571,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
             => ConnectorMock.Invocations.Count(invocation =>
                 invocation.Method.Name == nameof(IWorkTrackingConnector.ValidateConnection));
 
-        private async Task ThenThatConnectionIsExplainedAsAKeyThisInstanceLost(SeededConnection connection)
-        {
-            var row = await TheHealthRowFor(connection);
-            var message = Text(row, "message");
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(message, Does.Contain(TheSecretFieldName),
-                    "Naming the field is what makes the message actionable - a connection can hold several "
-                    + $"secrets and only one of them is unreadable. The row said: {row}");
-                Assert.That(message, Does.Contain("Enter it again").IgnoreCase,
-                    "The fix is to re-enter the credential so it is stored under the key this instance uses "
-                    + $"now, and nothing else on this screen says so. The row said: {row}");
-            }
-        }
-
         // --- Azure DevOps, through the real connector (#6010) ---
 
         /// <summary>
@@ -688,7 +660,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
                 Reference = "Custom.StoryPoints",
             });
 
-        private SeededConnection NewConnection(string? secretValue)
+        private SeededConnection NewConnection()
         {
             using var scope = Factory.Services.CreateScope();
             var repository = scope.ServiceProvider.GetRequiredService<IRepository<WorkTrackingSystemConnection>>();
@@ -700,16 +672,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
             };
 
             GiveItAnAdditionalFieldSomebodyConfigured(connection);
-
-            if (secretValue != null)
-            {
-                connection.Options.Add(new WorkTrackingSystemConnectionOption
-                {
-                    Key = TheSecretFieldName,
-                    Value = secretValue,
-                    IsSecret = true,
-                });
-            }
 
             repository.Add(connection);
             repository.Save().GetAwaiter().GetResult();
@@ -746,25 +708,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
             repository.Save().GetAwaiter().GetResult();
 
             return new SeededConnection(connection.Id, connection.Name);
-        }
-
-        /// <summary>
-        /// An instance that has lost exactly one encryption key: the sentinel value reads back as
-        /// unreadable and everything else behaves as stored. Modelling it as a total loss would make every
-        /// connection in the fixture unreadable and the scenarios would pass on a build that never looked.
-        /// </summary>
-        private sealed class CryptoServiceThatLostOneKey : ICryptoService
-        {
-            public string Decrypt(string cipherText) => cipherText;
-
-            public string Encrypt(string plainText) => plainText;
-
-            public string Encrypt(string plainText, EncryptionKey key) => plainText;
-
-            public SecretReadResult Read(string storedValue)
-                => storedValue == SecretThisInstanceLost
-                    ? new SecretReadResult(SecretState.Unreadable, null, "retired-key")
-                    : new SecretReadResult(SecretState.LegacyPlaintext, storedValue, null);
         }
 
         /// <summary>

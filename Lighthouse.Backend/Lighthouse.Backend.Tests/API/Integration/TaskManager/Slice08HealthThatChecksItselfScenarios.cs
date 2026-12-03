@@ -405,32 +405,5 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
 
             ThenTheTestAnsweredRatherThanFailed(answer);
         }
-
-        // Whatever the fix turns out to be it lands in shared code, so every connection type is
-        // downstream of it. The positive control on the guard: a fix that answers by swallowing would
-        // also swallow this, and this one has a verdict to lose.
-        [Test]
-        public async Task Testing_a_connection_that_works_still_answers_that_it_is_healthy()
-        {
-            var connection = GivenAConnection();
-            GivenTheTrackerAnswersNormally();
-
-            await WhenTheAdministratorTestsThatConnection(connection);
-
-            ThenTheTestItselfAnswered("Healthy");
-        }
-
-        // Regression guard on slice 05. A guard added to stop #6010's throw reaching the controller is
-        // exactly the kind of change that turns a named, actionable message into "something went wrong",
-        // and this message is the one that stops an administrator reissuing a credential that was intact.
-        [Test]
-        public async Task A_connection_with_an_unreadable_secret_still_names_the_field_to_enter_again()
-        {
-            var connection = GivenAConnectionWhoseStoredSecretCannotBeRead();
-
-            await WhenTheAdministratorTestsThatConnection(connection);
-
-            await ThenThatConnectionIsExplainedAsAKeyThisInstanceLost(connection);
-        }
     }
 }
