@@ -449,7 +449,7 @@
 "C": 2,
 "D": 11,
 "E": 3,
-"F": 323,
+"F": 332,
 "K": 5,
 "L": 4,
 "P": 3,
@@ -1645,6 +1645,32 @@
 }
 }
 },
+"examination": {
+"E1": {
+"class": "observation_gap",
+"observations": [
+"F324",
+"F325",
+"F326"
+],
+"verdict": "unmet"
+},
+"E2": {
+"class": "observation_gap",
+"observations": [
+"F324"
+],
+"verdict": "unmet"
+},
+"E3": {
+"class": "observation_gap",
+"observations": [
+"F325",
+"F326"
+],
+"verdict": "unmet"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -1677,7 +1703,27 @@
 ],
 "text": "F204"
 }
-]
+],
+"waivers": {
+"E1": {
+"by": "F327",
+"coverage": "F330",
+"reason": "F329",
+"waived_at": "F328"
+},
+"E2": {
+"by": "F327",
+"coverage": "F331",
+"reason": "F329",
+"waived_at": "F328"
+},
+"E3": {
+"by": "F327",
+"coverage": "F332",
+"reason": "F329",
+"waived_at": "F328"
+}
+}
 },
 "facts": {
 "F1": "Story #6373 S05e: move the 15 production consumers of IRepository<WorkTrackingSystemConnection> onto new IConnectionReader / IConnectionStore ports (Tracker integration contracts), per the DESIGN record docs/feature/story-6373-s05e-connection-ports/feature-delta.md.",
@@ -1919,7 +1965,16 @@
 "F321": "Only the one demo connection remains and both earlier connections are gone",
 "F322": "Loading demo data replaces the installation's connections",
 "F323": "A load that adds the demo connection without removing the others, or removes without saving, would leave the wrong rows",
+"F324": "Probe 'architecture-rules' (declared console script, no args) via nwdes examine probe: exit 137, output truncated at 8 MB at the 120 s limit; no pass/fail line captured; result unreadable.",
+"F325": "nwdes examine read --workspace W docs refused: public projection empty (public/ and scratch/ dirs hold no files); no public document readable.",
+"F326": "nwdes examine probe -- nwdes --help refused: only declared console scripts admitted; admitted set holds no connection-reader, connection-store or connection-save command (admitted: architecture-rules, backend-tests, workitems-edge-show and others, none named for connections).",
+"F327": "Benjamin Huser-Berta (maintainer)",
+"F328": "2026-12-03T19:53:10Z",
+"F329": "No declared examine command exposes which production types depend on the connection repository, or the rows, options, tokens and stored secrets a connection read or save handles; the architecture-rules probe ran past the 120-second shell limit with no result line (O1), and no connection-facing command or public document is admitted (O2, O3). The gap is the probe surface, not the behaviour. Waived under the maintainer's standing decision of 2026-12-02 for the Stories of Epic 6507.",
 "F33": "Keeps IRepository<WorkTrackingSystemConnection>; the adapters and 35 seeding test files resolve it. The new ports are registered in TrackerIntegrationModule.",
+"F330": "NoOneReachesTheConnectionTableExceptThePortsArchUnitTest scans the whole production assembly and names every type outside Program, Tracker integration's persistence adapters and the connection repository class that depends on IRepository<WorkTrackingSystemConnection>; it was RED on the six S3 consumers before the craft and is GREEN now; the per-slice guards of S1 and S2 cover their groups; whole-candidate review accepted at 0b51fd601 (Architecture namespace 2794 passed).",
+"F331": "The guard's own fixture test proves the scan names a constructor, field and method-body dependent in any namespace, including another module's persistence adapters, and spares only the allowed homes; the oracle review probed it RED-capable; whole-candidate review accepted.",
+"F332": "ConnectionReaderTest (seeded reader sets: same rows, order, options), ConnectionStoreTest (update, remove, add with the secret stored encrypted and a generated id), ConnectionSaveAtThePortTest (stale and current concurrency token, secrets encrypted on save), the bound host specs for the connections, wizards, Team and Portfolio controllers, and LoadingDemoDataReplacesTheStoredConnectionsTest all pass; full filtered dotnet test green at the S3 push (17714 passed); whole-candidate review accepted.",
 "F34": "IRepository<T>, WorkTrackingSystemConnectionRepository, RepositoryBase and LighthouseAppContext (PreprocessDataBeforeSave, SaveWithRetry) are untouched; other entities use them.",
 "F35": "Routes, DTOs, payloads and status codes unchanged; the new ports are public interfaces with no consumer outside the 15 files; no frontend, Clients, docs asset or migration change.",
 "F36": "No project reference, package, manifest, lock or EF migration change; no schema change.",

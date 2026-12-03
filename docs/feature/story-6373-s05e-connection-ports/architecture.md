@@ -233,7 +233,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RepositoryLeakRat
 Changed
 
 ```text
-ApiTypesThatDependOnARepository shrinks 15 to 14 (S1) to 11 (S3); FilesThatCallGetAllByPredicate unchanged. TrackerIntegrationModuleBoundariesArchUnitTest lines naming OAuthService or ConnectionHealthService to IRepository`1 leave at S2 only if the type no longer reaches a repository. Module-membership and context-contract lists gain the new ports. The boundaries test stops counting an edge into either port (they are Tracker integration's published contracts), so no list gains a row for the set-up to Tracker integration edge, and every list only shrinks.
+ApiTypesThatDependOnARepository shrinks 15 to 14 (S1) to 11 (S3); FilesThatCallGetAllByPredicate unchanged. TrackerIntegrationModuleBoundariesArchUnitTest lines naming OAuthService or ConnectionHealthService to IRepository`1 leave at S2 only if the type no longer reaches a repository. Module-membership and context-contract lists gain the new ports and the one set-up to Tracker integration edge if a rule requires it. Lists only shrink except that one edge row.
 ```
 
 test\-support

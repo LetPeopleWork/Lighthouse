@@ -964,12 +964,122 @@ None.
 
 ### Waivers
 
-None.
+#### E1
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-03T19:53:10Z
+```
+
+```text
+No declared examine command exposes which production types depend on the connection repository, or the rows, options, tokens and stored secrets a connection read or save handles; the architecture-rules probe ran past the 120-second shell limit with no result line (O1), and no connection-facing command or public document is admitted (O2, O3). The gap is the probe surface, not the behaviour. Waived under the maintainer's standing decision of 2026-12-02 for the Stories of Epic 6507.
+```
+
+```text
+NoOneReachesTheConnectionTableExceptThePortsArchUnitTest scans the whole production assembly and names every type outside Program, Tracker integration's persistence adapters and the connection repository class that depends on IRepository<WorkTrackingSystemConnection>; it was RED on the six S3 consumers before the craft and is GREEN now; the per-slice guards of S1 and S2 cover their groups; whole-candidate review accepted at 0b51fd601 (Architecture namespace 2794 passed).
+```
+
+#### E2
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-03T19:53:10Z
+```
+
+```text
+No declared examine command exposes which production types depend on the connection repository, or the rows, options, tokens and stored secrets a connection read or save handles; the architecture-rules probe ran past the 120-second shell limit with no result line (O1), and no connection-facing command or public document is admitted (O2, O3). The gap is the probe surface, not the behaviour. Waived under the maintainer's standing decision of 2026-12-02 for the Stories of Epic 6507.
+```
+
+```text
+The guard's own fixture test proves the scan names a constructor, field and method-body dependent in any namespace, including another module's persistence adapters, and spares only the allowed homes; the oracle review probed it RED-capable; whole-candidate review accepted.
+```
+
+#### E3
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-03T19:53:10Z
+```
+
+```text
+No declared examine command exposes which production types depend on the connection repository, or the rows, options, tokens and stored secrets a connection read or save handles; the architecture-rules probe ran past the 120-second shell limit with no result line (O1), and no connection-facing command or public document is admitted (O2, O3). The gap is the probe surface, not the behaviour. Waived under the maintainer's standing decision of 2026-12-02 for the Stories of Epic 6507.
+```
+
+```text
+ConnectionReaderTest (seeded reader sets: same rows, order, options), ConnectionStoreTest (update, remove, add with the secret stored encrypted and a generated id), ConnectionSaveAtThePortTest (stale and current concurrency token, secrets encrypted on save), the bound host specs for the connections, wizards, Team and Portfolio controllers, and LoadingDemoDataReplacesTheStoredConnectionsTest all pass; full filtered dotnet test green at the S3 push (17714 passed); whole-candidate review accepted.
+```
 
 ## Charter
 
 None.
 
 ## Examination
+
+### E1
+
+unmet
+
+#### Observations
+
+```text
+Probe 'architecture-rules' (declared console script, no args) via nwdes examine probe: exit 137, output truncated at 8 MB at the 120 s limit; no pass/fail line captured; result unreadable.
+```
+
+```text
+nwdes examine read --workspace W docs refused: public projection empty (public/ and scratch/ dirs hold no files); no public document readable.
+```
+
+```text
+nwdes examine probe -- nwdes --help refused: only declared console scripts admitted; admitted set holds no connection-reader, connection-store or connection-save command (admitted: architecture-rules, backend-tests, workitems-edge-show and others, none named for connections).
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E2
+
+unmet
+
+#### Observations
+
+```text
+Probe 'architecture-rules' (declared console script, no args) via nwdes examine probe: exit 137, output truncated at 8 MB at the 120 s limit; no pass/fail line captured; result unreadable.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E3
+
+unmet
+
+#### Observations
+
+```text
+nwdes examine read --workspace W docs refused: public projection empty (public/ and scratch/ dirs hold no files); no public document readable.
+```
+
+```text
+nwdes examine probe -- nwdes --help refused: only declared console scripts admitted; admitted set holds no connection-reader, connection-store or connection-save command (admitted: architecture-rules, backend-tests, workitems-edge-show and others, none named for connections).
+```
+
+observation_gap
+
+#### Waiver
 
 None.
