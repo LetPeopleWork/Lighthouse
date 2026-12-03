@@ -1018,7 +1018,7 @@ Other precise names that already say their role (`SyncModeResolver`, `StageRuleM
   `Application/ConnectionHealth` (3), `Adapters/Connectors` (52 in seven sub-folders: `AzureDevOps` 6, `Csv` 2, `Jira`
   17, `Linear` 3, `ServiceNow` 14, `Auth` 8, `OAuth` 2), `Adapters/OAuth` (3, the Jira, Azure DevOps and stub
   providers), `Adapters/Background` (1, the connection health prober). 106 files in all. No `Adapters/Persistence`: the
-  connection, OAuth credential and health verdict repositories stay with the platform until S05e, and the connection
+  connection, OAuth credential and health verdict repositories stay with the platform; connection access went through `IConnectionReader` and `IConnectionStore` in Tracker integration's `Contracts` at S05e (only start-up and the port adapters depend on the connection repository), and the connection
   health service and the OAuth service take them. Its unit tests: `Domain` (5), `Application` (7), `Application/OAuth`
   (7), `Adapters/Connectors` (78), `Adapters/OAuth` (2), kept there by `TrackerIntegrationUnitTestPlacementTest`.
   Entities, the connection option types, `Models.WriteBack`, `ConnectionValidationResult` and the wire DTOs stay in
