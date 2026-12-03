@@ -442,3 +442,7 @@ classes next to the one conflict ran. CI is the first full run: check it before 
 
 **Environment notes.** Agents on `standard` hit their 40-turn limit on craft; resume them with a short "finish and
 report" message. A whole `Architecture` namespace run takes about 7 minutes on an idle machine.
+
+### AFK decision (host, 2026-12-03 19:50): S3 slice review finding 1
+
+The S3 slice review rejected the growth of `TrackerIntegrationModuleBoundariesArchUnitTest.OtherOutsideTypesReachingTheApplication` (a list that only shrinks) by `DemoDataService`. Decision, taking the residual the S1 and S2 reviews left for the final refactor now instead: the two connection ports `IConnectionReader` and `IConnectionStore` are Tracker integration's published contracts for other contexts, so the boundaries test stops counting an edge into either of them, the same way `WriteBackRoundBoundariesArchUnitTest` already excludes `IConnectionReader`. Every list entry whose only edge was a connection port (S1's set-up services, S2's demo handlers and `ForecastUpdater`, S3's `DemoDataService`) then comes off the list, which the test's own "entry with no edge" check enforces. The comment "The list only shrinks" stays true. Rejected: moving the ports to Organisation set-up's Contracts (the approved oracles name the Tracker integration ports, and the table belongs to Tracker integration).
