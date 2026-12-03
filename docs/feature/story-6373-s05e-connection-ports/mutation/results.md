@@ -71,3 +71,59 @@ final refactor:** move the connection-health rows down to the service port so th
 
 **S2 gate: met for every changed line a fast test reaches; `ConnectionHealthService` recorded as a coverage gap
 with the follow-up above.**
+
+## S3 — the controllers, the refusals and the demo reset
+
+Run 2026-12-03 against `210eadff3` (S3 craft, refactor and review fixes). Gate: 80 % on the backend lines the slice
+changed. The frontend is N/A: S3 changes no frontend file.
+
+| run | config | score (whole files) | tested | killed | survived | no coverage | wall clock |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| S3 | `stryker.6373-s3.backend.json` | 68.54 % | 321 | 220 | 90 | 11 | 5 m 44 s |
+
+The filter selects `OwnerSettingRefusalsTest`, the Portfolios, Teams, Wizards and
+`WorkTrackingSystemConnectionsControllerTest` unit classes, `ConnectionStoreTest` and the `Platform.DemoData`
+namespace (which holds `LoadingDemoDataReplacesTheStoredConnectionsTest`, a port scenario that is not under
+`Tests.Acceptance`). It leaves out `Tests.Acceptance` and `API.Integration`, as S1 and S2 did. The whole-file score is
+low for the S1 and S2 reason: `DemoDataService` is 1,000 lines of seeded-data arithmetic and `TeamsController` and
+`WorkTrackingSystemConnectionsController` carry validation code the slice did not touch. Stryker.NET ignores line
+ranges, so the changed lines were read off `mutation-report.json` by location (each mutant's start to end line).
+
+| file | slice lines | changed-line result |
+| --- | --- | --- |
+| `API/Helpers/OwnerSettingRefusals.cs` | 16, 154 | 2 killed (the `Find` fallback conditional) |
+| `API/Helpers/SettingsOwnerKind.cs` | whole file (moved) | 5 killed |
+| `API/PortfoliosController.cs` | 33, 113, 153 | no mutant on the lines (the `is { }` pattern and the call carry none) |
+| `API/TeamsController.cs` | 30, 138, 152, 193, 204 | no mutant on the lines |
+| `API/WizardsController.cs` | 19, 48 | 1 killed (block of the read wrapper) |
+| `API/WorkTrackingSystemConnectionsController.cs` | 66, 86, 120, 121, 199 | 2 killed; **1 no coverage** (block of the summaries action, line 86), killed in the kill round |
+| `TrackerIntegration/Adapters/Persistence/ConnectionStore.cs` | 9 (`Add`) | no mutant (an expression-bodied forward) |
+| `TrackerIntegration/Contracts/IConnectionStore.cs` | 11 | interface, nothing to mutate |
+| `Platform/DemoData/DemoDataService.cs` | 74-75, 84, 89-90, 366, 368, 382, 385, 388 | 4 killed (`Add`, `SaveChanges` x2, `Remove`) |
+
+Changed lines before the kill round: 14 killed, 1 no coverage, 0 survived = 93.3 %.
+
+### Kill round
+
+| run | config | score (whole file) | killed | survived | no coverage | wall clock |
+| --- | --- | --- | --- | --- | --- | --- |
+| S3 kill, the connections controller | `stryker.6373-s3-kill.backend.json` | 78.43 % | 40 | 7 | 4 | 2 m 12 s |
+
+`GetWorkTrackingSystemConnectionSummaries` had no fast test: the summaries action line 86 (the `All()` read the slice
+changed) was reached only by host-level specs. One new test in `WorkTrackingSystemConnectionsControllerTest` drives
+it with two connections and asserts id, name and tracker of each summary. The block mutant on lines 85-90 is now
+killed; **every mutant on a changed line is killed (15 of 15 = 100 %).**
+
+### Surviving and uncovered mutants outside the changed lines (not chased)
+
+All predate the slice. `DemoDataService` (64 survivors: seed constants, burn-up and likelihood arithmetic, the
+sizing-log writes at lines 423-498), `OwnerSettingRefusals` (6: message strings, line 119 `First`), `TeamsController`
+(9 survivors and 4 no coverage at 139, 161, 177, 188-189, 194, 212, 222: the validation branches next to the changed
+reads), `PortfoliosController` and `TeamsController` lines 54-60 (the RBAC `??` and `true` mutants of the
+shared constructor-adjacent helper), `WizardsController` lines 54 and 69 (the refusal branch), and
+`WorkTrackingSystemConnectionsController` lines 147-156 and 183-207 (the option copy on update, only the host specs
+reach it). None is on a line the slice changed, so none is an S3 gap. Equivalent-mutant verdicts were not needed for
+a changed line.
+
+**S3 gate: met. 15 of 15 changed-line mutants killed after one kill round; no changed line is reached only by a
+host-level test.**
