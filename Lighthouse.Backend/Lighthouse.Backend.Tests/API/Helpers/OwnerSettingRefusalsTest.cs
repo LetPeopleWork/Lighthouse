@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
@@ -65,8 +66,8 @@ namespace Lighthouse.Backend.Tests.API.Helpers
 
         private static ObjectResult? TheRefusalIfAny(SettingsOwnerDtoBase save, WorkTrackingSystemOptionsOwner? owner, SettingsOwnerKind kind)
         {
-            var connections = new Mock<IRepository<WorkTrackingSystemConnection>>();
-            connections.Setup(repository => repository.GetById(TheOtherConnection))
+            var connections = new Mock<IConnectionReader>();
+            connections.Setup(repository => repository.Find(TheOtherConnection))
                 .Returns(AConnection(TheOtherConnection, (AFieldOfTheOtherConnection, "Initiative")));
             var terminology = new Mock<ITerminologyService>();
             terminology.Setup(service => service.GetAll()).Returns([]);
@@ -279,7 +280,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             terminology.Setup(service => service.GetAll()).Returns([
                 new TerminologyEntry { Key = "feature", Value = "Outcome" }, new TerminologyEntry { Key = "wip", Value = "Load" },
             ]);
-            var refusals = new OwnerSettingRefusals(new Mock<IRepository<WorkTrackingSystemConnection>>().Object, terminology.Object);
+            var refusals = new OwnerSettingRefusals(new Mock<IConnectionReader>().Object, terminology.Object);
 
             var refusal = refusals.FeatureWipRefused(new AController(), new CapacityStaging.FeatureWipRefused("must be a whole number of at least 1, and 0 was asked for", 1));
 

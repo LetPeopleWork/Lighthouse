@@ -54,15 +54,12 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.API.DeliveryNotesController",
             "Lighthouse.Backend.API.FeaturesController",
             "Lighthouse.Backend.API.ForecastController",
-            "Lighthouse.Backend.API.Helpers.OwnerSettingRefusals",
             "Lighthouse.Backend.API.PortfolioController",
             "Lighthouse.Backend.API.PortfolioMetricsController",
             "Lighthouse.Backend.API.PortfoliosController",
             "Lighthouse.Backend.API.TeamController",
             "Lighthouse.Backend.API.TeamMetricsController",
             "Lighthouse.Backend.API.TeamsController",
-            "Lighthouse.Backend.API.WizardsController",
-            "Lighthouse.Backend.API.WorkTrackingSystemConnectionsController",
         ];
 
         private static readonly string[] TheOneCallSite = ["Services/Implementation/Somewhere.cs:5"];
@@ -108,7 +105,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void TheApi_DependsOnARepositoryOnlyInTheTypesOnTheList()
         {
-            Assert.That(ApiTypesThatDependOnARepository, Has.Length.EqualTo(14).And.Unique);
+            Assert.That(ApiTypesThatDependOnARepository, Has.Length.EqualTo(11).And.Unique);
 
             InlineBaseline.AssertMatches(
                 RepositoryDependentsIn(ProductionModule.Value, ApiNamespace),

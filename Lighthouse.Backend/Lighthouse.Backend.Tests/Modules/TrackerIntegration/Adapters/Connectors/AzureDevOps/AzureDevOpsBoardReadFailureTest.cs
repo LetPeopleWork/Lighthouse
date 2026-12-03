@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using System.Net;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Models;
@@ -538,8 +539,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
         private static WizardsController AWizardsControllerOver(AnOrganisation organisation, WorkTrackingSystemConnection connection)
         {
-            var connections = new Mock<IRepository<WorkTrackingSystemConnection>>();
-            connections.Setup(repository => repository.GetById(connection.Id)).Returns(connection);
+            var connections = new Mock<IConnectionReader>();
+            connections.Setup(repository => repository.Find(connection.Id)).Returns(connection);
 
             return new WizardsController(
                 Mock.Of<IJiraWorkTrackingConnector>(),

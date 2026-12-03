@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.API;
+﻿using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+using Lighthouse.Backend.API;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
@@ -41,7 +42,7 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<IForecastFilterRuleService> forecastFilterRuleServiceMock;
         private Mock<IBlockedItemService> blockedItemServiceMock;
         private Mock<ILicenseService> licenseServiceMock;
-        private Mock<IRepository<WorkTrackingSystemConnection>> connectionRepositoryMock;
+        private Mock<IConnectionReader> connectionRepositoryMock;
         private Mock<ITerminologyService> terminologyServiceMock;
 
         [SetUp]
@@ -49,7 +50,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             unitReaderMock = new Mock<IUnitReader>();
             unitStoreMock = new Mock<IUnitStore>();
-            connectionRepositoryMock = new Mock<IRepository<WorkTrackingSystemConnection>>();
+            connectionRepositoryMock = new Mock<IConnectionReader>();
             terminologyServiceMock = new Mock<ITerminologyService>();
             portfolioRepositoryMock = new Mock<IPortfolioRepository>();
             portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(It.IsAny<int>())).Returns([]);
@@ -1178,7 +1179,7 @@ namespace Lighthouse.Backend.Tests.API
             current.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 5, DisplayName = "Caused by", Reference = "customfield_10500" });
             var target = new WorkTrackingSystemConnection { Id = 2, Name = "Jira Treasury" };
             target.AdditionalFieldDefinitions.Add(field);
-            connectionRepositoryMock.Setup(x => x.GetById(2)).Returns(target);
+            connectionRepositoryMock.Setup(x => x.Find(2)).Returns(target);
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1, WorkTrackingSystemConnection = current });
 
             var dto = AValidTeamSave();

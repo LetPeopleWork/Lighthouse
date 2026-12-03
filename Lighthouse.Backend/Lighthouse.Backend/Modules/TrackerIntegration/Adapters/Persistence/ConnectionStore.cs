@@ -6,6 +6,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence
 {
     public sealed class ConnectionStore(IRepository<WorkTrackingSystemConnection> connections) : IConnectionStore
     {
+        public void Add(WorkTrackingSystemConnection connection) => connections.Add(connection);
+
         public void Update(WorkTrackingSystemConnection connection) => connections.Update(connection);
 
         public void Remove(int connectionId) => connections.Remove(connectionId);

@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.API
     public class TeamsController(
         IUnitReader unitReader,
         IPortfolioRepository portfolioRepository,
-        IRepository<WorkTrackingSystemConnection> workTrackingSystemConnectionRepository,
+        IConnectionReader workTrackingSystemConnectionRepository,
         IUnitRefresh unitRefresh,
         IWorkTrackingConnectorFactory workTrackingConnectorFactory,
         ILicenseService licenseService,
@@ -135,7 +135,7 @@ namespace Lighthouse.Backend.API
 
             teamSetting.Id = 0;
             var newTeam = new Team();
-            if (workTrackingSystemConnectionRepository.GetById(teamSetting.WorkTrackingSystemConnectionId) is { } connection)
+            if (workTrackingSystemConnectionRepository.Find(teamSetting.WorkTrackingSystemConnectionId) is { } connection)
             {
                 newTeam.WorkTrackingSystemConnection = connection;
             }
@@ -149,7 +149,7 @@ namespace Lighthouse.Backend.API
 
             if (!licenseService.CanUsePremiumFeatures())
             {
-                var csvWorkTrackingSystems = workTrackingSystemConnectionRepository.GetAll()
+                var csvWorkTrackingSystems = workTrackingSystemConnectionRepository.All()
                     .Where(wts => wts.WorkTrackingSystem == WorkTrackingSystems.Csv)
                     .Select(wts => wts.Id);
 
@@ -190,7 +190,7 @@ namespace Lighthouse.Backend.API
                 return null;
             }
 
-            var connection = workTrackingSystemConnectionRepository.GetById(teamSetting.WorkTrackingSystemConnectionId);
+            var connection = workTrackingSystemConnectionRepository.Find(teamSetting.WorkTrackingSystemConnectionId);
             var newTeam = new Team { WorkTrackingSystemConnection = connection ?? new WorkTrackingSystemConnection() };
 
             return RuleSetValidation.ValidateStageRules(stageRules, newTeam, forecastFilterRuleService);
@@ -201,7 +201,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.AnyScopedAdmin)]
         public async Task<ActionResult<object>> ValidateTeamSettings(TeamSettingDto teamSettingDto, CancellationToken cancellationToken = default)
         {
-            var workTrackingSystem = workTrackingSystemConnectionRepository.GetById(teamSettingDto.WorkTrackingSystemConnectionId);
+            var workTrackingSystem = workTrackingSystemConnectionRepository.Find(teamSettingDto.WorkTrackingSystemConnectionId);
             if (workTrackingSystem == null)
             {
                 return NotFound();

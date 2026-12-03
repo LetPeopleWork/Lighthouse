@@ -25,7 +25,8 @@ namespace Lighthouse.Backend.API
     public class WorkTrackingSystemConnectionsController : ControllerBase
     {
         private readonly IWorkTrackingSystemFactory workTrackingSystemFactory;
-        private readonly IRepository<WorkTrackingSystemConnection> repository;
+        private readonly IConnectionReader connections;
+        private readonly IConnectionStore store;
         private readonly IWorkTrackingConnectorFactory workTrackingConnectorFactory;
         private readonly ICryptoService cryptoService;
         private readonly ILicenseService licenseService;
@@ -33,10 +34,11 @@ namespace Lighthouse.Backend.API
         private readonly IWorkTrackingSystemConnectionUsage connectionUsage;
 
         public WorkTrackingSystemConnectionsController(
-            IWorkTrackingSystemFactory workTrackingSystemFactory, IRepository<WorkTrackingSystemConnection> repository, IWorkTrackingConnectorFactory workTrackingConnectorFactory, ICryptoService cryptoService, ILicenseService licenseService, IOAuthCredentialReader oAuthCredentialReader, IWorkTrackingSystemConnectionUsage connectionUsage)
+            IWorkTrackingSystemFactory workTrackingSystemFactory, IConnectionReader connections, IConnectionStore store, IWorkTrackingConnectorFactory workTrackingConnectorFactory, ICryptoService cryptoService, ILicenseService licenseService, IOAuthCredentialReader oAuthCredentialReader, IWorkTrackingSystemConnectionUsage connectionUsage)
         {
             this.workTrackingSystemFactory = workTrackingSystemFactory;
-            this.repository = repository;
+            this.connections = connections;
+            this.store = store;
             this.workTrackingConnectorFactory = workTrackingConnectorFactory;
             this.cryptoService = cryptoService;
             this.licenseService = licenseService;
@@ -62,7 +64,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public ActionResult<IEnumerable<WorkTrackingSystemConnectionDto>> GetWorkTrackingSystemConnections()
         {
-            var existingConnections = repository.GetAll();
+            var existingConnections = connections.All();
             var credentialsByConnectionId = oAuthCredentialReader.AllByConnection();
             var usageByConnectionId = connectionUsage.ByConnection();
             var followerGroupsByConnectionId = connectionUsage.FollowerGroupsByConnection();
@@ -82,7 +84,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.AnyScopedAdmin)]
         public ActionResult<IEnumerable<WorkTrackingSystemConnectionSummaryDto>> GetWorkTrackingSystemConnectionSummaries()
         {
-            var existingConnections = repository.GetAll();
+            var existingConnections = connections.All();
 
             var summaries = existingConnections.Select(c => new WorkTrackingSystemConnectionSummaryDto(c));
             return Ok(summaries);
@@ -116,8 +118,8 @@ namespace Lighthouse.Backend.API
                 return StatusCode(StatusCodes.Status403Forbidden, null);
             }
 
-            repository.Add(connection);
-            await repository.Save();
+            store.Add(connection);
+            await store.SaveChanges();
 
             var createdConnectionDto = new WorkTrackingSystemConnectionDto(connection);
             return Ok(createdConnectionDto);
@@ -195,7 +197,7 @@ namespace Lighthouse.Backend.API
                 return;
             }
 
-            var existingConnection = repository.GetById(connectionDto.Id);
+            var existingConnection = connections.Find(connectionDto.Id);
             if (existingConnection == null)
             {
                 return;

@@ -20,7 +20,8 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
     public class WriteBackLicenseGateTest
     {
         private Mock<IWorkTrackingSystemFactory> workTrackingSystemsFactoryMock;
-        private Mock<IRepository<WorkTrackingSystemConnection>> repositoryMock;
+        private Mock<IConnectionReader> readerMock;
+        private Mock<IConnectionStore> storeMock;
         private Mock<IWorkTrackingConnectorFactory> workTrackingConnectorFactoryMock;
         private Mock<ICryptoService> cryptoServiceMock;
         private Mock<ILicenseService> licenseServiceMock;
@@ -30,7 +31,8 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
         public void Setup()
         {
             workTrackingSystemsFactoryMock = new Mock<IWorkTrackingSystemFactory>();
-            repositoryMock = new Mock<IRepository<WorkTrackingSystemConnection>>();
+            readerMock = new Mock<IConnectionReader>();
+            storeMock = new Mock<IConnectionStore>();
             workTrackingConnectorFactoryMock = new Mock<IWorkTrackingConnectorFactory>();
             cryptoServiceMock = new Mock<ICryptoService>();
             licenseServiceMock = new Mock<ILicenseService>();
@@ -121,7 +123,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
         private WorkTrackingSystemConnectionsController CreateSubject()
         {
             return new WorkTrackingSystemConnectionsController(
-                workTrackingSystemsFactoryMock.Object, repositoryMock.Object, workTrackingConnectorFactoryMock.Object, cryptoServiceMock.Object, licenseServiceMock.Object, oAuthCredentialRepositoryMock.Object, NobodyUsesAnyConnection());
+                workTrackingSystemsFactoryMock.Object, readerMock.Object, storeMock.Object, workTrackingConnectorFactoryMock.Object, cryptoServiceMock.Object, licenseServiceMock.Object, oAuthCredentialRepositoryMock.Object, NobodyUsesAnyConnection());
         }
 
         private static IWorkTrackingSystemConnectionUsage NobodyUsesAnyConnection()

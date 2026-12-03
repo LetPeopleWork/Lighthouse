@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Startup;
@@ -268,6 +269,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped<IBlackoutPeriodStore, BlackoutPeriodStore>();
             services.AddScoped<IRecurringBlackoutRuleStore, RecurringBlackoutRuleStore>();
             services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
+            services.AddScoped<IConnectionReader, ConnectionReader>();
+            services.AddScoped<IConnectionStore, ConnectionStore>();
             services.AddScoped<ITerminologyStore, TerminologyStore>();
             services.AddScoped<IDeliveryRepository, DeliveryRepository>();
             services.AddScoped<IDeliveryMetricSnapshotRepository, DeliveryMetricSnapshotRepository>();

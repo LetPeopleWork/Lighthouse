@@ -2,6 +2,7 @@
 using Lighthouse.Backend.Factories;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Models.DemoData;
 using Lighthouse.Backend.Models.Refinement;
 using Lighthouse.Backend.Models.WorkItemRules;
@@ -70,7 +71,8 @@ namespace Lighthouse.Backend.Platform.DemoData
 
         private readonly IUnitReader units;
         private readonly IUnitStore unitStore;
-        private readonly IRepository<WorkTrackingSystemConnection> workTrackingSystemConnectionRepo;
+        private readonly IConnectionReader connectionReader;
+        private readonly IConnectionStore connectionStore;
         private readonly IDeliveryRepository deliveryRepository;
         private readonly IDeliveryMetricSnapshotRepository deliveryMetricSnapshotRepository;
         private readonly IDemoDataFactory demoDataFactory;
@@ -79,12 +81,13 @@ namespace Lighthouse.Backend.Platform.DemoData
 
 #pragma warning disable S107 // Loading demo data writes every store a demo shows - configuration, deliveries with their history, and the sizing log - and those stores share no concept that grouping them would name.
         public DemoDataService(
-            IUnitReader units, IUnitStore unitStore, IRepository<WorkTrackingSystemConnection> workTrackingSystemConnectionRepo, IDeliveryRepository deliveryRepository, IDeliveryMetricSnapshotRepository deliveryMetricSnapshotRepository, IDemoDataFactory demoDataFactory, ILighthouseClock clock, ISizingLogRepository sizingLog)
+            IUnitReader units, IUnitStore unitStore, IConnectionReader connectionReader, IConnectionStore connectionStore, IDeliveryRepository deliveryRepository, IDeliveryMetricSnapshotRepository deliveryMetricSnapshotRepository, IDemoDataFactory demoDataFactory, ILighthouseClock clock, ISizingLogRepository sizingLog)
 #pragma warning restore S107
         {
             this.units = units;
             this.unitStore = unitStore;
-            this.workTrackingSystemConnectionRepo = workTrackingSystemConnectionRepo;
+            this.connectionReader = connectionReader;
+            this.connectionStore = connectionStore;
             this.deliveryRepository = deliveryRepository;
             this.deliveryMetricSnapshotRepository = deliveryMetricSnapshotRepository;
             this.demoDataFactory = demoDataFactory;
@@ -360,9 +363,9 @@ namespace Lighthouse.Backend.Platform.DemoData
         private async Task<WorkTrackingSystemConnection> AddDemoWorkTrackingSystemConnection()
         {
             var demoWorkTrackingSystemConnection = demoDataFactory.CreateDemoWorkTrackingSystemConnection();
-            workTrackingSystemConnectionRepo.Add(demoWorkTrackingSystemConnection);
+            connectionStore.Add(demoWorkTrackingSystemConnection);
 
-            await workTrackingSystemConnectionRepo.Save();
+            await connectionStore.SaveChanges();
 
             return demoWorkTrackingSystemConnection;
         }
@@ -376,13 +379,13 @@ namespace Lighthouse.Backend.Platform.DemoData
 
         private async Task ClearWorkTrackingSystemConnections()
         {
-            var connections = workTrackingSystemConnectionRepo.GetAll();
+            var connections = connectionReader.All();
             foreach (var connection in connections)
             {
-                workTrackingSystemConnectionRepo.Remove(connection.Id);
+                connectionStore.Remove(connection.Id);
             }
 
-            await workTrackingSystemConnectionRepo.Save();
+            await connectionStore.SaveChanges();
         }
 
         private async Task ClearTeams()

@@ -29,7 +29,8 @@ namespace Lighthouse.Backend.Tests.API
     {
         private Mock<IWorkTrackingSystemFactory> workTrackingSystemsFactoryMock;
 
-        private Mock<IRepository<WorkTrackingSystemConnection>> repositoryMock;
+        private Mock<IConnectionReader> readerMock;
+        private Mock<IConnectionStore> storeMock;
 
         private Mock<IWorkTrackingConnectorFactory> workTrackingConnectorFactoryMock;
 
@@ -45,7 +46,8 @@ namespace Lighthouse.Backend.Tests.API
         public void Setup()
         {
             workTrackingSystemsFactoryMock = new Mock<IWorkTrackingSystemFactory>();
-            repositoryMock = new Mock<IRepository<WorkTrackingSystemConnection>>();
+            readerMock = new Mock<IConnectionReader>();
+            storeMock = new Mock<IConnectionStore>();
             workTrackingConnectorFactoryMock = new Mock<IWorkTrackingConnectorFactory>();
             cryptoServiceMock = new Mock<ICryptoService>();
             licenseServiceMock = new Mock<ILicenseService>();
@@ -95,7 +97,7 @@ namespace Lighthouse.Backend.Tests.API
                 new()
             };
 
-            repositoryMock.Setup(x => x.GetAll()).Returns(expectedConnections);
+            readerMock.Setup(x => x.All()).Returns(expectedConnections);
 
             var subject = CreateSubject();
 
@@ -144,8 +146,8 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(connection.Options.Single().IsSecret, Is.False);
             }
 
-            repositoryMock.Verify(x => x.Add(It.IsAny<WorkTrackingSystemConnection>()));
-            repositoryMock.Verify(x => x.Save());
+            storeMock.Verify(x => x.Add(It.IsAny<WorkTrackingSystemConnection>()));
+            storeMock.Verify(x => x.SaveChanges());
         }
 
         [Test]
@@ -159,7 +161,7 @@ namespace Lighthouse.Backend.Tests.API
             newConnectionDto.Options.Add(new WorkTrackingSystemConnectionOptionDto { Key = JiraWorkTrackingOptionNames.Username, Value = enteredUrl });
 
             WorkTrackingSystemConnection? stored = null;
-            repositoryMock.Setup(x => x.Add(It.IsAny<WorkTrackingSystemConnection>())).Callback<WorkTrackingSystemConnection>(c => stored = c);
+            storeMock.Setup(x => x.Add(It.IsAny<WorkTrackingSystemConnection>())).Callback<WorkTrackingSystemConnection>(c => stored = c);
 
             var subject = CreateSubject();
 
@@ -348,7 +350,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var existingConnection = new WorkTrackingSystemConnection { Id = 12, Name = "Connection" };
             existingConnection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "apiToken", Value = "ExistingEncryptedSecret", IsSecret = true });
-            repositoryMock.Setup(x => x.GetById(12)).Returns(existingConnection);
+            readerMock.Setup(x => x.Find(12)).Returns(existingConnection);
 
             var subject = CreateSubject();
 
@@ -494,7 +496,7 @@ namespace Lighthouse.Backend.Tests.API
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
-                repositoryMock.Verify(x => x.Save(), Times.Never());
+                storeMock.Verify(x => x.SaveChanges(), Times.Never());
             }
         }
 
@@ -503,7 +505,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
             WorkTrackingSystemConnection? added = null;
-            repositoryMock.Setup(x => x.Add(It.IsAny<WorkTrackingSystemConnection>()))
+            storeMock.Setup(x => x.Add(It.IsAny<WorkTrackingSystemConnection>()))
                 .Callback<WorkTrackingSystemConnection>(c => added = c);
             var newConnectionDto = NewConnectionWithMappingToUnsavedField(fieldId: -1, mappingFieldId: -1);
 
@@ -528,7 +530,7 @@ namespace Lighthouse.Backend.Tests.API
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
-                repositoryMock.Verify(x => x.Save(), Times.Never());
+                storeMock.Verify(x => x.SaveChanges(), Times.Never());
             }
         }
 
@@ -583,8 +585,8 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(problem?.Extensions["code"], Is.EqualTo("connection-default-on-create"));
             }
 
-            repositoryMock.Verify(x => x.Add(It.IsAny<WorkTrackingSystemConnection>()), Times.Never);
-            repositoryMock.Verify(x => x.Save(), Times.Never);
+            storeMock.Verify(x => x.Add(It.IsAny<WorkTrackingSystemConnection>()), Times.Never);
+            storeMock.Verify(x => x.SaveChanges(), Times.Never);
         }
 
         [Test]
@@ -628,7 +630,7 @@ namespace Lighthouse.Backend.Tests.API
             var result = await subject.CreateNewWorkTrackingSystemConnectionAsync(newConnectionDto);
 
             Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
-            repositoryMock.Verify(x => x.Save(), Times.Once);
+            storeMock.Verify(x => x.SaveChanges(), Times.Once);
         }
 
         private WorkTrackingSystemConnectionsController CreateSubjectAnsweringWithProblemDetails()
@@ -653,7 +655,7 @@ namespace Lighthouse.Backend.Tests.API
         private WorkTrackingSystemConnectionsController CreateSubject()
         {
             return new WorkTrackingSystemConnectionsController(
-                workTrackingSystemsFactoryMock.Object, repositoryMock.Object, workTrackingConnectorFactoryMock.Object, cryptoServiceMock.Object, licenseServiceMock.Object, oAuthCredentialRepositoryMock.Object, NobodyUsesAnyConnection());
+                workTrackingSystemsFactoryMock.Object, readerMock.Object, storeMock.Object, workTrackingConnectorFactoryMock.Object, cryptoServiceMock.Object, licenseServiceMock.Object, oAuthCredentialRepositoryMock.Object, NobodyUsesAnyConnection());
         }
 
         private static IWorkTrackingSystemConnectionUsage NobodyUsesAnyConnection()
@@ -668,7 +670,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetWorkTrackingSystemConnections_OAuthCredentialRequiresReconnectState_SetsRequiresReconnectTrue(OAuthCredentialStatus status)
         {
             var connection = new WorkTrackingSystemConnection { Id = 17 };
-            repositoryMock.Setup(x => x.GetAll()).Returns(new[] { connection });
+            readerMock.Setup(x => x.All()).Returns(new[] { connection });
             oAuthCredentialRepositoryMock
                 .Setup(x => x.AllByConnection())
                 .Returns(new Dictionary<int, OAuthCredential>
@@ -693,7 +695,7 @@ namespace Lighthouse.Backend.Tests.API
         [Category("story-6313")]
         public void GetWorkTrackingSystemConnections_OwnersFollowingDefaults_ListsWhichDefaultsEachGroupFollows()
         {
-            repositoryMock.Setup(x => x.GetAll()).Returns([new WorkTrackingSystemConnection { Id = 17 }]);
+            readerMock.Setup(x => x.All()).Returns([new WorkTrackingSystemConnection { Id = 17 }]);
             var usage = new Mock<IWorkTrackingSystemConnectionUsage>();
             usage.Setup(x => x.ByConnection()).Returns(new Dictionary<int, ConnectionUsage> { [17] = new(2, 1) });
             usage.Setup(x => x.FollowerGroupsByConnection()).Returns(new Dictionary<int, IReadOnlyList<FollowerGroup>>
@@ -701,7 +703,7 @@ namespace Lighthouse.Backend.Tests.API
                 [17] = [new FollowerGroup([ConnectionDefaultSetting.DependencyFieldForPortfolios, ConnectionDefaultSetting.EstimationForPortfolios], 1)],
             });
             var subject = new WorkTrackingSystemConnectionsController(
-                workTrackingSystemsFactoryMock.Object, repositoryMock.Object, workTrackingConnectorFactoryMock.Object, cryptoServiceMock.Object, licenseServiceMock.Object, oAuthCredentialRepositoryMock.Object, usage.Object);
+                workTrackingSystemsFactoryMock.Object, readerMock.Object, storeMock.Object, workTrackingConnectorFactoryMock.Object, cryptoServiceMock.Object, licenseServiceMock.Object, oAuthCredentialRepositoryMock.Object, usage.Object);
 
             var result = subject.GetWorkTrackingSystemConnections();
 
@@ -719,7 +721,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetWorkTrackingSystemConnections_OAuthCredentialValid_SetsRequiresReconnectFalse()
         {
             var connection = new WorkTrackingSystemConnection { Id = 23 };
-            repositoryMock.Setup(x => x.GetAll()).Returns(new[] { connection });
+            readerMock.Setup(x => x.All()).Returns(new[] { connection });
             oAuthCredentialRepositoryMock
                 .Setup(x => x.AllByConnection())
                 .Returns(new Dictionary<int, OAuthCredential>
@@ -744,7 +746,7 @@ namespace Lighthouse.Backend.Tests.API
         public void GetWorkTrackingSystemConnections_NoOAuthCredentialForConnection_SetsRequiresReconnectFalse()
         {
             var connection = new WorkTrackingSystemConnection { Id = 41 };
-            repositoryMock.Setup(x => x.GetAll()).Returns(new[] { connection });
+            readerMock.Setup(x => x.All()).Returns(new[] { connection });
             oAuthCredentialRepositoryMock
                 .Setup(x => x.AllByConnection())
                 .Returns(new Dictionary<int, OAuthCredential>());

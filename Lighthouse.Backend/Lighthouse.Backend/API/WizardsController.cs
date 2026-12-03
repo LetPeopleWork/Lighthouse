@@ -1,7 +1,7 @@
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 
@@ -16,7 +16,7 @@ namespace Lighthouse.Backend.API
         IAzureDevOpsWorkTrackingConnector azureDevOpsWorkTrackingConnector,
         ILinearWorkTrackingConnector linearWorkTrackingConnector,
         IServiceNowWorkTrackingConnector serviceNowWorkTrackingConnector,
-        IRepository<WorkTrackingSystemConnection> workTrackingSystemRepo)
+        IConnectionReader connections)
     : ControllerBase
     {
         [HttpGet("{workTrackingSystemConnectionId:int}/boards")]
@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.API
         {
             try
             {
-                return await this.GetEntityByIdAnExecuteAction(workTrackingSystemRepo, workTrackingSystemConnectionId,
+                return await this.GetEntityByIdAnExecuteAction(connections, workTrackingSystemConnectionId,
                     workTrackingSystemConnection => read(
                         GetBoardInformationProviderForWorkTrackingSystem(workTrackingSystemConnection),
                         workTrackingSystemConnection));

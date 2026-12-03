@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+﻿using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Factories;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Platform.DemoData;
@@ -32,7 +33,8 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
 
         private Mock<IUnitReader> unitReaderMock;
         private Mock<IUnitStore> unitStoreMock;
-        private Mock<IRepository<WorkTrackingSystemConnection>> workTrackingSystemConnectionsRepoMock;
+        private Mock<IConnectionReader> connectionReaderMock;
+        private Mock<IConnectionStore> connectionStoreMock;
         private Mock<IDeliveryRepository> deliveryRepoMock;
         private Mock<IDeliveryMetricSnapshotRepository> deliveryMetricSnapshotRepoMock;
         private Mock<ISizingLogRepository> sizingLogMock;
@@ -44,7 +46,8 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
         {
             unitReaderMock = new Mock<IUnitReader>();
             unitStoreMock = new Mock<IUnitStore>();
-            workTrackingSystemConnectionsRepoMock = new Mock<IRepository<WorkTrackingSystemConnection>>();
+            connectionReaderMock = new Mock<IConnectionReader>();
+            connectionStoreMock = new Mock<IConnectionStore>();
             deliveryRepoMock = new Mock<IDeliveryRepository>();
             deliveryMetricSnapshotRepoMock = new Mock<IDeliveryMetricSnapshotRepository>();
             demoDataFactoryMock = new Mock<IDemoDataFactory>();
@@ -52,7 +55,7 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
 
             unitReaderMock.Setup(x => x.AllPortfolios()).Returns(new List<Portfolio>());
             unitReaderMock.Setup(x => x.AllTeams()).Returns(new List<Team>());
-            workTrackingSystemConnectionsRepoMock.Setup(x => x.GetAll()).Returns(new List<WorkTrackingSystemConnection>());
+            connectionReaderMock.Setup(x => x.All()).Returns(new List<WorkTrackingSystemConnection>());
             deliveryMetricSnapshotRepoMock
                 .Setup(x => x.GetOrCreateForDay(It.IsAny<int>(), It.IsAny<DateOnly>()))
                 .Returns((int deliveryId, DateOnly day) => new DeliveryMetricSnapshot
@@ -186,7 +189,7 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
                 new WorkTrackingSystemConnection{Id = 2},
             };
 
-            workTrackingSystemConnectionsRepoMock.Setup(x => x.GetAll()).Returns(workTrackingSystemConnections);
+            connectionReaderMock.Setup(x => x.All()).Returns(workTrackingSystemConnections);
 
             var subject = CreateSubject();
 
@@ -194,8 +197,8 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
 
             await subject.LoadScenarios([demoScenario]);
 
-            workTrackingSystemConnectionsRepoMock.Verify(x => x.Remove(It.IsAny<int>()), Times.Exactly(2));
-            workTrackingSystemConnectionsRepoMock.Verify(x => x.Save());
+            connectionStoreMock.Verify(x => x.Remove(It.IsAny<int>()), Times.Exactly(2));
+            connectionStoreMock.Verify(x => x.SaveChanges());
         }
 
         [Test]
@@ -209,8 +212,8 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
             var demoScenario = subject.GetAllScenarios().First();
             await subject.LoadScenarios([demoScenario]);
 
-            workTrackingSystemConnectionsRepoMock.Verify(x => x.Add(expectedWorkTrackingConnection));
-            workTrackingSystemConnectionsRepoMock.Verify(x => x.Save(), Times.Exactly(2));
+            connectionStoreMock.Verify(x => x.Add(expectedWorkTrackingConnection));
+            connectionStoreMock.Verify(x => x.SaveChanges(), Times.Exactly(2));
         }
 
         [Test]
@@ -489,7 +492,7 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
 
         private DemoDataService CreateSubject(ILighthouseClock? clock = null)
         {
-            return new DemoDataService(unitReaderMock.Object, unitStoreMock.Object, workTrackingSystemConnectionsRepoMock.Object, deliveryRepoMock.Object, deliveryMetricSnapshotRepoMock.Object, demoDataFactoryMock.Object, clock ?? new FakeLighthouseClock(DateTimeOffset.UtcNow), sizingLogMock.Object);
+            return new DemoDataService(unitReaderMock.Object, unitStoreMock.Object, connectionReaderMock.Object, connectionStoreMock.Object, deliveryRepoMock.Object, deliveryMetricSnapshotRepoMock.Object, demoDataFactoryMock.Object, clock ?? new FakeLighthouseClock(DateTimeOffset.UtcNow), sizingLogMock.Object);
         }
     }
 }

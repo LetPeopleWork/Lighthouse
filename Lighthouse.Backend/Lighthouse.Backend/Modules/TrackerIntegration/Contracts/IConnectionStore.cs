@@ -8,6 +8,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Contracts
     /// </summary>
     public interface IConnectionStore
     {
+        void Add(WorkTrackingSystemConnection connection);
+
         void Update(WorkTrackingSystemConnection connection);
 
         void Remove(int connectionId);

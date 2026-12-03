@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.API;
+﻿using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+using Lighthouse.Backend.API;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
@@ -35,7 +36,7 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<IUnitSettings> unitSettingsMock;
         private Mock<IUnitLifecycle> unitLifecycleMock;
         private Mock<IBlockedItemService> blockedItemServiceMock;
-        private Mock<IRepository<WorkTrackingSystemConnection>> connectionRepositoryMock;
+        private Mock<IConnectionReader> connectionRepositoryMock;
         private Mock<ITerminologyService> terminologyServiceMock;
         private IDefaultSizeGuessStore defaultSizeGuessStore = null!;
 
@@ -43,7 +44,7 @@ namespace Lighthouse.Backend.Tests.API
         public void Setup()
         {
             portfolioRepoMock = new Mock<IPortfolioRepository>();
-            connectionRepositoryMock = new Mock<IRepository<WorkTrackingSystemConnection>>();
+            connectionRepositoryMock = new Mock<IConnectionReader>();
             terminologyServiceMock = new Mock<ITerminologyService>();
             unitReaderMock = new Mock<IUnitReader>();
             unitStoreMock = new Mock<IUnitStore>();
@@ -891,7 +892,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var target = new WorkTrackingSystemConnection { Id = 2, Name = "Jira Treasury" };
             target.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 7, DisplayName = "Parent Link", Reference = "customfield_10014" });
-            connectionRepositoryMock.Setup(x => x.GetById(2)).Returns(target);
+            connectionRepositoryMock.Setup(x => x.Find(2)).Returns(target);
             unitReaderMock.Setup(x => x.FindPortfolio(1)).Returns(new Portfolio { Id = 1, WorkTrackingSystemConnectionId = 1, WorkTrackingSystemConnection = AConnectionHoldingCausedBy() });
             return new PortfolioSettingDto { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 2, ParentOverrideSource = SettingSource.Own };
         }

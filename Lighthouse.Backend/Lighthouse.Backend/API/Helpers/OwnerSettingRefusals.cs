@@ -2,7 +2,7 @@ using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Services.Interfaces;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
@@ -13,7 +13,7 @@ namespace Lighthouse.Backend.API.Helpers
     /// The refusals a Team's or Portfolio's settings that can follow a connection default can earn, whether the
     /// save creates the owner or changes it.
     /// </summary>
-    public class OwnerSettingRefusals(IRepository<WorkTrackingSystemConnection> connectionRepository, ITerminologyService terminologyService)
+    public class OwnerSettingRefusals(IConnectionReader connections, ITerminologyService terminologyService)
     {
         public const string TeamFeatureWipRefused = "team-feature-wip-refused";
 
@@ -151,6 +151,6 @@ namespace Lighthouse.Backend.API.Helpers
         private WorkTrackingSystemConnection? TheConnectionTheSaveLeavesItOn(WorkTrackingSystemOptionsOwner owner, SettingsOwnerDtoBase setting)
             => owner.WorkTrackingSystemConnection?.Id == setting.WorkTrackingSystemConnectionId
                 ? owner.WorkTrackingSystemConnection
-                : connectionRepository.GetById(setting.WorkTrackingSystemConnectionId);
+                : connections.Find(setting.WorkTrackingSystemConnectionId);
     }
 }

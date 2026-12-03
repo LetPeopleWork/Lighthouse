@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
@@ -218,7 +219,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DefaultFeatureSizing
                 using var scope = harness.NewScope();
                 var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
                 payload["workTrackingSystemConnectionId"] = ConnectionIn(context);
-                var connections = new WorkTrackingSystemConnectionRepository(context, NullLogger<WorkTrackingSystemConnectionRepository>.Instance);
+                var connections = new ConnectionReader(new WorkTrackingSystemConnectionRepository(context, NullLogger<WorkTrackingSystemConnectionRepository>.Instance));
                 var portfolios = new PortfolioRepository(context, NullLogger<PortfolioRepository>.Instance);
                 var teams = new TeamRepository(context, NullLogger<TeamRepository>.Instance);
                 var controller = new PortfoliosController(
