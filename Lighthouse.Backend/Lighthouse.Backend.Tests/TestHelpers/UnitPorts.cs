@@ -46,6 +46,9 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         public static bool ConnectionExists(IServiceScope scope, int connectionId)
             => (bool)CallPort(scope, ConnectionReaderName, "Exists", connectionId)!;
 
+        public static void AddConnection(IServiceScope scope, WorkTrackingSystemConnection connection)
+            => CallPort(scope, ConnectionStoreName, "Add", connection);
+
         public static void UpdateConnection(IServiceScope scope, WorkTrackingSystemConnection connection)
             => CallPort(scope, ConnectionStoreName, "Update", connection);
 
