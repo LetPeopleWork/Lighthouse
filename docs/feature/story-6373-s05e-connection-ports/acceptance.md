@@ -231,6 +231,299 @@ A list correct only for small or empty sets
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P1
+
+P2
+
+```text
+Scan every production type for a dependence on the generic repository of work tracking connections
+```
+
+```text
+Only start-up and the persistence adapters hold it; no other type is named
+```
+
+```text
+No part of the product can reach the connection table except through the reader and store ports
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ConnectionPorts\/NoOneReachesTheConnectionTableExceptThePortsArchUnitTest\.cs
+
+No\_production\_type\_outside\_start\_up\_and\_the\_persistence\_adapters\_reaches\_connections\_through\_a\_repository
+
+```text
+A guard limited to some namespaces, or one that ignores field or method-body dependence, would stay green
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P2
+
+```text
+Scan the test assembly with no namespace limit, where one type per way of depending and one bystander of another table exist
+```
+
+```text
+Constructor, field and method-body dependents are named; the bystander is not
+```
+
+```text
+A new reader of the connection table cannot hide in any namespace
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ConnectionPorts\/NoOneReachesTheConnectionTableExceptThePortsArchUnitTest\.cs
+
+The\_scan\_over\_every\_namespace\_names\_each\_way\_of\_depending\_and\_leaves\_other\_tables\_alone
+
+```text
+A scan that names every repository user regardless of table would stay green
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Add a new connection with one plain and one secret option through the store, then save
+```
+
+```text
+The connection is stored with a generated id, the secret option encrypted, the plain option unchanged
+```
+
+```text
+A connection an admin creates is kept, with its secret protected
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Persistence\/ConnectionStoreTest\.cs
+
+A\_new\_connection\_is\_stored\_with\_an\_id\_and\_its\_secret\_encrypted\_when\_the\_changes\_are\_saved
+
+```text
+A store that encrypts every option, or one whose Add skips the save path of the context, would differ and fail
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Find and list connections over seeded sets of 0 to 15 connections, including one with a secret option, one with no options and an id nobody holds
+```
+
+```text
+Each answer equals what was stored
+```
+
+```text
+Callers get the same connection data as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Persistence\/ConnectionReaderTest\.cs
+
+Finding\_and\_asking\_after\_any\_stored\_connection\_answers\_what\_was\_stored\_over\_seeded\_sets
+
+```text
+A reader that drops options of a secret connection would still pass a single plain example
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P1
+
+```text
+Scan the Organisation set-up group and the single-connection controller for repository dependents
+```
+
+```text
+No dependent is listed
+```
+
+```text
+Set-up cannot reach the whole connection table
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ConnectionPorts\/SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest\.cs
+
+No\_set\_up\_service\_reads\_or\_writes\_a\_connection\_through\_a\_repository
+
+```text
+A set-up type holding the repository through a property only
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Scan the five reader-only services for repository dependents
+```
+
+```text
+None of the five is listed
+```
+
+```text
+Health, OAuth, the updater and backfills read through the reader
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ConnectionPorts\/ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest\.cs
+
+A\_service\_that\_only\_reads\_connections\_does\_not\_reach\_them\_through\_a\_repository
+
+```text
+A sixth reader-only type keeping the repository
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Scan the test assembly for fixtures depending in each way
+```
+
+```text
+Constructor, field and method-body dependents named; bystander not
+```
+
+```text
+The rule sees every way of reaching the connection table
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ConnectionPorts\/SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest\.cs
+
+The\_rule\_names\_every\_way\_of\_depending\_on\_the\_connection\_repository\_and\_leaves\_other\_tables\_alone
+
+```text
+A rule that ignores generic arguments in method bodies
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Read the public members of both connection ports from metadata
+```
+
+```text
+Each port exists, has members and none mentions a query, expression or delegate
+```
+
+```text
+Callers receive answers, never a query to build on
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ConnectionPorts\/SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest\.cs
+
+A\_connection\_port\_exists\_and\_hands\_out\_answers\_and\_no\_query\_or\_delegate
+
+```text
+A port member taking a Func condition on a later-added member
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+Save a connection edit with a stale token, then with the current token, and save a changed secret
+```
+
+```text
+Stale refused and row unchanged; current accepted and token advances; secret stored encrypted
+```
+
+```text
+Edits keep their conflict protection and secrets stay protected
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Application\/Connections\/ConnectionSaveAtThePortTest\.cs
+
+An\_edit\_against\_a\_token\_that\_is\_no\_longer\_the\_stored\_one\_is\_refused\_and\_changes\_nothing
+
+```text
+A save that always applies the token would pass the current-token case alone
+```
+
+###### Obligations
+
+
+
+
 ## Expectations
 
 ### Rows

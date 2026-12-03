@@ -357,6 +357,263 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>Scan every production type for a dependence on the generic repository of work tracking connections
+</code></pre>
+
+<pre><code>Only start-up and the persistence adapters hold it; no other type is named
+</code></pre>
+
+<pre><code>No part of the product can reach the connection table except through the reader and store ports
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/NoOneReachesTheConnectionTableExceptThePortsArchUnitTest.cs</p>
+
+<p>No_production_type_outside_start_up_and_the_persistence_adapters_reaches_connections_through_a_repository</p>
+
+<pre><code>A guard limited to some namespaces, or one that ignores field or method-body dependence, would stay green
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Scan the test assembly with no namespace limit, where one type per way of depending and one bystander of another table exist
+</code></pre>
+
+<pre><code>Constructor, field and method-body dependents are named; the bystander is not
+</code></pre>
+
+<pre><code>A new reader of the connection table cannot hide in any namespace
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/NoOneReachesTheConnectionTableExceptThePortsArchUnitTest.cs</p>
+
+<p>The_scan_over_every_namespace_names_each_way_of_depending_and_leaves_other_tables_alone</p>
+
+<pre><code>A scan that names every repository user regardless of table would stay green
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Add a new connection with one plain and one secret option through the store, then save
+</code></pre>
+
+<pre><code>The connection is stored with a generated id, the secret option encrypted, the plain option unchanged
+</code></pre>
+
+<pre><code>A connection an admin creates is kept, with its secret protected
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Persistence/ConnectionStoreTest.cs</p>
+
+<p>A_new_connection_is_stored_with_an_id_and_its_secret_encrypted_when_the_changes_are_saved</p>
+
+<pre><code>A store that encrypts every option, or one whose Add skips the save path of the context, would differ and fail
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Find and list connections over seeded sets of 0 to 15 connections, including one with a secret option, one with no options and an id nobody holds
+</code></pre>
+
+<pre><code>Each answer equals what was stored
+</code></pre>
+
+<pre><code>Callers get the same connection data as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReaderTest.cs</p>
+
+<p>Finding_and_asking_after_any_stored_connection_answers_what_was_stored_over_seeded_sets</p>
+
+<pre><code>A reader that drops options of a secret connection would still pass a single plain example
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Scan the Organisation set-up group and the single-connection controller for repository dependents
+</code></pre>
+
+<pre><code>No dependent is listed
+</code></pre>
+
+<pre><code>Set-up cannot reach the whole connection table
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest.cs</p>
+
+<p>No_set_up_service_reads_or_writes_a_connection_through_a_repository</p>
+
+<pre><code>A set-up type holding the repository through a property only
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Scan the five reader-only services for repository dependents
+</code></pre>
+
+<pre><code>None of the five is listed
+</code></pre>
+
+<pre><code>Health, OAuth, the updater and backfills read through the reader
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest.cs</p>
+
+<p>A_service_that_only_reads_connections_does_not_reach_them_through_a_repository</p>
+
+<pre><code>A sixth reader-only type keeping the repository
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Scan the test assembly for fixtures depending in each way
+</code></pre>
+
+<pre><code>Constructor, field and method-body dependents named; bystander not
+</code></pre>
+
+<pre><code>The rule sees every way of reaching the connection table
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest.cs</p>
+
+<p>The_rule_names_every_way_of_depending_on_the_connection_repository_and_leaves_other_tables_alone</p>
+
+<pre><code>A rule that ignores generic arguments in method bodies
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the public members of both connection ports from metadata
+</code></pre>
+
+<pre><code>Each port exists, has members and none mentions a query, expression or delegate
+</code></pre>
+
+<pre><code>Callers receive answers, never a query to build on
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest.cs</p>
+
+<p>A_connection_port_exists_and_hands_out_answers_and_no_query_or_delegate</p>
+
+<pre><code>A port member taking a Func condition on a later-added member
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Save a connection edit with a stale token, then with the current token, and save a changed secret
+</code></pre>
+
+<pre><code>Stale refused and row unchanged; current accepted and token advances; secret stored encrypted
+</code></pre>
+
+<pre><code>Edits keep their conflict protection and secrets stay protected
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveAtThePortTest.cs</p>
+
+<p>An_edit_against_a_token_that_is_no_longer_the_stored_one_is_refused_and_changes_nothing</p>
+
+<pre><code>A save that always applies the token would pass the current-token case alone
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

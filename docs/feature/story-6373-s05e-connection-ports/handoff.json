@@ -116,6 +116,167 @@
 "stimulus": "F234",
 "user_result": "F236"
 }
+],
+"S3": [
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3",
+"L2/F72"
+],
+"still_passes_if": "F241",
+"test": "No_production_type_outside_start_up_and_the_persistence_adapters_reaches_connections_through_a_repository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/NoOneReachesTheConnectionTableExceptThePortsArchUnitTest.cs"
+},
+"expected": "F239",
+"stimulus": "F238",
+"user_result": "F240"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F245",
+"test": "The_scan_over_every_namespace_names_each_way_of_depending_and_leaves_other_tables_alone",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/NoOneReachesTheConnectionTableExceptThePortsArchUnitTest.cs"
+},
+"expected": "F243",
+"stimulus": "F242",
+"user_result": "F244"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F249",
+"test": "A_new_connection_is_stored_with_an_id_and_its_secret_encrypted_when_the_changes_are_saved",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Persistence/ConnectionStoreTest.cs"
+},
+"expected": "F247",
+"stimulus": "F246",
+"user_result": "F248"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F63",
+"L1/F64",
+"L1/F65"
+],
+"still_passes_if": "F252",
+"test": "Finding_and_asking_after_any_stored_connection_answers_what_was_stored_over_seeded_sets",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReaderTest.cs"
+},
+"expected": "F251",
+"stimulus": "F250",
+"user_result": "F212"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F70"
+],
+"still_passes_if": "F256",
+"test": "No_set_up_service_reads_or_writes_a_connection_through_a_repository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest.cs"
+},
+"expected": "F254",
+"stimulus": "F253",
+"user_result": "F255"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F71"
+],
+"still_passes_if": "F260",
+"test": "A_service_that_only_reads_connections_does_not_reach_them_through_a_repository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/ReadersOutsideSetUpUseTheConnectionReaderArchUnitTest.cs"
+},
+"expected": "F258",
+"stimulus": "F257",
+"user_result": "F259"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F73"
+],
+"still_passes_if": "F264",
+"test": "The_rule_names_every_way_of_depending_on_the_connection_repository_and_leaves_other_tables_alone",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest.cs"
+},
+"expected": "F262",
+"stimulus": "F261",
+"user_result": "F263"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F76",
+"L3/F77"
+],
+"still_passes_if": "F268",
+"test": "A_connection_port_exists_and_hands_out_answers_and_no_query_or_delegate",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/SetUpAndTheConnectionControllerUseTheConnectionPortsArchUnitTest.cs"
+},
+"expected": "F266",
+"stimulus": "F265",
+"user_result": "F267"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F81",
+"L4/F82"
+],
+"still_passes_if": "F272",
+"test": "An_edit_against_a_token_that_is_no_longer_the_stored_one_is_refused_and_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveAtThePortTest.cs"
+},
+"expected": "F270",
+"stimulus": "F269",
+"user_result": "F271"
+}
 ]
 },
 "counters": {
@@ -123,7 +284,7 @@
 "C": 2,
 "D": 11,
 "E": 3,
-"F": 237,
+"F": 272,
 "K": 5,
 "L": 4,
 "P": 3,
@@ -1505,9 +1666,44 @@
 "F235": "The list equals what was stored, in order, tracked, for every seeded set",
 "F236": "Callers see the same connections for any amount of data",
 "F237": "A list correct only for small or empty sets",
+"F238": "Scan every production type for a dependence on the generic repository of work tracking connections",
+"F239": "Only start-up and the persistence adapters hold it; no other type is named",
 "F24": "Both ports are scoped and share the scope DbContext exactly as the repository does; nothing is cached in a singleton; a new scope (ConnectionHealthService per connection, ForecastUpdater, demo handlers) resolves its own reader and store.",
+"F240": "No part of the product can reach the connection table except through the reader and store ports",
+"F241": "A guard limited to some namespaces, or one that ignores field or method-body dependence, would stay green",
+"F242": "Scan the test assembly with no namespace limit, where one type per way of depending and one bystander of another table exist",
+"F243": "Constructor, field and method-body dependents are named; the bystander is not",
+"F244": "A new reader of the connection table cannot hide in any namespace",
+"F245": "A scan that names every repository user regardless of table would stay green",
+"F246": "Add a new connection with one plain and one secret option through the store, then save",
+"F247": "The connection is stored with a generated id, the secret option encrypted, the plain option unchanged",
+"F248": "A connection an admin creates is kept, with its secret protected",
+"F249": "A store that encrypts every option, or one whose Add skips the save path of the context, would differ and fail",
 "F25": "Public members of IConnectionReader and IConnectionStore carry no IQueryable, Expression, Func, Action or delegate type in any parameter or return type; All() returns a materialised IReadOnlyList.",
+"F250": "Find and list connections over seeded sets of 0 to 15 connections, including one with a secret option, one with no options and an id nobody holds",
+"F251": "Each answer equals what was stored",
+"F252": "A reader that drops options of a secret connection would still pass a single plain example",
+"F253": "Scan the Organisation set-up group and the single-connection controller for repository dependents",
+"F254": "No dependent is listed",
+"F255": "Set-up cannot reach the whole connection table",
+"F256": "A set-up type holding the repository through a property only",
+"F257": "Scan the five reader-only services for repository dependents",
+"F258": "None of the five is listed",
+"F259": "Health, OAuth, the updater and backfills read through the reader",
 "F26": "Out of scope: narrowing role interfaces that inherit IRepository<T>, making GetAllByPredicate protected, removing the connection repository or its Program.cs registration, the connector capability split, any schema, route, response or UI change.",
+"F260": "A sixth reader-only type keeping the repository",
+"F261": "Scan the test assembly for fixtures depending in each way",
+"F262": "Constructor, field and method-body dependents named; bystander not",
+"F263": "The rule sees every way of reaching the connection table",
+"F264": "A rule that ignores generic arguments in method bodies",
+"F265": "Read the public members of both connection ports from metadata",
+"F266": "Each port exists, has members and none mentions a query, expression or delegate",
+"F267": "Callers receive answers, never a query to build on",
+"F268": "A port member taking a Func condition on a later-added member",
+"F269": "Save a connection edit with a stale token, then with the current token, and save a changed secret",
+"F270": "Stale refused and row unchanged; current accepted and token advances; secret stored encrypted",
+"F271": "Edits keep their conflict protection and secrets stay protected",
+"F272": "A save that always applies the token would pass the current-token case alone",
 "F28": "Sole owner of the connection include shape (GetAll, GetById load Options, AdditionalFieldDefinitions, WriteBackMappingDefinitions, tracked). The new adapters delegate to it.",
 "F29": "Token handling reached through the same call; no second owner of the token rule.",
 "F3": "Outside the composition root and the connection persistence adapters, no production type reads or writes a work tracking connection through IRepository<WorkTrackingSystemConnection> or its repository; it uses IConnectionReader or IConnectionStore, whose public members take and return no IQueryable, Expression, Func or Action.",
