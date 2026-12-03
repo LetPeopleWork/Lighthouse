@@ -3,7 +3,6 @@ using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
@@ -20,7 +19,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private Mock<IServiceNowWorkTrackingConnector> serviceNowWorkTrackingConnectorMock;
         
-        private Mock<IConnectionReader> workTrackingSystemConnectionRepoMock;
+        private Mock<IConnectionReader> connectionReaderMock;
 
         [SetUp]
         public void Setup()
@@ -29,7 +28,7 @@ namespace Lighthouse.Backend.Tests.API
             azureDevOpsWorkTrackingConnectorMock = new Mock<IAzureDevOpsWorkTrackingConnector>();
             linearWorkTrackingConnectorMock = new Mock<ILinearWorkTrackingConnector>();
             serviceNowWorkTrackingConnectorMock = new Mock<IServiceNowWorkTrackingConnector>();
-            workTrackingSystemConnectionRepoMock = new Mock<IConnectionReader>();
+            connectionReaderMock = new Mock<IConnectionReader>();
         }
         
         [Test]
@@ -39,7 +38,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task GetBoards_WorkTrackingSystemExists_ReturnsAvailableBoards(WorkTrackingSystems workTrackingSystemType)
         {
             var workTrackingSystemConnection = new WorkTrackingSystemConnection { WorkTrackingSystem = workTrackingSystemType };
-            workTrackingSystemConnectionRepoMock.Setup(x => x.Find(12)).Returns(workTrackingSystemConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(workTrackingSystemConnection);
             
             var boards = new List<Board>
             {
@@ -92,7 +91,7 @@ namespace Lighthouse.Backend.Tests.API
         public async Task GetBoardInformation_WorkTrackingSystemExists_BoardExists_ReturnsBoardInformation(WorkTrackingSystems workTrackingSystemType)
         {
             var workTrackingSystemConnection = new WorkTrackingSystemConnection { WorkTrackingSystem = workTrackingSystemType };
-            workTrackingSystemConnectionRepoMock.Setup(x => x.Find(12)).Returns(workTrackingSystemConnection);
+            connectionReaderMock.Setup(x => x.Find(12)).Returns(workTrackingSystemConnection);
             
             const string boardId = "42";
 
@@ -172,7 +171,7 @@ namespace Lighthouse.Backend.Tests.API
         
         private WizardsController CreateSubject()
         {
-            return new WizardsController(jiraWorkTrackingConnectorMock.Object, azureDevOpsWorkTrackingConnectorMock.Object, linearWorkTrackingConnectorMock.Object, serviceNowWorkTrackingConnectorMock.Object, workTrackingSystemConnectionRepoMock.Object);
+            return new WizardsController(jiraWorkTrackingConnectorMock.Object, azureDevOpsWorkTrackingConnectorMock.Object, linearWorkTrackingConnectorMock.Object, serviceNowWorkTrackingConnectorMock.Object, connectionReaderMock.Object);
         }
     }
 }

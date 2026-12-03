@@ -1,4 +1,5 @@
 ﻿using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
@@ -16,7 +17,6 @@ using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Update;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Mvc;
@@ -42,7 +42,7 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<IForecastFilterRuleService> forecastFilterRuleServiceMock;
         private Mock<IBlockedItemService> blockedItemServiceMock;
         private Mock<ILicenseService> licenseServiceMock;
-        private Mock<IConnectionReader> connectionRepositoryMock;
+        private Mock<IConnectionReader> connectionReaderMock;
         private Mock<ITerminologyService> terminologyServiceMock;
 
         [SetUp]
@@ -50,7 +50,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             unitReaderMock = new Mock<IUnitReader>();
             unitStoreMock = new Mock<IUnitStore>();
-            connectionRepositoryMock = new Mock<IConnectionReader>();
+            connectionReaderMock = new Mock<IConnectionReader>();
             terminologyServiceMock = new Mock<ITerminologyService>();
             portfolioRepositoryMock = new Mock<IPortfolioRepository>();
             portfolioRepositoryMock.Setup(x => x.GetPortfolioIdsForTeam(It.IsAny<int>())).Returns([]);
@@ -1179,7 +1179,7 @@ namespace Lighthouse.Backend.Tests.API
             current.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 5, DisplayName = "Caused by", Reference = "customfield_10500" });
             var target = new WorkTrackingSystemConnection { Id = 2, Name = "Jira Treasury" };
             target.AdditionalFieldDefinitions.Add(field);
-            connectionRepositoryMock.Setup(x => x.Find(2)).Returns(target);
+            connectionReaderMock.Setup(x => x.Find(2)).Returns(target);
             unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1, WorkTrackingSystemConnection = current });
 
             var dto = AValidTeamSave();
@@ -1270,7 +1270,7 @@ namespace Lighthouse.Backend.Tests.API
             portfolioRepositoryMock.Setup(x => x.AllWithoutForecasts()).Returns(portfolios);
 
             return new TeamController(
-                unitReaderMock.Object, unitStoreMock.Object, portfolioRepositoryMock.Object, workItemRepoMock.Object, unitSettingsMock.Object, blackoutPeriodServiceMock.Object, unitLifecycleMock.Object, rbacAdministrationServiceMock.Object, forecastFilterRuleServiceMock.Object, blockedItemServiceMock.Object, licenseServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), new OwnerSettingRefusals(connectionRepositoryMock.Object, terminologyServiceMock.Object),
+                unitReaderMock.Object, unitStoreMock.Object, portfolioRepositoryMock.Object, workItemRepoMock.Object, unitSettingsMock.Object, blackoutPeriodServiceMock.Object, unitLifecycleMock.Object, rbacAdministrationServiceMock.Object, forecastFilterRuleServiceMock.Object, blockedItemServiceMock.Object, licenseServiceMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), new OwnerSettingRefusals(connectionReaderMock.Object, terminologyServiceMock.Object),
                 new Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam(async id => await unitSettingsMock.Object.ReadTeamSettings(id, CancellationToken.None) is TeamSettingsView.Found found ? found.Team : null));
         }
     }

@@ -8,12 +8,12 @@ using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Models.Validation;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Update;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Mvc;
@@ -32,7 +32,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private Mock<IWorkTrackingConnectorFactory> workTrackingConnectorFactoryMock;
 
-        private Mock<IConnectionReader> workTrackingSystemConnectionRepoMock;
+        private Mock<IConnectionReader> connectionReaderMock;
         private Mock<ITerminologyService> terminologyServiceMock;
         private Mock<IRbacAdministrationService> rbacAdministrationServiceMock;
         private Mock<IUnitLifecycle> unitLifecycleMock;
@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Tests.API
             unitReaderMock = new Mock<IUnitReader>();
             unitRefreshMock = new Mock<IUnitRefresh>();
             workTrackingConnectorFactoryMock = new Mock<IWorkTrackingConnectorFactory>();
-            workTrackingSystemConnectionRepoMock = new Mock<IConnectionReader>();
+            connectionReaderMock = new Mock<IConnectionReader>();
             terminologyServiceMock = new Mock<ITerminologyService>();
             rbacAdministrationServiceMock = new Mock<IRbacAdministrationService>();
             unitLifecycleMock = new Mock<IUnitLifecycle>();
@@ -279,7 +279,7 @@ namespace Lighthouse.Backend.Tests.API
             var expectedResult = ConnectionValidationResult.Success();
 
             var workTrackingConnectorServiceMock = new Mock<IWorkTrackingConnector>();
-            workTrackingSystemConnectionRepoMock.Setup(x => x.Find(1886)).Returns(workTrackingSystemConnection);
+            connectionReaderMock.Setup(x => x.Find(1886)).Returns(workTrackingSystemConnection);
             workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(workTrackingSystemConnection.WorkTrackingSystem)).Returns(workTrackingConnectorServiceMock.Object);
             workTrackingConnectorServiceMock.Setup(x => x.ValidatePortfolioSettings(It.IsAny<Portfolio>())).ReturnsAsync(expectedResult);
 
@@ -308,7 +308,7 @@ namespace Lighthouse.Backend.Tests.API
             var expectedResult = ConnectionValidationResult.Failure("no_features_found", "No features found.", "Check query.");
 
             var workTrackingConnectorServiceMock = new Mock<IWorkTrackingConnector>();
-            workTrackingSystemConnectionRepoMock.Setup(x => x.Find(1886)).Returns(workTrackingSystemConnection);
+            connectionReaderMock.Setup(x => x.Find(1886)).Returns(workTrackingSystemConnection);
             workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(workTrackingSystemConnection.WorkTrackingSystem)).Returns(workTrackingConnectorServiceMock.Object);
             workTrackingConnectorServiceMock.Setup(x => x.ValidatePortfolioSettings(It.IsAny<Portfolio>())).ReturnsAsync(expectedResult);
 
@@ -344,7 +344,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var connectorMock = new Mock<IWorkTrackingConnector>();
             Portfolio? validated = null;
-            workTrackingSystemConnectionRepoMock.Setup(x => x.Find(1886)).Returns(workTrackingSystemConnection);
+            connectionReaderMock.Setup(x => x.Find(1886)).Returns(workTrackingSystemConnection);
             workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(workTrackingSystemConnection.WorkTrackingSystem)).Returns(connectorMock.Object);
             connectorMock
                 .Setup(x => x.ValidatePortfolioSettings(It.IsAny<Portfolio>()))
@@ -367,7 +367,7 @@ namespace Lighthouse.Backend.Tests.API
             var workTrackingSystemConnection = new WorkTrackingSystemConnection { Id = 1886, WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
             var portfolioSettingDto = new PortfolioSettingDto { WorkTrackingSystemConnectionId = 1886, SizeEstimateSource = (SettingSource)99 };
             var workTrackingConnectorServiceMock = new Mock<IWorkTrackingConnector>();
-            workTrackingSystemConnectionRepoMock.Setup(x => x.Find(1886)).Returns(workTrackingSystemConnection);
+            connectionReaderMock.Setup(x => x.Find(1886)).Returns(workTrackingSystemConnection);
             workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(workTrackingSystemConnection.WorkTrackingSystem)).Returns(workTrackingConnectorServiceMock.Object);
 
             var response = await CreateSubject().AnsweringWithProblemDetails().ValidatePortfolioSettings(portfolioSettingDto);
@@ -386,7 +386,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var portfolioSettingDto = new PortfolioSettingDto { WorkTrackingSystemConnectionId = 1886 };
 
-            workTrackingSystemConnectionRepoMock.Setup(x => x.Find(1886)).Returns((WorkTrackingSystemConnection)null);
+            connectionReaderMock.Setup(x => x.Find(1886)).Returns((WorkTrackingSystemConnection)null);
 
             var subject = CreateSubject();
 
@@ -481,7 +481,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var connection = new WorkTrackingSystemConnection { Id = 1, Name = "Jira" };
             connection.AdditionalFieldDefinitions.Add(new AdditionalFieldDefinition { Id = 5, DisplayName = "Caused by", Reference = "customfield_10500" });
-            workTrackingSystemConnectionRepoMock.Setup(x => x.Find(1)).Returns(connection);
+            connectionReaderMock.Setup(x => x.Find(1)).Returns(connection);
             var dto = new PortfolioSettingDto { Name = "New Portfolio", DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1, ParentOverrideAdditionalFieldDefinitionId = 9 };
 
             var result = await CreateSubject().AnsweringWithProblemDetails().CreatePortfolio(dto);
@@ -509,7 +509,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task CreatePortfolio_CopiedFromAFollowerWithoutItsSource_FollowsTheDefault()
         {
-            workTrackingSystemConnectionRepoMock.Setup(x => x.Find(1)).Returns(new WorkTrackingSystemConnection { Id = 1, Name = "Jira", ParentOverrideForPortfolios = 5 });
+            connectionReaderMock.Setup(x => x.Find(1)).Returns(new WorkTrackingSystemConnection { Id = 1, Name = "Jira", ParentOverrideForPortfolios = 5 });
             var dto = new PortfolioSettingDto { Name = "New Portfolio", DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1, ParentOverrideAdditionalFieldDefinitionId = 5 };
 
             var result = await CreateSubject().CreatePortfolio(dto);
@@ -525,13 +525,13 @@ namespace Lighthouse.Backend.Tests.API
                 unitReaderMock.Object,
                 unitRefreshMock.Object,
                 workTrackingConnectorFactoryMock.Object,
-                workTrackingSystemConnectionRepoMock.Object,
+                connectionReaderMock.Object,
                 rbacAdministrationServiceMock.Object,
                 FeatureOrderingTestHelper.FollowingTheTracker(),
                 unitLifecycleMock.Object,
                 Mock.Of<IUnitItemTypes>(),
                 TestToday.Clock,
-                new OwnerSettingRefusals(workTrackingSystemConnectionRepoMock.Object, terminologyServiceMock.Object),
+                new OwnerSettingRefusals(connectionReaderMock.Object, terminologyServiceMock.Object),
                 fingerprintStoreMock.Object,
                 defaultSizeGuessStoreMock.Object
             );

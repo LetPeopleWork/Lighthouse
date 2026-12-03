@@ -10,12 +10,12 @@ using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Update;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Mvc;
@@ -32,7 +32,7 @@ namespace Lighthouse.Backend.Tests.API
         private Mock<IPortfolioRepository> portfolioRepositoryMock;
         private Mock<IForecastInputFingerprintStore> fingerprintStoreMock = null!;
 
-        private Mock<IConnectionReader> workTrackingSystemConnectionRepositoryMock;
+        private Mock<IConnectionReader> connectionReaderMock;
         private Mock<ITerminologyService> terminologyServiceMock;
 
         private Mock<IUnitRefresh> unitRefreshMock;
@@ -50,8 +50,8 @@ namespace Lighthouse.Backend.Tests.API
             unitReaderMock = new Mock<IUnitReader>();
             portfolioRepositoryMock = new Mock<IPortfolioRepository>();
             fingerprintStoreMock = new Mock<IForecastInputFingerprintStore>();
-            workTrackingSystemConnectionRepositoryMock = new Mock<IConnectionReader>();
-            workTrackingSystemConnectionRepositoryMock.Setup(x => x.All()).Returns([]);
+            connectionReaderMock = new Mock<IConnectionReader>();
+            connectionReaderMock.Setup(x => x.All()).Returns([]);
             terminologyServiceMock = new Mock<ITerminologyService>();
             licenseServiceMock = new Mock<ILicenseService>();
             unitRefreshMock = new Mock<IUnitRefresh>();
@@ -381,7 +381,7 @@ namespace Lighthouse.Backend.Tests.API
                 WorkTrackingSystem = WorkTrackingSystems.Csv,
             };
 
-            workTrackingSystemConnectionRepositoryMock.Setup(x => x.All()).Returns([csvWorkTrackingConnection]);
+            connectionReaderMock.Setup(x => x.All()).Returns([csvWorkTrackingConnection]);
 
             var existingTeam = new Team
             {
@@ -423,7 +423,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var csvConnection = new WorkTrackingSystemConnection { Id = 1, WorkTrackingSystem = WorkTrackingSystems.Csv };
             var jiraConnection = new WorkTrackingSystemConnection { Id = 2, WorkTrackingSystem = WorkTrackingSystems.Jira };
-            workTrackingSystemConnectionRepositoryMock.Setup(x => x.All()).Returns([csvConnection, jiraConnection]);
+            connectionReaderMock.Setup(x => x.All()).Returns([csvConnection, jiraConnection]);
 
             var csvTeam = new Team { Id = 1, Name = "CSV", WorkTrackingSystemConnection = csvConnection };
             var jiraTeam = new Team { Id = 2, Name = "Jira", WorkTrackingSystemConnection = jiraConnection };
@@ -449,7 +449,7 @@ namespace Lighthouse.Backend.Tests.API
                 WorkTrackingSystem = WorkTrackingSystems.Jira,
             };
 
-            workTrackingSystemConnectionRepositoryMock.Setup(x => x.All()).Returns([jiraConnection]);
+            connectionReaderMock.Setup(x => x.All()).Returns([jiraConnection]);
 
             var newTeamSettings = new TeamSettingDto
             {
@@ -502,7 +502,7 @@ namespace Lighthouse.Backend.Tests.API
             var expectedResult = ConnectionValidationResult.Success();
 
             var workTrackingConnectorServiceMock = new Mock<IWorkTrackingConnector>();
-            workTrackingSystemConnectionRepositoryMock.Setup(x => x.Find(1886)).Returns(workTrackingSystemConnection);
+            connectionReaderMock.Setup(x => x.Find(1886)).Returns(workTrackingSystemConnection);
             workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(workTrackingSystemConnection.WorkTrackingSystem)).Returns(workTrackingConnectorServiceMock.Object);
             workTrackingConnectorServiceMock.Setup(x => x.ValidateTeamSettings(It.IsAny<Team>())).ReturnsAsync(expectedResult);
 
@@ -531,7 +531,7 @@ namespace Lighthouse.Backend.Tests.API
             var expectedResult = ConnectionValidationResult.Failure("no_work_items_found", "No work items found.", "Check query.");
 
             var workTrackingConnectorServiceMock = new Mock<IWorkTrackingConnector>();
-            workTrackingSystemConnectionRepositoryMock.Setup(x => x.Find(1886)).Returns(workTrackingSystemConnection);
+            connectionReaderMock.Setup(x => x.Find(1886)).Returns(workTrackingSystemConnection);
             workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(workTrackingSystemConnection.WorkTrackingSystem)).Returns(workTrackingConnectorServiceMock.Object);
             workTrackingConnectorServiceMock.Setup(x => x.ValidateTeamSettings(It.IsAny<Team>())).ReturnsAsync(expectedResult);
 
@@ -559,7 +559,7 @@ namespace Lighthouse.Backend.Tests.API
             var workTrackingSystemConnection = new WorkTrackingSystemConnection { Id = 1886, WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
             var teamSettings = new TeamSettingDto { WorkTrackingSystemConnectionId = 1886, ParentOverrideSource = (SettingSource)99 };
             var workTrackingConnectorServiceMock = new Mock<IWorkTrackingConnector>();
-            workTrackingSystemConnectionRepositoryMock.Setup(x => x.Find(1886)).Returns(workTrackingSystemConnection);
+            connectionReaderMock.Setup(x => x.Find(1886)).Returns(workTrackingSystemConnection);
             workTrackingConnectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(workTrackingSystemConnection.WorkTrackingSystem)).Returns(workTrackingConnectorServiceMock.Object);
 
             var response = await CreateSubject().AnsweringWithProblemDetails().ValidateTeamSettings(teamSettings);
@@ -578,7 +578,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var teamSettings = new TeamSettingDto { WorkTrackingSystemConnectionId = 1886 };
 
-            workTrackingSystemConnectionRepositoryMock.Setup(x => x.Find(1886)).Returns((WorkTrackingSystemConnection)null);
+            connectionReaderMock.Setup(x => x.Find(1886)).Returns((WorkTrackingSystemConnection)null);
 
             var subject = CreateSubject();
 
@@ -736,7 +736,7 @@ namespace Lighthouse.Backend.Tests.API
             return new TeamsController(
                 unitReaderMock.Object,
                 portfolioRepositoryMock.Object,
-                workTrackingSystemConnectionRepositoryMock.Object,
+                connectionReaderMock.Object,
                 unitRefreshMock.Object,
                 workTrackingConnectorFactoryMock.Object,
                 licenseServiceMock.Object,
@@ -746,7 +746,7 @@ namespace Lighthouse.Backend.Tests.API
                 unitLifecycleMock.Object,
                 Mock.Of<IUnitItemTypes>(),
                 new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow),
-                new OwnerSettingRefusals(workTrackingSystemConnectionRepositoryMock.Object, terminologyServiceMock.Object),
+                new OwnerSettingRefusals(connectionReaderMock.Object, terminologyServiceMock.Object),
                 Lighthouse.Backend.Tests.TestDoubles.LeafCapacityFromTheTeam.OfNoTeam,
                 fingerprintStoreMock.Object);
         }

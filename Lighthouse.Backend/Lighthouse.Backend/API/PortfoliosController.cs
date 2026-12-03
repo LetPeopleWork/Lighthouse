@@ -30,7 +30,7 @@ namespace Lighthouse.Backend.API
         IUnitReader unitReader,
         IUnitRefresh unitRefresh,
         IWorkTrackingConnectorFactory workTrackingConnectorFactory,
-        IConnectionReader workTrackingSystemConnectionRepository,
+        IConnectionReader connectionReader,
         IRbacAdministrationService rbacAdministrationService,
         IFeatureOrdering featureOrdering,
         IUnitLifecycle unitLifecycle,
@@ -110,7 +110,7 @@ namespace Lighthouse.Backend.API
             portfolioSetting.Id = 0;
 
             var newPortfolio = new Portfolio();
-            if (workTrackingSystemConnectionRepository.Find(portfolioSetting.WorkTrackingSystemConnectionId) is { } connection)
+            if (connectionReader.Find(portfolioSetting.WorkTrackingSystemConnectionId) is { } connection)
             {
                 newPortfolio.StartOnConnection(connection);
             }
@@ -150,7 +150,7 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.AnyScopedAdmin)]
         public async Task<ActionResult<object>> ValidatePortfolioSettings(PortfolioSettingDto portfolioSettingDto, CancellationToken cancellationToken = default)
         {
-            var workTrackingSystem = workTrackingSystemConnectionRepository.Find(portfolioSettingDto.WorkTrackingSystemConnectionId);
+            var workTrackingSystem = connectionReader.Find(portfolioSettingDto.WorkTrackingSystemConnectionId);
             if (workTrackingSystem == null)
             {
                 return NotFound();
