@@ -244,7 +244,7 @@ Scan every production type for a dependence on the generic repository of work tr
 ```
 
 ```text
-Only start-up and the persistence adapters hold it; no other type is named
+Only start-up, the Tracker integration connection adapters and the connection repository class hold it; no other type is named
 ```
 
 ```text
@@ -257,10 +257,10 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ConnectionPorts\/NoOneReachesTheConnectionTableExceptThePortsArchUnitTest\.cs
 
-No\_production\_type\_outside\_start\_up\_and\_the\_persistence\_adapters\_reaches\_connections\_through\_a\_repository
+No\_production\_type\_outside\_start\_up\_and\_the\_connection\_adapters\_reaches\_connections\_through\_a\_repository
 
 ```text
-A guard limited to some namespaces, or one that ignores field or method-body dependence, would stay green
+A guard that also allows every persistence adapter of another module, or a whole repository namespace, would stay green; the next row proves it does not
 ```
 
 ###### Obligations
@@ -272,15 +272,15 @@ A guard limited to some namespaces, or one that ignores field or method-body dep
 P2
 
 ```text
-Scan the test assembly with no namespace limit, where one type per way of depending and one bystander of another table exist
+Scan the test assembly, holding one type per way of depending, one in another module's persistence adapters, one in the repository namespace, one in the Tracker integration adapters and one bystander of another table
 ```
 
 ```text
-Constructor, field and method-body dependents are named; the bystander is not
+Constructor, field, method-body, other-module-adapter and repository-namespace holders are named; the Tracker integration adapter holder and the bystander are not
 ```
 
 ```text
-A new reader of the connection table cannot hide in any namespace
+A new reader of the connection table cannot hide in any namespace or in another module's adapters
 ```
 
 ##### Disposition
@@ -289,10 +289,10 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ConnectionPorts\/NoOneReachesTheConnectionTableExceptThePortsArchUnitTest\.cs
 
-The\_scan\_over\_every\_namespace\_names\_each\_way\_of\_depending\_and\_leaves\_other\_tables\_alone
+The\_scan\_names\_each\_way\_of\_depending\_in\_any\_namespace\_including\_another\_modules\_adapters\_and\_spares\_the\_allowed\_homes
 
 ```text
-A scan that names every repository user regardless of table would stay green
+A scan that allows every module's persistence adapters, or names every repository user regardless of table, would fail
 ```
 
 ###### Obligations
@@ -325,7 +325,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Ad
 A\_new\_connection\_is\_stored\_with\_an\_id\_and\_its\_secret\_encrypted\_when\_the\_changes\_are\_saved
 
 ```text
-A store that encrypts every option, or one whose Add skips the save path of the context, would differ and fail
+A SaveChanges that stores nothing, or stores the secret option in plain text, would fail; a store that encrypts every option would fail on the plain option
 ```
 
 ###### Obligations
@@ -523,6 +523,380 @@ A save that always applies the token would pass the current-token case alone
 
 
 
+
+##### Covers
+
+P1
+
+P3
+
+```text
+An administrator creates a connection through the connections route with a credential, then lists the connections
+```
+
+```text
+The connection is stored and listed, and the credential is never handed back
+```
+
+```text
+A connection created in the settings page is kept and its secret stays hidden
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ServiceNowConnectionAcceptanceTest\.cs
+
+TheCredentialAnAdministratorEnters\_IsNeverHandedBackToTheBrowser
+
+```text
+A create that stores nothing or a list that drops the new connection would fail
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P3
+
+```text
+A system administrator reads one connection by its id
+```
+
+```text
+200 with the connection and its secrets blanked
+```
+
+```text
+The single connection page shows the stored connection without secrets
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Security\/S2\_ConnectionListPayloadShapeTests\.cs
+
+S2\_SystemAdmin\_GetSingleConnection\_Returns200WithSecretsBlanked
+
+```text
+A lookup that finds another connection or returns secrets would fail
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P3
+
+```text
+A system administrator lists every connection
+```
+
+```text
+200 with the full list and secrets blanked
+```
+
+```text
+The connections list shows every stored connection without secrets
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Security\/S2\_ConnectionListPayloadShapeTests\.cs
+
+S2\_SystemAdmin\_GetFullList\_Returns200WithFullDtoAndSecretsBlanked
+
+```text
+A list that drops a connection or loses its options would fail
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P3
+
+```text
+An administrator saves an edit to a connection whose body still carries who uses it
+```
+
+```text
+The edit is saved and answered without the usage
+```
+
+```text
+An edited connection keeps the edit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ConnectionSecretStatePayloadTests\.cs
+
+UpdateConnection\_BodyStillCarriesWhoUsesIt\_SavesAndAnswersWithoutIt
+
+```text
+An update that saves nothing would fail
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P3
+
+```text
+An administrator asks a connection to an unreachable instance for its boards
+```
+
+```text
+The answer says why the boards cannot be read
+```
+
+```text
+The board picker explains the failure instead of faulting
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ServiceNowConnectionAcceptanceTest\.cs
+
+AnAdministratorAskingAServiceNowConnectionForItsBoards\_IsToldWhyRatherThanShownAFault
+
+```text
+A wizard that cannot find the connection would answer differently
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P3
+
+```text
+A system administrator creates a new Team that sends no parent source on a connection with a default
+```
+
+```text
+The Team follows the connection's default list
+```
+
+```text
+A new Team starts on what its connection says
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/OrderedParentSources\/ParentSourcesSettingsApiIntegrationTest\.cs
+
+A\_new\_Team\_that\_sends\_no\_source\_follows\_the\_connections\_list
+
+```text
+A create that does not read its connection would start the Team without the default
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P3
+
+```text
+A flow coach validates the settings of a Team on a stored connection
+```
+
+```text
+The settings are reported good
+```
+
+```text
+A Team page validates against the stored connection
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ServiceNowTeamSyncAcceptanceTest\.cs
+
+AFlowCoachPointingATeamAtTheirOwnServiceNowQuery\_IsToldTheirSettingsAreGood
+
+```text
+A validate that finds no connection would refuse
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P3
+
+```text
+A Team save names a field its connection does not have
+```
+
+```text
+400 team-field-not-on-connection and nothing is saved
+```
+
+```text
+A Team cannot name a field its connection lacks
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ConfigureOncePerConnection\/Slice05bReferencedFieldsAndOlderPayloadsScenarios\.cs
+
+A\_Team\_cannot\_name\_a\_field\_its\_connection\_does\_not\_have
+
+```text
+A refusal that reads no connection would let the field through
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P3
+
+```text
+A System Admin creates a Portfolio naming a size field its connection holds
+```
+
+```text
+200 and the new Portfolio carries that field, stored once
+```
+
+```text
+A new Portfolio keeps the field the admin chose
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/NewPortfolioOnItsConnectionWireContractTest\.cs
+
+A\_new\_Portfolio\_that\_names\_a\_size\_field\_of\_its\_connection\_is\_created\_with\_that\_field
+
+```text
+A create that looks up no connection fields would refuse a field the connection holds
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P3
+
+```text
+A System Admin creates a Portfolio naming a size field its connection does not have
+```
+
+```text
+400 portfolio-field-not-on-connection and no Portfolio is stored
+```
+
+```text
+A Portfolio cannot name a field its connection lacks
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/NewPortfolioOnItsConnectionWireContractTest\.cs
+
+A\_new\_Portfolio\_that\_names\_a\_size\_field\_its\_connection\_does\_not\_have\_is\_refused\_and\_stores\_nothing
+
+```text
+A refusal that reads no connection would store the Portfolio
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Load a demo scenario on an installation that already stores two connections
+```
+
+```text
+Only the one demo connection remains and both earlier connections are gone
+```
+
+```text
+Loading demo data replaces the installation's connections
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/DemoData\/LoadingDemoDataReplacesTheStoredConnectionsTest\.cs
+
+Loading\_a\_demo\_scenario\_leaves\_only\_the\_demo\_connection\_where\_two\_other\_connections\_were\_stored
+
+```text
+A load that adds the demo connection without removing the others, or removes without saving, would leave the wrong rows
+```
+
+###### Obligations
+
+None.
 
 ## Expectations
 

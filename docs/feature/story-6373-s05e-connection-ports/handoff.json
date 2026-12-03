@@ -129,11 +129,11 @@
 "T3",
 "L2/F72"
 ],
-"still_passes_if": "F241",
-"test": "No_production_type_outside_start_up_and_the_persistence_adapters_reaches_connections_through_a_repository",
+"still_passes_if": "F274",
+"test": "No_production_type_outside_start_up_and_the_connection_adapters_reaches_connections_through_a_repository",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/NoOneReachesTheConnectionTableExceptThePortsArchUnitTest.cs"
 },
-"expected": "F239",
+"expected": "F273",
 "stimulus": "F238",
 "user_result": "F240"
 },
@@ -146,13 +146,13 @@
 "obligations": [
 "T3"
 ],
-"still_passes_if": "F245",
-"test": "The_scan_over_every_namespace_names_each_way_of_depending_and_leaves_other_tables_alone",
+"still_passes_if": "F278",
+"test": "The_scan_names_each_way_of_depending_in_any_namespace_including_another_modules_adapters_and_spares_the_allowed_homes",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionPorts/NoOneReachesTheConnectionTableExceptThePortsArchUnitTest.cs"
 },
-"expected": "F243",
-"stimulus": "F242",
-"user_result": "F244"
+"expected": "F276",
+"stimulus": "F275",
+"user_result": "F277"
 },
 {
 "covers": [
@@ -161,7 +161,7 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F249",
+"still_passes_if": "F279",
 "test": "A_new_connection_is_stored_with_an_id_and_its_secret_encrypted_when_the_changes_are_saved",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Persistence/ConnectionStoreTest.cs"
 },
@@ -276,6 +276,171 @@
 "expected": "F270",
 "stimulus": "F269",
 "user_result": "F271"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F283",
+"test": "TheCredentialAnAdministratorEnters_IsNeverHandedBackToTheBrowser",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ServiceNowConnectionAcceptanceTest.cs"
+},
+"expected": "F281",
+"stimulus": "F280",
+"user_result": "F282"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F287",
+"test": "S2_SystemAdmin_GetSingleConnection_Returns200WithSecretsBlanked",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Security/S2_ConnectionListPayloadShapeTests.cs"
+},
+"expected": "F285",
+"stimulus": "F284",
+"user_result": "F286"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F291",
+"test": "S2_SystemAdmin_GetFullList_Returns200WithFullDtoAndSecretsBlanked",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Security/S2_ConnectionListPayloadShapeTests.cs"
+},
+"expected": "F289",
+"stimulus": "F288",
+"user_result": "F290"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F295",
+"test": "UpdateConnection_BodyStillCarriesWhoUsesIt_SavesAndAnswersWithoutIt",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ConnectionSecretStatePayloadTests.cs"
+},
+"expected": "F293",
+"stimulus": "F292",
+"user_result": "F294"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F299",
+"test": "AnAdministratorAskingAServiceNowConnectionForItsBoards_IsToldWhyRatherThanShownAFault",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ServiceNowConnectionAcceptanceTest.cs"
+},
+"expected": "F297",
+"stimulus": "F296",
+"user_result": "F298"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F303",
+"test": "A_new_Team_that_sends_no_source_follows_the_connections_list",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OrderedParentSources/ParentSourcesSettingsApiIntegrationTest.cs"
+},
+"expected": "F301",
+"stimulus": "F300",
+"user_result": "F302"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "AFlowCoachPointingATeamAtTheirOwnServiceNowQuery_IsToldTheirSettingsAreGood",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ServiceNowTeamSyncAcceptanceTest.cs"
+},
+"expected": "F305",
+"stimulus": "F304",
+"user_result": "F306"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F311",
+"test": "A_Team_cannot_name_a_field_its_connection_does_not_have",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ConfigureOncePerConnection/Slice05bReferencedFieldsAndOlderPayloadsScenarios.cs"
+},
+"expected": "F309",
+"stimulus": "F308",
+"user_result": "F310"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F315",
+"test": "A_new_Portfolio_that_names_a_size_field_of_its_connection_is_created_with_that_field",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/NewPortfolioOnItsConnectionWireContractTest.cs"
+},
+"expected": "F313",
+"stimulus": "F312",
+"user_result": "F314"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F319",
+"test": "A_new_Portfolio_that_names_a_size_field_its_connection_does_not_have_is_refused_and_stores_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/NewPortfolioOnItsConnectionWireContractTest.cs"
+},
+"expected": "F317",
+"stimulus": "F316",
+"user_result": "F318"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F323",
+"test": "Loading_a_demo_scenario_leaves_only_the_demo_connection_where_two_other_connections_were_stored",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DemoData/LoadingDemoDataReplacesTheStoredConnectionsTest.cs"
+},
+"expected": "F321",
+"stimulus": "F320",
+"user_result": "F322"
 }
 ]
 },
@@ -284,7 +449,7 @@
 "C": 2,
 "D": 11,
 "E": 3,
-"F": 272,
+"F": 323,
 "K": 5,
 "L": 4,
 "P": 3,
@@ -1667,18 +1832,11 @@
 "F236": "Callers see the same connections for any amount of data",
 "F237": "A list correct only for small or empty sets",
 "F238": "Scan every production type for a dependence on the generic repository of work tracking connections",
-"F239": "Only start-up and the persistence adapters hold it; no other type is named",
 "F24": "Both ports are scoped and share the scope DbContext exactly as the repository does; nothing is cached in a singleton; a new scope (ConnectionHealthService per connection, ForecastUpdater, demo handlers) resolves its own reader and store.",
 "F240": "No part of the product can reach the connection table except through the reader and store ports",
-"F241": "A guard limited to some namespaces, or one that ignores field or method-body dependence, would stay green",
-"F242": "Scan the test assembly with no namespace limit, where one type per way of depending and one bystander of another table exist",
-"F243": "Constructor, field and method-body dependents are named; the bystander is not",
-"F244": "A new reader of the connection table cannot hide in any namespace",
-"F245": "A scan that names every repository user regardless of table would stay green",
 "F246": "Add a new connection with one plain and one secret option through the store, then save",
 "F247": "The connection is stored with a generated id, the secret option encrypted, the plain option unchanged",
 "F248": "A connection an admin creates is kept, with its secret protected",
-"F249": "A store that encrypts every option, or one whose Add skips the save path of the context, would differ and fail",
 "F25": "Public members of IConnectionReader and IConnectionStore carry no IQueryable, Expression, Func, Action or delegate type in any parameter or return type; All() returns a materialised IReadOnlyList.",
 "F250": "Find and list connections over seeded sets of 0 to 15 connections, including one with a secret option, one with no options and an id nobody holds",
 "F251": "Each answer equals what was stored",
@@ -1704,12 +1862,63 @@
 "F270": "Stale refused and row unchanged; current accepted and token advances; secret stored encrypted",
 "F271": "Edits keep their conflict protection and secrets stay protected",
 "F272": "A save that always applies the token would pass the current-token case alone",
+"F273": "Only start-up, the Tracker integration connection adapters and the connection repository class hold it; no other type is named",
+"F274": "A guard that also allows every persistence adapter of another module, or a whole repository namespace, would stay green; the next row proves it does not",
+"F275": "Scan the test assembly, holding one type per way of depending, one in another module's persistence adapters, one in the repository namespace, one in the Tracker integration adapters and one bystander of another table",
+"F276": "Constructor, field, method-body, other-module-adapter and repository-namespace holders are named; the Tracker integration adapter holder and the bystander are not",
+"F277": "A new reader of the connection table cannot hide in any namespace or in another module's adapters",
+"F278": "A scan that allows every module's persistence adapters, or names every repository user regardless of table, would fail",
+"F279": "A SaveChanges that stores nothing, or stores the secret option in plain text, would fail; a store that encrypts every option would fail on the plain option",
 "F28": "Sole owner of the connection include shape (GetAll, GetById load Options, AdditionalFieldDefinitions, WriteBackMappingDefinitions, tracked). The new adapters delegate to it.",
+"F280": "An administrator creates a connection through the connections route with a credential, then lists the connections",
+"F281": "The connection is stored and listed, and the credential is never handed back",
+"F282": "A connection created in the settings page is kept and its secret stays hidden",
+"F283": "A create that stores nothing or a list that drops the new connection would fail",
+"F284": "A system administrator reads one connection by its id",
+"F285": "200 with the connection and its secrets blanked",
+"F286": "The single connection page shows the stored connection without secrets",
+"F287": "A lookup that finds another connection or returns secrets would fail",
+"F288": "A system administrator lists every connection",
+"F289": "200 with the full list and secrets blanked",
 "F29": "Token handling reached through the same call; no second owner of the token rule.",
+"F290": "The connections list shows every stored connection without secrets",
+"F291": "A list that drops a connection or loses its options would fail",
+"F292": "An administrator saves an edit to a connection whose body still carries who uses it",
+"F293": "The edit is saved and answered without the usage",
+"F294": "An edited connection keeps the edit",
+"F295": "An update that saves nothing would fail",
+"F296": "An administrator asks a connection to an unreachable instance for its boards",
+"F297": "The answer says why the boards cannot be read",
+"F298": "The board picker explains the failure instead of faulting",
+"F299": "A wizard that cannot find the connection would answer differently",
 "F3": "Outside the composition root and the connection persistence adapters, no production type reads or writes a work tracking connection through IRepository<WorkTrackingSystemConnection> or its repository; it uses IConnectionReader or IConnectionStore, whose public members take and return no IQueryable, Expression, Func or Action.",
 "F30": "Pattern and home: a Reader and Store pair in Tracker integration Adapters/Persistence behind a Contracts interface, registered in TrackerIntegrationModule. Not a duplicate: it owns another table.",
+"F300": "A system administrator creates a new Team that sends no parent source on a connection with a default",
+"F301": "The Team follows the connection's default list",
+"F302": "A new Team starts on what its connection says",
+"F303": "A create that does not read its connection would start the Team without the default",
+"F304": "A flow coach validates the settings of a Team on a stored connection",
+"F305": "The settings are reported good",
+"F306": "A Team page validates against the stored connection",
+"F307": "A validate that finds no connection would refuse",
+"F308": "A Team save names a field its connection does not have",
+"F309": "400 team-field-not-on-connection and nothing is saved",
 "F31": "Already names IRepository<T> for any table type (constructor, field, property, signature, generic argument in a method body). One decider of repository dependence; no new rule.",
+"F310": "A Team cannot name a field its connection lacks",
+"F311": "A refusal that reads no connection would let the field through",
+"F312": "A System Admin creates a Portfolio naming a size field its connection holds",
+"F313": "200 and the new Portfolio carries that field, stored once",
+"F314": "A new Portfolio keeps the field the admin chose",
+"F315": "A create that looks up no connection fields would refuse a field the connection holds",
+"F316": "A System Admin creates a Portfolio naming a size field its connection does not have",
+"F317": "400 portfolio-field-not-on-connection and no Portfolio is stored",
+"F318": "A Portfolio cannot name a field its connection lacks",
+"F319": "A refusal that reads no connection would store the Portfolio",
 "F32": "Mapping already has its own narrowed port in Organisation set-up; untouched. The new ports cover connection rows only, so no overlapping authority.",
+"F320": "Load a demo scenario on an installation that already stores two connections",
+"F321": "Only the one demo connection remains and both earlier connections are gone",
+"F322": "Loading demo data replaces the installation's connections",
+"F323": "A load that adds the demo connection without removing the others, or removes without saving, would leave the wrong rows",
 "F33": "Keeps IRepository<WorkTrackingSystemConnection>; the adapters and 35 seeding test files resolve it. The new ports are registered in TrackerIntegrationModule.",
 "F34": "IRepository<T>, WorkTrackingSystemConnectionRepository, RepositoryBase and LighthouseAppContext (PreprocessDataBeforeSave, SaveWithRetry) are untouched; other entities use them.",
 "F35": "Routes, DTOs, payloads and status codes unchanged; the new ports are public interfaces with no consumer outside the 15 files; no frontend, Clients, docs asset or migration change.",
