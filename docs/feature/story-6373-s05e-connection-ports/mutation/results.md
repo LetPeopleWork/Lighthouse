@@ -127,3 +127,40 @@ a changed line.
 
 **S3 gate: met. 15 of 15 changed-line mutants killed after one kill round; no changed line is reached only by a
 host-level test.**
+
+## Final
+
+Why: the S2 run could not see `ConnectionHealthService.cs` (no fast test reached it). The final refactor added
+`ConnectionHealthServiceTest` (5 tests on `ServicePortHarness`, commit 7e8a6949a). That file is the only production
+file changed after its slice's run, so it is the only one mutated here.
+
+Config: `stryker.6373-final.backend.json` (mutate `ConnectionHealthService.cs` only; filter
+`Modules.TrackerIntegration.Application.ConnectionHealth`; acceptance suite, `API.Integration` and live connectors excluded).
+Run from `Lighthouse.Backend.Lighthouse.Backend.Tests`: exit 0, 3 minutes.
+
+**Changed lines 14, 46, 57, 90, 150 (per-mutant line ranges from `mutation-report.json`):**
+
+| Line | Code | Mutants on the line | Result |
+|---|---|---|---|
+| 14 | constructor parameter `IConnectionReader connections` | none (no mutator applies) | not scoreable |
+| 46 | `connections.All().Select(...)` | block removal 36-53 (killed); `All()` to `Any()` (compile error) | killed |
+| 57 | `connections.Find(connectionId)` | none of its own; inside block 56-66 (ignored: block already covered) | not scoreable |
+| 90 | `foreach (... in connections.All())` | `All()` to `Any()` (compile error); block 83-99 (ignored) | not scoreable |
+| 150 | `connections.Find(connectionId)` | none of its own; inside block 144-156 (ignored) | not scoreable |
+
+Changed-line score: **1 killed, 0 survived, 0 no coverage, 1 scoreable (100 %)**; 2 compile errors and 3 ignored
+enclosing blocks are not counted by Stryker. Previously these lines were no coverage. **Gate (80 %): met.**
+No kill round was needed: no survivor sits on a changed line, and no production file changed.
+
+**Whole file:** 27 killed, 3 survived, 11 no coverage, 3 compile errors, 20 ignored: **65.85 %** (27 / 41).
+
+Survivors and gaps elsewhere in the file (not chased, as agreed):
+
+| Line | Mutant | Note |
+|---|---|---|
+| 85 | arithmetic `now - cadence...` | survived; cutoff boundary not pinned |
+| 216-218 | conditional (true) in the classification of `RejectedCredentialCode`/`UnreadableSecretCode` | survived; Unreachable vs AuthenticationFailed not pinned |
+| 237 | equality `!=` in `Describe` | survived; recorded-rejection-wins rule not pinned |
+| 70, 72, 77, 79 | the two validate-connection entry points | no coverage; no test calls them |
+| 134 | warning log on a failed check | no coverage; logging only |
+| other no coverage | see the report | same family as above |
