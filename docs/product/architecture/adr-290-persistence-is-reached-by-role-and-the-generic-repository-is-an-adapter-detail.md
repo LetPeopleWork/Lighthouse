@@ -17,8 +17,9 @@ of a role port gets the whole generic surface as well as the named reads the por
 
 ADR-163 decided one case: the recorder is handed a port that cannot return an archived Delivery, instead of a global query filter. Epic 6507
 applied the same idea table by table (units, small tables, connections) and held the leak with a ratchet (ADR-268). At the end of the
-ratchet, 17 production files still asked a repository for a condition, 33 call sites, and the S05a source scan saw only 9 of those files because
-it looked for one member by text.
+ratchet, 17 production files still asked a repository for a condition, 33 call sites, and the guard written first in Epic 6507 (it lists the files that
+call `GetAllByPredicate`, found by searching the source text) saw only 9 of those files, because it looked for one member by text and could not see
+calls through the other two.
 
 ## Decision
 
@@ -54,10 +55,10 @@ it looked for one member by text.
 
 - **Positive**: new code can only use intention-revealing reads; a read-only caller cannot write; the Epic 6507 DoD line "no production code
   depends on generic `IRepository<T>`" holds as "outside the repository classes, the persistence adapters and the composition root".
-- **Positive**: the source-scan half of the S05a guard retires; the compiler replaces it.
+- **Positive**: the text-search half of that first guard (the list of files that call `GetAllByPredicate`) retires; the compiler replaces it.
 - **Negative**: named reads multiply on the repositories (about a dozen); each needs an adapter test with an independent oracle.
 - **Negative**: Moq cannot proxy an `internal` interface without `InternalsVisibleTo DynamicProxyGenAssembly2`; one csproj line, untested at
-  design time (feature risk R-4, with a stated fallback: keep the interface public and keep only the test as the law).
+  design time (the feature record names this as a risk, with a stated fallback: keep the interface public and keep only the architecture test as the law).
 - **Negative**: hundreds of test files are re-wired by the compiler, mechanically.
 - **Reuse verdict**: `RepositoryBase<T>` and the repositories **EXTEND** (named reads, `protected`); the role ports **EXTEND** (declare members);
   `IRepository<T>` **EXTEND** (narrow, then `internal`); `IUnitReader` **EXTEND** (two count members, a consumer's need); no new component.
