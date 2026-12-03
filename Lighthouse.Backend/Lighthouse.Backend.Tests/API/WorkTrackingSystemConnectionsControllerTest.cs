@@ -116,6 +116,27 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public void GetWorkTrackingSystemConnectionSummaries_ReturnsASummaryOfEveryConfiguredConnection()
+        {
+            readerMock.Setup(x => x.All()).Returns(
+            [
+                new WorkTrackingSystemConnection { Id = 4, Name = "First", WorkTrackingSystem = WorkTrackingSystems.Jira },
+                new WorkTrackingSystemConnection { Id = 9, Name = "Second", WorkTrackingSystem = WorkTrackingSystems.Linear }
+            ]);
+
+            var subject = CreateSubject();
+
+            var result = subject.GetWorkTrackingSystemConnectionSummaries();
+
+            var summaries = ((OkObjectResult)result.Result!).Value as IEnumerable<WorkTrackingSystemConnectionSummaryDto>;
+            Assert.That(summaries!.Select(s => (s.Id, s.Name, s.WorkTrackingSystem)), Is.EqualTo(new[]
+            {
+                (4, "First", WorkTrackingSystems.Jira),
+                (9, "Second", WorkTrackingSystems.Linear)
+            }));
+        }
+
+        [Test]
         public async Task CreateNewWorkTrackingSystemConnection_GivenConnectionDto_CreatesAndSavesNewConnectionAsync()
         {
             var newConnectionDto = new WorkTrackingSystemConnectionDto
