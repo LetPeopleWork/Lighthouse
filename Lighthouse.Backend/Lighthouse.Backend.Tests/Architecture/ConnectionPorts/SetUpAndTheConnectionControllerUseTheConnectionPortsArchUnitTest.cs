@@ -15,8 +15,8 @@ namespace Lighthouse.Backend.Tests.Architecture.ConnectionPorts
     /// Organisation set-up and the single-connection controller read and write work tracking connections through
     /// the connection reader and the connection store, never through a repository. Both ports hand out answers
     /// only: nothing that can be composed into a query, and no delegate, crosses their public members.
-    /// L2: no type of the set-up group depends on the connection repository, and the rule names a constructor
-    /// parameter, a field and a generic argument inside a method body. L3: no public member of either port
+    /// No type of the set-up group depends on the connection repository, and the rule names a constructor
+    /// parameter, a field and a generic argument inside a method body. No public member of either port
     /// mentions a query, an expression or a delegate.
     /// </summary>
     [TestFixture]
@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Tests.Architecture.ConnectionPorts
             FixtureName(nameof(MethodBodyDependent)),
         ];
 
-        /// <summary>L2: the set-up group holds no dependent of the connection repository.</summary>
+        /// <summary>The set-up group holds no dependent of the connection repository.</summary>
         [Test]
         public void No_set_up_service_reads_or_writes_a_connection_through_a_repository()
         {
@@ -60,7 +60,7 @@ namespace Lighthouse.Backend.Tests.Architecture.ConnectionPorts
                 "Make each type take the connection reader to read and the connection store to update, remove and save instead.");
         }
 
-        /// <summary>L2: the single-connection controller holds no dependent of the connection repository.</summary>
+        /// <summary>The single-connection controller holds no dependent of the connection repository.</summary>
         [Test]
         public void The_connection_controller_does_not_read_or_write_a_connection_through_a_repository()
         {
@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.Tests.Architecture.ConnectionPorts
                 "Make it take the connection reader to look a connection up and the connection store to update, remove and save.");
         }
 
-        /// <summary>L3: every public method of each port, read from metadata.</summary>
+        /// <summary>Every public method of each port, read from metadata.</summary>
         [TestCase(UnitPorts.ConnectionReaderName)]
         [TestCase(UnitPorts.ConnectionStoreName)]
         public void A_connection_port_exists_and_hands_out_answers_and_no_query_or_delegate(string portName)
@@ -105,7 +105,7 @@ namespace Lighthouse.Backend.Tests.Architecture.ConnectionPorts
             }
         }
 
-        /// <summary>L2: the rule's own proof that it can name each way of depending, and leaves a bystander alone.</summary>
+        /// <summary>The rule's own proof that it can name each way of depending, and leaves a bystander alone.</summary>
         [Test]
         public void The_rule_names_every_way_of_depending_on_the_connection_repository_and_leaves_other_tables_alone()
         {

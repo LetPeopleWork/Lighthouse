@@ -1,5 +1,3 @@
-using System.Reflection;
-using System.Runtime.ExceptionServices;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.WriteBack;
@@ -34,29 +32,29 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             registeredLast(services);
         });
 
-        /// <summary>Looked up by name so that a test of a port that is not built yet fails on its answer, not on compiling.</summary>
+        /// <summary>The port type by its full name, for the architecture rule that reads the port metadata.</summary>
         public static Type? ConnectionPortType(string portName) => typeof(WorkTrackingSystemConnection).Assembly.GetType(portName);
 
         public static WorkTrackingSystemConnection? FindConnection(IServiceScope scope, int connectionId)
-            => (WorkTrackingSystemConnection?)CallPort(scope, ConnectionReaderName, "Find", connectionId);
+            => scope.ServiceProvider.GetRequiredService<IConnectionReader>().Find(connectionId);
 
         public static IReadOnlyList<WorkTrackingSystemConnection> AllConnections(IServiceScope scope)
-            => (IReadOnlyList<WorkTrackingSystemConnection>)CallPort(scope, ConnectionReaderName, "All")!;
+            => scope.ServiceProvider.GetRequiredService<IConnectionReader>().All();
 
         public static bool ConnectionExists(IServiceScope scope, int connectionId)
-            => (bool)CallPort(scope, ConnectionReaderName, "Exists", connectionId)!;
+            => scope.ServiceProvider.GetRequiredService<IConnectionReader>().Exists(connectionId);
 
         public static void AddConnection(IServiceScope scope, WorkTrackingSystemConnection connection)
-            => CallPort(scope, ConnectionStoreName, "Add", connection);
+            => scope.ServiceProvider.GetRequiredService<IConnectionStore>().Add(connection);
 
         public static void UpdateConnection(IServiceScope scope, WorkTrackingSystemConnection connection)
-            => CallPort(scope, ConnectionStoreName, "Update", connection);
+            => scope.ServiceProvider.GetRequiredService<IConnectionStore>().Update(connection);
 
         public static void RemoveConnection(IServiceScope scope, int connectionId)
-            => CallPort(scope, ConnectionStoreName, "Remove", connectionId);
+            => scope.ServiceProvider.GetRequiredService<IConnectionStore>().Remove(connectionId);
 
         public static async Task SaveConnectionChanges(IServiceScope scope)
-            => await (Task)CallPort(scope, ConnectionStoreName, "SaveChanges")!;
+            => await scope.ServiceProvider.GetRequiredService<IConnectionStore>().SaveChanges();
 
         public static IUnitReader Reader(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<IUnitReader>();
 
@@ -99,32 +97,6 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             add(context);
             await context.SaveChangesAsync();
-        }
-
-        private static object? CallPort(IServiceScope scope, string portName, string member, params object[] arguments)
-        {
-            var type = ConnectionPortType(portName);
-
-            Assert.That(type, Is.Not.Null, $"WHAT: the port {portName} does not exist in the production assembly. WHY: callers need a closed, named surface over connections instead of the repository. HOW: declare the interface in the Tracker integration contracts.");
-
-            var port = scope.ServiceProvider.GetService(type!);
-
-            Assert.That(port, Is.Not.Null, $"WHAT: the container resolves no {type!.Name}. WHY: a caller that asks for the port gets nothing and cannot start. HOW: register the port, scoped, in the Tracker integration module.");
-
-            var method = type.GetMethods().SingleOrDefault(candidate => candidate.Name == member);
-
-            Assert.That(method, Is.Not.Null, $"WHAT: {type.Name} has no member {member}. WHY: callers need this named read or write instead of the repository. HOW: declare {member} on the port and implement it in its adapter.");
-            
-
-            try
-            {
-                return method!.Invoke(port, arguments);
-            }
-            catch (TargetInvocationException failure) when (failure.InnerException is not null)
-            {
-                ExceptionDispatchInfo.Capture(failure.InnerException).Throw();
-                throw;
-            }
         }
 
         private static void Register(IServiceCollection services)
