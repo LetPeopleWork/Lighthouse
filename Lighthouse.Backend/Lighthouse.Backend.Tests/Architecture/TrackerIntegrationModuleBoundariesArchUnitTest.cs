@@ -1,11 +1,13 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.TrackerIntegrationFixtures.Boundaries.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegrationFixtures.Boundaries.Domain;
 using Lighthouse.Backend.TrackerIntegrationBoundariesFixtures.AdaptersNewcomer;
 using Lighthouse.Backend.TrackerIntegrationBoundariesFixtures.ApplicationNewcomer;
 using Lighthouse.Backend.TrackerIntegrationBoundariesFixtures.DomainNewcomer;
 using Lighthouse.Backend.TrackerIntegrationBoundariesFixtures.ListedCallers;
+using Lighthouse.Backend.TrackerIntegrationBoundariesFixtures.PublishedPorts;
 using Mono.Cecil;
 
 namespace Lighthouse.Backend.Tests.Architecture
@@ -39,6 +41,18 @@ namespace Lighthouse.Backend.Tests.Architecture
         private const string TrackerIntegrationApplication = @"^Lighthouse\.Backend\.Modules\.TrackerIntegration\.(Application|Contracts)(\.|$)";
 
         private const string TrackerIntegrationAdapters = @"^Lighthouse\.Backend\.Modules\.TrackerIntegration\.Adapters(\.|$)";
+
+        // Tracker integration publishes these two ports so that other contexts read and write connections through it; an edge into
+        // either is the intended use of the module, not a crossing. Matched by full name, as the leading negative look-ahead tells the
+        // rule, so any other type of Contracts or Application stays counted.
+        private static readonly string[] ThePublishedConnectionPorts =
+        [
+            "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionReader",
+            "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionStore",
+        ];
+
+        // A property apart from the declared patterns it is built from, as the front-door pattern it wraps stays the declared one.
+        private static string TrackerIntegrationApplicationBeyondThePublishedPorts => ExceptThePublishedPorts(TrackerIntegrationApplication, ThePublishedConnectionPorts);
 
         private const string WorkItemsModule = @"^Lighthouse\.Backend\.Modules\.WorkItems(\.|$)";
 
@@ -80,6 +94,10 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string MadeUpApplication = @"^Lighthouse\.Backend\.Modules\.TrackerIntegrationFixtures\.Boundaries\.Application(\.|$)";
 
+        private const string MadeUpApplicationAndContracts = @"^Lighthouse\.Backend\.Modules\.TrackerIntegrationFixtures\.Boundaries\.(Application|Contracts)(\.|$)";
+
+        private const string MadeUpPortCallers = @"^Lighthouse\.Backend\.TrackerIntegrationBoundariesFixtures\.PublishedPorts(\.|$)";
+
         private const string MadeUpAdapters = @"^Lighthouse\.Backend\.Modules\.TrackerIntegrationFixtures\.Boundaries\.Adapters(\.|$)";
 
         private const string MadeUpLegalCallers = @"^Lighthouse\.Backend\.TrackerIntegrationBoundariesFixtures\.(Api|WorkItems)(\.|$)";
@@ -107,21 +125,14 @@ namespace Lighthouse.Backend.Tests.Architecture
         ];
 
         // The outside types, besides the API, the composition root, Work Items and Promises' Application, that reach Tracker
-        // integration's Application. The list only shrinks.
+        // integration's Application or Contracts beyond its two published connection ports. The list only shrinks.
         private static readonly string[] OtherOutsideTypesReachingTheApplication =
         [
             "Lighthouse.Backend.Factories.DemoDataFactory",
-            "Lighthouse.Backend.Platform.DemoData.DemoDataService",
             "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.PortfolioUpdater",
             "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.TeamUpdater",
             "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.UpdateServiceBase`1",
             "Lighthouse.Backend.Modules.Forecasting.Application.WriteBack.WriteBackService",
-            "Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.ConnectionSaveService",
-            "Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping.ConnectionMappingAdministrationService",
-            "Lighthouse.Backend.Modules.OrganisationSetup.Application.Units.UnitItemTypes",
-            "Lighthouse.Backend.Modules.FlowMetrics.Application.Policies.DemoBlockedHistoryBackfillHandler",
-            "Lighthouse.Backend.Modules.FlowMetrics.Application.Policies.DemoPercentilesBackfillHandler",
-            "Lighthouse.Backend.Modules.Forecasting.Adapters.Background.ForecastUpdater",
         ];
 
         // The outside types, besides the composition root, that reach Tracker integration's Adapters. The list only shrinks.
@@ -373,6 +384,15 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
+        public void AnOutsideTypeReachingAContractBesideAPublishedPort_IsNamed_AndTheTypeReachingOnlyThePublishedPortIsNot()
+        {
+            var target = ExceptThePublishedPorts(MadeUpApplicationAndContracts, [typeof(IAPublishedPort).FullName!]);
+            var verdict = ApplicationInboundRule(TestModule.Value, [], MadeUpModule, target, MadeUpLegalCallers, MadeUpCompositionRootAndItsNestedTypes, MadeUpPortCallers);
+
+            ThenTheFailureNamesOnly(verdict.Check, typeof(ANewcomerReachingAnotherContract).FullName!, [typeof(ANewcomerReachingOnlyThePublishedPort).FullName!], "the Application inbound rule with a published port");
+        }
+
+        [Test]
         public void AnOutsideTypeOffTheList_ReachingTheTrackerIntegrationAdapters_IsNamed_AndTheCompositionRootAndTheListedCallerAreNot()
         {
             var verdict = AdaptersInboundRule(TestModule.Value, MadeUpCompositionRoot, [typeof(AListedAdaptersCaller).FullName!], MadeUpModule, MadeUpAdapters, MadeUpOutsiders);
@@ -482,7 +502,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 ListedRule.OutsideTypesReachingTheDomain => Inbound(
                     listed => DomainInboundRule(module, listed, TrackerIntegrationModule, TrackerIntegrationDomain, ModuleRules.AnyNamespace), OutsideTypesReachingTheDomain),
                 ListedRule.OutsideTypesReachingTheApplication => Inbound(
-                    listed => ApplicationInboundRule(module, listed, TrackerIntegrationModule, TrackerIntegrationApplication, TrackerIntegrationLegalCallers, TheCompositionRootAndItsNestedTypes, ModuleRules.AnyNamespace),
+                    listed => ApplicationInboundRule(module, listed, TrackerIntegrationModule, TrackerIntegrationApplicationBeyondThePublishedPorts, TrackerIntegrationLegalCallers, TheCompositionRootAndItsNestedTypes, ModuleRules.AnyNamespace),
                     OtherOutsideTypesReachingTheApplication),
                 ListedRule.OutsideTypesReachingTheAdapters => Inbound(
                     listed => AdaptersInboundRule(module, TheTrackerIntegrationStartUp, listed, BelowTheTrackerIntegrationStartUp, TrackerIntegrationAdapters, ModuleRules.AnyNamespace),
@@ -553,6 +573,10 @@ namespace Lighthouse.Backend.Tests.Architecture
                 $"\"{RepositoryRecognition.StoredRecordsPattern}\", only through the listed edges, because a connector only translates what the " +
                 "tracker sent: whatever it needs to know about stored records, such as which Features this instance holds, is handed to it by " +
                 "the caller. Only the services that keep their own records, credentials and health verdicts, read them. Hand the values in instead.");
+
+        // The pattern leaves out whole types by full name; the layer pattern keeps matching every other type by namespace.
+        private static string ExceptThePublishedPorts(string layer, IEnumerable<string> ports)
+            => $"^(?!(?:{string.Join('|', ports.Select(Regex.Escape))})(?:[+/].*)?$)(?:{layer})";
 
         private static string SourceOf(string edge) => edge[..edge.IndexOf(" -> ", StringComparison.Ordinal)];
 
@@ -725,6 +749,32 @@ namespace Lighthouse.Backend.TrackerIntegrationBoundariesFixtures.ApplicationNew
 
             return global::Lighthouse.Backend.Modules.TrackerIntegrationFixtures.Boundaries.Application.AConnectionAnswerService.Answer();
         }
+    }
+}
+
+namespace Lighthouse.Backend.Modules.TrackerIntegrationFixtures.Boundaries.Contracts
+{
+    internal interface IAPublishedPort
+    {
+        int Answer();
+    }
+
+    internal interface IAnotherContract
+    {
+        int Answer();
+    }
+}
+
+namespace Lighthouse.Backend.TrackerIntegrationBoundariesFixtures.PublishedPorts
+{
+    internal static class ANewcomerReachingOnlyThePublishedPort
+    {
+        public static int Ask(global::Lighthouse.Backend.Modules.TrackerIntegrationFixtures.Boundaries.Contracts.IAPublishedPort port) => port.Answer();
+    }
+
+    internal static class ANewcomerReachingAnotherContract
+    {
+        public static int Ask(global::Lighthouse.Backend.Modules.TrackerIntegrationFixtures.Boundaries.Contracts.IAPublishedPort port, global::Lighthouse.Backend.Modules.TrackerIntegrationFixtures.Boundaries.Contracts.IAnotherContract other) => port.Answer() + other.Answer();
     }
 }
 
