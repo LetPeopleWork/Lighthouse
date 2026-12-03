@@ -136,7 +136,7 @@ file changed after its slice's run, so it is the only one mutated here.
 
 Config: `stryker.6373-final.backend.json` (mutate `ConnectionHealthService.cs` only; filter
 `Modules.TrackerIntegration.Application.ConnectionHealth`; acceptance suite, `API.Integration` and live connectors excluded).
-Run from `Lighthouse.Backend.Lighthouse.Backend.Tests`: exit 0, 3 minutes.
+Run from `Lighthouse.Backend/Lighthouse.Backend.Tests`: exit 0, 3 minutes.
 
 **Changed lines 14, 46, 57, 90, 150 (per-mutant line ranges from `mutation-report.json`):**
 
