@@ -9,10 +9,12 @@ namespace Lighthouse.Backend.Models
     public readonly record struct ParentResolution
     {
         private readonly ParentCandidate[]? candidates;
+        private readonly string[]? keys;
 
         private ParentResolution(ParentCandidate[] candidates)
         {
             this.candidates = candidates;
+            keys = [.. candidates.Select(candidate => candidate.Key)];
         }
 
         public static ParentResolution From(IReadOnlyList<string> distinctCounterpartKeys)
@@ -33,7 +35,7 @@ namespace Lighthouse.Backend.Models
 
         public IReadOnlyList<ParentCandidate> CandidatesWithTheirLinkDates => candidates ?? [];
 
-        public IReadOnlyList<string> Candidates => [.. CandidatesWithTheirLinkDates.Select(candidate => candidate.Key)];
+        public IReadOnlyList<string> Candidates => keys ?? [];
 
         public bool IsResolved => CandidatesWithTheirLinkDates.Count == 1;
 

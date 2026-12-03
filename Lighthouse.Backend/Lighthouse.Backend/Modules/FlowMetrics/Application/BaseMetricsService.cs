@@ -1424,7 +1424,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                     EstimationVsCycleTimeStatus.NotConfigured,
                     owner.EstimationUnit,
                     owner.UseNonNumericEstimation,
-                    owner.EstimationCategoryValues,
+                    [.. owner.EstimationCategoryValues],
                     []);
             }
 
@@ -1434,7 +1434,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                     EstimationVsCycleTimeStatus.NoData,
                     owner.EstimationUnit,
                     owner.UseNonNumericEstimation,
-                    owner.EstimationCategoryValues,
+                    [.. owner.EstimationCategoryValues],
                     []);
             }
 
@@ -1462,7 +1462,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 status,
                 owner.EstimationUnit,
                 owner.UseNonNumericEstimation,
-                owner.EstimationCategoryValues,
+                [.. owner.EstimationCategoryValues],
                 featureEstimations);
         }
 

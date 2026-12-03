@@ -44,7 +44,7 @@ namespace Lighthouse.Backend.API.DTO
             EstimationAdditionalFieldDefinitionId = workTrackingSystemOptionsOwner.EstimationAdditionalFieldDefinitionId;
             EstimationUnit = workTrackingSystemOptionsOwner.EstimationUnit;
             UseNonNumericEstimation = workTrackingSystemOptionsOwner.UseNonNumericEstimation;
-            EstimationCategoryValues = workTrackingSystemOptionsOwner.EstimationCategoryValues;
+            EstimationCategoryValues = [.. workTrackingSystemOptionsOwner.EstimationCategoryValues];
             EstimationSource = workTrackingSystemOptionsOwner.EstimationSource;
             EstimationDefaultName = workTrackingSystemOptionsOwner.EstimationDefaultName;
             StalenessThresholdDays = workTrackingSystemOptionsOwner.StalenessThresholdDays;

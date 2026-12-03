@@ -99,6 +99,10 @@ dotnet_diagnostic.S107.severity = warning
 dotnet_diagnostic.S3776.severity = warning
 dotnet_diagnostic.S1192.severity = warning
 
+# A property that builds a new collection on every read hides a copy at each call site. The Sonar gate
+# reports it as critical, so the build refuses it too.
+dotnet_diagnostic.S2365.severity = error
+
 # EF writes the migration files and we do not hand-edit them, so the same rules stay advisory
 # there rather than making a generated file unbuildable.
 [**/Migrations/*.cs]

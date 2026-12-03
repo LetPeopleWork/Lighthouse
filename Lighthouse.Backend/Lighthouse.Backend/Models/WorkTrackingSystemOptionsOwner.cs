@@ -112,7 +112,7 @@ namespace Lighthouse.Backend.Models
         public bool UseNonNumericEstimation => EffectiveEstimation.UseNonNumericEstimation;
 
         [NotMapped]
-        public List<string> EstimationCategoryValues => [.. EffectiveEstimation.CategoryValues];
+        public IReadOnlyList<string> EstimationCategoryValues => EffectiveEstimation.CategoryValues;
 
         // The columns keep their old names so that renaming what the code reads costs no schema change.
         [Column(nameof(EstimationAdditionalFieldDefinitionId))]
