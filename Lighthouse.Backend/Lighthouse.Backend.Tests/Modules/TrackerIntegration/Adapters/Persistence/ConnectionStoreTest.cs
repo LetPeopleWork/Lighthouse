@@ -97,7 +97,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Persisten
             Assert.That(left, Is.EqualTo(set.Select(UnitPorts.ConnectionSets.Described)), "WHAT: removing an id nobody holds changed the stored connections. WHY: a remove for a connection that is already gone must be harmless. HOW: remove nothing when no row has the id.");
         }
 
-        /// <summary>L1: over any seeded set, updating some connections and removing others, then saving, leaves exactly the rows built from the seed.</summary>
+        /// <summary>Over any seeded set, updating some connections and removing others, then saving, leaves exactly the rows built from the seed.</summary>
         [Test]
         public async Task Updating_some_and_removing_the_others_of_any_stored_set_leaves_the_rows_built_from_the_seed()
         {
