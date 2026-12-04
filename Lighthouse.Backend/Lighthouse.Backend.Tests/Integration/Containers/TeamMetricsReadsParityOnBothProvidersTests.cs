@@ -100,23 +100,23 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         {
             yield return new ReadComparison($"done items of Team {teamId}",
                 DescribeItems(provider, repository => repository.DoneItemsOfTeam(teamId)),
-                DescribeItems(provider, repository => repository.GetAllByPredicate(i => i.TeamId == teamId && i.StateCategory == StateCategories.Done).ToList()));
+                DescribeItemsAsStored(provider, (context, _) => context.WorkItems.Include(item => item.Team).Where(i => i.TeamId == teamId && i.StateCategory == StateCategories.Done).ToList()));
 
             yield return new ReadComparison($"doing or done items of Team {teamId}, written doing first",
                 DescribeItems(provider, repository => repository.DoingOrDoneItemsOfTeam(teamId)),
-                DescribeItems(provider, repository => repository.GetAllByPredicate(i => i.TeamId == teamId && (i.StateCategory == StateCategories.Doing || i.StateCategory == StateCategories.Done)).ToList()));
+                DescribeItemsAsStored(provider, (context, _) => context.WorkItems.Include(item => item.Team).Where(i => i.TeamId == teamId && (i.StateCategory == StateCategories.Doing || i.StateCategory == StateCategories.Done)).ToList()));
 
             yield return new ReadComparison($"doing or done items of Team {teamId}, written done first",
                 DescribeItems(provider, repository => repository.DoingOrDoneItemsOfTeam(teamId)),
-                DescribeItems(provider, repository => repository.GetAllByPredicate(i => i.TeamId == teamId && (i.StateCategory == StateCategories.Done || i.StateCategory == StateCategories.Doing)).ToList()));
+                DescribeItemsAsStored(provider, (context, _) => context.WorkItems.Include(item => item.Team).Where(i => i.TeamId == teamId && (i.StateCategory == StateCategories.Done || i.StateCategory == StateCategories.Doing)).ToList()));
 
             yield return new ReadComparison($"to do or doing items of Team {teamId}",
                 DescribeItems(provider, repository => repository.ToDoOrDoingItemsOfTeam(teamId)),
-                DescribeItems(provider, repository => repository.GetAllByPredicate(i => i.TeamId == teamId && (i.StateCategory == StateCategories.ToDo || i.StateCategory == StateCategories.Doing)).ToList()));
+                DescribeItemsAsStored(provider, (context, _) => context.WorkItems.Include(item => item.Team).Where(i => i.TeamId == teamId && (i.StateCategory == StateCategories.ToDo || i.StateCategory == StateCategories.Doing)).ToList()));
 
             yield return new ReadComparison($"count of to do or doing items of Team {teamId}",
                 CountItems(provider, repository => repository.CountToDoOrDoingItemsOfTeam(teamId)),
-                CountItems(provider, repository => repository.GetAllByPredicate(i => i.TeamId == teamId && (i.StateCategory == StateCategories.Doing || i.StateCategory == StateCategories.ToDo)).Count()));
+                CountItemsAsStored(provider, context => context.WorkItems.Count(i => i.TeamId == teamId && (i.StateCategory == StateCategories.Doing || i.StateCategory == StateCategories.ToDo))));
 
             yield return new ReadComparison($"count of to do or doing items of Team {teamId} against the length of the to do or doing read",
                 CountItems(provider, repository => repository.CountToDoOrDoingItemsOfTeam(teamId)),
@@ -124,29 +124,32 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             yield return new ReadComparison($"all items of Team {teamId}",
                 DescribeItems(provider, repository => repository.ItemsOfTeam(teamId)),
-                DescribeItems(provider, repository => repository.GetAllByPredicate(item => item.TeamId == teamId).ToList()));
+                DescribeItemsAsStored(provider, (context, _) => context.WorkItems.Include(item => item.Team).Where(item => item.TeamId == teamId).ToList()));
 
             foreach (var onlyIn in EveryFeatureFilter)
             {
                 yield return new ReadComparison($"Features with real work for Team {teamId}, only in {onlyIn?.ToString() ?? "any state"}",
                     DescribeFeatures(provider, repository => repository.FeaturesWithRealWorkForTeam(teamId, onlyIn)),
-                    DescribeFeatures(provider, repository => repository.GetAllByPredicate(f =>
+                    DescribeFeaturesAsStored(provider, (context, repository) => repository.FeaturesWithIds([.. context.Features.Where(f =>
                         (onlyIn == null || f.StateCategory == onlyIn) &&
                         !f.IsUsingDefaultFeatureSize &&
-                        f.FeatureWork.Any(fw => fw.TeamId == teamId && fw.TotalWorkItems > 0)).ToList()));
+                        f.FeatureWork.Any(fw => fw.TeamId == teamId && fw.TotalWorkItems > 0)).Select(feature => feature.Id)])));
             }
         }
 
         private static ReadComparison TransitionsComparison(ServiceProvider provider, HashSet<int> itemIds)
             => new("transitions of the chosen items",
                 DescribeTransitions(provider, repository => repository.TransitionsOfWorkItems(itemIds)),
-                DescribeTransitions(provider, repository => repository.GetAllByPredicate(transition => itemIds.Contains(transition.WorkItemId)).ToList()));
+                DescribeTransitionsAsStored(provider, (context, _) => context.Set<WorkItemStateTransition>().Where(transition => itemIds.Contains(transition.WorkItemId)).ToList()));
 
         private static string DescribeItems(ServiceProvider provider, Func<WorkItemRepository, IReadOnlyList<WorkItem>> read)
+            => DescribeItemsAsStored(provider, (context, repository) => read(repository));
+
+        private static string DescribeItemsAsStored(ServiceProvider provider, Func<LighthouseAppContext, WorkItemRepository, IReadOnlyList<WorkItem>> read)
         {
             using var scope = provider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            var items = read(new WorkItemRepository(context, NullLogger<WorkItemRepository>.Instance));
+            var items = read(context, new WorkItemRepository(context, NullLogger<WorkItemRepository>.Instance));
 
             return string.Join("\n", items.Select(item =>
             {
@@ -157,27 +160,35 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         }
 
         private static string CountItems(ServiceProvider provider, Func<WorkItemRepository, int> count)
+            => CountItemsAsStored(provider, context => count(new WorkItemRepository(context, NullLogger<WorkItemRepository>.Instance)));
+
+        private static string CountItemsAsStored(ServiceProvider provider, Func<LighthouseAppContext, int> count)
         {
             using var scope = provider.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            return count(new WorkItemRepository(context, NullLogger<WorkItemRepository>.Instance)).ToString();
+            return count(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>()).ToString();
         }
 
         private static string DescribeTransitions(ServiceProvider provider, Func<WorkItemStateTransitionRepository, IReadOnlyList<WorkItemStateTransition>> read)
+            => DescribeTransitionsAsStored(provider, (context, repository) => read(repository));
+
+        private static string DescribeTransitionsAsStored(ServiceProvider provider, Func<LighthouseAppContext, WorkItemStateTransitionRepository, IReadOnlyList<WorkItemStateTransition>> read)
         {
             using var scope = provider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            var transitions = read(new WorkItemStateTransitionRepository(context, NullLogger<WorkItemStateTransitionRepository>.Instance));
+            var transitions = read(context, new WorkItemStateTransitionRepository(context, NullLogger<WorkItemStateTransitionRepository>.Instance));
 
             return string.Join("\n", transitions.Select(transition =>
                 $"{transition.Id} item {transition.WorkItemId} {transition.FromState}->{transition.ToState} {context.Entry(transition).State}"));
         }
 
         private static string DescribeFeatures(ServiceProvider provider, Func<FeatureRepository, IReadOnlyList<Feature>> read)
+            => DescribeFeaturesAsStored(provider, (context, repository) => read(repository));
+
+        private static string DescribeFeaturesAsStored(ServiceProvider provider, Func<LighthouseAppContext, FeatureRepository, IReadOnlyList<Feature>> read)
         {
             using var scope = provider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            var features = read(new FeatureRepository(context, FeatureOrderingTestHelper.FollowingTheTracker(), NullLogger<FeatureRepository>.Instance));
+            var features = read(context, new FeatureRepository(context, FeatureOrderingTestHelper.FollowingTheTracker(), NullLogger<FeatureRepository>.Instance));
 
             return string.Join("\n", features.Select(feature =>
             {

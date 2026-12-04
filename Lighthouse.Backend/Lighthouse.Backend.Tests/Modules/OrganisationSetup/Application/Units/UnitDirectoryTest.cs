@@ -3,6 +3,8 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Services.Implementation.Repositories;
+using Lighthouse.Backend.Tests.TestHelpers;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
@@ -11,8 +13,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
     [TestFixture]
     public class UnitDirectoryTest
     {
-        private readonly Mock<IRepository<Team>> teams = new();
-        private readonly Mock<IRepository<Portfolio>> portfolios = new();
+        private readonly Mock<TeamRepository> teams = UnitRepositoryDoubles.Teams();
+        private readonly Mock<PortfolioRepository> portfolios = UnitRepositoryDoubles.Portfolios();
 
         [SetUp]
         public void SetUp()

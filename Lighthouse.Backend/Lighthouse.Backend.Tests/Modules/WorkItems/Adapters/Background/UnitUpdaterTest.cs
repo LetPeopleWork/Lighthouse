@@ -5,6 +5,8 @@ using Lighthouse.Backend.Modules.WorkItems.Adapters.Background;
 using Lighthouse.Backend.Modules.WorkItems.Application.Refresh;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Services.Implementation.Repositories;
+using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
@@ -25,8 +27,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Background
 
         private Mock<IUnitRefreshSteps> leafSteps;
         private Mock<IUnitRefreshSteps> featureLevelSteps;
-        private Mock<IRepository<Team>> teams;
-        private Mock<IRepository<Portfolio>> portfolios;
+        private Mock<TeamRepository> teams;
+        private Mock<PortfolioRepository> portfolios;
         private Mock<IServiceScopeFactory> scopeFactory;
         private Mock<IDataFreshnessPolicy> freshness;
         private Mock<ILogger<UnitUpdater>> logger;
@@ -39,9 +41,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Background
             logger = new Mock<ILogger<UnitUpdater>>();
             leafSteps = StepsFor(LevelRole.Leaf);
             featureLevelSteps = StepsFor(LevelRole.FeatureLevel);
-            teams = new Mock<IRepository<Team>>();
+            teams = UnitRepositoryDoubles.Teams();
             teams.Setup(x => x.GetAll()).Returns([]);
-            portfolios = new Mock<IRepository<Portfolio>>();
+            portfolios = UnitRepositoryDoubles.Portfolios();
             portfolios.Setup(x => x.GetAll()).Returns([]);
 
             freshness = new Mock<IDataFreshnessPolicy>();

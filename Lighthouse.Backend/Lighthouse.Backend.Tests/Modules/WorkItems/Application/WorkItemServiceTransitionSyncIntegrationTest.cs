@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var transitionRepository = new WorkItemStateTransitionRepository(DatabaseContext, Mock.Of<ILogger<WorkItemStateTransitionRepository>>());
             var workItemRepository = new WorkItemRepository(DatabaseContext, Mock.Of<ILogger<WorkItemRepository>>());
 
-            var persistedItem = workItemRepository.GetByPredicate(wi => wi.ReferenceId == "5025");
+            var persistedItem = DatabaseContext.WorkItems.SingleOrDefault(wi => wi.ReferenceId == "5025");
             var persistedTransitions = transitionRepository.GetAll().ToList();
 
             using (Assert.EnterMultipleScope())

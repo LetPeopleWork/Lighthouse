@@ -3,6 +3,8 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Services.Implementation;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Services.Implementation.Repositories;
+using Lighthouse.Backend.Tests.TestHelpers;
 using Moq;
 using System.Linq.Expressions;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
@@ -11,14 +13,14 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
 {
     public class WorkTrackingSystemConnectionUsageTest
     {
-        private Mock<IRepository<Team>> teamRepositoryMock;
-        private Mock<IRepository<Portfolio>> portfolioRepositoryMock;
+        private Mock<TeamRepository> teamRepositoryMock;
+        private Mock<PortfolioRepository> portfolioRepositoryMock;
 
         [SetUp]
         public void Setup()
         {
-            teamRepositoryMock = new Mock<IRepository<Team>>();
-            portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
+            teamRepositoryMock = UnitRepositoryDoubles.Teams();
+            portfolioRepositoryMock = UnitRepositoryDoubles.Portfolios();
             WithTeams();
             WithPortfolios();
         }
@@ -112,8 +114,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
 
         private void WithThesePortfolios(params Portfolio[] portfolios)
         {
-            portfolioRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Portfolio, bool>>>()))
-                .Returns((Expression<Func<Portfolio, bool>> predicate) => portfolios.AsQueryable().Where(predicate));
+            portfolioRepositoryMock.AnswersUnitReadsFrom(() => portfolios);
         }
 
         [Test]
@@ -143,22 +144,19 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
 
         private void WithTheseTeams(params Team[] teams)
         {
-            teamRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Team, bool>>>()))
-                .Returns((Expression<Func<Team, bool>> predicate) => teams.AsQueryable().Where(predicate));
+            teamRepositoryMock.AnswersUnitReadsFrom(() => teams);
         }
 
         private void WithTeams(params int[] connectionIds)
         {
             var teams = connectionIds.Select(id => new Team { WorkTrackingSystemConnectionId = id }).ToList();
-            teamRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Team, bool>>>()))
-                .Returns((Expression<Func<Team, bool>> predicate) => teams.AsQueryable().Where(predicate));
+            teamRepositoryMock.AnswersUnitReadsFrom(() => teams);
         }
 
         private void WithPortfolios(params int[] connectionIds)
         {
             var portfolios = connectionIds.Select(id => new Portfolio { WorkTrackingSystemConnectionId = id }).ToList();
-            portfolioRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Portfolio, bool>>>()))
-                .Returns((Expression<Func<Portfolio, bool>> predicate) => portfolios.AsQueryable().Where(predicate));
+            portfolioRepositoryMock.AnswersUnitReadsFrom(() => portfolios);
         }
 
         private WorkTrackingSystemConnectionUsage CreateSubject()

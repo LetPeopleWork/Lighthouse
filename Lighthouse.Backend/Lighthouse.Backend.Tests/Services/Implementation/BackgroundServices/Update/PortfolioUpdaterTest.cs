@@ -18,6 +18,7 @@ using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Update;
+using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.Modules.WorkItems.Application;
 using Microsoft.Extensions.Logging;
@@ -53,7 +54,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
         private static readonly string[] TheOrderOneRefreshGoesIn = ["fetched", "synced", "saved", "forecast asked for"];
 
-        private Mock<IRepository<Portfolio>> projectRepoMock;
+        private Mock<PortfolioRepository> projectRepoMock;
         private Mock<IAppSettingService> appSettingServiceMock;
         private Mock<IWorkItemService> workItemServiceMock;
         private Mock<IForecastService> forecastServiceMock;
@@ -69,7 +70,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
         private Mock<ICryptoService> cryptoServiceMock;
         private Mock<ILogger<PortfolioUpdater>> loggerMock;
 
-        private Mock<IRepository<Team>> teamRepoMock;
+        private Mock<TeamRepository> teamRepoMock;
         private Mock<ITeamDataService> teamDataServiceMock;
         private Mock<ILogger<TeamUpdater>> teamLoggerMock;
 
@@ -82,7 +83,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
         [SetUp]
         public void SetUp()
         {
-            projectRepoMock = new Mock<IRepository<Portfolio>>();
+            projectRepoMock = UnitRepositoryDoubles.Portfolios();
             appSettingServiceMock = new Mock<IAppSettingService>();
             forecastServiceMock = new Mock<IForecastService>();
             workItemServiceMock = new Mock<IWorkItemService>();
@@ -106,7 +107,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             forecastUpdaterMock = new Mock<IForecastUpdater>();
             loggerMock = new Mock<ILogger<PortfolioUpdater>>();
             teamLoggerMock = new Mock<ILogger<TeamUpdater>>();
-            teamRepoMock = new Mock<IRepository<Team>>();
+            teamRepoMock = UnitRepositoryDoubles.Teams();
             teamDataServiceMock = new Mock<ITeamDataService>();
             teamRepoMock.Setup(x => x.GetAll()).Returns([]);
 
@@ -124,9 +125,9 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                 .Returns(Task.CompletedTask);
 
             SetupServiceProviderMock(cryptoServiceMock.Object);
-            SetupServiceProviderMock(teamRepoMock.Object);
+            SetupServiceProviderMock<IRepository<Team>>(teamRepoMock.Object);
             SetupServiceProviderMock(teamDataServiceMock.Object);
-            SetupServiceProviderMock(projectRepoMock.Object);
+            SetupServiceProviderMock<IRepository<Portfolio>>(projectRepoMock.Object);
             SetupServiceProviderMock<IUnitReader>(new UnitReader(teamRepoMock.Object, projectRepoMock.Object));
             SetupServiceProviderMock(appSettingServiceMock.Object);
             SetupServiceProviderMock(forecastServiceMock.Object);

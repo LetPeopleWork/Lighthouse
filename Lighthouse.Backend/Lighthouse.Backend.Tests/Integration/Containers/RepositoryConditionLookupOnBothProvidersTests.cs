@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         {
             await using var instance = await GivenSixBlockedCountSnapshotsFiveTransitionsAndThreeFeatures(database);
 
-            var found = instance.Snapshots.GetByPredicate(snapshot => snapshot.OwnerId == 2);
+            var found = instance.Snapshots.OneMatching(snapshot => snapshot.OwnerId == 2);
 
             using (Assert.EnterMultipleScope())
             {
@@ -63,7 +63,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         {
             await using var instance = await GivenSixBlockedCountSnapshotsFiveTransitionsAndThreeFeatures(database);
 
-            var found = instance.Features.GetByPredicate(feature => feature.ReferenceId == "SEARCH-1");
+            var found = instance.Features.FeatureWithReferenceId("SEARCH-1");
 
             using (Assert.EnterMultipleScope())
             {
@@ -84,7 +84,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             var workItem = instance.WorkItems.WithOneTransition;
 
-            var exists = instance.Transitions.Exists(transition => transition.WorkItemId == workItem);
+            var exists = instance.Transitions.AnyMatching(transition => transition.WorkItemId == workItem);
 
             using (Assert.EnterMultipleScope())
             {
@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             var workItem = instance.WorkItems.WithNone;
 
-            var exists = instance.Transitions.Exists(transition => transition.WorkItemId == workItem);
+            var exists = instance.Transitions.AnyMatching(transition => transition.WorkItemId == workItem);
 
             Assert.That(exists, Is.False, $"On {database}, no blocked transition exists for a work item that was never blocked but the answer was true. Answer false when no row matches.");
         }
@@ -111,7 +111,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         {
             await using var instance = await GivenSixBlockedCountSnapshotsFiveTransitionsAndThreeFeatures(database);
 
-            var found = instance.Snapshots.GetByPredicate(snapshot => snapshot.OwnerId == 99);
+            var found = instance.Snapshots.OneMatching(snapshot => snapshot.OwnerId == 99);
 
             Assert.That(found, Is.Null, $"On {database}, a lookup for owner 99, which no snapshot has, returned a row. A caller would treat it as the snapshot. Return null when no row matches.");
         }
@@ -121,7 +121,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         {
             await using var instance = await GivenSixBlockedCountSnapshotsFiveTransitionsAndThreeFeatures(database);
 
-            var lookup = () => instance.Snapshots.GetByPredicate(snapshot => snapshot.OwnerId == 3);
+            var lookup = () => instance.Snapshots.OneMatching(snapshot => snapshot.OwnerId == 3);
 
             Assert.That(lookup, Throws.TypeOf<InvalidOperationException>(), $"On {database}, a condition met by the Team snapshot and the Portfolio snapshot of owner 3 did not throw InvalidOperationException. A lookup of one row must refuse when two match instead of picking one.");
         }
@@ -133,7 +133,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             var workItem = instance.WorkItems.WithTwoTransitions;
 
-            var question = () => instance.Transitions.Exists(transition => transition.WorkItemId == workItem);
+            var question = () => instance.Transitions.AnyMatching(transition => transition.WorkItemId == workItem);
 
             Assert.That(question, Throws.TypeOf<InvalidOperationException>(), $"On {database}, a condition met by two blocked transitions of one work item did not throw InvalidOperationException. The question must refuse when two rows match instead of answering true.");
         }
@@ -143,7 +143,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         {
             await using var instance = await GivenSixBlockedCountSnapshotsFiveTransitionsAndThreeFeatures(database);
 
-            var lookup = () => instance.Snapshots.GetByPredicate(snapshot => OwnerRuleHolds(snapshot.OwnerId));
+            var lookup = () => instance.Snapshots.OneMatching(snapshot => OwnerRuleHolds(snapshot.OwnerId));
 
             Assert.That(lookup, Throws.TypeOf<InvalidOperationException>(), $"On {database}, a condition that calls a method the database cannot run did not throw InvalidOperationException. It was answered by reading the whole table and filtering in memory. Send the condition to the database so an untranslatable one is refused.");
         }
@@ -153,10 +153,10 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         {
             await using var instance = await GivenSixBlockedCountSnapshotsFiveTransitionsAndThreeFeatures(database);
             var workItem = instance.WorkItems.WithOneTransition;
-            var open = instance.Transitions.GetByPredicate(transition => transition.WorkItemId == workItem && transition.LeftAt == null)!;
+            var open = instance.Transitions.OneMatching(transition => transition.WorkItemId == workItem && transition.LeftAt == null)!;
             open.LeftAt = new DateTime(2026, 11, 25, 9, 0, 0, DateTimeKind.Utc);
 
-            var again = instance.Transitions.GetByPredicate(transition => transition.WorkItemId == workItem && transition.LeftAt == null);
+            var again = instance.Transitions.OneMatching(transition => transition.WorkItemId == workItem && transition.LeftAt == null);
 
             Assert.That(again?.Id, Is.EqualTo(open.Id), $"On {database}, after an edit that was not saved, the lookup for the open transition did not return it. The database still holds it as open, so the lookup must answer from what is stored, not from the unsaved edit. Filter in the database.");
         }
@@ -168,7 +168,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         {
             await using var instance = await GivenSixBlockedCountSnapshotsFiveTransitionsAndThreeFeatures(database);
 
-            var found = instance.Snapshots.GetAllByPredicate(snapshot => snapshot.OwnerId == 2).ToList();
+            var found = instance.Snapshots.AllMatching(snapshot => snapshot.OwnerId == 2);
 
             using (Assert.EnterMultipleScope())
             {
@@ -323,16 +323,16 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 this.databaseFile = databaseFile;
                 scope = provider.CreateScope();
                 context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                Snapshots = new BlockedCountSnapshotRepository(context, NullLogger<BlockedCountSnapshotRepository>.Instance);
-                Transitions = new WorkItemBlockedTransitionRepository(context, NullLogger<WorkItemBlockedTransitionRepository>.Instance);
+                Snapshots = new ConditionReadingRepository<BlockedCountSnapshot>(context, database => database.Set<BlockedCountSnapshot>());
+                Transitions = new ConditionReadingRepository<WorkItemBlockedTransition>(context, database => database.Set<WorkItemBlockedTransition>());
                 Features = new FeatureRepository(context, FeatureOrderingTestHelper.FollowingTheTracker(), NullLogger<FeatureRepository>.Instance);
             }
 
             public WorkItemsWithBlockedTransitions WorkItems { get; }
 
-            public BlockedCountSnapshotRepository Snapshots { get; }
+            public ConditionReadingRepository<BlockedCountSnapshot> Snapshots { get; }
 
-            public WorkItemBlockedTransitionRepository Transitions { get; }
+            public ConditionReadingRepository<WorkItemBlockedTransition> Transitions { get; }
 
             public FeatureRepository Features { get; }
 

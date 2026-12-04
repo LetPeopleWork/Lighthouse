@@ -141,7 +141,9 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
             services.AddSingleton<Cache<string, object>>();
             services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
 
-            services.AddScoped<IRepository<Team>, TeamRepository>();
+            services.AddScoped<TeamRepository>();
+
+            services.AddScoped<IRepository<Team>>(provider => provider.GetRequiredService<TeamRepository>());
             services.AddScoped<IWorkItemRepository, WorkItemRepository>();
             services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();
             services.AddScoped<IFeatureRepository, FeatureRepository>();
@@ -184,7 +186,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
                 RealityCheckForecastScript.SimulatedRunsWhenTheEngineRuns,
                 ForecastSimulationLimits.Default.MostDaysOneSimulatedRunMayCover));
             services.AddSingleton<ForecastSimulation>();
-            services.AddScoped<IPortfolioRepository, PortfolioRepository>();
+            services.AddScoped<PortfolioRepository>();
+            services.AddScoped<IPortfolioRepository>(provider => provider.GetRequiredService<PortfolioRepository>());
             services.AddScoped<IDependencyHonourPolicy, DependencyHonourPolicy>();
             services.AddScoped<IDependencyDecision, DependencyDecision>();
             services.AddScoped<IWhatTheForecastWaitsFor, WhatTheForecastWaitsFor>();

@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         {
             var subject = await GivenTheLadderFixture();
 
-            var matching = subject.GetAllByPredicate(feature => feature.Type == "Feature").ToList();
+            var matching = subject.FeaturesWithIds([.. DatabaseContext.Features.Where(feature => feature.Type == "Feature").Select(feature => feature.Id)]).ToList();
 
             using (Assert.EnterMultipleScope())
             {

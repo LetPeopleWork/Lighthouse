@@ -10,6 +10,8 @@ using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Services.Implementation.Repositories;
+using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
@@ -27,8 +29,8 @@ namespace Lighthouse.Backend.Tests.API
     {
         private Mock<IConnectionReader> connectionReaderMock;
         private Mock<IConnectionStore> connectionStoreMock;
-        private Mock<IRepository<Team>> teamRepositoryMock;
-        private Mock<IRepository<Portfolio>> portfolioRepositoryMock;
+        private Mock<TeamRepository> teamRepositoryMock;
+        private Mock<PortfolioRepository> portfolioRepositoryMock;
         private Mock<ILicenseService> licenseServiceMock;
         private Mock<IWorkTrackingConnectorFactory> workTrackingConnectorFactoryMock;
         private Mock<IDomainEventDispatcher> domainEventDispatcherMock;
@@ -44,8 +46,8 @@ namespace Lighthouse.Backend.Tests.API
         {
             connectionReaderMock = new Mock<IConnectionReader>();
             connectionStoreMock = new Mock<IConnectionStore>();
-            teamRepositoryMock = new Mock<IRepository<Team>>();
-            portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
+            teamRepositoryMock = UnitRepositoryDoubles.Teams();
+            portfolioRepositoryMock = UnitRepositoryDoubles.Portfolios();
             licenseServiceMock = new Mock<ILicenseService>();
             domainEventDispatcherMock = new Mock<IDomainEventDispatcher>();
 
@@ -222,8 +224,8 @@ namespace Lighthouse.Backend.Tests.API
         public async Task DeleteWorkTrackingSystemConnection_ReferencedByTeam_ReturnsConflictAsync()
         {
             connectionReaderMock.Setup(x => x.Exists(12)).Returns(true);
-            teamRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Team, bool>>>())).Returns(new[] { new Team() }.AsQueryable());
-            portfolioRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Portfolio, bool>>>())).Returns(Array.Empty<Portfolio>().AsQueryable());
+            teamRepositoryMock.AnswersUnitReadsFrom(() => new[] { new Team { WorkTrackingSystemConnectionId = 12 } });
+            portfolioRepositoryMock.AnswersUnitReadsFrom(() => Array.Empty<Portfolio>());
 
             var subject = CreateSubject();
 
@@ -244,8 +246,8 @@ namespace Lighthouse.Backend.Tests.API
         public async Task DeleteWorkTrackingSystemConnection_ReferencedByPortfolio_ReturnsConflictAsync()
         {
             connectionReaderMock.Setup(x => x.Exists(12)).Returns(true);
-            teamRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Team, bool>>>())).Returns(Array.Empty<Team>().AsQueryable());
-            portfolioRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Portfolio, bool>>>())).Returns(new[] { new Portfolio() }.AsQueryable());
+            teamRepositoryMock.AnswersUnitReadsFrom(() => Array.Empty<Team>());
+            portfolioRepositoryMock.AnswersUnitReadsFrom(() => new[] { new Portfolio { WorkTrackingSystemConnectionId = 12 } });
 
             var subject = CreateSubject();
 

@@ -1,5 +1,4 @@
 using System.Reflection;
-using System.Text.RegularExpressions;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.Architecture.RatchetFixtures;
@@ -8,29 +7,23 @@ using Mono.Cecil;
 namespace Lighthouse.Backend.Tests.Architecture
 {
     /// <summary>
-    /// Two leaks of the persistence layer are held where they are today, by name, and may only shrink:
-    /// code outside the repositories folder that asks a repository for a query to build on, and
+    /// A leak of the persistence layer is held where it is today, by name, and may only shrink:
     /// driving-adapter types that depend on a repository. A list that held only a count would let one
-    /// offender leave and another arrive unseen, so each list names its entries and is compared in both
+    /// offender leave and another arrive unseen, so the list names its entries and is compared in both
     /// directions: a newcomer fails, and an entry that no longer offends fails until it is deleted.
     ///
     /// The comparison is a small pure step, driven here with made-up lists, because the two failure
-    /// directions cannot be shown on the real code without breaking it.
+    /// directions cannot be shown on the real code without breaking it. Asking a repository for a
+    /// condition needs no list: the condition members are protected, so such a call does not compile.
     /// </summary>
     [TestFixture]
     [Category("stories-6367-6369")]
     [Category("slice-s05a")]
-    public partial class RepositoryLeakRatchetArchUnitTest
+    public class RepositoryLeakRatchetArchUnitTest
     {
         private const string ApiNamespace = @"^Lighthouse\.Backend\.API(\.|$)";
 
         private const string FixtureNamespace = @"^Lighthouse\.Backend\.Tests\.Architecture\.RatchetFixtures$";
-
-        /// <summary>
-        /// Files outside the repositories folder that call GetAllByPredicate today. Delete an entry when
-        /// its file stops calling; never add one.
-        /// </summary>
-        private static readonly string[] FilesThatCallGetAllByPredicate = [];
 
         /// <summary>
         /// Driving-adapter types that depend on a repository today. Delete an entry when its type stops
@@ -51,13 +44,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.API.TeamsController",
         ];
 
-        private static readonly string[] TheOneCallSite = ["Services/Implementation/Somewhere.cs:5"];
-
-        private static readonly string[] TheLinkyCallSite = ["Services/Implementation/Linky.cs:5"];
-
-        private static readonly string[] TheQuotedCallSite = ["Services/Implementation/Quoted.cs:5"];
-
-        private static readonly string[] TheWrappedCallSite = ["Services/Implementation/Wrapped.cs:7"];
 
         private static readonly Lazy<ModuleDefinition> FixtureModule = new(() => IlDependencies.ReadModule(typeof(ConstructorDependent).Assembly));
 
@@ -75,21 +61,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         // ---- The real code: the lists equal what was verified when they were written ----
-
-        [Test]
-        public void GetAllByPredicate_IsCalledOnlyFromTheFilesOnTheList()
-        {
-            Assert.That(FilesThatCallGetAllByPredicate, Has.Length.EqualTo(0).And.Unique);
-
-            var callers = GetAllByPredicateCallSites(ProductionSource.Files())
-                .Select(site => site[..site.LastIndexOf(':')])
-                .Distinct();
-
-            InlineBaseline.AssertMatches(
-                callers,
-                FilesThatCallGetAllByPredicate,
-                "A repository query belongs inside the repositories folder: add a method to the repository instead of calling GetAllByPredicate from here.");
-        }
 
         [Test]
         public void TheApi_DependsOnARepositoryOnlyInTheTypesOnTheList()
@@ -150,88 +121,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         public void NothingOffendingAgainstAnEmptyList_Passes()
         {
             Assert.DoesNotThrow(() => InlineBaseline.AssertMatches([], [], "hint"));
-        }
-
-        // ---- The source scan for GetAllByPredicate callers ----
-
-        [Test]
-        public void ACallInCode_IsReportedWithItsFileAndLine()
-        {
-            var source = new ProductionSourceFile(
-                "Services/Implementation/Somewhere.cs",
-                "class Somewhere\n{\n    void Run()\n    {\n        var all = teams.GetAllByPredicate(t => t.Id == 1);\n    }\n}");
-
-            Assert.That(GetAllByPredicateCallSites([source]), Is.EqualTo(TheOneCallSite));
-        }
-
-        [Test]
-        public void AMentionInALineComment_IsNotACall()
-        {
-            var source = new ProductionSourceFile(
-                "Services/Implementation/Chatty.cs",
-                "class Chatty\n{\n    // do not call teams.GetAllByPredicate(t => true) from here\n}");
-
-            Assert.That(GetAllByPredicateCallSites([source]), Is.Empty);
-        }
-
-        [Test]
-        public void AMentionInABlockComment_IsNotACall()
-        {
-            var source = new ProductionSourceFile(
-                "Services/Implementation/Chatty.cs",
-                "class Chatty\n{\n    /* teams.GetAllByPredicate(t => true)\n       is what this used to do */\n}");
-
-            Assert.That(GetAllByPredicateCallSites([source]), Is.Empty);
-        }
-
-        [Test]
-        public void ASlashPairInsideAStringLiteral_DoesNotHideACallOnTheSameLine()
-        {
-            var source = new ProductionSourceFile(
-                "Services/Implementation/Linky.cs",
-                "class Linky\n{\n    void Run()\n    {\n        var all = Open(\"http://example.com/*docs*/\").GetAllByPredicate(t => t.Id == 1);\n    }\n}");
-
-            Assert.That(GetAllByPredicateCallSites([source]), Is.EqualTo(TheLinkyCallSite));
-        }
-
-        [Test]
-        public void AnEscapedQuoteBeforeASlashPairInsideAString_DoesNotHideACallOnTheSameLine()
-        {
-            var source = new ProductionSourceFile(
-                "Services/Implementation/Quoted.cs",
-                "class Quoted\n{\n    void Run()\n    {\n        var all = Say(\"she said \\\" // still the string\").GetAllByPredicate(t => t.Id == 1);\n    }\n}");
-
-            Assert.That(GetAllByPredicateCallSites([source]), Is.EqualTo(TheQuotedCallSite));
-        }
-
-        [Test]
-        public void ACallWrittenOnTheLineAfterItsReceiver_IsReportedAtTheCallsLine()
-        {
-            var source = new ProductionSourceFile(
-                "Services/Implementation/Wrapped.cs",
-                "class Wrapped\n{\n    // GetAllByPredicate (not GetByPredicate) so the query stays lazy\n    void Run()\n    {\n        var all = teams\n            .GetAllByPredicate(t => t.Id == 1);\n    }\n}");
-
-            Assert.That(GetAllByPredicateCallSites([source]), Is.EqualTo(TheWrappedCallSite));
-        }
-
-        [Test]
-        public void TheDeclarationOnTheRepositoryContract_IsNotACall()
-        {
-            var source = new ProductionSourceFile(
-                "Services/Interfaces/Repositories/IRepository.cs",
-                "interface IRepository<T>\n{\n    IQueryable<T> GetAllByPredicate(Expression<Func<T, bool>> predicate);\n}");
-
-            Assert.That(GetAllByPredicateCallSites([source]), Is.Empty);
-        }
-
-        [Test]
-        public void ACallInsideTheRepositoriesFolder_IsAllowed()
-        {
-            var source = new ProductionSourceFile(
-                RepositoryRecognition.RepositoriesFolder + "TeamRepository.cs",
-                "class TeamRepository\n{\n    void Run() => GetAllByPredicate(t => t.Id == 1);\n}");
-
-            Assert.That(GetAllByPredicateCallSites([source]), Is.Empty);
         }
 
         // ---- The repository dependency rule, read from the compiled types ----
@@ -316,23 +205,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         // ---- The two scans the comparison is fed from ----
-
-        // A call is the name reached through a member access, so the declaration on the repository
-        // contract (no dot in front of it) never matches. The pattern may span a line break between the
-        // dot and the name; the line reported is the one the name is on.
-        [GeneratedRegex(@"\.\s*GetAllByPredicate\s*(<[^>]*>)?\s*\(")]
-        private static partial Regex GetAllByPredicateCall();
-
-        private static List<string> GetAllByPredicateCallSites(IEnumerable<ProductionSourceFile> sources)
-            => sources
-                .Where(file => !RepositoryRecognition.IsInRepositoriesFolder(file.RelativePath))
-                .SelectMany(file => CallLines(file.RelativePath, ProductionSource.WithoutComments(file.Source)))
-                .ToList();
-
-        private static IEnumerable<string> CallLines(string path, string code)
-            => GetAllByPredicateCall().Matches(code)
-                .Select(match => code.IndexOf("GetAllByPredicate", match.Index, StringComparison.Ordinal))
-                .Select(nameIndex => $"{path}:{code.AsSpan(0, nameIndex).Count('\n') + 1}");
 
         // Read from the compiled IL rather than from ArchUnitNET's dependency graph: in a Release build,
         // which is what CI tests, ArchUnitNET loses a repository used only inside an async method.

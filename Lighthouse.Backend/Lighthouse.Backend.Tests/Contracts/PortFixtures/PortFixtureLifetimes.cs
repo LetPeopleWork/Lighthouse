@@ -44,7 +44,9 @@ namespace Lighthouse.Backend.Tests.Contracts.PortFixtures
         // host's lifetime, next to its target with the host's lifetime.
         private static readonly Dictionary<Type, Type> ForwardersAndTheirTargets = new Dictionary<Type, Type>
         {
-            [typeof(IRepository<Portfolio>)] = typeof(IPortfolioRepository),
+            [typeof(IRepository<Team>)] = typeof(TeamRepository),
+            [typeof(IRepository<Portfolio>)] = typeof(PortfolioRepository),
+            [typeof(IPortfolioRepository)] = typeof(PortfolioRepository),
             [typeof(IReportReader)] = typeof(ReportRepository),
             [typeof(IReportWriter)] = typeof(ReportRepository),
             [typeof(IReportNoteStore)] = typeof(ReportRepository),

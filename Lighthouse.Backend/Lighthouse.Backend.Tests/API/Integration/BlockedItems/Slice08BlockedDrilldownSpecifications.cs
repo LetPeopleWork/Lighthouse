@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Data;
 using System.Net;
 using System.Text.Json;
 using Lighthouse.Backend.Models;
@@ -36,7 +37,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             var sp = scope.ServiceProvider;
 
             var workItemRepository = sp.GetRequiredService<IWorkItemRepository>();
-            var item = workItemRepository.GetByPredicate(w => w.TeamId == team.TeamId && w.ReferenceId == referenceId)
+            var item = sp.GetRequiredService<LighthouseAppContext>().WorkItems.SingleOrDefault(w => w.TeamId == team.TeamId && w.ReferenceId == referenceId)
                 ?? throw new InvalidOperationException($"Seeded work item {referenceId} not found");
 
             var transitionRepository = sp.GetRequiredService<IWorkItemBlockedTransitionRepository>();
@@ -186,7 +187,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
 
             var workItemRepository = sp.GetRequiredService<IWorkItemRepository>();
             var teamWorkItemIds = workItemRepository
-                .GetAllByPredicate(w => w.TeamId == team.TeamId)
+                .ItemsOfTeam(team.TeamId)
                 .Select(w => w.Id)
                 .ToHashSet();
 
@@ -204,8 +205,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
         private int SnapshotCountAt(SeededTeam team, DateOnly date)
         {
             using var scope = Factory.Services.CreateScope();
-            var repo = scope.ServiceProvider.GetRequiredService<IBlockedCountSnapshotRepository>();
-            var snapshot = repo.GetByPredicate(s =>
+            var repo = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Set<BlockedCountSnapshot>();
+            var snapshot = repo.SingleOrDefault(s =>
                     s.OwnerId == team.TeamId && s.OwnerType == OwnerType.Team && s.RecordedAt == date)
                 ?? throw new InvalidOperationException($"No BlockedCountSnapshot seeded for {date:yyyy-MM-dd}");
             return snapshot.BlockedCount;

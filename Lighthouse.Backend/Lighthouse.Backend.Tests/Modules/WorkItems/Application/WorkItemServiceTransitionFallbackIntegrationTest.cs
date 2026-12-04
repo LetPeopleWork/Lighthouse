@@ -174,7 +174,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         private WorkItem? LoadWorkItem(string referenceId)
         {
             var workItemRepository = new WorkItemRepository(DatabaseContext, Mock.Of<ILogger<WorkItemRepository>>());
-            return workItemRepository.GetByPredicate(wi => wi.ReferenceId == referenceId);
+            return DatabaseContext.WorkItems.SingleOrDefault(wi => wi.ReferenceId == referenceId);
         }
 
         private List<WorkItemStateTransition> LoadTransitions()

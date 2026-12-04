@@ -205,8 +205,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             using var harness = new ServicePortHarness(services =>
             {
-                services.AddScoped<IRepository<Team>, TeamRepository>();
-                services.AddScoped<IRepository<Portfolio>, PortfolioRepository>();
+                services.AddScoped<TeamRepository>();
+                services.AddScoped<IRepository<Team>>(provider => provider.GetRequiredService<TeamRepository>());
+                services.AddScoped<PortfolioRepository>();
+                services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<PortfolioRepository>());
                 services.AddScoped<IReportOwnerLookup, ReportOwnerLookup>();
                 services.AddScoped<IUnitReader, UnitReader>();
                 services.AddScoped<IBlockedCountSnapshotRepository, BlockedCountSnapshotRepository>();

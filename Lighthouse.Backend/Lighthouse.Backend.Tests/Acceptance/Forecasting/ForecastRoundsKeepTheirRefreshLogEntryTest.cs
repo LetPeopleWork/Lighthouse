@@ -314,9 +314,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             services.AddSingleton<IForecastUpdater, ForecastUpdater>();
             services.AddScoped(_ => forecast.Object);
             services.AddScoped<IWriteBackCollector, NothingToWriteBack>();
-            services.AddScoped<IPortfolioRepository, PortfolioRepository>();
-            services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<IPortfolioRepository>());
-            services.AddScoped<IRepository<Team>, TeamRepository>();
+            services.AddScoped<PortfolioRepository>();
+            services.AddScoped<IPortfolioRepository>(provider => provider.GetRequiredService<PortfolioRepository>());
+            services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<PortfolioRepository>());
+            services.AddScoped<TeamRepository>();
+            services.AddScoped<IRepository<Team>>(provider => provider.GetRequiredService<TeamRepository>());
             services.AddScoped<IUnitReader, UnitReader>();
             services.AddScoped<IUnitStore, UnitStore>();
             services.AddScoped<IFeatureRepository, FeatureRepository>();

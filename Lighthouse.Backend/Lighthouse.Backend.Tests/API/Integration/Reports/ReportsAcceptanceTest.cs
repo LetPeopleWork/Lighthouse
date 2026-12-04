@@ -381,7 +381,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
         {
             using var scope = Factory.Services.CreateScope();
             var workItems = scope.ServiceProvider.GetRequiredService<IWorkItemRepository>();
-            var item = workItems.GetByPredicate(candidate => candidate.ReferenceId == referenceId)
+            var item = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().WorkItems.SingleOrDefault(candidate => candidate.ReferenceId == referenceId)
                 ?? throw new InvalidOperationException($"{referenceId} was not seeded");
 
             workItems.Remove(item.Id);

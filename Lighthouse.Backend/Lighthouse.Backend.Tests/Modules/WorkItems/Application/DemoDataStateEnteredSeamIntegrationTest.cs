@@ -173,7 +173,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         {
             var workItemRepository = new WorkItemRepository(DatabaseContext, Mock.Of<ILogger<WorkItemRepository>>());
             return workItemRepository
-                .GetAllByPredicate(wi => wi.TeamId == team.Id && wi.StateCategory == StateCategories.Doing)
+                .ItemsOfTeam(team.Id).Where(wi => wi.StateCategory == StateCategories.Doing)
                 .ToList();
         }
 

@@ -935,8 +935,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         {
             using var scope = factory.Services.CreateScope();
             var workItemRepository = scope.ServiceProvider.GetRequiredService<IWorkItemRepository>();
-            return workItemRepository.GetAllByPredicate(wi => wi.TeamId == teamId
-                    && (wi.ReferenceId == "DONE-1" || wi.ReferenceId == "DONE-2"))
+            return workItemRepository.ItemsOfTeam(teamId).Where(wi => (wi.ReferenceId == "DONE-1" || wi.ReferenceId == "DONE-2"))
                 .Select(wi => wi.Id)
                 .ToList();
         }

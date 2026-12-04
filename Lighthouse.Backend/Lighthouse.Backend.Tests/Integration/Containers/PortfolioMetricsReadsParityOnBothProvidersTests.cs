@@ -97,61 +97,67 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         {
             yield return new ReadComparison($"done Features of Portfolio {portfolioId}",
                 DescribeFeatures(provider, repository => repository.DoneFeaturesOfPortfolio(portfolioId)),
-                DescribeFeatures(provider, repository => repository.GetAllByPredicate(f =>
+                DescribeFeaturesAsStored(provider, (context, repository) => repository.FeaturesWithIds([.. context.Features.Where(f =>
                     f.Portfolios.Any(p => p.Id == portfolioId) &&
-                    f.StateCategory == StateCategories.Done).ToList()));
+                    f.StateCategory == StateCategories.Done).Select(feature => feature.Id)])));
 
             yield return new ReadComparison($"doing or done Features of Portfolio {portfolioId}, written doing first",
                 DescribeFeatures(provider, repository => repository.DoingOrDoneFeaturesOfPortfolio(portfolioId)),
-                DescribeFeatures(provider, repository => repository.GetAllByPredicate(f =>
+                DescribeFeaturesAsStored(provider, (context, repository) => repository.FeaturesWithIds([.. context.Features.Where(f =>
                     f.Portfolios.Any(p => p.Id == portfolioId) &&
-                    (f.StateCategory == StateCategories.Doing || f.StateCategory == StateCategories.Done)).ToList()));
+                    (f.StateCategory == StateCategories.Doing || f.StateCategory == StateCategories.Done)).Select(feature => feature.Id)])));
 
             yield return new ReadComparison($"doing or done Features of Portfolio {portfolioId}, written done first",
                 DescribeFeatures(provider, repository => repository.DoingOrDoneFeaturesOfPortfolio(portfolioId)),
-                DescribeFeatures(provider, repository => repository.GetAllByPredicate(f =>
+                DescribeFeaturesAsStored(provider, (context, repository) => repository.FeaturesWithIds([.. context.Features.Where(f =>
                     f.Portfolios.Any(p => p.Id == portfolioId) &&
-                    (f.StateCategory == StateCategories.Done || f.StateCategory == StateCategories.Doing)).ToList()));
+                    (f.StateCategory == StateCategories.Done || f.StateCategory == StateCategories.Doing)).Select(feature => feature.Id)])));
 
             yield return new ReadComparison($"to do or doing Features of Portfolio {portfolioId}",
                 DescribeFeatures(provider, repository => repository.ToDoOrDoingFeaturesOfPortfolio(portfolioId)),
-                DescribeFeatures(provider, repository => repository.GetAllByPredicate(f =>
+                DescribeFeaturesAsStored(provider, (context, repository) => repository.FeaturesWithIds([.. context.Features.Where(f =>
                     f.Portfolios.Any(p => p.Id == portfolioId) &&
-                    (f.StateCategory == StateCategories.ToDo || f.StateCategory == StateCategories.Doing)).ToList()));
+                    (f.StateCategory == StateCategories.ToDo || f.StateCategory == StateCategories.Doing)).Select(feature => feature.Id)])));
 
             yield return new ReadComparison($"to do, doing or done Features of Portfolio {portfolioId}",
                 DescribeFeatures(provider, repository => repository.ToDoDoingOrDoneFeaturesOfPortfolio(portfolioId)),
-                DescribeFeatures(provider, repository => repository.GetAllByPredicate(f =>
+                DescribeFeaturesAsStored(provider, (context, repository) => repository.FeaturesWithIds([.. context.Features.Where(f =>
                     f.Portfolios.Any(p => p.Id == portfolioId) &&
                     (f.StateCategory == StateCategories.Done ||
                      f.StateCategory == StateCategories.ToDo ||
-                     f.StateCategory == StateCategories.Doing)).ToList()));
+                     f.StateCategory == StateCategories.Doing)).Select(feature => feature.Id)])));
 
             yield return new ReadComparison($"every Feature of Portfolio {portfolioId}",
                 DescribeFeatures(provider, repository => repository.EveryFeatureOfPortfolio(portfolioId)),
-                DescribeFeatures(provider, repository => repository.GetAllByPredicate(f => f.Portfolios.Any(p => p.Id == portfolioId)).ToList()));
+                DescribeFeaturesAsStored(provider, (context, repository) => repository.FeaturesWithIds([.. context.Features.Where(f => f.Portfolios.Any(p => p.Id == portfolioId)).Select(feature => feature.Id)])));
         }
 
         private static ReadComparison TransitionsComparison(ServiceProvider provider, HashSet<int> featureIds)
             => new("transitions of the chosen Features",
                 DescribeTransitions(provider, repository => repository.TransitionsOfFeatures(featureIds)),
-                DescribeTransitions(provider, repository => repository.GetAllByPredicate(transition => featureIds.Contains(transition.FeatureId)).ToList()));
+                DescribeTransitionsAsStored(provider, (context, _) => context.Set<FeatureStateTransition>().Where(transition => featureIds.Contains(transition.FeatureId)).ToList()));
 
         private static string DescribeTransitions(ServiceProvider provider, Func<FeatureStateTransitionRepository, IReadOnlyList<FeatureStateTransition>> read)
+            => DescribeTransitionsAsStored(provider, (context, repository) => read(repository));
+
+        private static string DescribeTransitionsAsStored(ServiceProvider provider, Func<LighthouseAppContext, FeatureStateTransitionRepository, IReadOnlyList<FeatureStateTransition>> read)
         {
             using var scope = provider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            var transitions = read(new FeatureStateTransitionRepository(context, NullLogger<FeatureStateTransitionRepository>.Instance));
+            var transitions = read(context, new FeatureStateTransitionRepository(context, NullLogger<FeatureStateTransitionRepository>.Instance));
 
             return string.Join("\n", transitions.Select(transition =>
                 $"{transition.Id} Feature {transition.FeatureId} {transition.FromState}->{transition.ToState} {context.Entry(transition).State}"));
         }
 
         private static string DescribeFeatures(ServiceProvider provider, Func<FeatureRepository, IReadOnlyList<Feature>> read)
+            => DescribeFeaturesAsStored(provider, (context, repository) => read(repository));
+
+        private static string DescribeFeaturesAsStored(ServiceProvider provider, Func<LighthouseAppContext, FeatureRepository, IReadOnlyList<Feature>> read)
         {
             using var scope = provider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            var features = read(new FeatureRepository(context, FeatureOrderingTestHelper.FollowingTheTracker(), NullLogger<FeatureRepository>.Instance));
+            var features = read(context, new FeatureRepository(context, FeatureOrderingTestHelper.FollowingTheTracker(), NullLogger<FeatureRepository>.Instance));
 
             return string.Join("\n", features.Select(feature =>
             {

@@ -8,6 +8,8 @@ using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Services.Implementation.Repositories;
+using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -21,8 +23,8 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
     {
         private Mock<IConnectionReader> connectionReaderMock;
         private Mock<IConnectionStore> connectionStoreMock;
-        private Mock<IRepository<Team>> teamRepositoryMock;
-        private Mock<IRepository<Portfolio>> portfolioRepositoryMock;
+        private Mock<TeamRepository> teamRepositoryMock;
+        private Mock<PortfolioRepository> portfolioRepositoryMock;
         private Mock<ILicenseService> licenseServiceMock;
         private Mock<IWorkTrackingConnectorFactory> workTrackingConnectorFactoryMock;
 
@@ -31,8 +33,8 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
         {
             connectionReaderMock = new Mock<IConnectionReader>();
             connectionStoreMock = new Mock<IConnectionStore>();
-            teamRepositoryMock = new Mock<IRepository<Team>>();
-            portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
+            teamRepositoryMock = UnitRepositoryDoubles.Teams();
+            portfolioRepositoryMock = UnitRepositoryDoubles.Portfolios();
             licenseServiceMock = new Mock<ILicenseService>();
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(true);
 

@@ -17,6 +17,7 @@ using Lighthouse.Backend.Services.Implementation.BackgroundServices.Update;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Update;
+using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -64,15 +65,15 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                 WorkTrackingSystemConnection = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.AzureDevOps },
                 UpdateTime = Now.AddDays(-1),
             };
-            var teamRepoMock = new Mock<IRepository<Team>>();
+            var teamRepoMock = UnitRepositoryDoubles.Teams();
             teamRepoMock.Setup(x => x.GetAll()).Returns([team]);
             teamRepoMock.Setup(x => x.GetById(team.Id)).Returns(team);
             var teamDataServiceMock = new Mock<ITeamDataService>();
             teamDataServiceMock.Setup(x => x.UpdateTeamData(It.IsAny<Team>())).ReturnsAsync(SyncOutcome.DeltaSync(3, 0));
             var appSettingServiceMock = new Mock<IAppSettingService>();
             appSettingServiceMock.Setup(x => x.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 10, RefreshAfter = 10, StartDelay = 0 });
-            SetupServiceProviderMock(teamRepoMock.Object);
-            SetupServiceProviderMock<IUnitReader>(new UnitReader(teamRepoMock.Object, Mock.Of<IRepository<Portfolio>>()));
+            SetupServiceProviderMock<IRepository<Team>>(teamRepoMock.Object);
+            SetupServiceProviderMock<IUnitReader>(new UnitReader(teamRepoMock.Object, UnitRepositoryDoubles.Portfolios().Object));
             SetupServiceProviderMock(teamDataServiceMock.Object);
             SetupServiceProviderMock(appSettingServiceMock.Object);
 
@@ -92,21 +93,21 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                 UpdateTime = Now,
             };
             portfolio.WorkItemTypes.Add("Feature");
-            var projectRepoMock = new Mock<IRepository<Portfolio>>();
+            var projectRepoMock = UnitRepositoryDoubles.Portfolios();
             projectRepoMock.Setup(x => x.GetAll()).Returns([portfolio]);
             projectRepoMock.Setup(x => x.GetById(portfolio.Id)).Returns(portfolio);
             var workItemServiceMock = new Mock<IWorkItemService>();
             workItemServiceMock.Setup(x => x.UpdateFeaturesForPortfolio(It.IsAny<Portfolio>())).ReturnsAsync(SyncOutcome.DeltaSync(3, 0));
-            var teamRepoMock = new Mock<IRepository<Team>>();
+            var teamRepoMock = UnitRepositoryDoubles.Teams();
             teamRepoMock.Setup(x => x.GetAll()).Returns([]);
             var dispatcherMock = new Mock<IDomainEventDispatcher>();
             dispatcherMock.Setup(x => x.PublishAsync(It.IsAny<PortfolioFeaturesRefreshed>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
             dispatcherMock.Setup(x => x.PublishAsync(It.IsAny<PortfolioForecastsUpdated>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
             var appSettingServiceMock = new Mock<IAppSettingService>();
             appSettingServiceMock.Setup(x => x.GetFeatureRefreshSettings()).Returns(new RefreshSettings { Interval = 10, RefreshAfter = 10, StartDelay = 0 });
-            SetupServiceProviderMock(projectRepoMock.Object);
+            SetupServiceProviderMock<IRepository<Portfolio>>(projectRepoMock.Object);
             SetupServiceProviderMock(workItemServiceMock.Object);
-            SetupServiceProviderMock(teamRepoMock.Object);
+            SetupServiceProviderMock<IRepository<Team>>(teamRepoMock.Object);
             SetupServiceProviderMock<IUnitReader>(new UnitReader(teamRepoMock.Object, projectRepoMock.Object));
             SetupServiceProviderMock(new Mock<ITeamDataService>().Object);
             SetupServiceProviderMock(appSettingServiceMock.Object);

@@ -50,8 +50,12 @@ namespace Lighthouse.Backend.Tests.Architecture
                 port => Replace(port, typeof(IRepository<Portfolio>), ServiceDescriptor.Scoped<IRepository<Portfolio>, PortfolioRepository>())));
             yield return Row(new Lookalike("IReportReader registered as the type ReportRepository", typeof(IReportReader),
                 port => Replace(port, typeof(IReportReader), ServiceDescriptor.Scoped<IReportReader, ReportRepository>())));
-            yield return Row(new Lookalike("IRepository<Portfolio> factory with IPortfolioRepository missing at the port", typeof(IRepository<Portfolio>),
-                port => Replace(port, typeof(IPortfolioRepository))));
+            yield return Row(new Lookalike("IRepository<Portfolio> factory with PortfolioRepository missing at the port", typeof(IRepository<Portfolio>),
+                port =>
+                {
+                    Replace(port, typeof(PortfolioRepository));
+                    Replace(port, typeof(IPortfolioRepository));
+                }));
             yield return Row(new Lookalike("a report metric type the host does not register", typeof(IReportMetric),
                 port => port.AddScoped<IReportMetric, AMetricTheHostNeverRegisters>()));
         }
@@ -70,8 +74,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static ServiceCollection RegisteredAsProgramDoes()
         {
             var services = new ServiceCollection();
-            services.AddScoped<IPortfolioRepository, PortfolioRepository>();
-            services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<IPortfolioRepository>());
+            services.AddScoped<PortfolioRepository>();
+            services.AddScoped<IPortfolioRepository>(provider => provider.GetRequiredService<PortfolioRepository>());
+            services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<PortfolioRepository>());
             services.AddScoped<ReportRepository>();
             services.AddScoped<IReportReader>(provider => provider.GetRequiredService<ReportRepository>());
             services.AddScoped<IReportWriter>(provider => provider.GetRequiredService<ReportRepository>());

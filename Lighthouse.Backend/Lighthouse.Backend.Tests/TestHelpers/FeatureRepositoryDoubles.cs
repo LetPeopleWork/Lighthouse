@@ -12,22 +12,10 @@ namespace Lighthouse.Backend.Tests.TestHelpers
     /// </summary>
     public static class FeatureRepositoryDoubles
     {
-        public static void Holds(this Mock<IRepository<Feature>> repository, IEnumerable<Feature> features)
-        {
-            var held = features.ToList();
-
-            repository
-                .Setup(r => r.GetAllByPredicate(It.IsAny<Expression<Func<Feature, bool>>>()))
-                .Returns((Expression<Func<Feature, bool>> predicate) => held.AsQueryable().Where(predicate));
-        }
-
         public static void Holds(this Mock<IFeatureRepository> repository, IEnumerable<Feature> features)
         {
             var held = features.ToList();
 
-            repository
-                .Setup(r => r.GetAllByPredicate(It.IsAny<Expression<Func<Feature, bool>>>()))
-                .Returns((Expression<Func<Feature, bool>> predicate) => held.AsQueryable().Where(predicate));
             repository
                 .Setup(r => r.FeaturesWorkedOnBy(It.IsAny<IReadOnlyCollection<int>>()))
                 .Returns((IReadOnlyCollection<int> teamIds) => held.Where(feature => feature.FeatureWork.Any(work => teamIds.Contains(work.TeamId))).ToList());

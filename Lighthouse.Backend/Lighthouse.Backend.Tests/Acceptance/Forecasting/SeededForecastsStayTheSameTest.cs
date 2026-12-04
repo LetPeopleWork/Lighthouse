@@ -210,13 +210,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             services.AddSingleton<Cache<string, object>>();
             services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
 
-            services.AddScoped<IRepository<Team>, TeamRepository>();
+            services.AddScoped<TeamRepository>();
+
+            services.AddScoped<IRepository<Team>>(provider => provider.GetRequiredService<TeamRepository>());
             services.AddScoped<IWorkItemRepository, WorkItemRepository>();
             services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();
             services.AddScoped<IFeatureRepository, FeatureRepository>();
             services.AddScoped<IFeatureOrdering, FeatureOrdering>();
             services.AddScoped<IFeatureOrderingPolicyProvider, FeatureOrderingPolicyProvider>();
-            services.AddScoped<IPortfolioRepository, PortfolioRepository>();
+            services.AddScoped<PortfolioRepository>();
+            services.AddScoped<IPortfolioRepository>(provider => provider.GetRequiredService<PortfolioRepository>());
             services.AddScoped<IOptionalFeatureReader, OptionalFeatureReader>();
             services.AddScoped<IOptionalFeatureStore, OptionalFeatureStore>();
             services.AddScoped<IBlackoutPeriodStore, BlackoutPeriodStore>();

@@ -317,7 +317,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.CycleTimeOutliers
             services.AddScoped(_ => Mock.Of<IFeatureStateTransitionRepository>());
             services.AddScoped(_ => featuresOfThePortfolio.Object);
 
-            services.AddScoped<IRepository<Team>, TeamRepository>();
+            services.AddScoped<TeamRepository>();
+
+            services.AddScoped<IRepository<Team>>(provider => provider.GetRequiredService<TeamRepository>());
             services.AddScoped<IWorkItemRepository, WorkItemRepository>();
             services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();
             services.AddScoped<IBlackoutPeriodStore, BlackoutPeriodStore>();

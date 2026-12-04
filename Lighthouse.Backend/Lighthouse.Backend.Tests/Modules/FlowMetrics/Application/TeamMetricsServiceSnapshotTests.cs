@@ -80,10 +80,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             workItems = new List<WorkItem>();
             features = new List<Feature>();
             workItemRepositoryMock.AnswersTeamReadsFrom(workItems);
-            featureRepositoryMock
-                .Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<Feature, bool>>>()))
-                .Returns((Expression<Func<Feature, bool>> pred) =>
-                    features.FirstOrDefault(pred.Compile()));
         }
 
         [TearDown]

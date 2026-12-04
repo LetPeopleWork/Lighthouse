@@ -564,14 +564,14 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
         {
             using var scope = theRunningLighthouse.Services.CreateScope();
 
-            return scope.ServiceProvider.GetRequiredService<IWorkItemRepository>().GetByPredicate(item => item.ReferenceId == key);
+            return scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().WorkItems.SingleOrDefault(item => item.ReferenceId == key);
         }
 
         private Feature? TheStoredFeature(string key)
         {
             using var scope = theRunningLighthouse.Services.CreateScope();
 
-            return scope.ServiceProvider.GetRequiredService<IRepository<Feature>>().GetByPredicate(feature => feature.ReferenceId == key);
+            return scope.ServiceProvider.GetRequiredService<IFeatureRepository>().FeatureWithReferenceId(key);
         }
 
         private static string ShownIn(WorkItemBase? record, int fieldId)

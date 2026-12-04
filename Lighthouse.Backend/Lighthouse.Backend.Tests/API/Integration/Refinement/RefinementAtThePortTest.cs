@@ -292,8 +292,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             services.AddSingleton<Cache<string, object>>();
             services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
 
-            services.AddScoped<IRepository<Team>, TeamRepository>();
-            services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<IPortfolioRepository>());
+            services.AddScoped<TeamRepository>();
+
+            services.AddScoped<IRepository<Team>>(provider => provider.GetRequiredService<TeamRepository>());
+            services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<PortfolioRepository>());
             services.AddScoped<IWorkItemRepository, WorkItemRepository>();
             services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();
             services.AddScoped<IFeatureRepository, FeatureRepository>();
@@ -338,7 +340,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             services.AddSingleton<IDrawStreamFactory, DrawStreamFactory>();
             services.AddSingleton(ForecastSimulationLimits.Default);
             services.AddSingleton<ForecastSimulation>();
-            services.AddScoped<IPortfolioRepository, PortfolioRepository>();
+            services.AddScoped<PortfolioRepository>();
+            services.AddScoped<IPortfolioRepository>(provider => provider.GetRequiredService<PortfolioRepository>());
             services.AddScoped<IDependencyHonourPolicy, DependencyHonourPolicy>();
             services.AddScoped<IDependencyDecision, DependencyDecision>();
             services.AddScoped<IWhatTheForecastWaitsFor, WhatTheForecastWaitsFor>();

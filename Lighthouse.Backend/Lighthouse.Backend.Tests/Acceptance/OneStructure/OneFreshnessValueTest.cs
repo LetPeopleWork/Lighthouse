@@ -348,9 +348,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 services.AddSingleton<IConfiguration>(new ConfigurationBuilder()
                     .AddInMemoryCollection(new Dictionary<string, string?> { ["PeriodicRefresh:StartDelayMinutes"] = $"{StartDelayInTheServerConfiguration}" })
                     .Build());
-                services.AddScoped<IRepository<Team>, TeamRepository>();
-                services.AddScoped<IPortfolioRepository, PortfolioRepository>();
-                services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<IPortfolioRepository>());
+                services.AddScoped<TeamRepository>();
+                services.AddScoped<IRepository<Team>>(provider => provider.GetRequiredService<TeamRepository>());
+                services.AddScoped<PortfolioRepository>();
+                services.AddScoped<IPortfolioRepository>(provider => provider.GetRequiredService<PortfolioRepository>());
+                services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<PortfolioRepository>());
                 services.AddScoped<ITerminologyStore, TerminologyStore>();
                 services.AddScoped<ISeeder, AppSettingSeeder>();
                 services.AddScoped<TerminologySeeder>();

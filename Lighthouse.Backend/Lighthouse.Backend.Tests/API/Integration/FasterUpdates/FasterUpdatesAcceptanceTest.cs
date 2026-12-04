@@ -822,15 +822,15 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         {
             using var scope = Factory.Services.CreateScope();
             return [.. scope.ServiceProvider.GetRequiredService<IWorkItemRepository>()
-                .GetAllByPredicate(workItem => workItem.TeamId == teamId)
+                .ItemsOfTeam(teamId)
                 .OrderBy(workItem => workItem.ReferenceId)];
         }
 
         protected List<WorkItemStateTransition> TheStoredTransitionsFor(int workItemId)
         {
             using var scope = Factory.Services.CreateScope();
-            return [.. scope.ServiceProvider.GetRequiredService<IWorkItemStateTransitionRepository>()
-                .GetAllByPredicate(transition => transition.WorkItemId == workItemId)
+            return [.. scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Set<WorkItemStateTransition>()
+                .Where(transition => transition.WorkItemId == workItemId)
                 .OrderBy(transition => transition.TransitionedAt)
                 .ThenBy(transition => transition.ToState)];
         }
@@ -838,8 +838,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         protected Feature? TheStoredFeature(string referenceId)
         {
             using var scope = Factory.Services.CreateScope();
-            return scope.ServiceProvider.GetRequiredService<IRepository<Feature>>()
-                .GetByPredicate(feature => feature.ReferenceId == referenceId);
+            return scope.ServiceProvider.GetRequiredService<IFeatureRepository>()
+                .FeatureWithReferenceId(referenceId);
         }
 
         // --- The portfolio as storage holds it ---
@@ -899,8 +899,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         protected List<FeatureStateTransition> TheStoredTransitionsForFeature(int featureId)
         {
             using var scope = Factory.Services.CreateScope();
-            return [.. scope.ServiceProvider.GetRequiredService<IFeatureStateTransitionRepository>()
-                .GetAllByPredicate(transition => transition.FeatureId == featureId)
+            return [.. scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Set<FeatureStateTransition>()
+                .Where(transition => transition.FeatureId == featureId)
                 .OrderBy(transition => transition.TransitionedAt)
                 .ThenBy(transition => transition.ToState)];
         }

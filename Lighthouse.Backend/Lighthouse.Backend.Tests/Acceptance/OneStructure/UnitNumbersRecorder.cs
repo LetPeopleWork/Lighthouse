@@ -198,7 +198,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             {
                 var unit = $"Team {team.Id} {team.Name}";
                 var metrics = services.GetRequiredService<ITeamMetricsService>();
-                var items = services.GetRequiredService<IWorkItemRepository>().GetAllByPredicate(item => item.TeamId == team.Id).ToList();
+                var items = services.GetRequiredService<IWorkItemRepository>().ItemsOfTeam(team.Id).ToList();
 
                 CountsByType(lines, unit, items.Select(item => item.Type));
                 lines[$"{unit} | throughput over 90 days"] = $"{metrics.GetThroughputForTeam(team, windowStart, windowEnd).Total}";
@@ -255,9 +255,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddSingleton<UpdateCancellationContext>();
             services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
 
-            services.AddScoped<IRepository<Team>, TeamRepository>();
-            services.AddScoped<IPortfolioRepository, PortfolioRepository>();
-            services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<IPortfolioRepository>());
+            services.AddScoped<TeamRepository>();
+
+            services.AddScoped<IRepository<Team>>(provider => provider.GetRequiredService<TeamRepository>());
+            services.AddScoped<PortfolioRepository>();
+            services.AddScoped<IPortfolioRepository>(provider => provider.GetRequiredService<PortfolioRepository>());
+            services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<PortfolioRepository>());
             services.AddScoped<IFeatureRepository, FeatureRepository>();
             services.AddScoped<IWorkItemRepository, WorkItemRepository>();
             services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();

@@ -123,7 +123,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
         private WorkItem? ReloadWorkItem(string referenceId)
         {
             var workItemRepository = new WorkItemRepository(DatabaseContext, Mock.Of<ILogger<WorkItemRepository>>());
-            return workItemRepository.GetByPredicate(wi => wi.ReferenceId == referenceId);
+            return DatabaseContext.WorkItems.SingleOrDefault(wi => wi.ReferenceId == referenceId);
         }
 
         private WorkItemService CreateSubject(Team team, params WorkItem[] incomingItems)

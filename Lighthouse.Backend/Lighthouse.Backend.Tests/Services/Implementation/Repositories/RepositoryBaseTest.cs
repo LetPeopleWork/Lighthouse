@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             subject.Add(item);
             await subject.Save();
 
-            var foundEntity = subject.GetByPredicate(f => f.ReferenceId == "12");
+            var foundEntity = subject.OneMatching(f => f.ReferenceId == "12");
 
             Assert.That(foundEntity, Is.EqualTo(item));
         }
@@ -78,7 +78,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             subject.Add(item);
             await subject.Save();
 
-            var foundEntity = subject.GetByPredicate(f => f.ReferenceId == "42");
+            var foundEntity = subject.OneMatching(f => f.ReferenceId == "42");
 
             Assert.That(foundEntity, Is.Null);
         }
@@ -158,7 +158,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             subject.Add(item);
             await subject.Save();
 
-            var actual = subject.Exists(f => f.ReferenceId == "32");
+            var actual = subject.AnyMatching(f => f.ReferenceId == "32");
 
             Assert.That(actual, Is.True);
         }
@@ -174,7 +174,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             subject.Add(item);
             await subject.Save();
 
-            var actual = subject.Exists(f => f.ReferenceId == "42");
+            var actual = subject.AnyMatching(f => f.ReferenceId == "42");
 
             Assert.That(actual, Is.False);
         }
@@ -202,5 +202,9 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         public RepositoryBaseTestClass(Data.LighthouseAppContext context) : base(context, (context) => context.Features, Mock.Of<ILogger<RepositoryBaseTestClass>>())
         {
         }
+
+        public Feature? OneMatching(System.Linq.Expressions.Expression<Func<Feature, bool>> condition) => GetByPredicate(condition);
+
+        public bool AnyMatching(System.Linq.Expressions.Expression<Func<Feature, bool>> condition) => Exists(condition);
     }
 }

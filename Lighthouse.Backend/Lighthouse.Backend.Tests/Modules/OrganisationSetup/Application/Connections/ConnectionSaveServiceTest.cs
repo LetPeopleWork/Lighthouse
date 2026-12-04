@@ -6,6 +6,7 @@ using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -49,8 +50,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
 
         private Mock<IConnectionReader> connectionReaderMock;
         private Mock<IConnectionStore> connectionStoreMock;
-        private Mock<IRepository<Team>> teamRepositoryMock;
-        private Mock<IRepository<Portfolio>> portfolioRepositoryMock;
+        private Mock<TeamRepository> teamRepositoryMock;
+        private Mock<PortfolioRepository> portfolioRepositoryMock;
         private Mock<IDomainEventDispatcher> domainEventDispatcherMock;
         private Mock<ILogger<ConnectionSaveService>> loggerMock;
         private Mock<ITerminologyService> terminologyServiceMock;
@@ -60,8 +61,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         {
             connectionReaderMock = new Mock<IConnectionReader>();
             connectionStoreMock = new Mock<IConnectionStore>();
-            teamRepositoryMock = new Mock<IRepository<Team>>();
-            portfolioRepositoryMock = new Mock<IRepository<Portfolio>>();
+            teamRepositoryMock = UnitRepositoryDoubles.Teams();
+            portfolioRepositoryMock = UnitRepositoryDoubles.Portfolios();
             domainEventDispatcherMock = new Mock<IDomainEventDispatcher>();
             loggerMock = new Mock<ILogger<ConnectionSaveService>>();
             terminologyServiceMock = new Mock<ITerminologyService>();
@@ -163,10 +164,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         public async Task Commit_FieldAddedToAConnectionNoTeamOrPortfolioUses_PublishesNothing()
         {
             GivenTheOwnedConnection();
-            teamRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Team, bool>>>()))
-                .Returns(new List<Team>().AsQueryable());
-            portfolioRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Portfolio, bool>>>()))
-                .Returns(new List<Portfolio>().AsQueryable());
+            teamRepositoryMock.AnswersUnitReadsFrom(() => new List<Team>());
+            portfolioRepositoryMock.AnswersUnitReadsFrom(() => new List<Portfolio>());
             var subject = CreateSubject();
             var handle = await OpenTheOwnedConnection(subject);
             AddAField(handle);
@@ -185,16 +184,14 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             var failure = new InvalidOperationException("the database went away");
             if (failingStep == FailingStep.LookingUpTheTeamsAndPortfolios)
             {
-                teamRepositoryMock.SetupSequence(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Team, bool>>>()))
-                    .Returns(new List<Team>().AsQueryable())
+                teamRepositoryMock.SetupSequence(x => x.StoredOnConnection(It.IsAny<int>()))
+                    .Returns(new List<Team>())
                     .Throws(failure);
             }
             else
             {
-                teamRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Team, bool>>>()))
-                    .Returns(new List<Team> { new() { Id = 2, WorkTrackingSystemConnectionId = OwnedConnectionId, WorkTrackingSystemConnection = connection } }.AsQueryable());
-                portfolioRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Portfolio, bool>>>()))
-                    .Returns(new List<Portfolio>().AsQueryable());
+                teamRepositoryMock.AnswersUnitReadsFrom(() => new List<Team> { new() { Id = 2, WorkTrackingSystemConnectionId = OwnedConnectionId, WorkTrackingSystemConnection = connection } });
+                portfolioRepositoryMock.AnswersUnitReadsFrom(() => new List<Portfolio>());
                 domainEventDispatcherMock.Setup(x => x.PublishAsync(It.IsAny<ConnectionFetchShapeChanged>(), It.IsAny<CancellationToken>()))
                     .ThrowsAsync(failure);
             }
@@ -507,8 +504,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             }
 
             var portfolio = new Portfolio { Id = 7, Name = "Card Issuing", WorkTrackingSystemConnectionId = OwnedConnectionId, WorkTrackingSystemConnection = connection };
-            teamRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Team, bool>>>())).Returns(() => new List<Team> { team }.AsQueryable());
-            portfolioRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Portfolio, bool>>>())).Returns(() => new List<Portfolio> { portfolio }.AsQueryable());
+            teamRepositoryMock.AnswersUnitReadsFrom(() => new List<Team> { team });
+            portfolioRepositoryMock.AnswersUnitReadsFrom(() => new List<Portfolio> { portfolio });
             var published = new List<ConnectionFetchShapeChanged>();
             domainEventDispatcherMock.Setup(x => x.PublishAsync(It.IsAny<ConnectionFetchShapeChanged>(), It.IsAny<CancellationToken>()))
                 .Callback<ConnectionFetchShapeChanged, CancellationToken>((change, _) => published.Add(change))
@@ -532,8 +529,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         {
             var log = new RecordingLogger<ConnectionSaveService>();
             var subject = CreateSubjectForAConnectionWithNamedTeams(log);
-            portfolioRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Portfolio, bool>>>()))
-                .Returns(new List<Portfolio>().AsQueryable());
+            portfolioRepositoryMock.AnswersUnitReadsFrom(() => new List<Portfolio>());
             var handle = await OpenTheOwnedConnection(subject);
             handle.Connection.ParentOverrideForTeams = CausedById;
 
@@ -547,8 +543,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
         {
             var log = new RecordingLogger<ConnectionSaveService>();
             var subject = CreateSubjectForAConnectionWithNamedTeams(log, [new Team { Id = 2, Name = "Alpha", WorkTrackingSystemConnectionId = OwnedConnectionId }]);
-            portfolioRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Portfolio, bool>>>()))
-                .Returns(new List<Portfolio>().AsQueryable());
+            portfolioRepositoryMock.AnswersUnitReadsFrom(() => new List<Portfolio>());
             var handle = await OpenTheOwnedConnection(subject);
             handle.Connection.ParentOverrideForTeams = CausedById;
 
@@ -563,8 +558,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             var log = new RecordingLogger<ConnectionSaveService>();
             var subject = CreateSubjectForAConnectionWithNamedTeams(log);
             var portfolio = new Portfolio { Id = 7, Name = "Card Issuing", WorkTrackingSystemConnectionId = OwnedConnectionId, WorkTrackingSystemConnection = connectionReaderMock.Object.Find(OwnedConnectionId)! };
-            portfolioRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Portfolio, bool>>>()))
-                .Returns(() => new List<Portfolio> { portfolio }.AsQueryable());
+            portfolioRepositoryMock.AnswersUnitReadsFrom(() => new List<Portfolio> { portfolio });
             var handle = await OpenTheOwnedConnection(subject);
             handle.Connection.ParentOverrideForTeams = CausedById;
             handle.Connection.ParentOverrideForPortfolios = CausedById;
@@ -700,9 +694,9 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             var subject = CreateSubjectForAConnectionWithNamedTeams(log, teams);
             var handle = await OpenTheOwnedConnection(subject);
             handle.Connection.ParentOverrideForTeams = CausedById;
-            teamRepositoryMock.SetupSequence(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Team, bool>>>()))
+            teamRepositoryMock.SetupSequence(x => x.StoredOnConnection(It.IsAny<int>()))
                 .Throws(new InvalidOperationException("the database went away"))
-                .Returns(teams.AsQueryable());
+                .Returns(teams);
 
             await subject.Commit(handle, concurrencyToken: null, startUpdates: true, CancellationToken.None);
 
@@ -899,10 +893,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
                 owner.WorkTrackingSystemConnection = owner.WorkTrackingSystemConnectionId == OwnedConnectionId ? connection : elsewhere;
             }
 
-            teamRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Team, bool>>>()))
-                .Returns((Expression<Func<Team, bool>> predicate) => teams.AsQueryable().Where(predicate));
-            portfolioRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Portfolio, bool>>>()))
-                .Returns((Expression<Func<Portfolio, bool>> predicate) => portfolios.AsQueryable().Where(predicate));
+            teamRepositoryMock.AnswersUnitReadsFrom(() => teams);
+            portfolioRepositoryMock.AnswersUnitReadsFrom(() => portfolios);
 
             return CreateSubject();
         }
@@ -946,8 +938,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
                 team.WorkTrackingSystemConnection = connection;
             }
 
-            teamRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Team, bool>>>()))
-                .Returns((Expression<Func<Team, bool>> predicate) => teams.AsQueryable().Where(predicate));
+            teamRepositoryMock.AnswersUnitReadsFrom(() => teams);
 
             return new(connectionReaderMock.Object, connectionStoreMock.Object, new UnitReader(teamRepositoryMock.Object, portfolioRepositoryMock.Object), domainEventDispatcherMock.Object, terminologyServiceMock.Object, log);
         }
@@ -974,10 +965,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
                 new() { Id = 7, WorkTrackingSystemConnectionId = OwnedConnectionId, WorkTrackingSystemConnection = connection },
                 new() { Id = 8, WorkTrackingSystemConnectionId = OtherConnectionId, WorkTrackingSystemConnection = elsewhere },
             };
-            teamRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Team, bool>>>()))
-                .Returns((Expression<Func<Team, bool>> predicate) => teams.AsQueryable().Where(predicate));
-            portfolioRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Portfolio, bool>>>()))
-                .Returns((Expression<Func<Portfolio, bool>> predicate) => portfolios.AsQueryable().Where(predicate));
+            teamRepositoryMock.AnswersUnitReadsFrom(() => teams);
+            portfolioRepositoryMock.AnswersUnitReadsFrom(() => portfolios);
 
             return CreateSubject();
         }
@@ -1014,9 +1003,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
             }
 
             var portfolios = new List<Portfolio> { follower, owner };
-            portfolioRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Portfolio, bool>>>()))
-                .Returns((Expression<Func<Portfolio, bool>> predicate) => portfolios.AsQueryable().Where(predicate));
-            teamRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Team, bool>>>())).Returns(() => new List<Team>().AsQueryable());
+            portfolioRepositoryMock.AnswersUnitReadsFrom(() => portfolios);
+            teamRepositoryMock.AnswersUnitReadsFrom(() => new List<Team>());
             var published = new List<ConnectionFetchShapeChanged>();
             domainEventDispatcherMock.Setup(x => x.PublishAsync(It.IsAny<ConnectionFetchShapeChanged>(), It.IsAny<CancellationToken>()))
                 .Callback<ConnectionFetchShapeChanged, CancellationToken>((change, _) => published.Add(change))
@@ -1064,8 +1052,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
                 new() { Id = 7, Name = "Card Issuing", WorkTrackingSystemConnectionId = OwnedConnectionId, WorkTrackingSystemConnection = connection },
                 owningPortfolio,
             };
-            portfolioRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Portfolio, bool>>>()))
-                .Returns(() => portfolios.AsQueryable());
+            portfolioRepositoryMock.AnswersUnitReadsFrom(() => portfolios);
             var published = new List<ConnectionFetchShapeChanged>();
             domainEventDispatcherMock.Setup(x => x.PublishAsync(It.IsAny<ConnectionFetchShapeChanged>(), It.IsAny<CancellationToken>()))
                 .Callback<ConnectionFetchShapeChanged, CancellationToken>((change, _) => published.Add(change))

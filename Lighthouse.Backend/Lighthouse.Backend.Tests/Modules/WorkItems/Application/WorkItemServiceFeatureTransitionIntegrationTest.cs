@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var featureRepository = new FeatureRepository(DatabaseContext, FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>());
             var transitionRepository = new FeatureStateTransitionRepository(DatabaseContext, Mock.Of<ILogger<FeatureStateTransitionRepository>>());
 
-            var persistedFeature = featureRepository.GetByPredicate(f => f.ReferenceId == "F-100");
+            var persistedFeature = featureRepository.FeatureWithReferenceId("F-100");
             var persistedTransitions = transitionRepository.GetAll().ToList();
 
             using (Assert.EnterMultipleScope())
@@ -93,7 +93,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var featureRepository = new FeatureRepository(DatabaseContext, FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>());
             var transitionRepository = new FeatureStateTransitionRepository(DatabaseContext, Mock.Of<ILogger<FeatureStateTransitionRepository>>());
 
-            var persistedFeature = featureRepository.GetByPredicate(f => f.ReferenceId == "F-200");
+            var persistedFeature = featureRepository.FeatureWithReferenceId("F-200");
             var persistedTransitions = transitionRepository.GetAll().ToList();
 
             using (Assert.EnterMultipleScope())
@@ -117,7 +117,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var featureRepository = new FeatureRepository(DatabaseContext, FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>());
             var transitionRepository = new FeatureStateTransitionRepository(DatabaseContext, Mock.Of<ILogger<FeatureStateTransitionRepository>>());
 
-            var persistedFeature = featureRepository.GetByPredicate(f => f.ReferenceId == "F-300");
+            var persistedFeature = featureRepository.FeatureWithReferenceId("F-300");
 
             using (Assert.EnterMultipleScope())
             {

@@ -8,6 +8,7 @@ using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.Modules.WorkItems.Application;
 using Microsoft.Extensions.Logging;
@@ -37,7 +38,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
         private const string LastUpdateCheck = "Checking last update";
 
         private Mock<IAppSettingService> appSettingServiceMock;
-        private Mock<IRepository<Team>> teamRepoMock;
+        private Mock<TeamRepository> teamRepoMock;
         private Mock<ITeamDataService> teamDataServiceMock;
         private Mock<ILicenseService> licenseServiceMock;
         private Mock<IWriteBackTriggerService> writeBackTriggerServiceMock;
@@ -47,7 +48,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
         [SetUp]
         public void Setup()
         {
-            teamRepoMock = new Mock<IRepository<Team>>();
+            teamRepoMock = UnitRepositoryDoubles.Teams();
             appSettingServiceMock = new Mock<IAppSettingService>();
             licenseServiceMock = new Mock<ILicenseService>();
             teamDataServiceMock = new Mock<ITeamDataService>();
@@ -56,8 +57,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             refreshLogServiceMock = new Mock<IRefreshLogService>();
             loggerMock = new Mock<ILogger<TeamUpdater>>();
 
-            SetupServiceProviderMock(teamRepoMock.Object);
-            SetupServiceProviderMock<IUnitReader>(new UnitReader(teamRepoMock.Object, Mock.Of<IRepository<Portfolio>>()));
+            SetupServiceProviderMock<IRepository<Team>>(teamRepoMock.Object);
+            SetupServiceProviderMock<IUnitReader>(new UnitReader(teamRepoMock.Object, UnitRepositoryDoubles.Portfolios().Object));
             SetupServiceProviderMock(appSettingServiceMock.Object);
             SetupServiceProviderMock(licenseServiceMock.Object);
             SetupServiceProviderMock(teamDataServiceMock.Object);

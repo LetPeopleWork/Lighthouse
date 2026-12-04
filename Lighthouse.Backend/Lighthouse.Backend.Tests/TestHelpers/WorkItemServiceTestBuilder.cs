@@ -143,7 +143,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 featureRepository,
                 workItemRepository,
                 portfolioMetricsService,
-                new UnitReader(teamRepository, portfolioRepository),
+                new UnitReader(UnitRepositoryDoubles.TeamsReadFrom(teamRepository), UnitRepositoryDoubles.PortfoliosReadFrom(portfolioRepository)),
                 new UnitStore(teamRepository, portfolioRepository),
                 portfolioRepository,
                 stateTransitionRepository,

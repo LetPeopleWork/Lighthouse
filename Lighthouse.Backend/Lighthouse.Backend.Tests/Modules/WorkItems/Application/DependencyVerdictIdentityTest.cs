@@ -72,7 +72,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         private List<string> ReadFull(out List<int> order)
         {
             using var context = AContext();
-            var features = Repository(context).GetAllByPredicate(_ => true).ToList();
+            var features = Repository(context).GetAll().ToList();
 
             return Verdicts(features, out order);
         }
