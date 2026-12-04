@@ -4484,14 +4484,6 @@ Extend
 Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/WorkItemRepositoryTest\.cs
-
-Extend
-
-```text
-Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
-```
-
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/TeamRepositoryTest\.cs
 
 Extend
@@ -4779,6 +4771,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~UnitReaderTest"
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~PortFixtureLifetimesTest"
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~RepositoryLeakRatchetArchUnitTest"
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~BlockedCountSnapshotRepositoryTests"
 ```
 
 #### Supports
@@ -4788,6 +4781,10 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RepositoryConditi
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RepositoryConditions\/RepositoryConditionCallFixtures\.cs
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/IlDependencies\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/WorkItemRepositoryTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Adapters\/Persistence\/BlockedCountSnapshotRepositoryTests\.cs
 
 None.
 
@@ -4924,16 +4921,6 @@ Existing test class or test helper; re-wired to the named reads with unchanged a
 FeatureRepositoryTest
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/FeatureRepositoryTest\.cs\:1
-
-Extend
-
-```text
-Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
-```
-
-WorkItemRepositoryTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/WorkItemRepositoryTest\.cs\:1
 
 Extend
 
@@ -5386,16 +5373,6 @@ Follows the named read; assertions unchanged.
 test
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/FeatureRepositoryTest\.cs\:1
-
-Migrated
-
-```text
-Follows the named read; assertions unchanged.
-```
-
-test
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/WorkItemRepositoryTest\.cs\:1
 
 Migrated
 

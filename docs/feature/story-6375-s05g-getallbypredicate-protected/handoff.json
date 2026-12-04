@@ -2809,12 +2809,6 @@
 {
 "decision": "Migrated",
 "kind": "test",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs:1",
-"reason": "F167"
-},
-{
-"decision": "Migrated",
-"kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/TeamRepositoryTest.cs:1",
 "reason": "F167"
 },
@@ -3092,12 +3086,6 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs:1",
-"reason": "F165",
-"symbol": "WorkItemRepositoryTest"
-},
-{
-"decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/TeamRepositoryTest.cs:1",
 "reason": "F165",
 "symbol": "TeamRepositoryTest"
@@ -3305,7 +3293,9 @@
 "supports": [
 "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallRule.cs",
 "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallFixtures.cs",
-"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs"
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs"
 ],
 "targets": [
 {
@@ -3361,11 +3351,6 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs",
-"reason": "F158"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs",
 "reason": "F158"
 },
 {
@@ -3549,7 +3534,8 @@
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~PortfolioRepositoryTest\"",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~UnitReaderTest\"",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~PortFixtureLifetimesTest\"",
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RepositoryLeakRatchetArchUnitTest\""
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RepositoryLeakRatchetArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~BlockedCountSnapshotRepositoryTests\""
 ]
 }
 }

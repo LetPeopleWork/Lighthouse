@@ -4155,13 +4155,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
 </code></pre>
 
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs</p>
-
-<p>Extend</p>
-
-<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
-</code></pre>
-
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/TeamRepositoryTest.cs</p>
 
 <p>Extend</p>
@@ -4414,6 +4407,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~UnitReaderTest&quot;
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~PortFixtureLifetimesTest&quot;
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~RepositoryLeakRatchetArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~BlockedCountSnapshotRepositoryTests&quot;
 </code></pre>
 
 <h4>Supports</h4>
@@ -4423,6 +4417,10 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallFixtures.cs</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs</p>
 
 <p>None.</p>
 
@@ -4547,15 +4545,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <p>FeatureRepositoryTest</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs:1</p>
-
-<p>Extend</p>
-
-<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
-</code></pre>
-
-<p>WorkItemRepositoryTest</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs:1</p>
 
 <p>Extend</p>
 
@@ -4963,15 +4952,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <p>test</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs:1</p>
-
-<p>Migrated</p>
-
-<pre><code>Follows the named read; assertions unchanged.
-</code></pre>
-
-<p>test</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs:1</p>
 
 <p>Migrated</p>
 
