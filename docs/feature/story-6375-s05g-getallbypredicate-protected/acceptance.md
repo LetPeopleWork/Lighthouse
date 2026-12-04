@@ -275,6 +275,96 @@ The named reads do not exist yet, so no public port observes them; the adapter t
 
 nw\-software\-crafter
 
+### S4
+
+##### Covers
+
+P1
+
+```text
+Run the architecture rule over the two demo backfill handlers and the lambdas and async parts written inside them
+```
+
+```text
+No call hands a repository a condition; a call to a condition member names the type and member in the failure
+```
+
+```text
+The demo data backfill asks each repository for a named read, so each table has one owner of its queries
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RepositoryConditions\/DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest\.cs
+
+Neither\_demo\_backfill\_handler\_asks\_a\_repository\_for\_a\_condition
+
+```text
+A condition call hidden in a lambda or async part, or reached through a method group, would still be caught; only a call moved to an unscoped type would pass
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+List every repository member the two demo backfill handlers call, by declaring type through the compiled assembly
+```
+
+```text
+The list is not empty and no listed member takes or returns an Expression, IQueryable, Func or Action type
+```
+
+```text
+The named reads take plain values and return rows, a single item, a flag or a scalar
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RepositoryConditions\/DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest\.cs
+
+Every\_repository\_member\_the\_demo\_backfill\_handlers\_call\_takes\_and\_returns\_no\_filter\_or\_query\_type
+
+```text
+A named read that wraps a filter in a differently named public member would be caught by its signature; an empty scope is refused by the guard
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Backfill reads move to named reads, each existence read answered by Any, with two matching snapshots seeded
+```
+
+```text
+Each existence read returns true without an exception and the handler answers match those before the move
+```
+
+```text
+Demo data backfill gives the same result as before
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Behaviour preservation is shown by the existing handler tests and a crafter-owned adapter test with two matching rows; the architecture rule cannot observe row results
+```
+
+nw\-software\-crafter
+
 ## Expectations
 
 ### Rows

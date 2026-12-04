@@ -393,6 +393,84 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>nw-software-crafter</p>
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Run the architecture rule over the two demo backfill handlers and the lambdas and async parts written inside them
+</code></pre>
+
+<pre><code>No call hands a repository a condition; a call to a condition member names the type and member in the failure
+</code></pre>
+
+<pre><code>The demo data backfill asks each repository for a named read, so each table has one owner of its queries
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest.cs</p>
+
+<p>Neither_demo_backfill_handler_asks_a_repository_for_a_condition</p>
+
+<pre><code>A condition call hidden in a lambda or async part, or reached through a method group, would still be caught; only a call moved to an unscoped type would pass
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>List every repository member the two demo backfill handlers call, by declaring type through the compiled assembly
+</code></pre>
+
+<pre><code>The list is not empty and no listed member takes or returns an Expression, IQueryable, Func or Action type
+</code></pre>
+
+<pre><code>The named reads take plain values and return rows, a single item, a flag or a scalar
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest.cs</p>
+
+<p>Every_repository_member_the_demo_backfill_handlers_call_takes_and_returns_no_filter_or_query_type</p>
+
+<pre><code>A named read that wraps a filter in a differently named public member would be caught by its signature; an empty scope is refused by the guard
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Backfill reads move to named reads, each existence read answered by Any, with two matching snapshots seeded
+</code></pre>
+
+<pre><code>Each existence read returns true without an exception and the handler answers match those before the move
+</code></pre>
+
+<pre><code>Demo data backfill gives the same result as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Behaviour preservation is shown by the existing handler tests and a crafter-owned adapter test with two matching rows; the architecture rule cannot observe row results
+</code></pre>
+
+<p>nw-software-crafter</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

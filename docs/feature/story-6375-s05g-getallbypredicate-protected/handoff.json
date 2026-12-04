@@ -149,6 +149,55 @@
 "stimulus": "F255",
 "user_result": "F257"
 }
+],
+"S4": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F262",
+"test": "Neither_demo_backfill_handler_asks_a_repository_for_a_condition",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest.cs"
+},
+"expected": "F260",
+"stimulus": "F259",
+"user_result": "F261"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F266",
+"test": "Every_repository_member_the_demo_backfill_handlers_call_takes_and_returns_no_filter_or_query_type",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest.cs"
+},
+"expected": "F264",
+"stimulus": "F263",
+"user_result": "F265"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F270"
+},
+"expected": "F268",
+"stimulus": "F267",
+"user_result": "F269"
+}
 ]
 },
 "counters": {
@@ -156,7 +205,7 @@
 "C": 2,
 "D": 11,
 "E": 3,
-"F": 258,
+"F": 270,
 "K": 6,
 "L": 6,
 "P": 3,
@@ -3707,8 +3756,20 @@
 "F256": "Same rows, order, single-or-none and database-side Min and Any as before",
 "F257": "Flow metrics numbers stay the same",
 "F258": "The named reads do not exist yet, so no public port observes them; the adapter tests the design names (between-two-days ordered read on SQLite with out-of-order rows, other owners and the unique-index refusal; the two earliest-closed Min reads against an in-memory Min over the seed incl. null and other team or portfolio excluded) are written with the reads",
+"F259": "Run the architecture rule over the two demo backfill handlers and the lambdas and async parts written inside them",
 "F26": "No input bound is added or changed: the authority states none, and the named reads take the same ids, owner types and dates the condition reads took, with no new range or validation.",
+"F260": "No call hands a repository a condition; a call to a condition member names the type and member in the failure",
+"F261": "The demo data backfill asks each repository for a named read, so each table has one owner of its queries",
+"F262": "A condition call hidden in a lambda or async part, or reached through a method group, would still be caught; only a call moved to an unscoped type would pass",
+"F263": "List every repository member the two demo backfill handlers call, by declaring type through the compiled assembly",
+"F264": "The list is not empty and no listed member takes or returns an Expression, IQueryable, Func or Action type",
+"F265": "The named reads take plain values and return rows, a single item, a flag or a scalar",
+"F266": "A named read that wraps a filter in a differently named public member would be caught by its signature; an empty scope is refused by the guard",
+"F267": "Backfill reads move to named reads, each existence read answered by Any, with two matching snapshots seeded",
+"F268": "Each existence read returns true without an exception and the handler answers match those before the move",
+"F269": "Demo data backfill gives the same result as before",
 "F27": "Frozen oracle support: RepositoryConditionCallRule and its fixtures are written at S1 and never edited by a later slice (an edit makes every earlier approval stale). A later slice that needs another fixture adds it in its own new file. Because the members leave IRepository<T> at S5, no oracle or support file may name a condition member in compiled C# (no call, no nameof, no method group on IRepository<T>, a role port or RepositoryBase<T>): the rule names the members and declaring types by full name through Mono.Cecil, and its fixtures demonstrate each way of calling (role port, generic interface, lambda, async method, GetRequiredService result, method group, concrete class) against test-owned mirror types the rule is parameterised with, so the support still compiles after S5. The real member matcher is witnessed by each oracle RED on the production callers.",
+"F270": "Behaviour preservation is shown by the existing handler tests and a crafter-owned adapter test with two matching rows; the architecture rule cannot observe row results",
 "F28": "Ratchet lists only shrink (ADR-268): each slice oracle fails while a listed type still calls a condition member; an S05a list entry leaves in the commit that moves its file; the boundary list rows that name IRepository`1 for a type are edited in the slice whose move removes that edge (RefinementModuleBoundariesArchUnitTest for RefinementList at S2 if its only use was GetAllByPredicate).",
 "F29": "Test commands run from the checkout root as dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~<one term>\", one term per command, never a bare TestCategory=Integration. Architecture classes load a very large test host (about 13 GB): run one at a time as a background job per the long-command rule, then dotnet build-server shutdown. Default per-test budgets; no derogation requested.",
 "F3": "Outside the repository classes, no production type calls GetAllByPredicate, GetByPredicate or Exists(Expression) on a repository or a role port; it calls a named member whose public signature takes and returns no IQueryable, Expression or Func.",
