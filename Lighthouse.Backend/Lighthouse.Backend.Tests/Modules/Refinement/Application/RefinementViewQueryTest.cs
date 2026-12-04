@@ -1,7 +1,6 @@
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Microsoft.AspNetCore.Http;
-using System.Linq.Expressions;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models.Metrics;
@@ -72,8 +71,8 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
 
             var workItemRepositoryMock = new Mock<IWorkItemRepository>();
             workItemRepositoryMock
-                .Setup(repository => repository.GetAllByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>()))
-                .Returns(() => workItems.AsQueryable());
+                .Setup(repository => repository.ItemsOfTeam(It.IsAny<int>()))
+                .Returns(() => workItems.ToList());
 
             var clockMock = new Mock<ILighthouseClock>();
             clockMock.Setup(clock => clock.Today).Returns(new DateOnly(2026, 10, 3));

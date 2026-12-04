@@ -10,7 +10,6 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
-using System.Linq.Expressions;
 using System.Security.Claims;
 using System.Text.Json;
 using Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies;

@@ -1,5 +1,4 @@
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
-using System.Linq.Expressions;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Models.Refinement;
@@ -43,13 +42,13 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
 
             var workItemRepositoryMock = new Mock<IWorkItemRepository>();
             workItemRepositoryMock
-                .Setup(repository => repository.GetAllByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>()))
+                .Setup(repository => repository.ItemsOfTeam(It.IsAny<int>()))
                 .Returns(new List<WorkItem>
                 {
                     new() { TeamId = TeamId, ReferenceId = InRefinement, State = "Backlog", Order = "1" },
                     new() { TeamId = TeamId, ReferenceId = BeingBuilt, State = "Implementation", Order = "2" },
                     new() { TeamId = TeamId, ReferenceId = AlsoInRefinement, State = "Backlog", Order = "3" },
-                }.AsQueryable());
+                });
 
             var teamMetricsServiceMock = new Mock<ITeamMetricsService>();
             teamMetricsServiceMock
