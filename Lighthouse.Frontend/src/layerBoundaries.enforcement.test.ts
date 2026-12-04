@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 const frontendRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const nodeRequire = createRequire(import.meta.url);
@@ -205,9 +205,15 @@ describe("the frontend layers", () => {
 	});
 
 	describe("today's leaks", () => {
+		let leaksToday: string[] = [];
+
+		beforeAll(() => {
+			leaksToday = findLeaks(frontendRoot);
+		});
+
 		it("lets components reach into pages only in the twelve listed places, and in all of them", () => {
 			const drift = compareWithAllowList(
-				leaksUnder("components", findLeaks(frontendRoot)),
+				leaksUnder("components", leaksToday),
 				leaksUnder("components", ALLOWED_LEAKS),
 			);
 
@@ -219,7 +225,7 @@ describe("the frontend layers", () => {
 
 		it("lets the frontend cross its layers only in the twenty-one listed places, and in all of them", () => {
 			const drift = compareWithAllowList(
-				findLeaks(frontendRoot),
+				leaksToday,
 				[...ALLOWED_LEAKS].sort(bySortOrder),
 			);
 
