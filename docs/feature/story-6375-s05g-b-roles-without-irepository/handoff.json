@@ -1,10 +1,65 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F273",
+"test": "No_flow_metrics_snapshot_port_inherits_the_generic_repository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs"
+},
+"expected": "F271",
+"stimulus": "F270",
+"user_result": "F272"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F277",
+"test": "The_rule_names_every_way_a_port_can_inherit_the_repository_and_leaves_a_clean_port_alone",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs"
+},
+"expected": "F275",
+"stimulus": "F274",
+"user_result": "F276"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F281",
+"test": "The_flow_metrics_snapshot_ports_take_and_return_no_filter_or_query",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs"
+},
+"expected": "F279",
+"stimulus": "F278",
+"user_result": "F280"
+}
+]
+},
 "counters": {
 "B": 3,
 "C": 2,
 "D": 13,
 "E": 3,
-"F": 269,
+"F": 281,
 "K": 7,
 "L": 5,
 "P": 3,
@@ -1913,7 +1968,19 @@
 "F268": "A user of the app sees the same behaviour: updaters update the same units, the licence guard counts the same teams and portfolios, and role ports accept and return no query or expression types.",
 "F269": "The oracle cannot see behaviour on data shapes or database providers it did not exercise, nor that the counting happens in the database.",
 "F27": "Order: S1 to S4 precede S5, because a public role port cannot extend an internal interface (compile error CS0061).",
+"F270": "The four Flow metrics snapshot ports are inspected for the generic repository contract",
+"F271": "None of the four ports is assignable to any generic repository, whether directly, through another interface or through several bases",
+"F272": "Code outside persistence can only call the members a snapshot port names",
+"F273": "A rule that checks only direct bases would pass a port that inherits through another interface",
+"F274": "The rule is run over ports that inherit the contract in each way and over a clean port",
+"F275": "The rule names the direct base, the base through another interface, the two bases and the generic constraint ports, and does not name the clean port",
+"F276": "A later port cannot hide the generic repository in any of these ways",
+"F277": "A rule that names every type, or none, passes only half of this check",
+"F278": "The members of the four snapshot ports are inspected for filter and query types",
+"F279": "No member takes or returns a query, expression, function or action",
 "F28": "Behaviour-free: no schema, migration, route, response, status code, copy or UI change; no frontend file changes.",
+"F280": "Snapshot reads stay named for what the caller asks",
+"F281": "A port that declares a member taking an expression-typed filter on its own would pass if only inherited members were scanned",
 "F29": "Role port members take and return no IQueryable, Expression, Func or Action.",
 "F3": "No role port is assignable to any IRepository<T>, directly, through another interface or through several bases; each declares only the members its production consumers call, by the same signature.",
 "F30": "IRepository<T> keeps its nine members with unchanged signatures; no stored or validated input changes, so no input bound applies (stated absence of a bound).",

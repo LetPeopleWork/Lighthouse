@@ -156,7 +156,88 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
-<p>None.</p>
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The four Flow metrics snapshot ports are inspected for the generic repository contract
+</code></pre>
+
+<pre><code>None of the four ports is assignable to any generic repository, whether directly, through another interface or through several bases
+</code></pre>
+
+<pre><code>Code outside persistence can only call the members a snapshot port names
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs</p>
+
+<p>No_flow_metrics_snapshot_port_inherits_the_generic_repository</p>
+
+<pre><code>A rule that checks only direct bases would pass a port that inherits through another interface
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The rule is run over ports that inherit the contract in each way and over a clean port
+</code></pre>
+
+<pre><code>The rule names the direct base, the base through another interface, the two bases and the generic constraint ports, and does not name the clean port
+</code></pre>
+
+<pre><code>A later port cannot hide the generic repository in any of these ways
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs</p>
+
+<p>The_rule_names_every_way_a_port_can_inherit_the_repository_and_leaves_a_clean_port_alone</p>
+
+<pre><code>A rule that names every type, or none, passes only half of this check
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The members of the four snapshot ports are inspected for filter and query types
+</code></pre>
+
+<pre><code>No member takes or returns a query, expression, function or action
+</code></pre>
+
+<pre><code>Snapshot reads stay named for what the caller asks
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs</p>
+
+<p>The_flow_metrics_snapshot_ports_take_and_return_no_filter_or_query</p>
+
+<pre><code>A port that declares a member taking an expression-typed filter on its own would pass if only inherited members were scanned
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

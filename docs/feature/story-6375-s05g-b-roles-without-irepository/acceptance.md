@@ -2,7 +2,100 @@
 
 ## Slices
 
-None.
+### S1
+
+##### Covers
+
+P1
+
+```text
+The four Flow metrics snapshot ports are inspected for the generic repository contract
+```
+
+```text
+None of the four ports is assignable to any generic repository, whether directly, through another interface or through several bases
+```
+
+```text
+Code outside persistence can only call the members a snapshot port names
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RolePorts\/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest\.cs
+
+No\_flow\_metrics\_snapshot\_port\_inherits\_the\_generic\_repository
+
+```text
+A rule that checks only direct bases would pass a port that inherits through another interface
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The rule is run over ports that inherit the contract in each way and over a clean port
+```
+
+```text
+The rule names the direct base, the base through another interface, the two bases and the generic constraint ports, and does not name the clean port
+```
+
+```text
+A later port cannot hide the generic repository in any of these ways
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RolePorts\/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest\.cs
+
+The\_rule\_names\_every\_way\_a\_port\_can\_inherit\_the\_repository\_and\_leaves\_a\_clean\_port\_alone
+
+```text
+A rule that names every type, or none, passes only half of this check
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The members of the four snapshot ports are inspected for filter and query types
+```
+
+```text
+No member takes or returns a query, expression, function or action
+```
+
+```text
+Snapshot reads stay named for what the caller asks
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RolePorts\/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest\.cs
+
+The\_flow\_metrics\_snapshot\_ports\_take\_and\_return\_no\_filter\_or\_query
+
+```text
+A port that declares a member taking an expression-typed filter on its own would pass if only inherited members were scanned
+```
+
+###### Obligations
+
 
 ## Expectations
 
