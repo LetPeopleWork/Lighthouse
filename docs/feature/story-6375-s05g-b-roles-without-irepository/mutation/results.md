@@ -20,3 +20,12 @@ drops four forwarding members its interface no longer declares. No named read or
 pinned by the S2 oracle (2/2), Test-Fast (14458/0), `Slice01ServerMarksStaleTest` (21/21), `Slice08BlockedDrilldownTest`
 and the other classes listed in `runs/craft.S2.json`; the B1 re-wired `PercentilesOverTime` integration classes ran
 67/67 at the same commit.
+
+## B3 (S3)
+
+**No run: nothing to mutate.** `IFeatureRepository` and `IPortfolioRepository` drop the `IRepository<T>` base and declare
+what their consumers call (interface declarations); `Program.cs` registers `FeatureRepository` by type and forwards the
+port, `IFeatureListReader` and `IRepository<Feature>` to one scoped instance (a registration, pinned by
+`FeatureListReaderRegistrationTest`, which a separate registration turns red). The rest is test wiring: port fixtures
+register by type as the host does, and `PortFixtureLifetimes` lists the new forwarders. Kept behaviour: the S3 oracle (3/3)
+and the full filtered backend suite at `eae0f1090` (17787 passed, 0 failed).
