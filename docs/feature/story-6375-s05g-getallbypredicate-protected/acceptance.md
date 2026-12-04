@@ -128,6 +128,70 @@ nw\-software\-crafter
 
 ## Expectations
 
+### Rows
+
+#### E1
+
+##### Promises
+
+P1
+
+```text
+Anyone reading the code of a service or role port outside the repositories sees only named, intention-revealing reads (for example 'by id' or 'active in team'); none takes a filter expression, and none hands back a deferred query.
+```
+
+```text
+A scan for three method names does not see a caller that builds a query through another route, or a named member that still exposes a filter or query type in its signature.
+```
+
+None.
+
+None.
+
+None.
+
+#### E2
+
+##### Promises
+
+P2
+
+```text
+A developer who writes new code outside a repository that tries to use a condition read on a repository or its interface gets a compile error; inside a repository the reads still work.
+```
+
+```text
+A compile guard seen in one sample does not show that every role port or derived interface is closed, or that reflection, test doubles or inherited exposure are not an opening.
+```
+
+None.
+
+None.
+
+None.
+
+#### E3
+
+##### Promises
+
+P3
+
+```text
+A user of the application sees the same data as before the change: same items in the same order, same related data loaded, a single read still fails or returns nothing as it did, and existence checks and filtering stay in the database rather than loading everything into memory.
+```
+
+```text
+Passing tests do not show row order for unordered cases, loaded includes on every caller, or that filtering still runs in the database rather than in memory, which only emitted queries or timing would reveal.
+```
+
+None.
+
+None.
+
+None.
+
+### Waivers
+
 None.
 
 ## Charter

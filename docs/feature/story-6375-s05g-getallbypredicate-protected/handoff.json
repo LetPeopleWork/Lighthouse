@@ -74,7 +74,8 @@
 "B": 2,
 "C": 2,
 "D": 11,
-"F": 227,
+"E": 3,
+"F": 233,
 "K": 6,
 "L": 6,
 "P": 3,
@@ -3417,6 +3418,34 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F229",
+"promises": [
+"P1"
+],
+"text": "F228"
+},
+{
+"id": "E2",
+"lacuna": "F231",
+"promises": [
+"P2"
+],
+"text": "F230"
+},
+{
+"id": "E3",
+"lacuna": "F233",
+"promises": [
+"P3"
+],
+"text": "F232"
+}
+]
+},
 "facts": {
 "F1": "Story #6375 S05g feature A: the 17 production files that still ask a repository for a condition (GetAllByPredicate, GetByPredicate, Exists(Expression)) read through named members instead, and the three condition members become protected on RepositoryBase<T>, per the DESIGN record docs/feature/story-6375-s05g-getallbypredicate-protected/feature-delta.md.",
 "F10": "Refinement, write-back, connection health and the feature, team metrics and portfolio metrics controllers read through named repository members",
@@ -3561,7 +3590,13 @@
 "F225": "Each named read returns the same rows, order, loaded navigations and tracked state as the condition read it replaces, no row for no match and the same failure for two matches on a single read",
 "F226": "Teams and portfolios see the same work items, features and blocked history after a refresh as before",
 "F227": "This oracle and its supports observe only which callers ask for a condition. The DESIGN assigns the answer-equality law (L1, failure B1) to adapter tests of each new named read with an in-memory oracle over a seeded set, at the repository test files listed as craft targets (work item, feature, work item transition, feature transition and work item blocked transition repository tests), plus the re-wired service and handler tests with unchanged assertions; those files are targets, not oracle supports, and the named reads they drive do not exist until craft names them",
+"F228": "Anyone reading the code of a service or role port outside the repositories sees only named, intention-revealing reads (for example 'by id' or 'active in team'); none takes a filter expression, and none hands back a deferred query.",
+"F229": "A scan for three method names does not see a caller that builds a query through another route, or a named member that still exposes a filter or query type in its signature.",
 "F23": "D-14 pushes and gates: commits stay local per slice; one push after S5. Program.cs is edited at S5, which forces the full backend integration suite once before that push. Slice level runs the fast loop (Lighthouse.Backend/Test-Fast.ps1) plus the slice oracle and the slice adapter tests.",
+"F230": "A developer who writes new code outside a repository that tries to use a condition read on a repository or its interface gets a compile error; inside a repository the reads still work.",
+"F231": "A compile guard seen in one sample does not show that every role port or derived interface is closed, or that reflection, test doubles or inherited exposure are not an opening.",
+"F232": "A user of the application sees the same data as before the change: same items in the same order, same related data loaded, a single read still fails or returns nothing as it did, and existence checks and filtering stay in the database rather than loading everything into memory.",
+"F233": "Passing tests do not show row order for unordered cases, loaded includes on every caller, or that filtering still runs in the database rather than in memory, which only emitted queries or timing would reveal.",
 "F24": "Carriers and owners. Decision carrier: none new; every read decision stays in the owning repository class (Services/Implementation/Repositories, Modules/FlowMetrics/Adapters/Persistence). Effects: database reads through the scoped LighthouseAppContext held by RepositoryBase<T>; no new write, event or external call. Errors: the existing InvalidOperationException of SingleOrDefault on two matches and the unique-index refusal of the snapshot tables, unchanged; no new error type. Per-process state: none added; repositories stay scoped, one instance per scope through the forwards. Cross-layer algebra: domain layer unchanged (entities and transitions untouched); application layer states are the callers before and after the move, with the same success, null and exception outcomes; adapter layer gains named reads whose observations are rows, order, includes, tracking and single-or-none; infrastructure unchanged (no timeout, retry, replay or partial failure is introduced).",
 "F25": "Behaviour-free: same rows, order (including any order a caller composed on the query), loaded includes, tracked state, SingleOrDefault failure on two matches, and the same work done in the database (an Any, a Min or an OrderBy the caller put on the query stays in the database query). No route, DTO, status code, schema, migration, configuration key, copy, UI or frontend file changes; no new usage-data event.",
 "F26": "No input bound is added or changed: the authority states none, and the named reads take the same ids, owner types and dates the condition reads took, with no new range or validation.",
