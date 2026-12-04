@@ -64,7 +64,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             teams.Setup(x => x.StoredOnConnection(It.IsAny<int>())).Returns((int connectionId) => OnConnection(stored(), connectionId).ToList());
             teams.Setup(x => x.OwnedFieldsOnConnection(It.IsAny<int>())).Returns((int connectionId) => OnConnection(stored(), connectionId)
                 .OrderBy(team => team.Id)
-                .Select(team => new UnitOwnedFields(team.Name, [.. team.ParentSources?.AdditionalFieldIds() ?? [], team.OwnEstimationAdditionalFieldDefinitionId]))
+                .Select(team => new UnitOwnedFields(team.Name, team.OwnFieldIds()))
                 .ToList());
             teams.Setup(x => x.AnyOnConnection(It.IsAny<int>())).Returns((int connectionId) => OnConnection(stored(), connectionId).Any());
             teams.Setup(x => x.CountsByConnection()).Returns(() => CountsByConnection(stored()));
@@ -80,13 +80,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             portfolios.Setup(x => x.StoredOnConnection(It.IsAny<int>())).Returns((int connectionId) => OnConnection(stored(), connectionId).ToList());
             portfolios.Setup(x => x.OwnedFieldsOnConnection(It.IsAny<int>())).Returns((int connectionId) => OnConnection(stored(), connectionId)
                 .OrderBy(portfolio => portfolio.Id)
-                .Select(portfolio => new UnitOwnedFields(portfolio.Name, [
-                    .. portfolio.ParentSources?.AdditionalFieldIds() ?? [],
-                    portfolio.OwnDependencyOverrideAdditionalFieldDefinitionId,
-                    portfolio.OwnSizeEstimateAdditionalFieldDefinitionId,
-                    portfolio.OwnFeatureOwnerAdditionalFieldDefinitionId,
-                    portfolio.OwnEstimationAdditionalFieldDefinitionId,
-                ]))
+                .Select(portfolio => new UnitOwnedFields(portfolio.Name, portfolio.OwnFieldIds()))
                 .ToList());
             portfolios.Setup(x => x.AnyOnConnection(It.IsAny<int>())).Returns((int connectionId) => OnConnection(stored(), connectionId).Any());
             portfolios.Setup(x => x.CountsByConnection()).Returns(() => CountsByConnection(stored()));
