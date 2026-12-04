@@ -1,6 +1,5 @@
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
-using System.Linq.Expressions;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Lighthouse.Backend.API.DTO;

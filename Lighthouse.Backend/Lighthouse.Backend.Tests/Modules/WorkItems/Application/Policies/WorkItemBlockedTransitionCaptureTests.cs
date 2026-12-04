@@ -7,7 +7,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
 using NUnit.Framework;
-using System.Linq.Expressions;
 
 namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
 {

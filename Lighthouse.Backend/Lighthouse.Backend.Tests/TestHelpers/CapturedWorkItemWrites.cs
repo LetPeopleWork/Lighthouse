@@ -7,7 +7,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
     /// from "it was rewritten with what it already said": for an issue that did not move on the tracker,
     /// every write on the refresh path re-applies the stored truth, so the comparison holds either way.
     /// The two are only distinguishable at the write path itself, which is why this records the calls
-    /// rather than their effect (Epic #5687, AC-2.4).
+    /// rather than their effect.
     /// </summary>
     public sealed class CapturedWorkItemWrites
     {

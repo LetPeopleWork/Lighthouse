@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using System.Text.Json;
 using System.Text.Json.Nodes;
