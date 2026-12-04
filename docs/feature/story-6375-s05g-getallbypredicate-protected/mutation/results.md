@@ -177,3 +177,56 @@ of these six files that the filtered classes do not reach (for example the featu
 snapshot repositories' save and prune paths).
 
 **A3 gate: met. 95.2 % of changed-line mutants killed on the first run, 97.6 % after one kill round; the one remaining survivor is equivalent.**
+
+## A4 — the snapshot repositories answer "is there an earlier snapshot" with a named existence read
+
+Run 2026-12-04 against `e497cad19` (A4 craft, refactor and slice review; slice base `4d7c36a4b`). Per-slice run.
+Gate: 80 % on the backend lines the slice changed. The frontend is N/A: A4 changes no frontend file.
+
+| run | config | tested (will be tested) | killed | survived | no coverage | wall clock |
+| --- | --- | --- | --- | --- | --- | --- |
+| A4 | `stryker.6375-a4.backend.json` | 88 | 87 (29 + 31 + 27, three whole files) | 1 | 15 (5 + 5 + 5) | 3 m 41 s (Stryker) |
+
+"88 will be tested" matches the three files. Scope is narrower than the whole slice by maintainer decision: only the
+repository files whose A4 change adds the `HasSnapshotBefore` existence read are mutated, because they hold the condition
+callers depend on. The filter selects `BlockedCountSnapshotRepositoryTests`, `PercentilesOverTimeSnapshotRepositoryTests` and
+`ProcessBehaviorSnapshotRepositoryTests`, and leaves out `Tests.Acceptance`, `API.Integration` and the live-connector categories.
+
+Stryker.NET ignores line ranges, so each file is mutated whole and the changed lines were read off `mutation-report.json` by location.
+
+| file | changed lines | scoreable | killed | survived | changed-line score |
+| --- | --- | --- | --- | --- | --- |
+| `Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs` | 36-41 (`HasSnapshotBefore`) | 6 | 6 | 0 | 100 % |
+| `Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepository.cs` | 50-58 (`HasSnapshotBefore`) | 8 | 8 | 0 | 100 % |
+| `Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepository.cs` | 49-56 (`HasSnapshotBefore`) | 8 | 8 | 0 | 100 % |
+
+Each file also has one compile-error mutant on the changed lines (`Any()` to `All()` does not compile, so it is not scoreable) and one ignored block-removal mutant of the new method.
+
+**Changed-line score: 22 killed, 0 survived, 0 no coverage of 22 scoreable (100 %).** The `<` bound is pinned from both
+sides (`<` to `<=` and `<` to `>` both killed) and every `&&` operand and the owner, owner type and metric type
+comparisons are killed.
+
+No kill round: no survivor and no uncovered mutant sits on a line the slice changed, so no test was added.
+
+### Not mutated
+
+`DemoBlockedHistoryBackfillHandler` and `DemoPercentilesBackfillHandler`: their A4 change only swaps calls for named reads,
+which gives Stryker nothing to mutate. The compiler, the oracle and their existing tests cover them. The interfaces carry
+nothing to mutate.
+
+### Whole-file figures
+
+| file | killed | survived | no coverage | compile error | ignored |
+| --- | --- | --- | --- | --- | --- |
+| `BlockedCountSnapshotRepository.cs` | 29 | 1 | 5 | 1 | 6 |
+| `PercentilesOverTimeSnapshotRepository.cs` | 31 | 0 | 5 | 1 | 7 |
+| `ProcessBehaviorSnapshotRepository.cs` | 27 | 0 | 5 | 1 | 7 |
+
+### Survivors and uncovered mutants outside the changed lines (not chased)
+
+- `BlockedCountSnapshotRepository.cs` line 29, `ThenBy(s => s.Id)` to `ThenByDescending`: the equivalent survivor already
+  accepted in A3 (the unique index on `OwnerId`, `OwnerType`, `RecordedAt` makes a tie impossible). Not an A4 line.
+- No coverage, all predating the slice: the `RemoveAllOf` and save paths of the three files (lines 44-49, 62-67 and 60-65),
+  which the filtered classes do not reach.
+
+**A4 gate: met. 22 of 22 scoreable changed-line mutants killed; no kill round needed.**
