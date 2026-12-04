@@ -159,14 +159,17 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
                 var workItemRepository = new Mock<IWorkItemRepository>();
                 workItemRepository
-                    .Setup(repository => repository.GetAllByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>()))
-                    .Returns((Expression<Func<WorkItem, bool>> predicate) => workItems.Where(predicate.Compile()).AsQueryable());
+                    .Setup(repository => repository.ItemsOfTeam(It.IsAny<int>()))
+                    .Returns((int teamId) => workItems.Where(item => item.TeamId == teamId).ToList());
+                workItemRepository
+                    .Setup(repository => repository.ItemsWithParent(It.IsAny<string>()))
+                    .Returns((string parentReferenceId) => workItems.Where(item => item.ParentReferenceId == parentReferenceId).ToList());
                 var teamRepository = new Mock<IRepository<Team>>();
                 teamRepository.Setup(repository => repository.GetAll()).Returns(() => teams);
                 var featureStateTransitions = new Mock<IFeatureStateTransitionRepository>();
                 featureStateTransitions
-                    .Setup(repository => repository.GetAllByPredicate(It.IsAny<Expression<Func<FeatureStateTransition, bool>>>()))
-                    .Returns(new List<FeatureStateTransition>().AsQueryable());
+                    .Setup(repository => repository.TransitionsOfFeatures(It.IsAny<IReadOnlyCollection<int>>()))
+                    .Returns(new List<FeatureStateTransition>());
                 connector.As<IFeatureSource>()
                     .Setup(source => source.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
                     .ReturnsAsync([feature!]);

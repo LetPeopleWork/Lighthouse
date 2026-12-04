@@ -13,8 +13,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Policies
     {
         public async Task HandleAsync(WorkItemBlocked domainEvent, CancellationToken cancellationToken)
         {
-            var existingOpen = transitionRepository.GetByPredicate(
-                t => t.WorkItemId == domainEvent.WorkItemId && t.LeftAt == null);
+            var existingOpen = transitionRepository.GetOpenSpell(domainEvent.WorkItemId);
 
             if (existingOpen != null)
             {

@@ -471,9 +471,12 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
             var storage = new Mock<IWorkItemRepository>();
 
             storage
-                .Setup(repository => repository.GetAllByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>()))
-                .Returns((Expression<Func<WorkItem, bool>> matches)
-                    => whatStorageHoldsForTheWorkItems.Where(matches.Compile()).AsQueryable());
+                .Setup(repository => repository.ItemsOfTeam(It.IsAny<int>()))
+                .Returns((int teamId) => whatStorageHoldsForTheWorkItems.Where(item => item.TeamId == teamId).ToList());
+
+            storage
+                .Setup(repository => repository.ItemsWithParent(It.IsAny<string>()))
+                .Returns((string parentReferenceId) => whatStorageHoldsForTheWorkItems.Where(item => item.ParentReferenceId == parentReferenceId).ToList());
 
             storage
                 .Setup(repository => repository.Add(It.IsAny<WorkItem>()))
@@ -487,8 +490,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
             var storage = new Mock<IFeatureRepository>();
 
             storage
-                .Setup(repository => repository.GetByPredicate(It.IsAny<Expression<Func<Feature, bool>>>()))
-                .Returns((Expression<Func<Feature, bool>> matches) => whatStorageHoldsForTheFeatures.Find(feature => matches.Compile()(feature)));
+                .Setup(repository => repository.FeatureWithReferenceId(It.IsAny<string>()))
+                .Returns((string referenceId) => whatStorageHoldsForTheFeatures.Find(feature => feature.ReferenceId == referenceId));
 
             storage
                 .Setup(repository => repository.Add(It.IsAny<Feature>()))

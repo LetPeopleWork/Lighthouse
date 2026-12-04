@@ -40,8 +40,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             nextId = 1;
 
             scanner.Setup(source => source.SupportsIncrementalSync(It.IsAny<WorkTrackingSystemConnection>())).Returns(true);
-            workItemRepository.Setup(repository => repository.GetAllByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>()))
-                .Returns((Expression<Func<WorkItem, bool>> predicate) => storedWorkItems.Where(predicate.Compile()).AsQueryable());
+            workItemRepository.Setup(repository => repository.ItemsOfTeam(It.IsAny<int>()))
+                .Returns((int teamId) => storedWorkItems.Where(item => item.TeamId == teamId).ToList());
+            workItemRepository.Setup(repository => repository.ItemsWithParent(It.IsAny<string>()))
+                .Returns((string parentReferenceId) => storedWorkItems.Where(item => item.ParentReferenceId == parentReferenceId).ToList());
         }
 
         [Test]

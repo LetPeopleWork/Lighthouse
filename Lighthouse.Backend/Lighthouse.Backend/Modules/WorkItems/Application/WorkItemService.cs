@@ -161,7 +161,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             var syncTime = clock.Now.UtcDateTime;
             var connector = workTrackingConnectorFactory.GetWorkTrackingConnector(team.WorkTrackingSystemConnection.WorkTrackingSystem);
 
-            var storedWorkItems = workItemRepository.GetAllByPredicate(wi => wi.TeamId == team.Id).ToList();
+            List<WorkItem> storedWorkItems = [.. workItemRepository.ItemsOfTeam(team.Id)];
 
             var fetch = await ResolveRemoteFetch(connector, team, storedWorkItems, fetchShapeChanged);
 
@@ -644,9 +644,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             var workItem = syncedItem.PersistedItem;
             var syncedTransitions = syncedItem.SyncedTransitions;
 
-            var existingTransitions = stateTransitionRepository
-                .GetAllByPredicate(transition => transition.WorkItemId == workItem.Id)
-                .ToList();
+            List<WorkItemStateTransition> existingTransitions = [.. stateTransitionRepository.TransitionsOfWorkItems([workItem.Id])];
 
             var addedTransitions = syncedTransitions
                 .Where(transition => !existingTransitions.Exists(stored => IsTheSameMove(stored.ToState, stored.TransitionedAt, transition)))
@@ -752,7 +750,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 feature.ClearFeatureWork();
                 feature.IsUsingDefaultFeatureSize = false;
 
-                var allWorkForFeature = workItemRepository.GetAllByPredicate(wi => wi.ParentReferenceId == feature.ReferenceId).ToList();
+                var allWorkForFeature = workItemRepository.ItemsWithParent(feature.ReferenceId);
 
                 var teamsWithWork = allWorkForFeature
                     .Where(w => w.Team != null)
@@ -953,7 +951,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 // Read the PRE-UPDATE per-portfolio blocked verdict BEFORE AddOrUpdateFeature mutates the
                 // persisted feature in place - otherwise the prior state is destroyed
                 // before the rising/falling edge can be observed.
-                var existingFeature = featureRepository.GetByPredicate(f => f.ReferenceId == feature.ReferenceId);
+                var existingFeature = featureRepository.FeatureWithReferenceId(feature.ReferenceId);
                 var wasObservedBeforeSync = existingFeature != null;
                 var wasBlockedBeforeSync = existingFeature != null && blockedItemService.IsBlocked(existingFeature, portfolio);
 
@@ -1254,7 +1252,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 // tracked but not yet answerable by a query.
                 var survivor = downloadedByReferenceId.TryGetValue(referenceId, out var justDownloaded)
                     ? justDownloaded
-                    : featureRepository.GetByPredicate(stored => stored.ReferenceId == referenceId);
+                    : featureRepository.FeatureWithReferenceId(referenceId);
 
                 if (survivor != null)
                 {
@@ -1322,9 +1320,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             var feature = featureWithTransitions.PersistedFeature;
             var syncedTransitions = featureWithTransitions.SyncedTransitions;
 
-            var existingTransitions = featureStateTransitionRepository
-                .GetAllByPredicate(transition => transition.FeatureId == feature.Id)
-                .ToList();
+            List<FeatureStateTransition> existingTransitions = [.. featureStateTransitionRepository.TransitionsOfFeatures([feature.Id])];
 
             var addedTransitions = syncedTransitions
                 .Where(transition => !existingTransitions.Exists(stored => IsTheSameMove(stored.ToState, stored.TransitionedAt, transition)))
@@ -1403,7 +1399,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             {
                 parentFeature.IsParentFeature = true;
 
-                var existingParentFeature = featureRepository.GetByPredicate(f => f.ReferenceId == parentFeature.ReferenceId);
+                var existingParentFeature = featureRepository.FeatureWithReferenceId(parentFeature.ReferenceId);
                 AddOrUpdateFeature(parentFeature, existingParentFeature);
             }
 
@@ -1446,7 +1442,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             foreach (var parentFeatureId in parentFeatureIds)
             {
-                var stored = featureRepository.GetByPredicate(feature => feature.ReferenceId == parentFeatureId);
+                var stored = featureRepository.FeatureWithReferenceId(parentFeatureId);
 
                 if (stored != null)
                 {

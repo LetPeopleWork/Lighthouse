@@ -102,8 +102,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             domainEventDispatcherMock = new Mock<IDomainEventDispatcher>();
             whatTheServiceWrote = new RecordingLogger<WorkItemService>();
 
-            featureStateTransitionRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<FeatureStateTransition, bool>>>()))
-                .Returns(new List<FeatureStateTransition>().AsQueryable());
+            featureStateTransitionRepositoryMock.Setup(x => x.TransitionsOfFeatures(It.IsAny<IReadOnlyCollection<int>>()))
+                .Returns(new List<FeatureStateTransition>());
 
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(It.IsAny<Portfolio>(), It.IsAny<CancellationToken>())).Returns(Task.FromResult(new List<Feature>()));
 
@@ -111,16 +111,16 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             teams = [];
             storedTransitions = [];
 
-            workItemRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>()))
-                .Returns((Expression<Func<WorkItem, bool>> predicate) => workItems.Where(predicate.Compile()).AsQueryable());
-            workItemRepositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>()))
-                .Returns((Expression<Func<WorkItem, bool>> predicate) => workItems.SingleOrDefault(predicate.Compile()));
+            workItemRepositoryMock.Setup(x => x.ItemsOfTeam(It.IsAny<int>()))
+                .Returns((int teamId) => workItems.Where(item => item.TeamId == teamId).ToList());
+            workItemRepositoryMock.Setup(x => x.ItemsWithParent(It.IsAny<string>()))
+                .Returns((string parentReferenceId) => workItems.Where(item => item.ParentReferenceId == parentReferenceId).ToList());
             workItemRepositoryMock.Setup(x => x.Add(It.IsAny<WorkItem>()))
                 .Callback((WorkItem item) => workItems.Add(item));
             teamRepositoryMock.Setup(x => x.GetAll()).Returns(() => teams);
 
-            stateTransitionRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<WorkItemStateTransition, bool>>>()))
-                .Returns((Expression<Func<WorkItemStateTransition, bool>> predicate) => storedTransitions.Where(predicate.Compile()).AsQueryable());
+            stateTransitionRepositoryMock.Setup(x => x.TransitionsOfWorkItems(It.IsAny<IReadOnlyCollection<int>>()))
+                .Returns((IReadOnlyCollection<int> workItemIds) => storedTransitions.Where(transition => workItemIds.Contains(transition.WorkItemId)).ToList());
             stateTransitionRepositoryMock.Setup(x => x.Add(It.IsAny<WorkItemStateTransition>()))
                 .Callback((WorkItemStateTransition transition) => storedTransitions.Add(transition));
             stateTransitionRepositoryMock.Setup(x => x.Remove(It.IsAny<WorkItemStateTransition?>()))
@@ -268,7 +268,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project, CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature1, feature2 }));
 
-            featureRepositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<Feature, bool>>>())).Returns((Expression<Func<Feature, bool>> predicate) => features.SingleOrDefault(predicate.Compile()));
+            featureRepositoryMock.Setup(x => x.FeatureWithReferenceId(It.IsAny<string>())).Returns((string referenceId) => features.SingleOrDefault(feature => feature.ReferenceId == referenceId));
 
             var subject = CreateSubject();
             await subject.UpdateFeaturesForPortfolio(Known(project));
@@ -992,7 +992,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var feature = new Feature(team, 12) { ReferenceId = "12", ParentReferenceId = "1886" };
             var parentFeature = new Feature { ReferenceId = "1886" };
 
-            featureRepositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<Feature, bool>>>())).Returns((Expression<Func<Feature, bool>> _) => null);
+            featureRepositoryMock.Setup(x => x.FeatureWithReferenceId(It.IsAny<string>())).Returns((string _) => null);
 
             SetupWorkForFeature(feature, 1, 0, team);
 
@@ -1015,7 +1015,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var feature = new Feature(team, 12) { ReferenceId = "12", ParentReferenceId = "1886" };
             var parentFeature = new Feature { ReferenceId = "1886" };
 
-            featureRepositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<Feature, bool>>>())).Returns((Expression<Func<Feature, bool>> predicate) => new List<Feature> { parentFeature }.SingleOrDefault(predicate.Compile()));
+            featureRepositoryMock.Setup(x => x.FeatureWithReferenceId(It.IsAny<string>())).Returns((string referenceId) => new List<Feature> { parentFeature }.SingleOrDefault(feature => feature.ReferenceId == referenceId));
 
             SetupWorkForFeature(feature, 1, 0, team);
 
@@ -2400,8 +2400,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             theStoredIssueAbove.IsParentFeature = true;
             List<Feature> everythingStored = [theStoredFeature, theStoredIssueAbove];
             featureRepositoryMock
-                .Setup(repository => repository.GetByPredicate(It.IsAny<Expression<Func<Feature, bool>>>()))
-                .Returns((Expression<Func<Feature, bool>> predicate) => everythingStored.SingleOrDefault(predicate.Compile()));
+                .Setup(repository => repository.FeatureWithReferenceId(It.IsAny<string>()))
+                .Returns((string referenceId) => everythingStored.SingleOrDefault(feature => feature.ReferenceId == referenceId));
 
             TheTrackerCanBeScanned();
 
@@ -2448,8 +2448,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             theStoredIssueAbove.IsParentFeature = true;
             List<Feature> everythingStored = [theStoredFeature, theStoredIssueAbove];
             featureRepositoryMock
-                .Setup(repository => repository.GetByPredicate(It.IsAny<Expression<Func<Feature, bool>>>()))
-                .Returns((Expression<Func<Feature, bool>> predicate) => everythingStored.SingleOrDefault(predicate.Compile()));
+                .Setup(repository => repository.FeatureWithReferenceId(It.IsAny<string>()))
+                .Returns((string referenceId) => everythingStored.SingleOrDefault(feature => feature.ReferenceId == referenceId));
 
             TheTrackerCannotBeScannedOnThisConnection();
 
@@ -2487,8 +2487,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             portfolio.OwnParentOverride(TheFieldThatNamesTheLinkType);
             var stored = TheFeaturesTheRefreshStores();
             featureRepositoryMock
-                .Setup(repository => repository.GetByPredicate(It.IsAny<Expression<Func<Feature, bool>>>()))
-                .Returns((Expression<Func<Feature, bool>> predicate) => stored.SingleOrDefault(predicate.Compile()));
+                .Setup(repository => repository.FeatureWithReferenceId(It.IsAny<string>()))
+                .Returns((string referenceId) => stored.SingleOrDefault(feature => feature.ReferenceId == referenceId));
             featureRepositoryMock
                 .SetupSequence(repository => repository.GetStoredFeatureCreatedDates())
                 .Returns(new StoredFeatures(new Dictionary<string, DateTime?>()))
@@ -2996,8 +2996,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 new() { FeatureId = storedFeature.Id, FromState = "To Do", ToState = "In Progress", TransitionedAt = TheShiftedTime },
             };
             GivenTheFeatureTransitionsStoredAre(storedFeatureTransitions);
-            featureRepositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<Feature, bool>>>()))
-                .Returns((Expression<Func<Feature, bool>> predicate) => new List<Feature> { storedFeature }.SingleOrDefault(predicate.Compile()));
+            featureRepositoryMock.Setup(x => x.FeatureWithReferenceId(It.IsAny<string>()))
+                .Returns((string referenceId) => new List<Feature> { storedFeature }.SingleOrDefault(feature => feature.ReferenceId == referenceId));
 
             var incoming = new Feature(team, 1)
             {
@@ -3082,8 +3082,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .Select(t => new FeatureStateTransition { FeatureId = storedFeature.Id, FromState = t.FromState, ToState = t.ToState, TransitionedAt = t.At })
                 .ToList();
             GivenTheFeatureTransitionsStoredAre(storedFeatureTransitions);
-            featureRepositoryMock.Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<Feature, bool>>>()))
-                .Returns((Expression<Func<Feature, bool>> predicate) => new List<Feature> { storedFeature }.SingleOrDefault(predicate.Compile()));
+            featureRepositoryMock.Setup(x => x.FeatureWithReferenceId(It.IsAny<string>()))
+                .Returns((string referenceId) => new List<Feature> { storedFeature }.SingleOrDefault(feature => feature.ReferenceId == referenceId));
 
             var incoming = new Feature(team, 1)
             {
@@ -3101,8 +3101,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
         private void GivenTheFeatureTransitionsStoredAre(List<FeatureStateTransition> storedFeatureTransitions)
         {
-            featureStateTransitionRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<FeatureStateTransition, bool>>>()))
-                .Returns((Expression<Func<FeatureStateTransition, bool>> predicate) => storedFeatureTransitions.Where(predicate.Compile()).AsQueryable());
+            featureStateTransitionRepositoryMock.Setup(x => x.TransitionsOfFeatures(It.IsAny<IReadOnlyCollection<int>>()))
+                .Returns((IReadOnlyCollection<int> featureIds) => storedFeatureTransitions.Where(transition => featureIds.Contains(transition.FeatureId)).ToList());
             featureStateTransitionRepositoryMock.Setup(x => x.Add(It.IsAny<FeatureStateTransition>()))
                 .Callback((FeatureStateTransition transition) => storedFeatureTransitions.Add(transition));
             featureStateTransitionRepositoryMock.Setup(x => x.Remove(It.IsAny<FeatureStateTransition?>()))

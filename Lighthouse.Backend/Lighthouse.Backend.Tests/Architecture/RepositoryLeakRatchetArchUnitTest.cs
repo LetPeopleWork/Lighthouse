@@ -38,7 +38,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Modules/FlowMetrics/Application/OverTimeFillTarget.cs",
             "Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs",
             "Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandler.cs",
-            "Modules/WorkItems/Application/WorkItemService.cs",
             "Modules/Refinement/Application/RefinementList.cs",
             "Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs",
         ];
@@ -90,7 +89,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void GetAllByPredicate_IsCalledOnlyFromTheFilesOnTheList()
         {
-            Assert.That(FilesThatCallGetAllByPredicate, Has.Length.EqualTo(9).And.Unique);
+            Assert.That(FilesThatCallGetAllByPredicate, Has.Length.EqualTo(8).And.Unique);
 
             var callers = GetAllByPredicateCallSites(ProductionSource.Files())
                 .Select(site => site[..site.LastIndexOf(':')])

@@ -12,8 +12,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Policies
     {
         public async Task HandleAsync(WorkItemUnblocked domainEvent, CancellationToken cancellationToken)
         {
-            var openTransition = transitionRepository.GetByPredicate(
-                t => t.WorkItemId == domainEvent.WorkItemId && t.LeftAt == null);
+            var openTransition = transitionRepository.GetOpenSpell(domainEvent.WorkItemId);
 
             if (openTransition == null)
             {

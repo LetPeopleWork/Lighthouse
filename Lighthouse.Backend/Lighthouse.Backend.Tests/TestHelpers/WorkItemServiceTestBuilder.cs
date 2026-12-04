@@ -31,13 +31,17 @@ namespace Lighthouse.Backend.Tests.TestHelpers
     {
         private IWorkTrackingConnectorFactory workTrackingConnectorFactory = Mock.Of<IWorkTrackingConnectorFactory>();
         private IFeatureRepository featureRepository = Mock.Of<IFeatureRepository>();
-        private IWorkItemRepository workItemRepository = Mock.Of<IWorkItemRepository>();
+        private IWorkItemRepository workItemRepository = Mock.Of<IWorkItemRepository>(repository =>
+            repository.ItemsOfTeam(It.IsAny<int>()) == new List<WorkItem>() &&
+            repository.ItemsWithParent(It.IsAny<string>()) == new List<WorkItem>());
         private IPortfolioMetricsService portfolioMetricsService = Mock.Of<IPortfolioMetricsService>();
         private IRepository<Team> teamRepository = Mock.Of<IRepository<Team>>();
 
         private IPortfolioRepository portfolioRepository = NoPortfolioTheTeamDeliversInto();
-        private IWorkItemStateTransitionRepository stateTransitionRepository = Mock.Of<IWorkItemStateTransitionRepository>();
-        private IFeatureStateTransitionRepository featureStateTransitionRepository = Mock.Of<IFeatureStateTransitionRepository>();
+        private IWorkItemStateTransitionRepository stateTransitionRepository = Mock.Of<IWorkItemStateTransitionRepository>(repository =>
+            repository.TransitionsOfWorkItems(It.IsAny<IReadOnlyCollection<int>>()) == new List<WorkItemStateTransition>());
+        private IFeatureStateTransitionRepository featureStateTransitionRepository = Mock.Of<IFeatureStateTransitionRepository>(repository =>
+            repository.TransitionsOfFeatures(It.IsAny<IReadOnlyCollection<int>>()) == new List<FeatureStateTransition>());
         private IDomainEventDispatcher domainEventDispatcher = Mock.Of<IDomainEventDispatcher>();
         private ILogger<WorkItemService> logger = Mock.Of<ILogger<WorkItemService>>();
         private ILighthouseClock clock = new FakeLighthouseClock(DateTimeOffset.UtcNow);
