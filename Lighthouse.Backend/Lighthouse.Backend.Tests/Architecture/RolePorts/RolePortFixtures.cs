@@ -1,3 +1,5 @@
+using System.Linq.Expressions;
+
 namespace Lighthouse.Backend.Tests.Architecture.RolePorts
 {
     /// <summary>
@@ -20,6 +22,30 @@ namespace Lighthouse.Backend.Tests.Architecture.RolePorts
         ];
 
         public static Type CleanPort { get; } = typeof(ICleanPort);
+
+        /// <summary>One port per kind of member that takes or returns a filter or a query.</summary>
+        public static IReadOnlyList<Type> WaysOfExposingAFilter { get; } =
+        [
+            typeof(IGenericExpressionPort),
+            typeof(IPlainExpressionPort),
+            typeof(ILambdaExpressionPort),
+            typeof(IQueryablePort),
+            typeof(IFuncPort),
+            typeof(IActionPort),
+            typeof(IFilterThroughAnotherInterfacePort),
+        ];
+
+        /// <summary>The members the rule must name, one per filter port, as the full name of the declaring interface and the member.</summary>
+        public static IReadOnlyList<string> FilterMembers { get; } =
+        [
+            $"{typeof(IGenericExpressionPort).FullName}.RowsMatching",
+            $"{typeof(IPlainExpressionPort).FullName}.RowsMatching",
+            $"{typeof(ILambdaExpressionPort).FullName}.RowsMatching",
+            $"{typeof(IQueryablePort).FullName}.AllRows",
+            $"{typeof(IFuncPort).FullName}.RowsMatching",
+            $"{typeof(IActionPort).FullName}.ForEachRow",
+            $"{typeof(IFilterMemberHolder).FullName}.RowsMatching",
+        ];
 
         internal sealed class MirrorRow
         {
@@ -58,6 +84,46 @@ namespace Lighthouse.Backend.Tests.Architecture.RolePorts
         internal interface IGenericConstraintPort<TRepository> where TRepository : IMirrorRepository<MirrorRow>
         {
             int CountRowsOf(TRepository repository);
+        }
+
+        internal interface IGenericExpressionPort
+        {
+            int RowsMatching(Expression<Func<MirrorRow, bool>> filter);
+        }
+
+        internal interface IPlainExpressionPort
+        {
+            int RowsMatching(Expression filter);
+        }
+
+        internal interface ILambdaExpressionPort
+        {
+            int RowsMatching(LambdaExpression filter);
+        }
+
+        internal interface IQueryablePort
+        {
+            IQueryable<MirrorRow> AllRows();
+        }
+
+        internal interface IFuncPort
+        {
+            int RowsMatching(Func<MirrorRow, bool> filter);
+        }
+
+        internal interface IActionPort
+        {
+            void ForEachRow(Action<MirrorRow> visit);
+        }
+
+        internal interface IFilterMemberHolder
+        {
+            int RowsMatching(Func<MirrorRow, bool> filter);
+        }
+
+        internal interface IFilterThroughAnotherInterfacePort : IFilterMemberHolder
+        {
+            int CountRows();
         }
 
         internal interface ICleanPort

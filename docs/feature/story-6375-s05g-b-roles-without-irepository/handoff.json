@@ -27,7 +27,7 @@
 "obligations": [
 "T1"
 ],
-"still_passes_if": "F277",
+"still_passes_if": "F282",
 "test": "The_rule_names_every_way_a_port_can_inherit_the_repository_and_leaves_a_clean_port_alone",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs"
 },
@@ -51,6 +51,40 @@
 "expected": "F279",
 "stimulus": "F278",
 "user_result": "F280"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F286",
+"test": "The_generic_repository_contract_the_rule_looks_for_still_exists_as_a_generic_interface",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs"
+},
+"expected": "F284",
+"stimulus": "F283",
+"user_result": "F285"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F290",
+"test": "The_rule_names_every_way_a_port_can_take_or_return_a_filter_or_a_query_and_leaves_a_clean_port_alone",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs"
+},
+"expected": "F288",
+"stimulus": "F287",
+"user_result": "F289"
 }
 ]
 },
@@ -59,7 +93,7 @@
 "C": 2,
 "D": 13,
 "E": 3,
-"F": 281,
+"F": 290,
 "K": 7,
 "L": 5,
 "P": 3,
@@ -1975,13 +2009,21 @@
 "F274": "The rule is run over ports that inherit the contract in each way and over a clean port",
 "F275": "The rule names the direct base, the base through another interface, the two bases and the generic constraint ports, and does not name the clean port",
 "F276": "A later port cannot hide the generic repository in any of these ways",
-"F277": "A rule that names every type, or none, passes only half of this check",
 "F278": "The members of the four snapshot ports are inspected for filter and query types",
 "F279": "No member takes or returns a query, expression, function or action",
 "F28": "Behaviour-free: no schema, migration, route, response, status code, copy or UI change; no frontend file changes.",
 "F280": "Snapshot reads stay named for what the caller asks",
 "F281": "A port that declares a member taking an expression-typed filter on its own would pass if only inherited members were scanned",
+"F282": "A rule that checks only direct bases still names the through-interface port, because the runtime lists inherited interfaces flat, so that break is not discriminating. The discriminating breaks are a rule that drops the walk over inherited interfaces and a rule that drops the generic-constraint branch: each leaves fixture ports unnamed and fails this check (both observed red)",
+"F283": "The rule looks up the generic repository contract by name in the backend assembly",
+"F284": "The name resolves to a generic interface, even once that interface is no longer public",
+"F285": "A renamed or moved repository contract cannot make every port look clean",
+"F286": "A stale contract name passes the snapshot port check on an empty result, because nothing then matches any port (observed red with a wrong name)",
+"F287": "The rule is run over ports that take or return a filter or query in each way and over a clean port",
+"F288": "The rule names the generic, plain and lambda expression members, the queryable, function and action members and a member of a base interface, and names nothing on the clean port",
+"F289": "A later port cannot hand its callers a filter or query in any of these ways",
 "F29": "Role port members take and return no IQueryable, Expression, Func or Action.",
+"F290": "A rule that ignores plain and lambda expressions, or does not scan the interfaces a port extends, leaves fixture members unnamed and fails (both observed red)",
 "F3": "No role port is assignable to any IRepository<T>, directly, through another interface or through several bases; each declares only the members its production consumers call, by the same signature.",
 "F30": "IRepository<T> keeps its nine members with unchanged signatures; no stored or validated input changes, so no input bound applies (stated absence of a bound).",
 "F31": "A forward added to Program.cs or a module resolves the registered class, giving one repository instance per scope; no forward is added unless a compile error asks for it.",

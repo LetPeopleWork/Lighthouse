@@ -60,7 +60,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RolePorts\/FlowMe
 The\_rule\_names\_every\_way\_a\_port\_can\_inherit\_the\_repository\_and\_leaves\_a\_clean\_port\_alone
 
 ```text
-A rule that names every type, or none, passes only half of this check
+A rule that checks only direct bases still names the through-interface port, because the runtime lists inherited interfaces flat, so that break is not discriminating. The discriminating breaks are a rule that drops the walk over inherited interfaces and a rule that drops the generic-constraint branch: each leaves fixture ports unnamed and fails this check (both observed red)
 ```
 
 ###### Obligations
@@ -92,6 +92,68 @@ The\_flow\_metrics\_snapshot\_ports\_take\_and\_return\_no\_filter\_or\_query
 
 ```text
 A port that declares a member taking an expression-typed filter on its own would pass if only inherited members were scanned
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The rule looks up the generic repository contract by name in the backend assembly
+```
+
+```text
+The name resolves to a generic interface, even once that interface is no longer public
+```
+
+```text
+A renamed or moved repository contract cannot make every port look clean
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RolePorts\/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest\.cs
+
+The\_generic\_repository\_contract\_the\_rule\_looks\_for\_still\_exists\_as\_a\_generic\_interface
+
+```text
+A stale contract name passes the snapshot port check on an empty result, because nothing then matches any port (observed red with a wrong name)
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The rule is run over ports that take or return a filter or query in each way and over a clean port
+```
+
+```text
+The rule names the generic, plain and lambda expression members, the queryable, function and action members and a member of a base interface, and names nothing on the clean port
+```
+
+```text
+A later port cannot hand its callers a filter or query in any of these ways
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RolePorts\/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest\.cs
+
+The\_rule\_names\_every\_way\_a\_port\_can\_take\_or\_return\_a\_filter\_or\_a\_query\_and\_leaves\_a\_clean\_port\_alone
+
+```text
+A rule that ignores plain and lambda expressions, or does not scan the interfaces a port extends, leaves fixture members unnamed and fails (both observed red)
 ```
 
 ###### Obligations

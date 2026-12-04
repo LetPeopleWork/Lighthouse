@@ -206,7 +206,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>The_rule_names_every_way_a_port_can_inherit_the_repository_and_leaves_a_clean_port_alone</p>
 
-<pre><code>A rule that names every type, or none, passes only half of this check
+<pre><code>A rule that checks only direct bases still names the through-interface port, because the runtime lists inherited interfaces flat, so that break is not discriminating. The discriminating breaks are a rule that drops the walk over inherited interfaces and a rule that drops the generic-constraint branch: each leaves fixture ports unnamed and fails this check (both observed red)
 </code></pre>
 
 <h6>Obligations</h6>
@@ -234,6 +234,60 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>The_flow_metrics_snapshot_ports_take_and_return_no_filter_or_query</p>
 
 <pre><code>A port that declares a member taking an expression-typed filter on its own would pass if only inherited members were scanned
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The rule looks up the generic repository contract by name in the backend assembly
+</code></pre>
+
+<pre><code>The name resolves to a generic interface, even once that interface is no longer public
+</code></pre>
+
+<pre><code>A renamed or moved repository contract cannot make every port look clean
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs</p>
+
+<p>The_generic_repository_contract_the_rule_looks_for_still_exists_as_a_generic_interface</p>
+
+<pre><code>A stale contract name passes the snapshot port check on an empty result, because nothing then matches any port (observed red with a wrong name)
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The rule is run over ports that take or return a filter or query in each way and over a clean port
+</code></pre>
+
+<pre><code>The rule names the generic, plain and lambda expression members, the queryable, function and action members and a member of a base interface, and names nothing on the clean port
+</code></pre>
+
+<pre><code>A later port cannot hand its callers a filter or query in any of these ways
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs</p>
+
+<p>The_rule_names_every_way_a_port_can_take_or_return_a_filter_or_a_query_and_leaves_a_clean_port_alone</p>
+
+<pre><code>A rule that ignores plain and lambda expressions, or does not scan the interfaces a port extends, leaves fixture members unnamed and fails (both observed red)
 </code></pre>
 
 <h6>Obligations</h6>

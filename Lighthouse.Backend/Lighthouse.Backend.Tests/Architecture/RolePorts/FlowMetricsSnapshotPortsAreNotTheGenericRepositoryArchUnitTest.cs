@@ -57,6 +57,58 @@ namespace Lighthouse.Backend.Tests.Architecture.RolePorts
         }
 
         [Test]
+        public void The_generic_repository_contract_the_rule_looks_for_still_exists_as_a_generic_interface()
+        {
+            var contract = typeof(IBlockedCountSnapshotRepository).Assembly.GetType(RolePortRule.GenericRepositoryContract);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(
+                    contract,
+                    Is.Not.Null,
+                    $"No type named {RolePortRule.GenericRepositoryContract} exists in the backend assembly. " +
+                    "The rule matches the contract by name, so a renamed or moved contract would make every port look clean and the ratchet pass for nothing. " +
+                    "Update the contract name in the rule to the contract's new full name.");
+                Assert.That(
+                    contract?.IsInterface,
+                    Is.True,
+                    $"{RolePortRule.GenericRepositoryContract} is no longer an interface. " +
+                    "The rule recognises the contract as a constructed generic interface, so any other shape would never match a port. " +
+                    "Teach the rule the contract's new shape.");
+                Assert.That(
+                    contract?.IsGenericTypeDefinition,
+                    Is.True,
+                    $"{RolePortRule.GenericRepositoryContract} is no longer a generic type. " +
+                    "The rule recognises the contract as a constructed generic interface, so any other shape would never match a port. " +
+                    "Teach the rule the contract's new shape.");
+            }
+        }
+
+        [Test]
+        public void The_rule_names_every_way_a_port_can_take_or_return_a_filter_or_a_query_and_leaves_a_clean_port_alone()
+        {
+            var namedAmongWays = RolePortFixtures.WaysOfExposingAFilter.SelectMany(RolePortRule.MembersTakingOrReturningAFilter).ToList();
+            var namedAmongClean = RolePortRule.MembersTakingOrReturningAFilter(RolePortFixtures.CleanPort);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(
+                    namedAmongWays,
+                    Is.EquivalentTo(RolePortFixtures.FilterMembers),
+                    $"The rule named: {string.Join("; ", namedAmongWays)}. " +
+                    "Each fixture port exposes a filter or a query in one way (a generic or plain or lambda expression, a queryable, a function, an action, a member of a base interface), so the rule must name all of them, or a port could hand its callers the filter the same way. " +
+                    "Make the rule name every parameter or return type that is an expression, a queryable, a function or an action, however it is wrapped, and the members of every interface a port extends.");
+
+                Assert.That(
+                    namedAmongClean,
+                    Is.Empty,
+                    $"The rule named members of the clean port: {string.Join("; ", namedAmongClean)}. " +
+                    "A port that takes and returns plain values is what the rule wants to see, so naming it would fail every correct port. " +
+                    "Make the rule name a member only when its signature carries an expression, a queryable, a function or an action.");
+            }
+        }
+
+        [Test]
         public void The_flow_metrics_snapshot_ports_take_and_return_no_filter_or_query()
         {
             var exposed = SnapshotPorts.SelectMany(RolePortRule.MembersTakingOrReturningAFilter).ToList();

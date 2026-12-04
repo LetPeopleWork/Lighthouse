@@ -14,7 +14,9 @@ namespace Lighthouse.Backend.Tests.Architecture.RolePorts
     {
         public const string GenericRepositoryContract = "Lighthouse.Backend.Services.Interfaces.Repositories.IRepository`1";
 
-        private static readonly HashSet<string> FilterTypes = ["System.Linq.Expressions.Expression`1", "System.Linq.IQueryable`1", "System.Action"];
+        private const string ExpressionNamespacePrefix = "System.Linq.Expressions.";
+
+        private static readonly HashSet<string> FilterTypes = ["System.Linq.IQueryable`1", "System.Linq.IQueryable", "System.Action"];
 
         private const BindingFlags AllMembers = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
 
@@ -79,6 +81,7 @@ namespace Lighthouse.Backend.Tests.Architecture.RolePorts
             var name = type.IsGenericType ? type.GetGenericTypeDefinition().FullName! : type.FullName ?? string.Empty;
 
             return FilterTypes.Contains(name)
+                || name.StartsWith(ExpressionNamespacePrefix, StringComparison.Ordinal)
                 || name.StartsWith("System.Func`", StringComparison.Ordinal)
                 || name.StartsWith("System.Action`", StringComparison.Ordinal)
                 || type.IsGenericType && type.GetGenericArguments().Any(IsFilterOrQueryType);
