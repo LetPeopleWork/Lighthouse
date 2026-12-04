@@ -169,6 +169,28 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
             Assert.That(read, Is.Empty);
         }
 
+        [Test]
+        public async Task HasSnapshotBefore_TwoSnapshotsOfTheOwnerBeforeTheDay_AnswersTrueWithoutThrowing()
+        {
+            var day = new DateOnly(2026, 7, 9);
+            await GivenSnapshot(1, OwnerType.Team, day.AddDays(-2), 1);
+            await GivenSnapshot(1, OwnerType.Team, day.AddDays(-1), 2);
+
+            Assert.That(CreateSubject().HasSnapshotBefore(1, OwnerType.Team, day), Is.True);
+        }
+
+        [Test]
+        public async Task HasSnapshotBefore_OnlyTheDayItselfLaterDaysOtherOwnersOrTypesExist_AnswersFalse()
+        {
+            var day = new DateOnly(2026, 7, 9);
+            await GivenSnapshot(1, OwnerType.Team, day, 1);
+            await GivenSnapshot(1, OwnerType.Team, day.AddDays(1), 2);
+            await GivenSnapshot(2, OwnerType.Team, day.AddDays(-1), 3);
+            await GivenSnapshot(1, OwnerType.Portfolio, day.AddDays(-1), 4);
+
+            Assert.That(CreateSubject().HasSnapshotBefore(1, OwnerType.Team, day), Is.False);
+        }
+
         private BlockedCountSnapshotRepository CreateSubject()
         {
             return new BlockedCountSnapshotRepository(AFreshContext(), Mock.Of<ILogger<BlockedCountSnapshotRepository>>());

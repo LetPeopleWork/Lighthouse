@@ -276,6 +276,35 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
         }
 
         [Test]
+        public async Task HasSnapshotBefore_TwoSnapshotsOfTheFamilyBeforeTheDay_AnswersTrueWithoutThrowing()
+        {
+            using var context = CreateContext();
+            var subject = CreateSubject(context);
+            subject.Add(Snapshot(1, OwnerType.Team, TargetDay.AddDays(-2), 13, 8, 3));
+            subject.Add(Snapshot(1, OwnerType.Team, TargetDay.AddDays(-1), 13, 8, 3));
+            await subject.Save();
+
+            Assert.That(subject.HasSnapshotBefore(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, TargetDay), Is.True);
+        }
+
+        [Test]
+        public async Task HasSnapshotBefore_OnlyTheDayItselfLaterDaysOtherFamiliesOwnersOrTypesExist_AnswersFalse()
+        {
+            using var context = CreateContext();
+            var subject = CreateSubject(context);
+            var otherFamily = Snapshot(1, OwnerType.Team, TargetDay.AddDays(-1), 90, 91, 92);
+            otherFamily.MetricType = ProcessBehaviorMetricType.Wip;
+            subject.Add(Snapshot(1, OwnerType.Team, TargetDay, 13, 8, 3));
+            subject.Add(Snapshot(1, OwnerType.Team, TargetDay.AddDays(1), 13, 8, 3));
+            subject.Add(otherFamily);
+            subject.Add(Snapshot(2, OwnerType.Team, TargetDay.AddDays(-1), 96, 97, 98));
+            subject.Add(Snapshot(1, OwnerType.Portfolio, TargetDay.AddDays(-1), 99, 100, 101));
+            await subject.Save();
+
+            Assert.That(subject.HasSnapshotBefore(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, TargetDay), Is.False);
+        }
+
+        [Test]
         public async Task GetOnDate_ReadsTheRowOfThatOwnerFamilyAndDay_AndNoOtherRow()
         {
             using var context = CreateContext();

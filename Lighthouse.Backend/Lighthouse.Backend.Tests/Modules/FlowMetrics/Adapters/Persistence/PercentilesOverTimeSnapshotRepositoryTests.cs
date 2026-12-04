@@ -217,6 +217,31 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
             Assert.That(CreateSubject(context).GetOnDate(1, OwnerType.Team, MetricType.CycleTime, 30, day), Is.Null);
         }
 
+        [Test]
+        public async Task HasSnapshotBefore_TwoSnapshotsOfTheFamilyBeforeTheDay_AnswersTrueWithoutThrowing()
+        {
+            using var context = CreateContext();
+            var day = new DateOnly(2026, 7, 9);
+            await GivenSnapshot(context, 1, OwnerType.Team, day.AddDays(-1), MetricType.CycleTime, 30, 3, 5, 8, 13);
+            await GivenSnapshot(context, 1, OwnerType.Team, day.AddDays(-1), MetricType.CycleTime, 60, 3, 5, 8, 13);
+
+            Assert.That(CreateSubject(context).HasSnapshotBefore(1, OwnerType.Team, MetricType.CycleTime, day), Is.True);
+        }
+
+        [Test]
+        public async Task HasSnapshotBefore_OnlyTheDayItselfLaterDaysOtherFamiliesOwnersOrTypesExist_AnswersFalse()
+        {
+            using var context = CreateContext();
+            var day = new DateOnly(2026, 7, 9);
+            await GivenSnapshot(context, 1, OwnerType.Team, day, MetricType.CycleTime, 30, 3, 5, 8, 13);
+            await GivenSnapshot(context, 1, OwnerType.Team, day.AddDays(1), MetricType.CycleTime, 30, 3, 5, 8, 13);
+            await GivenSnapshot(context, 1, OwnerType.Team, day.AddDays(-1), MetricType.WorkItemAge, null, 3, 5, 8, 13);
+            await GivenSnapshot(context, 2, OwnerType.Team, day.AddDays(-1), MetricType.CycleTime, 30, 3, 5, 8, 13);
+            await GivenSnapshot(context, 1, OwnerType.Portfolio, day.AddDays(-1), MetricType.CycleTime, 30, 3, 5, 8, 13);
+
+            Assert.That(CreateSubject(context).HasSnapshotBefore(1, OwnerType.Team, MetricType.CycleTime, day), Is.False);
+        }
+
         private PercentilesOverTimeSnapshotRepository CreateSubject(LighthouseAppContext context)
         {
             return new PercentilesOverTimeSnapshotRepository(context, Mock.Of<ILogger<PercentilesOverTimeSnapshotRepository>>());

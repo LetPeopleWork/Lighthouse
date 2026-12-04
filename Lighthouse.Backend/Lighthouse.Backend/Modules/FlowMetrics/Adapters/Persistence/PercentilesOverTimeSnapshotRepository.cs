@@ -47,6 +47,16 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence
                 snapshot.RecordedAt == day);
         }
 
+        public bool HasSnapshotBefore(int ownerId, OwnerType ownerType, MetricType metricType, DateOnly day)
+        {
+            return GetAllByPredicate(s =>
+                    s.OwnerId == ownerId &&
+                    s.OwnerType == ownerType &&
+                    s.MetricType == metricType &&
+                    s.RecordedAt < day)
+                .Any();
+        }
+
         public async Task RemoveAllOf(int ownerId, OwnerType ownerType)
         {
             foreach (var snapshot in GetAllByPredicate(s => s.OwnerId == ownerId && s.OwnerType == ownerType).ToList())
