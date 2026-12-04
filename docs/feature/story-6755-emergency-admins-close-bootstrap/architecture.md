@@ -72,6 +72,12 @@ Extend
 
 None.
 
+Lighthouse\.Frontend\/src\/pages\/Settings\/Rbac\/RbacSettings\.test\.tsx
+
+Extend
+
+None.
+
 Lighthouse\.Frontend\/src\/pages\/Settings\/Rbac\/RbacSettingsEmergencyAdmins\.test\.tsx
 
 #### Verification
