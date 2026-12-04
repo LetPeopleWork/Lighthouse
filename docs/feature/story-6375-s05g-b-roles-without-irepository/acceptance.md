@@ -29,7 +29,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RolePorts\/FlowMe
 No\_flow\_metrics\_snapshot\_port\_inherits\_the\_generic\_repository
 
 ```text
-A rule that checks only direct bases would pass a port that inherits through another interface
+A rule that drops the walk over inherited interfaces, or the generic-constraint branch, or a stale contract name, would name no snapshot port and pass this check on an empty result; the fixture ways test and the contract name guard fail on each of those breaks
 ```
 
 ###### Obligations
@@ -60,7 +60,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RolePorts\/FlowMe
 The\_rule\_names\_every\_way\_a\_port\_can\_inherit\_the\_repository\_and\_leaves\_a\_clean\_port\_alone
 
 ```text
-A rule that checks only direct bases still names the through-interface port, because the runtime lists inherited interfaces flat, so that break is not discriminating. The discriminating breaks are a rule that drops the walk over inherited interfaces and a rule that drops the generic-constraint branch: each leaves fixture ports unnamed and fails this check (both observed red)
+A rule that drops the walk over inherited interfaces, or drops the generic-constraint branch, leaves fixture ports unnamed and fails this check. Observed red for the interface walk break (log /tmp/claude-1000/s/108109609684/scratchpad/b1r2-walk.log): test The_rule_names_every_way_a_port_can_inherit_the_repository_and_leaves_a_clean_port_alone, Expected the direct base, through-interface, two-base and constraint ports but was only IGenericConstraintPort; file restored, diff empty. Observed red for the constraint break too
 ```
 
 ###### Obligations
