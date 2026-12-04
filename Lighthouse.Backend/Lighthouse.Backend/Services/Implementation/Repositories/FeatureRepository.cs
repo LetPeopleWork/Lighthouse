@@ -38,7 +38,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 .ExecuteUpdateAsync(setters => setters.SetProperty(forecast => forecast.CreationTime, confirmedAt), cancellationToken);
         }
 
-        public override IQueryable<Feature> GetAllByPredicate(Expression<Func<Feature, bool>> predicate)
+        protected override IQueryable<Feature> GetAllByPredicate(Expression<Func<Feature, bool>> predicate)
         {
             return featureOrdering.Order(GetFeatures().Where(predicate).AsEnumerable()).AsQueryable();
         }
@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             return GetFeatures().SingleOrDefault(f => f.Id == id);
         }
 
-        public override Feature? GetByPredicate(Expression<Func<Feature, bool>> predicate)
+        protected override Feature? GetByPredicate(Expression<Func<Feature, bool>> predicate)
         {
             return GetFeatures().SingleOrDefault(predicate);
         }

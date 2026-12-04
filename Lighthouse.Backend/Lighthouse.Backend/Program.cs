@@ -1270,9 +1270,11 @@ namespace Lighthouse.Backend
         {
             // Repos
             builder.Services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
-            builder.Services.AddScoped<IRepository<Team>, TeamRepository>();
-            builder.Services.AddScoped<IPortfolioRepository, PortfolioRepository>();
-            builder.Services.AddScoped<IRepository<Portfolio>>(services => services.GetRequiredService<IPortfolioRepository>());
+            builder.Services.AddScoped<TeamRepository>();
+            builder.Services.AddScoped<IRepository<Team>>(services => services.GetRequiredService<TeamRepository>());
+            builder.Services.AddScoped<PortfolioRepository>();
+            builder.Services.AddScoped<IPortfolioRepository>(services => services.GetRequiredService<PortfolioRepository>());
+            builder.Services.AddScoped<IRepository<Portfolio>>(services => services.GetRequiredService<PortfolioRepository>());
             builder.Services.AddScoped<IFeatureRepository, FeatureRepository>();
             builder.Services.AddScoped<IRepository<Feature>>(services => services.GetRequiredService<IFeatureRepository>());
             // Forwarded, not registered by type: a second FeatureRepository would be a second unit of work in the same request.

@@ -1,5 +1,4 @@
-﻿using System.Linq.Expressions;
-using Lighthouse.Backend.Models;
+﻿using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Services.Interfaces.Repositories
 {
@@ -13,10 +12,6 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
 
         T? GetById(int id);
 
-        T? GetByPredicate(Expression<Func<T, bool>> predicate);
-
-        IQueryable<T> GetAllByPredicate(Expression<Func<T, bool>> predicate);
-
         void Remove(int id);
 
         void Remove(T? item);
@@ -26,7 +21,5 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         Task Save();
 
         bool Exists(int id);
-
-        bool Exists(Expression<Func<T, bool>> predicate);
     }
 }

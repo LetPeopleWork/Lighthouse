@@ -32,13 +32,13 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             Context.ApplyConcurrencyTokenForEdit(entity, clientToken);
         }
 
-        public bool Exists(int id)
+        public virtual bool Exists(int id)
         {
             logger.LogDebug("Check if item exists with id {Id}", id);
             return dbSetGetter(Context).Find(id) != null;
         }
 
-        public bool Exists(Expression<Func<T, bool>> predicate)
+        protected bool Exists(Expression<Func<T, bool>> predicate)
         {
             return GetByPredicate(predicate) != null;
         }
@@ -53,12 +53,12 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             return dbSetGetter(Context).SingleOrDefault(t => t.Id == id);
         }
 
-        public virtual T? GetByPredicate(Expression<Func<T, bool>> predicate)
+        protected virtual T? GetByPredicate(Expression<Func<T, bool>> predicate)
         {
             return dbSetGetter(Context).SingleOrDefault(predicate);
         }
 
-        public virtual IQueryable<T> GetAllByPredicate(Expression<Func<T, bool>> predicate)
+        protected virtual IQueryable<T> GetAllByPredicate(Expression<Func<T, bool>> predicate)
         {
             return dbSetGetter(Context).Where(predicate);
         }

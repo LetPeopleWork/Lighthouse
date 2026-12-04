@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 .Include(wi => wi.Team);
         }       
         
-        public override IQueryable<WorkItem> GetAllByPredicate(Expression<Func<WorkItem, bool>> predicate)
+        protected override IQueryable<WorkItem> GetAllByPredicate(Expression<Func<WorkItem, bool>> predicate)
         {
             var features = Context.WorkItems
                 .Include(wi => wi.Team)
