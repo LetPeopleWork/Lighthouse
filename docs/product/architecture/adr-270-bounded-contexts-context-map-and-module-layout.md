@@ -506,7 +506,7 @@ Placement decisions the measurement settled:
 - Eleven areas and no layers: `Domain`, `Application` and `Adapters` have no meaning for infrastructure that has no domain.
 - The update queue's mechanics (the queue, its status store and the round summary) are platform. The Team and Portfolio
   pipelines stay in the update code until Epic 6474 slice 12 replaces them.
-- Stay outside, each with an owner: `Data` and the migrations, every repository with `IRepository<T>` and `RepositoryBase<T>`
+- Stay outside, each with an owner: `Data` and the migrations, every repository with `IRepository<T>` and `RepositoryBase<T>` (whose condition members are `protected`, so only a repository reads its own table by a condition)
   (the repositories-by-role work), the seven context seeders, the host band (`Program`, start-up, health) and the
   domain-event handlers (each context's own).
 
