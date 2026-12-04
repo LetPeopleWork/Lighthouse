@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
@@ -41,6 +42,17 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var repository = scope.ServiceProvider.GetRequiredService<IFeatureRepository>();
 
             Assert.That(reader, Is.SameAs(repository));
+        }
+
+        [Test]
+        public void Within_one_scope_the_generic_repository_and_the_feature_repository_are_one_instance()
+        {
+            using var scope = factory.Services.CreateScope();
+
+            var generic = scope.ServiceProvider.GetRequiredService<IRepository<Feature>>();
+            var repository = scope.ServiceProvider.GetRequiredService<IFeatureRepository>();
+
+            Assert.That(generic, Is.SameAs(repository));
         }
 
         [Test]

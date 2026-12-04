@@ -350,6 +350,37 @@ A filter-typed member (a Func parameter or an IQueryable return) declared on eit
 ###### Obligations
 
 
+##### Covers
+
+P3
+
+```text
+Within one request scope, ask for the generic Feature repository and for the Feature port
+```
+
+```text
+Both answers are the same repository instance
+```
+
+```text
+Reads and writes through either route share one unit of work, so behaviour is unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/FeatureListReaderRegistrationTest\.cs
+
+Within\_one\_scope\_the\_generic\_repository\_and\_the\_feature\_repository\_are\_one\_instance
+
+```text
+The generic Feature repository registered separately as its own scoped instance; observed red when so registered, then restored
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

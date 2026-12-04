@@ -460,6 +460,33 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Within one request scope, ask for the generic Feature repository and for the Feature port
+</code></pre>
+
+<pre><code>Both answers are the same repository instance
+</code></pre>
+
+<pre><code>Reads and writes through either route share one unit of work, so behaviour is unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureListReaderRegistrationTest.cs</p>
+
+<p>Within_one_scope_the_generic_repository_and_the_feature_repository_are_one_instance</p>
+
+<pre><code>The generic Feature repository registered separately as its own scoped instance; observed red when so registered, then restored
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

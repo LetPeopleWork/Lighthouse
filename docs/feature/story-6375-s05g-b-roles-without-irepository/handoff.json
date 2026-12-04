@@ -192,6 +192,23 @@
 "expected": "F316",
 "stimulus": "F315",
 "user_result": "F317"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F323",
+"test": "Within_one_scope_the_generic_repository_and_the_feature_repository_are_one_instance",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureListReaderRegistrationTest.cs"
+},
+"expected": "F321",
+"stimulus": "F320",
+"user_result": "F322"
 }
 ]
 },
@@ -200,7 +217,7 @@
 "C": 2,
 "D": 13,
 "E": 3,
-"F": 319,
+"F": 323,
 "K": 7,
 "L": 5,
 "P": 3,
@@ -2196,6 +2213,10 @@
 "F317": "Callers cannot decide how a table is read through these ports",
 "F319": "A filter-typed member (a Func parameter or an IQueryable return) declared on either port; observed red when an IQueryable-returning member was added to the Portfolio port and then removed",
 "F32": "Boundary and ratchet lists only shrink: an IRepository listed-edge row leaves in the commit that removes the edge, never earlier or later; ApiTypesThatDependOnARepository goes from 11 to 10 at S5 (ApiHelpers leaves).",
+"F320": "Within one request scope, ask for the generic Feature repository and for the Feature port",
+"F321": "Both answers are the same repository instance",
+"F322": "Reads and writes through either route share one unit of work, so behaviour is unchanged",
+"F323": "The generic Feature repository registered separately as its own scoped instance; observed red when so registered, then restored",
 "F33": "Test runs: single-term dotnet test filters; architecture classes run one at a time as background jobs; code-fact is not used (memory).",
 "F34": "Reads the compiled production module once per class; the S5 assembly-wide scan uses it instead of a second IL reader.",
 "F35": "SmallTablePortsRule decides which types reach a table through IL; no existing rule decides whether an interface is assignable to a constructed IRepository<>. RolePortRule is the one owner of that check, shaped like SmallTablePortsRule.",
