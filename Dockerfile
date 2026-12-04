@@ -16,7 +16,7 @@ ARG VERSION=0.0.1
 WORKDIR /src
 COPY ["Lighthouse.Backend/", "."]
 WORKDIR "/src"
-RUN dotnet restore "./Lighthouse.sln" -a "$TARGETARCH"
+RUN dotnet restore "./Lighthouse.sln" --locked-mode
 RUN dotnet build "Lighthouse.Backend/Lighthouse.Backend.csproj" -c "$BUILD_CONFIGURATION" -o /app/build/
 RUN dotnet build "Lighthouse.Migrations.Postgres/Lighthouse.Migrations.Postgres.csproj" \
 	-c "$BUILD_CONFIGURATION" \
