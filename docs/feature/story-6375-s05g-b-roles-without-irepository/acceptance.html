@@ -487,6 +487,62 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The architecture rule inspects the Delivery, delivery metric snapshot and API key ports for the generic repository contract
+</code></pre>
+
+<pre><code>None of the three ports is assignable to the generic repository, directly or through another interface or base
+</code></pre>
+
+<pre><code>Code outside persistence cannot reach a repository member that these three ports never named
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/DeliveryApiKeyAndSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs</p>
+
+<p>None_of_the_delivery_snapshot_and_api_key_ports_inherits_the_generic_repository</p>
+
+<pre><code>Only one of the three ports drops the base while another keeps it; the rule names every port still inheriting, so the oracle still fails
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The architecture rule inspects the declared members of the three ports for filter or query types
+</code></pre>
+
+<pre><code>No declared member takes or returns a queryable, expression, function or action
+</code></pre>
+
+<pre><code>Each port still offers reads named for what the caller asks, so consumers keep their behaviour
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/DeliveryApiKeyAndSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs</p>
+
+<p>The_delivery_snapshot_and_api_key_ports_take_and_return_no_filter_or_query</p>
+
+<pre><code>A newly declared port member takes an expression filter; the rule scans every member the port declares and fails
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

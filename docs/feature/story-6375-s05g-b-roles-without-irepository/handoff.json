@@ -210,6 +210,42 @@
 "stimulus": "F320",
 "user_result": "F322"
 }
+],
+"S4": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F327",
+"test": "None_of_the_delivery_snapshot_and_api_key_ports_inherits_the_generic_repository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/DeliveryApiKeyAndSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs"
+},
+"expected": "F325",
+"stimulus": "F324",
+"user_result": "F326"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F331",
+"test": "The_delivery_snapshot_and_api_key_ports_take_and_return_no_filter_or_query",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/DeliveryApiKeyAndSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs"
+},
+"expected": "F329",
+"stimulus": "F328",
+"user_result": "F330"
+}
 ]
 },
 "counters": {
@@ -217,7 +253,7 @@
 "C": 2,
 "D": 13,
 "E": 3,
-"F": 323,
+"F": 331,
 "K": 7,
 "L": 5,
 "P": 3,
@@ -2217,7 +2253,15 @@
 "F321": "Both answers are the same repository instance",
 "F322": "Reads and writes through either route share one unit of work, so behaviour is unchanged",
 "F323": "The generic Feature repository registered separately as its own scoped instance; observed red when so registered, then restored",
+"F324": "The architecture rule inspects the Delivery, delivery metric snapshot and API key ports for the generic repository contract",
+"F325": "None of the three ports is assignable to the generic repository, directly or through another interface or base",
+"F326": "Code outside persistence cannot reach a repository member that these three ports never named",
+"F327": "Only one of the three ports drops the base while another keeps it; the rule names every port still inheriting, so the oracle still fails",
+"F328": "The architecture rule inspects the declared members of the three ports for filter or query types",
+"F329": "No declared member takes or returns a queryable, expression, function or action",
 "F33": "Test runs: single-term dotnet test filters; architecture classes run one at a time as background jobs; code-fact is not used (memory).",
+"F330": "Each port still offers reads named for what the caller asks, so consumers keep their behaviour",
+"F331": "A newly declared port member takes an expression filter; the rule scans every member the port declares and fails",
 "F34": "Reads the compiled production module once per class; the S5 assembly-wide scan uses it instead of a second IL reader.",
 "F35": "SmallTablePortsRule decides which types reach a table through IL; no existing rule decides whether an interface is assignable to a constructed IRepository<>. RolePortRule is the one owner of that check, shaped like SmallTablePortsRule.",
 "F36": "Its public members implement the members each role port declares, by the same signature, so no repository class changes.",

@@ -381,6 +381,70 @@ The generic Feature repository registered separately as its own scoped instance;
 ###### Obligations
 
 
+### S4
+
+##### Covers
+
+P1
+
+```text
+The architecture rule inspects the Delivery, delivery metric snapshot and API key ports for the generic repository contract
+```
+
+```text
+None of the three ports is assignable to the generic repository, directly or through another interface or base
+```
+
+```text
+Code outside persistence cannot reach a repository member that these three ports never named
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RolePorts\/DeliveryApiKeyAndSnapshotPortsAreNotTheGenericRepositoryArchUnitTest\.cs
+
+None\_of\_the\_delivery\_snapshot\_and\_api\_key\_ports\_inherits\_the\_generic\_repository
+
+```text
+Only one of the three ports drops the base while another keeps it; the rule names every port still inheriting, so the oracle still fails
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The architecture rule inspects the declared members of the three ports for filter or query types
+```
+
+```text
+No declared member takes or returns a queryable, expression, function or action
+```
+
+```text
+Each port still offers reads named for what the caller asks, so consumers keep their behaviour
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RolePorts\/DeliveryApiKeyAndSnapshotPortsAreNotTheGenericRepositoryArchUnitTest\.cs
+
+The\_delivery\_snapshot\_and\_api\_key\_ports\_take\_and\_return\_no\_filter\_or\_query
+
+```text
+A newly declared port member takes an expression filter; the rule scans every member the port declares and fails
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
