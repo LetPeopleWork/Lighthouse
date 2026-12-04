@@ -56,3 +56,50 @@ needed for a changed line.
 | `WorkItemRepository.cs` | survived at 28; no coverage at 31–37, 53, 58 | the older team-scoped reads the filtered tests do not reach |
 
 **A1 gate: met. 5 of 5 scoreable changed-line mutants killed; no kill round needed.**
+
+## A2 — named reads replace the predicate reads in the controllers, the write-back trigger, the refinement list and the connection health service
+
+Run 2026-12-04 against `4aff63924` (A2 craft, refactor and two slice reviews; slice base `c98561eb5`). Per-slice run.
+Gate: 80 % on the backend lines the slice changed. The frontend is N/A: A2 changes no frontend file.
+
+| run | config | tested (will be tested) | killed | survived | no coverage | wall clock |
+| --- | --- | --- | --- | --- | --- | --- |
+| A2 | `stryker.6375-a2.backend.json` | 26 | 20 (13 + 1 + 12 across three files, whole files) | 0 | 83 (5 + 21 + 57) | 4 m 45 s (Stryker), about 5 min with the build |
+
+"26 will be tested" matches the three files. Scope is narrower than A1 by maintainer decision: only the repository
+files whose A2 change adds a named read are mutated, because they hold the conditions callers depend on.
+The filter selects `FeatureRepositoryTest`, `BlockedCountSnapshotRepositoryTests` and
+`ConnectionHealthVerdictRepositoryTest`, and leaves out `Tests.Acceptance`, `API.Integration` and the live-connector categories.
+
+Stryker.NET ignores line ranges, so each file is mutated whole and the changed lines were read off `mutation-report.json` by location.
+
+| file | changed lines | changed-line result |
+| --- | --- | --- |
+| `Services/Implementation/Repositories/FeatureRepository.cs` | 191-192 (`FeaturesWithIds`) | no scoreable mutant: `Contains` and `ToList` carry no mutator and the lambda is one membership test |
+| `Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs` | 22-25 (`GetOnDate`) | 5 killed (`&&` to `\|\|` twice, the three `==` to `!=`); the enclosing block removal is ignored (already covered) |
+| `Services/Implementation/Repositories/ConnectionHealthVerdictRepository.cs` | 10-12 (`VerdictOf`) | 1 killed (`==` to `!=`) |
+
+**Changed-line score: 6 killed, 0 survived, 0 no coverage of 6 scoreable (100 %).**
+
+Not mutated: `FeaturesController`, `TeamMetricsController`, `PortfolioMetricsController`, `WriteBackTriggerService`,
+`RefinementList` and `ConnectionHealthService`. Their A2 change only swaps a call name for the named read, which gives
+Stryker nothing to mutate; the compiler, the oracle and their existing tests cover them. The interfaces carry nothing to mutate.
+
+No kill round: no survivor and no uncovered mutant sits on a changed line, so no test was added.
+
+### Whole-file figures
+
+| file | killed | survived | no coverage | compile error | ignored |
+| --- | --- | --- | --- | --- | --- |
+| `FeatureRepository.cs` | 12 | 0 | 57 | 11 | 8 |
+| `BlockedCountSnapshotRepository.cs` | 13 | 0 | 5 | 0 | 4 |
+| `ConnectionHealthVerdictRepository.cs` | 1 | 0 | 21 | 0 | 6 |
+
+### Surviving and uncovered mutants outside the changed lines (not chased)
+
+No mutant survived anywhere. The no-coverage mutants predate the slice: `FeatureRepository.cs` lines outside 191-192
+that the three filtered test classes do not reach (the feature-list and include reads), `BlockedCountSnapshotRepository.cs`
+lines 17-19 and the `RemoveAllOf` and save paths that are not in the filtered classes' reach, and the claim and write
+methods of `ConnectionHealthVerdictRepository.cs` (covered elsewhere, by tests outside this filter).
+
+**A2 gate: met. 6 of 6 scoreable changed-line mutants killed; no kill round needed.**
