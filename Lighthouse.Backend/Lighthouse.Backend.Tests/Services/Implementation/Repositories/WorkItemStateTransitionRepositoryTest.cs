@@ -6,11 +6,8 @@ using Moq;
 
 namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 {
-    public class WorkItemStateTransitionRepositoryTest : IntegrationTestBase
+    public class WorkItemStateTransitionRepositoryTest : RepositoryAdapterFixture
     {
-        public WorkItemStateTransitionRepositoryTest() : base()
-        {
-        }
 
         [Test]
         public async Task AddAndSave_PersistsTransitionRow_AndGetAllReturnsIt()
@@ -59,6 +56,34 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             Assert.That(subject.GetAll(), Is.Empty);
         }
+
+        [Test]
+        public async Task TransitionsOfWorkItems_OneWorkItem_ReadsItsTransitionsAndNoOthers()
+        {
+            var asked = await GivenPersistedWorkItem();
+            var other = await GivenPersistedWorkItem();
+            var subject = CreateSubject();
+            var seeded = new[]
+            {
+                Transition(asked.Id, "To Do", "Doing", 1),
+                Transition(other.Id, "To Do", "Doing", 2),
+                Transition(asked.Id, "Doing", "Done", 3),
+            };
+            foreach (var transition in seeded)
+            {
+                subject.Add(transition);
+            }
+
+            await subject.Save();
+            var expected = seeded.Where(transition => transition.WorkItemId == asked.Id).Select(transition => (transition.ToState, transition.TransitionedAt));
+
+            var read = new WorkItemStateTransitionRepository(AFreshContext(), Mock.Of<ILogger<WorkItemStateTransitionRepository>>()).TransitionsOfWorkItems([asked.Id]);
+
+            Assert.That(read.Select(transition => (transition.ToState, transition.TransitionedAt)), Is.EquivalentTo(expected));
+        }
+
+        private static WorkItemStateTransition Transition(int workItemId, string fromState, string toState, int day)
+            => new() { WorkItemId = workItemId, FromState = fromState, ToState = toState, TransitionedAt = new DateTime(2026, 5, day, 8, 0, 0, DateTimeKind.Utc) };
 
         private async Task<WorkItem> GivenPersistedWorkItem()
         {

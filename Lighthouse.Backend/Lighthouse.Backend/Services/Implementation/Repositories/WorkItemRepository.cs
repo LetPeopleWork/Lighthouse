@@ -39,6 +39,9 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         public IReadOnlyList<WorkItem> ItemsOfTeam(int teamId)
             => ItemsWithTeam(item => item.TeamId == teamId).ToList();
 
+        public IReadOnlyList<WorkItem> ItemsWithParent(string parentReferenceId)
+            => GetAllByPredicate(item => item.ParentReferenceId == parentReferenceId).ToList();
+
         private IQueryable<WorkItem> ItemsWithTeam(Expression<Func<WorkItem, bool>> predicate)
             => Context.WorkItems
                 .Include(wi => wi.Team)

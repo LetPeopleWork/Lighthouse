@@ -27,6 +27,12 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         IReadOnlyList<Feature> FeaturesWithReferenceIds(IReadOnlyCollection<string> referenceIds);
 
         /// <summary>
+        /// The one Feature holding this reference id, read whole as <see cref="IRepository{T}.GetAll"/> reads it
+        /// and tracked, or null when none does. Two Features holding it throw, as a lookup of one must.
+        /// </summary>
+        Feature? FeatureWithReferenceId(string referenceId);
+
+        /// <summary>
         /// The Features any of these Teams has work in, in forecast order, tracked so a forecast round can
         /// replace their forecasts and save. Read with their Portfolios, their work per Team and those Teams,
         /// what they depend on, and the header of every completion and start forecast, but none of the

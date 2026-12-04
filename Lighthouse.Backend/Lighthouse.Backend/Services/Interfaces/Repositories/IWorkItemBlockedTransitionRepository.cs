@@ -7,6 +7,12 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         IReadOnlyList<int> GetBlockedWorkItemIdsAt(DateOnly date);
 
         /// <summary>
+        /// The single open (LeftAt == null) blocked spell of <paramref name="workItemId"/>, tracked, or null when
+        /// the work item is not blocked now. Two open spells throw, so a second one is never opened unnoticed.
+        /// </summary>
+        WorkItemBlockedTransition? GetOpenSpell(int workItemId);
+
+        /// <summary>
         /// The blocked spells that were open on <paramref name="date"/>, carrying their EnteredAt so
         /// callers can report how long an item had been blocked as of that day (UPSTREAM-7).
         /// </summary>

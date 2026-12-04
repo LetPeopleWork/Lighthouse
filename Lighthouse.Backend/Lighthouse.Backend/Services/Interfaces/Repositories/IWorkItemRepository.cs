@@ -20,5 +20,8 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
 
         /// <summary>Every work item of the Team, whatever its state, each with its Team, tracked.</summary>
         IReadOnlyList<WorkItem> ItemsOfTeam(int teamId);
+
+        /// <summary>The work items whose parent holds this reference id, whatever their Team, each with its Team, tracked.</summary>
+        IReadOnlyList<WorkItem> ItemsWithParent(string parentReferenceId);
     }
 }

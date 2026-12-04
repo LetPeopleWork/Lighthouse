@@ -6,13 +6,10 @@ using Moq;
 
 namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 {
-    public class WorkItemBlockedTransitionRepositoryTests : IntegrationTestBase
+    public class WorkItemBlockedTransitionRepositoryTests : RepositoryAdapterFixture
     {
         private static readonly DateOnly ReconstructDate = new DateOnly(2026, 6, 15);
 
-        public WorkItemBlockedTransitionRepositoryTests() : base()
-        {
-        }
 
         [Test]
         public async Task GetBlockedWorkItemIdsAt_ReturnsWorkItemsWhoseBlockedSpellCoversTheDate()
@@ -93,6 +90,51 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             var expected = new[] { itemWithOneSpell.Id, itemWithTwoSpells.Id };
             Assert.That(idsWithHistory, Is.EquivalentTo(expected));
+        }
+
+        [Test]
+        public async Task GetOpenSpell_ReadsTheOpenSpellOfThatWorkItemOnly()
+        {
+            var blockedNow = await GivenPersistedWorkItem();
+            var alsoBlockedNow = await GivenPersistedWorkItem();
+            var subject = CreateSubject();
+            subject.Add(BlockedTransition(blockedNow.Id, Utc(2026, 6, 1, 9), Utc(2026, 6, 2, 9)));
+            subject.Add(BlockedTransition(blockedNow.Id, Utc(2026, 6, 10, 9), null));
+            subject.Add(BlockedTransition(alsoBlockedNow.Id, Utc(2026, 6, 12, 9), null));
+            await subject.Save();
+
+            var found = new WorkItemBlockedTransitionRepository(AFreshContext(), Mock.Of<ILogger<WorkItemBlockedTransitionRepository>>()).GetOpenSpell(blockedNow.Id);
+
+            Assert.That(found, Is.Not.Null);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(found.WorkItemId, Is.EqualTo(blockedNow.Id));
+                Assert.That(found.EnteredAt, Is.EqualTo(Utc(2026, 6, 10, 9)));
+                Assert.That(found.LeftAt, Is.Null);
+            }
+        }
+
+        [Test]
+        public async Task GetOpenSpell_OnlyClosedSpells_ReturnsNull()
+        {
+            var unblocked = await GivenPersistedWorkItem();
+            var subject = CreateSubject();
+            subject.Add(BlockedTransition(unblocked.Id, Utc(2026, 6, 1, 9), Utc(2026, 6, 2, 9)));
+            await subject.Save();
+
+            Assert.That(subject.GetOpenSpell(unblocked.Id), Is.Null);
+        }
+
+        [Test]
+        public async Task GetOpenSpell_TwoOpenSpells_Throws()
+        {
+            var workItem = await GivenPersistedWorkItem();
+            var subject = CreateSubject();
+            subject.Add(BlockedTransition(workItem.Id, Utc(2026, 6, 1, 9), null));
+            subject.Add(BlockedTransition(workItem.Id, Utc(2026, 6, 3, 9), null));
+            await subject.Save();
+
+            Assert.Throws<InvalidOperationException>(() => subject.GetOpenSpell(workItem.Id));
         }
 
         private static WorkItemBlockedTransition BlockedTransition(int workItemId, DateTime enteredAt, DateTime? leftAt)

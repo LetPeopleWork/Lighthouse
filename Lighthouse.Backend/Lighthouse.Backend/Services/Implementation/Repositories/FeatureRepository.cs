@@ -188,6 +188,9 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             return featureOrdering.Order(GetFeatures().Where(feature => referenceIds.Contains(feature.ReferenceId)).ToList()).ToList();
         }
 
+        public Feature? FeatureWithReferenceId(string referenceId)
+            => GetByPredicate(feature => feature.ReferenceId == referenceId);
+
         private IQueryable<Feature> GetFeatures()
         {
             // Split queries are configured globally for every relational provider (DatabaseConfigurator), so S8733's Cartesian explosion cannot occur.

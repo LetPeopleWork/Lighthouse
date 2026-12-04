@@ -7,11 +7,12 @@ using Moq;
 
 namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 {
-    public class FeatureRepositoryTest : IntegrationTestBase
+    public class FeatureRepositoryTest : RepositoryAdapterFixture
     {
         // ForecastService consumes this sequence to decide which Features a team's simulated throughput lands on.
         private static readonly string[] LadderOrder = ["0", "1", "2", "2", "3", "", "", "abc"];
         private static readonly string[] LadderReferenceIds = ["F-3", "F-empty-a", "F-1", "F-2a", "F-2b", "F-abc", "F-empty-b", "F-0"];
+        private static readonly string[] JustAtlas = ["Atlas"];
         private static readonly string[] LadderOrderWithoutTheBug = ["1", "2", "2", "3", "", "", "abc"];
 
         [Test]
@@ -75,24 +76,56 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         }
 
         [Test]
-        public async Task GetByPredicate_ReturnsTheSingleMatchingFeature()
+        public async Task FeatureWithReferenceId_ReturnsTheSingleFeatureHoldingIt()
         {
             var subject = await GivenTheLadderFixture();
 
-            var found = subject.GetByPredicate(feature => feature.ReferenceId == "F-2b");
+            var found = subject.FeatureWithReferenceId("F-2b");
 
             Assert.That(found, Is.Not.Null);
             Assert.That(found.Order, Is.EqualTo("2"));
         }
 
         [Test]
-        public async Task GetByPredicate_NoFeatureMatches_ReturnsNull()
+        public async Task FeatureWithReferenceId_NoFeatureHoldsIt_ReturnsNull()
         {
             var subject = await GivenTheLadderFixture();
 
-            var found = subject.GetByPredicate(feature => feature.ReferenceId == "F-missing");
+            var found = subject.FeatureWithReferenceId("F-missing");
 
             Assert.That(found, Is.Null);
+        }
+
+        [Test]
+        public async Task FeatureWithReferenceId_TwoFeaturesHoldIt_Throws()
+        {
+            var subject = await GivenTheLadderFixture();
+            subject.Add(AFeature("F-2b", "7", "Feature"));
+            await subject.Save();
+
+            Assert.Throws<InvalidOperationException>(() => subject.FeatureWithReferenceId("F-2b"));
+        }
+
+        [Test]
+        public async Task FeatureWithReferenceId_ReadsTheFeatureWithItsPortfolios_Tracked()
+        {
+            var writer = CreateSubject();
+            var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
+            var portfolio = new Portfolio { Name = "Atlas", WorkTrackingSystemConnection = connection };
+            var feature = AFeature("F-held", "1", "Feature");
+            feature.Portfolios.Add(portfolio);
+            writer.Add(feature);
+            await writer.Save();
+
+            var reading = AFreshContext();
+            var found = new FeatureRepository(reading, FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>()).FeatureWithReferenceId("F-held");
+
+            Assert.That(found, Is.Not.Null);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(found.Portfolios.Select(held => held.Name), Is.EqualTo(JustAtlas));
+                Assert.That(reading.Entry(found).State, Is.EqualTo(Microsoft.EntityFrameworkCore.EntityState.Unchanged));
+            }
         }
 
         [Test]

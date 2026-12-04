@@ -15,6 +15,9 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 .ToList();
         }
 
+        public WorkItemBlockedTransition? GetOpenSpell(int workItemId)
+            => GetByPredicate(transition => transition.WorkItemId == workItemId && transition.LeftAt == null);
+
         public IReadOnlyList<int> GetWorkItemIdsWithBlockedHistory(IReadOnlyCollection<int> workItemIds)
         {
             return GetAllByPredicate(transition => workItemIds.Contains(transition.WorkItemId))
