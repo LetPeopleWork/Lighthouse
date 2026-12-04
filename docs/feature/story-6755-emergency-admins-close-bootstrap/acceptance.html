@@ -156,6 +156,90 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An administrator opens Settings, Access while RBAC is on, Emergency Admins are configured on the server and no System Admin is stored.
+</code></pre>
+
+<pre><code>No Become First System Admin button and no &#x27;No System Admin is assigned yet.&#x27; notice; an info alert reads &#x27;System Admins come from the server configuration (Emergency Admins). Grant System Admin to others below.&#x27;
+</code></pre>
+
+<pre><code>The administrator is not offered a self-bootstrap the server would refuse, and learns that the System Admins are the configured Emergency Admins.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Rbac/RbacSettingsEmergencyAdmins.test.tsx</p>
+
+<p>does not offer to become the first System Admin, and says the System Admins come from the server configuration, when Emergency Admins are configured and none is stored</p>
+
+<pre><code>The info alert shows elsewhere on the page instead of in the place of the bootstrap block under the RBAC Status section.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A signed-in user opens Settings, Access while RBAC is on, no Emergency Admin is configured and no System Admin is stored.
+</code></pre>
+
+<pre><code>The &#x27;No System Admin is assigned yet.&#x27; notice and the Become First System Admin button show as today; the configuration info line does not show.
+</code></pre>
+
+<pre><code>The first user can still make themselves System Admin when the server names no Emergency Admin.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Rbac/RbacSettingsEmergencyAdmins.test.tsx</p>
+
+<p>still offers to become the first System Admin when no Emergency Admin is configured and none is stored</p>
+
+<pre><code>The button shows but clicking it no longer starts the bootstrap; the click is pinned by the existing Access settings tests, not here.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An administrator opens Settings, Access while RBAC is on, a System Admin is stored and Emergency Admins are configured.
+</code></pre>
+
+<pre><code>Neither the bootstrap notice and button nor the configuration info line shows.
+</code></pre>
+
+<pre><code>Once a System Admin is stored the page shows no first-admin guidance.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Rbac/RbacSettingsEmergencyAdmins.test.tsx</p>
+
+<p>shows neither the offer nor the configuration line once a System Admin is stored</p>
+
+<pre><code>The info line also shows with a stored System Admin and no Emergency Admin configured; that combination is not rendered here.
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
 
 <h2>Expectations</h2>

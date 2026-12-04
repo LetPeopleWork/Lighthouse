@@ -1,7 +1,53 @@
 {
+"acceptance": {
+"S2": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F30",
+"test": "does not offer to become the first System Admin, and says the System Admins come from the server configuration, when Emergency Admins are configured and none is stored",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Rbac/RbacSettingsEmergencyAdmins.test.tsx"
+},
+"expected": "F28",
+"stimulus": "F27",
+"user_result": "F29"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F34",
+"test": "still offers to become the first System Admin when no Emergency Admin is configured and none is stored",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Rbac/RbacSettingsEmergencyAdmins.test.tsx"
+},
+"expected": "F32",
+"stimulus": "F31",
+"user_result": "F33"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F38",
+"test": "shows neither the offer nor the configuration line once a System Admin is stored",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Rbac/RbacSettingsEmergencyAdmins.test.tsx"
+},
+"expected": "F36",
+"stimulus": "F35",
+"user_result": "F37"
+}
+]
+},
 "counters": {
 "E": 7,
-"F": 26,
+"F": 38,
 "P": 2,
 "S": 2
 },
@@ -130,7 +176,19 @@
 "F24": "The oracle may check text presence only, not whether the wording is clear to a user, nor loading and failure states.",
 "F25": "With no emergency admin configured, the Access page still offers Become First System Admin.",
 "F26": "The oracle may not see the button actually working end to end.",
+"F27": "An administrator opens Settings, Access while RBAC is on, Emergency Admins are configured on the server and no System Admin is stored.",
+"F28": "No Become First System Admin button and no 'No System Admin is assigned yet.' notice; an info alert reads 'System Admins come from the server configuration (Emergency Admins). Grant System Admin to others below.'",
+"F29": "The administrator is not offered a self-bootstrap the server would refuse, and learns that the System Admins are the configured Emergency Admins.",
 "F3": "When at least one emergency admin is configured, nobody can take System Admin rights by being first on a fresh database: self-bootstrap is refused, signed-in users are not treated as System Admin just because none is stored, and licence import and clear need a System Admin; the configured emergency admins are the System Admins from the start. With none configured, today's behaviour stays.",
+"F30": "The info alert shows elsewhere on the page instead of in the place of the bootstrap block under the RBAC Status section.",
+"F31": "A signed-in user opens Settings, Access while RBAC is on, no Emergency Admin is configured and no System Admin is stored.",
+"F32": "The 'No System Admin is assigned yet.' notice and the Become First System Admin button show as today; the configuration info line does not show.",
+"F33": "The first user can still make themselves System Admin when the server names no Emergency Admin.",
+"F34": "The button shows but clicking it no longer starts the bootstrap; the click is pinned by the existing Access settings tests, not here.",
+"F35": "An administrator opens Settings, Access while RBAC is on, a System Admin is stored and Emergency Admins are configured.",
+"F36": "Neither the bootstrap notice and button nor the configuration info line shows.",
+"F37": "Once a System Admin is stored the page shows no first-admin guidance.",
+"F38": "The info line also shows with a stored System Admin and no Emergency Admin configured; that combination is not rendered here.",
 "F4": "With RBAC enabled, at least one emergency admin configured and no System Admin stored, a signed-in user who is not an emergency admin cannot make themselves System Admin, is not reported as System Admin, and cannot import or clear the licence; the configured emergency admin keeps full System Admin rights and the RBAC status reports Ready. With no emergency admin configured, all of this behaves as before.",
 "F5": "Through IRbacAdministrationService, with RBAC enabled, no System Admin stored and EmergencySystemAdminSubjects naming one subject: an ordinary signed-in user calls BootstrapCurrentUserAsSystemAdminAsync, GetAuthorizationSummaryAsync and the SystemAdminOrBootstrap guard check; the emergency admin calls the same; GetStatusAsync is read. The same calls are repeated with no emergency admin configured.",
 "F6": "With an emergency admin configured: the ordinary user's bootstrap fails with AlreadyBootstrapped and stores no System Admin, the summary says IsSystemAdmin false, the SystemAdminOrBootstrap check is refused; the emergency admin's summary says IsSystemAdmin true and the check is allowed; status ReadyForEnablement is true when the premium gate is met while HasSystemAdmin stays false. With none configured: bootstrap succeeds, the summary says IsSystemAdmin true for any signed-in user, and the check is allowed, as today.",

@@ -2,6 +2,102 @@
 
 ## Slices
 
+### S2
+
+##### Covers
+
+P2
+
+```text
+An administrator opens Settings, Access while RBAC is on, Emergency Admins are configured on the server and no System Admin is stored.
+```
+
+```text
+No Become First System Admin button and no 'No System Admin is assigned yet.' notice; an info alert reads 'System Admins come from the server configuration (Emergency Admins). Grant System Admin to others below.'
+```
+
+```text
+The administrator is not offered a self-bootstrap the server would refuse, and learns that the System Admins are the configured Emergency Admins.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Rbac\/RbacSettingsEmergencyAdmins\.test\.tsx
+
+does not offer to become the first System Admin\, and says the System Admins come from the server configuration\, when Emergency Admins are configured and none is stored
+
+```text
+The info alert shows elsewhere on the page instead of in the place of the bootstrap block under the RBAC Status section.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A signed-in user opens Settings, Access while RBAC is on, no Emergency Admin is configured and no System Admin is stored.
+```
+
+```text
+The 'No System Admin is assigned yet.' notice and the Become First System Admin button show as today; the configuration info line does not show.
+```
+
+```text
+The first user can still make themselves System Admin when the server names no Emergency Admin.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Rbac\/RbacSettingsEmergencyAdmins\.test\.tsx
+
+still offers to become the first System Admin when no Emergency Admin is configured and none is stored
+
+```text
+The button shows but clicking it no longer starts the bootstrap; the click is pinned by the existing Access settings tests, not here.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+An administrator opens Settings, Access while RBAC is on, a System Admin is stored and Emergency Admins are configured.
+```
+
+```text
+Neither the bootstrap notice and button nor the configuration info line shows.
+```
+
+```text
+Once a System Admin is stored the page shows no first-admin guidance.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Rbac\/RbacSettingsEmergencyAdmins\.test\.tsx
+
+shows neither the offer nor the configuration line once a System Admin is stored
+
+```text
+The info line also shows with a stored System Admin and no Emergency Admin configured; that combination is not rendered here.
+```
+
+###### Obligations
+
 None.
 
 ## Expectations
