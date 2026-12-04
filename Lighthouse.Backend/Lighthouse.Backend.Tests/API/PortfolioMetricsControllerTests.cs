@@ -1332,8 +1332,8 @@ namespace Lighthouse.Backend.Tests.API
                 new() { Id = 2, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 2), BlockedCount = 8 },
             };
             blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<BlockedCountSnapshot, bool>>>()))
-                .Returns(snapshots.AsQueryable());
+                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
+                .Returns(snapshots);
 
             var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 1), new DateTime(2026, 7, 5));
 
@@ -1376,8 +1376,8 @@ namespace Lighthouse.Backend.Tests.API
             unitReader.Setup(x => x.FindPortfolio(1)).Returns(project);
             var sameDate = new DateTime(2026, 7, 1);
             blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<BlockedCountSnapshot, bool>>>()))
-                .Returns(new List<BlockedCountSnapshot>().AsQueryable());
+                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
+                .Returns(new List<BlockedCountSnapshot>());
 
             var response = subject.GetBlockedCountHistory(1, sameDate, sameDate);
 
@@ -1388,8 +1388,8 @@ namespace Lighthouse.Backend.Tests.API
         public void GetBlockedCountHistory_NoSnapshots_ReturnsEmptyArray()
         {
             blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<BlockedCountSnapshot, bool>>>()))
-                .Returns(new List<BlockedCountSnapshot>().AsQueryable());
+                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
+                .Returns(new List<BlockedCountSnapshot>());
 
             var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 1), new DateTime(2026, 7, 5));
 
@@ -1411,8 +1411,8 @@ namespace Lighthouse.Backend.Tests.API
                 new() { Id = 2, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 6), BlockedCount = 5 },
             };
             blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<BlockedCountSnapshot, bool>>>()))
-                .Returns(snapshots.AsQueryable());
+                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
+                .Returns(snapshots);
 
             var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 3), new DateTime(2026, 7, 6));
 
@@ -1444,8 +1444,8 @@ namespace Lighthouse.Backend.Tests.API
                 new() { Id = 2, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 6), BlockedCount = 5 },
             };
             blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<BlockedCountSnapshot, bool>>>()))
-                .Returns(inRangeSnapshots.AsQueryable());
+                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
+                .Returns(inRangeSnapshots);
             blockedCountSnapshotRepositoryMock
                 .Setup(x => x.GetLatestAtOrBefore(1, OwnerType.Portfolio, new DateOnly(2026, 7, 2)))
                 .Returns(new BlockedCountSnapshot { Id = 1, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 1), BlockedCount = 2 });
@@ -1481,8 +1481,8 @@ namespace Lighthouse.Backend.Tests.API
                 new() { Id = 2, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 6), BlockedCount = 5 },
             };
             blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<BlockedCountSnapshot, bool>>>()))
-                .Returns(snapshots.AsQueryable());
+                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
+                .Returns(snapshots);
 
             var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 3), new DateTime(2026, 7, 6));
 
@@ -1509,8 +1509,8 @@ namespace Lighthouse.Backend.Tests.API
                 new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 3), BlockedCount = 3 },
             };
             blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<BlockedCountSnapshot, bool>>>()))
-                .Returns(snapshots.AsQueryable());
+                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
+                .Returns(snapshots);
 
             var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 3), new DateTime(2026, 7, 6));
 
@@ -1538,8 +1538,8 @@ namespace Lighthouse.Backend.Tests.API
                 new() { Id = 1, OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = new DateOnly(2026, 7, 6), BlockedCount = 5 },
             };
             blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<BlockedCountSnapshot, bool>>>()))
-                .Returns(snapshots.AsQueryable());
+                .Setup(x => x.GetBetween(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>(), It.IsAny<DateOnly>()))
+                .Returns(snapshots);
 
             var response = subject.GetBlockedCountHistory(1, new DateTime(2026, 7, 3), new DateTime(2026, 7, 6));
 
