@@ -439,7 +439,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RolePorts\/Delive
 The\_delivery\_snapshot\_and\_api\_key\_ports\_take\_and\_return\_no\_filter\_or\_query
 
 ```text
-A newly declared port member takes an expression filter; the rule scans every member the port declares and fails
+a filter-typed member, a Func parameter or an IQueryable return, declared on any of the three ports; observed red when an IQueryable-returning member was added to IApiKeyRepository and removed
 ```
 
 ###### Obligations

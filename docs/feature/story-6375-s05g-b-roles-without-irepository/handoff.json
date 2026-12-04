@@ -238,7 +238,7 @@
 "obligations": [
 "T4"
 ],
-"still_passes_if": "F331",
+"still_passes_if": "F332",
 "test": "The_delivery_snapshot_and_api_key_ports_take_and_return_no_filter_or_query",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/DeliveryApiKeyAndSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs"
 },
@@ -253,7 +253,7 @@
 "C": 2,
 "D": 13,
 "E": 3,
-"F": 331,
+"F": 332,
 "K": 7,
 "L": 5,
 "P": 3,
@@ -2261,7 +2261,7 @@
 "F329": "No declared member takes or returns a queryable, expression, function or action",
 "F33": "Test runs: single-term dotnet test filters; architecture classes run one at a time as background jobs; code-fact is not used (memory).",
 "F330": "Each port still offers reads named for what the caller asks, so consumers keep their behaviour",
-"F331": "A newly declared port member takes an expression filter; the rule scans every member the port declares and fails",
+"F332": "a filter-typed member, a Func parameter or an IQueryable return, declared on any of the three ports; observed red when an IQueryable-returning member was added to IApiKeyRepository and removed",
 "F34": "Reads the compiled production module once per class; the S5 assembly-wide scan uses it instead of a second IL reader.",
 "F35": "SmallTablePortsRule decides which types reach a table through IL; no existing rule decides whether an interface is assignable to a constructed IRepository<>. RolePortRule is the one owner of that check, shaped like SmallTablePortsRule.",
 "F36": "Its public members implement the members each role port declares, by the same signature, so no repository class changes.",
