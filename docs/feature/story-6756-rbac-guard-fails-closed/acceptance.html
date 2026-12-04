@@ -156,6 +156,34 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>An authenticated user calls an endpoint that requires system administration, on a host where the permission service cannot be found, so permissions cannot be checked.
+</code></pre>
+
+<pre><code>The guard refuses the request with status 403 Forbidden and the endpoint does not run; it does not throw.
+</code></pre>
+
+<pre><code>The user gets 403 Forbidden and the protected endpoint does nothing, instead of the request going through unchecked.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Adapters/Http/RbacGuardAttributeTest.cs</p>
+
+<p>RbacGuardAttributeTest.OnAuthorizationAsync_PermissionsCannotBeChecked_RefusesWithForbidden</p>
+
+<pre><code>The guard answers 403 for a missing permission service but still lets the request through for another requirement (only the system-administration requirement is exercised), or answers 403 with a result type that carries a body; a ForbidResult, a null result, any other status or an exception all fail it.
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
 
 <h2>Expectations</h2>

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -26,18 +27,7 @@ public class RbacGuardAttributeTest
         var services = new ServiceCollection();
         services.AddSingleton(rbacAdministrationServiceMock.Object);
 
-        var httpContext = new DefaultHttpContext
-        {
-            RequestServices = services.BuildServiceProvider(),
-            User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", "auth0|user")], "TestAuth")),
-        };
-
-        var actionContext = new ActionContext(
-            httpContext,
-            new RouteData(),
-            new ActionDescriptor());
-
-        context = new AuthorizationFilterContext(actionContext, new List<IFilterMetadata>());
+        context = AuthorizationContextFor(services);
     }
 
     [Test]
@@ -51,22 +41,17 @@ public class RbacGuardAttributeTest
     }
 
     [Test]
-    public async Task OnAuthorizationAsync_ServiceUnavailable_AllowsExecution()
+    public async Task OnAuthorizationAsync_PermissionsCannotBeChecked_RefusesWithForbidden()
     {
-        var services = new ServiceCollection();
-        var httpContext = new DefaultHttpContext
-        {
-            RequestServices = services.BuildServiceProvider(),
-            User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", "auth0|user")], "TestAuth")),
-        };
-        var actionContext = new ActionContext(httpContext, new RouteData(), new ActionDescriptor());
-        var localContext = new AuthorizationFilterContext(actionContext, new List<IFilterMetadata>());
-
+        var contextWithoutPermissionCheck = AuthorizationContextFor(new ServiceCollection());
         var attribute = new RbacGuardAttribute(RbacGuardRequirement.SystemAdmin);
 
-        await attribute.OnAuthorizationAsync(localContext);
+        await attribute.OnAuthorizationAsync(contextWithoutPermissionCheck);
 
-        Assert.That(localContext.Result, Is.Null);
+        Assert.That(
+            contextWithoutPermissionCheck.Result,
+            Is.InstanceOf<IStatusCodeActionResult>().With.Property(nameof(IStatusCodeActionResult.StatusCode)).EqualTo(StatusCodes.Status403Forbidden),
+            "When the permission check cannot run, a guarded endpoint must refuse the request with 403 instead of letting it through.");
     }
 
     [Test]
@@ -186,11 +171,7 @@ public class RbacGuardAttributeTest
 
         await attribute.OnAuthorizationAsync(context);
 
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(context.Result, Is.InstanceOf<StatusCodeResult>());
-            Assert.That(((StatusCodeResult)context.Result!).StatusCode, Is.EqualTo(StatusCodes.Status500InternalServerError));
-        }
+        AssertInternalServerError();
     }
 
     [Test]
@@ -266,5 +247,18 @@ public class RbacGuardAttributeTest
             Assert.That(context.Result, Is.InstanceOf<StatusCodeResult>());
             Assert.That(((StatusCodeResult)context.Result!).StatusCode, Is.EqualTo(StatusCodes.Status500InternalServerError));
         }
+    }
+
+    private static AuthorizationFilterContext AuthorizationContextFor(ServiceCollection requestServices)
+    {
+        var httpContext = new DefaultHttpContext
+        {
+            RequestServices = requestServices.BuildServiceProvider(),
+            User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", "auth0|user")], "TestAuth")),
+        };
+
+        var actionContext = new ActionContext(httpContext, new RouteData(), new ActionDescriptor());
+
+        return new AuthorizationFilterContext(actionContext, new List<IFilterMetadata>());
     }
 }

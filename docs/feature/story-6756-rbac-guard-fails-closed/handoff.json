@@ -1,7 +1,25 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F13",
+"test": "RbacGuardAttributeTest.OnAuthorizationAsync_PermissionsCannotBeChecked_RefusesWithForbidden",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Adapters/Http/RbacGuardAttributeTest.cs"
+},
+"expected": "F11",
+"stimulus": "F10",
+"user_result": "F12"
+}
+]
+},
 "counters": {
 "E": 1,
-"F": 9,
+"F": 13,
 "P": 1,
 "S": 1
 },
@@ -46,6 +64,10 @@
 },
 "facts": {
 "F1": "Story #6756 (from a customer security review, 2026-12-03): RbacGuardAttribute lets the request through when IRbacAdministrationService cannot be resolved (fail-open). In practice the service is always registered, but the guard must fail closed: return 403 when permissions cannot be checked.",
+"F10": "An authenticated user calls an endpoint that requires system administration, on a host where the permission service cannot be found, so permissions cannot be checked.",
+"F11": "The guard refuses the request with status 403 Forbidden and the endpoint does not run; it does not throw.",
+"F12": "The user gets 403 Forbidden and the protected endpoint does nothing, instead of the request going through unchecked.",
+"F13": "The guard answers 403 for a missing permission service but still lets the request through for another requirement (only the system-administration requirement is exercised), or answers 403 with a result type that carries a body; a ForbidResult, a null result, any other status or an exception all fail it.",
 "F2": "A guarded endpoint refuses the request with 403 when the permission check cannot run, so a wiring mistake can never open a protected endpoint.",
 "F3": "When permissions cannot be checked because the RBAC administration service cannot be resolved, a guarded endpoint answers 403 and the request does not go through.",
 "F4": "A request to an endpoint guarded by RbacGuardAttribute, on a host where IRbacAdministrationService cannot be resolved, is refused with HTTP 403 instead of being let through.",
