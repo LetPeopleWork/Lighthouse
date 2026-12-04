@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         private IPortfolioMetricsService portfolioMetricsService = Mock.Of<IPortfolioMetricsService>();
         private IRepository<Team> teamRepository = Mock.Of<IRepository<Team>>();
 
-        private IPortfolioRepository portfolioRepository = NoPortfolioTheTeamDeliversInto();
+        private readonly IPortfolioRepository portfolioRepository = NoPortfolioTheTeamDeliversInto();
         private readonly IRepository<Portfolio> storedPortfolios = Mock.Of<IRepository<Portfolio>>();
         private IWorkItemStateTransitionRepository stateTransitionRepository = Mock.Of<IWorkItemStateTransitionRepository>(repository =>
             repository.TransitionsOfWorkItems(It.IsAny<IReadOnlyCollection<int>>()) == new List<WorkItemStateTransition>());
@@ -92,12 +92,6 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         public WorkItemServiceTestBuilder WithPortfolioMetricsService(IPortfolioMetricsService service)
         {
             portfolioMetricsService = service;
-            return this;
-        }
-
-        public WorkItemServiceTestBuilder WithPortfolioRepository(IPortfolioRepository repository)
-        {
-            portfolioRepository = repository;
             return this;
         }
 

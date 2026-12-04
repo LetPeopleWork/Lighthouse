@@ -60,7 +60,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 NameOf(nameof(ConstructorDependent)),
                 NameOf(nameof(GenericArgumentDependent)),
                 NameOf(nameof(ConcreteRepositoryDependent)),
-                NameOf(nameof(InheritedMemberCaller)),
+                NameOf(nameof(GenericRepositoryCaller)),
             ];
 
             public static IReadOnlyList<string> ThatDoNot { get; } =
@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 public TeamRepository Teams { get; } = teams;
             }
 
-            internal sealed class InheritedMemberCaller(IRepository<Portfolio> portfolios)
+            internal sealed class GenericRepositoryCaller(IRepository<Portfolio> portfolios)
             {
                 public Portfolio? Find(int id) => portfolios.GetById(id);
             }
