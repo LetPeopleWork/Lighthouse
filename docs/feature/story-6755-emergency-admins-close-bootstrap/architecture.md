@@ -43,11 +43,11 @@ Through IRbacAdministrationService, with RBAC enabled, no System Admin stored an
 ```
 
 ```text
-With an emergency admin configured: the ordinary user's bootstrap fails with AlreadyBootstrapped and stores no System Admin, the summary says IsSystemAdmin false, the SystemAdminOrBootstrap check is refused; the emergency admin's summary says IsSystemAdmin true and the check is allowed; status ReadyForEnablement is true when the premium gate is met while HasSystemAdmin stays false. With none configured: bootstrap succeeds, the summary says IsSystemAdmin true for any signed-in user, and the check is allowed, as today.
+With an emergency admin configured: the ordinary user's bootstrap fails with AlreadyBootstrapped and stores no System Admin, the summary says IsSystemAdmin false, the SystemAdminOrBootstrap check is refused; the emergency admin's summary says IsSystemAdmin true with CanCreateTeam true, the emergency admin can read an existing Team, and the check is allowed; status ReadyForEnablement is true when the premium gate is met while HasSystemAdmin stays false. With none configured: bootstrap succeeds, the summary says IsSystemAdmin true for any signed-in user, and the check is allowed, as today.
 ```
 
 ```text
-With an emergency admin configured, an ordinary user can still bootstrap, is still reported as System Admin, or still passes the SystemAdminOrBootstrap check; or the emergency admin loses System Admin rights; or with no emergency admin configured the bootstrap path stops working.
+With an emergency admin configured, an ordinary user can still bootstrap, is still reported as System Admin, or still passes the SystemAdminOrBootstrap check; or the emergency admin loses System Admin rights, cannot create or read Teams while no System Admin is stored; or with no emergency admin configured the bootstrap path stops working.
 ```
 
 ##### Promises

@@ -61,7 +61,7 @@ None.
 ### S1
 
 ```text
-With RBAC enabled, at least one emergency admin configured and no System Admin stored, a signed-in user who is not an emergency admin cannot make themselves System Admin, is not reported as System Admin, and cannot import or clear the licence; the configured emergency admin keeps full System Admin rights and the RBAC status reports Ready. With no emergency admin configured, all of this behaves as before.
+With RBAC enabled, at least one emergency admin configured and no System Admin stored, a signed-in user who is not an emergency admin cannot make themselves System Admin, is not reported as System Admin, and cannot import or clear the licence; the configured emergency admin keeps full System Admin rights from the start, including reading and creating Teams and Portfolios, and the RBAC status reports Ready. With no emergency admin configured, all of this behaves as before.
 ```
 
 #### Promises

@@ -98,6 +98,34 @@
 "expected": "F64",
 "stimulus": "F63",
 "user_result": "F65"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F73",
+"test": "The_configured_emergency_admin_is_offered_to_create_Teams_and_Portfolios_from_the_start",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/EmergencyAdminsCloseBootstrapTest.cs"
+},
+"expected": "F71",
+"stimulus": "F70",
+"user_result": "F72"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F77",
+"test": "Only_the_configured_emergency_admin_reads_an_existing_Team_while_no_System_Admin_is_stored",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/EmergencyAdminsCloseBootstrapTest.cs"
+},
+"expected": "F75",
+"stimulus": "F74",
+"user_result": "F76"
 }
 ],
 "S2": [
@@ -147,7 +175,7 @@
 },
 "counters": {
 "E": 7,
-"F": 66,
+"F": 77,
 "P": 2,
 "S": 2
 },
@@ -157,8 +185,8 @@
 "S1": {
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/EmergencyAdminsCloseBootstrapTest.cs",
 "public_oracle": {
-"expected": "F6",
-"falsifier": "F7",
+"expected": "F68",
+"falsifier": "F69",
 "promises": [
 "P1"
 ],
@@ -294,7 +322,6 @@
 "F37": "Once a System Admin is stored the page shows no first-admin guidance.",
 "F38": "The info line also shows with a stored System Admin and no Emergency Admin configured; that combination is not rendered here.",
 "F39": "Access control is on, one emergency admin is configured and no System Admin is stored; another person signs in for the first time and asks to become the first System Admin.",
-"F4": "With RBAC enabled, at least one emergency admin configured and no System Admin stored, a signed-in user who is not an emergency admin cannot make themselves System Admin, is not reported as System Admin, and cannot import or clear the licence; the configured emergency admin keeps full System Admin rights and the RBAC status reports Ready. With no emergency admin configured, all of this behaves as before.",
 "F40": "The request is refused as already set up, no System Admin is stored afterwards, and that person cannot manage access.",
 "F41": "A user who is first on a fresh server cannot take System Admin when the operator configured emergency admins.",
 "F42": "Bootstrap refused but a grant stored in a form that neither the status nor the access check reads.",
@@ -316,7 +343,6 @@
 "F57": "Licence upload and clear need a System Admin once emergency admins are configured; the emergency admin can still do both.",
 "F58": "An endpoint that stops using this shared check for import or clear; the row reads the one check both endpoints use, not each endpoint.",
 "F59": "Access control is on and no System Admin is stored; the status is read with a premium licence and an emergency admin, without a premium licence but with an emergency admin, and with a premium licence but no emergency admin.",
-"F6": "With an emergency admin configured: the ordinary user's bootstrap fails with AlreadyBootstrapped and stores no System Admin, the summary says IsSystemAdmin false, the SystemAdminOrBootstrap check is refused; the emergency admin's summary says IsSystemAdmin true and the check is allowed; status ReadyForEnablement is true when the premium gate is met while HasSystemAdmin stays false. With none configured: bootstrap succeeds, the summary says IsSystemAdmin true for any signed-in user, and the check is allowed, as today.",
 "F60": "Ready only in the first case; the status never claims a stored System Admin; it reports whether an emergency admin is configured.",
 "F61": "The Access status shows the instance ready to enforce access once the licence allows it and emergency admins are configured, before anyone is stored as System Admin.",
 "F62": "A change to readiness when a System Admin is stored; that unchanged case is not read here.",
@@ -324,7 +350,17 @@
 "F64": "The request succeeds, a System Admin is now stored, and that person can manage access.",
 "F65": "Instances without emergency admins keep today's first-user set-up.",
 "F66": "Bootstrap staying open after a System Admin is stored; that unchanged refusal is not read here.",
-"F7": "With an emergency admin configured, an ordinary user can still bootstrap, is still reported as System Admin, or still passes the SystemAdminOrBootstrap check; or the emergency admin loses System Admin rights; or with no emergency admin configured the bootstrap path stops working.",
+"F67": "With RBAC enabled, at least one emergency admin configured and no System Admin stored, a signed-in user who is not an emergency admin cannot make themselves System Admin, is not reported as System Admin, and cannot import or clear the licence; the configured emergency admin keeps full System Admin rights from the start, including reading and creating Teams and Portfolios, and the RBAC status reports Ready. With no emergency admin configured, all of this behaves as before.",
+"F68": "With an emergency admin configured: the ordinary user's bootstrap fails with AlreadyBootstrapped and stores no System Admin, the summary says IsSystemAdmin false, the SystemAdminOrBootstrap check is refused; the emergency admin's summary says IsSystemAdmin true with CanCreateTeam true, the emergency admin can read an existing Team, and the check is allowed; status ReadyForEnablement is true when the premium gate is met while HasSystemAdmin stays false. With none configured: bootstrap succeeds, the summary says IsSystemAdmin true for any signed-in user, and the check is allowed, as today.",
+"F69": "With an emergency admin configured, an ordinary user can still bootstrap, is still reported as System Admin, or still passes the SystemAdminOrBootstrap check; or the emergency admin loses System Admin rights, cannot create or read Teams while no System Admin is stored; or with no emergency admin configured the bootstrap path stops working.",
+"F70": "Access control is on with a premium licence, one emergency admin is configured, no System Admin is stored and one Team exists; the authorization summary is read for the emergency admin.",
+"F71": "The emergency admin is System Admin and is offered both Team creation and Portfolio creation.",
+"F72": "The configured emergency admin can set up Teams and Portfolios on a fresh server without anyone being stored as System Admin.",
+"F73": "The summary offers creation while the create check that guards the create endpoint still refuses; that check is not asked directly.",
+"F74": "Access control is on with a premium licence, one emergency admin is configured, no System Admin is stored and one Team exists; the Team read check is asked for the emergency admin and for an ordinary signed-in user with no role.",
+"F75": "The emergency admin may read the Team; the ordinary user may not.",
+"F76": "The configured emergency admin sees existing Teams from the start, while other users still see only what they were given.",
+"F77": "Team write and Portfolio read or write stay closed to the emergency admin; only Team read is asked.",
 "F8": "When emergency admins are configured, the Access page does not offer self-bootstrap and says where the System Admins come from; with none configured it still offers Become First System Admin.",
 "F9": "On Settings → Access, with emergency admins configured and no System Admin stored, the page offers no Become First System Admin button and instead shows an info line: System Admins come from the server configuration (Emergency Admins). Grant System Admin to others below. With none configured and no System Admin stored, the page still shows No System Admin is assigned yet. and the button."
 },
@@ -344,7 +380,7 @@
 "slices": [
 {
 "id": "S1",
-"observation": "F4",
+"observation": "F67",
 "promises": [
 "P1"
 ]

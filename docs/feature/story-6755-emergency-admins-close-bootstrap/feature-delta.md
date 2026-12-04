@@ -44,6 +44,15 @@ today ask "is a System Admin stored?":
 - `ReadyForEnablement` becomes `premium gate && (stored admin || emergency admin configured)`, because the
   configured people are admins.
 
+**AFK design decision (2026-12-04), found while authoring the S1 oracle:** the private enforcement gate
+(`IsEnforcementGateSatisfiedAsync`, used by every Team/Portfolio read, write and create check) is
+`premium && stored admin`, the same condition `ReadyForEnablement` shows. With the three changes above only,
+an emergency admin on a fresh database could not bootstrap and could not read, write or create any Team or
+Portfolio either, so "the configured people are the admins from the start" would not hold. The gate
+therefore becomes `premium && (stored admin || emergency admin configured)`, the same rule as
+`ReadyForEnablement`. Ordinary users gain nothing: they still get only their own effective access. With no
+emergency admin configured, nothing changes. Recorded as a decision the maintainer may revisit.
+
 Frontend: the bootstrap block on the Access page shows only when `!hasSystemAdmin &&
 !hasEmergencyAdminConfigured` (both fields exist today). Copy: see the UI sketch decision below.
 

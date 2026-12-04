@@ -194,10 +194,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Through IRbacAdministrationService, with RBAC enabled, no System Admin stored and EmergencySystemAdminSubjects naming one subject: an ordinary signed-in user calls BootstrapCurrentUserAsSystemAdminAsync, GetAuthorizationSummaryAsync and the SystemAdminOrBootstrap guard check; the emergency admin calls the same; GetStatusAsync is read. The same calls are repeated with no emergency admin configured.
 </code></pre>
 
-<pre><code>With an emergency admin configured: the ordinary user&#x27;s bootstrap fails with AlreadyBootstrapped and stores no System Admin, the summary says IsSystemAdmin false, the SystemAdminOrBootstrap check is refused; the emergency admin&#x27;s summary says IsSystemAdmin true and the check is allowed; status ReadyForEnablement is true when the premium gate is met while HasSystemAdmin stays false. With none configured: bootstrap succeeds, the summary says IsSystemAdmin true for any signed-in user, and the check is allowed, as today.
+<pre><code>With an emergency admin configured: the ordinary user&#x27;s bootstrap fails with AlreadyBootstrapped and stores no System Admin, the summary says IsSystemAdmin false, the SystemAdminOrBootstrap check is refused; the emergency admin&#x27;s summary says IsSystemAdmin true with CanCreateTeam true, the emergency admin can read an existing Team, and the check is allowed; status ReadyForEnablement is true when the premium gate is met while HasSystemAdmin stays false. With none configured: bootstrap succeeds, the summary says IsSystemAdmin true for any signed-in user, and the check is allowed, as today.
 </code></pre>
 
-<pre><code>With an emergency admin configured, an ordinary user can still bootstrap, is still reported as System Admin, or still passes the SystemAdminOrBootstrap check; or the emergency admin loses System Admin rights; or with no emergency admin configured the bootstrap path stops working.
+<pre><code>With an emergency admin configured, an ordinary user can still bootstrap, is still reported as System Admin, or still passes the SystemAdminOrBootstrap check; or the emergency admin loses System Admin rights, cannot create or read Teams while no System Admin is stored; or with no emergency admin configured the bootstrap path stops working.
 </code></pre>
 
 <h5>Promises</h5>

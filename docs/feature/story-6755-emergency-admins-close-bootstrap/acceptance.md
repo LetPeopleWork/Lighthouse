@@ -2,6 +2,296 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+```text
+Access control is on, one emergency admin is configured and no System Admin is stored; another person signs in for the first time and asks to become the first System Admin.
+```
+
+```text
+The request is refused as already set up, no System Admin is stored afterwards, and that person cannot manage access.
+```
+
+```text
+A user who is first on a fresh server cannot take System Admin when the operator configured emergency admins.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/EmergencyAdminsCloseBootstrapTest\.cs
+
+A\_signed\_in\_user\_cannot\_make\_themselves\_System\_Admin\_when\_an\_emergency\_admin\_is\_configured
+
+```text
+Bootstrap refused but a grant stored in a form that neither the status nor the access check reads.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Access control is on, one emergency admin is configured and no System Admin is stored; the emergency admin asks to become the first System Admin.
+```
+
+```text
+The request is refused as already set up and stores nothing, and the emergency admin can still manage access.
+```
+
+```text
+The configured emergency admin is System Admin from the start without a set-up step, and self-bootstrap is closed for everyone.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/EmergencyAdminsCloseBootstrapTest\.cs
+
+The\_configured\_emergency\_admin\_needs\_no\_bootstrap\_and\_keeps\_System\_Admin\_rights
+
+```text
+Only one configured emergency admin is exercised; a rule that honours only the first configured subject would pass.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Access control is on and no System Admin is stored; the authorization summary is read for an ordinary signed-in user with one emergency admin configured, for that emergency admin, and for an ordinary user with none configured.
+```
+
+```text
+The ordinary user is not System Admin when an emergency admin is configured; the emergency admin is System Admin; with none configured any signed-in user is System Admin, as before.
+```
+
+```text
+Signed-in users no longer get blanket System Admin rights on a fresh server once emergency admins are configured, while the emergency admin does, and nothing changes without them.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/EmergencyAdminsCloseBootstrapTest\.cs
+
+A\_signed\_in\_user\_is\_System\_Admin\_while\_none\_is\_stored\_only\_when\_no\_emergency\_admin\_is\_configured
+
+```text
+The System Admin flag is corrected while other blanket set-up rights remain in parts of the summary no row reads (Team and Portfolio creation are read by the next row).
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Access control is on, one emergency admin is configured, no System Admin is stored and one Team exists; the authorization summary is read for an ordinary signed-in user.
+```
+
+```text
+The summary offers that user neither Team creation nor Portfolio creation.
+```
+
+```text
+An ordinary user is not offered admin-only creation on a fresh server once emergency admins are configured.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/EmergencyAdminsCloseBootstrapTest\.cs
+
+A\_signed\_in\_user\_is\_not\_offered\_to\_create\_a\_Team\_when\_an\_emergency\_admin\_is\_configured
+
+```text
+Other admin-only answers outside the summary keep the set-up phase answer for that user.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Access control is on and no System Admin is stored; the licence import-and-clear check is asked for an ordinary signed-in user with one emergency admin configured, for that emergency admin, and for an ordinary user with none configured.
+```
+
+```text
+Refused for the ordinary user when an emergency admin is configured; allowed for the emergency admin; allowed for any signed-in user with none configured, as before.
+```
+
+```text
+Licence upload and clear need a System Admin once emergency admins are configured; the emergency admin can still do both.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/EmergencyAdminsCloseBootstrapTest\.cs
+
+Importing\_or\_clearing\_the\_licence\_is\_open\_to\_a\_signed\_in\_user\_only\_when\_no\_emergency\_admin\_is\_configured
+
+```text
+An endpoint that stops using this shared check for import or clear; the row reads the one check both endpoints use, not each endpoint.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Access control is on and no System Admin is stored; the status is read with a premium licence and an emergency admin, without a premium licence but with an emergency admin, and with a premium licence but no emergency admin.
+```
+
+```text
+Ready only in the first case; the status never claims a stored System Admin; it reports whether an emergency admin is configured.
+```
+
+```text
+The Access status shows the instance ready to enforce access once the licence allows it and emergency admins are configured, before anyone is stored as System Admin.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/EmergencyAdminsCloseBootstrapTest\.cs
+
+Access\_is\_ready\_once\_the\_licence\_allows\_it\_and\_a\_System\_Admin\_is\_stored\_or\_configured
+
+```text
+A change to readiness when a System Admin is stored; that unchanged case is not read here.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Access control is on, no emergency admin is configured and no System Admin is stored; a person signs in for the first time and asks to become the first System Admin.
+```
+
+```text
+The request succeeds, a System Admin is now stored, and that person can manage access.
+```
+
+```text
+Instances without emergency admins keep today's first-user set-up.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/EmergencyAdminsCloseBootstrapTest\.cs
+
+Without\_an\_emergency\_admin\_the\_first\_signed\_in\_user\_still\_becomes\_System\_Admin
+
+```text
+Bootstrap staying open after a System Admin is stored; that unchanged refusal is not read here.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Access control is on with a premium licence, one emergency admin is configured, no System Admin is stored and one Team exists; the authorization summary is read for the emergency admin.
+```
+
+```text
+The emergency admin is System Admin and is offered both Team creation and Portfolio creation.
+```
+
+```text
+The configured emergency admin can set up Teams and Portfolios on a fresh server without anyone being stored as System Admin.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/EmergencyAdminsCloseBootstrapTest\.cs
+
+The\_configured\_emergency\_admin\_is\_offered\_to\_create\_Teams\_and\_Portfolios\_from\_the\_start
+
+```text
+The summary offers creation while the create check that guards the create endpoint still refuses; that check is not asked directly.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Access control is on with a premium licence, one emergency admin is configured, no System Admin is stored and one Team exists; the Team read check is asked for the emergency admin and for an ordinary signed-in user with no role.
+```
+
+```text
+The emergency admin may read the Team; the ordinary user may not.
+```
+
+```text
+The configured emergency admin sees existing Teams from the start, while other users still see only what they were given.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Access\/Application\/EmergencyAdminsCloseBootstrapTest\.cs
+
+Only\_the\_configured\_emergency\_admin\_reads\_an\_existing\_Team\_while\_no\_System\_Admin\_is\_stored
+
+```text
+Team write and Portfolio read or write stay closed to the emergency admin; only Team read is asked.
+```
+
+###### Obligations
+
+None.
+
 ### S2
 
 ##### Covers
