@@ -230,3 +230,78 @@ nothing to mutate.
   which the filtered classes do not reach.
 
 **A4 gate: met. 22 of 22 scoreable changed-line mutants killed; no kill round needed.**
+
+## A5 — the team and portfolio repositories name the six unit reads, and a unit names its own fields
+
+Run 2026-12-04 against `610883e96` (A5 craft, refactor and slice review; slice base `09ea7773e`). Per-slice run.
+Gate: 80 % on the backend lines the slice changed. The frontend is N/A: A5 changes no frontend file.
+
+| run | config | tested (will be tested) | killed | survived | no coverage | wall clock |
+| --- | --- | --- | --- | --- | --- | --- |
+| A5 | `stryker.6375-a5.backend.json` | 62 | 32 | 30 | 40 | 3 m 22 s (Stryker) |
+| A5 filter check | same config narrowed to `WorkTrackingSystemOptionsOwner.cs`, with `ConnectionSaveServiceTest` added to the filter (not committed) | 23 | 9 | 14 | 17 | 3 m 40 s (Stryker) |
+
+"62 will be tested" matches the four files mutated whole. Scope is narrower than the whole slice by maintainer decision:
+only the files whose A5 change adds logic are mutated. The filter selects `UnitReadsByConnectionTest`, `TeamRepositoryTest`,
+`PortfolioRepositoryTest` and `UnitReaderTest`, and leaves out `Tests.Acceptance`, `API.Integration` and the live-connector
+categories. No model test class covers `OwnFieldIds`; `UnitReadsByConnectionTest` reaches it through the two
+`OwnedFieldsOnConnection` reads. The low whole-run score is the untouched rest of the two model files, which these classes do
+not reach.
+
+Stryker.NET ignores line ranges, so each file is mutated whole and the changed lines were read off `mutation-report.json` by location.
+
+| file | changed lines | scoreable | killed | survived | changed-line score |
+| --- | --- | --- | --- | --- | --- |
+| `Services/Implementation/Repositories/TeamRepository.cs` | 55-84 (six reads and `OnConnection`) | 7 | 7 | 0 | 100 % |
+| `Services/Implementation/Repositories/PortfolioRepository.cs` | 86-115 (six reads and `OnConnection`) | 7 | 7 | 0 | 100 % |
+| `Models/WorkTrackingSystemOptionsOwner.cs` | 222-226 (`OwnFieldIds`, `OwnParentSourceFieldIds`) | 2 | 1, then 2 after the filter check | 1, then 0 | 50 %, then 100 % |
+| `Models/Portfolio.cs` | 210-217 (`OwnFieldIds` override) | 0 | 0 | 0 | n/a |
+
+Each repository also has three compile-error mutants on the changed lines (`Any()` to `All()` and two `Count()` to `Sum()`
+do not compile, so they are not scoreable). Stryker makes no mutant of the `Portfolio.OwnFieldIds` collection expression:
+it lists five members and has no operator, literal or call Stryker mutates.
+
+**Changed-line score: 15 killed, 1 survived, 0 no coverage of 16 scoreable (93.8 %) in the recorded run; 16 of 16 (100 %)
+once the filter covers the test class that pins the survivor.**
+
+### Closed by this pass
+
+- `WorkTrackingSystemOptionsOwner.cs` line 225, `ParentSources?.AdditionalFieldIds() ?? []` to `[]` (drop a unit's own
+  parent-source fields): survived the recorded run because the seeded units in `UnitReadsByConnectionTest` own no parent
+  sources. It is not a missing test but a filter gap: the field-in-use refusals of `ConnectionSaveServiceTest` own exactly
+  that case (removing the first, second or third field of a Team's or a Portfolio's parent-source list is refused naming the
+  unit), and its test doubles ask the unit for `OwnFieldIds()`. The narrowed re-run with that class in the filter killed it
+  with eight of its tests. No test was added.
+
+### Not mutated
+
+- `RepositoryBase.cs`, `FeatureRepository.cs`, `WorkItemRepository.cs` and `IRepository.cs`: accessibility only (`public`
+  to `protected`). The compiler and the S5 oracle cover it.
+- `UnitReader.cs`: its A5 change swaps the predicate reads for calls onto the named reads, which gives Stryker nothing to
+  mutate that the repositories above do not already carry.
+- `Program.cs`: registrations only, covered by `PortFixtureLifetimesTest` and the integration suite at the gates.
+
+### Whole-file figures (recorded run)
+
+| file | killed | survived | no coverage | compile error | ignored |
+| --- | --- | --- | --- | --- | --- |
+| `TeamRepository.cs` | 13 | 8 | 0 | 8 | 4 |
+| `PortfolioRepository.cs` | 17 | 5 | 8 | 4 | 7 |
+| `WorkTrackingSystemOptionsOwner.cs` | 1 | 14 | 25 | 8 | 2 |
+| `Portfolio.cs` | 1 | 3 | 7 | 0 | 3 |
+
+### Survivors and uncovered mutants outside the changed lines (not chased)
+
+All predate the slice and sit on code the filtered classes do not reach or do not assert:
+
+- `TeamRepository.cs` lines 30-46: the log statements and the feature-work removal of the update path (`fw.TeamId != id`,
+  `Count > 0` to `>= 0` and its negation, the removal statement).
+- `PortfolioRepository.cs` lines 57, 75 and 78: two log statements and the `p.Id != id` of the update path; no coverage on
+  lines 18, 27, 64, 70, 82 and 117 (the include block, the feature-to-portfolio lookups and the save path).
+- `WorkTrackingSystemOptionsOwner.cs`: the default state-list literals of lines 60-64 and the string of line 13 survive; the
+  state, parent-source and workflow helpers of lines 40-70, 164, 211-262 and 296-316 have no coverage under this filter.
+- `Portfolio.cs`: the string of line 9 and the statements of lines 196-197 survive; lines 20, 119, 128 and 202-222 (the
+  feature-size inference) have no coverage under this filter.
+
+**A5 gate: met. 15 of 16 scoreable changed-line mutants killed in the recorded run (93.8 %); the one survivor is killed by the
+existing `ConnectionSaveServiceTest` once it is in the filter, so no test was added.**
