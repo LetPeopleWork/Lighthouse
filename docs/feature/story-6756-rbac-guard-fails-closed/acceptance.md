@@ -70,4 +70,18 @@ None.
 
 ## Examination
 
+### E1
+
+unmet
+
+#### Observations
+
+```text
+Probed backend-tests with fragments RbacGuard (foreground, no output) and RbacGuardAttribute (exit=0, empty stdout/stderr). No test names, status code or handler-not-run signal were printed, so no 403 or blocked request was observed. Other admitted commands do not exercise the guard. Exit 0 with no output proves nothing.
+```
+
+observation_gap
+
+#### Waiver
+
 None.
