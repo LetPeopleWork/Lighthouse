@@ -2,6 +2,8 @@ using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Background;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
+using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.FlowMetrics
 {
@@ -10,9 +12,13 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
         public static IServiceCollection AddFlowMetrics(this IServiceCollection serviceCollection)
         {
             serviceCollection.AddScoped<IBlockedCountSnapshotRepository, BlockedCountSnapshotRepository>();
-            serviceCollection.AddScoped<IPercentilesOverTimeSnapshotRepository, PercentilesOverTimeSnapshotRepository>();
+            serviceCollection.AddScoped<PercentilesOverTimeSnapshotRepository>();
+            serviceCollection.AddScoped<IPercentilesOverTimeSnapshotRepository>(services => services.GetRequiredService<PercentilesOverTimeSnapshotRepository>());
+            serviceCollection.AddScoped<IRepository<PercentilesOverTimeSnapshot>>(services => services.GetRequiredService<PercentilesOverTimeSnapshotRepository>());
             serviceCollection.AddScoped<IPercentileSnapshotWriter, PercentileSnapshotWriter>();
-            serviceCollection.AddScoped<IProcessBehaviorSnapshotRepository, ProcessBehaviorSnapshotRepository>();
+            serviceCollection.AddScoped<ProcessBehaviorSnapshotRepository>();
+            serviceCollection.AddScoped<IProcessBehaviorSnapshotRepository>(services => services.GetRequiredService<ProcessBehaviorSnapshotRepository>());
+            serviceCollection.AddScoped<IRepository<ProcessBehaviorSnapshot>>(services => services.GetRequiredService<ProcessBehaviorSnapshotRepository>());
             serviceCollection.AddScoped<IProcessBehaviorSnapshotWriter, ProcessBehaviorSnapshotWriter>();
             serviceCollection.AddSingleton(ICycleTimeOutlierDefinition.Default);
             serviceCollection.AddScoped<ITeamMetricsService, TeamMetricsService>();

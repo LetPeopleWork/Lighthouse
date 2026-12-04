@@ -3,6 +3,7 @@ using System.Data.Common;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
+using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -160,14 +161,14 @@ namespace Lighthouse.Backend.Tests.API.Integration.PercentilesOverTime
         {
             using var scope = Factory.Services.CreateScope();
 
-            var percentiles = scope.ServiceProvider.GetRequiredService<IPercentilesOverTimeSnapshotRepository>()
+            var percentiles = scope.ServiceProvider.GetRequiredService<IRepository<PercentilesOverTimeSnapshot>>()
                 .GetAll()
                 .Where(held => held.OwnerId == ownerId && held.OwnerType == ownerType)
                 .AsEnumerable()
                 .Select(held => new HeldDay(
                     $"percentiles {held.MetricType} {held.Horizon}", held.RecordedAt, $"{held.P50}/{held.P70}/{held.P85}/{held.P95}"));
 
-            var limits = scope.ServiceProvider.GetRequiredService<IProcessBehaviorSnapshotRepository>()
+            var limits = scope.ServiceProvider.GetRequiredService<IRepository<ProcessBehaviorSnapshot>>()
                 .GetAll()
                 .Where(held => held.OwnerId == ownerId && held.OwnerType == ownerType)
                 .AsEnumerable()

@@ -1,10 +1,13 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 {
-    public interface IProcessBehaviorSnapshotRepository : IRepository<ProcessBehaviorSnapshot>
+    public interface IProcessBehaviorSnapshotRepository
     {
+        void Add(ProcessBehaviorSnapshot item);
+
+        Task Save();
+
         /// <summary>
         /// Serves the persisted natural-process-limit series for one owner and metric family, ordered by
         /// RecordedAt. <paramref name="from"/> and <paramref name="to"/> are an optional window on

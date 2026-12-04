@@ -1,10 +1,13 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 {
-    public interface IBlockedCountSnapshotRepository : IRepository<BlockedCountSnapshot>
+    public interface IBlockedCountSnapshotRepository
     {
+        void Add(BlockedCountSnapshot item);
+
+        Task Save();
+
         BlockedCountSnapshot? GetLatestAtOrBefore(int ownerId, OwnerType ownerType, DateOnly date);
 
         /// <summary>The snapshot an owner has for exactly this day, or null when none was taken. Two of them throw, as a lookup of one must.</summary>

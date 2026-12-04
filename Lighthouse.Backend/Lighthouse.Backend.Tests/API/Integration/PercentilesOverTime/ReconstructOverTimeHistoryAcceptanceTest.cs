@@ -408,7 +408,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.PercentilesOverTime
         protected void SeedRecordedPercentileDay(int ownerId, OwnerType ownerType, MetricType metricType, int horizon, DateOnly recordedOn, int p50, int p70, int p85, int p95)
         {
             using var scope = Factory.Services.CreateScope();
-            var repository = scope.ServiceProvider.GetRequiredService<IPercentilesOverTimeSnapshotRepository>();
+            var repository = scope.ServiceProvider.GetRequiredService<IRepository<PercentilesOverTimeSnapshot>>();
 
             repository.Add(new PercentilesOverTimeSnapshot
             {
@@ -519,7 +519,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.PercentilesOverTime
         protected IReadOnlyList<RecordedPercentileDay> PercentileDaysHeldFor(int ownerId, OwnerType ownerType, MetricType metricType, int horizon)
         {
             using var scope = Factory.Services.CreateScope();
-            return [.. scope.ServiceProvider.GetRequiredService<IPercentilesOverTimeSnapshotRepository>()
+            return [.. scope.ServiceProvider.GetRequiredService<IRepository<PercentilesOverTimeSnapshot>>()
                 .GetAll()
                 .Where(s => s.OwnerId == ownerId && s.OwnerType == ownerType && s.MetricType == metricType && s.Horizon == horizon)
                 .OrderBy(s => s.RecordedAt)
@@ -529,7 +529,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.PercentilesOverTime
         protected IReadOnlyList<RecordedLimitDay> LimitDaysHeldFor(int ownerId, OwnerType ownerType, ProcessBehaviorMetricType family)
         {
             using var scope = Factory.Services.CreateScope();
-            return [.. scope.ServiceProvider.GetRequiredService<IProcessBehaviorSnapshotRepository>()
+            return [.. scope.ServiceProvider.GetRequiredService<IRepository<ProcessBehaviorSnapshot>>()
                 .GetAll()
                 .Where(s => s.OwnerId == ownerId && s.OwnerType == ownerType && s.MetricType == family)
                 .OrderBy(s => s.RecordedAt)
@@ -539,7 +539,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.PercentilesOverTime
         protected int TotalPercentileDaysHeld()
         {
             using var scope = Factory.Services.CreateScope();
-            return scope.ServiceProvider.GetRequiredService<IPercentilesOverTimeSnapshotRepository>().GetAll().Count();
+            return scope.ServiceProvider.GetRequiredService<IRepository<PercentilesOverTimeSnapshot>>().GetAll().Count();
         }
 
         // --- Reading a series response ---

@@ -1,10 +1,13 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 {
-    public interface IPercentilesOverTimeSnapshotRepository : IRepository<PercentilesOverTimeSnapshot>
+    public interface IPercentilesOverTimeSnapshotRepository
     {
+        void Add(PercentilesOverTimeSnapshot item);
+
+        Task Save();
+
         /// <summary>
         /// Serves the persisted percentiles series for one owner, metric family and horizon, ordered by
         /// RecordedAt. <paramref name="from"/> and <paramref name="to"/> are an optional window on

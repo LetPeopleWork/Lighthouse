@@ -1,10 +1,13 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 {
-    public interface IWithinSleSnapshotRepository : IRepository<WithinSleSnapshot>
+    public interface IWithinSleSnapshotRepository
     {
+        void Add(WithinSleSnapshot item);
+
+        Task Save();
+
         IReadOnlyList<WithinSleSnapshot> GetSeries(int ownerId, OwnerType ownerType, int horizon, DateOnly? from, DateOnly? to);
 
         /// <summary>The snapshot an owner has for exactly this horizon and day, or null when none was taken. Two of them throw, as a lookup of one must.</summary>
