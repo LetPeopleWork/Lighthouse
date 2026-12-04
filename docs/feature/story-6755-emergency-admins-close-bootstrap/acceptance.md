@@ -630,4 +630,82 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+Own run, backend (EmergencyAdminsCloseBootstrapTest, RbacAdministrationServiceTest, CreateRightsAcceptanceTest, AuthorizationControllerTest; 249 passed, 0 failed) at HEAD 9ba788c12. Emergency admin configured: ordinary user bootstrap refused and not reported System Admin; emergency admin is System Admin with no bootstrap, can create/read Teams and Portfolios; licence import/clear guard (SystemAdminOrBootstrap) admits only the emergency admin; status Ready. No emergency admin: first user still bootstraps, any signed-in user is admin, licence allowed. Limit: service-port tests, no live host or fresh DB, import and clear seen via the guard check not HTTP calls.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Own run, backend (EmergencyAdminsCloseBootstrapTest, RbacAdministrationServiceTest, CreateRightsAcceptanceTest, AuthorizationControllerTest; 249 passed, 0 failed) at HEAD 9ba788c12. Emergency admin configured: ordinary user bootstrap refused and not reported System Admin; emergency admin is System Admin with no bootstrap, can create/read Teams and Portfolios; licence import/clear guard (SystemAdminOrBootstrap) admits only the emergency admin; status Ready. No emergency admin: first user still bootstraps, any signed-in user is admin, licence allowed. Limit: service-port tests, no live host or fresh DB, import and clear seen via the guard check not HTTP calls.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+Own run, backend (EmergencyAdminsCloseBootstrapTest, RbacAdministrationServiceTest, CreateRightsAcceptanceTest, AuthorizationControllerTest; 249 passed, 0 failed) at HEAD 9ba788c12. Emergency admin configured: ordinary user bootstrap refused and not reported System Admin; emergency admin is System Admin with no bootstrap, can create/read Teams and Portfolios; licence import/clear guard (SystemAdminOrBootstrap) admits only the emergency admin; status Ready. No emergency admin: first user still bootstraps, any signed-in user is admin, licence allowed. Limit: service-port tests, no live host or fresh DB, import and clear seen via the guard check not HTTP calls.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+Own run, backend (EmergencyAdminsCloseBootstrapTest, RbacAdministrationServiceTest, CreateRightsAcceptanceTest, AuthorizationControllerTest; 249 passed, 0 failed) at HEAD 9ba788c12. Emergency admin configured: ordinary user bootstrap refused and not reported System Admin; emergency admin is System Admin with no bootstrap, can create/read Teams and Portfolios; licence import/clear guard (SystemAdminOrBootstrap) admits only the emergency admin; status Ready. No emergency admin: first user still bootstraps, any signed-in user is admin, licence allowed. Limit: service-port tests, no live host or fresh DB, import and clear seen via the guard check not HTTP calls.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+Own run, backend (EmergencyAdminsCloseBootstrapTest, RbacAdministrationServiceTest, CreateRightsAcceptanceTest, AuthorizationControllerTest; 249 passed, 0 failed) at HEAD 9ba788c12. Emergency admin configured: ordinary user bootstrap refused and not reported System Admin; emergency admin is System Admin with no bootstrap, can create/read Teams and Portfolios; licence import/clear guard (SystemAdminOrBootstrap) admits only the emergency admin; status Ready. No emergency admin: first user still bootstraps, any signed-in user is admin, licence allowed. Limit: service-port tests, no live host or fresh DB, import and clear seen via the guard check not HTTP calls.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+Own run, frontend vitest on src/pages/Settings/Rbac/RbacSettings* and RbacService.test.ts: 8 files, 63 tests passed. Emergency admins configured and none stored: no Become First System Admin button, info alert says System Admins come from the server configuration; users listed with Grant, SSO Groups and Everyone signed in sections shown. None configured: No System Admin is assigned yet text and button remain; sections hidden. Limit: component render only, no browser, no loading/failure states, no end-to-end click of the button or of group mapping.
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+Own run, frontend vitest on src/pages/Settings/Rbac/RbacSettings* and RbacService.test.ts: 8 files, 63 tests passed. Emergency admins configured and none stored: no Become First System Admin button, info alert says System Admins come from the server configuration; users listed with Grant, SSO Groups and Everyone signed in sections shown. None configured: No System Admin is assigned yet text and button remain; sections hidden. Limit: component render only, no browser, no loading/failure states, no end-to-end click of the button or of group mapping.
+```
+
+### E8
+
+met
+
+#### Observations
+
+```text
+Own run, frontend vitest on src/pages/Settings/Rbac/RbacSettings* and RbacService.test.ts: 8 files, 63 tests passed. Emergency admins configured and none stored: no Become First System Admin button, info alert says System Admins come from the server configuration; users listed with Grant, SSO Groups and Everyone signed in sections shown. None configured: No System Admin is assigned yet text and button remain; sections hidden. Limit: component render only, no browser, no loading/failure states, no end-to-end click of the button or of group mapping.
+```

@@ -205,7 +205,7 @@
 },
 "counters": {
 "E": 8,
-"F": 92,
+"F": 94,
 "P": 3,
 "S": 3
 },
@@ -276,6 +276,56 @@
 "pnpm --dir Lighthouse.Frontend exec cross-env TZ=Europe/Zurich vitest run --reporter=json src/pages/Settings/Rbac/RbacSettingsEmergencyAdminManages.test.tsx"
 ]
 }
+}
+},
+"examination": {
+"E1": {
+"observations": [
+"F93"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F93"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F93"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F93"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F93"
+],
+"verdict": "met"
+},
+"E6": {
+"observations": [
+"F94"
+],
+"verdict": "met"
+},
+"E7": {
+"observations": [
+"F94"
+],
+"verdict": "met"
+},
+"E8": {
+"observations": [
+"F94"
+],
+"verdict": "met"
 }
 },
 "expectations": {
@@ -435,7 +485,9 @@
 "F9": "On Settings → Access, with emergency admins configured and no System Admin stored, the page offers no Become First System Admin button and instead shows an info line: System Admins come from the server configuration (Emergency Admins). Grant System Admin to others below. With none configured and no System Admin stored, the page still shows No System Admin is assigned yet. and the button.",
 "F90": "The users are not requested and Sam Rivera is not listed; the SSO Groups and Everyone signed in sections stay hidden; the Become First System Admin offer is shown as today.",
 "F91": "Without configured Emergency Admins the Access page behaves as before: only the offer to become the first System Admin.",
-"F92": "A page that hides the sections and users in every no-stored-admin state, including with Emergency Admins configured; the companion test refuses that."
+"F92": "A page that hides the sections and users in every no-stored-admin state, including with Emergency Admins configured; the companion test refuses that.",
+"F93": "Own run, backend (EmergencyAdminsCloseBootstrapTest, RbacAdministrationServiceTest, CreateRightsAcceptanceTest, AuthorizationControllerTest; 249 passed, 0 failed) at HEAD 9ba788c12. Emergency admin configured: ordinary user bootstrap refused and not reported System Admin; emergency admin is System Admin with no bootstrap, can create/read Teams and Portfolios; licence import/clear guard (SystemAdminOrBootstrap) admits only the emergency admin; status Ready. No emergency admin: first user still bootstraps, any signed-in user is admin, licence allowed. Limit: service-port tests, no live host or fresh DB, import and clear seen via the guard check not HTTP calls.",
+"F94": "Own run, frontend vitest on src/pages/Settings/Rbac/RbacSettings* and RbacService.test.ts: 8 files, 63 tests passed. Emergency admins configured and none stored: no Become First System Admin button, info alert says System Admins come from the server configuration; users listed with Grant, SSO Groups and Everyone signed in sections shown. None configured: No System Admin is assigned yet text and button remain; sections hidden. Limit: component render only, no browser, no loading/failure states, no end-to-end click of the button or of group mapping."
 },
 "product": {
 "promises": [
