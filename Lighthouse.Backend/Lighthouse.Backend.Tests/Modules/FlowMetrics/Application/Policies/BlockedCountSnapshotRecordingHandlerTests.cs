@@ -636,7 +636,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
             var saveGate = new TaskCompletionSource();
             var snapshotRepositoryMock = new Mock<IBlockedCountSnapshotRepository>();
             snapshotRepositoryMock
-                .Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<BlockedCountSnapshot, bool>>>()))
+                .Setup(x => x.GetOnDate(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>()))
                 .Returns((BlockedCountSnapshot?)null);
             snapshotRepositoryMock.Setup(x => x.Save()).Returns(saveGate.Task);
 

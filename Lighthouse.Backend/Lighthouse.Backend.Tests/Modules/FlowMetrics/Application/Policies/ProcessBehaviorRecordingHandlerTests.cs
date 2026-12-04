@@ -673,7 +673,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             var throwingRepo = new Mock<IProcessBehaviorSnapshotRepository>();
             throwingRepo
-                .Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<ProcessBehaviorSnapshot, bool>>>()))
+                .Setup(x => x.GetOnDate(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<ProcessBehaviorMetricType>(), It.IsAny<DateOnly>()))
                 .Throws(new InvalidOperationException("repo boom"));
 
             using var context = CreateContext();
@@ -700,7 +700,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             var throwingRepo = new Mock<IProcessBehaviorSnapshotRepository>();
             throwingRepo
-                .Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<ProcessBehaviorSnapshot, bool>>>()))
+                .Setup(x => x.GetOnDate(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<ProcessBehaviorMetricType>(), It.IsAny<DateOnly>()))
                 .Returns((ProcessBehaviorSnapshot?)null);
             throwingRepo
                 .Setup(x => x.Save())

@@ -273,8 +273,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var saves = 0;
             var racingRepository = new Mock<IPercentilesOverTimeSnapshotRepository>();
             racingRepository
-                .Setup(store => store.GetByPredicate(It.IsAny<Expression<Func<PercentilesOverTimeSnapshot, bool>>>()))
-                .Returns((Expression<Func<PercentilesOverTimeSnapshot, bool>> predicate) => storedByTheOtherCopy.Find(row => predicate.Compile()(row)));
+                .Setup(store => store.GetOnDate(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<MetricType>(), It.IsAny<int>(), It.IsAny<DateOnly>()))
+                .Returns((int ownerId, OwnerType ownerType, MetricType metricType, int horizon, DateOnly day) => storedByTheOtherCopy.Find(row =>
+                    row.OwnerId == ownerId && row.OwnerType == ownerType && row.MetricType == metricType && row.Horizon == horizon && row.RecordedAt == day));
             racingRepository
                 .Setup(store => store.Save())
                 .Returns(() => ++saves == 1

@@ -359,7 +359,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application.Policies
 
             var throwingRepo = new Mock<IPercentilesOverTimeSnapshotRepository>();
             throwingRepo
-                .Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<PercentilesOverTimeSnapshot, bool>>>()))
+                .Setup(x => x.GetOnDate(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<MetricType>(), It.IsAny<int>(), It.IsAny<DateOnly>()))
                 .Throws(new InvalidOperationException("repo boom"));
 
             using var context = CreateContext();

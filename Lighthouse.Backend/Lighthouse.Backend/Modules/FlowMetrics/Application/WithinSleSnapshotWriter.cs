@@ -109,11 +109,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         private WithinSleSnapshot? StoredRow(int ownerId, OwnerType ownerType, int horizon, DateOnly day)
         {
-            return snapshots.GetByPredicate(
-                snapshot => snapshot.OwnerId == ownerId &&
-                            snapshot.OwnerType == ownerType &&
-                            snapshot.Horizon == horizon &&
-                            snapshot.RecordedAt == day);
+            return snapshots.GetOnDate(ownerId, ownerType, horizon, day);
         }
     }
 }

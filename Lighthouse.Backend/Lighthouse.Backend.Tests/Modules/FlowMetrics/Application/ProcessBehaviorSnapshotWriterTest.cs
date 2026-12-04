@@ -251,8 +251,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var saves = 0;
             var racingRepository = new Mock<IProcessBehaviorSnapshotRepository>();
             racingRepository
-                .Setup(store => store.GetByPredicate(It.IsAny<Expression<Func<ProcessBehaviorSnapshot, bool>>>()))
-                .Returns((Expression<Func<ProcessBehaviorSnapshot, bool>> predicate) => storedByTheOtherCopy.Find(row => predicate.Compile()(row)));
+                .Setup(store => store.GetOnDate(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<ProcessBehaviorMetricType>(), It.IsAny<DateOnly>()))
+                .Returns((int ownerId, OwnerType ownerType, ProcessBehaviorMetricType metricType, DateOnly day) => storedByTheOtherCopy.Find(row =>
+                    row.OwnerId == ownerId && row.OwnerType == ownerType && row.MetricType == metricType && row.RecordedAt == day));
             racingRepository
                 .Setup(store => store.Save())
                 .Returns(() => ++saves == 1

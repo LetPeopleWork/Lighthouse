@@ -81,8 +81,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
         private async Task UpsertSnapshotAsync(int ownerId, OwnerType ownerType, int blockedCount)
         {
             var today = clock.Today;
-            var existing = snapshotRepository.GetByPredicate(
-                s => s.OwnerId == ownerId && s.OwnerType == ownerType && s.RecordedAt == today);
+            var existing = snapshotRepository.GetOnDate(ownerId, ownerType, today);
 
             if (existing != null)
             {

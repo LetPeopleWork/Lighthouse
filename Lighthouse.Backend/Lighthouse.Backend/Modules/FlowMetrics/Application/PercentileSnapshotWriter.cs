@@ -133,12 +133,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         private PercentilesOverTimeSnapshot? StoredRow(
             int ownerId, OwnerType ownerType, MetricType metricType, int horizon, DateOnly day)
         {
-            return snapshotRepository.GetByPredicate(
-                snapshot => snapshot.OwnerId == ownerId &&
-                            snapshot.OwnerType == ownerType &&
-                            snapshot.MetricType == metricType &&
-                            snapshot.Horizon == horizon &&
-                            snapshot.RecordedAt == day);
+            return snapshotRepository.GetOnDate(ownerId, ownerType, metricType, horizon, day);
         }
 
         private static PercentilesOverTimeSnapshot NewRow(

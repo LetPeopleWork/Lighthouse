@@ -21,10 +21,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             DateOnly end)
         {
             var recordedByDay = snapshotRepository
-                .GetAllByPredicate(s => s.OwnerId == ownerId && s.OwnerType == ownerType
-                                        && s.RecordedAt >= start && s.RecordedAt <= end)
-                .OrderBy(s => s.RecordedAt)
-                .AsEnumerable()
+                .GetBetween(ownerId, ownerType, start, end)
                 .ToDictionary(s => s.RecordedAt, s => s.BlockedCount);
 
             var lastKnown = snapshotRepository

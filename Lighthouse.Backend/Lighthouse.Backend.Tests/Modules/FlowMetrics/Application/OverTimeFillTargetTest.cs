@@ -253,13 +253,13 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         {
             var storedItems = new Mock<IWorkItemRepository>();
             storedItems
-                .Setup(repository => repository.GetAllByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>()))
-                .Returns((Expression<Func<WorkItem, bool>> predicate) => (workItems ?? []).AsQueryable().Where(predicate));
+                .Setup(repository => repository.EarliestClosedDateOfTeam(It.IsAny<int>()))
+                .Returns((int teamId) => (workItems ?? []).Where(item => item.TeamId == teamId && item.ClosedDate != null).Min(item => item.ClosedDate));
 
             var storedDeliveries = new Mock<IFeatureRepository>();
             storedDeliveries
-                .Setup(repository => repository.GetAllByPredicate(It.IsAny<Expression<Func<Feature, bool>>>()))
-                .Returns((Expression<Func<Feature, bool>> predicate) => (deliveries ?? []).AsQueryable().Where(predicate));
+                .Setup(repository => repository.EarliestClosedDateOfPortfolio(It.IsAny<int>()))
+                .Returns((int portfolioId) => (deliveries ?? []).Where(delivery => delivery.ClosedDate != null && delivery.Portfolios.Any(owner => owner.Id == portfolioId)).Min(delivery => delivery.ClosedDate));
 
             var units = new Mock<IUnitReader>();
             units.Setup(reader => reader.FindTeam(OwnerId)).Returns(team);

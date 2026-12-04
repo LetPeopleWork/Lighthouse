@@ -62,8 +62,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 () => metrics.InvalidateTeamMetrics(team),
                 () => retention.NoEarlierThanTheEdge(EarliestFinishedDay(
                     clock,
-                    workItems.GetAllByPredicate(item => item.TeamId == teamId && item.ClosedDate != null)
-                        .Select(item => item.ClosedDate))));
+                    workItems.EarliestClosedDateOfTeam(teamId))));
         }
 
         private static OverTimeFillTarget? ForPortfolio(IServiceProvider services, int portfolioId)
@@ -88,10 +87,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 () => metrics.InvalidatePortfolioMetrics(portfolio),
                 () => retention.NoEarlierThanTheEdge(EarliestFinishedDay(
                     clock,
-                    deliveries
-                        .GetAllByPredicate(delivery =>
-                            delivery.ClosedDate != null && delivery.Portfolios.Any(owner => owner.Id == portfolioId))
-                        .Select(delivery => delivery.ClosedDate))));
+                    deliveries.EarliestClosedDateOfPortfolio(portfolioId))));
         }
 
         /// <summary>
@@ -99,10 +95,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         /// finished. Asked of the database as one aggregate rather than by loading the items, because
         /// an owner with a long history has a lot of them and only the earliest one is wanted.
         /// </summary>
-        private static DateOnly? EarliestFinishedDay(ILighthouseClock clock, IQueryable<DateTime?> finishedInstants)
+        private static DateOnly? EarliestFinishedDay(ILighthouseClock clock, DateTime? earliest)
         {
-            var earliest = finishedInstants.Min();
-
             return earliest is null ? null : clock.ToInstanceDay(earliest.Value);
         }
     }

@@ -84,11 +84,11 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Background
             logger = new RecordingLogger<OverTimeHistoryFiller>();
 
             workItemRepositoryMock
-                .Setup(repository => repository.GetAllByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>()))
-                .Returns((Expression<Func<WorkItem, bool>> predicate) => storedItems.AsQueryable().Where(predicate));
+                .Setup(repository => repository.EarliestClosedDateOfTeam(It.IsAny<int>()))
+                .Returns((int teamId) => storedItems.Where(item => item.TeamId == teamId && item.ClosedDate != null).Min(item => item.ClosedDate));
             deliveryRepositoryMock
-                .Setup(repository => repository.GetAllByPredicate(It.IsAny<Expression<Func<Feature, bool>>>()))
-                .Returns((Expression<Func<Feature, bool>> predicate) => storedDeliveries.AsQueryable().Where(predicate));
+                .Setup(repository => repository.EarliestClosedDateOfPortfolio(It.IsAny<int>()))
+                .Returns((int portfolioId) => storedDeliveries.Where(delivery => delivery.ClosedDate != null && delivery.Portfolios.Any(owner => owner.Id == portfolioId)).Min(delivery => delivery.ClosedDate));
             limitWriterMock.Setup(writer => writer.FamiliesFor(It.IsAny<Team>())).Returns([]);
             limitWriterMock.Setup(writer => writer.FamiliesFor(It.IsAny<Portfolio>())).Returns([]);
 

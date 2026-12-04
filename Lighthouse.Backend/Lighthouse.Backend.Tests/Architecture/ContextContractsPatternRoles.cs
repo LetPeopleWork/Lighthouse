@@ -116,6 +116,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             // Layer locations a published type leaves for its context's Contracts: they must not see it there.
             ["AccessApplicationLayoutArchUnitTest.ApplicationNamespace"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),
             ["WorkItemsAskTheirRepositoriesByNameArchUnitTest.WorkItemsApplication"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),
+            ["FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest.FlowMetricsApplication"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),
             ["AccessModuleBoundariesArchUnitTest.AccessApplicationNamespace"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),
             ["FlowMetricsApplicationOutboundArchUnitTest.FlowMetricsApplication"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),
             ["FlowMetricsDoesNotReachForecastingArchUnitTest.FlowMetricsApplication"] = PatternDeclaration.Place(Namespace, ALayerItLeaves),

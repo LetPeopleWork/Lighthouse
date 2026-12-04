@@ -157,11 +157,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         private ProcessBehaviorSnapshot? StoredRow(
             int ownerId, OwnerType ownerType, ProcessBehaviorMetricType metricType, DateOnly day)
         {
-            return snapshotRepository.GetByPredicate(
-                snapshot => snapshot.OwnerId == ownerId &&
-                            snapshot.OwnerType == ownerType &&
-                            snapshot.MetricType == metricType &&
-                            snapshot.RecordedAt == day);
+            return snapshotRepository.GetOnDate(ownerId, ownerType, metricType, day);
         }
 
         private static ProcessBehaviorSnapshot NewRow(
