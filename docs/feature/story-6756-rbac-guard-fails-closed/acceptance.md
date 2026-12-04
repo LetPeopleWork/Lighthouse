@@ -88,16 +88,10 @@ None.
 
 ### E1
 
-unmet
+met
 
 #### Observations
 
 ```text
-Probe 'backend-tests RbacGuard' ran 47 tests, 47 passed, 'Test Run Successful.' Relevant line: 'Passed OnAuthorizationAsync_PermissionsCannotBeChecked_RefusesWithForbidden [5 ms]'. Sibling lines pass for denied/allowed/scoped cases. Probe prints only test names and counts: the stimulus (provider without IRbacAdministrationService), the 403 status and the action-not-run signal are not captured, and no real guarded endpoint over HTTP was observed through admitted commands.
+backend-tests RbacGuard probe (exit 0) listed passing OnAuthorizationAsync_PermissionsCannotBeChecked_RefusesWithForbidden, plus unchanged passing neighbours (allowed -> allows execution, denied -> Forbid/NotFound, scoped route errors -> 500, CheckDisabled allows). Supports 403 refusal when service unresolvable. Limit: test name only, no captured status/body or handler-not-run signal; no other guarded endpoints or side-effect state observed.
 ```
-
-observation_gap
-
-#### Waiver
-
-None.

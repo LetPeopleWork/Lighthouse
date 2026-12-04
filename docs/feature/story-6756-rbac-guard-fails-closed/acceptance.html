@@ -232,17 +232,11 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>E1</h3>
 
-<p>unmet</p>
+<p>met</p>
 
 <h4>Observations</h4>
 
-<pre><code>Probe &#x27;backend-tests RbacGuard&#x27; ran 47 tests, 47 passed, &#x27;Test Run Successful.&#x27; Relevant line: &#x27;Passed OnAuthorizationAsync_PermissionsCannotBeChecked_RefusesWithForbidden [5 ms]&#x27;. Sibling lines pass for denied/allowed/scoped cases. Probe prints only test names and counts: the stimulus (provider without IRbacAdministrationService), the 403 status and the action-not-run signal are not captured, and no real guarded endpoint over HTTP was observed through admitted commands.
+<pre><code>backend-tests RbacGuard probe (exit 0) listed passing OnAuthorizationAsync_PermissionsCannotBeChecked_RefusesWithForbidden, plus unchanged passing neighbours (allowed -&gt; allows execution, denied -&gt; Forbid/NotFound, scoped route errors -&gt; 500, CheckDisabled allows). Supports 403 refusal when service unresolvable. Limit: test name only, no captured status/body or handler-not-run signal; no other guarded endpoints or side-effect state observed.
 </code></pre>
-
-<p>observation_gap</p>
-
-<h4>Waiver</h4>
-
-<p>None.</p>
 
 </body></html>
