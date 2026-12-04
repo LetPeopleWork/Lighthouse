@@ -103,3 +103,77 @@ lines 17-19 and the `RemoveAllOf` and save paths that are not in the filtered cl
 methods of `ConnectionHealthVerdictRepository.cs` (covered elsewhere, by tests outside this filter).
 
 **A2 gate: met. 6 of 6 scoreable changed-line mutants killed; no kill round needed.**
+
+## A3 — named reads replace the predicate reads in the Flow metrics application and the history readers
+
+Run 2026-12-04 against `9db525c25` (A3 craft, refactor and slice review; slice base `db1b1fa79`). Per-slice run.
+Gate: 80 % on the backend lines the slice changed. The frontend is N/A: A3 changes no frontend file.
+
+| run | config | tested (will be tested) | killed | survived | no coverage | wall clock |
+| --- | --- | --- | --- | --- | --- | --- |
+| A3 first run | `stryker.6375-a3.backend.json` | 98 | 97 (23 + 23 + 19 + 7 + 16 + 8, six whole files) | 2 | 109 (5 + 5 + 5 + 17 + 57 + 20) | 3 m 59 s (Stryker) |
+| A3 kill round | same config narrowed to the two files with a survivor (not committed) | 41 | n/a | 1 | n/a | 2 m 29 s |
+
+"98 will be tested" matches the six files. Scope is narrower than the whole slice by maintainer decision: only the
+repository files whose A3 change adds a named read are mutated, because they hold the conditions, the ordering and the MIN.
+The filter selects `BlockedCountSnapshotRepositoryTests`, `PercentilesOverTimeSnapshotRepositoryTests`,
+`ProcessBehaviorSnapshotRepositoryTests`, `WithinSleSnapshotRepositoryTests`, `FeatureRepositoryTest` and
+`WorkItemRepositoryTest`, and leaves out `Tests.Acceptance`, `API.Integration` and the live-connector categories.
+
+Stryker.NET ignores line ranges, so each file is mutated whole and the changed lines were read off `mutation-report.json` by location.
+
+| file | changed lines | scoreable | killed | survived | changed-line score |
+| --- | --- | --- | --- | --- | --- |
+| `Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs` | 27-34 (`GetBetween`) | 10 | 9 | 1 (`ThenBy` to `ThenByDescending`, equivalent) | 90 % |
+| `Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepository.cs` | 40-48 (`GetOnDate`) | 9 | 9 | 0 | 100 % |
+| `Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepository.cs` | 39-46 (`GetOnDate`) | 7 | 7 | 0 | 100 % |
+| `Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepository.cs` | 37-44 (`GetOnDate`) | 7 | 7 | 0 | 100 % |
+| `Services/Implementation/Repositories/FeatureRepository.cs` | 56-59 (`EarliestClosedDateOfPortfolio`) | 5 | 4, then 5 after the kill round | 1, then 0 | 80 %, then 100 % |
+| `Services/Implementation/Repositories/WorkItemRepository.cs` | 42-45 (`EarliestClosedDateOfTeam`) | 4 | 4 | 0 | 100 % |
+
+The enclosing block-removal mutant of each new method is ignored by Stryker and not counted.
+
+**Changed-line score, first run: 40 killed, 2 survived, 0 no coverage of 42 scoreable (95.2 %).
+After the kill round: 41 killed, 1 equivalent survivor of 42 (97.6 %).**
+
+### Closed by this pass
+
+- `FeatureRepository.cs` line 58, `Any()` to `All()` on `feature.Portfolios`: survived because every seeded Feature held one
+  Portfolio, where `Any` and `All` agree. New test
+  `FeatureRepositoryTest.EarliestClosedDateOfPortfolio_AFeatureOfTwoPortfolios_CountsForEachOfThem`: a closed Feature in
+  two Portfolios gives its close date for each of them. Killed in the narrowed re-run.
+
+### Accepted survivor (equivalent)
+
+- `BlockedCountSnapshotRepository.cs` line 29, `ThenBy(s => s.Id)` to `ThenByDescending`: the tie-break only acts when two
+  rows of one owner share a `RecordedAt`. The table has a unique index on (`OwnerId`, `OwnerType`, `RecordedAt`)
+  (`LighthouseAppContext`), so that state cannot exist. A test that tried to seed it failed with
+  `UNIQUE constraint failed: BlockedCountSnapshots.OwnerId, ... RecordedAt`, so the test was dropped. The tie-break is
+  a determinism guard and no test can reach it.
+
+### Not mutated
+
+`BlockedCountSeriesBuilder`, `OverTimeFillTarget`, `PercentileSnapshotWriter`, `ProcessBehaviorSnapshotWriter`,
+`WithinSleSnapshotWriter` and `BlockedCountSnapshotRecordingHandler`: their A3 change only swaps a predicate call for the
+named read, which gives Stryker nothing to mutate. The compiler, the oracle and their existing tests cover them.
+The interfaces carry nothing to mutate.
+
+### Whole-file figures (first run)
+
+| file | killed | survived | no coverage | compile error | ignored |
+| --- | --- | --- | --- | --- | --- |
+| `BlockedCountSnapshotRepository.cs` | 23 | 1 | 5 | 0 | 5 |
+| `PercentilesOverTimeSnapshotRepository.cs` | 23 | 0 | 5 | 0 | 6 |
+| `ProcessBehaviorSnapshotRepository.cs` | 19 | 0 | 5 | 0 | 6 |
+| `WithinSleSnapshotRepository.cs` | 7 | 0 | 17 | 0 | 6 |
+| `FeatureRepository.cs` | 16 | 1 | 57 | 11 | 8 |
+| `WorkItemRepository.cs` | 8 | 0 | 20 | 1 | 2 |
+
+### Survivors and uncovered mutants outside the changed lines (not chased)
+
+No survivor sits outside the changed lines. The no-coverage mutants predate the slice: the older reads and write paths
+of these six files that the filtered classes do not reach (for example the feature-list and include reads of
+`FeatureRepository.cs` and the team-scoped reads of `WorkItemRepository.cs`; `WithinSleSnapshotRepository.cs` 17 and the other
+snapshot repositories' save and prune paths).
+
+**A3 gate: met. 95.2 % of changed-line mutants killed on the first run, 97.6 % after one kill round; the one remaining survivor is equivalent.**
