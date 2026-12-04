@@ -36,6 +36,8 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.Http
                 .GetService<IRbacAdministrationService>();
             if (rbacAdministrationService is null)
             {
+                // A plain 403 status, not ForbidResult: ForbidResult needs an authentication scheme, which is absent when authentication is off.
+                context.Result = new StatusCodeResult(StatusCodes.Status403Forbidden);
                 return;
             }
 
