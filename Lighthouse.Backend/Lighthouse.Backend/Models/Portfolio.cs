@@ -207,6 +207,14 @@ namespace Lighthouse.Backend.Models
             return Features.Where(feature => feature.IsOpenWithoutChildWorkItems);
         }
 
+        public override IReadOnlyCollection<int?> OwnFieldIds() => [
+            .. OwnParentSourceFieldIds(),
+            OwnDependencyOverrideAdditionalFieldDefinitionId,
+            OwnSizeEstimateAdditionalFieldDefinitionId,
+            OwnFeatureOwnerAdditionalFieldDefinitionId,
+            OwnEstimationAdditionalFieldDefinitionId,
+        ];
+
         /// <summary>The states come from the Portfolio's default-size guess in Work Items, which this Portfolio's own column only copies.</summary>
         public IEnumerable<Feature> GetFeaturesToOverrideWithDefaultSize(IReadOnlyCollection<string> overrideRealChildCountStates)
         {

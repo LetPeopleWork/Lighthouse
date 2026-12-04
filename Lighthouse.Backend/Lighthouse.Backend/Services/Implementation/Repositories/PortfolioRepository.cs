@@ -90,24 +90,10 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
 
         public virtual IReadOnlyList<UnitOwnedFields> OwnedFieldsOnConnection(int connectionId)
             => [.. OnConnection(connectionId)
+                .AsNoTracking()
                 .OrderBy(portfolio => portfolio.Id)
-                .Select(portfolio => new
-                {
-                    portfolio.Name,
-                    portfolio.ParentSources,
-                    portfolio.OwnDependencyOverrideAdditionalFieldDefinitionId,
-                    portfolio.OwnSizeEstimateAdditionalFieldDefinitionId,
-                    portfolio.OwnFeatureOwnerAdditionalFieldDefinitionId,
-                    portfolio.OwnEstimationAdditionalFieldDefinitionId,
-                })
                 .AsEnumerable()
-                .Select(portfolio => new UnitOwnedFields(portfolio.Name, [
-                    .. portfolio.ParentSources?.AdditionalFieldIds() ?? [],
-                    portfolio.OwnDependencyOverrideAdditionalFieldDefinitionId,
-                    portfolio.OwnSizeEstimateAdditionalFieldDefinitionId,
-                    portfolio.OwnFeatureOwnerAdditionalFieldDefinitionId,
-                    portfolio.OwnEstimationAdditionalFieldDefinitionId,
-                ]))];
+                .Select(portfolio => new UnitOwnedFields(portfolio.Name, portfolio.OwnFieldIds()))];
 
         public virtual bool AnyOnConnection(int connectionId) => OnConnection(connectionId).Any();
 

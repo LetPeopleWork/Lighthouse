@@ -219,6 +219,11 @@ namespace Lighthouse.Backend.Models
                 ?? ParentSourcesConnectionDefault
                 ?? ParentSources.OnlyTheTrackersOwnParent;
 
+        /// <summary>The additional fields this owner holds as its own settings, so a field in use can name who uses it; a setting that follows a default adds a null.</summary>
+        public virtual IReadOnlyCollection<int?> OwnFieldIds() => [.. OwnParentSourceFieldIds(), OwnEstimationAdditionalFieldDefinitionId];
+
+        protected IReadOnlyList<int> OwnParentSourceFieldIds() => ParentSources?.AdditionalFieldIds() ?? [];
+
         /// <param name="additionalFieldDefinitionId">Null is a deliberate None: the tracker's own parent, whatever the default says.</param>
         public void OwnParentOverride(int? additionalFieldDefinitionId) => HoldParentOverride(StoredSetting.Owning(additionalFieldDefinitionId));
 
