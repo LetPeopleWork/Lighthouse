@@ -54,10 +54,9 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         }
 
         public DateTime? EarliestClosedDateOfPortfolio(int portfolioId)
-            => GetAllByPredicate(feature =>
-                    feature.ClosedDate != null && feature.Portfolios.Any(owner => owner.Id == portfolioId))
-                .Select(feature => feature.ClosedDate)
-                .Min();
+            => Context.Features
+                .Where(feature => feature.ClosedDate != null && feature.Portfolios.Any(owner => owner.Id == portfolioId))
+                .Min(feature => feature.ClosedDate);
 
         public IReadOnlyCollection<string> GetAllReferenceIds()
         {
