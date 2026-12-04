@@ -1,0 +1,161 @@
+# Acceptance brief: story\-6755\-emergency\-admins\-close\-bootstrap
+
+## Slices
+
+None.
+
+## Expectations
+
+### Rows
+
+#### E1
+
+##### Promises
+
+P1
+
+```text
+With at least one emergency admin configured, a user who is first on a fresh database cannot become System Admin by self-bootstrapping: the attempt is refused and they gain no System Admin rights.
+```
+
+```text
+The oracle may only check the refusal response, not that the user still lacks System Admin rights afterwards.
+```
+
+None.
+
+None.
+
+None.
+
+#### E2
+
+##### Promises
+
+P1
+
+```text
+With emergency admins configured and no System Admin stored, a signed-in ordinary user is not treated as System Admin; admin-only actions stay unavailable to them.
+```
+
+```text
+The oracle may not see every admin-only surface, only the ones it probes.
+```
+
+None.
+
+None.
+
+None.
+
+#### E3
+
+##### Promises
+
+P1
+
+```text
+With emergency admins configured, importing or clearing a licence is refused for non-System-Admins and allowed for System Admins.
+```
+
+```text
+The oracle may not show both import and clear for both kinds of user.
+```
+
+None.
+
+None.
+
+None.
+
+#### E4
+
+##### Promises
+
+P1
+
+```text
+The configured emergency admins are System Admins from the first moment on a fresh database, with no bootstrap step needed.
+```
+
+```text
+The oracle may not cover several emergency admins or a truly fresh database.
+```
+
+None.
+
+None.
+
+None.
+
+#### E5
+
+##### Promises
+
+P1
+
+```text
+With no emergency admin configured, behaviour is unchanged: the first user can still self-bootstrap and the previous licence and admin rules apply.
+```
+
+```text
+The oracle may not capture every old behaviour, so unintended changes could pass.
+```
+
+None.
+
+None.
+
+None.
+
+#### E6
+
+##### Promises
+
+P2
+
+```text
+With emergency admins configured, the Access page shows no Become First System Admin option and states where the System Admins come from.
+```
+
+```text
+The oracle may check text presence only, not whether the wording is clear to a user, nor loading and failure states.
+```
+
+None.
+
+None.
+
+None.
+
+#### E7
+
+##### Promises
+
+P2
+
+```text
+With no emergency admin configured, the Access page still offers Become First System Admin.
+```
+
+```text
+The oracle may not see the button actually working end to end.
+```
+
+None.
+
+None.
+
+None.
+
+### Waivers
+
+None.
+
+## Charter
+
+None.
+
+## Examination
+
+None.
