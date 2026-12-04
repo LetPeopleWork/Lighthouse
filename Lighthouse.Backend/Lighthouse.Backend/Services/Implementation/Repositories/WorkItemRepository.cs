@@ -39,6 +39,11 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         public IReadOnlyList<WorkItem> ItemsOfTeam(int teamId)
             => ItemsWithTeam(item => item.TeamId == teamId).ToList();
 
+        public DateTime? EarliestClosedDateOfTeam(int teamId)
+            => GetAllByPredicate(item => item.TeamId == teamId && item.ClosedDate != null)
+                .Select(item => item.ClosedDate)
+                .Min();
+
         public IReadOnlyList<WorkItem> ItemsWithParent(string parentReferenceId)
             => ItemsWithTeam(item => item.ParentReferenceId == parentReferenceId).ToList();
 

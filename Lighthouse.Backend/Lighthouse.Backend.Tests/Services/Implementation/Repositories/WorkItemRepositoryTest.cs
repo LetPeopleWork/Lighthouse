@@ -83,6 +83,40 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             }
         }
 
+        [Test]
+        public async Task EarliestClosedDateOfTeam_IsTheEarliestCloseOfThatTeamsItems_AndNullWhenNoneIsClosed()
+        {
+            var random = new Random(6377);
+            var teams = new[] { ATeam("Platform"), ATeam("Checkout"), ATeam("Quiet") };
+            var seeded = Enumerable.Range(1, 16)
+                .Select(number =>
+                {
+                    var item = AnItem($"WI-{number}", string.Empty);
+                    item.ClosedDate = random.Next(3) == 0 ? null : new DateTime(2026, 3, 1, 8, 0, 0, DateTimeKind.Utc).AddDays(random.Next(0, 90));
+                    return new WorkItem(item, teams[number % 2]);
+                })
+                .ToList();
+            var quietItem = AnItem("WI-quiet", string.Empty);
+            quietItem.ClosedDate = null;
+            seeded.Add(new WorkItem(quietItem, teams[2]));
+            var writer = CreateSubject();
+            seeded.ForEach(writer.Add);
+            await writer.Save();
+            var idOf = (string name) => DatabaseContext.Teams.Single(team => team.Name == name).Id;
+            var expectedPlatform = seeded.Where(item => item.Team == teams[0] && item.ClosedDate != null).Min(item => item.ClosedDate);
+            var expectedCheckout = seeded.Where(item => item.Team == teams[1] && item.ClosedDate != null).Min(item => item.ClosedDate);
+
+            var subject = new WorkItemRepository(AFreshContext(), Mock.Of<ILogger<WorkItemRepository>>());
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(expectedPlatform, Is.Not.EqualTo(expectedCheckout), "The seed must give the two teams different earliest closes.");
+                Assert.That(subject.EarliestClosedDateOfTeam(idOf("Platform")), Is.EqualTo(expectedPlatform));
+                Assert.That(subject.EarliestClosedDateOfTeam(idOf("Checkout")), Is.EqualTo(expectedCheckout));
+                Assert.That(subject.EarliestClosedDateOfTeam(idOf("Quiet")), Is.Null);
+            }
+        }
+
         private static Team ATeam(string name)
         {
             var connection = new WorkTrackingSystemConnection { Name = name, WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };

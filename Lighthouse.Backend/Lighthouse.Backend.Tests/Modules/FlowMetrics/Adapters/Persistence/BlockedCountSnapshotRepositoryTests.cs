@@ -121,6 +121,54 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
             await Assert.ThatAsync(() => GivenSnapshot(1, OwnerType.Team, day, 2), Throws.TypeOf<DbUpdateException>());
         }
 
+        [Test]
+        public async Task GetBetween_ReadsOneOwnersDaysFromStartToEndInclusive_OldestDayFirst_WhateverTheInsertOrder()
+        {
+            var random = new Random(6375);
+            var seeded = new List<(int OwnerId, OwnerType OwnerType, DateOnly Day, int Count)>();
+            foreach (var owner in new[] { (1, OwnerType.Team), (2, OwnerType.Team), (1, OwnerType.Portfolio) })
+            {
+                foreach (var offset in Enumerable.Range(0, 10))
+                {
+                    seeded.Add((owner.Item1, owner.Item2, new DateOnly(2026, 7, 1).AddDays(offset), random.Next(0, 50)));
+                }
+            }
+
+            foreach (var row in seeded.OrderBy(_ => random.Next()))
+            {
+                await GivenSnapshot(row.OwnerId, row.OwnerType, row.Day, row.Count);
+            }
+
+            var start = new DateOnly(2026, 7, 3);
+            var end = new DateOnly(2026, 7, 7);
+            var expected = seeded
+                .Where(row => row.OwnerId == 1 && row.OwnerType == OwnerType.Team && row.Day >= start && row.Day <= end)
+                .OrderBy(row => row.Day)
+                .Select(row => (row.Day, row.Count))
+                .ToList();
+
+            var read = CreateSubject().GetBetween(1, OwnerType.Team, start, end);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(expected, Has.Count.EqualTo(5), "The window must hold both bounds and the days between them.");
+                Assert.That(read.Select(snapshot => (snapshot.RecordedAt, snapshot.BlockedCount)), Is.EqualTo(expected));
+                Assert.That(read.Select(snapshot => (snapshot.OwnerId, snapshot.OwnerType)), Has.All.EqualTo((1, OwnerType.Team)));
+            }
+        }
+
+        [Test]
+        public async Task GetBetween_NothingFallsInTheWindow_ReadsAnEmptyList()
+        {
+            await GivenSnapshot(1, OwnerType.Team, new DateOnly(2026, 7, 2), 1);
+            await GivenSnapshot(1, OwnerType.Team, new DateOnly(2026, 7, 8), 2);
+            await GivenSnapshot(2, OwnerType.Team, new DateOnly(2026, 7, 5), 3);
+
+            var read = CreateSubject().GetBetween(1, OwnerType.Team, new DateOnly(2026, 7, 3), new DateOnly(2026, 7, 7));
+
+            Assert.That(read, Is.Empty);
+        }
+
         private BlockedCountSnapshotRepository CreateSubject()
         {
             return new BlockedCountSnapshotRepository(AFreshContext(), Mock.Of<ILogger<BlockedCountSnapshotRepository>>());

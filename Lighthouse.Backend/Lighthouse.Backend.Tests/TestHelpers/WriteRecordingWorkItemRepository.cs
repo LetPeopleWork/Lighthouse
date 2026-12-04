@@ -57,6 +57,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
         public IReadOnlyList<WorkItem> ItemsOfTeam(int teamId) => inner.ItemsOfTeam(teamId);
 
+        public DateTime? EarliestClosedDateOfTeam(int teamId) => inner.EarliestClosedDateOfTeam(teamId);
+
         public IReadOnlyList<WorkItem> ItemsWithParent(string parentReferenceId) => inner.ItemsWithParent(parentReferenceId);
 
         public bool Exists(int id) => inner.Exists(id);

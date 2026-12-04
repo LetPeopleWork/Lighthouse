@@ -21,6 +21,9 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         /// <summary>Every work item of the Team, whatever its state, each with its Team, tracked.</summary>
         IReadOnlyList<WorkItem> ItemsOfTeam(int teamId);
 
+        /// <summary>The earliest close of the Team's work items that have one, taken by the database, or null when none of them is closed.</summary>
+        DateTime? EarliestClosedDateOfTeam(int teamId);
+
         /// <summary>The work items whose parent holds this reference id, whatever their Team, each with its Team, tracked.</summary>
         IReadOnlyList<WorkItem> ItemsWithParent(string parentReferenceId);
     }

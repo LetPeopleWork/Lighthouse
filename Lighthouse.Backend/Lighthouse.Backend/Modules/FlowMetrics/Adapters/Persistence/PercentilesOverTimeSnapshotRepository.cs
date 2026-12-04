@@ -37,6 +37,16 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence
                 .ToList();
         }
 
+        public PercentilesOverTimeSnapshot? GetOnDate(int ownerId, OwnerType ownerType, MetricType metricType, int horizon, DateOnly day)
+        {
+            return GetByPredicate(snapshot =>
+                snapshot.OwnerId == ownerId &&
+                snapshot.OwnerType == ownerType &&
+                snapshot.MetricType == metricType &&
+                snapshot.Horizon == horizon &&
+                snapshot.RecordedAt == day);
+        }
+
         public async Task RemoveAllOf(int ownerId, OwnerType ownerType)
         {
             foreach (var snapshot in GetAllByPredicate(s => s.OwnerId == ownerId && s.OwnerType == ownerType).ToList())

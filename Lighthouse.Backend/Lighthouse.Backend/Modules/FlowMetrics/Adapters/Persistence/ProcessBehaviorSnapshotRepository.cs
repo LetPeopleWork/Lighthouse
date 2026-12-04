@@ -36,6 +36,15 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence
                 .ToList();
         }
 
+        public ProcessBehaviorSnapshot? GetOnDate(int ownerId, OwnerType ownerType, ProcessBehaviorMetricType metricType, DateOnly day)
+        {
+            return GetByPredicate(snapshot =>
+                snapshot.OwnerId == ownerId &&
+                snapshot.OwnerType == ownerType &&
+                snapshot.MetricType == metricType &&
+                snapshot.RecordedAt == day);
+        }
+
         public async Task RemoveAllOf(int ownerId, OwnerType ownerType)
         {
             foreach (var snapshot in GetAllByPredicate(s => s.OwnerId == ownerId && s.OwnerType == ownerType).ToList())

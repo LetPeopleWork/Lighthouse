@@ -24,6 +24,15 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence
             return GetByPredicate(s => s.OwnerId == ownerId && s.OwnerType == ownerType && s.RecordedAt == date);
         }
 
+        public IReadOnlyList<BlockedCountSnapshot> GetBetween(int ownerId, OwnerType ownerType, DateOnly start, DateOnly end)
+        {
+            return GetAllByPredicate(s => s.OwnerId == ownerId && s.OwnerType == ownerType
+                                          && s.RecordedAt >= start && s.RecordedAt <= end)
+                .OrderBy(s => s.RecordedAt)
+                .ThenBy(s => s.Id)
+                .ToList();
+        }
+
         public async Task RemoveAllOf(int ownerId, OwnerType ownerType)
         {
             foreach (var snapshot in GetAllByPredicate(s => s.OwnerId == ownerId && s.OwnerType == ownerType).ToList())

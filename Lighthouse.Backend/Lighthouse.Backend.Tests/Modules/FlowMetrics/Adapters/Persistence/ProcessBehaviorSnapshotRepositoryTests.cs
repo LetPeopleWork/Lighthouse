@@ -44,7 +44,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
             subject.Add(Snapshot(1, OwnerType.Team, TargetDay, 13, 8, 3));
             await subject.Save();
 
-            var stored = subject.GetByPredicate(s => s.OwnerId == 1);
+            var stored = subject.GetOnDate(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, TargetDay);
 
             Assert.That(stored, Is.Not.Null);
             using (Assert.EnterMultipleScope())
@@ -256,12 +256,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
         private static List<ProcessBehaviorSnapshot> QueryNaturalKey(
             ProcessBehaviorSnapshotRepository repository, int ownerId, OwnerType ownerType, DateOnly recordedAt)
         {
-            return repository.GetAllByPredicate(s =>
-                    s.OwnerId == ownerId &&
-                    s.OwnerType == ownerType &&
-                    s.MetricType == ProcessBehaviorMetricType.Throughput &&
-                    s.RecordedAt == recordedAt)
-                .ToList();
+            var stored = repository.GetOnDate(ownerId, ownerType, ProcessBehaviorMetricType.Throughput, recordedAt);
+            return stored is null ? [] : [stored];
         }
 
         private static ProcessBehaviorSnapshot Snapshot(
@@ -277,6 +273,39 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
                 Average = average,
                 Lnpl = lnpl,
             };
+        }
+
+        [Test]
+        public async Task GetOnDate_ReadsTheRowOfThatOwnerFamilyAndDay_AndNoOtherRow()
+        {
+            using var context = CreateContext();
+            var subject = CreateSubject(context);
+            var wanted = Snapshot(1, OwnerType.Team, TargetDay, 13, 8, 3);
+            var otherFamily = Snapshot(1, OwnerType.Team, TargetDay, 90, 91, 92);
+            otherFamily.MetricType = ProcessBehaviorMetricType.Wip;
+            subject.Add(wanted);
+            subject.Add(otherFamily);
+            subject.Add(Snapshot(1, OwnerType.Team, TargetDay.AddDays(-1), 93, 94, 95));
+            subject.Add(Snapshot(2, OwnerType.Team, TargetDay, 96, 97, 98));
+            subject.Add(Snapshot(1, OwnerType.Portfolio, TargetDay, 99, 100, 101));
+            await subject.Save();
+
+            var found = subject.GetOnDate(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, TargetDay);
+
+            Assert.That(found, Is.Not.Null);
+            Assert.That(found.Unpl, Is.EqualTo(13));
+        }
+
+        [Test]
+        public async Task GetOnDate_NothingMatchesTheDay_ReadsNull()
+        {
+            using var context = CreateContext();
+            var subject = CreateSubject(context);
+            subject.Add(Snapshot(1, OwnerType.Team, TargetDay.AddDays(1), 13, 8, 3));
+            subject.Add(Snapshot(2, OwnerType.Team, TargetDay, 13, 8, 3));
+            await subject.Save();
+
+            Assert.That(subject.GetOnDate(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, TargetDay), Is.Null);
         }
 
         private ProcessBehaviorSnapshotRepository CreateSubject(LighthouseAppContext context)

@@ -13,6 +13,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         /// </summary>
         IReadOnlyList<ProcessBehaviorSnapshot> GetSeries(int ownerId, OwnerType ownerType, ProcessBehaviorMetricType metricType, DateOnly? from, DateOnly? to);
 
+        /// <summary>The snapshot an owner has for exactly this metric family and day, or null when none was taken. Two of them throw, as a lookup of one must.</summary>
+        ProcessBehaviorSnapshot? GetOnDate(int ownerId, OwnerType ownerType, ProcessBehaviorMetricType metricType, DateOnly day);
+
         /// <summary>Removes and saves every row of one owner, and does nothing when it has none.</summary>
         Task RemoveAllOf(int ownerId, OwnerType ownerType);
     }

@@ -263,6 +263,47 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             }
         }
 
+        [Test]
+        public async Task EarliestClosedDateOfPortfolio_IsTheEarliestCloseOfThatPortfoliosFeatures_AndNullWhenNoneIsClosed()
+        {
+            var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
+            var portfolios = new[]
+            {
+                new Portfolio { Name = "Atlas", WorkTrackingSystemConnection = connection },
+                new Portfolio { Name = "Borealis", WorkTrackingSystemConnection = connection },
+                new Portfolio { Name = "Quiet", WorkTrackingSystemConnection = connection },
+            };
+            var random = new Random(6378);
+            var seeded = Enumerable.Range(1, 12)
+                .Select(number =>
+                {
+                    var feature = AFeature($"F-{number}", "1", "Feature");
+                    feature.ClosedDate = random.Next(3) == 0 ? null : new DateTime(2026, 3, 1, 8, 0, 0, DateTimeKind.Utc).AddDays(random.Next(0, 90));
+                    feature.Portfolios.Add(portfolios[number % 2]);
+                    return feature;
+                })
+                .ToList();
+            var quietFeature = AFeature("F-quiet", "1", "Feature");
+            quietFeature.Portfolios.Add(portfolios[2]);
+            seeded.Add(quietFeature);
+            var writer = CreateSubject();
+            seeded.ForEach(writer.Add);
+            await writer.Save();
+            var idOf = (string name) => DatabaseContext.Portfolios.Single(portfolio => portfolio.Name == name).Id;
+            var expectedAtlas = seeded.Where(feature => feature.Portfolios[0] == portfolios[0] && feature.ClosedDate != null).Min(feature => feature.ClosedDate);
+            var expectedBorealis = seeded.Where(feature => feature.Portfolios[0] == portfolios[1] && feature.ClosedDate != null).Min(feature => feature.ClosedDate);
+
+            var subject = new FeatureRepository(AFreshContext(), FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>());
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(expectedAtlas, Is.Not.EqualTo(expectedBorealis), "The seed must give the two portfolios different earliest closes.");
+                Assert.That(subject.EarliestClosedDateOfPortfolio(idOf("Atlas")), Is.EqualTo(expectedAtlas));
+                Assert.That(subject.EarliestClosedDateOfPortfolio(idOf("Borealis")), Is.EqualTo(expectedBorealis));
+                Assert.That(subject.EarliestClosedDateOfPortfolio(idOf("Quiet")), Is.Null);
+            }
+        }
+
         private static readonly DateTime TheFirstOfNovember = new(2025, 11, 1, 0, 0, 0, DateTimeKind.Utc);
 
         private static readonly DateTime TheFifteenthOfJanuary = new(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc);

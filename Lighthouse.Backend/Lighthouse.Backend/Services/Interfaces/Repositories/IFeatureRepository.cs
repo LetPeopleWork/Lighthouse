@@ -87,6 +87,11 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         IReadOnlyList<Feature> EveryFeatureOfPortfolio(int portfolioId);
 
         /// <summary>
+        /// The earliest close of this Portfolio's Features that have one, or null when none of them is closed.
+        /// </summary>
+        DateTime? EarliestClosedDateOfPortfolio(int portfolioId);
+
+        /// <summary>
         /// Marks the forecasts of these Features as confirmed current at the given moment, leaving every
         /// forecast value as it is. One statement, because a large Portfolio holds thousands of forecasts.
         /// A forecast that already reads a later time keeps it, so an overlapping round that stamps last

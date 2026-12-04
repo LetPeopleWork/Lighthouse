@@ -53,6 +53,12 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             return GetFeatures().SingleOrDefault(predicate);
         }
 
+        public DateTime? EarliestClosedDateOfPortfolio(int portfolioId)
+            => GetAllByPredicate(feature =>
+                    feature.ClosedDate != null && feature.Portfolios.Any(owner => owner.Id == portfolioId))
+                .Select(feature => feature.ClosedDate)
+                .Min();
+
         public IReadOnlyCollection<string> GetAllReferenceIds()
         {
             return Context.Features.Select(feature => feature.ReferenceId).ToList();

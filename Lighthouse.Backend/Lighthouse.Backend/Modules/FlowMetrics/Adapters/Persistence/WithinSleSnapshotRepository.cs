@@ -34,6 +34,15 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence
                 .ToList();
         }
 
+        public WithinSleSnapshot? GetOnDate(int ownerId, OwnerType ownerType, int horizon, DateOnly day)
+        {
+            return GetByPredicate(s =>
+                s.OwnerId == ownerId &&
+                s.OwnerType == ownerType &&
+                s.Horizon == horizon &&
+                s.RecordedAt == day);
+        }
+
         public async Task RemoveAllOf(int ownerId, OwnerType ownerType)
         {
             foreach (var snapshot in GetAllByPredicate(s => s.OwnerId == ownerId && s.OwnerType == ownerType).ToList())

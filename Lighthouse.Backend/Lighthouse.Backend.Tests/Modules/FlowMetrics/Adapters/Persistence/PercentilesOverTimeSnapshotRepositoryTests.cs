@@ -188,6 +188,35 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
             }
         }
 
+        [Test]
+        public async Task GetOnDate_ReadsTheRowOfThatOwnerFamilyHorizonAndDay_AndNoOtherRow()
+        {
+            using var context = CreateContext();
+            var day = new DateOnly(2026, 7, 9);
+            await GivenSnapshot(context, 1, OwnerType.Team, day, MetricType.CycleTime, 30, 3, 5, 8, 13);
+            await GivenSnapshot(context, 1, OwnerType.Team, day.AddDays(-1), MetricType.CycleTime, 30, 90, 91, 92, 93);
+            await GivenSnapshot(context, 1, OwnerType.Team, day, MetricType.CycleTime, 60, 94, 95, 96, 97);
+            await GivenSnapshot(context, 1, OwnerType.Team, day, MetricType.WorkItemAge, 30, 98, 99, 100, 101);
+            await GivenSnapshot(context, 2, OwnerType.Team, day, MetricType.CycleTime, 30, 102, 103, 104, 105);
+            await GivenSnapshot(context, 1, OwnerType.Portfolio, day, MetricType.CycleTime, 30, 106, 107, 108, 109);
+
+            var found = CreateSubject(context).GetOnDate(1, OwnerType.Team, MetricType.CycleTime, 30, day);
+
+            Assert.That(found, Is.Not.Null);
+            Assert.That(found.P50, Is.EqualTo(3));
+        }
+
+        [Test]
+        public async Task GetOnDate_NothingMatchesTheDay_ReadsNull()
+        {
+            using var context = CreateContext();
+            var day = new DateOnly(2026, 7, 9);
+            await GivenSnapshot(context, 1, OwnerType.Team, day.AddDays(1), MetricType.CycleTime, 30, 3, 5, 8, 13);
+            await GivenSnapshot(context, 2, OwnerType.Team, day, MetricType.CycleTime, 30, 3, 5, 8, 13);
+
+            Assert.That(CreateSubject(context).GetOnDate(1, OwnerType.Team, MetricType.CycleTime, 30, day), Is.Null);
+        }
+
         private PercentilesOverTimeSnapshotRepository CreateSubject(LighthouseAppContext context)
         {
             return new PercentilesOverTimeSnapshotRepository(context, Mock.Of<ILogger<PercentilesOverTimeSnapshotRepository>>());
