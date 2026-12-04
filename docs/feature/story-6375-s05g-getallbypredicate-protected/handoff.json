@@ -68,6 +68,26 @@
 "stimulus": "F224",
 "user_result": "F226"
 }
+],
+"S2": [
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F237",
+"test": "No_reader_or_metrics_controller_asks_a_repository_for_a_condition",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest.cs"
+},
+"expected": "F235",
+"stimulus": "F234",
+"user_result": "F236"
+}
 ]
 },
 "counters": {
@@ -75,7 +95,7 @@
 "C": 2,
 "D": 11,
 "E": 3,
-"F": 233,
+"F": 237,
 "K": 6,
 "L": 6,
 "P": 3,
@@ -3597,6 +3617,10 @@
 "F231": "A compile guard seen in one sample does not show that every role port or derived interface is closed, or that reflection, test doubles or inherited exposure are not an opening.",
 "F232": "A user of the application sees the same data as before the change: same items in the same order, same related data loaded, a single read still fails or returns nothing as it did, and existence checks and filtering stay in the database rather than loading everything into memory.",
 "F233": "Passing tests do not show row order for unordered cases, loaded includes on every caller, or that filtering still runs in the database rather than in memory, which only emitted queries or timing would reveal.",
+"F234": "The compiled production code is checked for the refinement list, write-back trigger, connection health check and the feature, team metrics and portfolio metrics controllers asking a repository for a condition",
+"F235": "The rule lists no call; before the move all six are listed",
+"F236": "These readers and controllers ask their repositories for named reads, so each table has one owning repository and callers get the same answers",
+"F237": "A caller keeps handing a condition to a repository through a type outside the six, or a named read returns different rows (not observed here; adapter and controller tests carry that)",
 "F24": "Carriers and owners. Decision carrier: none new; every read decision stays in the owning repository class (Services/Implementation/Repositories, Modules/FlowMetrics/Adapters/Persistence). Effects: database reads through the scoped LighthouseAppContext held by RepositoryBase<T>; no new write, event or external call. Errors: the existing InvalidOperationException of SingleOrDefault on two matches and the unique-index refusal of the snapshot tables, unchanged; no new error type. Per-process state: none added; repositories stay scoped, one instance per scope through the forwards. Cross-layer algebra: domain layer unchanged (entities and transitions untouched); application layer states are the callers before and after the move, with the same success, null and exception outcomes; adapter layer gains named reads whose observations are rows, order, includes, tracking and single-or-none; infrastructure unchanged (no timeout, retry, replay or partial failure is introduced).",
 "F25": "Behaviour-free: same rows, order (including any order a caller composed on the query), loaded includes, tracked state, SingleOrDefault failure on two matches, and the same work done in the database (an Any, a Min or an OrderBy the caller put on the query stays in the database query). No route, DTO, status code, schema, migration, configuration key, copy, UI or frontend file changes; no new usage-data event.",
 "F26": "No input bound is added or changed: the authority states none, and the named reads take the same ids, owner types and dates the condition reads took, with no new range or validation.",

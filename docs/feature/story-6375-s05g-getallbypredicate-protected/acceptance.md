@@ -126,6 +126,41 @@ This oracle and its supports observe only which callers ask for a condition. The
 
 nw\-software\-crafter
 
+### S2
+
+##### Covers
+
+P1
+
+P3
+
+```text
+The compiled production code is checked for the refinement list, write-back trigger, connection health check and the feature, team metrics and portfolio metrics controllers asking a repository for a condition
+```
+
+```text
+The rule lists no call; before the move all six are listed
+```
+
+```text
+These readers and controllers ask their repositories for named reads, so each table has one owning repository and callers get the same answers
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RepositoryConditions\/ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest\.cs
+
+No\_reader\_or\_metrics\_controller\_asks\_a\_repository\_for\_a\_condition
+
+```text
+A caller keeps handing a condition to a repository through a type outside the six, or a named read returns different rows (not observed here; adapter and controller tests carry that)
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
