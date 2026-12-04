@@ -16,28 +16,24 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         }       
         
         protected override IQueryable<WorkItem> GetAllByPredicate(Expression<Func<WorkItem, bool>> predicate)
-        {
-            var features = Context.WorkItems
+            => Context.WorkItems
                 .Include(wi => wi.Team)
-                    .Where(predicate);
-
-            return features.AsQueryable();
-        }
+                .Where(predicate);
 
         public IReadOnlyList<WorkItem> DoneItemsOfTeam(int teamId)
-            => ItemsWithTeam(i => i.TeamId == teamId && i.StateCategory == StateCategories.Done).ToList();
+            => GetAllByPredicate(i => i.TeamId == teamId && i.StateCategory == StateCategories.Done).ToList();
 
         public IReadOnlyList<WorkItem> DoingOrDoneItemsOfTeam(int teamId)
-            => ItemsWithTeam(i => i.TeamId == teamId && (i.StateCategory == StateCategories.Doing || i.StateCategory == StateCategories.Done)).ToList();
+            => GetAllByPredicate(i => i.TeamId == teamId && (i.StateCategory == StateCategories.Doing || i.StateCategory == StateCategories.Done)).ToList();
 
         public IReadOnlyList<WorkItem> ToDoOrDoingItemsOfTeam(int teamId)
-            => ItemsWithTeam(i => i.TeamId == teamId && (i.StateCategory == StateCategories.ToDo || i.StateCategory == StateCategories.Doing)).ToList();
+            => GetAllByPredicate(i => i.TeamId == teamId && (i.StateCategory == StateCategories.ToDo || i.StateCategory == StateCategories.Doing)).ToList();
 
         public int CountToDoOrDoingItemsOfTeam(int teamId)
-            => ItemsWithTeam(i => i.TeamId == teamId && (i.StateCategory == StateCategories.Doing || i.StateCategory == StateCategories.ToDo)).Count();
+            => GetAllByPredicate(i => i.TeamId == teamId && (i.StateCategory == StateCategories.Doing || i.StateCategory == StateCategories.ToDo)).Count();
 
         public IReadOnlyList<WorkItem> ItemsOfTeam(int teamId)
-            => ItemsWithTeam(item => item.TeamId == teamId).ToList();
+            => GetAllByPredicate(item => item.TeamId == teamId).ToList();
 
         public DateTime? EarliestClosedDateOfTeam(int teamId)
             => GetAllByPredicate(item => item.TeamId == teamId && item.ClosedDate != null)
@@ -45,12 +41,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 .Min();
 
         public IReadOnlyList<WorkItem> ItemsWithParent(string parentReferenceId)
-            => ItemsWithTeam(item => item.ParentReferenceId == parentReferenceId).ToList();
-
-        private IQueryable<WorkItem> ItemsWithTeam(Expression<Func<WorkItem, bool>> predicate)
-            => Context.WorkItems
-                .Include(wi => wi.Team)
-                .Where(predicate);
+            => GetAllByPredicate(item => item.ParentReferenceId == parentReferenceId).ToList();
 
         public void RemoveWorkItemsForTeam(int teamId)
         {
