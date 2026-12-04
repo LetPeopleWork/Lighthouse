@@ -163,29 +163,16 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     JsonSerializer.Deserialize<PortfolioSettingDto>(settings.ToJsonString(), AsTheRouteReadsIt)!,
                     unitReaderForSettings.Object);
 
-                var workItemRepository = new Mock<IWorkItemRepository>();
-                workItemRepository
-                    .Setup(repository => repository.ItemsOfTeam(It.IsAny<int>()))
-                    .Returns(new List<WorkItem>());
-                workItemRepository
-                    .Setup(repository => repository.ItemsWithParent(It.IsAny<string>()))
-                    .Returns(new List<WorkItem>());
                 var teamRepository = new Mock<IRepository<Team>>();
                 teamRepository.Setup(repository => repository.GetAll()).Returns(() => teams);
-                var featureStateTransitions = new Mock<IFeatureStateTransitionRepository>();
-                featureStateTransitions
-                    .Setup(repository => repository.TransitionsOfFeatures(It.IsAny<IReadOnlyCollection<int>>()))
-                    .Returns(new List<FeatureStateTransition>());
                 connector.As<IFeatureSource>()
                     .Setup(source => source.GetFeaturesForPortfolio(portfolio, It.IsAny<CancellationToken>()))
                     .ReturnsAsync([feature!]);
 
                 var service = new WorkItemServiceTestBuilder()
                     .WithConnector(connector.Object)
-                    .WithWorkItemRepository(workItemRepository.Object)
                     .WithPortfolioMetricsService(history.Object)
                     .WithTeamRepository(teamRepository.Object)
-                    .WithFeatureStateTransitionRepository(featureStateTransitions.Object)
                     .WithDefaultSizeGuessStore(new SizeGuessFromTheColumns(_ => portfolio))
                     .Build();
 
