@@ -254,6 +254,102 @@ Removing the role port match from the demo backfill check makes its non-empty gu
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P1
+
+```text
+Check that the Feature port and the Portfolio port inherit no generic repository contract
+```
+
+```text
+Neither port is a generic repository, and the Feature port is still a Feature list reader
+```
+
+```text
+Code outside persistence can reach only the Feature and Portfolio reads and writes the ports name
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RolePorts\/FeatureAndPortfolioPortsAreNotTheGenericRepositoryArchUnitTest\.cs
+
+Neither\_the\_feature\_port\_nor\_the\_portfolio\_port\_inherits\_the\_generic\_repository
+
+```text
+Only the Feature port drops the base while the Portfolio port keeps it (both are named, so it fails)
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+Check that the Feature port is still a Feature list reader
+```
+
+```text
+The Feature port is assignable to the Feature list reader
+```
+
+```text
+Feature list readers are still served by the Feature port
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RolePorts\/FeatureAndPortfolioPortsAreNotTheGenericRepositoryArchUnitTest\.cs
+
+The\_feature\_port\_is\_still\_a\_feature\_list\_reader
+
+```text
+The Feature port drops the generic base and the list reader together (it would fail)
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Check the members of the Feature port and the Portfolio port
+```
+
+```text
+No member takes or returns a filter, query, expression or delegate
+```
+
+```text
+Callers cannot decide how a table is read through these ports
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RolePorts\/FeatureAndPortfolioPortsAreNotTheGenericRepositoryArchUnitTest\.cs
+
+The\_feature\_and\_portfolio\_ports\_take\_and\_return\_no\_filter\_or\_query
+
+```text
+A filter member inherited only from the generic base (the base is dropped, so none remains)
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

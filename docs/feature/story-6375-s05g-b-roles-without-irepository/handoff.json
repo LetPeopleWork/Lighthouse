@@ -139,6 +139,60 @@
 "stimulus": "F303",
 "user_result": "F305"
 }
+],
+"S3": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3",
+"L1/F85"
+],
+"still_passes_if": "F310",
+"test": "Neither_the_feature_port_nor_the_portfolio_port_inherits_the_generic_repository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FeatureAndPortfolioPortsAreNotTheGenericRepositoryArchUnitTest.cs"
+},
+"expected": "F308",
+"stimulus": "F307",
+"user_result": "F309"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F314",
+"test": "The_feature_port_is_still_a_feature_list_reader",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FeatureAndPortfolioPortsAreNotTheGenericRepositoryArchUnitTest.cs"
+},
+"expected": "F312",
+"stimulus": "F311",
+"user_result": "F313"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F318",
+"test": "The_feature_and_portfolio_ports_take_and_return_no_filter_or_query",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FeatureAndPortfolioPortsAreNotTheGenericRepositoryArchUnitTest.cs"
+},
+"expected": "F316",
+"stimulus": "F315",
+"user_result": "F317"
+}
 ]
 },
 "counters": {
@@ -146,7 +200,7 @@
 "C": 2,
 "D": 13,
 "E": 3,
-"F": 306,
+"F": 318,
 "K": 7,
 "L": 5,
 "P": 3,
@@ -2128,7 +2182,19 @@
 "F304": "A role port that a repository class implements counts as a repository type, so the demo backfill check still sees the members it calls and every guard and assertion keeps its meaning",
 "F305": "Behaviour stays unchanged: calls through a narrowed port still take and return no filter or query type",
 "F306": "Removing the role port match from the demo backfill check makes its non-empty guard fail; the three sibling checks widen the same way",
+"F307": "Check that the Feature port and the Portfolio port inherit no generic repository contract",
+"F308": "Neither port is a generic repository, and the Feature port is still a Feature list reader",
+"F309": "Code outside persistence can reach only the Feature and Portfolio reads and writes the ports name",
 "F31": "A forward added to Program.cs or a module resolves the registered class, giving one repository instance per scope; no forward is added unless a compile error asks for it.",
+"F310": "Only the Feature port drops the base while the Portfolio port keeps it (both are named, so it fails)",
+"F311": "Check that the Feature port is still a Feature list reader",
+"F312": "The Feature port is assignable to the Feature list reader",
+"F313": "Feature list readers are still served by the Feature port",
+"F314": "The Feature port drops the generic base and the list reader together (it would fail)",
+"F315": "Check the members of the Feature port and the Portfolio port",
+"F316": "No member takes or returns a filter, query, expression or delegate",
+"F317": "Callers cannot decide how a table is read through these ports",
+"F318": "A filter member inherited only from the generic base (the base is dropped, so none remains)",
 "F32": "Boundary and ratchet lists only shrink: an IRepository listed-edge row leaves in the commit that removes the edge, never earlier or later; ApiTypesThatDependOnARepository goes from 11 to 10 at S5 (ApiHelpers leaves).",
 "F33": "Test runs: single-term dotnet test filters; architecture classes run one at a time as background jobs; code-fact is not used (memory).",
 "F34": "Reads the compiled production module once per class; the S5 assembly-wide scan uses it instead of a second IL reader.",

@@ -376,6 +376,90 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Check that the Feature port and the Portfolio port inherit no generic repository contract
+</code></pre>
+
+<pre><code>Neither port is a generic repository, and the Feature port is still a Feature list reader
+</code></pre>
+
+<pre><code>Code outside persistence can reach only the Feature and Portfolio reads and writes the ports name
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FeatureAndPortfolioPortsAreNotTheGenericRepositoryArchUnitTest.cs</p>
+
+<p>Neither_the_feature_port_nor_the_portfolio_port_inherits_the_generic_repository</p>
+
+<pre><code>Only the Feature port drops the base while the Portfolio port keeps it (both are named, so it fails)
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Check that the Feature port is still a Feature list reader
+</code></pre>
+
+<pre><code>The Feature port is assignable to the Feature list reader
+</code></pre>
+
+<pre><code>Feature list readers are still served by the Feature port
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FeatureAndPortfolioPortsAreNotTheGenericRepositoryArchUnitTest.cs</p>
+
+<p>The_feature_port_is_still_a_feature_list_reader</p>
+
+<pre><code>The Feature port drops the generic base and the list reader together (it would fail)
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Check the members of the Feature port and the Portfolio port
+</code></pre>
+
+<pre><code>No member takes or returns a filter, query, expression or delegate
+</code></pre>
+
+<pre><code>Callers cannot decide how a table is read through these ports
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FeatureAndPortfolioPortsAreNotTheGenericRepositoryArchUnitTest.cs</p>
+
+<p>The_feature_and_portfolio_ports_take_and_return_no_filter_or_query</p>
+
+<pre><code>A filter member inherited only from the generic base (the base is dropped, so none remains)
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
