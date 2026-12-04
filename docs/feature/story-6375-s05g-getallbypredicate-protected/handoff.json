@@ -1,0 +1,3642 @@
+{
+"counters": {
+"B": 2,
+"C": 2,
+"D": 11,
+"F": 211,
+"K": 6,
+"L": 6,
+"P": 3,
+"S": 5,
+"T": 6,
+"Y": 8
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"agreement": [
+{
+"contract": "Condition members GetAllByPredicate, GetByPredicate, Exists(Expression) of IRepository<T> and RepositoryBase<T>",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IRepository.cs:16",
+"party": "Producer",
+"reason": "F35"
+},
+{
+"contract": "Condition members GetAllByPredicate, GetByPredicate, Exists(Expression) of IRepository<T> and RepositoryBase<T>",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RepositoryBase.cs:56",
+"party": "Producer",
+"reason": "F36"
+},
+{
+"contract": "Condition members GetAllByPredicate, GetByPredicate, Exists(Expression) of IRepository<T> and RepositoryBase<T>",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:41",
+"party": "Consumer",
+"reason": "F37"
+},
+{
+"contract": "Condition members GetAllByPredicate, GetByPredicate, Exists(Expression) of IRepository<T> and RepositoryBase<T>",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemRepository.cs:18",
+"party": "Consumer",
+"reason": "F38"
+},
+{
+"contract": "Condition members GetAllByPredicate, GetByPredicate, Exists(Expression) of IRepository<T> and RepositoryBase<T>",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:8",
+"party": "Consumer",
+"reason": "F39"
+},
+{
+"contract": "Condition members GetAllByPredicate, GetByPredicate, Exists(Expression) of IRepository<T> and RepositoryBase<T>",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:164",
+"party": "Consumer",
+"reason": "F40"
+},
+{
+"contract": "Role ports gaining named reads (IWorkItemRepository, IFeatureRepository, transition ports, snapshot ports)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs:22",
+"party": "Producer",
+"reason": "F41"
+}
+],
+"boundaries": {
+"dependency_direction": "F46",
+"driven_ports": [
+"F44",
+"F45"
+],
+"driving_port": "F43",
+"failures": [
+{
+"condition": "F47",
+"id": "B1",
+"observation": "F48",
+"outcome": "Refusal"
+},
+{
+"condition": "F49",
+"id": "B2",
+"observation": "F50",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F102",
+"bypass": "F104",
+"constructor": "protected modifier on RepositoryBase<T> members; members removed from IRepository<T>",
+"consumer": "every production type and test type",
+"harm": "F101",
+"id": "C1",
+"owner": "RepositoryBase",
+"proposition": "F100",
+"public_observation": "F103"
+},
+{
+"admitted_input": "F107",
+"bypass": "F109",
+"constructor": "named read methods on the repository classes, declared on their ports",
+"consumer": "application services, policies, controllers and UnitReader",
+"harm": "F106",
+"id": "C2",
+"owner": "RepositoryConditionCallRule",
+"proposition": "F105",
+"public_observation": "F108"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F115",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F114"
+},
+{
+"axis": "Inhabitation",
+"basis": "F116",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F114"
+},
+{
+"axis": "PublicReachability",
+"basis": "F117",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F114"
+},
+{
+"axis": "Liveness",
+"basis": "F118",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F114"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F25"
+},
+{
+"id": "K2",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F26"
+},
+{
+"id": "K3",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F27"
+},
+{
+"id": "K4",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F28"
+},
+{
+"id": "K5",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F29"
+},
+{
+"id": "K6",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F30"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F14"
+},
+{
+"id": "D2",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F15"
+},
+{
+"id": "D3",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F16"
+},
+{
+"id": "D4",
+"slices": [
+"S5"
+],
+"text": "F17"
+},
+{
+"id": "D5",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F18"
+},
+{
+"id": "D6",
+"slices": [
+"S5"
+],
+"text": "F19"
+},
+{
+"id": "D7",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F20"
+},
+{
+"id": "D8",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F21"
+},
+{
+"id": "D9",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F22"
+},
+{
+"id": "D10",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F23"
+},
+{
+"id": "D11",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F24"
+}
+],
+"equality": [
+{
+"definition": "F57",
+"under": "named read versus the condition read it replaces"
+}
+],
+"laws": [
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs"
+],
+"id": "L1",
+"kind": "Refinement",
+"layer": "Adapter",
+"owner": "RepositoryBase",
+"statement": "F58",
+"treatment": {
+"falsifier": "F65",
+"generator": {
+"depth_bound": "one level of navigations: the includes the override loads",
+"domain": "F59",
+"must_include": [
+"F60",
+"F61",
+"F62"
+],
+"seed_policy": "seeded System.Random, seed printed on failure for replay",
+"shrinking": "F63",
+"size_bound": "0 to 30 rows per test case"
+},
+"independent_observation": "F64",
+"kind": "Broad"
+}
+},
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallRule.cs"
+],
+"id": "L2",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "RepositoryConditionCallRule",
+"statement": "F66",
+"treatment": {
+"cases": [
+"F67",
+"F68",
+"F69",
+"F70",
+"F71",
+"F72",
+"F73"
+],
+"kind": "Finite",
+"reason": "F74"
+}
+},
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest.cs"
+],
+"id": "L3",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "RepositoryBase",
+"statement": "F75",
+"treatment": {
+"cases": [
+"F76",
+"F77",
+"F78",
+"F79"
+],
+"kind": "Finite",
+"reason": "F80"
+}
+},
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs"
+],
+"id": "L4",
+"kind": "Algebraic",
+"layer": "Adapter",
+"owner": "BlockedCountSnapshotRepository",
+"statement": "F81",
+"treatment": {
+"cases": [
+"F82",
+"F83",
+"F84",
+"F85"
+],
+"kind": "Finite",
+"reason": "F86"
+}
+},
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs"
+],
+"id": "L5",
+"kind": "Algebraic",
+"layer": "Adapter",
+"owner": "WorkItemRepository",
+"statement": "F87",
+"treatment": {
+"cases": [
+"F88",
+"F89",
+"F90"
+],
+"kind": "Finite",
+"reason": "F91"
+}
+},
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs"
+],
+"id": "L6",
+"kind": "Algebraic",
+"layer": "Adapter",
+"owner": "BlockedCountSnapshotRepository",
+"statement": "F92",
+"treatment": {
+"cases": [
+"F93",
+"F94",
+"F95"
+],
+"kind": "Finite",
+"reason": "F96"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F42"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F52",
+"description": "F51",
+"result_type": "IReadOnlyList<T>; T or null; bool; DateTime?; thrown InvalidOperationException"
+},
+{
+"cannot_distinguish": "F54",
+"description": "F53",
+"result_type": "IReadOnlyList<string> of offending type and member names"
+},
+{
+"cannot_distinguish": "F56",
+"description": "F55",
+"result_type": "MethodInfo.IsFamily per member; list of IRepository<> members"
+}
+],
+"refuted": [
+{
+"cause": "F98",
+"counterexample": "F99",
+"statement": "F97"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs:30",
+"reason": "F31",
+"symbol": "IlDependencies"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs:15",
+"reason": "F32",
+"symbol": "SmallTablePortsRule"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RepositoryBase.cs:61",
+"reason": "F33",
+"symbol": "RepositoryBase"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:33",
+"reason": "F34",
+"symbol": "RepositoryLeakRatchetArchUnitTest"
+}
+],
+"risks": [
+{
+"allowed": "F121",
+"forbidden": "F122",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "crafter",
+"preserved": "F120",
+"residue": "F123",
+"source": "F119"
+},
+{
+"allowed": "F121",
+"forbidden": "F126",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "crafter",
+"preserved": "F125",
+"residue": "F127",
+"source": "F124"
+},
+{
+"allowed": "F130",
+"forbidden": "F131",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "crafter",
+"preserved": "F129",
+"residue": "F132",
+"source": "F128"
+},
+{
+"allowed": "F135",
+"forbidden": "F136",
+"id": "Y4",
+"kind": "Stressor",
+"owner": "crafter",
+"preserved": "F134",
+"residue": "F137",
+"source": "F133"
+},
+{
+"allowed": "F140",
+"forbidden": "F141",
+"id": "Y5",
+"kind": "SinglePointOfFailure",
+"owner": "acceptance-designer",
+"preserved": "F139",
+"residue": "F142",
+"source": "F138"
+},
+{
+"allowed": "F145",
+"forbidden": "F146",
+"id": "Y6",
+"kind": "Bypass",
+"owner": "solution-architect",
+"preserved": "F144",
+"residue": "F147",
+"source": "F143"
+},
+{
+"allowed": "F150",
+"forbidden": "F151",
+"id": "Y7",
+"kind": "Stressor",
+"owner": "acceptance-designer",
+"preserved": "F149",
+"residue": "F152",
+"source": "F148"
+},
+{
+"allowed": "F121",
+"forbidden": "F155",
+"id": "Y8",
+"kind": "Stressor",
+"owner": "crafter",
+"preserved": "F154",
+"residue": "F156",
+"source": "F153"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "RepositoryBase",
+"state": "F110"
+},
+{
+"kind": "Excluded",
+"owner": "RepositoryConditionCallRule",
+"state": "F111"
+},
+{
+"kind": "Excluded",
+"owner": "RepositoryBase",
+"state": "F112"
+},
+{
+"kind": "Unknown",
+"owner": "solution-architect",
+"state": "F113"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/WorkItemsAskTheirRepositoriesByNameArchUnitTest.cs",
+"public_oracle": {
+"expected": "F184",
+"falsifier": "F185",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F183"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkItemsAskTheirRepositoriesByNameArchUnitTest\"",
+"id": "T4",
+"obligation": "F194",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/WorkItemsAskTheirRepositoriesByNameArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/WorkItemBlockedTransitionCaptureHandler.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/WorkItemBlockedTransitionCloseHandler.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemStateTransitionRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureStateTransitionRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemBlockedTransitionRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemStateTransitionRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureStateTransitionRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemBlockedTransitionRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Policies/WorkItemBlockedTransitionCaptureTests.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFetchDecisionTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ParentFromIssueLinks/Slice02ParentFromLinkSpecifications.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/FeatureRepositoryDoubles.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/CapturedWorkItemWrites.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/InstantsUnaffectedByZoneTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemStateTransitionRepositoryTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemBlockedTransitionRepositoryTests.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureStateTransitionRepositoryTest.cs:1",
+"reason": "F192"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F193"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
+"reason": "F162",
+"symbol": "WorkItemService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/WorkItemBlockedTransitionCaptureHandler.cs:1",
+"reason": "F162",
+"symbol": "WorkItemBlockedTransitionCaptureHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/WorkItemBlockedTransitionCloseHandler.cs:1",
+"reason": "F162",
+"symbol": "WorkItemBlockedTransitionCloseHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs:1",
+"reason": "F162",
+"symbol": "IWorkItemRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:1",
+"reason": "F162",
+"symbol": "IFeatureRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemStateTransitionRepository.cs:1",
+"reason": "F162",
+"symbol": "IWorkItemStateTransitionRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureStateTransitionRepository.cs:1",
+"reason": "F162",
+"symbol": "IFeatureStateTransitionRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemBlockedTransitionRepository.cs:1",
+"reason": "F162",
+"symbol": "IWorkItemBlockedTransitionRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemRepository.cs:1",
+"reason": "F162",
+"symbol": "WorkItemRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
+"reason": "F162",
+"symbol": "FeatureRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemStateTransitionRepository.cs:1",
+"reason": "F162",
+"symbol": "WorkItemStateTransitionRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureStateTransitionRepository.cs:1",
+"reason": "F162",
+"symbol": "FeatureStateTransitionRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemBlockedTransitionRepository.cs:1",
+"reason": "F162",
+"symbol": "WorkItemBlockedTransitionRepository"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs:22",
+"reason": "F186",
+"symbol": "ItemsOfTeam"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:27",
+"reason": "F187",
+"symbol": "FeaturesWithReferenceIds"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureBlockedTransitionRepository.cs:13",
+"reason": "F188",
+"symbol": "GetOpenSpell"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs:1",
+"reason": "F165",
+"symbol": "WorkItemServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Policies/WorkItemBlockedTransitionCaptureTests.cs:1",
+"reason": "F165",
+"symbol": "WorkItemBlockedTransitionCaptureTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFetchDecisionTest.cs:1",
+"reason": "F165",
+"symbol": "WorkItemServiceFetchDecisionTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:1",
+"reason": "F165",
+"symbol": "DefaultFeatureSizingTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs:1",
+"reason": "F165",
+"symbol": "DefaultFeatureSizingOverrideStatesTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs:1",
+"reason": "F165",
+"symbol": "ZeroDefaultFeatureSizeTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs:1",
+"reason": "F165",
+"symbol": "FeatureHasNoChildWorkItemsYetTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ParentFromIssueLinks/Slice02ParentFromLinkSpecifications.cs:33",
+"reason": "F189",
+"symbol": "Slice02ParentFromLinkTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/FeatureRepositoryDoubles.cs:1",
+"reason": "F165",
+"symbol": "FeatureRepositoryDoubles"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/CapturedWorkItemWrites.cs:1",
+"reason": "F165",
+"symbol": "CapturedWorkItemWrites"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/InstantsUnaffectedByZoneTest.cs:1",
+"reason": "F165",
+"symbol": "InstantsUnaffectedByZoneTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs:1",
+"reason": "F165",
+"symbol": "WorkItemRepositoryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs:1",
+"reason": "F165",
+"symbol": "FeatureRepositoryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemStateTransitionRepositoryTest.cs:1",
+"reason": "F165",
+"symbol": "WorkItemStateTransitionRepositoryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemBlockedTransitionRepositoryTests.cs:1",
+"reason": "F165",
+"symbol": "WorkItemBlockedTransitionRepositoryTests"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureStateTransitionRepository.cs:1",
+"reason": "F190",
+"symbol": "FeatureStateTransitionRepository"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureStateTransitionRepositoryTest.cs:1",
+"reason": "F191",
+"symbol": "FeatureStateTransitionRepositoryTest"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallRule.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallFixtures.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/WorkItemBlockedTransitionCaptureHandler.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/WorkItemBlockedTransitionCloseHandler.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemStateTransitionRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureStateTransitionRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemBlockedTransitionRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemStateTransitionRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureStateTransitionRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemBlockedTransitionRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Policies/WorkItemBlockedTransitionCaptureTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFetchDecisionTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ParentFromIssueLinks/Slice02ParentFromLinkSpecifications.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/FeatureRepositoryDoubles.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/CapturedWorkItemWrites.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/InstantsUnaffectedByZoneTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemStateTransitionRepositoryTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemBlockedTransitionRepositoryTests.cs",
+"reason": "F158"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureStateTransitionRepositoryTest.cs",
+"reason": "F182"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkItemsAskTheirRepositoriesByNameArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkItemServiceTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkItemBlockedTransitionCaptureTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkItemRepositoryTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~FeatureRepositoryTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkItemStateTransitionRepositoryTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~FeatureStateTransitionRepositoryTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkItemBlockedTransitionRepositoryTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RepositoryLeakRatchetArchUnitTest\""
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest.cs",
+"public_oracle": {
+"expected": "F196",
+"falsifier": "F197",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F195"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest\"",
+"id": "T5",
+"obligation": "F203",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/RefinementList.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/ConnectionHealthVerdictRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RefinementModuleBoundariesArchUnitTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementListTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthServiceTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ConnectionHealthVerdictRepositoryTest.cs:1",
+"reason": "F192"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F202"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/RefinementList.cs:1",
+"reason": "F162",
+"symbol": "RefinementList"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs:1",
+"reason": "F162",
+"symbol": "WriteBackTriggerService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs:1",
+"reason": "F162",
+"symbol": "ConnectionHealthService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs:1",
+"reason": "F162",
+"symbol": "FeaturesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1",
+"reason": "F162",
+"symbol": "TeamMetricsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:1",
+"reason": "F162",
+"symbol": "PortfolioMetricsController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/ConnectionHealthVerdictRepository.cs:1",
+"reason": "F162",
+"symbol": "ConnectionHealthVerdictRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:1",
+"reason": "F162",
+"symbol": "IBlockedCountSnapshotRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs:1",
+"reason": "F162",
+"symbol": "BlockedCountSnapshotRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:1",
+"reason": "F162",
+"symbol": "IFeatureRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
+"reason": "F162",
+"symbol": "FeatureRepository"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs:22",
+"reason": "F198",
+"symbol": "ItemsOfTeam"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:8",
+"reason": "F199",
+"symbol": "GetLatestAtOrBefore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RefinementModuleBoundariesArchUnitTest.cs:1",
+"reason": "F165",
+"symbol": "RefinementModuleBoundariesArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs:1",
+"reason": "F165",
+"symbol": "FeaturesControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:1",
+"reason": "F165",
+"symbol": "TeamMetricsControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:1",
+"reason": "F165",
+"symbol": "PortfolioMetricsControllerTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs:1",
+"reason": "F165",
+"symbol": "WriteBackTriggerServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementListTest.cs:1",
+"reason": "F165",
+"symbol": "RefinementListTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthServiceTest.cs:1",
+"reason": "F165",
+"symbol": "ConnectionHealthServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs:1",
+"reason": "F165",
+"symbol": "BlockedCountSnapshotRepositoryTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs:1",
+"reason": "F165",
+"symbol": "FeatureRepositoryTest"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/ConnectionHealthVerdictRepository.cs:1",
+"reason": "F200",
+"symbol": "ConnectionHealthVerdictRepository"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ConnectionHealthVerdictRepositoryTest.cs:1",
+"reason": "F201",
+"symbol": "ConnectionHealthVerdictRepositoryTest"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallRule.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallFixtures.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/RefinementList.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/ConnectionHealthVerdictRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RefinementModuleBoundariesArchUnitTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementListTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthServiceTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs",
+"reason": "F158"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ConnectionHealthVerdictRepositoryTest.cs",
+"reason": "F182"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~FeaturesControllerTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~TeamMetricsControllerTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~PortfolioMetricsControllerTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WriteBackTriggerServiceTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RefinementListTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ConnectionHealthServiceTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ConnectionHealthVerdictRepositoryTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~BlockedCountSnapshotRepositoryTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~FeatureRepositoryTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RefinementModuleBoundariesArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RepositoryLeakRatchetArchUnitTest\""
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest.cs",
+"public_oracle": {
+"expected": "F205",
+"falsifier": "F206",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F204"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest\"",
+"id": "T6",
+"obligation": "F211",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/BlockedCountSeriesBuilder.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PercentileSnapshotWriter.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriter.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleSnapshotWriter.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleSnapshotRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedCountSeriesBuilderTests.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeFillTargetTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandlerTests.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileSnapshotWriterTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriterTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepositoryTests.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepositoryTests.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepositoryTests.cs:1",
+"reason": "F192"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F210"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/BlockedCountSeriesBuilder.cs:1",
+"reason": "F162",
+"symbol": "BlockedCountSeriesBuilder"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:1",
+"reason": "F162",
+"symbol": "OverTimeFillTarget"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs:1",
+"reason": "F162",
+"symbol": "BlockedCountSnapshotRecordingHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PercentileSnapshotWriter.cs:1",
+"reason": "F162",
+"symbol": "PercentileSnapshotWriter"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriter.cs:1",
+"reason": "F162",
+"symbol": "ProcessBehaviorSnapshotWriter"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleSnapshotWriter.cs:1",
+"reason": "F162",
+"symbol": "WithinSleSnapshotWriter"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:1",
+"reason": "F162",
+"symbol": "IBlockedCountSnapshotRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs:1",
+"reason": "F162",
+"symbol": "IPercentilesOverTimeSnapshotRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs:1",
+"reason": "F162",
+"symbol": "IProcessBehaviorSnapshotRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleSnapshotRepository.cs:1",
+"reason": "F162",
+"symbol": "IWithinSleSnapshotRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs:1",
+"reason": "F162",
+"symbol": "BlockedCountSnapshotRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepository.cs:1",
+"reason": "F162",
+"symbol": "PercentilesOverTimeSnapshotRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepository.cs:1",
+"reason": "F162",
+"symbol": "ProcessBehaviorSnapshotRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepository.cs:1",
+"reason": "F162",
+"symbol": "WithinSleSnapshotRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs:1",
+"reason": "F162",
+"symbol": "IWorkItemRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:1",
+"reason": "F162",
+"symbol": "IFeatureRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemRepository.cs:1",
+"reason": "F162",
+"symbol": "WorkItemRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
+"reason": "F162",
+"symbol": "FeatureRepository"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs:14",
+"reason": "F207",
+"symbol": "GetSeries"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedCountSeriesBuilderTests.cs:1",
+"reason": "F165",
+"symbol": "BlockedCountSeriesBuilderTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeFillTargetTest.cs:1",
+"reason": "F165",
+"symbol": "OverTimeFillTargetTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandlerTests.cs:1",
+"reason": "F165",
+"symbol": "BlockedCountSnapshotRecordingHandlerTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileSnapshotWriterTest.cs:1",
+"reason": "F165",
+"symbol": "PercentileSnapshotWriterTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriterTest.cs:1",
+"reason": "F165",
+"symbol": "ProcessBehaviorSnapshotWriterTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs:1",
+"reason": "F165",
+"symbol": "BlockedCountSnapshotRepositoryTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepositoryTests.cs:1",
+"reason": "F165",
+"symbol": "PercentilesOverTimeSnapshotRepositoryTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepositoryTests.cs:1",
+"reason": "F165",
+"symbol": "ProcessBehaviorSnapshotRepositoryTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs:1",
+"reason": "F165",
+"symbol": "WorkItemRepositoryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs:1",
+"reason": "F165",
+"symbol": "FeatureRepositoryTest"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepository.cs:1",
+"reason": "F208",
+"symbol": "WithinSleSnapshotRepository"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepositoryTests.cs:1",
+"reason": "F209",
+"symbol": "WithinSleSnapshotRepositoryTests"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallRule.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallFixtures.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/BlockedCountSeriesBuilder.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PercentileSnapshotWriter.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriter.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleSnapshotWriter.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleSnapshotRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedCountSeriesBuilderTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeFillTargetTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandlerTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileSnapshotWriterTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriterTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepositoryTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepositoryTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs",
+"reason": "F158"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepositoryTests.cs",
+"reason": "F182"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~BlockedCountSnapshotRepositoryTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~PercentilesOverTimeSnapshotRepositoryTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ProcessBehaviorSnapshotRepositoryTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WithinSleSnapshotRepositoryTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkItemRepositoryTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~FeatureRepositoryTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~BlockedCountSeriesBuilderTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~OverTimeFillTargetTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~BlockedCountSnapshotRecordingHandlerTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~PercentileSnapshotWriterTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ProcessBehaviorSnapshotWriterTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RepositoryLeakRatchetArchUnitTest\""
+]
+},
+"S4": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest.cs",
+"public_oracle": {
+"expected": "F160",
+"falsifier": "F161",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F159"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest\"",
+"id": "T1",
+"obligation": "F169",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandler.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandlerTests.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandlerTests.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepositoryTests.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepositoryTests.cs:1",
+"reason": "F167"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F168"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs:1",
+"reason": "F162",
+"symbol": "DemoBlockedHistoryBackfillHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandler.cs:1",
+"reason": "F162",
+"symbol": "DemoPercentilesBackfillHandler"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:1",
+"reason": "F162",
+"symbol": "IBlockedCountSnapshotRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs:1",
+"reason": "F162",
+"symbol": "IPercentilesOverTimeSnapshotRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs:1",
+"reason": "F162",
+"symbol": "IProcessBehaviorSnapshotRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs:1",
+"reason": "F162",
+"symbol": "BlockedCountSnapshotRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepository.cs:1",
+"reason": "F162",
+"symbol": "PercentilesOverTimeSnapshotRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepository.cs:1",
+"reason": "F162",
+"symbol": "ProcessBehaviorSnapshotRepository"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemBlockedTransitionRepository.cs:1",
+"reason": "F163",
+"symbol": "IWorkItemBlockedTransitionRepository"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:8",
+"reason": "F164",
+"symbol": "GetLatestAtOrBefore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandlerTests.cs:1",
+"reason": "F165",
+"symbol": "DemoBlockedHistoryBackfillHandlerTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandlerTests.cs:1",
+"reason": "F165",
+"symbol": "DemoPercentilesBackfillHandlerTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs:1",
+"reason": "F165",
+"symbol": "BlockedCountSnapshotRepositoryTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepositoryTests.cs:1",
+"reason": "F165",
+"symbol": "PercentilesOverTimeSnapshotRepositoryTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepositoryTests.cs:1",
+"reason": "F165",
+"symbol": "ProcessBehaviorSnapshotRepositoryTests"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallRule.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallFixtures.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandler.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandlerTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandlerTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepositoryTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepositoryTests.cs",
+"reason": "F158"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DemoBlockedHistoryBackfillHandlerTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DemoPercentilesBackfillHandlerTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~BlockedCountSnapshotRepositoryTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~PercentilesOverTimeSnapshotRepositoryTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ProcessBehaviorSnapshotRepositoryTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RepositoryLeakRatchetArchUnitTest\""
+]
+},
+"S5": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest.cs",
+"public_oracle": {
+"expected": "F172",
+"falsifier": "F173",
+"promises": [
+"P1",
+"P2",
+"P3"
+],
+"stimulus": "F171"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest\"",
+"id": "T2",
+"obligation": "F180",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RepositoryConditionsAreExpressionsArchUnitTest\"",
+"id": "T3",
+"obligation": "F181",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditionsAreExpressionsArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RepositoryBase.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/TeamRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Changed",
+"kind": "target",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1",
+"reason": "F166"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/RepositoryBaseTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/TeamRepositoryTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioRepositoryTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitReaderTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortFixtureLifetimesTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TeamMetricsReadsParityOnBothProvidersTests.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PortfolioMetricsReadsParityOnBothProvidersTests.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveServiceTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/WorkTrackingSystemConnectionUsageTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionControllerTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementViewQueryTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SizingLogCommandsTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceSnapshotTests.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Background/OverTimeHistoryFillerTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandlerTests.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandlerTests.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepositoryTests.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/FasterUpdatesAcceptanceTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFeatureTransitionIntegrationTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/Slice08BlockedDrilldownSpecifications.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OnlyFeaturesAsParentCandidates/ParentPlacementAcceptanceTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/WorkItemDomainEventsGoldTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTransitionSyncIntegrationTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTransitionFallbackIntegrationTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceCsvStateEnteredSeamIntegrationTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyVerdictIdentityTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DemoDataStateEnteredSeamIntegrationTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/OAuth/OAuthCredentialConcurrentLoadTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAcceptanceTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/CumulativeStateTimeReadApiIntegrationTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs:1",
+"reason": "F167"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "ARCHITECTURE.md:1",
+"reason": "F177"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:1",
+"reason": "F177"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1273",
+"reason": "F178"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F179"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IRepository.cs:1",
+"reason": "F162",
+"symbol": "IRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RepositoryBase.cs:1",
+"reason": "F162",
+"symbol": "RepositoryBase"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1",
+"reason": "F162",
+"symbol": "FeatureRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemRepository.cs:1",
+"reason": "F162",
+"symbol": "WorkItemRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/TeamRepository.cs:1",
+"reason": "F162",
+"symbol": "TeamRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1",
+"reason": "F162",
+"symbol": "PortfolioRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:1",
+"reason": "F162",
+"symbol": "UnitReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1",
+"reason": "F162",
+"symbol": "Program"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/RepositoryBaseTest.cs:1",
+"reason": "F165",
+"symbol": "RepositoryBaseTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs:1",
+"reason": "F165",
+"symbol": "FeatureRepositoryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs:1",
+"reason": "F165",
+"symbol": "WorkItemRepositoryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/TeamRepositoryTest.cs:1",
+"reason": "F165",
+"symbol": "TeamRepositoryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioRepositoryTest.cs:1",
+"reason": "F165",
+"symbol": "PortfolioRepositoryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitReaderTest.cs:1",
+"reason": "F165",
+"symbol": "UnitReaderTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortFixtureLifetimesTest.cs:1",
+"reason": "F165",
+"symbol": "PortFixtureLifetimesTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs:1",
+"reason": "F165",
+"symbol": "RepositoryConditionLookupOnBothProvidersTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TeamMetricsReadsParityOnBothProvidersTests.cs:1",
+"reason": "F165",
+"symbol": "TeamMetricsReadsParityOnBothProvidersTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PortfolioMetricsReadsParityOnBothProvidersTests.cs:1",
+"reason": "F165",
+"symbol": "PortfolioMetricsReadsParityOnBothProvidersTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveServiceTest.cs:1",
+"reason": "F165",
+"symbol": "ConnectionSaveServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/WorkTrackingSystemConnectionUsageTest.cs:1",
+"reason": "F165",
+"symbol": "WorkTrackingSystemConnectionUsageTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionControllerTest.cs:1",
+"reason": "F165",
+"symbol": "WorkTrackingSystemConnectionControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementViewQueryTest.cs:1",
+"reason": "F165",
+"symbol": "RefinementViewQueryTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SizingLogCommandsTest.cs:1",
+"reason": "F165",
+"symbol": "SizingLogCommandsTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceSnapshotTests.cs:1",
+"reason": "F165",
+"symbol": "TeamMetricsServiceSnapshotTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Background/OverTimeHistoryFillerTest.cs:1",
+"reason": "F165",
+"symbol": "OverTimeHistoryFillerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandlerTests.cs:1",
+"reason": "F165",
+"symbol": "PercentilesOverTimeRecordingHandlerTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandlerTests.cs:1",
+"reason": "F165",
+"symbol": "ProcessBehaviorRecordingHandlerTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepositoryTests.cs:1",
+"reason": "F165",
+"symbol": "ProcessBehaviorSnapshotRepositoryTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/FasterUpdatesAcceptanceTest.cs:1",
+"reason": "F165",
+"symbol": "FasterUpdatesAcceptanceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFeatureTransitionIntegrationTest.cs:1",
+"reason": "F165",
+"symbol": "WorkItemServiceFeatureTransitionIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/Slice08BlockedDrilldownSpecifications.cs:1",
+"reason": "F174",
+"symbol": "Slice08BlockedDrilldownTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OnlyFeaturesAsParentCandidates/ParentPlacementAcceptanceTest.cs:1",
+"reason": "F165",
+"symbol": "ParentPlacementAcceptanceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/WorkItemDomainEventsGoldTest.cs:1",
+"reason": "F165",
+"symbol": "WorkItemDomainEventsGoldTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTransitionSyncIntegrationTest.cs:1",
+"reason": "F165",
+"symbol": "WorkItemServiceTransitionSyncIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTransitionFallbackIntegrationTest.cs:1",
+"reason": "F165",
+"symbol": "WorkItemServiceTransitionFallbackIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceCsvStateEnteredSeamIntegrationTest.cs:1",
+"reason": "F165",
+"symbol": "WorkItemServiceCsvStateEnteredSeamIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyVerdictIdentityTest.cs:1",
+"reason": "F165",
+"symbol": "DependencyVerdictIdentityTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DemoDataStateEnteredSeamIntegrationTest.cs:1",
+"reason": "F165",
+"symbol": "DemoDataStateEnteredSeamIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/OAuth/OAuthCredentialConcurrentLoadTest.cs:1",
+"reason": "F165",
+"symbol": "OAuthCredentialConcurrentLoadTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAcceptanceTest.cs:1",
+"reason": "F165",
+"symbol": "ReportsAcceptanceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/CumulativeStateTimeReadApiIntegrationTest.cs:1",
+"reason": "F165",
+"symbol": "CumulativeStateTimeReadApiIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:1",
+"reason": "F165",
+"symbol": "UnitNumbersRecorder"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs:1",
+"reason": "F165",
+"symbol": "OneRefreshPerUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "ARCHITECTURE.md:275",
+"reason": "F175",
+"symbol": "GetAllByPredicate"
+},
+{
+"decision": "Extend",
+"locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:509",
+"reason": "F176",
+"symbol": "RepositoryBase"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallRule.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallFixtures.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RepositoryBase.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/TeamRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"reason": "F157"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/RepositoryBaseTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/TeamRepositoryTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioRepositoryTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitReaderTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortFixtureLifetimesTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TeamMetricsReadsParityOnBothProvidersTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PortfolioMetricsReadsParityOnBothProvidersTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveServiceTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/WorkTrackingSystemConnectionUsageTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionControllerTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementViewQueryTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SizingLogCommandsTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceSnapshotTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Background/OverTimeHistoryFillerTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandlerTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandlerTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepositoryTests.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/FasterUpdatesAcceptanceTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFeatureTransitionIntegrationTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/Slice08BlockedDrilldownSpecifications.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OnlyFeaturesAsParentCandidates/ParentPlacementAcceptanceTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/WorkItemDomainEventsGoldTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTransitionSyncIntegrationTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTransitionFallbackIntegrationTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceCsvStateEnteredSeamIntegrationTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyVerdictIdentityTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DemoDataStateEnteredSeamIntegrationTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/OAuth/OAuthCredentialConcurrentLoadTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAcceptanceTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/CumulativeStateTimeReadApiIntegrationTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs",
+"reason": "F158"
+},
+{
+"change": "Extend",
+"path": "ARCHITECTURE.md",
+"reason": "F170"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
+"reason": "F170"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RepositoryConditionsAreExpressionsArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RepositoryBaseTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~FeatureRepositoryTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkItemRepositoryTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~TeamRepositoryTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~PortfolioRepositoryTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~UnitReaderTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~PortFixtureLifetimesTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RepositoryLeakRatchetArchUnitTest\""
+]
+}
+}
+},
+"facts": {
+"F1": "Story #6375 S05g feature A: the 17 production files that still ask a repository for a condition (GetAllByPredicate, GetByPredicate, Exists(Expression)) read through named members instead, and the three condition members become protected on RepositoryBase<T>, per the DESIGN record docs/feature/story-6375-s05g-getallbypredicate-protected/feature-delta.md.",
+"F10": "Refinement, write-back, connection health and the feature, team metrics and portfolio metrics controllers read through named repository members",
+"F100": "After S5 no type outside a RepositoryBase<T> subclass can call GetAllByPredicate, GetByPredicate or Exists(Expression).",
+"F101": "A caller builds an ad-hoc condition against a table, so a query cannot change behind one repository and include or SingleOrDefault semantics drift per call site.",
+"F102": "C# source of the Lighthouse.Backend assembly",
+"F103": "dotnet build fails with CS0122 or CS1061 on an outside call; the S5 reflection oracle sees IsFamily and no interface member",
+"F104": "reflection; a subclass re-exposing a condition through a public wrapper (caught by RepositoryConditionsAreExpressionsArchUnitTest and the named-read signature rule); direct LighthouseAppContext queries in services (guarded by DbContextComesFromAScopeGuardTest, out of scope); raw SQL",
+"F105": "Every named read added by this feature has a public signature that takes and returns no IQueryable, Expression, Func or Action.",
+"F106": "A named read that returns IQueryable or takes an Expression reopens the ad-hoc condition through a new door.",
+"F107": "Public members of the role ports and repository classes",
+"F108": "The existing RepositoryConditionsAreExpressionsArchUnitTest and the reviewer read of each new signature",
+"F109": "A named read returning IEnumerable<T> lazily would still run in memory; signatures return IReadOnlyList<T>, T?, bool or a scalar by D-2",
+"F11": "Flow metrics (blocked count series, over-time fill target and the snapshot recording and writing types) reads snapshots, work items and features through named members, with the between-two-days series ordered in the database",
+"F110": "A named read on the owning repository that calls the protected condition member inside the class and returns a materialised result",
+"F111": "A call to a condition member from a type that is not a RepositoryBase<> subclass: by the slice IL oracle in S1 to S4, by the compiler from S5",
+"F112": "A named read whose public signature carries IQueryable, Expression, Func or Action",
+"F113": "Calls through reflection, dynamic or raw SQL, and direct LighthouseAppContext use by services: not observed by the IL rule or the compiler",
+"F114": "named reads replace every outside condition call; condition members protected",
+"F115": "Outside calls excluded by the protected modifier from S5 (compiler) and per consumer group by the IL rule before; checkers: C# compiler and the Mono.Cecil IL rule, no formal model (D-13).",
+"F116": "Every caller need has a constructible named read: each of the 33 call sites was read and mapped to a list, single, bool or minimum read on its owning repository, reusing ItemsOfTeam, FeaturesWithReferenceIds, GetOpenSpell, GetSeries and GetLatestAtOrBefore where they match.",
+"F117": "Input caller -> role port named read -> repository class -> protected member -> LighthouseAppContext; each read is reached from the existing public routes and handlers of its caller, unchanged, and observed by the adapter tests and the existing caller tests.",
+"F118": "Not applicable: no scheduling, queue, retry or background work is added; each named read is one awaited or synchronous call to an existing repository member.",
+"F119": "Assumption negated: a single read may return one row loosely. A named read is written with FirstOrDefault instead of SingleOrDefault (R-1).",
+"F12": "The two demo backfill handlers read through named members, and each existence read stays an Any in the database",
+"F120": "Same exception on two matches as GetByPredicate today",
+"F121": "none",
+"F122": "A duplicate silently hidden by FirstOrDefault",
+"F123": "Adapter test seeds two matches and asserts the exception; S1 runs on the thorough profile",
+"F124": "Assumption negated: a named read always passes through the override. A read calls Where on the context or on GetAll and loses FeatureRepository or WorkItemRepository includes or tracking (R-2).",
+"F125": "Loaded navigations and tracked state for later Save",
+"F126": "A lazy-null navigation or an untracked entity where today it is tracked",
+"F127": "Adapter test asserts a navigation is loaded and the entity is tracked",
+"F128": "Assumption negated: callers materialise at once. A caller composed an ordering, a minimum or an existence test on the query (six sites).",
+"F129": "The same work done in the database: ORDER BY, MIN, EXISTS",
+"F13": "The condition members are protected on RepositoryBase<T>, IRepository<T> declares none, the unit reader reads teams and portfolios by name, and the S05a source scan retires",
+"F130": "A materialised list where the caller already called ToList or AsEnumerable",
+"F131": "Loading a whole table to order, minimise or test existence in memory",
+"F132": "S3 and S4 adapter tests on out-of-order and duplicate rows; reviewer reads the read body",
+"F133": "Assumption negated: the lexical count found every caller. A call through GetRequiredService<Port>() or a method group was missed (R-10).",
+"F134": "No outside caller at S5",
+"F135": "A missed caller found at the S5 compile is moved in S5",
+"F136": "Making a member public again to compile",
+"F137": "The S5 compile is the exact check; IL fixtures cover the GetRequiredService and method-group forms",
+"F138": "The shared RepositoryConditionCallRule support frozen at S1: a defect in it hides offenders in every later slice.",
+"F139": "Each slice oracle RED on its real production callers",
+"F14": "Paradigm object_oriented, ports and adapters. Role ports (interfaces in Services/Interfaces/Repositories and Modules/FlowMetrics/Application) are driven ports; repository classes deriving RepositoryBase<T> are the driven adapters and own every query on their table. A named read is a data-access question and lives on the repository of the entity it returns; no decision moves into an application service.",
+"F140": "A missing fixture form added in a new support file by the later slice",
+"F141": "Editing the S1 support after its approval",
+"F142": "Each oracle must observe RED on its listed types before any move; the S5 compile is an independent second axis",
+"F143": "Reflection, dynamic, raw SQL or a direct LighthouseAppContext query in a service reaches the table without a condition member.",
+"F144": "Repository consumers use named reads",
+"F145": "These paths exist outside this feature",
+"F146": "Reporting them as covered by the IL rule or the compiler",
+"F147": "DbContextComesFromAScopeGuardTest guards context use; no other guard; out of scope",
+"F148": "Second stressor set, walkthrough over the finished design (not executed): the S5 member removal breaks test files that still mock or call a condition member, and the frozen S1 fixtures.",
+"F149": "All existing assertions unchanged",
+"F15": "D-1 split: this nwdes feature (A) ends when no caller outside a repository asks for a condition and the three condition members are protected on RepositoryBase<T>. Role ports stop extending IRepository<T> and IRepository<T> becomes internal in the separate feature story-6375-s05g-b-roles-without-irepository, which depends on A; A needs nothing from it.",
+"F150": "Mechanical test re-wiring to named reads or a test-owned subclass in S5",
+"F151": "Editing S1 to S4 oracle or support bytes; weakening an assertion",
+"F152": "Constraint: oracle and support name condition members only through Mono.Cecil by full name and test-owned mirror types, so they compile after S5",
+"F153": "Second stressor set, walkthrough: Program.cs registers TeamRepository and PortfolioRepository by type and forwards three interfaces; a wrong forward creates two instances and two units of work per scope.",
+"F154": "One scoped instance per repository class",
+"F155": "Two FeatureRepository-style instances in one scope",
+"F156": "Forward pattern of Program.cs:1289; PortFixtureLifetimesTest follows the registration; full integration suite before the push",
+"F157": "Gains named reads or moves its condition calls to named reads; behaviour unchanged.",
+"F158": "Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.",
+"F159": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest\"",
+"F16": "D-2 named read: a public method on the owning repository, declared on its role port, that calls the protected condition member inside the class, so an override (FeatureRepository, WorkItemRepository) and its includes answer. It returns what the caller used: a materialised IReadOnlyList<T>, T? (keeps SingleOrDefault where GetByPredicate was used), bool or a scalar. Its public signature takes and returns no IQueryable, Expression, Func or Action. Whatever the caller chained on the query stays in the database: the ordering of BlockedCountSeriesBuilder (RecordedAt then Id ascending), the Select-then-Min of the two OverTimeFillTarget reads, and the Any of the demo backfill existence reads. Names come from the owner words, chosen by the crafter at the call site. Existing named reads are reused after checking includes, order and tracking: IWorkItemRepository.ItemsOfTeam, IFeatureRepository.FeaturesWithReferenceIds, IFeatureBlockedTransitionRepository.GetOpenSpell, the snapshot GetSeries and GetLatestAtOrBefore. Rejected: a Specification or query object (brings Expression back to the port); one read per call site without reuse (duplicates ItemsOfTeam).",
+"F160": "The rule over the two handlers lists no call; the demo backfill tests stay green; each existence read returns true for two matching snapshots without an exception. RED before: both handlers are listed.",
+"F161": "Re-adding a condition call to either handler fails the oracle; an existence read written with SingleOrDefault throws on the two-match adapter case.",
+"F162": "Existing owner of this read or call site; extended in place, no new type.",
+"F163": "The open-spell read added at S1 for the Work Items handlers answers DemoBlockedHistoryBackfillHandler line 212 with the same SingleOrDefault shape; no new transition read.",
+"F164": "Reused for a single snapshot read where its rows match; the existence reads stay a separate bool read answered by Any.",
+"F165": "Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.",
+"F166": "Condition call or condition member replaced by a named read; callers keep the same answers.",
+"F167": "Follows the named read; assertions unchanged.",
+"F168": "Per touched file: the two demo handlers, three snapshot ports and three repositories each hold one top-level type - not-applicable; RepositoryLeakRatchetArchUnitTest one type - not-applicable; re-wired test files checked at the touch.",
+"F169": "Neither DemoBlockedHistoryBackfillHandler nor DemoPercentilesBackfillHandler calls a condition member.",
+"F17": "D-3 end state: GetAllByPredicate, GetByPredicate and Exists(Expression) are removed from IRepository<T> and are protected on RepositoryBase<T>; the two FeatureRepository overrides and the WorkItemRepository override become protected override. Guarantee ceiling: protected is enforced by the C# compiler for every type that does not derive from RepositoryBase<T>, in the same assembly; that is the one compile-enforced law of this feature. Rejected: deleting the members (the repositories use them); leaving GetByPredicate public (a second door to the table).",
+"F170": "Prose: the condition members are protected on RepositoryBase<T>; the GetAllByPredicate allow-list sentence goes (verified by review, no test pins the wording).",
+"F171": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest\"",
+"F172": "RepositoryBase<> members are IsFamily, IRepository<> declares none, the assembly-wide scan is empty, and dotnet build of the production project succeeds; UnitReader answers as before (UnitReaderTest green). RED before: the members are public on both types and UnitReader is listed.",
+"F173": "Making GetByPredicate public again or declaring it on IRepository<T> fails the oracle; UnitReader calling teams.GetAllByPredicate fails the build.",
+"F174": "Existing test class; its condition-member call follows a named read or the context, assertions unchanged.",
+"F175": "Existing section 6 sentence on named reads is extended in place; no new document.",
+"F176": "Existing ADR-270 persistence line is extended in place; no new ADR section.",
+"F177": "Architecture prose follows the shipped end state.",
+"F178": "TeamRepository and PortfolioRepository registered by type; IRepository<Team>, IRepository<Portfolio> and IPortfolioRepository forwarded to the same scoped instance (D-7).",
+"F179": "Per touched file: IRepository.cs, RepositoryBase.cs, FeatureRepository.cs, WorkItemRepository.cs, TeamRepository.cs, PortfolioRepository.cs, UnitReader.cs and Program.cs each hold one top-level type - not-applicable; RepositoryLeakRatchetArchUnitTest holds one type and shrinks by deleting its source-scan half - not-applicable; re-wired test files checked at the touch and split-now in their own commit only if they hold several top-level types.",
+"F18": "D-6 ratchet shape: one shared IL rule, RepositoryConditionCallRule (test support, written at S1 and never edited after), finds a call, callvirt or ldftn whose operand is GetAllByPredicate, GetByPredicate or Exists(Expression) declared on IRepository<> or RepositoryBase<>, in any type that is not a RepositoryBase<> subclass; it reads the compiled assembly through the existing IlDependencies.ReadModule. Each slice has its own oracle file that runs the rule over that slice types and asserts none. The S05a source scan FilesThatCallGetAllByPredicate loses its entries in the slice that moves each file (9 to 8 at S1, 4 at S2, 2 at S3, 0 at S4) and is deleted with its scan tests and helpers at S5, because the compiler enforces the law from then on. ApiTypesThatDependOnARepository stays. The S1 to S4 oracles stay as approved history and are named removal candidates at the Epic wrap-up.",
+"F180": "RepositoryBase<> has GetAllByPredicate, GetByPredicate and Exists(Expression) as protected (IsFamily) with no public one; IRepository<> declares none; the IL rule over the whole assembly finds no call outside RepositoryBase<> subclasses.",
+"F181": "No repository class or port exposes a public member with a Func condition parameter (existing guard kept unweakened).",
+"F182": "Adapter test of the named reads of a repository that has no test class yet, with an in-memory oracle over the seed.",
+"F183": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkItemsAskTheirRepositoriesByNameArchUnitTest\"",
+"F184": "RepositoryConditionCallRule lists no call from the Work Items Application types (WorkItemService and the two blocked-transition handlers); every fixture type is named by the rule. RED before: WorkItemService and both handlers are listed.",
+"F185": "Re-adding workItemRepository.GetAllByPredicate(...) to WorkItemService fails the scan naming it; replacing a named read with Where over GetAll is caught by the adapter tests (rows or includes differ).",
+"F186": "IWorkItemRepository.ItemsOfTeam replaces WorkItemService line 164 when its includes, order and tracking match the GetAllByPredicate(TeamId) path; otherwise a new read is added beside it.",
+"F187": "IFeatureRepository.FeaturesWithReferenceIds is reused for a Features-by-reference-id read only if its includes and order equal the override path; it is read whole in forecast order.",
+"F188": "IFeatureBlockedTransitionRepository.GetOpenSpell is the model for the open-spell read the Work Items blocked-transition handlers need on IWorkItemBlockedTransitionRepository (same SingleOrDefault shape).",
+"F189": "Existing test class; its repository mocks follow the named reads, assertions unchanged.",
+"F19": "D-7 UnitReader reads teams and portfolios through named public reads on TeamRepository and PortfolioRepository, taken as the concrete classes (no ITeamRepository: an interface with one caller). Program.cs registers both classes by type and forwards IRepository<Team>, IRepository<Portfolio> and IPortfolioRepository to the same scoped instance, the pattern used for ConnectionHealthVerdictRepository at Program.cs:1289. UnitStore is unchanged. Rejected: plain LighthouseAppContext queries in the adapter (copies the include shape, two owners).",
+"F190": "No test class exists for this repository; the new adapter test owns the named-read checks, following WorkItemStateTransitionRepositoryTest.",
+"F191": "No test class exists for FeatureStateTransitionRepository; the new adapter test owns its named-read checks.",
+"F192": "New adapter test file.",
+"F193": "Per touched file: WorkItemService.cs holds one top-level type (its eight records are nested private sync records) - not-applicable; the two handlers, five ports and five repository classes each hold one top-level type - not-applicable; RepositoryLeakRatchetArchUnitTest.cs holds one type (fixtures already in RepositoryLeakRatchetFixtures.cs) - not-applicable; each re-wired test file is checked by the crafter at the touch and split-now in its own commit only if it holds several top-level types; new files are one type each. No move and no existing oracle selected.",
+"F194": "No type in the Work Items Application namespace calls a condition member; each fixture form (role port, generic interface, lambda, async method, GetRequiredService result, method group, concrete class) is detected.",
+"F195": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest\"",
+"F196": "The rule over the six types lists no call. RED before: all six are listed.",
+"F197": "Re-adding a GetByPredicate call to ConnectionHealthService fails the oracle naming it.",
+"F198": "RefinementList, WriteBackTriggerService and TeamMetricsController line 669 read a team work items then materialise; IWorkItemRepository.ItemsOfTeam is reused when includes, order and tracking match.",
+"F199": "Checked first for the two metrics controllers; they need the snapshot of an owner at exactly a date (SingleOrDefault), so a new at-date read is added beside it unless the rows match.",
+"F2": "No caller outside a repository can ask the database for an ad-hoc condition; every read is a named, intention-revealing member, so a query can change behind one repository and the generic interface can later become an adapter detail.",
+"F20": "D-10 improve the tests you touch: a touched unit-test class mocks the named read on the narrowed role port instead of a condition member; a touched HostUsersStillToMove row moves down to the service port (ServicePortHarness) or unit level in the same commit. Repository tests that call a condition member directly (RepositoryBaseTest, FeatureRepositoryTest, the container parity tests, RepositoryConditionLookupOnBothProvidersTests) become tests of the named reads, plus one test-owned RepositoryBase subclass exposing the protected member where the base behaviour itself is the subject. Parity and adapter tests use LINQ over the seeded set or over LighthouseAppContext as the independent oracle, never the repository member under test.",
+"F200": "No test class exists for this repository; the new adapter test owns the verdict-by-connection read check.",
+"F201": "No test class exists for ConnectionHealthVerdictRepository; the new adapter test owns the verdict-by-connection read check.",
+"F202": "Per touched file: RefinementList, WriteBackTriggerService, ConnectionHealthService, the three controllers, ConnectionHealthVerdictRepository, IBlockedCountSnapshotRepository, BlockedCountSnapshotRepository, IFeatureRepository and FeatureRepository each hold one top-level type - not-applicable; RepositoryLeakRatchetArchUnitTest and RefinementModuleBoundariesArchUnitTest hold one type each - not-applicable; re-wired test files are checked at the touch; new files are one type each.",
+"F203": "None of RefinementList, WriteBackTriggerService, ConnectionHealthService, FeaturesController, TeamMetricsController and PortfolioMetricsController calls a condition member.",
+"F204": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest\"",
+"F205": "The rule over Flow metrics Application minus the two demo handlers lists no call. RED before: BlockedCountSeriesBuilder, OverTimeFillTarget, BlockedCountSnapshotRecordingHandler and the three snapshot writers are listed. The between-two-days adapter test returns the seeded days of the one owner in ascending order and the unique index refuses a same-day duplicate; the earliest-closed reads equal the in-memory Min, null with no closed item.",
+"F206": "A GetByPredicate call in a snapshot writer fails the oracle; dropping the ORDER BY from the between-two-days read fails the adapter test on the out-of-order rows; a Min done in memory over a loaded list is a reviewer finding against the read body.",
+"F207": "The series reads of the snapshot ports already exist; a writer or the series builder reuses them where rows and order match, and a find-by-owner-and-day or between-two-days read is added only where they do not.",
+"F208": "No test class exists for this repository; the new adapter test follows BlockedCountSnapshotRepositoryTests.",
+"F209": "No test class exists for WithinSleSnapshotRepository; the new adapter test follows BlockedCountSnapshotRepositoryTests.",
+"F21": "D-12 ADR: ADR-290 (docs/product/architecture/adr-290-persistence-is-reached-by-role-and-the-generic-repository-is-an-adapter-detail.md) is confirmed Proposed by this design; it states the rule (condition members protected, ports declare what they use, the generic interface is a persistence detail) and moves to Accepted with ADR-163 (Proposed to Accepted, one line pointing to ADR-290) at the finalize of feature B, with the maintainer yes. Feature A edits ARCHITECTURE.md section 6 and ADR-270 at S5 (condition members protected; the GetAllByPredicate allow-list sentence goes).",
+"F210": "Per touched file: PercentileSnapshotWriter.cs holds one top-level type (PercentileReadings is a nested private record) - not-applicable; BlockedCountSeriesBuilder, OverTimeFillTarget, BlockedCountSnapshotRecordingHandler, ProcessBehaviorSnapshotWriter, WithinSleSnapshotWriter, the four snapshot ports and four repositories, IWorkItemRepository, IFeatureRepository, WorkItemRepository and FeatureRepository each hold one top-level type - not-applicable; RepositoryLeakRatchetArchUnitTest one type - not-applicable; re-wired test files checked at the touch; new files one type each.",
+"F211": "No type in the Flow metrics Application namespace, except the two demo backfill handlers, calls a condition member.",
+"F22": "D-13 formal verification, per claim. No model for named-read equality: no shared state, multi-step protocol, concurrency or crash window is added; each named read is one call to the same protected member on the same scoped context, checked by adapter tests with a seeded generator and an in-memory oracle. No model for the no-caller law: it is a structural law over compiled IL, checked by the Mono.Cecil IL rule, and from S5 by the C# compiler plus a reflection check of member accessibility. No liveness claim: no scheduling, queue, retry or background work is added. No Quint, TLA+ or Agda checker is needed or run.",
+"F23": "D-14 pushes and gates: commits stay local per slice; one push after S5. Program.cs is edited at S5, which forces the full backend integration suite once before that push. Slice level runs the fast loop (Lighthouse.Backend/Test-Fast.ps1) plus the slice oracle and the slice adapter tests.",
+"F24": "Carriers and owners. Decision carrier: none new; every read decision stays in the owning repository class (Services/Implementation/Repositories, Modules/FlowMetrics/Adapters/Persistence). Effects: database reads through the scoped LighthouseAppContext held by RepositoryBase<T>; no new write, event or external call. Errors: the existing InvalidOperationException of SingleOrDefault on two matches and the unique-index refusal of the snapshot tables, unchanged; no new error type. Per-process state: none added; repositories stay scoped, one instance per scope through the forwards. Cross-layer algebra: domain layer unchanged (entities and transitions untouched); application layer states are the callers before and after the move, with the same success, null and exception outcomes; adapter layer gains named reads whose observations are rows, order, includes, tracking and single-or-none; infrastructure unchanged (no timeout, retry, replay or partial failure is introduced).",
+"F25": "Behaviour-free: same rows, order (including any order a caller composed on the query), loaded includes, tracked state, SingleOrDefault failure on two matches, and the same work done in the database (an Any, a Min or an OrderBy the caller put on the query stays in the database query). No route, DTO, status code, schema, migration, configuration key, copy, UI or frontend file changes; no new usage-data event.",
+"F26": "No input bound is added or changed: the authority states none, and the named reads take the same ids, owner types and dates the condition reads took, with no new range or validation.",
+"F27": "Frozen oracle support: RepositoryConditionCallRule and its fixtures are written at S1 and never edited by a later slice (an edit makes every earlier approval stale). A later slice that needs another fixture adds it in its own new file. Because the members leave IRepository<T> at S5, no oracle or support file may name a condition member in compiled C# (no call, no nameof, no method group on IRepository<T>, a role port or RepositoryBase<T>): the rule names the members and declaring types by full name through Mono.Cecil, and its fixtures demonstrate each way of calling (role port, generic interface, lambda, async method, GetRequiredService result, method group, concrete class) against test-owned mirror types the rule is parameterised with, so the support still compiles after S5. The real member matcher is witnessed by each oracle RED on the production callers.",
+"F28": "Ratchet lists only shrink (ADR-268): each slice oracle fails while a listed type still calls a condition member; an S05a list entry leaves in the commit that moves its file; the boundary list rows that name IRepository`1 for a type are edited in the slice whose move removes that edge (RefinementModuleBoundariesArchUnitTest for RefinementList at S2 if its only use was GetAllByPredicate).",
+"F29": "Test commands run from the checkout root as dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~<one term>\", one term per command, never a bare TestCategory=Integration. Architecture classes load a very large test host (about 13 GB): run one at a time as a background job per the long-command rule, then dotnet build-server shutdown. Default per-test budgets; no derogation requested.",
+"F3": "Outside the repository classes, no production type calls GetAllByPredicate, GetByPredicate or Exists(Expression) on a repository or a role port; it calls a named member whose public signature takes and returns no IQueryable, Expression or Func.",
+"F30": "Moves are separate from edits, per slice: one commit adds the named reads and their adapter tests, a second moves the callers (injected type and call names only), a third tidies. Test files the compile or a run shows re-wired are edited in the slice that breaks them, with the same assertions; a touched test file that holds several top-level types is split in a separate commit first.",
+"F31": "ReadModule and DependentsIn already read the compiled production assembly with Mono.Cecil; RepositoryConditionCallRule reads member references through the same module read instead of a second IL reader.",
+"F32": "Shape followed, not edited: one internal static rule class plus one oracle file per slice and a fixture per way of depending. It keys on table types; the condition rule keys on members, so it is a separate rule, not an extension.",
+"F33": "Sole owner of the condition members; every named read delegates to its protected GetAllByPredicate or GetByPredicate so the include shape keeps one owner. Extended at S5 (protected).",
+"F34": "The S05a list FilesThatCallGetAllByPredicate shrinks per slice and its source scan is deleted at S5; ApiTypesThatDependOnARepository is kept unchanged.",
+"F35": "S5 removes the three members from the interface; all production consumers have moved to named reads in S1 to S4 first.",
+"F36": "S5 makes the three members protected; the virtual dispatch to overrides is kept.",
+"F37": "Overrides become protected override at S5; its named reads call them inside the class.",
+"F38": "Override becomes protected override at S5.",
+"F39": "Moves its 11 condition calls to named reads on TeamRepository and PortfolioRepository at S5 (D-7).",
+"F4": "The three condition members are protected on RepositoryBase<T> and IRepository<T> declares none of them, so calling one outside a repository does not compile.",
+"F40": "The 17 production callers outside the repositories move to named reads, one consumer group per slice S1 to S4; same deployable, same commits.",
+"F41": "Ports gain members only; existing members and their consumers are unchanged. Test doubles that implement a port (found by compile) are migrated in the same slice.",
+"F42": "Producer and every consumer of the condition members and the role ports sit in the one Lighthouse.Backend deployable and change in the same commits; no persisted or wire data changes. The primary oracles and the compile cover them.",
+"F43": "dotnet test on Lighthouse.Backend.Tests: the RepositoryConditions architecture oracles read the compiled production assembly through IlDependencies.ReadModule(typeof(Team).Assembly) and reflection; the named reads are driven through their repository on LighthouseAppContext over SQLite in memory (ServicePortHarness or the existing repository test fixtures).",
+"F44": "Role ports IWorkItemRepository, IFeatureRepository, IWorkItemStateTransitionRepository, IFeatureStateTransitionRepository, IWorkItemBlockedTransitionRepository, IFeatureBlockedTransitionRepository and the four Flow metrics snapshot ports, implemented by the repository classes over LighthouseAppContext",
+"F45": "ConnectionHealthVerdictRepository, TeamRepository and PortfolioRepository as concrete classes for their single adapter or service consumers",
+"F46": "Application services, policies and controllers depend inward on role ports; repository classes implement them and depend on RepositoryBase<T> and LighthouseAppContext; only repository classes (RepositoryBase<T> subclasses) call a condition member; persistence adapters (UnitReader) hold repositories and call named reads only.",
+"F47": "A single named read (replacing GetByPredicate) meets two matching rows",
+"F48": "The same InvalidOperationException SingleOrDefault throws today, asserted by an adapter test that seeds two matches",
+"F49": "A second blocked-count snapshot for the same owner, owner type and day is inserted",
+"F5": "Every caller gets the same answers as before: same rows, order, loaded includes, single-or-none semantics where a single read was used, existence checks stay in the database, and the work stays in the database where the condition kept it there.",
+"F50": "The unique index on (OwnerId, OwnerType, RecordedAt) refuses the save, asserted by the S3 adapter test",
+"F51": "Result of a named read on its repository over a seeded set: rows, their order, loaded navigations, tracked state, null for no match, the exception for two matches on a single read, bool for an existence read, DateTime? for an earliest-closed read",
+"F52": "The SQL text sent and how many statements ran; that the work ran in the database rather than in memory is seen only through the out-of-order and duplicate cases and the provider parity tests",
+"F53": "Call sites found by RepositoryConditionCallRule in a set of types of the compiled assembly",
+"F54": "Calls through reflection, dynamic, raw SQL or direct LighthouseAppContext use; calls in other assemblies",
+"F55": "Accessibility of the three condition members on RepositoryBase<> and their presence on IRepository<>, by reflection",
+"F56": "Whether a subclass re-exposes a condition through a public wrapper with an Expression parameter (that is caught by the existing RepositoryConditionsAreExpressionsArchUnitTest and the named-read signature rule)",
+"F57": "Equal when, for every seeded set, they give the same rows in the same order (including any order the caller composed), the same loaded navigations and tracked state, the same null or exception for zero or two matches on a single read, and the same bool or minimum, computed in the database where the caller kept it there.",
+"F58": "Each named read equals the condition read it replaces over any seeded set of its entity: same rows, same order, same loaded navigations and tracked state, null for no match and the same InvalidOperationException for two matches on a single read.",
+"F59": "Entities of the read type seeded on SQLite in memory, with owner keys (team, portfolio, work item, feature, owner and owner type, day) drawn from a small pool so keys collide across owners",
+"F6": "The 17 production files that call a condition member, the role ports and repository classes that gain named reads, UnitReader, IRepository<T>, RepositoryBase<T>, Program.cs registrations, the S05a repository-leak ratchet list and source scan, and the tests the compile re-wires, as listed in the DESIGN record",
+"F60": "an empty table",
+"F61": "rows of another owner with the same day or state",
+"F62": "two rows matching a single read",
+"F63": "no property library in the test project: a halving loop written in the test removes rows while the failure holds (not executed at DESIGN)",
+"F64": "LINQ over the in-memory seed (or over LighthouseAppContext in parity tests) applying the same filter, never the repository member under test",
+"F65": "A named read written with FirstOrDefault, with Where over GetAll that bypasses the override includes, or without the caller ordering returns a different row set, order, navigation or no exception on two matches",
+"F66": "No type that is not a RepositoryBase<> subclass calls, callvirts or loads a function pointer to GetAllByPredicate, GetByPredicate or Exists(Expression) declared on IRepository<> or RepositoryBase<>; the slice oracle checks its consumer group, and from S5 the compiler checks every type.",
+"F67": "call on a role port variable",
+"F68": "call on IRepository<T>",
+"F69": "call inside a lambda",
+"F7": "Role ports stop extending IRepository<T> and IRepository<T> becomes internal (S05g feature B, story-6375-s05g-b-roles-without-irepository)",
+"F70": "call inside an async method",
+"F71": "call on a GetRequiredService result with no named variable",
+"F72": "method group (ldftn)",
+"F73": "call on a concrete repository class",
+"F74": "The ways of calling a member in IL are a closed set of instruction forms; one fixture per form plus the RED on the real production callers covers it.",
+"F75": "After S5 the three condition members are protected (IsFamily) on RepositoryBase<>, no public one remains, and IRepository<> declares none of them.",
+"F76": "GetAllByPredicate IsFamily",
+"F77": "GetByPredicate IsFamily",
+"F78": "Exists(Expression) IsFamily",
+"F79": "IRepository<> declares none of the three",
+"F8": "Any schema, migration, route, response, copy or UI change",
+"F80": "Three members and one interface: an exhaustive reflection check.",
+"F81": "The between-two-days read of IBlockedCountSnapshotRepository returns only the given owner and owner type snapshots within the two days, ordered in the database by RecordedAt then Id ascending.",
+"F82": "rows inserted out of day order come back in day order",
+"F83": "rows of another owner and of another owner type on the same days are absent",
+"F84": "days outside the window are absent",
+"F85": "a second row for the same owner and day is refused by the unique index",
+"F86": "The ordering observation needs only the out-of-order, foreign-owner and duplicate cases; broad equality is the refinement law; the expected order is built from the seeded days, not from the repository.",
+"F87": "The earliest-closed reads return the minimum ClosedDate of a team work items, or of a portfolio features, computed as MIN in the database, null when none is closed, ignoring items of another team or portfolio.",
+"F88": "no closed item gives null",
+"F89": "items of another team or portfolio are excluded",
+"F9": "The Work Items module (work item service and the two blocked-transition handlers) reads its work items, features and transitions through named repository members; the shared IL call rule and its fixtures exist",
+"F90": "minimum equals Min computed in memory over the seed",
+"F91": "A minimum over a filtered set has three distinguishing cases; the seed-based in-memory Min is the independent oracle.",
+"F92": "Each demo-backfill existence read is answered by Any in the database: it returns true when two or more snapshots match and never throws.",
+"F93": "no matching snapshot gives false",
+"F94": "one matching snapshot gives true",
+"F95": "two matching snapshots give true without an exception",
+"F96": "The only plausible wrong implementation is a SingleOrDefault lookup, which the two-match case separates.",
+"F97": "No caller composes anything on the IQueryable a condition member returns, so a materialised list is always equivalent.",
+"F98": "Law scope: the IQueryable carrier lets a caller push an OrderBy, Select-then-Min or Any into the database; replacing the carrier with a list is equivalent only where the caller materialised at once. Six call sites compose; their named reads carry that work into the database query.",
+"F99": "BlockedCountSeriesBuilder.cs line 24 orders the query by RecordedAt in the database before ToDictionary; OverTimeFillTarget lines 65 and 92 Select then Min in the database; the demo backfill handlers call Any on it."
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+}
+],
+"scope_in": [
+"F6"
+],
+"scope_out": [
+"F7",
+"F8"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F9",
+"promises": [
+"P1",
+"P3"
+]
+},
+{
+"id": "S2",
+"observation": "F10",
+"promises": [
+"P1",
+"P3"
+]
+},
+{
+"id": "S3",
+"observation": "F11",
+"promises": [
+"P1",
+"P3"
+]
+},
+{
+"id": "S4",
+"observation": "F12",
+"promises": [
+"P1",
+"P3"
+]
+},
+{
+"id": "S5",
+"observation": "F13",
+"promises": [
+"P1",
+"P2",
+"P3"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6375-s05g-getallbypredicate-protected",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "L",
+"value": "F2"
+}
+}

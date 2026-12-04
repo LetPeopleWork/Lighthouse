@@ -470,6 +470,14 @@ Engineering choices taken as recommended and reversible (each in the decision ta
 D-5 declared members per port, D-7 `UnitReader` on the concrete repositories, D-8 `IUnitReader` counts, D-9 Forecasting readers stay, D-12 new ADR-290,
 D-14 two pushes.
 
+## Wave: DELIVER / [REF] Maintainer decisions at DELIVER start (2026-12-04)
+
+- **Rigor profile: as proposed.** A1 and B5 `thorough` (crafter, acceptance designer, architect on `opus`; reviewers on `sonnet`);
+  A2 to A4 and B1 to B4 `standard` (`sonnet` / `haiku`). EXAMINE uses the reviewer model of the feature's strictest slice.
+- **OQ-1: no child Story for feature B.** Both nwdes features run under Story #6375; #6375 stays Active until B ships.
+- **UI sketch review: N/A**, no slice changes anything a user sees (frontend change: none).
+- AFK options carried over from 2026-12-02: refactor + review + mutation per slice, push per slice, conflict-free rebase allowed.
+
 ## Wave: DESIGN / [REF] Architecture summary (for the maintainer)
 
 **1. The feature's shape in hexagonal terms.**

@@ -1,0 +1,5372 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
+     this stylesheet; the nwave_ai page builder takes the same stack from
+     manifest.json. Both carriers are pinned by tests. */
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
+   so the chips stay aligned regardless of name length --- */
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
+   and the full row is a click away instead of a table to search */
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
+
+<h1>Architecture brief: story-6375-s05g-getallbypredicate-protected</h1>
+
+<h2>Paradigm</h2>
+
+<p>object_oriented</p>
+
+<h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Paradigm object_oriented, ports and adapters. Role ports (interfaces in Services/Interfaces/Repositories and Modules/FlowMetrics/Application) are driven ports; repository classes deriving RepositoryBase&lt;T&gt; are the driven adapters and own every query on their table. A named read is a data-access question and lives on the repository of the entity it returns; no decision moves into an application service.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4, S5</p>
+
+<h4>D2</h4>
+
+<pre><code>D-1 split: this nwdes feature (A) ends when no caller outside a repository asks for a condition and the three condition members are protected on RepositoryBase&lt;T&gt;. Role ports stop extending IRepository&lt;T&gt; and IRepository&lt;T&gt; becomes internal in the separate feature story-6375-s05g-b-roles-without-irepository, which depends on A; A needs nothing from it.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4, S5</p>
+
+<h4>D3</h4>
+
+<pre><code>D-2 named read: a public method on the owning repository, declared on its role port, that calls the protected condition member inside the class, so an override (FeatureRepository, WorkItemRepository) and its includes answer. It returns what the caller used: a materialised IReadOnlyList&lt;T&gt;, T? (keeps SingleOrDefault where GetByPredicate was used), bool or a scalar. Its public signature takes and returns no IQueryable, Expression, Func or Action. Whatever the caller chained on the query stays in the database: the ordering of BlockedCountSeriesBuilder (RecordedAt then Id ascending), the Select-then-Min of the two OverTimeFillTarget reads, and the Any of the demo backfill existence reads. Names come from the owner words, chosen by the crafter at the call site. Existing named reads are reused after checking includes, order and tracking: IWorkItemRepository.ItemsOfTeam, IFeatureRepository.FeaturesWithReferenceIds, IFeatureBlockedTransitionRepository.GetOpenSpell, the snapshot GetSeries and GetLatestAtOrBefore. Rejected: a Specification or query object (brings Expression back to the port); one read per call site without reuse (duplicates ItemsOfTeam).
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4, S5</p>
+
+<h4>D4</h4>
+
+<pre><code>D-3 end state: GetAllByPredicate, GetByPredicate and Exists(Expression) are removed from IRepository&lt;T&gt; and are protected on RepositoryBase&lt;T&gt;; the two FeatureRepository overrides and the WorkItemRepository override become protected override. Guarantee ceiling: protected is enforced by the C# compiler for every type that does not derive from RepositoryBase&lt;T&gt;, in the same assembly; that is the one compile-enforced law of this feature. Rejected: deleting the members (the repositories use them); leaving GetByPredicate public (a second door to the table).
+</code></pre>
+<p>Governed slices: S5</p>
+
+<h4>D5</h4>
+
+<pre><code>D-6 ratchet shape: one shared IL rule, RepositoryConditionCallRule (test support, written at S1 and never edited after), finds a call, callvirt or ldftn whose operand is GetAllByPredicate, GetByPredicate or Exists(Expression) declared on IRepository&lt;&gt; or RepositoryBase&lt;&gt;, in any type that is not a RepositoryBase&lt;&gt; subclass; it reads the compiled assembly through the existing IlDependencies.ReadModule. Each slice has its own oracle file that runs the rule over that slice types and asserts none. The S05a source scan FilesThatCallGetAllByPredicate loses its entries in the slice that moves each file (9 to 8 at S1, 4 at S2, 2 at S3, 0 at S4) and is deleted with its scan tests and helpers at S5, because the compiler enforces the law from then on. ApiTypesThatDependOnARepository stays. The S1 to S4 oracles stay as approved history and are named removal candidates at the Epic wrap-up.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4, S5</p>
+
+<h4>D6</h4>
+
+<pre><code>D-7 UnitReader reads teams and portfolios through named public reads on TeamRepository and PortfolioRepository, taken as the concrete classes (no ITeamRepository: an interface with one caller). Program.cs registers both classes by type and forwards IRepository&lt;Team&gt;, IRepository&lt;Portfolio&gt; and IPortfolioRepository to the same scoped instance, the pattern used for ConnectionHealthVerdictRepository at Program.cs:1289. UnitStore is unchanged. Rejected: plain LighthouseAppContext queries in the adapter (copies the include shape, two owners).
+</code></pre>
+<p>Governed slices: S5</p>
+
+<h4>D7</h4>
+
+<pre><code>D-10 improve the tests you touch: a touched unit-test class mocks the named read on the narrowed role port instead of a condition member; a touched HostUsersStillToMove row moves down to the service port (ServicePortHarness) or unit level in the same commit. Repository tests that call a condition member directly (RepositoryBaseTest, FeatureRepositoryTest, the container parity tests, RepositoryConditionLookupOnBothProvidersTests) become tests of the named reads, plus one test-owned RepositoryBase subclass exposing the protected member where the base behaviour itself is the subject. Parity and adapter tests use LINQ over the seeded set or over LighthouseAppContext as the independent oracle, never the repository member under test.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4, S5</p>
+
+<h4>D8</h4>
+
+<pre><code>D-12 ADR: ADR-290 (docs/product/architecture/adr-290-persistence-is-reached-by-role-and-the-generic-repository-is-an-adapter-detail.md) is confirmed Proposed by this design; it states the rule (condition members protected, ports declare what they use, the generic interface is a persistence detail) and moves to Accepted with ADR-163 (Proposed to Accepted, one line pointing to ADR-290) at the finalize of feature B, with the maintainer yes. Feature A edits ARCHITECTURE.md section 6 and ADR-270 at S5 (condition members protected; the GetAllByPredicate allow-list sentence goes).
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4, S5</p>
+
+<h4>D9</h4>
+
+<pre><code>D-13 formal verification, per claim. No model for named-read equality: no shared state, multi-step protocol, concurrency or crash window is added; each named read is one call to the same protected member on the same scoped context, checked by adapter tests with a seeded generator and an in-memory oracle. No model for the no-caller law: it is a structural law over compiled IL, checked by the Mono.Cecil IL rule, and from S5 by the C# compiler plus a reflection check of member accessibility. No liveness claim: no scheduling, queue, retry or background work is added. No Quint, TLA+ or Agda checker is needed or run.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4, S5</p>
+
+<h4>D10</h4>
+
+<pre><code>D-14 pushes and gates: commits stay local per slice; one push after S5. Program.cs is edited at S5, which forces the full backend integration suite once before that push. Slice level runs the fast loop (Lighthouse.Backend/Test-Fast.ps1) plus the slice oracle and the slice adapter tests.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4, S5</p>
+
+<h4>D11</h4>
+
+<pre><code>Carriers and owners. Decision carrier: none new; every read decision stays in the owning repository class (Services/Implementation/Repositories, Modules/FlowMetrics/Adapters/Persistence). Effects: database reads through the scoped LighthouseAppContext held by RepositoryBase&lt;T&gt;; no new write, event or external call. Errors: the existing InvalidOperationException of SingleOrDefault on two matches and the unique-index refusal of the snapshot tables, unchanged; no new error type. Per-process state: none added; repositories stay scoped, one instance per scope through the forwards. Cross-layer algebra: domain layer unchanged (entities and transitions untouched); application layer states are the callers before and after the move, with the same success, null and exception outcomes; adapter layer gains named reads whose observations are rows, order, includes, tracking and single-or-none; infrastructure unchanged (no timeout, retry, replay or partial failure is introduced).
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4, S5</p>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>Behaviour-free: same rows, order (including any order a caller composed on the query), loaded includes, tracked state, SingleOrDefault failure on two matches, and the same work done in the database (an Any, a Min or an OrderBy the caller put on the query stays in the database query). No route, DTO, status code, schema, migration, configuration key, copy, UI or frontend file changes; no new usage-data event.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4, S5</p>
+
+<h4>K2</h4>
+
+<pre><code>No input bound is added or changed: the authority states none, and the named reads take the same ids, owner types and dates the condition reads took, with no new range or validation.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4, S5</p>
+
+<h4>K3</h4>
+
+<pre><code>Frozen oracle support: RepositoryConditionCallRule and its fixtures are written at S1 and never edited by a later slice (an edit makes every earlier approval stale). A later slice that needs another fixture adds it in its own new file. Because the members leave IRepository&lt;T&gt; at S5, no oracle or support file may name a condition member in compiled C# (no call, no nameof, no method group on IRepository&lt;T&gt;, a role port or RepositoryBase&lt;T&gt;): the rule names the members and declaring types by full name through Mono.Cecil, and its fixtures demonstrate each way of calling (role port, generic interface, lambda, async method, GetRequiredService result, method group, concrete class) against test-owned mirror types the rule is parameterised with, so the support still compiles after S5. The real member matcher is witnessed by each oracle RED on the production callers.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4, S5</p>
+
+<h4>K4</h4>
+
+<pre><code>Ratchet lists only shrink (ADR-268): each slice oracle fails while a listed type still calls a condition member; an S05a list entry leaves in the commit that moves its file; the boundary list rows that name IRepository`1 for a type are edited in the slice whose move removes that edge (RefinementModuleBoundariesArchUnitTest for RefinementList at S2 if its only use was GetAllByPredicate).
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4, S5</p>
+
+<h4>K5</h4>
+
+<pre><code>Test commands run from the checkout root as dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~&lt;one term&gt;&quot;, one term per command, never a bare TestCategory=Integration. Architecture classes load a very large test host (about 13 GB): run one at a time as a background job per the long-command rule, then dotnet build-server shutdown. Default per-test budgets; no derogation requested.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4, S5</p>
+
+<h4>K6</h4>
+
+<pre><code>Moves are separate from edits, per slice: one commit adds the named reads and their adapter tests, a second moves the callers (injected type and call names only), a third tidies. Test files the compile or a run shows re-wired are edited in the slice that breaks them, with the same assertions; a touched test file that holds several top-level types is split in a separate commit first.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4, S5</p>
+
+<h3>Reuse</h3>
+
+<p>IlDependencies</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs:30</p>
+
+<p>Reuse</p>
+
+<pre><code>ReadModule and DependentsIn already read the compiled production assembly with Mono.Cecil; RepositoryConditionCallRule reads member references through the same module read instead of a second IL reader.
+</code></pre>
+
+<p>SmallTablePortsRule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs:15</p>
+
+<p>Reuse</p>
+
+<pre><code>Shape followed, not edited: one internal static rule class plus one oracle file per slice and a fixture per way of depending. It keys on table types; the condition rule keys on members, so it is a separate rule, not an extension.
+</code></pre>
+
+<p>RepositoryBase</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RepositoryBase.cs:61</p>
+
+<p>Extend</p>
+
+<pre><code>Sole owner of the condition members; every named read delegates to its protected GetAllByPredicate or GetByPredicate so the include shape keeps one owner. Extended at S5 (protected).
+</code></pre>
+
+<p>RepositoryLeakRatchetArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:33</p>
+
+<p>Extend</p>
+
+<pre><code>The S05a list FilesThatCallGetAllByPredicate shrinks per slice and its source scan is deleted at S5; ApiTypesThatDependOnARepository is kept unchanged.
+</code></pre>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>Condition members GetAllByPredicate, GetByPredicate, Exists(Expression) of IRepository&lt;T&gt; and RepositoryBase&lt;T&gt;</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IRepository.cs:16</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>S5 removes the three members from the interface; all production consumers have moved to named reads in S1 to S4 first.
+</code></pre>
+
+<p>Condition members GetAllByPredicate, GetByPredicate, Exists(Expression) of IRepository&lt;T&gt; and RepositoryBase&lt;T&gt;</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RepositoryBase.cs:56</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>S5 makes the three members protected; the virtual dispatch to overrides is kept.
+</code></pre>
+
+<p>Condition members GetAllByPredicate, GetByPredicate, Exists(Expression) of IRepository&lt;T&gt; and RepositoryBase&lt;T&gt;</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:41</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Overrides become protected override at S5; its named reads call them inside the class.
+</code></pre>
+
+<p>Condition members GetAllByPredicate, GetByPredicate, Exists(Expression) of IRepository&lt;T&gt; and RepositoryBase&lt;T&gt;</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemRepository.cs:18</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Override becomes protected override at S5.
+</code></pre>
+
+<p>Condition members GetAllByPredicate, GetByPredicate, Exists(Expression) of IRepository&lt;T&gt; and RepositoryBase&lt;T&gt;</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:8</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Moves its 11 condition calls to named reads on TeamRepository and PortfolioRepository at S5 (D-7).
+</code></pre>
+
+<p>Condition members GetAllByPredicate, GetByPredicate, Exists(Expression) of IRepository&lt;T&gt; and RepositoryBase&lt;T&gt;</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:164</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>The 17 production callers outside the repositories move to named reads, one consumer group per slice S1 to S4; same deployable, same commits.
+</code></pre>
+
+<p>Role ports gaining named reads (IWorkItemRepository, IFeatureRepository, transition ports, snapshot ports)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs:22</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Ports gain members only; existing members and their consumers are unchanged. Test doubles that implement a port (found by compile) are migrated in the same slice.
+</code></pre>
+
+<h3>Not applicable</h3>
+
+<p>contract_tests</p>
+
+<pre><code>Producer and every consumer of the condition members and the role ports sit in the one Lighthouse.Backend deployable and change in the same commits; no persisted or wire data changes. The primary oracles and the compile cover them.
+</code></pre>
+
+<h3>Boundaries</h3>
+
+<pre><code>dotnet test on Lighthouse.Backend.Tests: the RepositoryConditions architecture oracles read the compiled production assembly through IlDependencies.ReadModule(typeof(Team).Assembly) and reflection; the named reads are driven through their repository on LighthouseAppContext over SQLite in memory (ServicePortHarness or the existing repository test fixtures).
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>Role ports IWorkItemRepository, IFeatureRepository, IWorkItemStateTransitionRepository, IFeatureStateTransitionRepository, IWorkItemBlockedTransitionRepository, IFeatureBlockedTransitionRepository and the four Flow metrics snapshot ports, implemented by the repository classes over LighthouseAppContext
+</code></pre>
+
+<pre><code>ConnectionHealthVerdictRepository, TeamRepository and PortfolioRepository as concrete classes for their single adapter or service consumers
+</code></pre>
+
+<pre><code>Application services, policies and controllers depend inward on role ports; repository classes implement them and depend on RepositoryBase&lt;T&gt; and LighthouseAppContext; only repository classes (RepositoryBase&lt;T&gt; subclasses) call a condition member; persistence adapters (UnitReader) hold repositories and call named reads only.
+</code></pre>
+
+<h4>Failures</h4>
+
+<h5>B1</h5>
+
+<pre><code>A single named read (replacing GetByPredicate) meets two matching rows
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>The same InvalidOperationException SingleOrDefault throws today, asserted by an adapter test that seeds two matches
+</code></pre>
+
+<h5>B2</h5>
+
+<pre><code>A second blocked-count snapshot for the same owner, owner type and day is inserted
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>The unique index on (OwnerId, OwnerType, RecordedAt) refuses the save, asserted by the S3 adapter test
+</code></pre>
+
+<h3>Observations</h3>
+
+<pre><code>Result of a named read on its repository over a seeded set: rows, their order, loaded navigations, tracked state, null for no match, the exception for two matches on a single read, bool for an existence read, DateTime? for an earliest-closed read
+</code></pre>
+
+<p>IReadOnlyList&lt;T&gt;; T or null; bool; DateTime?; thrown InvalidOperationException</p>
+
+<pre><code>The SQL text sent and how many statements ran; that the work ran in the database rather than in memory is seen only through the out-of-order and duplicate cases and the provider parity tests
+</code></pre>
+
+<pre><code>Call sites found by RepositoryConditionCallRule in a set of types of the compiled assembly
+</code></pre>
+
+<p>IReadOnlyList&lt;string&gt; of offending type and member names</p>
+
+<pre><code>Calls through reflection, dynamic, raw SQL or direct LighthouseAppContext use; calls in other assemblies
+</code></pre>
+
+<pre><code>Accessibility of the three condition members on RepositoryBase&lt;&gt; and their presence on IRepository&lt;&gt;, by reflection
+</code></pre>
+
+<p>MethodInfo.IsFamily per member; list of IRepository&lt;&gt; members</p>
+
+<pre><code>Whether a subclass re-exposes a condition through a public wrapper with an Expression parameter (that is caught by the existing RepositoryConditionsAreExpressionsArchUnitTest and the named-read signature rule)
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>named read versus the condition read it replaces</p>
+
+<pre><code>Equal when, for every seeded set, they give the same rows in the same order (including any order the caller composed), the same loaded navigations and tracked state, the same null or exception for zero or two matches on a single read, and the same bool or minimum, computed in the database where the caller kept it there.
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>None.</p>
+
+<h3>Laws</h3>
+
+<h4>L1</h4>
+
+<pre><code>Each named read equals the condition read it replaces over any seeded set of its entity: same rows, same order, same loaded navigations and tracked state, null for no match and the same InvalidOperationException for two matches on a single read.
+</code></pre>
+
+<p>Refinement</p>
+
+<p>Adapter</p>
+
+<p>RepositoryBase</p>
+
+<h5>Treatment</h5>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>Entities of the read type seeded on SQLite in memory, with owner keys (team, portfolio, work item, feature, owner and owner type, day) drawn from a small pool so keys collide across owners
+</code></pre>
+
+<p>0 to 30 rows per test case</p>
+
+<p>seeded System.Random, seed printed on failure for replay</p>
+
+<h6>Must include</h6>
+
+<pre><code>an empty table
+</code></pre>
+
+<pre><code>rows of another owner with the same day or state
+</code></pre>
+
+<pre><code>two rows matching a single read
+</code></pre>
+
+<p>one level of navigations: the includes the override loads</p>
+
+<pre><code>no property library in the test project: a halving loop written in the test removes rows while the failure holds (not executed at DESIGN)
+</code></pre>
+
+<pre><code>LINQ over the in-memory seed (or over LighthouseAppContext in parity tests) applying the same filter, never the repository member under test
+</code></pre>
+
+<pre><code>A named read written with FirstOrDefault, with Where over GetAll that bypasses the override includes, or without the caller ordering returns a different row set, order, navigation or no exception on two matches
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs</p>
+
+<h4>L2</h4>
+
+<pre><code>No type that is not a RepositoryBase&lt;&gt; subclass calls, callvirts or loads a function pointer to GetAllByPredicate, GetByPredicate or Exists(Expression) declared on IRepository&lt;&gt; or RepositoryBase&lt;&gt;; the slice oracle checks its consumer group, and from S5 the compiler checks every type.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>RepositoryConditionCallRule</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>call on a role port variable
+</code></pre>
+
+<pre><code>call on IRepository&lt;T&gt;
+</code></pre>
+
+<pre><code>call inside a lambda
+</code></pre>
+
+<pre><code>call inside an async method
+</code></pre>
+
+<pre><code>call on a GetRequiredService result with no named variable
+</code></pre>
+
+<pre><code>method group (ldftn)
+</code></pre>
+
+<pre><code>call on a concrete repository class
+</code></pre>
+
+<pre><code>The ways of calling a member in IL are a closed set of instruction forms; one fixture per form plus the RED on the real production callers covers it.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallRule.cs</p>
+
+<h4>L3</h4>
+
+<pre><code>After S5 the three condition members are protected (IsFamily) on RepositoryBase&lt;&gt;, no public one remains, and IRepository&lt;&gt; declares none of them.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>RepositoryBase</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>GetAllByPredicate IsFamily
+</code></pre>
+
+<pre><code>GetByPredicate IsFamily
+</code></pre>
+
+<pre><code>Exists(Expression) IsFamily
+</code></pre>
+
+<pre><code>IRepository&lt;&gt; declares none of the three
+</code></pre>
+
+<pre><code>Three members and one interface: an exhaustive reflection check.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest.cs</p>
+
+<h4>L4</h4>
+
+<pre><code>The between-two-days read of IBlockedCountSnapshotRepository returns only the given owner and owner type snapshots within the two days, ordered in the database by RecordedAt then Id ascending.
+</code></pre>
+
+<p>Algebraic</p>
+
+<p>Adapter</p>
+
+<p>BlockedCountSnapshotRepository</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>rows inserted out of day order come back in day order
+</code></pre>
+
+<pre><code>rows of another owner and of another owner type on the same days are absent
+</code></pre>
+
+<pre><code>days outside the window are absent
+</code></pre>
+
+<pre><code>a second row for the same owner and day is refused by the unique index
+</code></pre>
+
+<pre><code>The ordering observation needs only the out-of-order, foreign-owner and duplicate cases; broad equality is the refinement law; the expected order is built from the seeded days, not from the repository.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs</p>
+
+<h4>L5</h4>
+
+<pre><code>The earliest-closed reads return the minimum ClosedDate of a team work items, or of a portfolio features, computed as MIN in the database, null when none is closed, ignoring items of another team or portfolio.
+</code></pre>
+
+<p>Algebraic</p>
+
+<p>Adapter</p>
+
+<p>WorkItemRepository</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>no closed item gives null
+</code></pre>
+
+<pre><code>items of another team or portfolio are excluded
+</code></pre>
+
+<pre><code>minimum equals Min computed in memory over the seed
+</code></pre>
+
+<pre><code>A minimum over a filtered set has three distinguishing cases; the seed-based in-memory Min is the independent oracle.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs</p>
+
+<h4>L6</h4>
+
+<pre><code>Each demo-backfill existence read is answered by Any in the database: it returns true when two or more snapshots match and never throws.
+</code></pre>
+
+<p>Algebraic</p>
+
+<p>Adapter</p>
+
+<p>BlockedCountSnapshotRepository</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>no matching snapshot gives false
+</code></pre>
+
+<pre><code>one matching snapshot gives true
+</code></pre>
+
+<pre><code>two matching snapshots give true without an exception
+</code></pre>
+
+<pre><code>The only plausible wrong implementation is a SingleOrDefault lookup, which the two-match case separates.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs</p>
+
+<h3>Refuted</h3>
+
+<pre><code>No caller composes anything on the IQueryable a condition member returns, so a materialised list is always equivalent.
+</code></pre>
+
+<pre><code>Law scope: the IQueryable carrier lets a caller push an OrderBy, Select-then-Min or Any into the database; replacing the carrier with a list is equivalent only where the caller materialised at once. Six call sites compose; their named reads carry that work into the database query.
+</code></pre>
+
+<pre><code>BlockedCountSeriesBuilder.cs line 24 orders the query by RecordedAt in the database before ToDictionary; OverTimeFillTarget lines 65 and 92 Select then Min in the database; the demo backfill handlers call Any on it.
+</code></pre>
+
+<h3>Claims</h3>
+
+<h4>C1</h4>
+
+<pre><code>After S5 no type outside a RepositoryBase&lt;T&gt; subclass can call GetAllByPredicate, GetByPredicate or Exists(Expression).
+</code></pre>
+
+<pre><code>A caller builds an ad-hoc condition against a table, so a query cannot change behind one repository and include or SingleOrDefault semantics drift per call site.
+</code></pre>
+
+<p>RepositoryBase</p>
+
+<pre><code>C# source of the Lighthouse.Backend assembly
+</code></pre>
+
+<p>protected modifier on RepositoryBase&lt;T&gt; members; members removed from IRepository&lt;T&gt;</p>
+
+<p>every production type and test type</p>
+
+<pre><code>dotnet build fails with CS0122 or CS1061 on an outside call; the S5 reflection oracle sees IsFamily and no interface member
+</code></pre>
+
+<pre><code>reflection; a subclass re-exposing a condition through a public wrapper (caught by RepositoryConditionsAreExpressionsArchUnitTest and the named-read signature rule); direct LighthouseAppContext queries in services (guarded by DbContextComesFromAScopeGuardTest, out of scope); raw SQL
+</code></pre>
+
+<h4>C2</h4>
+
+<pre><code>Every named read added by this feature has a public signature that takes and returns no IQueryable, Expression, Func or Action.
+</code></pre>
+
+<pre><code>A named read that returns IQueryable or takes an Expression reopens the ad-hoc condition through a new door.
+</code></pre>
+
+<p>RepositoryConditionCallRule</p>
+
+<pre><code>Public members of the role ports and repository classes
+</code></pre>
+
+<p>named read methods on the repository classes, declared on their ports</p>
+
+<p>application services, policies, controllers and UnitReader</p>
+
+<pre><code>The existing RepositoryConditionsAreExpressionsArchUnitTest and the reviewer read of each new signature
+</code></pre>
+
+<pre><code>A named read returning IEnumerable&lt;T&gt; lazily would still run in memory; signatures return IReadOnlyList&lt;T&gt;, T?, bool or a scalar by D-2
+</code></pre>
+
+<h3>States</h3>
+
+<p>Admitted</p>
+
+<pre><code>A named read on the owning repository that calls the protected condition member inside the class and returns a materialised result
+</code></pre>
+
+<p>RepositoryBase</p>
+
+<p>Excluded</p>
+
+<pre><code>A call to a condition member from a type that is not a RepositoryBase&lt;&gt; subclass: by the slice IL oracle in S1 to S4, by the compiler from S5
+</code></pre>
+
+<p>RepositoryConditionCallRule</p>
+
+<p>Excluded</p>
+
+<pre><code>A named read whose public signature carries IQueryable, Expression, Func or Action
+</code></pre>
+
+<p>RepositoryBase</p>
+
+<p>Unknown</p>
+
+<pre><code>Calls through reflection, dynamic or raw SQL, and direct LighthouseAppContext use by services: not observed by the IL rule or the compiler
+</code></pre>
+
+<p>solution-architect</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<pre><code>named reads replace every outside condition call; condition members protected
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Outside calls excluded by the protected modifier from S5 (compiler) and per consumer group by the IL rule before; checkers: C# compiler and the Mono.Cecil IL rule, no formal model (D-13).
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>named reads replace every outside condition call; condition members protected
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Every caller need has a constructible named read: each of the 33 call sites was read and mapped to a list, single, bool or minimum read on its owning repository, reusing ItemsOfTeam, FeaturesWithReferenceIds, GetOpenSpell, GetSeries and GetLatestAtOrBefore where they match.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>named reads replace every outside condition call; condition members protected
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Input caller -&gt; role port named read -&gt; repository class -&gt; protected member -&gt; LighthouseAppContext; each read is reached from the existing public routes and handlers of its caller, unchanged, and observed by the adapter tests and the existing caller tests.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>named reads replace every outside condition call; condition members protected
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: no scheduling, queue, retry or background work is added; each named read is one awaited or synchronous call to an existing repository member.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: a single read may return one row loosely. A named read is written with FirstOrDefault instead of SingleOrDefault (R-1).
+</code></pre>
+
+<pre><code>Same exception on two matches as GetByPredicate today
+</code></pre>
+
+<pre><code>none
+</code></pre>
+
+<pre><code>A duplicate silently hidden by FirstOrDefault
+</code></pre>
+
+<pre><code>Adapter test seeds two matches and asserts the exception; S1 runs on the thorough profile
+</code></pre>
+
+<p>crafter</p>
+
+<h4>Y2</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: a named read always passes through the override. A read calls Where on the context or on GetAll and loses FeatureRepository or WorkItemRepository includes or tracking (R-2).
+</code></pre>
+
+<pre><code>Loaded navigations and tracked state for later Save
+</code></pre>
+
+<pre><code>none
+</code></pre>
+
+<pre><code>A lazy-null navigation or an untracked entity where today it is tracked
+</code></pre>
+
+<pre><code>Adapter test asserts a navigation is loaded and the entity is tracked
+</code></pre>
+
+<p>crafter</p>
+
+<h4>Y3</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: callers materialise at once. A caller composed an ordering, a minimum or an existence test on the query (six sites).
+</code></pre>
+
+<pre><code>The same work done in the database: ORDER BY, MIN, EXISTS
+</code></pre>
+
+<pre><code>A materialised list where the caller already called ToList or AsEnumerable
+</code></pre>
+
+<pre><code>Loading a whole table to order, minimise or test existence in memory
+</code></pre>
+
+<pre><code>S3 and S4 adapter tests on out-of-order and duplicate rows; reviewer reads the read body
+</code></pre>
+
+<p>crafter</p>
+
+<h4>Y4</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: the lexical count found every caller. A call through GetRequiredService&lt;Port&gt;() or a method group was missed (R-10).
+</code></pre>
+
+<pre><code>No outside caller at S5
+</code></pre>
+
+<pre><code>A missed caller found at the S5 compile is moved in S5
+</code></pre>
+
+<pre><code>Making a member public again to compile
+</code></pre>
+
+<pre><code>The S5 compile is the exact check; IL fixtures cover the GetRequiredService and method-group forms
+</code></pre>
+
+<p>crafter</p>
+
+<h4>Y5</h4>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>The shared RepositoryConditionCallRule support frozen at S1: a defect in it hides offenders in every later slice.
+</code></pre>
+
+<pre><code>Each slice oracle RED on its real production callers
+</code></pre>
+
+<pre><code>A missing fixture form added in a new support file by the later slice
+</code></pre>
+
+<pre><code>Editing the S1 support after its approval
+</code></pre>
+
+<pre><code>Each oracle must observe RED on its listed types before any move; the S5 compile is an independent second axis
+</code></pre>
+
+<p>acceptance-designer</p>
+
+<h4>Y6</h4>
+
+<p>Bypass</p>
+
+<pre><code>Reflection, dynamic, raw SQL or a direct LighthouseAppContext query in a service reaches the table without a condition member.
+</code></pre>
+
+<pre><code>Repository consumers use named reads
+</code></pre>
+
+<pre><code>These paths exist outside this feature
+</code></pre>
+
+<pre><code>Reporting them as covered by the IL rule or the compiler
+</code></pre>
+
+<pre><code>DbContextComesFromAScopeGuardTest guards context use; no other guard; out of scope
+</code></pre>
+
+<p>solution-architect</p>
+
+<h4>Y7</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second stressor set, walkthrough over the finished design (not executed): the S5 member removal breaks test files that still mock or call a condition member, and the frozen S1 fixtures.
+</code></pre>
+
+<pre><code>All existing assertions unchanged
+</code></pre>
+
+<pre><code>Mechanical test re-wiring to named reads or a test-owned subclass in S5
+</code></pre>
+
+<pre><code>Editing S1 to S4 oracle or support bytes; weakening an assertion
+</code></pre>
+
+<pre><code>Constraint: oracle and support name condition members only through Mono.Cecil by full name and test-owned mirror types, so they compile after S5
+</code></pre>
+
+<p>acceptance-designer</p>
+
+<h4>Y8</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second stressor set, walkthrough: Program.cs registers TeamRepository and PortfolioRepository by type and forwards three interfaces; a wrong forward creates two instances and two units of work per scope.
+</code></pre>
+
+<pre><code>One scoped instance per repository class
+</code></pre>
+
+<pre><code>none
+</code></pre>
+
+<pre><code>Two FeatureRepository-style instances in one scope
+</code></pre>
+
+<pre><code>Forward pattern of Program.cs:1289; PortFixtureLifetimesTest follows the registration; full integration suite before the push
+</code></pre>
+
+<p>crafter</p>
+
+<h3>Architectural tests</h3>
+
+<p>None.</p>
+
+<h3>Contract tests</h3>
+
+<p>None.</p>
+
+<h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/WorkItemBlockedTransitionCaptureHandler.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/WorkItemBlockedTransitionCloseHandler.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemStateTransitionRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureStateTransitionRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemBlockedTransitionRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemStateTransitionRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureStateTransitionRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemBlockedTransitionRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Policies/WorkItemBlockedTransitionCaptureTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFetchDecisionTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ParentFromIssueLinks/Slice02ParentFromLinkSpecifications.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/FeatureRepositoryDoubles.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/CapturedWorkItemWrites.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/InstantsUnaffectedByZoneTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemStateTransitionRepositoryTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemBlockedTransitionRepositoryTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureStateTransitionRepositoryTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>Adapter test of the named reads of a repository that has no test class yet, with an in-memory oracle over the seed.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/WorkItemsAskTheirRepositoriesByNameArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~WorkItemsAskTheirRepositoriesByNameArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~WorkItemServiceTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~WorkItemBlockedTransitionCaptureTests&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~WorkItemRepositoryTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~FeatureRepositoryTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~WorkItemStateTransitionRepositoryTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~FeatureStateTransitionRepositoryTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~WorkItemBlockedTransitionRepositoryTests&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~RepositoryLeakRatchetArchUnitTest&quot;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallRule.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallFixtures.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~WorkItemsAskTheirRepositoriesByNameArchUnitTest&quot;
+</code></pre>
+
+<pre><code>RepositoryConditionCallRule lists no call from the Work Items Application types (WorkItemService and the two blocked-transition handlers); every fixture type is named by the rule. RED before: WorkItemService and both handlers are listed.
+</code></pre>
+
+<pre><code>Re-adding workItemRepository.GetAllByPredicate(...) to WorkItemService fails the scan naming it; replacing a named read with Where over GetAll is caught by the adapter tests (rows or includes differ).
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>WorkItemService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>WorkItemBlockedTransitionCaptureHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/WorkItemBlockedTransitionCaptureHandler.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>WorkItemBlockedTransitionCloseHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/WorkItemBlockedTransitionCloseHandler.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>IWorkItemRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>IFeatureRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>IWorkItemStateTransitionRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemStateTransitionRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>IFeatureStateTransitionRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureStateTransitionRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>IWorkItemBlockedTransitionRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemBlockedTransitionRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>WorkItemRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>FeatureRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>WorkItemStateTransitionRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemStateTransitionRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>FeatureStateTransitionRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureStateTransitionRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>WorkItemBlockedTransitionRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemBlockedTransitionRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>ItemsOfTeam</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs:22</p>
+
+<p>Reuse</p>
+
+<pre><code>IWorkItemRepository.ItemsOfTeam replaces WorkItemService line 164 when its includes, order and tracking match the GetAllByPredicate(TeamId) path; otherwise a new read is added beside it.
+</code></pre>
+
+<p>FeaturesWithReferenceIds</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:27</p>
+
+<p>Reuse</p>
+
+<pre><code>IFeatureRepository.FeaturesWithReferenceIds is reused for a Features-by-reference-id read only if its includes and order equal the override path; it is read whole in forecast order.
+</code></pre>
+
+<p>GetOpenSpell</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureBlockedTransitionRepository.cs:13</p>
+
+<p>Reuse</p>
+
+<pre><code>IFeatureBlockedTransitionRepository.GetOpenSpell is the model for the open-spell read the Work Items blocked-transition handlers need on IWorkItemBlockedTransitionRepository (same SingleOrDefault shape).
+</code></pre>
+
+<p>WorkItemServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>WorkItemBlockedTransitionCaptureTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Policies/WorkItemBlockedTransitionCaptureTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>WorkItemServiceFetchDecisionTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFetchDecisionTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>DefaultFeatureSizingTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>DefaultFeatureSizingOverrideStatesTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>ZeroDefaultFeatureSizeTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>FeatureHasNoChildWorkItemsYetTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>Slice02ParentFromLinkTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ParentFromIssueLinks/Slice02ParentFromLinkSpecifications.cs:33</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class; its repository mocks follow the named reads, assertions unchanged.
+</code></pre>
+
+<p>FeatureRepositoryDoubles</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/FeatureRepositoryDoubles.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>CapturedWorkItemWrites</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/CapturedWorkItemWrites.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>InstantsUnaffectedByZoneTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/InstantsUnaffectedByZoneTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>WorkItemRepositoryTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>FeatureRepositoryTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>WorkItemStateTransitionRepositoryTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemStateTransitionRepositoryTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>WorkItemBlockedTransitionRepositoryTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemBlockedTransitionRepositoryTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>FeatureStateTransitionRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureStateTransitionRepository.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No test class exists for this repository; the new adapter test owns the named-read checks, following WorkItemStateTransitionRepositoryTest.
+</code></pre>
+
+<p>FeatureStateTransitionRepositoryTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureStateTransitionRepositoryTest.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No test class exists for FeatureStateTransitionRepository; the new adapter test owns its named-read checks.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/WorkItemBlockedTransitionCaptureHandler.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Policies/WorkItemBlockedTransitionCloseHandler.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemStateTransitionRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureStateTransitionRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemBlockedTransitionRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemStateTransitionRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureStateTransitionRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemBlockedTransitionRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/Policies/WorkItemBlockedTransitionCaptureTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFetchDecisionTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DefaultFeatureSizingOverrideStatesTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ZeroDefaultFeatureSizeTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ParentFromIssueLinks/Slice02ParentFromLinkSpecifications.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/FeatureRepositoryDoubles.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/CapturedWorkItemWrites.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/InstantsUnaffectedByZoneTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemStateTransitionRepositoryTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemBlockedTransitionRepositoryTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureStateTransitionRepositoryTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New adapter test file.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Per touched file: WorkItemService.cs holds one top-level type (its eight records are nested private sync records) - not-applicable; the two handlers, five ports and five repository classes each hold one top-level type - not-applicable; RepositoryLeakRatchetArchUnitTest.cs holds one type (fixtures already in RepositoryLeakRatchetFixtures.cs) - not-applicable; each re-wired test file is checked by the crafter at the touch and split-now in its own commit only if it holds several top-level types; new files are one type each. No move and no existing oracle selected.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T4</h6>
+
+<pre><code>No type in the Work Items Application namespace calls a condition member; each fixture form (role port, generic interface, lambda, async method, GetRequiredService result, method group, concrete class) is detected.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/WorkItemsAskTheirRepositoriesByNameArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~WorkItemsAskTheirRepositoriesByNameArchUnitTest&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/RefinementList.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/ConnectionHealthVerdictRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RefinementModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementListTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ConnectionHealthVerdictRepositoryTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>Adapter test of the named reads of a repository that has no test class yet, with an in-memory oracle over the seed.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~FeaturesControllerTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~TeamMetricsControllerTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~PortfolioMetricsControllerTests&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~WriteBackTriggerServiceTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~RefinementListTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ConnectionHealthServiceTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ConnectionHealthVerdictRepositoryTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~BlockedCountSnapshotRepositoryTests&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~FeatureRepositoryTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~RefinementModuleBoundariesArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~RepositoryLeakRatchetArchUnitTest&quot;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallRule.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallFixtures.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest&quot;
+</code></pre>
+
+<pre><code>The rule over the six types lists no call. RED before: all six are listed.
+</code></pre>
+
+<pre><code>Re-adding a GetByPredicate call to ConnectionHealthService fails the oracle naming it.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>RefinementList</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/RefinementList.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>WriteBackTriggerService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>ConnectionHealthService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>FeaturesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>TeamMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>PortfolioMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>ConnectionHealthVerdictRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/ConnectionHealthVerdictRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>IBlockedCountSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>BlockedCountSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>IFeatureRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>FeatureRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>ItemsOfTeam</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs:22</p>
+
+<p>Reuse</p>
+
+<pre><code>RefinementList, WriteBackTriggerService and TeamMetricsController line 669 read a team work items then materialise; IWorkItemRepository.ItemsOfTeam is reused when includes, order and tracking match.
+</code></pre>
+
+<p>GetLatestAtOrBefore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:8</p>
+
+<p>Reuse</p>
+
+<pre><code>Checked first for the two metrics controllers; they need the snapshot of an owner at exactly a date (SingleOrDefault), so a new at-date read is added beside it unless the rows match.
+</code></pre>
+
+<p>RefinementModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RefinementModuleBoundariesArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>FeaturesControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>TeamMetricsControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>PortfolioMetricsControllerTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>WriteBackTriggerServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>RefinementListTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementListTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>ConnectionHealthServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthServiceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>BlockedCountSnapshotRepositoryTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>FeatureRepositoryTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>ConnectionHealthVerdictRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/ConnectionHealthVerdictRepository.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No test class exists for this repository; the new adapter test owns the verdict-by-connection read check.
+</code></pre>
+
+<p>ConnectionHealthVerdictRepositoryTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ConnectionHealthVerdictRepositoryTest.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No test class exists for ConnectionHealthVerdictRepository; the new adapter test owns the verdict-by-connection read check.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Refinement/Application/RefinementList.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/ConnectionHealthVerdictRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RefinementModuleBoundariesArchUnitTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementListTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/ConnectionHealth/ConnectionHealthServiceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ConnectionHealthVerdictRepositoryTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New adapter test file.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Per touched file: RefinementList, WriteBackTriggerService, ConnectionHealthService, the three controllers, ConnectionHealthVerdictRepository, IBlockedCountSnapshotRepository, BlockedCountSnapshotRepository, IFeatureRepository and FeatureRepository each hold one top-level type - not-applicable; RepositoryLeakRatchetArchUnitTest and RefinementModuleBoundariesArchUnitTest hold one type each - not-applicable; re-wired test files are checked at the touch; new files are one type each.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T5</h6>
+
+<pre><code>None of RefinementList, WriteBackTriggerService, ConnectionHealthService, FeaturesController, TeamMetricsController and PortfolioMetricsController calls a condition member.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/BlockedCountSeriesBuilder.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PercentileSnapshotWriter.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriter.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleSnapshotWriter.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedCountSeriesBuilderTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeFillTargetTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandlerTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileSnapshotWriterTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriterTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepositoryTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepositoryTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepositoryTests.cs</p>
+
+<p>Create</p>
+
+<pre><code>Adapter test of the named reads of a repository that has no test class yet, with an in-memory oracle over the seed.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~BlockedCountSnapshotRepositoryTests&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~PercentilesOverTimeSnapshotRepositoryTests&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ProcessBehaviorSnapshotRepositoryTests&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~WithinSleSnapshotRepositoryTests&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~WorkItemRepositoryTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~FeatureRepositoryTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~BlockedCountSeriesBuilderTests&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~OverTimeFillTargetTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~BlockedCountSnapshotRecordingHandlerTests&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~PercentileSnapshotWriterTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ProcessBehaviorSnapshotWriterTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~RepositoryLeakRatchetArchUnitTest&quot;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallRule.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallFixtures.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest&quot;
+</code></pre>
+
+<pre><code>The rule over Flow metrics Application minus the two demo handlers lists no call. RED before: BlockedCountSeriesBuilder, OverTimeFillTarget, BlockedCountSnapshotRecordingHandler and the three snapshot writers are listed. The between-two-days adapter test returns the seeded days of the one owner in ascending order and the unique index refuses a same-day duplicate; the earliest-closed reads equal the in-memory Min, null with no closed item.
+</code></pre>
+
+<pre><code>A GetByPredicate call in a snapshot writer fails the oracle; dropping the ORDER BY from the between-two-days read fails the adapter test on the out-of-order rows; a Min done in memory over a loaded list is a reviewer finding against the read body.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>BlockedCountSeriesBuilder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/BlockedCountSeriesBuilder.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>OverTimeFillTarget</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>BlockedCountSnapshotRecordingHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>PercentileSnapshotWriter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PercentileSnapshotWriter.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>ProcessBehaviorSnapshotWriter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriter.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>WithinSleSnapshotWriter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleSnapshotWriter.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>IBlockedCountSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>IPercentilesOverTimeSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>IProcessBehaviorSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>IWithinSleSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleSnapshotRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>BlockedCountSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>PercentilesOverTimeSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>ProcessBehaviorSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>WithinSleSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>IWorkItemRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>IFeatureRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>WorkItemRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>FeatureRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>GetSeries</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs:14</p>
+
+<p>Reuse</p>
+
+<pre><code>The series reads of the snapshot ports already exist; a writer or the series builder reuses them where rows and order match, and a find-by-owner-and-day or between-two-days read is added only where they do not.
+</code></pre>
+
+<p>BlockedCountSeriesBuilderTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedCountSeriesBuilderTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>OverTimeFillTargetTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeFillTargetTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>BlockedCountSnapshotRecordingHandlerTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandlerTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>PercentileSnapshotWriterTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileSnapshotWriterTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>ProcessBehaviorSnapshotWriterTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriterTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>BlockedCountSnapshotRepositoryTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>PercentilesOverTimeSnapshotRepositoryTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepositoryTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>ProcessBehaviorSnapshotRepositoryTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepositoryTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>WorkItemRepositoryTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>FeatureRepositoryTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>WithinSleSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepository.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No test class exists for this repository; the new adapter test follows BlockedCountSnapshotRepositoryTests.
+</code></pre>
+
+<p>WithinSleSnapshotRepositoryTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepositoryTests.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No test class exists for WithinSleSnapshotRepository; the new adapter test follows BlockedCountSnapshotRepositoryTests.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/BlockedCountSeriesBuilder.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/OverTimeFillTarget.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandler.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/PercentileSnapshotWriter.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriter.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/WithinSleSnapshotWriter.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleSnapshotRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/BlockedCountSeriesBuilderTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/OverTimeFillTargetTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/BlockedCountSnapshotRecordingHandlerTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/PercentileSnapshotWriterTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviorSnapshotWriterTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepositoryTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepositoryTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/WithinSleSnapshotRepositoryTests.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New adapter test file.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Per touched file: PercentileSnapshotWriter.cs holds one top-level type (PercentileReadings is a nested private record) - not-applicable; BlockedCountSeriesBuilder, OverTimeFillTarget, BlockedCountSnapshotRecordingHandler, ProcessBehaviorSnapshotWriter, WithinSleSnapshotWriter, the four snapshot ports and four repositories, IWorkItemRepository, IFeatureRepository, WorkItemRepository and FeatureRepository each hold one top-level type - not-applicable; RepositoryLeakRatchetArchUnitTest one type - not-applicable; re-wired test files checked at the touch; new files one type each.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T6</h6>
+
+<pre><code>No type in the Flow metrics Application namespace, except the two demo backfill handlers, calls a condition member.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S4</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandler.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandlerTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandlerTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepositoryTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepositoryTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~DemoBlockedHistoryBackfillHandlerTests&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~DemoPercentilesBackfillHandlerTests&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~BlockedCountSnapshotRepositoryTests&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~PercentilesOverTimeSnapshotRepositoryTests&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ProcessBehaviorSnapshotRepositoryTests&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~RepositoryLeakRatchetArchUnitTest&quot;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallRule.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallFixtures.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest&quot;
+</code></pre>
+
+<pre><code>The rule over the two handlers lists no call; the demo backfill tests stay green; each existence read returns true for two matching snapshots without an exception. RED before: both handlers are listed.
+</code></pre>
+
+<pre><code>Re-adding a condition call to either handler fails the oracle; an existence read written with SingleOrDefault throws on the two-match adapter case.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>DemoBlockedHistoryBackfillHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>DemoPercentilesBackfillHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandler.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>IBlockedCountSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>IPercentilesOverTimeSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>IProcessBehaviorSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>BlockedCountSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>PercentilesOverTimeSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>ProcessBehaviorSnapshotRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>IWorkItemBlockedTransitionRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemBlockedTransitionRepository.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>The open-spell read added at S1 for the Work Items handlers answers DemoBlockedHistoryBackfillHandler line 212 with the same SingleOrDefault shape; no new transition read.
+</code></pre>
+
+<p>GetLatestAtOrBefore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:8</p>
+
+<p>Reuse</p>
+
+<pre><code>Reused for a single snapshot read where its rows match; the existence reads stay a separate bool read answered by Any.
+</code></pre>
+
+<p>DemoBlockedHistoryBackfillHandlerTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandlerTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>DemoPercentilesBackfillHandlerTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandlerTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>BlockedCountSnapshotRepositoryTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>PercentilesOverTimeSnapshotRepositoryTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepositoryTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>ProcessBehaviorSnapshotRepositoryTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepositoryTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandler.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandlerTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandlerTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/PercentilesOverTimeSnapshotRepositoryTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepositoryTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Per touched file: the two demo handlers, three snapshot ports and three repositories each hold one top-level type - not-applicable; RepositoryLeakRatchetArchUnitTest one type - not-applicable; re-wired test files checked at the touch.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T1</h6>
+
+<pre><code>Neither DemoBlockedHistoryBackfillHandler nor DemoPercentilesBackfillHandler calls a condition member.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S5</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RepositoryBase.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/TeamRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Gains named reads or moves its condition calls to named reads; behaviour unchanged.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/RepositoryBaseTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/TeamRepositoryTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioRepositoryTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitReaderTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortFixtureLifetimesTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TeamMetricsReadsParityOnBothProvidersTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PortfolioMetricsReadsParityOnBothProvidersTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/WorkTrackingSystemConnectionUsageTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementViewQueryTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SizingLogCommandsTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceSnapshotTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Background/OverTimeHistoryFillerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandlerTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandlerTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepositoryTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/FasterUpdatesAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFeatureTransitionIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/Slice08BlockedDrilldownSpecifications.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OnlyFeaturesAsParentCandidates/ParentPlacementAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/WorkItemDomainEventsGoldTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTransitionSyncIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTransitionFallbackIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceCsvStateEnteredSeamIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyVerdictIdentityTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DemoDataStateEnteredSeamIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/OAuth/OAuthCredentialConcurrentLoadTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/CumulativeStateTimeReadApiIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Test re-wired to the named read (mock or seeding) with unchanged assertions, or adapter test of a new named read with an in-memory oracle.
+</code></pre>
+
+<p>ARCHITECTURE.md</p>
+
+<p>Extend</p>
+
+<pre><code>Prose: the condition members are protected on RepositoryBase&lt;T&gt;; the GetAllByPredicate allow-list sentence goes (verified by review, no test pins the wording).
+</code></pre>
+
+<p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md</p>
+
+<p>Extend</p>
+
+<pre><code>Prose: the condition members are protected on RepositoryBase&lt;T&gt;; the GetAllByPredicate allow-list sentence goes (verified by review, no test pins the wording).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~RepositoryConditionsAreExpressionsArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~RepositoryBaseTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~FeatureRepositoryTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~WorkItemRepositoryTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~TeamRepositoryTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~PortfolioRepositoryTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~UnitReaderTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~PortFixtureLifetimesTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~RepositoryLeakRatchetArchUnitTest&quot;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallRule.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/RepositoryConditionCallFixtures.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest&quot;
+</code></pre>
+
+<pre><code>RepositoryBase&lt;&gt; members are IsFamily, IRepository&lt;&gt; declares none, the assembly-wide scan is empty, and dotnet build of the production project succeeds; UnitReader answers as before (UnitReaderTest green). RED before: the members are public on both types and UnitReader is listed.
+</code></pre>
+
+<pre><code>Making GetByPredicate public again or declaring it on IRepository&lt;T&gt; fails the oracle; UnitReader calling teams.GetAllByPredicate fails the build.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>IRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>RepositoryBase</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RepositoryBase.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>FeatureRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>WorkItemRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>TeamRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/TeamRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>PortfolioRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>UnitReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>Program</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this read or call site; extended in place, no new type.
+</code></pre>
+
+<p>RepositoryBaseTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/RepositoryBaseTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>FeatureRepositoryTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>WorkItemRepositoryTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>TeamRepositoryTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/TeamRepositoryTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>PortfolioRepositoryTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioRepositoryTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>UnitReaderTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitReaderTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>PortFixtureLifetimesTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortFixtureLifetimesTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>RepositoryConditionLookupOnBothProvidersTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>TeamMetricsReadsParityOnBothProvidersTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TeamMetricsReadsParityOnBothProvidersTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>PortfolioMetricsReadsParityOnBothProvidersTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PortfolioMetricsReadsParityOnBothProvidersTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>ConnectionSaveServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveServiceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>WorkTrackingSystemConnectionUsageTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/WorkTrackingSystemConnectionUsageTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>WorkTrackingSystemConnectionControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionControllerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>RefinementViewQueryTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementViewQueryTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>SizingLogCommandsTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SizingLogCommandsTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>TeamMetricsServiceSnapshotTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceSnapshotTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>OverTimeHistoryFillerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Background/OverTimeHistoryFillerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>PercentilesOverTimeRecordingHandlerTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandlerTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>ProcessBehaviorRecordingHandlerTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandlerTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>ProcessBehaviorSnapshotRepositoryTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepositoryTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>FasterUpdatesAcceptanceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/FasterUpdatesAcceptanceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>WorkItemServiceFeatureTransitionIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFeatureTransitionIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>Slice08BlockedDrilldownTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/Slice08BlockedDrilldownSpecifications.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class; its condition-member call follows a named read or the context, assertions unchanged.
+</code></pre>
+
+<p>ParentPlacementAcceptanceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OnlyFeaturesAsParentCandidates/ParentPlacementAcceptanceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>WorkItemDomainEventsGoldTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/WorkItemDomainEventsGoldTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>WorkItemServiceTransitionSyncIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTransitionSyncIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>WorkItemServiceTransitionFallbackIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTransitionFallbackIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>WorkItemServiceCsvStateEnteredSeamIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceCsvStateEnteredSeamIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>DependencyVerdictIdentityTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyVerdictIdentityTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>DemoDataStateEnteredSeamIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DemoDataStateEnteredSeamIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>OAuthCredentialConcurrentLoadTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/OAuth/OAuthCredentialConcurrentLoadTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>ReportsAcceptanceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAcceptanceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>CumulativeStateTimeReadApiIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/CumulativeStateTimeReadApiIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>UnitNumbersRecorder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>OneRefreshPerUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test class or test helper; re-wired to the named reads with unchanged assertions, no new test type.
+</code></pre>
+
+<p>GetAllByPredicate</p>
+
+<p>ARCHITECTURE.md:275</p>
+
+<p>Extend</p>
+
+<pre><code>Existing section 6 sentence on named reads is extended in place; no new document.
+</code></pre>
+
+<p>RepositoryBase</p>
+
+<p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:509</p>
+
+<p>Extend</p>
+
+<pre><code>Existing ADR-270 persistence line is extended in place; no new ADR section.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RepositoryBase.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/WorkItemRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/TeamRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Condition call or condition member replaced by a named read; callers keep the same answers.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/RepositoryBaseTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/TeamRepositoryTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioRepositoryTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitReaderTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortFixtureLifetimesTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TeamMetricsReadsParityOnBothProvidersTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PortfolioMetricsReadsParityOnBothProvidersTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/ConnectionSaveServiceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Connections/WorkTrackingSystemConnectionUsageTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/WorkTrackingSystemConnectionControllerTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/RefinementViewQueryTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Refinement/Application/SizingLogCommandsTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/TeamMetricsServiceSnapshotTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Background/OverTimeHistoryFillerTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/PercentilesOverTimeRecordingHandlerTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/Policies/ProcessBehaviorRecordingHandlerTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/ProcessBehaviorSnapshotRepositoryTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/FasterUpdatesAcceptanceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceFeatureTransitionIntegrationTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/Slice08BlockedDrilldownSpecifications.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OnlyFeaturesAsParentCandidates/ParentPlacementAcceptanceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/WorkItemDomainEventsGoldTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTransitionSyncIntegrationTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTransitionFallbackIntegrationTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceCsvStateEnteredSeamIntegrationTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyVerdictIdentityTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DemoDataStateEnteredSeamIntegrationTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/OAuth/OAuthCredentialConcurrentLoadTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAcceptanceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/CumulativeStateTimeReadApiIntegrationTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitNumbersRecorder.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Follows the named read; assertions unchanged.
+</code></pre>
+
+<p>documentation</p>
+
+<p>ARCHITECTURE.md:1</p>
+
+<p>Changed</p>
+
+<pre><code>Architecture prose follows the shipped end state.
+</code></pre>
+
+<p>documentation</p>
+
+<p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:1</p>
+
+<p>Changed</p>
+
+<pre><code>Architecture prose follows the shipped end state.
+</code></pre>
+
+<p>registration</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Program.cs:1273</p>
+
+<p>Changed</p>
+
+<pre><code>TeamRepository and PortfolioRepository registered by type; IRepository&lt;Team&gt;, IRepository&lt;Portfolio&gt; and IPortfolioRepository forwarded to the same scoped instance (D-7).
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Per touched file: IRepository.cs, RepositoryBase.cs, FeatureRepository.cs, WorkItemRepository.cs, TeamRepository.cs, PortfolioRepository.cs, UnitReader.cs and Program.cs each hold one top-level type - not-applicable; RepositoryLeakRatchetArchUnitTest holds one type and shrinks by deleting its source-scan half - not-applicable; re-wired test files checked at the touch and split-now in their own commit only if they hold several top-level types.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T2</h6>
+
+<pre><code>RepositoryBase&lt;&gt; has GetAllByPredicate, GetByPredicate and Exists(Expression) as protected (IsFamily) with no public one; IRepository&lt;&gt; declares none; the IL rule over the whole assembly finds no call outside RepositoryBase&lt;&gt; subclasses.
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest&quot;
+</code></pre>
+
+<h6>T3</h6>
+
+<pre><code>No repository class or port exposes a public member with a Func condition parameter (existing guard kept unweakened).
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditionsAreExpressionsArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~RepositoryConditionsAreExpressionsArchUnitTest&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h2>ADRs</h2>
+
+<p>None.</p>
+
+</body></html>
