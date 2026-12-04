@@ -141,7 +141,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             => WholeFeaturesWhere(f => f.Portfolios.Any(p => p.Id == portfolioId));
 
         private List<Feature> WholeFeaturesWhere(Expression<Func<Feature, bool>> predicate)
-            => featureOrdering.Order(GetFeatures().Where(predicate).AsEnumerable()).ToList();
+            => [.. GetAllByPredicate(predicate)];
 
         public IReadOnlyList<Feature> FeaturesOfPortfolio(int portfolioId)
             => ListRead(Context.Features.Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == portfolioId)));
@@ -190,11 +190,11 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 return [];
             }
 
-            return featureOrdering.Order(GetFeatures().Where(feature => referenceIds.Contains(feature.ReferenceId)).ToList()).ToList();
+            return WholeFeaturesWhere(feature => referenceIds.Contains(feature.ReferenceId));
         }
 
         public IReadOnlyList<Feature> FeaturesWithIds(IReadOnlyCollection<int> featureIds)
-            => GetAllByPredicate(feature => featureIds.Contains(feature.Id)).ToList();
+            => WholeFeaturesWhere(feature => featureIds.Contains(feature.Id));
 
         public Feature? FeatureWithReferenceId(string referenceId)
             => GetByPredicate(feature => feature.ReferenceId == referenceId);
