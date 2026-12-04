@@ -1,5 +1,6 @@
 ﻿﻿using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.EntityFrameworkCore;
 
@@ -81,6 +82,50 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 Context.Portfolios.Remove(itemToRemove);
             }
         }
+
+        public virtual IReadOnlyList<Portfolio> StoredOnConnection(int connectionId)
+            => [.. OnConnection(connectionId)
+                .AsNoTracking()
+                .Include(portfolio => portfolio.WorkTrackingSystemConnection.AdditionalFieldDefinitions)];
+
+        public virtual IReadOnlyList<UnitOwnedFields> OwnedFieldsOnConnection(int connectionId)
+            => [.. OnConnection(connectionId)
+                .OrderBy(portfolio => portfolio.Id)
+                .Select(portfolio => new
+                {
+                    portfolio.Name,
+                    portfolio.ParentSources,
+                    portfolio.OwnDependencyOverrideAdditionalFieldDefinitionId,
+                    portfolio.OwnSizeEstimateAdditionalFieldDefinitionId,
+                    portfolio.OwnFeatureOwnerAdditionalFieldDefinitionId,
+                    portfolio.OwnEstimationAdditionalFieldDefinitionId,
+                })
+                .AsEnumerable()
+                .Select(portfolio => new UnitOwnedFields(portfolio.Name, [
+                    .. portfolio.ParentSources?.AdditionalFieldIds() ?? [],
+                    portfolio.OwnDependencyOverrideAdditionalFieldDefinitionId,
+                    portfolio.OwnSizeEstimateAdditionalFieldDefinitionId,
+                    portfolio.OwnFeatureOwnerAdditionalFieldDefinitionId,
+                    portfolio.OwnEstimationAdditionalFieldDefinitionId,
+                ]))];
+
+        public virtual bool AnyOnConnection(int connectionId) => OnConnection(connectionId).Any();
+
+        public virtual IReadOnlyDictionary<int, int> CountsByConnection()
+            => GetAllByPredicate(_ => true)
+                .GroupBy(portfolio => portfolio.WorkTrackingSystemConnectionId)
+                .Select(group => new { ConnectionId = group.Key, Count = group.Count() })
+                .ToDictionary(entry => entry.ConnectionId, entry => entry.Count);
+
+        public virtual IReadOnlyList<UnitNameAndCutoff> NamesAndCutoffs()
+            => [.. GetAllByPredicate(_ => true)
+                .OrderBy(portfolio => portfolio.Id)
+                .Select(portfolio => new UnitNameAndCutoff(UnitId.ForPortfolio(portfolio.Id), portfolio.Name, portfolio.DoneItemsCutoffDays))];
+
+        public virtual IReadOnlyList<Portfolio> AllWithoutIncludes() => [.. GetAllByPredicate(_ => true)];
+
+        private IQueryable<Portfolio> OnConnection(int connectionId)
+            => GetAllByPredicate(portfolio => portfolio.WorkTrackingSystemConnectionId == connectionId);
 
         private IQueryable<Portfolio> PortfoliosWithoutForecasts()
         {

@@ -1,5 +1,6 @@
 ﻿using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Lighthouse.Backend.Services.Implementation.Repositories
@@ -51,5 +52,35 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 Context.Teams.Remove(teamToRemove);
             }
         }
+
+        public virtual IReadOnlyList<Team> StoredOnConnection(int connectionId)
+            => [.. OnConnection(connectionId)
+                .AsNoTracking()
+                .Include(team => team.WorkTrackingSystemConnection.AdditionalFieldDefinitions)];
+
+        public virtual IReadOnlyList<UnitOwnedFields> OwnedFieldsOnConnection(int connectionId)
+            => [.. OnConnection(connectionId)
+                .OrderBy(team => team.Id)
+                .Select(team => new { team.Name, team.ParentSources, team.OwnEstimationAdditionalFieldDefinitionId })
+                .AsEnumerable()
+                .Select(team => new UnitOwnedFields(team.Name, [.. team.ParentSources?.AdditionalFieldIds() ?? [], team.OwnEstimationAdditionalFieldDefinitionId]))];
+
+        public virtual bool AnyOnConnection(int connectionId) => OnConnection(connectionId).Any();
+
+        public virtual IReadOnlyDictionary<int, int> CountsByConnection()
+            => GetAllByPredicate(_ => true)
+                .GroupBy(team => team.WorkTrackingSystemConnectionId)
+                .Select(group => new { ConnectionId = group.Key, Count = group.Count() })
+                .ToDictionary(entry => entry.ConnectionId, entry => entry.Count);
+
+        public virtual IReadOnlyList<UnitNameAndCutoff> NamesAndCutoffs()
+            => [.. GetAllByPredicate(_ => true)
+                .OrderBy(team => team.Id)
+                .Select(team => new UnitNameAndCutoff(UnitId.ForTeam(team.Id), team.Name, team.DoneItemsCutoffDays))];
+
+        public virtual IReadOnlyList<Team> AllWithoutIncludes() => [.. GetAllByPredicate(_ => true)];
+
+        private IQueryable<Team> OnConnection(int connectionId)
+            => GetAllByPredicate(team => team.WorkTrackingSystemConnectionId == connectionId);
     }
 }
