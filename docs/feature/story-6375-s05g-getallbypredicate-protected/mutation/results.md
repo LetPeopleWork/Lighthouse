@@ -305,3 +305,50 @@ All predate the slice and sit on code the filtered classes do not reach or do no
 
 **A5 gate: met. 15 of 16 scoreable changed-line mutants killed in the recorded run (93.8 %); the one survivor is killed by the
 existing `ConnectionSaveServiceTest` once it is in the filter, so no test was added.**
+
+## Final (after the feature refactor)
+
+Run 2026-12-04 against `main` @ `546dab873`. The final refactor (410044fac, a23cd3603, b5544416c) changed three repository
+files after their slice runs, so only those were re-run. Scope: the lines `git diff 98caf2e7f 546dab873` changes in them,
+plus the feature's named reads. Scoreable = killed + timeout + survived + no coverage; ignored and compile-error mutants are
+left out, as Stryker does.
+
+Configs: `stryker.6375-a-final.backend.json` (first run, all three files, 53 mutants, 4 m 49 s) and
+`stryker.6375-a-final-kill.backend.json` (kill round, `WorkItemRepository` and `FeatureRepository` only, the new test class
+added to the filter, 45 mutants, 2 m 33 s).
+
+| file | scope (lines of the current file) | first run | after the kill round |
+| --- | --- | --- | --- |
+| `BlockedCountSnapshotRepository.cs` | `GetOnDate`, `GetBetween` (the removed `ThenBy` included), `HasSnapshotBefore` (22-39) | **100 %** (21 of 21) | not re-run, nothing to kill |
+| `WorkItemRepository.cs` | `GetAllByPredicate`, the four team-state reads that lost `ItemsWithTeam`, `ItemsOfTeam`, `EarliestClosedDateOfTeam`, `ItemsWithParent` (18-44) | 25.0 % (6 of 24; 18 had no coverage) | **100 %** (24 of 24) |
+| `FeatureRepository.cs` | `EarliestClosedDateOfPortfolio`, `EveryFeatureOfPortfolio`, `WholeFeaturesWhere`, `FeaturesWithReferenceIds`, `FeaturesWithIds`, `FeatureWithReferenceId` (56-59, 140-144, 186-200) | 66.7 % (6 of 9; 3 had no coverage) | **88.9 %** (8 of 9) |
+
+Total on the scope after the kill round: 53 of 54 scoreable (98.1 %). Gate (80 %): met on every file.
+
+### Closed by this pass
+
+The first run showed that no test in the filter reached five reads the refactor had rewritten. Two test files now pin them:
+
+- `WorkItemRepositoryTeamStateReadsTest` (new file): `DoneItemsOfTeam`, `DoingOrDoneItemsOfTeam`, `ToDoOrDoingItemsOfTeam` each read
+  only that team's items in exactly the states they name, with their team; `CountToDoOrDoingItemsOfTeam` counts 5 for a team
+  holding 2 to do, 3 doing and 5 done next to a second team with one of each (the sizes differ so a flipped team or state
+  comparison changes the count).
+- `FeatureRepositoryTest` (3 added rows): `FeaturesWithReferenceIds` reads only the asked reference ids in forecast order, and
+  nothing for an empty ask; `EveryFeatureOfPortfolio` reads only that Portfolio's Features in forecast order with their
+  Portfolios, and a Feature held by two Portfolios is read for each of them (kills `Any()` to `All()`).
+
+### Accepted survivor (equivalent)
+
+- `FeatureRepository.cs` line 189, block removal in `FeaturesWithReferenceIds`: without the early `return []` an empty
+  reference-id list falls through to `WholeFeaturesWhere(... referenceIds.Contains(...))`, which matches no row and returns the
+  same empty list. The guard saves a query; it changes no result.
+
+### Not mutated / not scored
+
+- `GetLatestAtOrBefore` (`BlockedCountSnapshotRepository.cs`, line 17), `RemoveAllOf`, and the rest of `FeatureRepository.cs`
+  and `WorkItemRepository.cs` are outside the changed lines and the named reads. Whole-file figures in the recorded runs:
+  Blocked 85.3 % first run (5 no-coverage mutants in `RemoveAllOf`), WorkItem 92.6 % after the kill round (2 no-coverage in
+  `RemoveWorkItemsForTeam`), Feature 26.0 % (53 no-coverage mutants in reads outside this filter's test classes,
+  for instance `ParentsOf` and the Feature list reads); not chased.
+- Compile-error mutants (`Order()` to `OrderDescending()`, `Count` to `Sum`, the `Any()` in `HasSnapshotBefore`) cannot run
+  and are not scored.
