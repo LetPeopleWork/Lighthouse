@@ -265,6 +265,9 @@ const RbacSettings: React.FC = () => {
 		return "No";
 	};
 
+	const awaitingFirstSystemAdmin =
+		status !== undefined && !status.hasSystemAdmin;
+
 	return (
 		<Box>
 			{error && <Alert severity="error">{error}</Alert>}
@@ -307,7 +310,14 @@ const RbacSettings: React.FC = () => {
 				</AccordionDetails>
 			</Accordion>
 
-			{status && !status.hasSystemAdmin && (
+			{awaitingFirstSystemAdmin && status.hasEmergencyAdminConfigured && (
+				<Alert severity="info" sx={{ mb: 2 }}>
+					System Admins come from the server configuration (Emergency Admins).
+					Grant System Admin to others below.
+				</Alert>
+			)}
+
+			{awaitingFirstSystemAdmin && !status.hasEmergencyAdminConfigured && (
 				<Box sx={{ mb: 2 }}>
 					<Alert severity="info" sx={{ mb: 1 }}>
 						No System Admin is assigned yet.

@@ -203,7 +203,11 @@ describe("RbacSettings", () => {
 		});
 	});
 
-	it("should allow first-admin bootstrap when no system admin exists", async () => {
+	it("should allow first-admin bootstrap when no system admin is stored and no emergency admin is configured", async () => {
+		mockRbacService.getStatus.mockResolvedValue({
+			...statusWithASystemAdmin,
+			hasSystemAdmin: false,
+		});
 		renderSubject();
 
 		const bootstrapButton = await screen.findByTestId("rbac-bootstrap-button");
