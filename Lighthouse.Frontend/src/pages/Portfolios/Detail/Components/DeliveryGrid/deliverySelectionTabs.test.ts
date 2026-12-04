@@ -153,6 +153,15 @@ describe("a rule the reader has only half typed", () => {
 		expect(isIncompleteRule(filledInRule({ operator: "   " }))).toBe(true);
 		expect(isIncompleteRule(filledInRule({ value: "   " }))).toBe(true);
 	});
+
+	it.each(["isempty", "isnotempty", "IsEmpty", "IsNotEmpty"])(
+		"counts as complete without a value when the operator is %s, which compares against nothing",
+		(operator) => {
+			expect(isIncompleteRule(filledInRule({ operator, value: "" }))).toBe(
+				false,
+			);
+		},
+	);
 });
 
 describe("what is wrong with the rules before the backend is asked to match them", () => {
@@ -168,6 +177,12 @@ describe("what is wrong with the rules before the backend is asked to match them
 
 	it("finds nothing wrong with rules that are all filled in", () => {
 		expect(ruleInputError([filledInRule()])).toBeNull();
+	});
+
+	it("finds nothing wrong with an is-not-empty rule that has no value", () => {
+		expect(
+			ruleInputError([filledInRule({ operator: "isnotempty", value: "" })]),
+		).toBeNull();
 	});
 });
 

@@ -1,3 +1,4 @@
+import { isRuleConditionComplete } from "../../../../../components/Common/DeliveryRuleBuilder/types";
 import type { IDelivery } from "../../../../../models/Delivery";
 import type { IDeliverySource } from "../../../../../models/Delivery/DeliverySource";
 import {
@@ -116,7 +117,7 @@ export const isStoredAs = (
 	(delivery.selectionMode as unknown as string) === DeliverySelectionMode[mode];
 
 export const isIncompleteRule = (rule: IWorkItemRuleCondition): boolean =>
-	!rule.fieldKey.trim() || !rule.operator.trim() || !rule.value.trim();
+	!isRuleConditionComplete(rule);
 
 /** What is wrong with the rules as typed, before anyone asks the backend to match them. */
 export const ruleInputError = (
