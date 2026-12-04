@@ -2400,6 +2400,15 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>No test class exists for ConnectionHealthVerdictRepository; the new adapter test owns the verdict-by-connection read check.
 </code></pre>
 
+<p>ItemsWithParent</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs:25</p>
+
+<p>Reuse</p>
+
+<pre><code>Named read added by S1 (implemented in WorkItemRepository.cs:42); FeaturesController line 125 reads work items by parent reference id through it, so S2 needs no new target for that read
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>target</p>

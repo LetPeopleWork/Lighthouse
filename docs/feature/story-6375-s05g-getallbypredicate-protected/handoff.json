@@ -107,7 +107,7 @@
 "C": 2,
 "D": 11,
 "E": 3,
-"F": 245,
+"F": 246,
 "K": 6,
 "L": 6,
 "P": 3,
@@ -1611,6 +1611,12 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ConnectionHealthVerdictRepositoryTest.cs:1",
 "reason": "F201",
 "symbol": "ConnectionHealthVerdictRepositoryTest"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs:25",
+"reason": "F246",
+"symbol": "ItemsWithParent"
 }
 ]
 },
@@ -3638,6 +3644,7 @@
 "F243": "Same rows, order, includes, single-or-none and in-database work as before",
 "F244": "Every caller gets the same answers as before",
 "F245": "Needs the named read to exist; adapter tests over a seeded context with a LINQ oracle are crafter targets, written with the named reads",
+"F246": "Named read added by S1 (implemented in WorkItemRepository.cs:42); FeaturesController line 125 reads work items by parent reference id through it, so S2 needs no new target for that read",
 "F25": "Behaviour-free: same rows, order (including any order a caller composed on the query), loaded includes, tracked state, SingleOrDefault failure on two matches, and the same work done in the database (an Any, a Min or an OrderBy the caller put on the query stays in the database query). No route, DTO, status code, schema, migration, configuration key, copy, UI or frontend file changes; no new usage-data event.",
 "F26": "No input bound is added or changed: the authority states none, and the named reads take the same ids, owner types and dates the condition reads took, with no new range or validation.",
 "F27": "Frozen oracle support: RepositoryConditionCallRule and its fixtures are written at S1 and never edited by a later slice (an edit makes every earlier approval stale). A later slice that needs another fixture adds it in its own new file. Because the members leave IRepository<T> at S5, no oracle or support file may name a condition member in compiled C# (no call, no nameof, no method group on IRepository<T>, a role port or RepositoryBase<T>): the rule names the members and declaring types by full name through Mono.Cecil, and its fixtures demonstrate each way of calling (role port, generic interface, lambda, async method, GetRequiredService result, method group, concrete class) against test-owned mirror types the rule is parameterised with, so the support still compiles after S5. The real member matcher is witnessed by each oracle RED on the production callers.",
