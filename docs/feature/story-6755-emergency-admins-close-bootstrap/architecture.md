@@ -120,6 +120,58 @@ None.
 
 None.
 
+### S3
+
+#### Targets
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Rbac\/RbacSettings\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Rbac\/RbacSettingsEmergencyAdminManages\.test\.tsx
+
+#### Verification
+
+```text
+pnpm --dir Lighthouse.Frontend exec cross-env TZ=Europe/Zurich vitest run --reporter=json src/pages/Settings/Rbac/RbacSettingsEmergencyAdminManages.test.tsx
+```
+
+#### Supports
+
+None.
+
+None.
+
+None.
+
+#### Public oracle
+
+```text
+Render the RBAC settings page with a status that has RBAC enabled, hasSystemAdmin false and hasEmergencyAdminConfigured true, and a users list with at least one user; then with hasEmergencyAdminConfigured false and hasSystemAdmin false.
+```
+
+```text
+Emergency admins configured, none stored: the users are loaded and listed in the users table with their Grant action, and the SSO Groups section and the Everyone signed in section are shown, next to the info line. None configured, none stored: users are not loaded, the users table has no rows, and the SSO Groups and Everyone signed in sections are hidden, as today.
+```
+
+```text
+With emergency admins configured and none stored the users table stays empty, or the SSO Groups or Everyone signed in section is hidden; or with none configured and none stored those sections or users appear.
+```
+
+##### Promises
+
+P3
+
+#### Prefactoring
+
+None.
+
+#### Records
+
+None.
+
 ## ADRs
 
 None.

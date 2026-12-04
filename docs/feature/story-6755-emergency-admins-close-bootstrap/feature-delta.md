@@ -104,3 +104,13 @@ Access page loads with the existing status fetch, so it has no new loading or fa
 |---|---|
 | S1 | With emergency admins configured, nobody can make themselves the first System Admin, nobody is treated as System Admin just because none is stored, and licence upload is limited to admins; the status reports Ready. |
 | S2 | The Access page offers no "Become First System Admin" button when emergency admins are configured, and says where the admins come from instead. |
+| S3 | With emergency admins configured and none stored, the emergency admin can actually manage access on the Access page: the users table, SSO Groups and Everyone signed in sections load and show. |
+
+**AFK finding (2026-12-04), added as S3:** preparing the auth E2E showed that the Access page loads users and
+rules, and shows the SSO Groups and Everyone signed in sections, only when a System Admin is *stored*
+(`RbacSettings.tsx` `load()` and two render gates). With self-bootstrap now refused, an emergency admin on a
+fresh database would see the info line "Grant System Admin to others below" over an empty table, and nobody
+could create the first stored System Admin through the UI. The backend endpoints already admit the emergency
+admin. The page now treats "a System Admin is stored or an emergency admin is configured" as "an admin is in
+place" for those gates; the info line keeps showing while none is stored. No new copy or control: the
+approved sketch already promises this.

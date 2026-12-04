@@ -534,6 +534,26 @@ None.
 
 None.
 
+#### E8
+
+##### Promises
+
+P3
+
+```text
+With emergency admins configured and no System Admin stored, the configured emergency admin can use the Access page from the start to grant System Admin to others, map SSO groups and set system-wide rules.
+```
+
+```text
+The oracle may not exercise all three actions end to end, nor an emergency admin on a truly fresh database, nor show that an ordinary user still cannot do them.
+```
+
+None.
+
+None.
+
+None.
+
 ### Waivers
 
 None.

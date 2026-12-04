@@ -174,10 +174,10 @@
 ]
 },
 "counters": {
-"E": 7,
-"F": 77,
-"P": 2,
-"S": 2
+"E": 8,
+"F": 84,
+"P": 3,
+"S": 3
 },
 "design": {
 "paradigm": "object_oriented",
@@ -224,6 +224,26 @@
 ],
 "verification": [
 "pnpm --dir Lighthouse.Frontend exec cross-env TZ=Europe/Zurich vitest run --reporter=json src/pages/Settings/Rbac/RbacSettingsEmergencyAdmins.test.tsx"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Frontend/src/pages/Settings/Rbac/RbacSettingsEmergencyAdminManages.test.tsx",
+"public_oracle": {
+"expected": "F81",
+"falsifier": "F82",
+"promises": [
+"P3"
+],
+"stimulus": "F80"
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Rbac/RbacSettings.tsx"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend exec cross-env TZ=Europe/Zurich vitest run --reporter=json src/pages/Settings/Rbac/RbacSettingsEmergencyAdminManages.test.tsx"
 ]
 }
 }
@@ -285,6 +305,14 @@
 "P2"
 ],
 "text": "F25"
+},
+{
+"id": "E8",
+"lacuna": "F84",
+"promises": [
+"P3"
+],
+"text": "F83"
 }
 ]
 },
@@ -361,7 +389,14 @@
 "F75": "The emergency admin may read the Team; the ordinary user may not.",
 "F76": "The configured emergency admin sees existing Teams from the start, while other users still see only what they were given.",
 "F77": "Team write and Portfolio read or write stay closed to the emergency admin; only Team read is asked.",
+"F78": "With emergency admins configured, the Access page lets the configured emergency admin manage access from the start: grant System Admin to others, map SSO groups and set system-wide rules, without a stored System Admin.",
+"F79": "On Settings → Access, with emergency admins configured and no System Admin stored, a configured emergency admin can manage access from the start: the System Admins users table lists the signed-in users with their Grant action, and the SSO Groups and Everyone signed in sections are shown, as they are once a System Admin is stored. With no emergency admin configured and none stored, those stay hidden as before.",
 "F8": "When emergency admins are configured, the Access page does not offer self-bootstrap and says where the System Admins come from; with none configured it still offers Become First System Admin.",
+"F80": "Render the RBAC settings page with a status that has RBAC enabled, hasSystemAdmin false and hasEmergencyAdminConfigured true, and a users list with at least one user; then with hasEmergencyAdminConfigured false and hasSystemAdmin false.",
+"F81": "Emergency admins configured, none stored: the users are loaded and listed in the users table with their Grant action, and the SSO Groups section and the Everyone signed in section are shown, next to the info line. None configured, none stored: users are not loaded, the users table has no rows, and the SSO Groups and Everyone signed in sections are hidden, as today.",
+"F82": "With emergency admins configured and none stored the users table stays empty, or the SSO Groups or Everyone signed in section is hidden; or with none configured and none stored those sections or users appear.",
+"F83": "With emergency admins configured and no System Admin stored, the configured emergency admin can use the Access page from the start to grant System Admin to others, map SSO groups and set system-wide rules.",
+"F84": "The oracle may not exercise all three actions end to end, nor an emergency admin on a truly fresh database, nor show that an ordinary user still cannot do them.",
 "F9": "On Settings → Access, with emergency admins configured and no System Admin stored, the page offers no Become First System Admin button and instead shows an info line: System Admins come from the server configuration (Emergency Admins). Grant System Admin to others below. With none configured and no System Admin stored, the page still shows No System Admin is assigned yet. and the button."
 },
 "product": {
@@ -375,6 +410,11 @@
 "id": "P2",
 "kind": "Outcome",
 "text": "F8"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F78"
 }
 ],
 "slices": [
@@ -390,6 +430,13 @@
 "observation": "F9",
 "promises": [
 "P2"
+]
+},
+{
+"id": "S3",
+"observation": "F79",
+"promises": [
+"P3"
 ]
 }
 ]

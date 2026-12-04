@@ -44,6 +44,18 @@ When emergency admins are configured, the Access page does not offer self-bootst
 
 None.
 
+### P3
+
+Outcome
+
+```text
+With emergency admins configured, the Access page lets the configured emergency admin manage access from the start: grant System Admin to others, map SSO groups and set system-wide rules, without a stored System Admin.
+```
+
+#### Amendment
+
+None.
+
 ## Scope
 
 None.
@@ -85,6 +97,24 @@ On Settings → Access, with emergency admins configured and no System Admin sto
 #### Promises
 
 P2
+
+#### Depends on
+
+None.
+
+#### Slice work
+
+None.
+
+### S3
+
+```text
+On Settings → Access, with emergency admins configured and no System Admin stored, a configured emergency admin can manage access from the start: the System Admins users table lists the signed-in users with their Grant action, and the SSO Groups and Everyone signed in sections are shown, as they are once a System Admin is stored. With no emergency admin configured and none stored, those stay hidden as before.
+```
+
+#### Promises
+
+P3
 
 #### Depends on
 
