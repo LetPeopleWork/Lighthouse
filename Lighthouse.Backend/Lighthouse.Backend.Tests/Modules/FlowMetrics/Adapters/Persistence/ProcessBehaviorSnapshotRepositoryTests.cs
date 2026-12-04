@@ -1,8 +1,7 @@
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence;
-using Lighthouse.Backend.Platform.Encryption;
-using Lighthouse.Backend.Services.Interfaces;
+using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -12,7 +11,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
 {
     [TestFixture]
     [Category("epic-5427-percentiles-over-time")]
-    public class ProcessBehaviorSnapshotRepositoryTests
+    public class ProcessBehaviorSnapshotRepositoryTests : RepositoryAdapterFixture
     {
         private static readonly DateOnly TargetDay = new(2026, 7, 1);
         private static readonly DateOnly[] ThreeDaysFromTargetDay = [TargetDay, TargetDay.AddDays(1), TargetDay.AddDays(2)];
@@ -20,31 +19,15 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
         private static readonly DateOnly[] TargetDayPlus1To3 = [TargetDay.AddDays(1), TargetDay.AddDays(2), TargetDay.AddDays(3)];
         private static readonly DateOnly[] TargetDayPlus3To4 = [TargetDay.AddDays(3), TargetDay.AddDays(4)];
 
-        private DbContextOptions<LighthouseAppContext> options = null!;
-        private Mock<ICryptoService> cryptoServiceMock = null!;
-        private Mock<ILogger<LighthouseAppContext>> appContextLoggerMock = null!;
-
-        [SetUp]
-        public void SetUp()
-        {
-            options = new DbContextOptionsBuilder<LighthouseAppContext>()
-                .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
-                .Options;
-
-            cryptoServiceMock = new Mock<ICryptoService>();
-            appContextLoggerMock = new Mock<ILogger<LighthouseAppContext>>();
-        }
-
         [Test]
         public async Task Add_ThenSave_RoundTripsEveryFieldThroughThePort()
         {
-            using var context = CreateContext();
-            var subject = CreateSubject(context);
+            var subject = CreateSubject();
 
             subject.Add(Snapshot(1, OwnerType.Team, TargetDay, 13, 8, 3));
             await subject.Save();
 
-            var stored = subject.GetOnDate(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, TargetDay);
+            var stored = ReadSubject().GetOnDate(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, TargetDay);
 
             Assert.That(stored, Is.Not.Null);
             using (Assert.EnterMultipleScope())
@@ -66,14 +49,13 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
         public async Task NaturalKeyQuery_ReturnsOnlyTheRowMatchingEveryKeyPart(
             int neighbourOwnerId, OwnerType neighbourOwnerType, int neighbourDayOffset)
         {
-            using var context = CreateContext();
-            var subject = CreateSubject(context);
+            var subject = CreateSubject();
 
             subject.Add(Snapshot(1, OwnerType.Team, TargetDay, 13, 8, 3));
             subject.Add(Snapshot(neighbourOwnerId, neighbourOwnerType, TargetDay.AddDays(neighbourDayOffset), 99, 98, 97));
             await subject.Save();
 
-            var matches = QueryNaturalKey(subject, 1, OwnerType.Team, TargetDay);
+            var matches = QueryNaturalKey(ReadSubject(), 1, OwnerType.Team, TargetDay);
 
             using (Assert.EnterMultipleScope())
             {
@@ -88,13 +70,12 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
         [Test]
         public async Task NaturalKeyQuery_NoMatchingRow_ReturnsEmpty()
         {
-            using var context = CreateContext();
-            var subject = CreateSubject(context);
+            var subject = CreateSubject();
 
             subject.Add(Snapshot(2, OwnerType.Team, TargetDay, 13, 8, 3));
             await subject.Save();
 
-            var matches = QueryNaturalKey(subject, 1, OwnerType.Team, TargetDay);
+            var matches = QueryNaturalKey(ReadSubject(), 1, OwnerType.Team, TargetDay);
 
             Assert.That(matches, Is.Empty);
         }
@@ -102,8 +83,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
         [Test]
         public async Task Update_OnTheSameNaturalKey_OverwritesTheLimitsInPlace()
         {
-            using var context = CreateContext();
-            var subject = CreateSubject(context);
+            var subject = CreateSubject();
 
             var snapshot = Snapshot(1, OwnerType.Team, TargetDay, 13, 8, 3);
             subject.Add(snapshot);
@@ -115,7 +95,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
             subject.Update(snapshot);
             await subject.Save();
 
-            var matches = QueryNaturalKey(subject, 1, OwnerType.Team, TargetDay);
+            var matches = QueryNaturalKey(ReadSubject(), 1, OwnerType.Team, TargetDay);
 
             using (Assert.EnterMultipleScope())
             {
@@ -129,8 +109,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
         [Test]
         public async Task Remove_DeletesTheSnapshotFromTheStore()
         {
-            using var context = CreateContext();
-            var subject = CreateSubject(context);
+            var subject = CreateSubject();
 
             var snapshot = Snapshot(1, OwnerType.Team, TargetDay, 13, 8, 3);
             subject.Add(snapshot);
@@ -139,21 +118,20 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
             subject.Remove(snapshot);
             await subject.Save();
 
-            Assert.That(subject.GetAll(), Is.Empty);
+            Assert.That(ReadSubject().GetAll(), Is.Empty);
         }
 
         [Test]
         public async Task GetSeries_ReturnsTheOwnersFamilyOrderedByRecordedAt()
         {
-            using var context = CreateContext();
-            var subject = CreateSubject(context);
+            var subject = CreateSubject();
 
             subject.Add(Snapshot(1, OwnerType.Team, TargetDay.AddDays(2), 15, 9, 3));
             subject.Add(Snapshot(1, OwnerType.Team, TargetDay, 13, 8, 3));
             subject.Add(Snapshot(1, OwnerType.Team, TargetDay.AddDays(1), 14, 8, 2));
             await subject.Save();
 
-            var series = subject.GetSeries(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, from: null, to: null);
+            var series = ReadSubject().GetSeries(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, from: null, to: null);
 
             Assert.That(series.Select(s => s.RecordedAt), Is.EqualTo(ThreeDaysFromTargetDay).AsCollection);
         }
@@ -161,8 +139,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
         [Test]
         public async Task GetSeries_NeverReturnsAnotherOwnerOrScope()
         {
-            using var context = CreateContext();
-            var subject = CreateSubject(context);
+            var subject = CreateSubject();
 
             // Metric-family discrimination is not assertable yet — ProcessBehaviorMetricType has a single
             // member until slice 04 adds the remaining families. The predicate carries MetricType already.
@@ -171,7 +148,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
             subject.Add(Snapshot(1, OwnerType.Portfolio, TargetDay, 88, 87, 86));
             await subject.Save();
 
-            var series = subject.GetSeries(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, from: null, to: null);
+            var series = ReadSubject().GetSeries(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, from: null, to: null);
 
             using (Assert.EnterMultipleScope())
             {
@@ -183,10 +160,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
         [Test]
         public async Task GetSeries_WindowIsInclusiveAtBothEnds()
         {
-            using var context = CreateContext();
-            var subject = await GivenFiveConsecutiveDays(context);
+            await GivenFiveConsecutiveDays();
 
-            var series = subject.GetSeries(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, TargetDay.AddDays(1), TargetDay.AddDays(3));
+            var series = ReadSubject().GetSeries(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, TargetDay.AddDays(1), TargetDay.AddDays(3));
 
             using (Assert.EnterMultipleScope())
             {
@@ -199,10 +175,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
         [Test]
         public async Task GetSeries_LowerBoundOnly_ReturnsEveryDayOnOrAfterIt()
         {
-            using var context = CreateContext();
-            var subject = await GivenFiveConsecutiveDays(context);
+            await GivenFiveConsecutiveDays();
 
-            var series = subject.GetSeries(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, TargetDay.AddDays(3), to: null);
+            var series = ReadSubject().GetSeries(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, TargetDay.AddDays(3), to: null);
 
             Assert.That(series.Select(s => s.RecordedAt), Is.EqualTo(TargetDayPlus3To4).AsCollection);
         }
@@ -210,10 +185,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
         [Test]
         public async Task GetSeries_UpperBoundOnly_ReturnsEveryDayOnOrBeforeIt()
         {
-            using var context = CreateContext();
-            var subject = await GivenFiveConsecutiveDays(context);
+            await GivenFiveConsecutiveDays();
 
-            var series = subject.GetSeries(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, from: null, to: TargetDay.AddDays(1));
+            var series = ReadSubject().GetSeries(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, from: null, to: TargetDay.AddDays(1));
 
             Assert.That(series.Select(s => s.RecordedAt), Is.EqualTo(TargetDayTo1).AsCollection);
         }
@@ -221,10 +195,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
         [Test]
         public async Task GetSeries_NoBounds_ReturnsTheFullHistory()
         {
-            using var context = CreateContext();
-            var subject = await GivenFiveConsecutiveDays(context);
+            await GivenFiveConsecutiveDays();
 
-            var series = subject.GetSeries(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, from: null, to: null);
+            var series = ReadSubject().GetSeries(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, from: null, to: null);
 
             Assert.That(series, Has.Count.EqualTo(5), "omitting both bounds must not filter anything out");
         }
@@ -232,17 +205,16 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
         [Test]
         public async Task GetSeries_WindowWithNothingRecordedInside_ReturnsEmpty()
         {
-            using var context = CreateContext();
-            var subject = await GivenFiveConsecutiveDays(context);
+            await GivenFiveConsecutiveDays();
 
-            var series = subject.GetSeries(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, TargetDay.AddDays(-40), TargetDay.AddDays(-30));
+            var series = ReadSubject().GetSeries(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, TargetDay.AddDays(-40), TargetDay.AddDays(-30));
 
             Assert.That(series, Is.Empty);
         }
 
-        private async Task<ProcessBehaviorSnapshotRepository> GivenFiveConsecutiveDays(LighthouseAppContext context)
+        private async Task GivenFiveConsecutiveDays()
         {
-            var subject = CreateSubject(context);
+            var subject = CreateSubject();
 
             for (var dayOffset = 0; dayOffset < 5; dayOffset++)
             {
@@ -250,7 +222,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
             }
 
             await subject.Save();
-            return subject;
         }
 
         private static List<ProcessBehaviorSnapshot> QueryNaturalKey(
@@ -278,20 +249,18 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
         [Test]
         public async Task HasSnapshotBefore_TwoSnapshotsOfTheFamilyBeforeTheDay_AnswersTrueWithoutThrowing()
         {
-            using var context = CreateContext();
-            var subject = CreateSubject(context);
+            var subject = CreateSubject();
             subject.Add(Snapshot(1, OwnerType.Team, TargetDay.AddDays(-2), 13, 8, 3));
             subject.Add(Snapshot(1, OwnerType.Team, TargetDay.AddDays(-1), 13, 8, 3));
             await subject.Save();
 
-            Assert.That(subject.HasSnapshotBefore(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, TargetDay), Is.True);
+            Assert.That(ReadSubject().HasSnapshotBefore(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, TargetDay), Is.True);
         }
 
         [Test]
         public async Task HasSnapshotBefore_OnlyTheDayItselfLaterDaysOtherFamiliesOwnersOrTypesExist_AnswersFalse()
         {
-            using var context = CreateContext();
-            var subject = CreateSubject(context);
+            var subject = CreateSubject();
             var otherFamily = Snapshot(1, OwnerType.Team, TargetDay.AddDays(-1), 90, 91, 92);
             otherFamily.MetricType = ProcessBehaviorMetricType.Wip;
             subject.Add(Snapshot(1, OwnerType.Team, TargetDay, 13, 8, 3));
@@ -301,14 +270,13 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
             subject.Add(Snapshot(1, OwnerType.Portfolio, TargetDay.AddDays(-1), 99, 100, 101));
             await subject.Save();
 
-            Assert.That(subject.HasSnapshotBefore(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, TargetDay), Is.False);
+            Assert.That(ReadSubject().HasSnapshotBefore(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, TargetDay), Is.False);
         }
 
         [Test]
         public async Task GetOnDate_ReadsTheRowOfThatOwnerFamilyAndDay_AndNoOtherRow()
         {
-            using var context = CreateContext();
-            var subject = CreateSubject(context);
+            var subject = CreateSubject();
             var wanted = Snapshot(1, OwnerType.Team, TargetDay, 13, 8, 3);
             var otherFamily = Snapshot(1, OwnerType.Team, TargetDay, 90, 91, 92);
             otherFamily.MetricType = ProcessBehaviorMetricType.Wip;
@@ -319,7 +287,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
             subject.Add(Snapshot(1, OwnerType.Portfolio, TargetDay, 99, 100, 101));
             await subject.Save();
 
-            var found = subject.GetOnDate(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, TargetDay);
+            var found = ReadSubject().GetOnDate(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, TargetDay);
 
             Assert.That(found, Is.Not.Null);
             Assert.That(found.Unpl, Is.EqualTo(13));
@@ -328,23 +296,22 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
         [Test]
         public async Task GetOnDate_NothingMatchesTheDay_ReadsNull()
         {
-            using var context = CreateContext();
-            var subject = CreateSubject(context);
+            var subject = CreateSubject();
             subject.Add(Snapshot(1, OwnerType.Team, TargetDay.AddDays(1), 13, 8, 3));
             subject.Add(Snapshot(2, OwnerType.Team, TargetDay, 13, 8, 3));
             await subject.Save();
 
-            Assert.That(subject.GetOnDate(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, TargetDay), Is.Null);
+            Assert.That(ReadSubject().GetOnDate(1, OwnerType.Team, ProcessBehaviorMetricType.Throughput, TargetDay), Is.Null);
         }
 
-        private ProcessBehaviorSnapshotRepository CreateSubject(LighthouseAppContext context)
+        private ProcessBehaviorSnapshotRepository ReadSubject()
         {
-            return new ProcessBehaviorSnapshotRepository(context, Mock.Of<ILogger<ProcessBehaviorSnapshotRepository>>());
+            return new ProcessBehaviorSnapshotRepository(AFreshContext(), Mock.Of<ILogger<ProcessBehaviorSnapshotRepository>>());
         }
 
-        private LighthouseAppContext CreateContext()
+        private ProcessBehaviorSnapshotRepository CreateSubject()
         {
-            return new LighthouseAppContext(options, cryptoServiceMock.Object, appContextLoggerMock.Object);
+            return new ProcessBehaviorSnapshotRepository(DatabaseContext, Mock.Of<ILogger<ProcessBehaviorSnapshotRepository>>());
         }
     }
 }
