@@ -3,6 +3,7 @@ using Lighthouse.Backend.Modules.Forecasting.Application.WriteBack;
 using Lighthouse.Backend.Modules.Refinement.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHealth;
 using Mono.Cecil;
+using Mono.Cecil.Cil;
 using static Lighthouse.Backend.Tests.Architecture.RepositoryConditions.RepositoryConditionCallRule;
 
 namespace Lighthouse.Backend.Tests.Architecture.RepositoryConditions
@@ -28,6 +29,8 @@ namespace Lighthouse.Backend.Tests.Architecture.RepositoryConditions
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(FeaturesController).Assembly));
 
+        private static readonly HashSet<string> FilterTypes = ["System.Linq.Expressions.Expression`1", "System.Linq.IQueryable`1", "System.Action"];
+
         [OneTimeTearDown]
         public void DisposeModule()
         {
@@ -48,6 +51,78 @@ namespace Lighthouse.Backend.Tests.Architecture.RepositoryConditions
                 $"These types still ask a repository for a condition: {string.Join("; ", calls)}. " +
                 "A condition handed to a repository puts a query on its table outside the repository that owns the table, so the includes, order and tracking of that read have two owners. " +
                 "Give the repository of the entity a read named for what the caller asks, declare it on the role port, and call that read instead.");
+        }
+
+        [Test]
+        public void Every_repository_member_these_types_call_takes_and_returns_no_filter_or_query_type()
+        {
+            var exposed = RepositoryMembersCalledBy(ProductionModule.Value)
+                .Where(target => SignatureTypes(target).Any(IsFilterOrQueryType))
+                .Select(target => target.FullName)
+                .Distinct()
+                .OrderBy(name => name, StringComparer.Ordinal)
+                .ToList();
+
+            Assert.That(
+                exposed,
+                Is.Empty,
+                $"These repository members, called by the six types, still expose a filter or a query in their signature: {string.Join("; ", exposed)}. " +
+                "A filter or query type on a public member lets the caller decide how the table is read, which is the same ownership split a condition call makes. " +
+                "Declare a read named for what the caller asks that takes plain values and returns a materialised result, a single item, a flag or a scalar.");
+        }
+
+        private static IEnumerable<MethodReference> RepositoryMembersCalledBy(ModuleDefinition module)
+            => module.Types
+                .Where(type => TypesThatReadByName.Contains(type.FullName))
+                .SelectMany(TypeAndItsNestedTypes)
+                .SelectMany(type => type.Methods)
+                .Where(method => method.HasBody)
+                .SelectMany(method => method.Body.Instructions)
+                .Where(instruction => instruction.OpCode.Code is Code.Call or Code.Callvirt or Code.Ldftn or Code.Ldvirtftn)
+                .Select(instruction => instruction.Operand)
+                .OfType<MethodReference>()
+                .Where(target => IsRepositoryType(target.DeclaringType));
+
+        private static IEnumerable<TypeDefinition> TypeAndItsNestedTypes(TypeDefinition type)
+            => [type, .. type.NestedTypes.SelectMany(TypeAndItsNestedTypes)];
+
+        private static bool IsRepositoryType(TypeReference declaringType)
+        {
+            var type = (declaringType is GenericInstanceType generic ? generic.ElementType : declaringType).Resolve();
+
+            return type is not null && IsOrDerivesFromTheRepositoryContract(type);
+        }
+
+        private static bool IsOrDerivesFromTheRepositoryContract(TypeDefinition type)
+        {
+            var members = RepositoryConditionCallRule.ConditionMembers.OfTheRepositories;
+            var name = type.FullName.Replace('/', '+');
+
+            if (name == members.RepositoryContract || name == members.RepositoryBase)
+            {
+                return true;
+            }
+
+            var parents = type.Interfaces.Select(contract => contract.InterfaceType).Append(type.BaseType).OfType<TypeReference>();
+
+            return parents.Any(parent => (parent is GenericInstanceType generic ? generic.ElementType : parent).Resolve() is { } resolved && IsOrDerivesFromTheRepositoryContract(resolved));
+        }
+
+        private static IEnumerable<TypeReference> SignatureTypes(MethodReference target)
+            => target.Parameters.Select(parameter => parameter.ParameterType).Append(target.ReturnType);
+
+        private static bool IsFilterOrQueryType(TypeReference type)
+        {
+            var element = type is GenericInstanceType generic ? generic.ElementType : type.GetElementType();
+            var name = element.FullName;
+
+            if (FilterTypes.Contains(name) || name.StartsWith("System.Func`", StringComparison.Ordinal) || name.StartsWith("System.Action`", StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            return type is GenericInstanceType instance && instance.GenericArguments.Any(IsFilterOrQueryType)
+                || type is TypeSpecification specification && IsFilterOrQueryType(specification.ElementType);
         }
     }
 }

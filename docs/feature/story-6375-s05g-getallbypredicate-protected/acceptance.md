@@ -132,18 +132,16 @@ nw\-software\-crafter
 
 P1
 
-P3
-
 ```text
-The compiled production code is checked for the refinement list, write-back trigger, connection health check and the feature, team metrics and portfolio metrics controllers asking a repository for a condition
+The compiled production code is checked for the refinement list, write-back trigger, connection health check and the feature, team metrics and portfolio metrics controllers asking a repository for a condition, and for the filter or query types in the signatures of the repository members they call
 ```
 
 ```text
-The rule lists no call; before the move all six are listed
+The rule lists no call and no repository member they call takes or returns a filter, query or delegate type; before the move both lists name the current calls
 ```
 
 ```text
-These readers and controllers ask their repositories for named reads, so each table has one owning repository and callers get the same answers
+These readers and controllers ask their repositories for named reads with plain values, so each table has one owning repository
 ```
 
 ##### Disposition
@@ -152,14 +150,40 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RepositoryConditions\/ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest\.cs
 
-No\_reader\_or\_metrics\_controller\_asks\_a\_repository\_for\_a\_condition
+Every\_repository\_member\_these\_types\_call\_takes\_and\_returns\_no\_filter\_or\_query\_type
 
 ```text
-A caller keeps handing a condition to a repository through a type outside the six, or a named read returns different rows (not observed here; adapter and controller tests carry that)
+A type outside the six keeps handing a condition to a repository
 ```
 
 ###### Obligations
 
+
+##### Covers
+
+P3
+
+```text
+A caller reads through a named repository member after the move
+```
+
+```text
+Same rows, order, includes, single-or-none and in-database work as before
+```
+
+```text
+Every caller gets the same answers as before
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Needs the named read to exist; adapter tests over a seeded context with a LINQ oracle are crafter targets, written with the named reads
+```
+
+nw\-software\-crafter
 
 ## Expectations
 

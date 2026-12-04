@@ -72,21 +72,33 @@
 "S2": [
 {
 "covers": [
-"P1",
-"P3"
+"P1"
 ],
 "disposition": {
 "kind": "Tested",
 "obligations": [
 "T5"
 ],
-"still_passes_if": "F237",
-"test": "No_reader_or_metrics_controller_asks_a_repository_for_a_condition",
+"still_passes_if": "F241",
+"test": "Every_repository_member_these_types_call_takes_and_returns_no_filter_or_query_type",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest.cs"
 },
-"expected": "F235",
-"stimulus": "F234",
-"user_result": "F236"
+"expected": "F239",
+"stimulus": "F238",
+"user_result": "F240"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F245"
+},
+"expected": "F243",
+"stimulus": "F242",
+"user_result": "F244"
 }
 ]
 },
@@ -95,7 +107,7 @@
 "C": 2,
 "D": 11,
 "E": 3,
-"F": 237,
+"F": 245,
 "K": 6,
 "L": 6,
 "P": 3,
@@ -3617,11 +3629,15 @@
 "F231": "A compile guard seen in one sample does not show that every role port or derived interface is closed, or that reflection, test doubles or inherited exposure are not an opening.",
 "F232": "A user of the application sees the same data as before the change: same items in the same order, same related data loaded, a single read still fails or returns nothing as it did, and existence checks and filtering stay in the database rather than loading everything into memory.",
 "F233": "Passing tests do not show row order for unordered cases, loaded includes on every caller, or that filtering still runs in the database rather than in memory, which only emitted queries or timing would reveal.",
-"F234": "The compiled production code is checked for the refinement list, write-back trigger, connection health check and the feature, team metrics and portfolio metrics controllers asking a repository for a condition",
-"F235": "The rule lists no call; before the move all six are listed",
-"F236": "These readers and controllers ask their repositories for named reads, so each table has one owning repository and callers get the same answers",
-"F237": "A caller keeps handing a condition to a repository through a type outside the six, or a named read returns different rows (not observed here; adapter and controller tests carry that)",
+"F238": "The compiled production code is checked for the refinement list, write-back trigger, connection health check and the feature, team metrics and portfolio metrics controllers asking a repository for a condition, and for the filter or query types in the signatures of the repository members they call",
+"F239": "The rule lists no call and no repository member they call takes or returns a filter, query or delegate type; before the move both lists name the current calls",
 "F24": "Carriers and owners. Decision carrier: none new; every read decision stays in the owning repository class (Services/Implementation/Repositories, Modules/FlowMetrics/Adapters/Persistence). Effects: database reads through the scoped LighthouseAppContext held by RepositoryBase<T>; no new write, event or external call. Errors: the existing InvalidOperationException of SingleOrDefault on two matches and the unique-index refusal of the snapshot tables, unchanged; no new error type. Per-process state: none added; repositories stay scoped, one instance per scope through the forwards. Cross-layer algebra: domain layer unchanged (entities and transitions untouched); application layer states are the callers before and after the move, with the same success, null and exception outcomes; adapter layer gains named reads whose observations are rows, order, includes, tracking and single-or-none; infrastructure unchanged (no timeout, retry, replay or partial failure is introduced).",
+"F240": "These readers and controllers ask their repositories for named reads with plain values, so each table has one owning repository",
+"F241": "A type outside the six keeps handing a condition to a repository",
+"F242": "A caller reads through a named repository member after the move",
+"F243": "Same rows, order, includes, single-or-none and in-database work as before",
+"F244": "Every caller gets the same answers as before",
+"F245": "Needs the named read to exist; adapter tests over a seeded context with a LINQ oracle are crafter targets, written with the named reads",
 "F25": "Behaviour-free: same rows, order (including any order a caller composed on the query), loaded includes, tracked state, SingleOrDefault failure on two matches, and the same work done in the database (an Any, a Min or an OrderBy the caller put on the query stays in the database query). No route, DTO, status code, schema, migration, configuration key, copy, UI or frontend file changes; no new usage-data event.",
 "F26": "No input bound is added or changed: the authority states none, and the named reads take the same ids, owner types and dates the condition reads took, with no new range or validation.",
 "F27": "Frozen oracle support: RepositoryConditionCallRule and its fixtures are written at S1 and never edited by a later slice (an edit makes every earlier approval stale). A later slice that needs another fixture adds it in its own new file. Because the members leave IRepository<T> at S5, no oracle or support file may name a condition member in compiled C# (no call, no nameof, no method group on IRepository<T>, a role port or RepositoryBase<T>): the rule names the members and declaring types by full name through Mono.Cecil, and its fixtures demonstrate each way of calling (role port, generic interface, lambda, async method, GetRequiredService result, method group, concrete class) against test-owned mirror types the rule is parameterised with, so the support still compiles after S5. The real member matcher is witnessed by each oracle RED on the production callers.",
