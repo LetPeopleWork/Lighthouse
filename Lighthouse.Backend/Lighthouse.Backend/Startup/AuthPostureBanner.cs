@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Startup
                 FormatLine("🛡️", AuthorizationLabel, authorization.Enabled ? Enabled : Disabled)
             };
 
-            if (authorization.Enabled && authorization.EmergencySystemAdminSubjects.Count > 0)
+            if (authorization.Enabled && authorization.HasEmergencyAdmins)
             {
                 lines.Add(FormatLine("🚨", EmergencyAdminLabel, string.Join(", ", authorization.EmergencySystemAdminSubjects)));
             }
