@@ -349,6 +349,33 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The four signature checks of the repository calls scan the compiled assembly while the Work Items ports no longer extend the generic repository
+</code></pre>
+
+<pre><code>A role port that a repository class implements counts as a repository type, so the demo backfill check still sees the members it calls and every guard and assertion keeps its meaning
+</code></pre>
+
+<pre><code>Behaviour stays unchanged: calls through a narrowed port still take and return no filter or query type
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest.cs</p>
+
+<p>Every_repository_member_the_demo_backfill_handlers_call_takes_and_returns_no_filter_or_query_type</p>
+
+<pre><code>Removing the role port match from the demo backfill check makes its non-empty guard fail; the three sibling checks widen the same way
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

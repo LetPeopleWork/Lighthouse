@@ -211,8 +211,29 @@ namespace Lighthouse.Backend.Tests.Architecture.RepositoryConditions
         {
             var type = (declaringType is GenericInstanceType generic ? generic.ElementType : declaringType).Resolve();
 
-            return type is not null && IsOrDerivesFromTheRepositoryContract(type);
+            return type is not null && (IsOrDerivesFromTheRepositoryContract(type) || RolePortsOfTheRepositoryClasses.Value.Contains(type.FullName.Replace('/', '+')));
         }
+
+        private static readonly Lazy<HashSet<string>> RolePortsOfTheRepositoryClasses = new(() =>
+            [.. ProductionModule.Value.Types
+                .SelectMany(TypeAndItsNestedTypes)
+                .Where(type => !type.IsInterface && IsOrDerivesFromTheRepositoryContract(type))
+                .SelectMany(ContractsOfTheClassAndItsBases)
+                .Select(contract => contract.FullName.Replace('/', '+'))]);
+
+        private static IEnumerable<TypeDefinition> ContractsOfTheClassAndItsBases(TypeDefinition type)
+        {
+            for (var current = type; current is not null; current = current.BaseType?.Resolve())
+            {
+                foreach (var contract in current.Interfaces.Select(implemented => implemented.InterfaceType.Resolve()).OfType<TypeDefinition>().SelectMany(ContractAndItsParents))
+                {
+                    yield return contract;
+                }
+            }
+        }
+
+        private static IEnumerable<TypeDefinition> ContractAndItsParents(TypeDefinition contract)
+            => [contract, .. contract.Interfaces.Select(parent => parent.InterfaceType.Resolve()).OfType<TypeDefinition>().SelectMany(ContractAndItsParents)];
 
         private static bool IsOrDerivesFromTheRepositoryContract(TypeDefinition type)
         {

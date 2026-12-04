@@ -223,6 +223,37 @@ A member exposing a filter is added through a new nested interface the rule does
 ###### Obligations
 
 
+##### Covers
+
+P3
+
+```text
+The four signature checks of the repository calls scan the compiled assembly while the Work Items ports no longer extend the generic repository
+```
+
+```text
+A role port that a repository class implements counts as a repository type, so the demo backfill check still sees the members it calls and every guard and assertion keeps its meaning
+```
+
+```text
+Behaviour stays unchanged: calls through a narrowed port still take and return no filter or query type
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RepositoryConditions\/DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest\.cs
+
+Every\_repository\_member\_the\_demo\_backfill\_handlers\_call\_takes\_and\_returns\_no\_filter\_or\_query\_type
+
+```text
+Removing the role port match from the demo backfill check makes its non-empty guard fail; the three sibling checks widen the same way
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

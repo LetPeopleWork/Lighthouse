@@ -121,6 +121,23 @@
 "expected": "F298",
 "stimulus": "F297",
 "user_result": "F299"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F306",
+"test": "Every_repository_member_the_demo_backfill_handlers_call_takes_and_returns_no_filter_or_query_type",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest.cs"
+},
+"expected": "F304",
+"stimulus": "F303",
+"user_result": "F305"
 }
 ]
 },
@@ -129,7 +146,7 @@
 "C": 2,
 "D": 13,
 "E": 3,
-"F": 302,
+"F": 306,
 "K": 7,
 "L": 5,
 "P": 3,
@@ -2107,6 +2124,10 @@
 "F300": "A member exposing a filter is added through a new nested interface the rule does not follow",
 "F301": "The acceptance designer widens, in all four feature A signature oracles at once (DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest, ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest, FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest, ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest), the private IsRepositoryType scope so that a role port (an interface a repository class implements, or one declared beside the ports) counts as a repository type, in addition to types deriving from IRepository<T> or RepositoryBase<T>. Reason: once a role port stops extending IRepository<T>, calls through it leave the old scope and the non-empty guard of the demo backfill oracle fails. Feature A is delivered; these are its oracle files, edited by B with the same meaning: the guard and every assertion stay unchanged. Owner: acceptance designer; the crafter does not edit them.",
 "F302": "Feature A oracle: its private IsRepositoryType scope is widened to count role ports as repository types; guard and assertions unchanged. Owner: acceptance designer.",
+"F303": "The four signature checks of the repository calls scan the compiled assembly while the Work Items ports no longer extend the generic repository",
+"F304": "A role port that a repository class implements counts as a repository type, so the demo backfill check still sees the members it calls and every guard and assertion keeps its meaning",
+"F305": "Behaviour stays unchanged: calls through a narrowed port still take and return no filter or query type",
+"F306": "Removing the role port match from the demo backfill check makes its non-empty guard fail; the three sibling checks widen the same way",
 "F31": "A forward added to Program.cs or a module resolves the registered class, giving one repository instance per scope; no forward is added unless a compile error asks for it.",
 "F32": "Boundary and ratchet lists only shrink: an IRepository listed-edge row leaves in the commit that removes the edge, never earlier or later; ApiTypesThatDependOnARepository goes from 11 to 10 at S5 (ApiHelpers leaves).",
 "F33": "Test runs: single-term dotnet test filters; architecture classes run one at a time as background jobs; code-fact is not used (memory).",
