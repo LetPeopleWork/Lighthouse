@@ -31,6 +31,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
         {
             var hasSystemAdmin = await HasSystemAdminAsync(cancellationToken);
             var premiumGateSatisfied = licenseService.CanUsePremiumFeatures();
+            var readyForEnablement = await IsEnforcementGateSatisfiedAsync(cancellationToken);
             var config = configuration.Value;
             var unassignedUserCount = await GetUnassignedUserCountAsync(cancellationToken);
 
@@ -39,8 +40,8 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 Enabled = config.Enabled,
                 PremiumGateSatisfied = premiumGateSatisfied,
                 HasSystemAdmin = hasSystemAdmin,
-                HasEmergencyAdminConfigured = config.EmergencySystemAdminSubjects.Count > 0,
-                ReadyForEnablement = premiumGateSatisfied && hasSystemAdmin,
+                HasEmergencyAdminConfigured = config.HasEmergencyAdmins,
+                ReadyForEnablement = readyForEnablement,
                 UnassignedUserCount = unassignedUserCount,
                 GroupClaimName = string.IsNullOrWhiteSpace(config.GroupClaimName) ? null : config.GroupClaimName,
             };
@@ -364,7 +365,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 RbacGuardRequirement.CanCreatePortfolio => await CanCreatePortfolioAsync(principal, cancellationToken),
                 RbacGuardRequirement.CanDeleteUnit => await CanDeleteUnitAsync(principal, cancellationToken),
                 RbacGuardRequirement.SystemAdminOrBootstrap => !await IsRbacEnforcedAsync(cancellationToken)
-                    || !await HasSystemAdminAsync(cancellationToken)
+                    || await IsBootstrapOpenAsync(cancellationToken)
                     || await CanManageRbacAsync(principal, cancellationToken),
                 RbacGuardRequirement.AnyScopedAdmin => await CanSatisfyAnyScopedAdminAsync(principal, cancellationToken),
                 RbacGuardRequirement.TeamContribute => scopeId.HasValue
@@ -431,11 +432,9 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 };
             }
 
-            // Bootstrap mode: when RBAC is enabled but no system admin has been configured yet,
-            // any authenticated user is treated as system admin so they can access the RBAC
-            // settings page and perform the initial bootstrap.
-            var hasSystemAdmin = await HasSystemAdminAsync(cancellationToken);
-            if (!hasSystemAdmin)
+            // While nobody can administer yet, every signed-in user may reach the Access page to make themselves
+            // the first System Admin.
+            if (await IsBootstrapOpenAsync(cancellationToken))
             {
                 return new UserAuthorizationSummary
                 {
@@ -479,7 +478,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
 
         public async Task<RbacOperationResult> BootstrapCurrentUserAsSystemAdminAsync(ClaimsPrincipal principal, CancellationToken cancellationToken = default)
         {
-            if (await HasSystemAdminAsync(cancellationToken))
+            if (!await IsBootstrapOpenAsync(cancellationToken))
             {
                 return RbacOperationResult.Failure(
                     RbacOperationErrorCodes.AlreadyBootstrapped,
@@ -1412,6 +1411,17 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 cancellationToken);
         }
 
+        private async Task<bool> HasAdminInPlaceAsync(CancellationToken cancellationToken)
+        {
+            return configuration.Value.HasEmergencyAdmins || await HasSystemAdminAsync(cancellationToken);
+        }
+
+        // Configured emergency admins are System Admins from the start, so nobody may take the role by being first.
+        private async Task<bool> IsBootstrapOpenAsync(CancellationToken cancellationToken)
+        {
+            return !await HasAdminInPlaceAsync(cancellationToken);
+        }
+
         private Task<bool> HasAnyTeamAsync(CancellationToken cancellationToken)
         {
             return context.Teams.AnyAsync(cancellationToken);
@@ -1450,7 +1460,7 @@ namespace Lighthouse.Backend.Modules.Access.Application
                 return false;
             }
 
-            return await HasSystemAdminAsync(cancellationToken);
+            return await HasAdminInPlaceAsync(cancellationToken);
         }
 
         public async Task<RbacOperationResult> GrantCreatorTeamAdminAsync(

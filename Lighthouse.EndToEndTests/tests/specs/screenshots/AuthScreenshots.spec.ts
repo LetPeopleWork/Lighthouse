@@ -73,12 +73,9 @@ test.describe("@screenshot @auth", () => {
 			const settingsPage = await overview.lightHousePage.goToSettings();
 			const rbac = await settingsPage.goToRbacSettings();
 
-			await expect(rbac.bootstrapBanner.or(rbac.usersTable)).toBeVisible();
-
-			if (await rbac.bootstrapBanner.isVisible()) {
-				await rbac.becomeFirstSystemAdmin();
-				await expect(rbac.usersTable).toBeVisible();
-			}
+			await expect(
+				rbac.getUserRow(TestConfig.AUTH_TEST_USER_USERNAME),
+			).toBeVisible();
 
 			await takePageScreenshot(rbac.page, "settings/rbac.png");
 		},
@@ -95,14 +92,6 @@ test.describe("@screenshot @auth", () => {
 
 			const settingsPage = await overview.lightHousePage.goToSettings();
 			const rbac = await settingsPage.goToRbacSettings();
-
-			await expect(
-				rbac.bootstrapBanner.or(rbac.addGroupMappingButton),
-			).toBeVisible();
-			if (await rbac.bootstrapBanner.isVisible()) {
-				await rbac.becomeFirstSystemAdmin();
-				await expect(rbac.usersTable).toBeVisible();
-			}
 
 			const groupMappingsSection = rbac.groupMappingsTable
 				.locator("..")
@@ -126,10 +115,9 @@ test.describe("@screenshot @auth", () => {
 
 			const settingsPage = await overview.lightHousePage.goToSettings();
 			const rbac = await settingsPage.goToRbacSettings();
-			await expect(rbac.usersTable).toBeVisible();
-			if (await rbac.bootstrapBanner.isVisible()) {
-				await rbac.becomeFirstSystemAdmin();
-			}
+			await expect(
+				rbac.getUserRow(TestConfig.AUTH_TEST_USER_USERNAME),
+			).toBeVisible();
 
 			const request = overview.page.request;
 			await loadDemoScenario(request, 0);

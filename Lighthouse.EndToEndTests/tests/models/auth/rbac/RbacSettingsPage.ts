@@ -4,7 +4,7 @@ import type { Locator, Page } from "@playwright/test";
  * Page Object Model for the Settings → Access → System-wide access tab.
  *
  * Wraps interactions with the RBAC administration UI surface, including:
- * - Bootstrap banner and self-bootstrap action
+ * - Bootstrap banner and button, and the emergency-admin info line shown in their place
  * - System Admins user table (grant / revoke / remove)
  * - SSO group mappings table (add / remove)
  * - RBAC Status diagnostic accordion
@@ -42,8 +42,10 @@ export class RbacSettingsPage {
 		return this.page.getByText("No System Admin is assigned yet");
 	}
 
-	async becomeFirstSystemAdmin(): Promise<void> {
-		await this.bootstrapButton.click();
+	get emergencyAdminsInfo(): Locator {
+		return this.page.getByText(
+			"System Admins come from the server configuration (Emergency Admins). Grant System Admin to others below.",
+		);
 	}
 
 	// -------------------------------------------------------------------------

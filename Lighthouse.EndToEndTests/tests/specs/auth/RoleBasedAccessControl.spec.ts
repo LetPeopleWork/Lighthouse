@@ -84,11 +84,11 @@ async function goToRbacSettings(
 
 test.describe("@rbac E2E", () => {
 	testWithAuth(
-		"end-to-end role-based access control across bootstrap, scoped roles, and group mappings",
+		"end-to-end role-based access control across emergency admins, scoped roles, and group mappings",
 		async ({ loginPage }) => {
 			let overview: OverviewPage;
 
-			await test.step("first user self-bootstraps as System Admin and assigns SSO group", async () => {
+			await test.step("configured emergency admin is System Admin from the start and assigns SSO group", async () => {
 				overview = await loginAsWithLicense(
 					loginPage,
 					TestConfig.AUTH_TEST_USER_USERNAME,
@@ -120,16 +120,14 @@ test.describe("@rbac E2E", () => {
 				).toBeVisible();
 				await overview.page.keyboard.press("Escape");
 
-				await expect(rbac.bootstrapBanner).toBeVisible();
-				await expect(rbac.bootstrapButton).toBeVisible();
-
-				await rbac.becomeFirstSystemAdmin();
+				await expect(rbac.emergencyAdminsInfo).toBeVisible();
+				await expect(rbac.bootstrapBanner).not.toBeVisible();
+				await expect(rbac.bootstrapButton).not.toBeVisible();
 
 				await expect(rbac.usersTable).toBeVisible();
 				await expect(
 					rbac.getUserRow(TestConfig.AUTH_TEST_USER_USERNAME),
 				).toBeVisible();
-				await expect(rbac.bootstrapBanner).not.toBeVisible();
 				await expect(rbac.rbacStatusIndicator).toBeVisible();
 
 				await rbac.addSystemAdminGroupMapping(
@@ -144,7 +142,7 @@ test.describe("@rbac E2E", () => {
 				// The rbac flow asserts against entities provisioned by demo scenario 0
 				// (Team Zenith, Project Apollo). On a fresh CI/local DB these do not
 				// exist, so load them via the demo API while the test user is the
-				// System Admin from Scenario 1.
+				// emergency System Admin.
 				const loadResponse = await overview.page.request.post(
 					"/api/latest/demo/scenarios/0/load",
 				);

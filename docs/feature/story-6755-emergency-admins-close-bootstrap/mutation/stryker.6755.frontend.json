@@ -1,0 +1,44 @@
+{
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.6755.ts"
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "incrementalFile": "reports/mutation/stryker-incremental-6755.json",
+  "concurrency": 2,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "disableTypeChecks": false,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports"
+  ],
+  "mutate": [
+    "src/pages/Settings/Rbac/RbacSettings.tsx:88-92",
+    "src/pages/Settings/Rbac/RbacSettings.tsx:130-130",
+    "src/pages/Settings/Rbac/RbacSettings.tsx:273-275",
+    "src/pages/Settings/Rbac/RbacSettings.tsx:318-325",
+    "src/pages/Settings/Rbac/RbacSettings.tsx:436-436",
+    "src/pages/Settings/Rbac/RbacSettings.tsx:521-521"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-6755-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-6755"
+}

@@ -117,7 +117,7 @@ Or with an environment variable:
 Authorization__Enabled=true
 ```
 
-Restart Lighthouse, then follow the bootstrap flow below to claim the first System Admin role.
+Restart Lighthouse. If you configured an [Emergency Admin](#emergency-admin), that person is System Admin from the start; otherwise follow the bootstrap flow below to claim the first System Admin role.
 
 | Property | Type | Default | Description |
 |---|---|---|---|
@@ -132,13 +132,18 @@ Restart Lighthouse, then follow the bootstrap flow below to claim the first Syst
 
 ## Bootstrap: becoming the first System Admin
 
-When RBAC is enabled for the first time on a fresh database, **no System Admin exists yet**. Lighthouse handles this with a one-time bootstrap flow:
+When RBAC is enabled for the first time on a fresh database, **no System Admin exists yet**. If at least one [Emergency Admin](#emergency-admin) is configured, those people are the System Admins from the start and there is no bootstrap: nobody can make themselves System Admin by being first, and **Settings → Access** says that the System Admins come from the server configuration. They can then grant System Admin to others in the Users table.
+
+With no Emergency Admin configured, Lighthouse uses a one-time bootstrap flow:
 
 1. Make sure RBAC is [enabled](#enabling-rbac).
 2. Sign in to Lighthouse as the user you want to become the first System Admin. (Note: license upload is allowed in bootstrap mode — see below.)
 3. Go to **Settings → Access**.
-4. A yellow banner shows **You have not been granted a System Admin role yet**. Click **Become First System Admin**.
-5. You are now the first System Admin. The banner disappears and the Users table and SSO Groups become editable.
+4. A notice shows **No System Admin is assigned yet.** Click **Become First System Admin**.
+5. You are now the first System Admin. The notice disappears and the Users table and SSO Groups become editable.
+
+{: .recommendation}
+For a server deployment (Docker, Kubernetes, or any instance other people can reach), configure at least one Emergency Admin **before** you enable RBAC. Without one, whoever signs in first after RBAC is turned on can make themselves System Admin.
 
 ### Bootstrap flow on a fresh install
 
@@ -147,14 +152,14 @@ Greenfield install with auth enabled, in order:
 1. Sign in as the first user (any user authorised by your IdP).
 2. On the **Premium License Required** screen, upload your Premium license. *(In bootstrap mode — i.e. before any System Admin has been granted — license upload is open to any authenticated user. Once a System Admin exists, only the System Admin or an Emergency Admin can upload / replace the license.)*
 3. Set `Authorization__Enabled=true` and restart Lighthouse (see [Enabling RBAC](#enabling-rbac)).
-4. Sign in as the user you want to become the first System Admin.
-5. Go to **Settings → Access → System-wide access** and select **Become First System Admin**.
+4. Sign in as the user you want to become the first System Admin, or as a configured Emergency Admin.
+5. Without an Emergency Admin: go to **Settings → Access → System-wide access** and select **Become First System Admin**. With one, skip this step.
 6. Add at least one **work tracking system connection** (Settings → System → Connections).
 7. Create your first **team** on the Overview.
 8. The **Add Portfolio** button becomes visible once a team exists.
 
 {: .note}
-Until the first System Admin is bootstrapped, **every authenticated user** is treated as a System Admin by Lighthouse — they can manage RBAC and upload the license. Once the bootstrap is complete, the unconditional access goes away.
+With no Emergency Admin configured, until the first System Admin is bootstrapped, **every authenticated user** is treated as a System Admin by Lighthouse — they can manage RBAC and upload the license. Once the bootstrap is complete, the unconditional access goes away. With an Emergency Admin configured, this open phase does not exist.
 
 ---
 
@@ -177,10 +182,10 @@ Lighthouse provides a configuration-driven safety net so you cannot accidentally
 The subject value must match the `sub` claim issued by your identity provider for that user.
 
 {: .recommendation}
-Keep at least one Emergency Admin entry for your production environments. The Access tab marks these users with an **Emergency Admin** badge and prevents their System Admin role from being revoked through the UI.
+Keep at least one Emergency Admin entry for your production environments, and set it before you enable RBAC on a server deployment (Docker, Kubernetes): it switches off the bootstrap, so nobody can take the System Admin role by signing in first. The Access tab marks these users with an **Emergency Admin** badge and prevents their System Admin role from being revoked through the UI.
 
 {: .important}
-For the **license-upload bootstrap path**, the Emergency Admin does NOT count as a "real" System Admin. A fresh install with only an emergency admin configured still counts as bootstrap mode — any authenticated user can upload the license. Once a real System Admin has been bootstrapped through **Become First System Admin**, the bootstrap mode ends and the license endpoint locks down to the System Admin and Emergency Admin only.
+A configured Emergency Admin counts as a System Admin everywhere, including the license upload. On a fresh install with an Emergency Admin configured and RBAC enabled, only a System Admin (the Emergency Admin, or someone they granted the role) can upload or clear the license. If the configured subject is wrong, nobody can; correct it and restart (see [Recover access when locked out](#recover-access-when-locked-out)).
 
 ---
 
@@ -291,7 +296,7 @@ Behaviour of the buttons and row actions on the Overview page:
 
 | State | Add Team / Add Portfolio | Edit / Delete / Clone on a row |
 |---|---|---|
-| Bootstrap mode (no System Admin configured yet) | Both shown; Add Portfolio hidden until a team exists | Bootstrap user is system-admin-equivalent |
+| Bootstrap mode (no System Admin stored and no Emergency Admin configured) | Both shown; Add Portfolio hidden until a team exists | Bootstrap user is system-admin-equivalent |
 | RBAC disabled | Both shown; Add Portfolio hidden until a team exists | Every action available |
 | System Admin | Both shown; Add Portfolio hidden until a team exists | Edit + Clone + Delete on every team and portfolio |
 | Team Admin on Team X | Both hidden | Edit on Team X only; no Delete / Clone anywhere |
@@ -381,8 +386,8 @@ RBAC has its own switch, separate from authentication and the license. Set `Auth
 
 ### The bootstrap banner does not appear for the first user
 
-If **Settings → Access** has no **System-wide access** tab, RBAC is off: [enable it](#enabling-rbac) first. Otherwise: the bootstrap flow only triggers when **no** System Admin exists in the database. If you have already bootstrapped (or restored a database that contains a System Admin), the banner is correctly hidden. To recover, either sign in as that System Admin or use the Emergency Admin path described above.
+If **Settings → Access** has no **System-wide access** tab, RBAC is off: [enable it](#enabling-rbac) first. Otherwise: the bootstrap flow only triggers when **no** System Admin exists in the database **and** no Emergency Admin is configured. With an Emergency Admin configured, the page says the System Admins come from the server configuration instead; sign in as that Emergency Admin. If you have already bootstrapped (or restored a database that contains a System Admin), the banner is correctly hidden. To recover, either sign in as that System Admin or use the Emergency Admin path described above.
 
 ### I uploaded the license but it says "License could not be loaded"
 
-Verify the license file is a JSON file produced by Lighthouse's licensing service and that the system clock is correct (the license has both a `validFrom` and `expiryDate`). On a fresh install (no System Admin bootstrapped yet), any authenticated user can upload — but the file itself must be valid.
+Verify the license file is a JSON file produced by Lighthouse's licensing service and that the system clock is correct (the license has both a `validFrom` and `expiryDate`). On a fresh install (no System Admin bootstrapped yet and no Emergency Admin configured), any authenticated user can upload — but the file itself must be valid.
