@@ -224,7 +224,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>Probed backend-tests with fragments RbacGuard (foreground, no output) and RbacGuardAttribute (exit=0, empty stdout/stderr). No test names, status code or handler-not-run signal were printed, so no 403 or blocked request was observed. Other admitted commands do not exercise the guard. Exit 0 with no output proves nothing.
+<pre><code>Probe &#x27;backend-tests RbacGuard&#x27; ran 47 tests, 47 passed, &#x27;Test Run Successful.&#x27; Relevant line: &#x27;Passed OnAuthorizationAsync_PermissionsCannotBeChecked_RefusesWithForbidden [5 ms]&#x27;. Sibling lines pass for denied/allowed/scoped cases. Probe prints only test names and counts: the stimulus (provider without IRbacAdministrationService), the 403 status and the action-not-run signal are not captured, and no real guarded endpoint over HTTP was observed through admitted commands.
 </code></pre>
 
 <p>observation_gap</p>

@@ -77,7 +77,7 @@ unmet
 #### Observations
 
 ```text
-Probed backend-tests with fragments RbacGuard (foreground, no output) and RbacGuardAttribute (exit=0, empty stdout/stderr). No test names, status code or handler-not-run signal were printed, so no 403 or blocked request was observed. Other admitted commands do not exercise the guard. Exit 0 with no output proves nothing.
+Probe 'backend-tests RbacGuard' ran 47 tests, 47 passed, 'Test Run Successful.' Relevant line: 'Passed OnAuthorizationAsync_PermissionsCannotBeChecked_RefusesWithForbidden [5 ms]'. Sibling lines pass for denied/allowed/scoped cases. Probe prints only test names and counts: the stimulus (provider without IRbacAdministrationService), the 403 status and the action-not-run signal are not captured, and no real guarded endpoint over HTTP was observed through admitted commands.
 ```
 
 observation_gap
