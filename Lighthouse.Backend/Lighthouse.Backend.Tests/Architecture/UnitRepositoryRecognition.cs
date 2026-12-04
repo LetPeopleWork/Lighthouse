@@ -10,9 +10,8 @@ namespace Lighthouse.Backend.Tests.Architecture
     /// <summary>
     /// How the architecture rules tell a production type that reads or writes a Team or a Portfolio through a
     /// repository from one that does not, kept in one place. A type counts when it holds, resolves or calls the
-    /// generic repository of Teams or of Portfolios, or the concrete Team or Portfolio repository. A call to a
-    /// member that the portfolio repository inherits from the generic one counts too, while a call to one of
-    /// the portfolio repository's own named reads does not: those are a narrowed read port of their own. The
+    /// generic repository of Teams or of Portfolios, or the concrete Team or Portfolio repository. A call to one of
+    /// the portfolio repository's own named reads does not count: those are a narrowed read port of their own. The
     /// composition root and the persistence adapters are the only allowed holders.
     /// </summary>
     internal static class UnitRepositoryRecognition
@@ -87,7 +86,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 public TeamRepository Teams { get; } = teams;
             }
 
-            internal sealed class InheritedMemberCaller(IPortfolioRepository portfolios)
+            internal sealed class InheritedMemberCaller(IRepository<Portfolio> portfolios)
             {
                 public Portfolio? Find(int id) => portfolios.GetById(id);
             }

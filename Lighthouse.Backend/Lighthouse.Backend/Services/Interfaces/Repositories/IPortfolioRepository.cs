@@ -2,7 +2,7 @@ using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Services.Interfaces.Repositories
 {
-    public interface IPortfolioRepository : IRepository<Portfolio>
+    public interface IPortfolioRepository
     {
         /// <summary>
         /// The ids of the portfolios the given team does work for, and nothing else about them. Reading a

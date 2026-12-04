@@ -85,7 +85,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.Policies
                 forecastUpdaterMock.Verify(u => u.TriggerImmediateUpdate(2), Times.Once);
                 forecastUpdaterMock.Verify(u => u.TriggerImmediateUpdate(3), Times.Once);
                 forecastUpdaterMock.Verify(u => u.TriggerImmediateUpdate(It.IsAny<int>()), Times.Exactly(3));
-                portfolioCatalogueMock.Verify(r => r.GetAll(), Times.Never);
             }
         }
 

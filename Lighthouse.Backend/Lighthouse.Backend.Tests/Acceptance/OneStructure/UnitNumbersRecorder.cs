@@ -167,7 +167,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             foreach (var portfolioId in Ids<Portfolio>(harness))
             {
                 using var scope = harness.NewScope();
-                var portfolios = scope.ServiceProvider.GetRequiredService<IPortfolioRepository>();
+                var portfolios = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
                 await scope.ServiceProvider.GetRequiredService<IWorkItemService>().UpdateFeaturesForPortfolio(portfolios.GetById(portfolioId)!);
                 await portfolios.Save();
             }
@@ -178,7 +178,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             foreach (var portfolioId in Ids<Portfolio>(harness))
             {
                 using var scope = harness.NewScope();
-                var portfolio = scope.ServiceProvider.GetRequiredService<IPortfolioRepository>().GetById(portfolioId)!;
+                var portfolio = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetById(portfolioId)!;
                 await scope.ServiceProvider.GetRequiredService<IForecastService>().UpdateForecastsForPortfolio(portfolio, Today);
             }
         }
@@ -206,7 +206,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 lines[$"{unit} | Work Item Age percentiles"] = Percentiles(metrics.GetWorkItemAgePercentilesForTeam(team, windowEnd));
             }
 
-            foreach (var portfolio in services.GetRequiredService<IPortfolioRepository>().GetAll().OrderBy(portfolio => portfolio.Id).ToList())
+            foreach (var portfolio in services.GetRequiredService<IRepository<Portfolio>>().GetAll().OrderBy(portfolio => portfolio.Id).ToList())
             {
                 var unit = $"Portfolio {portfolio.Id} {portfolio.Name}";
                 var metrics = services.GetRequiredService<IPortfolioMetricsService>();

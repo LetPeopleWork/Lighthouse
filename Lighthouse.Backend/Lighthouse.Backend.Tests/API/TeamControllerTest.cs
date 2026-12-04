@@ -1266,7 +1266,6 @@ namespace Lighthouse.Backend.Tests.API
             portfolios ??= [];
 
             unitReaderMock.Setup(x => x.AllTeams()).Returns(teams);
-            portfolioRepositoryMock.Setup(x => x.GetAll()).Returns(portfolios);
             portfolioRepositoryMock.Setup(x => x.AllWithoutForecasts()).Returns(portfolios);
 
             return new TeamController(

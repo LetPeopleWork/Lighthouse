@@ -38,6 +38,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         private IRepository<Team> teamRepository = Mock.Of<IRepository<Team>>();
 
         private IPortfolioRepository portfolioRepository = NoPortfolioTheTeamDeliversInto();
+        private readonly IRepository<Portfolio> storedPortfolios = Mock.Of<IRepository<Portfolio>>();
         private IWorkItemStateTransitionRepository stateTransitionRepository = Mock.Of<IWorkItemStateTransitionRepository>(repository =>
             repository.TransitionsOfWorkItems(It.IsAny<IReadOnlyCollection<int>>()) == new List<WorkItemStateTransition>());
         private IFeatureStateTransitionRepository featureStateTransitionRepository = Mock.Of<IFeatureStateTransitionRepository>(repository =>
@@ -143,8 +144,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 featureRepository,
                 workItemRepository,
                 portfolioMetricsService,
-                new UnitReader(UnitRepositoryDoubles.TeamsReadFrom(teamRepository), UnitRepositoryDoubles.PortfoliosReadFrom(portfolioRepository)),
-                new UnitStore(teamRepository, portfolioRepository),
+                new UnitReader(UnitRepositoryDoubles.TeamsReadFrom(teamRepository), UnitRepositoryDoubles.PortfoliosReadFrom(storedPortfolios)),
+                new UnitStore(teamRepository, storedPortfolios),
                 portfolioRepository,
                 stateTransitionRepository,
                 featureStateTransitionRepository,
@@ -160,7 +161,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                     Mock.Of<ILogger<DependencyRefreshReporter>>()),
                 new UpdateCancellationContext(),
                 clock,
-                defaultSizeGuessStore ?? new SizeGuessFromTheColumns(id => portfolioRepository.GetById(id)));
+                defaultSizeGuessStore ?? new SizeGuessFromTheColumns(id => storedPortfolios.GetById(id)));
 
         /// <summary>
         /// Licensed, because these fixtures are about what a refresh stores and none of them is about what

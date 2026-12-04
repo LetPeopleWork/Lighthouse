@@ -338,7 +338,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             using var scope = harness.NewScope();
             var roadmap = PortfolioId(Roadmap);
-            var portfolios = scope.ServiceProvider.GetRequiredService<IPortfolioRepository>();
+            var portfolios = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
             await scope.ServiceProvider.GetRequiredService<IDefaultSizeGuessStore>().Stage(UnitId.ForPortfolio(roadmap), size, CancellationToken.None);
             try
             {
@@ -485,13 +485,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private int PortfolioId(string name)
         {
             using var scope = harness.NewScope();
-            return scope.ServiceProvider.GetRequiredService<IPortfolioRepository>().GetAll().Single(portfolio => portfolio.Name == name).Id;
+            return scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetAll().Single(portfolio => portfolio.Name == name).Id;
         }
 
         private Guid TheConcurrencyTokenOf(string portfolio)
         {
             using var scope = harness.NewScope();
-            return scope.ServiceProvider.GetRequiredService<IPortfolioRepository>().GetAll().Single(candidate => candidate.Name == portfolio).ConcurrencyToken;
+            return scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetAll().Single(candidate => candidate.Name == portfolio).ConcurrencyToken;
         }
 
         private async Task<string> TheDefaultSizeGuessOf(string portfolio)
@@ -529,7 +529,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             using var scope = harness.NewScope();
             var readable = EveryTeam(scope.ServiceProvider);
-            return scope.ServiceProvider.GetRequiredService<IPortfolioRepository>().GetAll()
+            return scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetAll()
                 .ToDictionary(portfolio => portfolio.Name, portfolio => JsonSerializer.Serialize(new PortfolioSettingDto(portfolio, readable), JsonSerializerOptions.Web));
         }
 
@@ -545,7 +545,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             }
 
             using var fetching = harness.NewScope();
-            var portfolios = fetching.ServiceProvider.GetRequiredService<IPortfolioRepository>();
+            var portfolios = fetching.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
             await fetching.ServiceProvider.GetRequiredService<IWorkItemService>().UpdateFeaturesForPortfolio(portfolios.GetAll().Single(candidate => candidate.Name == portfolio));
             await portfolios.Save();
         }
@@ -554,7 +554,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             await TheFeaturesAreFetched(team, portfolio);
             using var scope = harness.NewScope();
-            return scope.ServiceProvider.GetRequiredService<IPortfolioRepository>().GetAll().Single(candidate => candidate.Name == portfolio).Features
+            return scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetAll().Single(candidate => candidate.Name == portfolio).Features
                 .Where(feature => feature.IsUsingDefaultFeatureSize)
                 .OrderBy(feature => feature.ReferenceId, StringComparer.Ordinal)
                 .Select(feature => new SizedFeature(feature.ReferenceId, feature.FeatureWork.Sum(work => work.TotalWorkItems)))
@@ -563,7 +563,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private static async Task<ForecastRunOutcome> TheForecastOf(IServiceProvider services, int portfolioId)
         {
-            var portfolio = services.GetRequiredService<IPortfolioRepository>().GetById(portfolioId)!;
+            var portfolio = services.GetRequiredService<IRepository<Portfolio>>().GetById(portfolioId)!;
             return await services.GetRequiredService<IForecastService>().UpdateForecastsForPortfolio(portfolio, Today, CancellationToken.None);
         }
 

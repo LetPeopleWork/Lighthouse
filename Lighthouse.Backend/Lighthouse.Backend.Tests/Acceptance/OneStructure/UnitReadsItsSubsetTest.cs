@@ -620,7 +620,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             using var scope = harness.NewScope();
             var teams = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetAll().OrderBy(team => team.Id).Select(team => Reads.Of($"Team {team.Id}", team)).ToList();
-            var portfolios = scope.ServiceProvider.GetRequiredService<IPortfolioRepository>().GetAll().OrderBy(portfolio => portfolio.Id).Select(portfolio => Reads.Of($"Portfolio {portfolio.Id}", portfolio)).ToList();
+            var portfolios = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetAll().OrderBy(portfolio => portfolio.Id).Select(portfolio => Reads.Of($"Portfolio {portfolio.Id}", portfolio)).ToList();
             return [.. teams, .. portfolios];
         }
 
@@ -825,7 +825,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         {
             using var scope = harness.NewScope();
             var teams = scope.ServiceProvider.GetRequiredService<IRepository<Team>>().GetAll().Select(team => ($"Team {team.Id}", FetchFingerprint.For(team)));
-            var portfolios = scope.ServiceProvider.GetRequiredService<IPortfolioRepository>().GetAll().Select(portfolio => ($"Portfolio {portfolio.Id}", FetchFingerprint.For(portfolio)));
+            var portfolios = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetAll().Select(portfolio => ($"Portfolio {portfolio.Id}", FetchFingerprint.For(portfolio)));
             return teams.Concat(portfolios).ToDictionary(unit => unit.Item1, unit => unit.Item2);
         }
 
@@ -844,7 +844,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private string? ThePortfolioForecastInputs(int portfolioId)
         {
             using var scope = harness.NewScope();
-            return scope.ServiceProvider.GetRequiredService<IPortfolioRepository>().GetById(portfolioId)!.ForecastInputFingerprint;
+            return scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetById(portfolioId)!.ForecastInputFingerprint;
         }
 
         private IReadOnlyList<string> TheStored(UnitOnTheJiraConnection unit)
@@ -934,7 +934,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                     portfolio.WorkItemTypes = [.. types];
                 }, CancellationToken.None),
                 (lifecycle, connectionId, name, types) => lifecycle.CreatePortfolio(APortfolio(name, connectionId, [.. types]), CancellationToken.None),
-                provider => [.. provider.GetRequiredService<IPortfolioRepository>().GetAll().OrderBy(portfolio => portfolio.Id).Select(portfolio => $"Portfolio {portfolio.Id} {portfolio.Name}")]))
+                provider => [.. provider.GetRequiredService<IRepository<Portfolio>>().GetAll().OrderBy(portfolio => portfolio.Id).Select(portfolio => $"Portfolio {portfolio.Id} {portfolio.Name}")]))
                 .SetArgDisplayNames("Portfolio Checkout");
         }
 

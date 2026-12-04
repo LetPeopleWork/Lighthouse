@@ -1025,7 +1025,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var subject = CreateSubject();
             await subject.UpdateFeaturesForPortfolio(Known(project));
 
-            featureRepositoryMock.Verify(x => x.Update(It.IsAny<Feature>()), Times.Never());
             Assert.That(parentFeature.IsParentFeature, Is.True);
         }
 
@@ -1453,8 +1452,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             featureRepositoryMock.Verify(repository => repository.GetStoredFeatureCreatedDates(), Times.Once);
             featureRepositoryMock.Verify(repository => repository.Add(It.IsAny<Feature>()), Times.Never);
-            featureRepositoryMock.Verify(repository => repository.Update(It.IsAny<Feature>()), Times.Never);
-            featureRepositoryMock.Verify(repository => repository.Remove(It.IsAny<int>()), Times.Never);
         }
 
         /// <summary>

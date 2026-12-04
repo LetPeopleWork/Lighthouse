@@ -327,7 +327,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             eventsPublished.StartAfresh();
 
             using var scope = harness.NewScope();
-            var portfolioRepository = scope.ServiceProvider.GetRequiredService<IPortfolioRepository>();
+            var portfolioRepository = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
             var portfolio = portfolioRepository.GetById(portfolioId)!;
 
             var outcome = await scope.ServiceProvider.GetRequiredService<IWorkItemService>().UpdateFeaturesForPortfolio(portfolio);

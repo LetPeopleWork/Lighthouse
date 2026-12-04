@@ -1275,10 +1275,10 @@ namespace Lighthouse.Backend
             builder.Services.AddScoped<PortfolioRepository>();
             builder.Services.AddScoped<IPortfolioRepository>(services => services.GetRequiredService<PortfolioRepository>());
             builder.Services.AddScoped<IRepository<Portfolio>>(services => services.GetRequiredService<PortfolioRepository>());
-            builder.Services.AddScoped<IFeatureRepository, FeatureRepository>();
-            builder.Services.AddScoped<IRepository<Feature>>(services => services.GetRequiredService<IFeatureRepository>());
-            // Forwarded, not registered by type: a second FeatureRepository would be a second unit of work in the same request.
-            builder.Services.AddScoped<IFeatureListReader>(services => services.GetRequiredService<IFeatureRepository>());
+            builder.Services.AddScoped<FeatureRepository>();
+            builder.Services.AddScoped<IFeatureRepository>(services => services.GetRequiredService<FeatureRepository>());
+            builder.Services.AddScoped<IRepository<Feature>>(services => services.GetRequiredService<FeatureRepository>());
+            builder.Services.AddScoped<IFeatureListReader>(services => services.GetRequiredService<FeatureRepository>());
             builder.Services.AddScoped<IWorkItemRepository, WorkItemRepository>();
             builder.Services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();
             builder.Services.AddScoped<IFeatureStateTransitionRepository, FeatureStateTransitionRepository>();

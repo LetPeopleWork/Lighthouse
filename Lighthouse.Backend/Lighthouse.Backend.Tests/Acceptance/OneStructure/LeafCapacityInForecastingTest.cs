@@ -296,7 +296,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         private static async Task GivenPortfolioCheckoutHoldsItsFeatures(ServicePortHarness installation)
         {
             using var scope = installation.NewScope();
-            var portfolios = scope.ServiceProvider.GetRequiredService<IPortfolioRepository>();
+            var portfolios = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
             await scope.ServiceProvider.GetRequiredService<IWorkItemService>().UpdateFeaturesForPortfolio(portfolios.GetAll().Single(portfolio => portfolio.Name == Checkout));
             await portfolios.Save();
         }
@@ -512,13 +512,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             {
                 using (var scope = installation.NewScope())
                 {
-                    var portfolio = scope.ServiceProvider.GetRequiredService<IPortfolioRepository>().GetAll().Single(candidate => candidate.Name == Checkout);
+                    var portfolio = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetAll().Single(candidate => candidate.Name == Checkout);
                     var outcome = await scope.ServiceProvider.GetRequiredService<IForecastService>().UpdateForecastsForPortfolio(portfolio, Today, CancellationToken.None);
                     fingerprint = outcome is ForecastRunOutcome.Computed computed ? computed.FreshFingerprint ?? "none" : outcome.ToString();
                 }
 
                 using var reading = installation.NewScope();
-                var features = reading.ServiceProvider.GetRequiredService<IPortfolioRepository>().GetAll().Single(candidate => candidate.Name == Checkout).Features;
+                var features = reading.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetAll().Single(candidate => candidate.Name == Checkout).Features;
                 return string.Join("; ", features.OrderBy(feature => feature.ReferenceId, StringComparer.Ordinal)
                     .Select(feature => $"{feature.ReferenceId} {string.Join(" ", TheFourPercentiles.Select(percentile => $"{percentile}%: {feature.Forecast.GetProbability(percentile)} days"))}"));
             });

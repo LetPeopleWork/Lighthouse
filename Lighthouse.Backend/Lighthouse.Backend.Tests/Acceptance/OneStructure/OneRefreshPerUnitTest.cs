@@ -311,7 +311,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                     lines[$"{unit} | Work Item Age percentiles"] = Percentiles(metrics.GetWorkItemAgePercentilesForTeam(team, windowEnd));
                 }
 
-                foreach (var portfolio in services.GetRequiredService<IPortfolioRepository>().GetAll().OrderBy(portfolio => portfolio.Id).ToList())
+                foreach (var portfolio in services.GetRequiredService<IRepository<Portfolio>>().GetAll().OrderBy(portfolio => portfolio.Id).ToList())
                 {
                     var unit = $"Portfolio {portfolio.Id} {portfolio.Name}";
                     var metrics = services.GetRequiredService<IPortfolioMetricsService>();

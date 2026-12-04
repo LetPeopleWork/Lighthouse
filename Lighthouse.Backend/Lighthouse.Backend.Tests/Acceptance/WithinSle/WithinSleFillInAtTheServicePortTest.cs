@@ -442,8 +442,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.WithinSle
                 services.AddScoped<IPortfolioRepository>(provider => provider.GetRequiredService<PortfolioRepository>());
                 services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<PortfolioRepository>());
                 services.AddScoped<IUnitReader, UnitReader>();
-                services.AddScoped<IFeatureRepository, FeatureRepository>();
-                services.AddScoped<IRepository<Feature>>(provider => provider.GetRequiredService<IFeatureRepository>());
+                services.AddScoped<FeatureRepository>();
+                services.AddScoped<IFeatureRepository>(provider => provider.GetRequiredService<FeatureRepository>());
+                services.AddScoped<IRepository<Feature>>(provider => provider.GetRequiredService<FeatureRepository>());
                 services.AddScoped<IFeatureOrdering, FeatureOrdering>();
                 services.AddScoped<IFeatureOrderingPolicyProvider, FeatureOrderingPolicyProvider>();
                 services.AddScoped<IOptionalFeatureReader, OptionalFeatureReader>();
