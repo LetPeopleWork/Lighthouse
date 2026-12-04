@@ -113,24 +113,11 @@ test.describe("@auth API key E2E", () => {
 			let inScopeTeamId = 0;
 			let outOfScopePortfolioId = 0;
 
-			await test.step("assign the first System Admin and map the SSO admin group", async () => {
+			await test.step("the emergency System Admin maps the SSO admin group", async () => {
 				const settingsPage = await overview.lightHousePage.goToSettings();
 				const rbac = new RbacSettingsPage(settingsPage.page);
 				await rbac.goToAccessTab();
 
-				// Wait for the tab to settle on one of its two shapes before deciding:
-				// an unchecked isVisible() here reads "no banner yet" as "already
-				// bootstrapped" and silently skips the bootstrap.
-				await rbac.bootstrapBanner
-					.or(rbac.getUserRow(TestConfig.AUTH_TEST_USER_USERNAME))
-					.first()
-					.waitFor({ state: "visible" });
-
-				if (await rbac.bootstrapBanner.isVisible()) {
-					await rbac.becomeFirstSystemAdmin();
-				}
-
-				// The SSO group mapping editor only renders once a System Admin exists.
 				await expect(
 					rbac.getUserRow(TestConfig.AUTH_TEST_USER_USERNAME),
 				).toBeVisible();
