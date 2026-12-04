@@ -471,6 +471,534 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>nw-software-crafter</p>
 
+<h3>S5</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The maintainer runs the architecture check that reads the repository base class
+</code></pre>
+
+<pre><code>The base class still declares the three members that take a condition, and each is protected, none public
+</code></pre>
+
+<pre><code>Only a repository class can hand its own table a condition; code elsewhere that tries does not compile
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest.cs</p>
+
+<p>The_repository_base_class_keeps_each_condition_member_protected</p>
+
+<pre><code>A condition member is internal or protected internal instead of protected; the check asks for protected only, so that fails it too
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The maintainer runs the architecture check that reads every interface of the backend
+</code></pre>
+
+<pre><code>No interface, the generic repository contract and every role port included, declares a member that takes a condition
+</code></pre>
+
+<pre><code>Holding a repository contract or a role port gives no way to hand the table a condition
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest.cs</p>
+
+<p>No_repository_contract_or_role_port_declares_a_condition_member</p>
+
+<pre><code>A role port declares a condition member under another name; that is a renamed door the name match cannot see, left to review
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P1</p>
+
+<pre><code>The maintainer runs the architecture check that reads every repository class
+</code></pre>
+
+<pre><code>No class deriving from the repository base class declares a member taking a condition that is not protected; the feature and work item overrides are protected
+</code></pre>
+
+<pre><code>Holding a concrete repository class gives no public way to hand its table a condition
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest.cs</p>
+
+<p>No_repository_class_exposes_a_condition_member_publicly</p>
+
+<pre><code>A repository class adds a public read that takes a Func instead of an Expression; the existing delegate-condition guard catches that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The maintainer runs the architecture check that scans the compiled backend for calls
+</code></pre>
+
+<pre><code>No type outside the repository base class and its subclasses calls, or takes a pointer to, any of the three condition members; today the unit reader is named
+</code></pre>
+
+<pre><code>Every read of a table outside its repository goes through a read the repository names
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest.cs</p>
+
+<p>No_production_type_outside_a_repository_asks_a_repository_for_a_condition</p>
+
+<pre><code>A caller reaches a condition member through reflection or a dynamic call; the compiler and the protected access close that path in normal code
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The maintainer runs the architecture check that reads what the unit reader calls on its repositories
+</code></pre>
+
+<pre><code>The unit reader calls at least one repository member, and none of them takes or returns a filter, a query, an expression or a delegate
+</code></pre>
+
+<pre><code>The unit reader reads teams and portfolios through reads named for what it asks, with plain values in and materialised results out
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest.cs</p>
+
+<p>Every_repository_member_the_unit_reader_calls_takes_and_returns_no_filter_or_query_type</p>
+
+<pre><code>The unit reader queries the database context directly instead of a repository; the design rejects that, and review checks it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The maintainer runs the existing architecture check of repository member parameters
+</code></pre>
+
+<pre><code>No repository class or port exposes a public member taking a delegate condition, unchanged and still green
+</code></pre>
+
+<pre><code>No repository offers an in-memory condition read as a way round the protected members
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditionsAreExpressionsArchUnitTest.cs</p>
+
+<p>NoPublicMemberOfARepositoryTakesADelegateCondition</p>
+
+<pre><code>A public member takes an Expression condition; the new check of repository classes covers that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A caller, the unit reader included, asks its repository through the new named reads
+</code></pre>
+
+<pre><code>Same rows, order, loaded includes, tracking and single-or-none outcomes as the condition reads gave
+</code></pre>
+
+<pre><code>Teams, portfolios and every other read show the same data as before the change
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>The named reads on the team and portfolio repositories do not exist yet; their adapter tests with an in-memory oracle over seeded rows are written with them, and the existing unit reader and repository tests stay green with unchanged assertions
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The maintainer runs the repository leak ratchet after this change
+</code></pre>
+
+<pre><code>The source scan for condition calls and its scan tests are gone; the controller dependency half is unchanged
+</code></pre>
+
+<pre><code>One check enforces the law, the compiler, with no second list to keep in step
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Deleting a test&#x27;s own source scan changes test code that no public port observes; the compile and review confirm it
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The maintainer runs the existing rule check over made-up callers that ask a made-up repository for a condition in each way compiled code can
+</code></pre>
+
+<pre><code>Each way is named: on a role port, on the generic contract, inside a lambda, inside an async method, on a resolved service, a method group, and on a concrete repository class
+</code></pre>
+
+<pre><code>An empty list from the whole-backend scan means no caller asks for a condition, however it was written
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/WorkItemsAskTheirRepositoriesByNameArchUnitTest.cs</p>
+
+<p>The_rule_names_every_way_a_caller_can_ask_a_repository_for_a_condition</p>
+
+<pre><code>The rule recognises the members only on the made-up types; the whole-backend scan witnesses the real names by listing the unit reader today
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The existing adapter test seeds work items of two teams in several states and reads one team&#x27;s items by name
+</code></pre>
+
+<pre><code>Exactly that team&#x27;s items, whatever their state, each with its team loaded and tracked; the other team&#x27;s items are absent
+</code></pre>
+
+<pre><code>A team sees the same work items as before the condition read was replaced
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs</p>
+
+<p>ItemsOfTeam_ReadsEveryItemOfThatTeamWhateverItsState_WithItsTeam_Tracked</p>
+
+<pre><code>A named read that returns the right rows in another order; the read promises no order here
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The existing adapter test stores two features with one reference id and reads the single feature holding it
+</code></pre>
+
+<pre><code>The read fails as a single-or-none lookup does on two matches
+</code></pre>
+
+<pre><code>A duplicated reference id still shows up as the same failure, not as a silently chosen feature
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs</p>
+
+<p>FeatureWithReferenceId_TwoFeaturesHoldIt_Throws</p>
+
+<pre><code>The read throws for another reason on two matches; the exception type is pinned, not its message
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The existing adapter test inserts blocked-count snapshots of three owners over ten days in shuffled order and reads one owner between two days
+</code></pre>
+
+<pre><code>Only that owner&#x27;s snapshots from the first to the last day inclusive, oldest day first; other owners, other owner types and days outside the window are absent
+</code></pre>
+
+<pre><code>The blocked-count chart shows the same days in the same order as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs</p>
+
+<p>GetBetween_ReadsOneOwnersDaysFromStartToEndInclusive_OldestDayFirst_WhateverTheInsertOrder</p>
+
+<pre><code>An order that happens to match the seed; the seed is shuffled with a fixed seed, so the insert order differs from the day order
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The existing adapter test stores a second blocked-count snapshot for one owner on one day
+</code></pre>
+
+<pre><code>The database refuses it
+</code></pre>
+
+<pre><code>Two snapshots of one day can never be stored, so the ordered read has no ties
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs</p>
+
+<p>A_second_snapshot_of_one_owner_on_one_day_is_refused_by_the_database</p>
+
+<pre><code>The refusal comes from another constraint; the test pins only that the save is refused
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The existing adapter test seeds closed and open work items of three teams and asks each team&#x27;s earliest close
+</code></pre>
+
+<pre><code>The minimum close date computed in memory over that team&#x27;s seeded items; nothing for a team with no closed item; other teams&#x27; items never count
+</code></pre>
+
+<pre><code>The history fill starts on the same day as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs</p>
+
+<p>EarliestClosedDateOfTeam_IsTheEarliestCloseOfThatTeamsItems_AndNullWhenNoneIsClosed</p>
+
+<pre><code>A read that loads every row and takes the minimum in memory gives the same answer; whether the minimum runs in the database is left to review of the query
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The existing adapter test seeds closed and open features of portfolios and asks each portfolio&#x27;s earliest close
+</code></pre>
+
+<pre><code>The minimum close date computed in memory over that portfolio&#x27;s seeded features; nothing when none is closed; other portfolios&#x27; features never count
+</code></pre>
+
+<pre><code>The portfolio history fill starts on the same day as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs</p>
+
+<p>EarliestClosedDateOfPortfolio_IsTheEarliestCloseOfThatPortfoliosFeatures_AndNullWhenNoneIsClosed</p>
+
+<pre><code>A read that takes the minimum in memory gives the same answer; whether it runs in the database is left to review of the query
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The existing adapter test stores snapshots only on the day itself, on later days and for other owners and owner types, then asks whether the owner has one before the day
+</code></pre>
+
+<pre><code>No
+</code></pre>
+
+<pre><code>The demo backfill still fills an owner that has no earlier snapshot
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs</p>
+
+<p>HasSnapshotBefore_OnlyTheDayItselfLaterDaysOtherOwnersOrTypesExist_AnswersFalse</p>
+
+<pre><code>A read that answers no for every owner; the two-snapshot test answers yes
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The existing adapter test stores two snapshots of one owner before a day, then asks whether the owner has one before the day
+</code></pre>
+
+<pre><code>Yes, without an exception
+</code></pre>
+
+<pre><code>The demo backfill skips an owner with earlier history instead of failing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs</p>
+
+<p>HasSnapshotBefore_TwoSnapshotsOfTheOwnerBeforeTheDay_AnswersTrueWithoutThrowing</p>
+
+<pre><code>A read that answers yes for every owner; the no-snapshot test answers no
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The adapter test stores one team and no work item at all, then reads that team&#x27;s items by name
+</code></pre>
+
+<pre><code>Nothing, from a work item table that is confirmed empty
+</code></pre>
+
+<pre><code>A team with no work items yet sees an empty list, as before the condition read was replaced
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs</p>
+
+<p>ItemsOfTeam_NoWorkItemIsStoredAtAll_ReadsNothing</p>
+
+<pre><code>A read that always answers empty; the seeded tests of the same read answer that team&#x27;s items
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The adapter test stores one snapshot of an owner before a day, one on the day itself and one of another owner before it, then asks whether the owner has one before the day
+</code></pre>
+
+<pre><code>Yes
+</code></pre>
+
+<pre><code>The demo backfill skips an owner with a single earlier snapshot instead of filling it again
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs</p>
+
+<p>HasSnapshotBefore_ExactlyOneSnapshotOfTheOwnerBeforeTheDay_AnswersTrue</p>
+
+<pre><code>A read that answers yes for every owner; the no-earlier-snapshot test answers no
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

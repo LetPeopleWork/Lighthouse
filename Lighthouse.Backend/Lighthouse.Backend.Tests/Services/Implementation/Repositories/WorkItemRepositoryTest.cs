@@ -84,6 +84,23 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         }
 
         [Test]
+        public async Task ItemsOfTeam_NoWorkItemIsStoredAtAll_ReadsNothing()
+        {
+            DatabaseContext.Teams.Add(ATeam("Platform"));
+            await DatabaseContext.SaveChangesAsync();
+            var platformId = DatabaseContext.Teams.Single(team => team.Name == "Platform").Id;
+
+            var reading = AFreshContext();
+            var read = new WorkItemRepository(reading, Mock.Of<ILogger<WorkItemRepository>>()).ItemsOfTeam(platformId);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(reading.WorkItems.Count(), Is.Zero, "The work item table must be empty for this case.");
+                Assert.That(read, Is.Empty);
+            }
+        }
+
+        [Test]
         public async Task EarliestClosedDateOfTeam_IsTheEarliestCloseOfThatTeamsItems_AndNullWhenNoneIsClosed()
         {
             var random = new Random(6377);

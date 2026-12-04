@@ -198,6 +198,345 @@
 "stimulus": "F267",
 "user_result": "F269"
 }
+],
+"S5": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2",
+"L3",
+"L3/F76",
+"L3/F77",
+"L3/F78"
+],
+"still_passes_if": "F274",
+"test": "The_repository_base_class_keeps_each_condition_member_protected",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest.cs"
+},
+"expected": "F272",
+"stimulus": "F271",
+"user_result": "F273"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2",
+"L3",
+"L3/F79"
+],
+"still_passes_if": "F278",
+"test": "No_repository_contract_or_role_port_declares_a_condition_member",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest.cs"
+},
+"expected": "F276",
+"stimulus": "F275",
+"user_result": "F277"
+},
+{
+"covers": [
+"P2",
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2",
+"L3"
+],
+"still_passes_if": "F282",
+"test": "No_repository_class_exposes_a_condition_member_publicly",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest.cs"
+},
+"expected": "F280",
+"stimulus": "F279",
+"user_result": "F281"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2",
+"L2"
+],
+"still_passes_if": "F286",
+"test": "No_production_type_outside_a_repository_asks_a_repository_for_a_condition",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest.cs"
+},
+"expected": "F284",
+"stimulus": "F283",
+"user_result": "F285"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F290",
+"test": "Every_repository_member_the_unit_reader_calls_takes_and_returns_no_filter_or_query_type",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest.cs"
+},
+"expected": "F288",
+"stimulus": "F287",
+"user_result": "F289"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F294",
+"test": "NoPublicMemberOfARepositoryTakesADelegateCondition",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditionsAreExpressionsArchUnitTest.cs"
+},
+"expected": "F292",
+"stimulus": "F291",
+"user_result": "F293"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F298"
+},
+"expected": "F296",
+"stimulus": "F295",
+"user_result": "F297"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F302"
+},
+"expected": "F300",
+"stimulus": "F299",
+"user_result": "F301"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F67",
+"L2/F68",
+"L2/F69",
+"L2/F70",
+"L2/F71",
+"L2/F72",
+"L2/F73"
+],
+"still_passes_if": "F306",
+"test": "The_rule_names_every_way_a_caller_can_ask_a_repository_for_a_condition",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/WorkItemsAskTheirRepositoriesByNameArchUnitTest.cs"
+},
+"expected": "F304",
+"stimulus": "F303",
+"user_result": "F305"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F61"
+],
+"still_passes_if": "F310",
+"test": "ItemsOfTeam_ReadsEveryItemOfThatTeamWhateverItsState_WithItsTeam_Tracked",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs"
+},
+"expected": "F308",
+"stimulus": "F307",
+"user_result": "F309"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F62"
+],
+"still_passes_if": "F314",
+"test": "FeatureWithReferenceId_TwoFeaturesHoldIt_Throws",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs"
+},
+"expected": "F312",
+"stimulus": "F311",
+"user_result": "F313"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F82",
+"L4/F83",
+"L4/F84"
+],
+"still_passes_if": "F318",
+"test": "GetBetween_ReadsOneOwnersDaysFromStartToEndInclusive_OldestDayFirst_WhateverTheInsertOrder",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs"
+},
+"expected": "F316",
+"stimulus": "F315",
+"user_result": "F317"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F85"
+],
+"still_passes_if": "F322",
+"test": "A_second_snapshot_of_one_owner_on_one_day_is_refused_by_the_database",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs"
+},
+"expected": "F320",
+"stimulus": "F319",
+"user_result": "F321"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F88",
+"L5/F89",
+"L5/F90"
+],
+"still_passes_if": "F326",
+"test": "EarliestClosedDateOfTeam_IsTheEarliestCloseOfThatTeamsItems_AndNullWhenNoneIsClosed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs"
+},
+"expected": "F324",
+"stimulus": "F323",
+"user_result": "F325"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F88",
+"L5/F89",
+"L5/F90"
+],
+"still_passes_if": "F330",
+"test": "EarliestClosedDateOfPortfolio_IsTheEarliestCloseOfThatPortfoliosFeatures_AndNullWhenNoneIsClosed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs"
+},
+"expected": "F328",
+"stimulus": "F327",
+"user_result": "F329"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F93"
+],
+"still_passes_if": "F334",
+"test": "HasSnapshotBefore_OnlyTheDayItselfLaterDaysOtherOwnersOrTypesExist_AnswersFalse",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs"
+},
+"expected": "F332",
+"stimulus": "F331",
+"user_result": "F333"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F95"
+],
+"still_passes_if": "F338",
+"test": "HasSnapshotBefore_TwoSnapshotsOfTheOwnerBeforeTheDay_AnswersTrueWithoutThrowing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs"
+},
+"expected": "F336",
+"stimulus": "F335",
+"user_result": "F337"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F60"
+],
+"still_passes_if": "F342",
+"test": "ItemsOfTeam_NoWorkItemIsStoredAtAll_ReadsNothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/WorkItemRepositoryTest.cs"
+},
+"expected": "F340",
+"stimulus": "F339",
+"user_result": "F341"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F94"
+],
+"still_passes_if": "F346",
+"test": "HasSnapshotBefore_ExactlyOneSnapshotOfTheOwnerBeforeTheDay_AnswersTrue",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs"
+},
+"expected": "F344",
+"stimulus": "F343",
+"user_result": "F345"
+}
 ]
 },
 "counters": {
@@ -205,7 +544,7 @@
 "C": 2,
 "D": 11,
 "E": 3,
-"F": 270,
+"F": 346,
 "K": 6,
 "L": 6,
 "P": 3,
@@ -3756,14 +4095,90 @@
 "F269": "Demo data backfill gives the same result as before",
 "F27": "Frozen oracle support: RepositoryConditionCallRule and its fixtures are written at S1 and never edited by a later slice (an edit makes every earlier approval stale). A later slice that needs another fixture adds it in its own new file. Because the members leave IRepository<T> at S5, no oracle or support file may name a condition member in compiled C# (no call, no nameof, no method group on IRepository<T>, a role port or RepositoryBase<T>): the rule names the members and declaring types by full name through Mono.Cecil, and its fixtures demonstrate each way of calling (role port, generic interface, lambda, async method, GetRequiredService result, method group, concrete class) against test-owned mirror types the rule is parameterised with, so the support still compiles after S5. The real member matcher is witnessed by each oracle RED on the production callers.",
 "F270": "Behaviour preservation is shown by the existing handler tests and a crafter-owned adapter test with two matching rows; the architecture rule cannot observe row results",
+"F271": "The maintainer runs the architecture check that reads the repository base class",
+"F272": "The base class still declares the three members that take a condition, and each is protected, none public",
+"F273": "Only a repository class can hand its own table a condition; code elsewhere that tries does not compile",
+"F274": "A condition member is internal or protected internal instead of protected; the check asks for protected only, so that fails it too",
+"F275": "The maintainer runs the architecture check that reads every interface of the backend",
+"F276": "No interface, the generic repository contract and every role port included, declares a member that takes a condition",
+"F277": "Holding a repository contract or a role port gives no way to hand the table a condition",
+"F278": "A role port declares a condition member under another name; that is a renamed door the name match cannot see, left to review",
+"F279": "The maintainer runs the architecture check that reads every repository class",
 "F28": "Ratchet lists only shrink (ADR-268): each slice oracle fails while a listed type still calls a condition member; an S05a list entry leaves in the commit that moves its file; the boundary list rows that name IRepository`1 for a type are edited in the slice whose move removes that edge (RefinementModuleBoundariesArchUnitTest for RefinementList at S2 if its only use was GetAllByPredicate).",
+"F280": "No class deriving from the repository base class declares a member taking a condition that is not protected; the feature and work item overrides are protected",
+"F281": "Holding a concrete repository class gives no public way to hand its table a condition",
+"F282": "A repository class adds a public read that takes a Func instead of an Expression; the existing delegate-condition guard catches that",
+"F283": "The maintainer runs the architecture check that scans the compiled backend for calls",
+"F284": "No type outside the repository base class and its subclasses calls, or takes a pointer to, any of the three condition members; today the unit reader is named",
+"F285": "Every read of a table outside its repository goes through a read the repository names",
+"F286": "A caller reaches a condition member through reflection or a dynamic call; the compiler and the protected access close that path in normal code",
+"F287": "The maintainer runs the architecture check that reads what the unit reader calls on its repositories",
+"F288": "The unit reader calls at least one repository member, and none of them takes or returns a filter, a query, an expression or a delegate",
+"F289": "The unit reader reads teams and portfolios through reads named for what it asks, with plain values in and materialised results out",
 "F29": "Test commands run from the checkout root as dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~<one term>\", one term per command, never a bare TestCategory=Integration. Architecture classes load a very large test host (about 13 GB): run one at a time as a background job per the long-command rule, then dotnet build-server shutdown. Default per-test budgets; no derogation requested.",
+"F290": "The unit reader queries the database context directly instead of a repository; the design rejects that, and review checks it",
+"F291": "The maintainer runs the existing architecture check of repository member parameters",
+"F292": "No repository class or port exposes a public member taking a delegate condition, unchanged and still green",
+"F293": "No repository offers an in-memory condition read as a way round the protected members",
+"F294": "A public member takes an Expression condition; the new check of repository classes covers that",
+"F295": "A caller, the unit reader included, asks its repository through the new named reads",
+"F296": "Same rows, order, loaded includes, tracking and single-or-none outcomes as the condition reads gave",
+"F297": "Teams, portfolios and every other read show the same data as before the change",
+"F298": "The named reads on the team and portfolio repositories do not exist yet; their adapter tests with an in-memory oracle over seeded rows are written with them, and the existing unit reader and repository tests stay green with unchanged assertions",
+"F299": "The maintainer runs the repository leak ratchet after this change",
 "F3": "Outside the repository classes, no production type calls GetAllByPredicate, GetByPredicate or Exists(Expression) on a repository or a role port; it calls a named member whose public signature takes and returns no IQueryable, Expression or Func.",
 "F30": "Moves are separate from edits, per slice: one commit adds the named reads and their adapter tests, a second moves the callers (injected type and call names only), a third tidies. Test files the compile or a run shows re-wired are edited in the slice that breaks them, with the same assertions; a touched test file that holds several top-level types is split in a separate commit first.",
+"F300": "The source scan for condition calls and its scan tests are gone; the controller dependency half is unchanged",
+"F301": "One check enforces the law, the compiler, with no second list to keep in step",
+"F302": "Deleting a test's own source scan changes test code that no public port observes; the compile and review confirm it",
+"F303": "The maintainer runs the existing rule check over made-up callers that ask a made-up repository for a condition in each way compiled code can",
+"F304": "Each way is named: on a role port, on the generic contract, inside a lambda, inside an async method, on a resolved service, a method group, and on a concrete repository class",
+"F305": "An empty list from the whole-backend scan means no caller asks for a condition, however it was written",
+"F306": "The rule recognises the members only on the made-up types; the whole-backend scan witnesses the real names by listing the unit reader today",
+"F307": "The existing adapter test seeds work items of two teams in several states and reads one team's items by name",
+"F308": "Exactly that team's items, whatever their state, each with its team loaded and tracked; the other team's items are absent",
+"F309": "A team sees the same work items as before the condition read was replaced",
 "F31": "ReadModule and DependentsIn already read the compiled production assembly with Mono.Cecil; RepositoryConditionCallRule reads member references through the same module read instead of a second IL reader.",
+"F310": "A named read that returns the right rows in another order; the read promises no order here",
+"F311": "The existing adapter test stores two features with one reference id and reads the single feature holding it",
+"F312": "The read fails as a single-or-none lookup does on two matches",
+"F313": "A duplicated reference id still shows up as the same failure, not as a silently chosen feature",
+"F314": "The read throws for another reason on two matches; the exception type is pinned, not its message",
+"F315": "The existing adapter test inserts blocked-count snapshots of three owners over ten days in shuffled order and reads one owner between two days",
+"F316": "Only that owner's snapshots from the first to the last day inclusive, oldest day first; other owners, other owner types and days outside the window are absent",
+"F317": "The blocked-count chart shows the same days in the same order as before",
+"F318": "An order that happens to match the seed; the seed is shuffled with a fixed seed, so the insert order differs from the day order",
+"F319": "The existing adapter test stores a second blocked-count snapshot for one owner on one day",
 "F32": "Shape followed, not edited: one internal static rule class plus one oracle file per slice and a fixture per way of depending. It keys on table types; the condition rule keys on members, so it is a separate rule, not an extension.",
+"F320": "The database refuses it",
+"F321": "Two snapshots of one day can never be stored, so the ordered read has no ties",
+"F322": "The refusal comes from another constraint; the test pins only that the save is refused",
+"F323": "The existing adapter test seeds closed and open work items of three teams and asks each team's earliest close",
+"F324": "The minimum close date computed in memory over that team's seeded items; nothing for a team with no closed item; other teams' items never count",
+"F325": "The history fill starts on the same day as before",
+"F326": "A read that loads every row and takes the minimum in memory gives the same answer; whether the minimum runs in the database is left to review of the query",
+"F327": "The existing adapter test seeds closed and open features of portfolios and asks each portfolio's earliest close",
+"F328": "The minimum close date computed in memory over that portfolio's seeded features; nothing when none is closed; other portfolios' features never count",
+"F329": "The portfolio history fill starts on the same day as before",
 "F33": "Sole owner of the condition members; every named read delegates to its protected GetAllByPredicate or GetByPredicate so the include shape keeps one owner. Extended at S5 (protected).",
+"F330": "A read that takes the minimum in memory gives the same answer; whether it runs in the database is left to review of the query",
+"F331": "The existing adapter test stores snapshots only on the day itself, on later days and for other owners and owner types, then asks whether the owner has one before the day",
+"F332": "No",
+"F333": "The demo backfill still fills an owner that has no earlier snapshot",
+"F334": "A read that answers no for every owner; the two-snapshot test answers yes",
+"F335": "The existing adapter test stores two snapshots of one owner before a day, then asks whether the owner has one before the day",
+"F336": "Yes, without an exception",
+"F337": "The demo backfill skips an owner with earlier history instead of failing",
+"F338": "A read that answers yes for every owner; the no-snapshot test answers no",
+"F339": "The adapter test stores one team and no work item at all, then reads that team's items by name",
 "F34": "The S05a list FilesThatCallGetAllByPredicate shrinks per slice and its source scan is deleted at S5; ApiTypesThatDependOnARepository is kept unchanged.",
+"F340": "Nothing, from a work item table that is confirmed empty",
+"F341": "A team with no work items yet sees an empty list, as before the condition read was replaced",
+"F342": "A read that always answers empty; the seeded tests of the same read answer that team's items",
+"F343": "The adapter test stores one snapshot of an owner before a day, one on the day itself and one of another owner before it, then asks whether the owner has one before the day",
+"F344": "Yes",
+"F345": "The demo backfill skips an owner with a single earlier snapshot instead of filling it again",
+"F346": "A read that answers yes for every owner; the no-earlier-snapshot test answers no",
 "F35": "S5 removes the three members from the interface; all production consumers have moved to named reads in S1 to S4 first.",
 "F36": "S5 makes the three members protected; the virtual dispatch to overrides is kept.",
 "F37": "Overrides become protected override at S5; its named reads call them inside the class.",

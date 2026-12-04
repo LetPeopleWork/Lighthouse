@@ -180,6 +180,17 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
         }
 
         [Test]
+        public async Task HasSnapshotBefore_ExactlyOneSnapshotOfTheOwnerBeforeTheDay_AnswersTrue()
+        {
+            var day = new DateOnly(2026, 7, 9);
+            await GivenSnapshot(1, OwnerType.Team, day.AddDays(-3), 1);
+            await GivenSnapshot(1, OwnerType.Team, day, 2);
+            await GivenSnapshot(2, OwnerType.Team, day.AddDays(-1), 3);
+
+            Assert.That(CreateSubject().HasSnapshotBefore(1, OwnerType.Team, day), Is.True);
+        }
+
+        [Test]
         public async Task HasSnapshotBefore_OnlyTheDayItselfLaterDaysOtherOwnersOrTypesExist_AnswersFalse()
         {
             var day = new DateOnly(2026, 7, 9);
