@@ -13,7 +13,6 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Modules.WorkItems.Application.Dependencies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Linq.Expressions;
 using System.Text.Json;
 using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
@@ -74,7 +73,7 @@ namespace Lighthouse.Backend.API
         [HttpGet]
         public async Task<ActionResult<List<FeatureDto>>> GetAllFeatures()
         {
-            var features = await GetFeaturesByPredicate(_ => true, everyFeatureIsLoaded: true);
+            var features = await FeatureDtosOf(featureRepository.GetAll().ToList(), everyFeatureIsLoaded: true);
 
             return Ok(features);
         }
@@ -88,7 +87,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest();
             }
 
-            var featureDetails = await GetFeaturesByPredicate(f => featureIds.Contains(f.Id));
+            var featureDetails = await FeatureDtosOf(featureRepository.FeaturesWithIds(featureIds));
 
             return Ok(featureDetails);
         }
@@ -102,7 +101,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest();
             }
 
-            var featureDetails = await GetFeaturesByPredicate(f => featureReferences.Contains(f.ReferenceId));
+            var featureDetails = await FeatureDtosOf(featureRepository.FeaturesWithReferenceIds(featureReferences));
 
             return Ok(featureDetails);
         }
@@ -122,8 +121,7 @@ namespace Lighthouse.Backend.API
                 return NotFound();
             }
 
-            var items = workItemRepository.GetAllByPredicate(wi => wi.ParentReferenceId == feature.ReferenceId)
-                .AsEnumerable()
+            var items = workItemRepository.ItemsWithParent(feature.ReferenceId)
                 .Select(w => new WorkItemDto(w, clock, w.Team != null && blockedItemService.IsBlocked(w, w.Team)) { Estimate = w.Team != null ? WorkItemEstimateDto.For(w.Team, w) : null })
                 .ToList();
 
@@ -222,14 +220,13 @@ namespace Lighthouse.Backend.API
         }
 
         /// <param name="everyFeatureIsLoaded">
-        /// True when the predicate leaves nothing out, so the caller's own list can answer the dependency
+        /// True when the list holds every Feature there is, so the caller's own list can answer the dependency
         /// question without loading the Features a second time. It is an optimisation and nothing else:
         /// a request for a handful gets the same verdicts, worked out over the same whole graph.
         /// </param>
-        private async Task<List<FeatureDto>> GetFeaturesByPredicate(
-            Expression<Func<Feature, bool>> predicate, bool everyFeatureIsLoaded = false)
+        private async Task<List<FeatureDto>> FeatureDtosOf(
+            IReadOnlyList<Feature> features, bool everyFeatureIsLoaded = false)
         {
-            var features = featureRepository.GetAllByPredicate(predicate).ToList();
             var readablePortfolioIdSet = await GetReadablePortfolioIds(features.SelectMany(f => f.Portfolios).Select(p => p.Id));
             var positions = await featurePositionMap.GetAsync(RequestAborted);
             var forecastWindowStart = clock.TodayAsUtcMidnight;

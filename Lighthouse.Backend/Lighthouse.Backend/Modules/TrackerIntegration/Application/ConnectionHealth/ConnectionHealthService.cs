@@ -219,7 +219,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHe
         }
 
         private ConnectionHealthVerdict? VerdictFor(int connectionId)
-            => verdictRepository.GetByPredicate(verdict => verdict.WorkTrackingSystemConnectionId == connectionId);
+            => verdictRepository.VerdictOf(connectionId);
 
         private OAuthCredential? CredentialFor(int connectionId)
             => credentialReader.FindForConnection(connectionId);

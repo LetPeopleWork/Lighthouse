@@ -21,8 +21,7 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
             // The database compares text by case where the rest of the product does not, so the state is
             // matched here rather than in the query.
             return [.. workItemRepository
-                .GetAllByPredicate(item => item.TeamId == team.Id)
-                .AsEnumerable()
+                .ItemsOfTeam(team.Id)
                 .Where(item => states.Contains(item.State))
                 .OrderBy(item => item.Order, BacklogRank)
                 .ThenBy(item => item.ReferenceId, StringComparer.Ordinal)];

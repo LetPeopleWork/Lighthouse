@@ -158,7 +158,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] EdgesOfTheApplicationIntoAccessSetUpPlatformAndRepositories =
         [
             "Lighthouse.Backend.Modules.Refinement.Application.RefinementCalendar -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
-            "Lighthouse.Backend.Modules.Refinement.Application.RefinementList -> Lighthouse.Backend.Services.Interfaces.Repositories.IRepository`1",
             "Lighthouse.Backend.Modules.Refinement.Application.RefinementList -> Lighthouse.Backend.Services.Interfaces.Repositories.IWorkItemRepository",
             "Lighthouse.Backend.Modules.Refinement.Application.RefinementViewQuery -> Lighthouse.Backend.Services.Interfaces.Repositories.ISizingLogRepository",
             "Lighthouse.Backend.Modules.Refinement.Application.SizingLogCommands -> Lighthouse.Backend.Platform.Host.ILighthouseClock",

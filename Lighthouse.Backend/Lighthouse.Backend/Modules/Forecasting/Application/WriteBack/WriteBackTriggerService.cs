@@ -43,9 +43,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
                     "Resolving write-back for team {TeamId} ({TeamName}), {MappingCount} mapping(s)",
                     team.Id, team.Name, mappings.Count);
 
-                var workItems = workItemRepository
-                    .GetAllByPredicate(wi => wi.TeamId == team.Id)
-                    .ToList();
+                var workItems = workItemRepository.ItemsOfTeam(team.Id);
 
                 return ResolveTeamUpdates(mappings, workItems, RiskByReferenceIdFor(team, mappings));
             }
@@ -131,7 +129,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
 
         private List<WriteBackFieldUpdate> ResolveTeamUpdates(
             List<WriteBackMappingDefinition> mappings,
-            List<WorkItem> workItems,
+            IReadOnlyList<WorkItem> workItems,
             Dictionary<string, int> riskByReferenceId)
         {
             var updates = new List<WriteBackFieldUpdate>();

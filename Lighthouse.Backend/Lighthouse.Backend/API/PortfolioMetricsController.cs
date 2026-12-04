@@ -696,8 +696,7 @@ namespace Lighthouse.Backend.API
         // never be silent — surface it as a structured warning.
         private void ReconcileReconstructedCountWithSnapshot(int ownerId, OwnerType ownerType, DateOnly targetDate, int reconstructedCount)
         {
-            var snapshot = blockedCountSnapshotRepository.GetByPredicate(
-                s => s.OwnerId == ownerId && s.OwnerType == ownerType && s.RecordedAt == targetDate);
+            var snapshot = blockedCountSnapshotRepository.GetOnDate(ownerId, ownerType, targetDate);
 
             if (snapshot is null || snapshot.BlockedCount == reconstructedCount)
             {

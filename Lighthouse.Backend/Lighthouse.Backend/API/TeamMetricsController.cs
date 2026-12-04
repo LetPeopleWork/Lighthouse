@@ -665,10 +665,7 @@ namespace Lighthouse.Backend.API
                         .Select(w => new WorkItemDto(w, clock, isBlocked: true, [], w.CurrentStateEnteredAt) { Estimate = WorkItemEstimateDto.For(team, w) });
                 }
 
-                var teamWorkItems = workItemRepository
-                    .GetAllByPredicate(w => w.TeamId == teamId)
-                    .AsEnumerable()
-                    .ToList();
+                var teamWorkItems = workItemRepository.ItemsOfTeam(teamId);
                 var blockedIds = workItemBlockedTransitionRepository.GetBlockedWorkItemIdsAt(targetDate);
                 var reconstructed = teamWorkItems
                     .Where(w => blockedIds.Contains(w.Id))
@@ -687,8 +684,7 @@ namespace Lighthouse.Backend.API
         // silently.
         private void ReconcileReconstructedCountWithSnapshot(int ownerId, OwnerType ownerType, DateOnly targetDate, int reconstructedCount)
         {
-            var snapshot = blockedCountSnapshotRepository.GetByPredicate(
-                s => s.OwnerId == ownerId && s.OwnerType == ownerType && s.RecordedAt == targetDate);
+            var snapshot = blockedCountSnapshotRepository.GetOnDate(ownerId, ownerType, targetDate);
 
             if (snapshot is null || snapshot.BlockedCount == reconstructedCount)
             {

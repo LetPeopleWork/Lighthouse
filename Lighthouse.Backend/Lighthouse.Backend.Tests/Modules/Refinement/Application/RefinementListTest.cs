@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Refinement;
 using Lighthouse.Backend.Modules.Refinement.Application;
@@ -69,7 +68,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(listed, Is.Empty);
-                repository.Verify(repo => repo.GetAllByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>()), Times.Never);
+                repository.Verify(repo => repo.ItemsOfTeam(It.IsAny<int>()), Times.Never);
             }
         }
 
@@ -100,8 +99,8 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
         {
             var repository = new Mock<IWorkItemRepository>();
             repository
-                .Setup(repo => repo.GetAllByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>()))
-                .Returns((Expression<Func<WorkItem, bool>> predicate) => items.AsQueryable().Where(predicate));
+                .Setup(repo => repo.ItemsOfTeam(It.IsAny<int>()))
+                .Returns((int teamId) => items.Where(item => item.TeamId == teamId).ToList());
             return repository.Object;
         }
     }

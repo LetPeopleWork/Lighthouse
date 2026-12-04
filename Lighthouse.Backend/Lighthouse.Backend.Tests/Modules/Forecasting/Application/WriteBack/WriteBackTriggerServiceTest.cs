@@ -196,7 +196,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             // Resolution no longer performs I/O of its own, so the failure has to come from something it
             // still reads. The promise is unchanged: a broken read must not take the refresh down with it.
             workItemRepositoryMock
-                .Setup(r => r.GetAllByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>()))
+                .Setup(r => r.ItemsOfTeam(It.IsAny<int>()))
                 .Throws(new InvalidOperationException("Repository unavailable"));
 
             var subject = CreateSubject();
@@ -217,7 +217,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             // Resolution no longer performs I/O of its own, so the failure has to come from something it
             // still reads. The promise is unchanged: a broken read must not take the refresh down with it.
             workItemRepositoryMock
-                .Setup(r => r.GetAllByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>()))
+                .Setup(r => r.ItemsOfTeam(It.IsAny<int>()))
                 .Throws(new InvalidOperationException("Repository unavailable"));
 
             var subject = CreateSubject();
@@ -644,7 +644,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             subject.ResolveWriteBackForTeam(team);
 
             workItemRepositoryMock.Verify(
-                r => r.GetAllByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>()),
+                r => r.ItemsOfTeam(It.IsAny<int>()),
                 Times.Never,
                 "A connection with no team-level mapping has nothing to write back, so it must not cost a query.");
         }
@@ -906,8 +906,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         private void GivenTheTeamsWorkItems(Team team, params WorkItem[] workItems)
         {
             workItemRepositoryMock
-                .Setup(r => r.GetAllByPredicate(It.IsAny<System.Linq.Expressions.Expression<Func<WorkItem, bool>>>()))
-                .Returns(workItems.AsQueryable());
+                .Setup(r => r.ItemsOfTeam(It.IsAny<int>()))
+                .Returns(workItems.ToList());
         }
 
         private void GivenTheRiskIs(Team team, params (string ReferenceId, int Risk)[] answers)
@@ -1064,8 +1064,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         private void SetupWorkItemsForTeam(int teamId, List<WorkItem> workItems)
         {
             workItemRepositoryMock
-                .Setup(r => r.GetAllByPredicate(It.IsAny<System.Linq.Expressions.Expression<Func<WorkItem, bool>>>()))
-                .Returns(workItems.AsQueryable());
+                .Setup(r => r.ItemsOfTeam(It.IsAny<int>()))
+                .Returns(workItems.ToList());
         }
 
         private static WriteBackMappingDefinition CreateMapping(

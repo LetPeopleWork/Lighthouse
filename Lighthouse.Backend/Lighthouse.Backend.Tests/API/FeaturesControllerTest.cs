@@ -57,10 +57,14 @@ namespace Lighthouse.Backend.Tests.API
             parentFeatures.Clear();
             workItems.Clear();
 
-            // Mirrors FeatureRepository.GetAllByPredicate, which orders by FeatureComparer before returning -
+            // Mirrors FeatureRepository, which orders by FeatureComparer before returning -
             // the controller no longer re-sorts what the repository already sorted.
-            featureRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<Feature, bool>>>()))
-                .Returns((Expression<Func<Feature, bool>> predicate) => features.Union(parentFeatures).Where(predicate.Compile()).OrderBy(f => f, new FeatureComparer()).AsQueryable());
+            featureRepositoryMock.Setup(x => x.GetAll())
+                .Returns(() => features.Union(parentFeatures).OrderBy(f => f, new FeatureComparer()).ToList());
+            featureRepositoryMock.Setup(x => x.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>()))
+                .Returns((IReadOnlyCollection<int> ids) => features.Union(parentFeatures).Where(f => ids.Contains(f.Id)).OrderBy(f => f, new FeatureComparer()).ToList());
+            featureRepositoryMock.Setup(x => x.FeaturesWithReferenceIds(It.IsAny<IReadOnlyCollection<string>>()))
+                .Returns((IReadOnlyCollection<string> references) => features.Union(parentFeatures).Where(f => references.Contains(f.ReferenceId)).OrderBy(f => f, new FeatureComparer()).ToList());
 
             featureRepositoryMock.Setup(x => x.WholeGraphWithoutHistograms())
                 .Returns(() => features.Union(parentFeatures).OrderBy(f => f, new FeatureComparer()).ToList());
@@ -73,8 +77,8 @@ namespace Lighthouse.Backend.Tests.API
             featureRepositoryMock.Setup(x => x.GetById(It.IsAny<int>()))
                 .Returns((int id) => features.Union(parentFeatures).SingleOrDefault(f => f.Id == id));
 
-            workItemRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>()))
-                .Returns((Expression<Func<WorkItem, bool>> predicate) => workItems.Where(predicate.Compile()).AsQueryable());
+            workItemRepositoryMock.Setup(x => x.ItemsWithParent(It.IsAny<string>()))
+                .Returns((string parentReferenceId) => workItems.Where(w => w.ParentReferenceId == parentReferenceId).ToList());
 
             rbacAdministrationServiceMock
                 .Setup(x => x.GetReadablePortfolioIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))

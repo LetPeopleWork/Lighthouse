@@ -671,8 +671,8 @@ namespace Lighthouse.Backend.Tests.API
                 new() { OwnerId = 1, OwnerType = OwnerType.Portfolio, RecordedAt = targetDate, BlockedCount = 2 },
             };
             blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<BlockedCountSnapshot, bool>>>()))
-                .Returns((Expression<Func<BlockedCountSnapshot, bool>> p) => snapshots.FirstOrDefault(p.Compile()));
+                .Setup(x => x.GetOnDate(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>()))
+                .Returns((int ownerId, OwnerType ownerType, DateOnly date) => snapshots.FirstOrDefault(s => s.OwnerId == ownerId && s.OwnerType == ownerType && s.RecordedAt == date));
 
             subject.GetBlockedItemsAtDate(1, pastDate);
 

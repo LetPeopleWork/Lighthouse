@@ -1970,8 +1970,8 @@ namespace Lighthouse.Backend.Tests.API
             // Interval reconstruction recovers exactly ONE blocked item at the target date...
             var blockedItem = new WorkItem { Id = 42, ReferenceId = "BLK-42", TeamId = 1 };
             workItemRepositoryMock
-                .Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>()))
-                .Returns(new List<WorkItem> { blockedItem }.AsQueryable());
+                .Setup(x => x.ItemsOfTeam(It.IsAny<int>()))
+                .Returns(new List<WorkItem> { blockedItem });
             workItemBlockedTransitionRepositoryMock
                 .Setup(x => x.GetBlockedWorkItemIdsAt(targetDate))
                 .Returns(new List<int> { 42 });
@@ -1987,8 +1987,8 @@ namespace Lighthouse.Backend.Tests.API
                 new() { OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = targetDate, BlockedCount = 3 },
             };
             blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<BlockedCountSnapshot, bool>>>()))
-                .Returns((Expression<Func<BlockedCountSnapshot, bool>> p) => snapshots.FirstOrDefault(p.Compile()));
+                .Setup(x => x.GetOnDate(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>()))
+                .Returns((int ownerId, OwnerType ownerType, DateOnly date) => snapshots.FirstOrDefault(s => s.OwnerId == ownerId && s.OwnerType == ownerType && s.RecordedAt == date));
 
             var subject = CreateSubject();
             subject.GetBlockedItemsAtDate(1, pastDate);
@@ -2014,7 +2014,7 @@ namespace Lighthouse.Backend.Tests.API
             teamMetricsServiceMock.Setup(x => x.GetBlockedEligibleItemsForTeam(team)).Returns(new List<WorkItem> { liveBlocked, liveNotBlocked });
             blockedItemServiceMock.Setup(x => x.IsBlocked(It.IsAny<WorkItem>(), team)).Returns((WorkItem w, Team _) => w.Id == 10);
             // The past branch would return something different (nothing) — pins targetDate >= today onto the live branch.
-            workItemRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>())).Returns(new List<WorkItem>().AsQueryable());
+            workItemRepositoryMock.Setup(x => x.ItemsOfTeam(It.IsAny<int>())).Returns(new List<WorkItem>());
             workItemBlockedTransitionRepositoryMock.Setup(x => x.GetBlockedWorkItemIdsAt(It.IsAny<DateOnly>())).Returns(new List<int>());
 
             var subject = CreateSubject();
@@ -2040,7 +2040,7 @@ namespace Lighthouse.Backend.Tests.API
             var targetDate = DateOnly.FromDateTime(pastDate);
             var covering = new WorkItem { Id = 42, ReferenceId = "BLK-42", TeamId = 1 };
             var notCovering = new WorkItem { Id = 43, ReferenceId = "OPEN-43", TeamId = 1 };
-            workItemRepositoryMock.Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>())).Returns(new List<WorkItem> { covering, notCovering }.AsQueryable());
+            workItemRepositoryMock.Setup(x => x.ItemsOfTeam(It.IsAny<int>())).Returns(new List<WorkItem> { covering, notCovering });
             workItemBlockedTransitionRepositoryMock.Setup(x => x.GetBlockedWorkItemIdsAt(targetDate)).Returns(new List<int> { 42 });
 
             var subject = CreateSubject();
@@ -2067,8 +2067,8 @@ namespace Lighthouse.Backend.Tests.API
 
             var blockedItem = new WorkItem { Id = 42, ReferenceId = "BLK-42", TeamId = 1 };
             workItemRepositoryMock
-                .Setup(x => x.GetAllByPredicate(It.IsAny<Expression<Func<WorkItem, bool>>>()))
-                .Returns(new List<WorkItem> { blockedItem }.AsQueryable());
+                .Setup(x => x.ItemsOfTeam(It.IsAny<int>()))
+                .Returns(new List<WorkItem> { blockedItem });
             workItemBlockedTransitionRepositoryMock
                 .Setup(x => x.GetBlockedWorkItemIdsAt(targetDate))
                 .Returns(new List<int> { 42 });
@@ -2076,7 +2076,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Setup(x => x.GetAll())
                 .Returns(new List<WorkItemBlockedTransition>());
             blockedCountSnapshotRepositoryMock
-                .Setup(x => x.GetByPredicate(It.IsAny<Expression<Func<BlockedCountSnapshot, bool>>>()))
+                .Setup(x => x.GetOnDate(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>()))
                 .Returns(new BlockedCountSnapshot { OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = targetDate, BlockedCount = 1 });
 
             var subject = CreateSubject();
