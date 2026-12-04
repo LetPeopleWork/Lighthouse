@@ -12,7 +12,6 @@ using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Tests.Integration.Containers;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.Acceptance.OneStructure;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Time.Testing;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;

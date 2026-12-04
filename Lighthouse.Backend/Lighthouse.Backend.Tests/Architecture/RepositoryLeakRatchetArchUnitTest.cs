@@ -1,6 +1,5 @@
 using System.Reflection;
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.Architecture.RatchetFixtures;
 using Mono.Cecil;
 
