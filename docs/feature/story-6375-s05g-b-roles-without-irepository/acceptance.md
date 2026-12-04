@@ -159,6 +159,70 @@ A rule that ignores plain and lambda expressions, or does not scan the interface
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P1
+
+```text
+The five Work Items ports (work items, two state-transition, two blocked-transition) are inspected for any inheritance of the generic repository contract
+```
+
+```text
+None of the five is assignable to any generic repository contract, directly, through another interface or through several bases
+```
+
+```text
+A caller of a Work Items port can reach only the members the port names; the generic repository stays private to persistence
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RolePorts\/WorkItemPortsAreNotTheGenericRepositoryArchUnitTest\.cs
+
+No\_work\_item\_port\_inherits\_the\_generic\_repository
+
+```text
+Only some of the five drop the base, or a port drops the base but re-declares every contract member under another interface
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The members of the five Work Items ports and of every interface they extend are inspected for filter or query types
+```
+
+```text
+No member takes or returns an expression, queryable, function or action
+```
+
+```text
+Work Items ports keep reads named for what a caller asks, with plain values in and materialised results out
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RolePorts\/WorkItemPortsAreNotTheGenericRepositoryArchUnitTest\.cs
+
+The\_work\_item\_ports\_take\_and\_return\_no\_filter\_or\_query
+
+```text
+A member exposing a filter is added through a new nested interface the rule does not follow
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

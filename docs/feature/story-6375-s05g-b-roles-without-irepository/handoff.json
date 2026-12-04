@@ -86,6 +86,42 @@
 "stimulus": "F287",
 "user_result": "F289"
 }
+],
+"S2": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F296",
+"test": "No_work_item_port_inherits_the_generic_repository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/WorkItemPortsAreNotTheGenericRepositoryArchUnitTest.cs"
+},
+"expected": "F294",
+"stimulus": "F293",
+"user_result": "F295"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F300",
+"test": "The_work_item_ports_take_and_return_no_filter_or_query",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/WorkItemPortsAreNotTheGenericRepositoryArchUnitTest.cs"
+},
+"expected": "F298",
+"stimulus": "F297",
+"user_result": "F299"
+}
 ]
 },
 "counters": {
@@ -93,7 +129,7 @@
 "C": 2,
 "D": 13,
 "E": 3,
-"F": 292,
+"F": 300,
 "K": 7,
 "L": 5,
 "P": 3,
@@ -2024,8 +2060,16 @@
 "F290": "A rule that ignores plain and lambda expressions, or does not scan the interfaces a port extends, leaves fixture members unnamed and fails (both observed red)",
 "F291": "A rule that drops the walk over inherited interfaces, or the generic-constraint branch, or a stale contract name, would name no snapshot port and pass this check on an empty result; the fixture ways test and the contract name guard fail on each of those breaks",
 "F292": "A rule that drops the walk over inherited interfaces, or drops the generic-constraint branch, leaves fixture ports unnamed and fails this check. Observed red for the interface walk break (log /tmp/claude-1000/s/108109609684/scratchpad/b1r2-walk.log): test The_rule_names_every_way_a_port_can_inherit_the_repository_and_leaves_a_clean_port_alone, Expected the direct base, through-interface, two-base and constraint ports but was only IGenericConstraintPort; file restored, diff empty. Observed red for the constraint break too",
+"F293": "The five Work Items ports (work items, two state-transition, two blocked-transition) are inspected for any inheritance of the generic repository contract",
+"F294": "None of the five is assignable to any generic repository contract, directly, through another interface or through several bases",
+"F295": "A caller of a Work Items port can reach only the members the port names; the generic repository stays private to persistence",
+"F296": "Only some of the five drop the base, or a port drops the base but re-declares every contract member under another interface",
+"F297": "The members of the five Work Items ports and of every interface they extend are inspected for filter or query types",
+"F298": "No member takes or returns an expression, queryable, function or action",
+"F299": "Work Items ports keep reads named for what a caller asks, with plain values in and materialised results out",
 "F3": "No role port is assignable to any IRepository<T>, directly, through another interface or through several bases; each declares only the members its production consumers call, by the same signature.",
 "F30": "IRepository<T> keeps its nine members with unchanged signatures; no stored or validated input changes, so no input bound applies (stated absence of a bound).",
+"F300": "A member exposing a filter is added through a new nested interface the rule does not follow",
 "F31": "A forward added to Program.cs or a module resolves the registered class, giving one repository instance per scope; no forward is added unless a compile error asks for it.",
 "F32": "Boundary and ratchet lists only shrink: an IRepository listed-edge row leaves in the commit that removes the edge, never earlier or later; ApiTypesThatDependOnARepository goes from 11 to 10 at S5 (ApiHelpers leaves).",
 "F33": "Test runs: single-term dotnet test filters; architecture classes run one at a time as background jobs; code-fact is not used (memory).",

@@ -293,6 +293,62 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The five Work Items ports (work items, two state-transition, two blocked-transition) are inspected for any inheritance of the generic repository contract
+</code></pre>
+
+<pre><code>None of the five is assignable to any generic repository contract, directly, through another interface or through several bases
+</code></pre>
+
+<pre><code>A caller of a Work Items port can reach only the members the port names; the generic repository stays private to persistence
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/WorkItemPortsAreNotTheGenericRepositoryArchUnitTest.cs</p>
+
+<p>No_work_item_port_inherits_the_generic_repository</p>
+
+<pre><code>Only some of the five drop the base, or a port drops the base but re-declares every contract member under another interface
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The members of the five Work Items ports and of every interface they extend are inspected for filter or query types
+</code></pre>
+
+<pre><code>No member takes or returns an expression, queryable, function or action
+</code></pre>
+
+<pre><code>Work Items ports keep reads named for what a caller asks, with plain values in and materialised results out
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/WorkItemPortsAreNotTheGenericRepositoryArchUnitTest.cs</p>
+
+<p>The_work_item_ports_take_and_return_no_filter_or_query</p>
+
+<pre><code>A member exposing a filter is added through a new nested interface the rule does not follow
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
