@@ -1,4 +1,6 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence;
+using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
@@ -47,6 +49,11 @@ namespace Lighthouse.Backend.Tests.Contracts.PortFixtures
             [typeof(IRepository<Team>)] = typeof(TeamRepository),
             [typeof(IRepository<Portfolio>)] = typeof(PortfolioRepository),
             [typeof(IPortfolioRepository)] = typeof(PortfolioRepository),
+            [typeof(IRepository<Feature>)] = typeof(FeatureRepository),
+            [typeof(IFeatureRepository)] = typeof(FeatureRepository),
+            [typeof(IFeatureListReader)] = typeof(FeatureRepository),
+            [typeof(IRepository<PercentilesOverTimeSnapshot>)] = typeof(PercentilesOverTimeSnapshotRepository),
+            [typeof(IPercentilesOverTimeSnapshotRepository)] = typeof(PercentilesOverTimeSnapshotRepository),
             [typeof(IReportReader)] = typeof(ReportRepository),
             [typeof(IReportWriter)] = typeof(ReportRepository),
             [typeof(IReportNoteStore)] = typeof(ReportRepository),

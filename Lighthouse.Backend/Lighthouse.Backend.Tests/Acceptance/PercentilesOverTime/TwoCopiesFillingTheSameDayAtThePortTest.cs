@@ -88,7 +88,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.PercentilesOverTime
 
         private static void Register(IServiceCollection services)
         {
-            services.AddScoped<IPercentilesOverTimeSnapshotRepository, PercentilesOverTimeSnapshotRepository>();
+            services.AddScoped<PercentilesOverTimeSnapshotRepository>();
+            services.AddScoped<IPercentilesOverTimeSnapshotRepository>(provider => provider.GetRequiredService<PercentilesOverTimeSnapshotRepository>());
             services.AddScoped<IPercentileSnapshotWriter, PercentileSnapshotWriter>();
         }
     }

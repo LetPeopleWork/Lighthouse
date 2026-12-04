@@ -298,7 +298,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             services.AddScoped<IRepository<Portfolio>>(provider => provider.GetRequiredService<PortfolioRepository>());
             services.AddScoped<IWorkItemRepository, WorkItemRepository>();
             services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();
-            services.AddScoped<IFeatureRepository, FeatureRepository>();
+            services.AddScoped<FeatureRepository>();
+            services.AddScoped<IFeatureRepository>(provider => provider.GetRequiredService<FeatureRepository>());
             services.AddScoped<IFeatureOrdering, FeatureOrdering>();
             services.AddScoped<IFeatureOrderingPolicyProvider, FeatureOrderingPolicyProvider>();
             services.AddScoped<IOptionalFeatureReader, OptionalFeatureReader>();

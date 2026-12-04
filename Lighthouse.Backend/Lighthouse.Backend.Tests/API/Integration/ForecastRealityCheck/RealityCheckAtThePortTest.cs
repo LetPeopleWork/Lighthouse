@@ -146,7 +146,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
             services.AddScoped<IRepository<Team>>(provider => provider.GetRequiredService<TeamRepository>());
             services.AddScoped<IWorkItemRepository, WorkItemRepository>();
             services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();
-            services.AddScoped<IFeatureRepository, FeatureRepository>();
+            services.AddScoped<FeatureRepository>();
+            services.AddScoped<IFeatureRepository>(provider => provider.GetRequiredService<FeatureRepository>());
             services.AddScoped<IFeatureOrdering, FeatureOrdering>();
             services.AddScoped<IFeatureOrderingPolicyProvider, FeatureOrderingPolicyProvider>();
             services.AddScoped<IOptionalFeatureReader, OptionalFeatureReader>();
