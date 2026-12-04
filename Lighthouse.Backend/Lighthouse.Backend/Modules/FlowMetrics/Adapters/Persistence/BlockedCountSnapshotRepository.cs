@@ -29,7 +29,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence
             return GetAllByPredicate(s => s.OwnerId == ownerId && s.OwnerType == ownerType
                                           && s.RecordedAt >= start && s.RecordedAt <= end)
                 .OrderBy(s => s.RecordedAt)
-                .ThenBy(s => s.Id)
                 .ToList();
         }
 
