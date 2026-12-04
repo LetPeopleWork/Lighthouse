@@ -161,10 +161,13 @@ Rule-based deliveries are a **Premium feature** and require a Premium license.
 - For each rule, select:
   - **Field**: Choose from available fields like Type, State, Tags, Name, ReferenceId, ParentReferenceId, or any custom fields defined in your work tracking system connection.
   - **Operator**: Choose how to match the field value:
-    - **equals**: Exact match
-    - **notequals**: Does not match
-    - **contains**: Partial match (useful for tags or text fields)
-  - **Value**: Enter the value to match against (e.g., "Release-2.0" for tags, "Epic" for type).
+    - **Equals**: Exact match
+    - **Not Equals**: Does not match
+    - **Contains**: Partial match (useful for tags or text fields)
+    - **Does Not Contain**: The value does not appear in the field
+    - **Is Empty**: The field has no value (for tags: the Feature has no tags)
+    - **Is Not Empty**: The field has any value (for tags: the Feature has at least one tag)
+  - **Value**: Enter the value to match against (e.g., "Release-2.0" for tags, "Epic" for type). **Is Empty** and **Is Not Empty** need no value.
 
 {: .note}
 You can add multiple rules (up to 20). All rules must be satisfied for a feature to be included (rules are combined with AND logic).
