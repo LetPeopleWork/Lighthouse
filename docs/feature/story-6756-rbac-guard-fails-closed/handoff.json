@@ -19,7 +19,7 @@
 },
 "counters": {
 "E": 1,
-"F": 15,
+"F": 19,
 "P": 1,
 "S": 1
 },
@@ -69,7 +69,15 @@
 ],
 "text": "F8"
 }
-]
+],
+"waivers": {
+"E1": {
+"by": "F16",
+"coverage": "F19",
+"reason": "F18",
+"waived_at": "F17"
+}
+}
 },
 "facts": {
 "F1": "Story #6756 (from a customer security review, 2026-12-03): RbacGuardAttribute lets the request through when IRbacAdministrationService cannot be resolved (fail-open). In practice the service is always registered, but the guard must fail closed: return 403 when permissions cannot be checked.",
@@ -78,6 +86,10 @@
 "F12": "The user gets 403 Forbidden and the protected endpoint does nothing, instead of the request going through unchecked.",
 "F13": "The guard answers 403 for a missing permission service but still lets the request through for another requirement (only the system-administration requirement is exercised), or answers 403 with a result type that carries a body; a ForbidResult, a null result, any other status or an exception all fail it.",
 "F15": "Probe 'backend-tests RbacGuard' ran 47 tests, 47 passed, 'Test Run Successful.' Relevant line: 'Passed OnAuthorizationAsync_PermissionsCannotBeChecked_RefusesWithForbidden [5 ms]'. Sibling lines pass for denied/allowed/scoped cases. Probe prints only test names and counts: the stimulus (provider without IRbacAdministrationService), the 403 status and the action-not-run signal are not captured, and no real guarded endpoint over HTTP was observed through admitted commands.",
+"F16": "Benjamin Huser-Berta (maintainer)",
+"F17": "2026-12-04T08:31:09Z",
+"F18": "The fail-closed path is reachable only when the RBAC administration service cannot be resolved, which a correctly wired host never does, so no public probe can show the 403 over HTTP. Waived by the maintainer on 2026-12-04 (reply: wave e1).",
+"F19": "RbacGuardAttributeTest.OnAuthorizationAsync_PermissionsCannotBeChecked_RefusesWithForbidden drives the guard with no RBAC service registered and asserts a 403 status result; observed RED on the unfixed source (1 of 12, result null) and GREEN after the fix (12 of 12), seen passing through the public backend-tests probe in the second examination; mutation 100 % on the changed lines.",
 "F2": "A guarded endpoint refuses the request with 403 when the permission check cannot run, so a wiring mistake can never open a protected endpoint.",
 "F3": "When permissions cannot be checked because the RBAC administration service cannot be resolved, a guarded endpoint answers 403 and the request does not go through.",
 "F4": "A request to an endpoint guarded by RbacGuardAttribute, on a host where IRbacAdministrationService cannot be resolved, is refused with HTTP 403 instead of being let through.",

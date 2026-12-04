@@ -62,7 +62,23 @@ None.
 
 ### Waivers
 
-None.
+#### E1
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-04T08:31:09Z
+```
+
+```text
+The fail-closed path is reachable only when the RBAC administration service cannot be resolved, which a correctly wired host never does, so no public probe can show the 403 over HTTP. Waived by the maintainer on 2026-12-04 (reply: wave e1).
+```
+
+```text
+RbacGuardAttributeTest.OnAuthorizationAsync_PermissionsCannotBeChecked_RefusesWithForbidden drives the guard with no RBAC service registered and asserts a 403 status result; observed RED on the unfixed source (1 of 12, result null) and GREEN after the fix (12 of 12), seen passing through the public backend-tests probe in the second examination; mutation 100 % on the changed lines.
+```
 
 ## Charter
 
