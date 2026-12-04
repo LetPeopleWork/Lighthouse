@@ -390,6 +390,72 @@ The info line also shows with a stored System Admin and no Emergency Admin confi
 
 None.
 
+### S3
+
+##### Covers
+
+P3
+
+```text
+An administrator opens Settings, Access while RBAC is on, Emergency Admins are configured, no System Admin is stored and Sam Rivera has signed in.
+```
+
+```text
+Sam Rivera is listed in the System Admins users table with a Grant action, and the SSO Groups section (with its Group value field) and the Everyone signed in section are shown.
+```
+
+```text
+The configured Emergency Admin can grant System Admin to others, map SSO groups and set the everyone-signed-in rule from the start, without a stored System Admin.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Rbac\/RbacSettingsEmergencyAdminManages\.test\.tsx
+
+lists the signed\-in users with their Grant action and shows the SSO Groups and Everyone signed in sections when an Emergency Admin is configured and none is stored
+
+```text
+A page that shows the users and admin sections whenever RBAC is on, regardless of whether any admin is in place; the companion test refuses that.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+An administrator opens Settings, Access while RBAC is on, no Emergency Admin is configured, no System Admin is stored and Sam Rivera has signed in.
+```
+
+```text
+The users are not requested and Sam Rivera is not listed; the SSO Groups and Everyone signed in sections stay hidden; the Become First System Admin offer is shown as today.
+```
+
+```text
+Without configured Emergency Admins the Access page behaves as before: only the offer to become the first System Admin.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Rbac\/RbacSettingsEmergencyAdminManages\.test\.tsx
+
+keeps the users unloaded and the SSO Groups and Everyone signed in sections hidden when no Emergency Admin is configured and none is stored
+
+```text
+A page that hides the sections and users in every no-stored-admin state, including with Emergency Admins configured; the companion test refuses that.
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows
