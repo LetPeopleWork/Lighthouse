@@ -3,7 +3,8 @@
 "B": 3,
 "C": 2,
 "D": 13,
-"F": 263,
+"E": 3,
+"F": 269,
 "K": 7,
 "L": 5,
 "P": 3,
@@ -1693,6 +1694,34 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F265",
+"promises": [
+"P1"
+],
+"text": "F264"
+},
+{
+"id": "E2",
+"lacuna": "F267",
+"promises": [
+"P2"
+],
+"text": "F266"
+},
+{
+"id": "E3",
+"lacuna": "F269",
+"promises": [
+"P3"
+],
+"text": "F268"
+}
+]
+},
 "facts": {
 "F1": "Story #6375 S05g feature B: the role ports stop extending IRepository<T> and declare only the members their production consumers use; the generic users (UpdateServiceBase and its three updaters, LicenseGuardAttribute, ApiHelpers) move onto IUnitReader; IRepository<T> becomes internal, reachable only by the composition root, the repository classes and the persistence adapters; per the DESIGN record docs/feature/story-6375-s05g-getallbypredicate-protected/feature-delta.md (feature B, decisions D-4, D-5, D-8, D-9, D-11).",
 "F10": "The Work Items family of ports (work items, the two state-transition and the two blocked-transition ports) declares only what its consumers use",
@@ -1877,6 +1906,12 @@
 "F261": "For any T, only Program, RepositoryBase<T> subclasses and Modules.<module>.Adapters.Persistence types reference IRepository<T>; IRepository<T> is not public; no public member of a public type names it; every member declared on the fourteen role ports takes and returns no IQueryable, Expression, Func or Action.",
 "F262": "ApiTypesThatDependOnARepository holds exactly the controllers still depending on a repository (ApiHelpers gone).",
 "F263": "Licensing reaches Organisation set-up only through its published Contracts, now including IUnitReader.",
+"F264": "A developer reading any role port sees only the operations its production consumers call, with the same signatures as before, and no role port can be used where a generic IRepository<T> is expected.",
+"F265": "The oracle cannot see members declared but unused, or conversions reachable only through a base chain the check did not walk.",
+"F266": "A developer outside the composition root cannot reach IRepository<T> from any production type: it is not public, and no public member signature names it.",
+"F267": "The oracle sees only the types it inspects; a signature that names it indirectly (generic argument, nested type) may escape it.",
+"F268": "A user of the app sees the same behaviour: updaters update the same units, the licence guard counts the same teams and portfolios, and role ports accept and return no query or expression types.",
+"F269": "The oracle cannot see behaviour on data shapes or database providers it did not exercise, nor that the counting happens in the database.",
 "F27": "Order: S1 to S4 precede S5, because a public role port cannot extend an internal interface (compile error CS0061).",
 "F28": "Behaviour-free: no schema, migration, route, response, status code, copy or UI change; no frontend file changes.",
 "F29": "Role port members take and return no IQueryable, Expression, Func or Action.",

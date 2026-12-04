@@ -160,6 +160,64 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A developer reading any role port sees only the operations its production consumers call, with the same signatures as before, and no role port can be used where a generic IRepository&lt;T&gt; is expected.
+</code></pre>
+
+<pre><code>The oracle cannot see members declared but unused, or conversions reachable only through a base chain the check did not walk.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>A developer outside the composition root cannot reach IRepository&lt;T&gt; from any production type: it is not public, and no public member signature names it.
+</code></pre>
+
+<pre><code>The oracle sees only the types it inspects; a signature that names it indirectly (generic argument, nested type) may escape it.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>A user of the app sees the same behaviour: updaters update the same units, the licence guard counts the same teams and portfolios, and role ports accept and return no query or expression types.
+</code></pre>
+
+<pre><code>The oracle cannot see behaviour on data shapes or database providers it did not exercise, nor that the counting happens in the database.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
