@@ -85,6 +85,11 @@ const isSsoGroupRule = (mapping: RbacGroupMapping): boolean =>
 	(mapping.scopeType === "System" && mapping.role === "SystemAdmin") ||
 	mapping.scopeType === "AllUnits";
 
+// Configured Emergency Admins are the admins from the start, so they manage access before anyone is stored as System Admin.
+const hasAdminInPlace = (status: RbacStatus | undefined): boolean =>
+	status !== undefined &&
+	(status.hasSystemAdmin || status.hasEmergencyAdminConfigured);
+
 type RulesLoad = "loading" | "failed" | "loaded";
 
 const RbacSettings: React.FC = () => {
@@ -122,7 +127,7 @@ const RbacSettings: React.FC = () => {
 			const nextStatus = await rbacService.getStatus();
 			setStatus(nextStatus);
 
-			if (nextStatus.hasSystemAdmin) {
+			if (hasAdminInPlace(nextStatus)) {
 				const [nextUsers] = await Promise.all([
 					rbacService.getUsers(),
 					loadRules(),
@@ -428,7 +433,7 @@ const RbacSettings: React.FC = () => {
 				</TableBody>
 			</Table>
 
-			{status?.hasSystemAdmin && (
+			{hasAdminInPlace(status) && (
 				<Box sx={{ mt: 4 }}>
 					<Typography variant="h6" sx={{ mb: 1 }}>
 						SSO Groups
@@ -513,7 +518,7 @@ const RbacSettings: React.FC = () => {
 				</Box>
 			)}
 
-			{status?.hasSystemAdmin && <EveryoneSignedInSection />}
+			{hasAdminInPlace(status) && <EveryoneSignedInSection />}
 
 			<Dialog
 				open={removeDialogUserId !== null}
