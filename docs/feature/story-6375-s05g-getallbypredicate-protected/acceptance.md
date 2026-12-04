@@ -185,6 +185,96 @@ Needs the named read to exist; adapter tests over a seeded context with a LINQ o
 
 nw\-software\-crafter
 
+### S3
+
+##### Covers
+
+P1
+
+```text
+The compiled Flow metrics application, apart from the two demo backfill handlers, is checked for any call that hands a repository or role port a condition to run
+```
+
+```text
+No type in that scope asks for a condition
+```
+
+```text
+Flow metrics reads of snapshots, work items and features go through reads each repository names
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RepositoryConditions\/FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest\.cs
+
+No\_flow\_metrics\_application\_type\_asks\_a\_repository\_for\_a\_condition
+
+```text
+A snapshot writer swaps its condition call for a call on another look-alike type or a method group the rule would miss; the rule is witnessed against every way of calling by the frozen fixtures
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Every repository member the scoped Flow metrics types call is read from the compiled code
+```
+
+```text
+None takes or returns an expression, a query, a function or an action, and at least one repository member call is seen
+```
+
+```text
+A caller cannot decide how a table is read through a repository member
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RepositoryConditions\/FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest\.cs
+
+Every\_repository\_member\_the\_flow\_metrics\_application\_calls\_takes\_and\_returns\_no\_filter\_or\_query\_type
+
+```text
+A named read that takes a Func or returns an IQueryable while no condition member is called; an empty scope that matches nothing
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+A named read replaces a condition read in the blocked count series, the over-time fill target and the snapshot writers
+```
+
+```text
+Same rows, order, single-or-none and database-side Min and Any as before
+```
+
+```text
+Flow metrics numbers stay the same
+```
+
+##### Disposition
+
+NotTested
+
+```text
+The named reads do not exist yet, so no public port observes them; the adapter tests the design names (between-two-days ordered read on SQLite with out-of-order rows, other owners and the unique-index refusal; the two earliest-closed Min reads against an in-memory Min over the seed incl. null and other team or portfolio excluded) are written with the reads
+```
+
+nw\-software\-crafter
+
 ## Expectations
 
 ### Rows

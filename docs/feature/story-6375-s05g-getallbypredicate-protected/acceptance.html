@@ -315,6 +315,84 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>nw-software-crafter</p>
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The compiled Flow metrics application, apart from the two demo backfill handlers, is checked for any call that hands a repository or role port a condition to run
+</code></pre>
+
+<pre><code>No type in that scope asks for a condition
+</code></pre>
+
+<pre><code>Flow metrics reads of snapshots, work items and features go through reads each repository names
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest.cs</p>
+
+<p>No_flow_metrics_application_type_asks_a_repository_for_a_condition</p>
+
+<pre><code>A snapshot writer swaps its condition call for a call on another look-alike type or a method group the rule would miss; the rule is witnessed against every way of calling by the frozen fixtures
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Every repository member the scoped Flow metrics types call is read from the compiled code
+</code></pre>
+
+<pre><code>None takes or returns an expression, a query, a function or an action, and at least one repository member call is seen
+</code></pre>
+
+<pre><code>A caller cannot decide how a table is read through a repository member
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest.cs</p>
+
+<p>Every_repository_member_the_flow_metrics_application_calls_takes_and_returns_no_filter_or_query_type</p>
+
+<pre><code>A named read that takes a Func or returns an IQueryable while no condition member is called; an empty scope that matches nothing
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A named read replaces a condition read in the blocked count series, the over-time fill target and the snapshot writers
+</code></pre>
+
+<pre><code>Same rows, order, single-or-none and database-side Min and Any as before
+</code></pre>
+
+<pre><code>Flow metrics numbers stay the same
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>The named reads do not exist yet, so no public port observes them; the adapter tests the design names (between-two-days ordered read on SQLite with out-of-order rows, other owners and the unique-index refusal; the two earliest-closed Min reads against an in-memory Min over the seed incl. null and other team or portfolio excluded) are written with the reads
+</code></pre>
+
+<p>nw-software-crafter</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

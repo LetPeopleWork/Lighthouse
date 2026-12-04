@@ -100,6 +100,55 @@
 "stimulus": "F242",
 "user_result": "F244"
 }
+],
+"S3": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F250",
+"test": "No_flow_metrics_application_type_asks_a_repository_for_a_condition",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest.cs"
+},
+"expected": "F248",
+"stimulus": "F247",
+"user_result": "F249"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F254",
+"test": "Every_repository_member_the_flow_metrics_application_calls_takes_and_returns_no_filter_or_query_type",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest.cs"
+},
+"expected": "F252",
+"stimulus": "F251",
+"user_result": "F253"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F258"
+},
+"expected": "F256",
+"stimulus": "F255",
+"user_result": "F257"
+}
 ]
 },
 "counters": {
@@ -107,7 +156,7 @@
 "C": 2,
 "D": 11,
 "E": 3,
-"F": 246,
+"F": 258,
 "K": 6,
 "L": 6,
 "P": 3,
@@ -3645,7 +3694,19 @@
 "F244": "Every caller gets the same answers as before",
 "F245": "Needs the named read to exist; adapter tests over a seeded context with a LINQ oracle are crafter targets, written with the named reads",
 "F246": "Named read added by S1 (implemented in WorkItemRepository.cs:42); FeaturesController line 125 reads work items by parent reference id through it, so S2 needs no new target for that read",
+"F247": "The compiled Flow metrics application, apart from the two demo backfill handlers, is checked for any call that hands a repository or role port a condition to run",
+"F248": "No type in that scope asks for a condition",
+"F249": "Flow metrics reads of snapshots, work items and features go through reads each repository names",
 "F25": "Behaviour-free: same rows, order (including any order a caller composed on the query), loaded includes, tracked state, SingleOrDefault failure on two matches, and the same work done in the database (an Any, a Min or an OrderBy the caller put on the query stays in the database query). No route, DTO, status code, schema, migration, configuration key, copy, UI or frontend file changes; no new usage-data event.",
+"F250": "A snapshot writer swaps its condition call for a call on another look-alike type or a method group the rule would miss; the rule is witnessed against every way of calling by the frozen fixtures",
+"F251": "Every repository member the scoped Flow metrics types call is read from the compiled code",
+"F252": "None takes or returns an expression, a query, a function or an action, and at least one repository member call is seen",
+"F253": "A caller cannot decide how a table is read through a repository member",
+"F254": "A named read that takes a Func or returns an IQueryable while no condition member is called; an empty scope that matches nothing",
+"F255": "A named read replaces a condition read in the blocked count series, the over-time fill target and the snapshot writers",
+"F256": "Same rows, order, single-or-none and database-side Min and Any as before",
+"F257": "Flow metrics numbers stay the same",
+"F258": "The named reads do not exist yet, so no public port observes them; the adapter tests the design names (between-two-days ordered read on SQLite with out-of-order rows, other owners and the unique-index refusal; the two earliest-closed Min reads against an in-memory Min over the seed incl. null and other team or portfolio excluded) are written with the reads",
 "F26": "No input bound is added or changed: the authority states none, and the named reads take the same ids, owner types and dates the condition reads took, with no new range or validation.",
 "F27": "Frozen oracle support: RepositoryConditionCallRule and its fixtures are written at S1 and never edited by a later slice (an edit makes every earlier approval stale). A later slice that needs another fixture adds it in its own new file. Because the members leave IRepository<T> at S5, no oracle or support file may name a condition member in compiled C# (no call, no nameof, no method group on IRepository<T>, a role port or RepositoryBase<T>): the rule names the members and declaring types by full name through Mono.Cecil, and its fixtures demonstrate each way of calling (role port, generic interface, lambda, async method, GetRequiredService result, method group, concrete class) against test-owned mirror types the rule is parameterised with, so the support still compiles after S5. The real member matcher is witnessed by each oracle RED on the production callers.",
 "F28": "Ratchet lists only shrink (ADR-268): each slice oracle fails while a listed type still calls a condition member; an S05a list entry leaves in the commit that moves its file; the boundary list rows that name IRepository`1 for a type are edited in the slice whose move removes that edge (RefinementModuleBoundariesArchUnitTest for RefinementList at S2 if its only use was GetAllByPredicate).",
