@@ -2,7 +2,129 @@
 
 ## Slices
 
-None.
+### S1
+
+##### Covers
+
+P1
+
+```text
+The maintainer runs the Work Items repository-condition architecture check over the compiled backend
+```
+
+```text
+No Work Items application type is listed as asking a repository for a condition; today the work item service (all-by-condition and single-by-condition) and both blocked-transition handlers (single-by-condition) are listed
+```
+
+```text
+The maintainer sees that the Work Items module reads its work items, features and transitions only through reads its repositories name
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RepositoryConditions\/WorkItemsAskTheirRepositoriesByNameArchUnitTest\.cs
+
+Lighthouse\.Backend\.Tests\.Architecture\.RepositoryConditions\.WorkItemsAskTheirRepositoriesByNameArchUnitTest\.No\_work\_items\_application\_type\_asks\_a\_repository\_for\_a\_condition
+
+```text
+A Work Items application type asks for a condition through reflection or dynamic dispatch, which compiled code does not show as a call or function pointer (outside the declared observation)
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+The same check runs the rule over made-up callers that ask a made-up repository for a condition in each way compiled code can
+```
+
+```text
+Each way is named with the member it asks: on a role port, on the generic contract, inside a lambda, inside an async method, on a resolved service, a method group on the contract, a method group on a repository class, and a call on a repository class
+```
+
+```text
+The maintainer can trust that an empty list means no caller asks for a condition, whichever way it was written
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RepositoryConditions\/WorkItemsAskTheirRepositoriesByNameArchUnitTest\.cs
+
+Lighthouse\.Backend\.Tests\.Architecture\.RepositoryConditions\.WorkItemsAskTheirRepositoriesByNameArchUnitTest\.The\_rule\_names\_every\_way\_a\_caller\_can\_ask\_a\_repository\_for\_a\_condition
+
+```text
+The rule recognises the members only on the made-up types and misses the real declaring types; the production check witnesses the real names and types by listing the current callers
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P1
+
+```text
+The same check runs the rule over made-up bystanders: a caller of other repository members including the existence check by id, a caller of a look-alike type with a same-named member, a repository class with a lambda inside it, and the repository base class
+```
+
+```text
+None of the bystanders is named
+```
+
+```text
+The maintainer is never told to change a caller that keeps the rule, nor a repository that owns its own queries
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RepositoryConditions\/WorkItemsAskTheirRepositoriesByNameArchUnitTest\.cs
+
+Lighthouse\.Backend\.Tests\.Architecture\.RepositoryConditions\.WorkItemsAskTheirRepositoriesByNameArchUnitTest\.The\_rule\_leaves\_other\_members\_look\_alikes\_and\_the\_repositories\_themselves\_alone
+
+```text
+A repository whose base class chain passes through a type defined in another assembly would not be recognised as a repository; every repository derives from the base class in the same assembly
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+The Work Items service and both blocked-transition handlers read work items, features and transitions through the new named reads instead of a condition
+```
+
+```text
+Each named read returns the same rows, order, loaded navigations and tracked state as the condition read it replaces, no row for no match and the same failure for two matches on a single read
+```
+
+```text
+Teams and portfolios see the same work items, features and blocked history after a refresh as before
+```
+
+##### Disposition
+
+NotTested
+
+```text
+This oracle and its supports observe only which callers ask for a condition. The DESIGN assigns the answer-equality law (L1, failure B1) to adapter tests of each new named read with an in-memory oracle over a seeded set, at the repository test files listed as craft targets (work item, feature, work item transition, feature transition and work item blocked transition repository tests), plus the re-wired service and handler tests with unchanged assertions; those files are targets, not oracle supports, and the named reads they drive do not exist until craft names them
+```
+
+nw\-software\-crafter
 
 ## Expectations
 

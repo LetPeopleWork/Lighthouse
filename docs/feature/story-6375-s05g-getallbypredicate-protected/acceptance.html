@@ -156,7 +156,113 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
-<p>None.</p>
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The maintainer runs the Work Items repository-condition architecture check over the compiled backend
+</code></pre>
+
+<pre><code>No Work Items application type is listed as asking a repository for a condition; today the work item service (all-by-condition and single-by-condition) and both blocked-transition handlers (single-by-condition) are listed
+</code></pre>
+
+<pre><code>The maintainer sees that the Work Items module reads its work items, features and transitions only through reads its repositories name
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/WorkItemsAskTheirRepositoriesByNameArchUnitTest.cs</p>
+
+<p>Lighthouse.Backend.Tests.Architecture.RepositoryConditions.WorkItemsAskTheirRepositoriesByNameArchUnitTest.No_work_items_application_type_asks_a_repository_for_a_condition</p>
+
+<pre><code>A Work Items application type asks for a condition through reflection or dynamic dispatch, which compiled code does not show as a call or function pointer (outside the declared observation)
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The same check runs the rule over made-up callers that ask a made-up repository for a condition in each way compiled code can
+</code></pre>
+
+<pre><code>Each way is named with the member it asks: on a role port, on the generic contract, inside a lambda, inside an async method, on a resolved service, a method group on the contract, a method group on a repository class, and a call on a repository class
+</code></pre>
+
+<pre><code>The maintainer can trust that an empty list means no caller asks for a condition, whichever way it was written
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/WorkItemsAskTheirRepositoriesByNameArchUnitTest.cs</p>
+
+<p>Lighthouse.Backend.Tests.Architecture.RepositoryConditions.WorkItemsAskTheirRepositoriesByNameArchUnitTest.The_rule_names_every_way_a_caller_can_ask_a_repository_for_a_condition</p>
+
+<pre><code>The rule recognises the members only on the made-up types and misses the real declaring types; the production check witnesses the real names and types by listing the current callers
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The same check runs the rule over made-up bystanders: a caller of other repository members including the existence check by id, a caller of a look-alike type with a same-named member, a repository class with a lambda inside it, and the repository base class
+</code></pre>
+
+<pre><code>None of the bystanders is named
+</code></pre>
+
+<pre><code>The maintainer is never told to change a caller that keeps the rule, nor a repository that owns its own queries
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/WorkItemsAskTheirRepositoriesByNameArchUnitTest.cs</p>
+
+<p>Lighthouse.Backend.Tests.Architecture.RepositoryConditions.WorkItemsAskTheirRepositoriesByNameArchUnitTest.The_rule_leaves_other_members_look_alikes_and_the_repositories_themselves_alone</p>
+
+<pre><code>A repository whose base class chain passes through a type defined in another assembly would not be recognised as a repository; every repository derives from the base class in the same assembly
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The Work Items service and both blocked-transition handlers read work items, features and transitions through the new named reads instead of a condition
+</code></pre>
+
+<pre><code>Each named read returns the same rows, order, loaded navigations and tracked state as the condition read it replaces, no row for no match and the same failure for two matches on a single read
+</code></pre>
+
+<pre><code>Teams and portfolios see the same work items, features and blocked history after a refresh as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>This oracle and its supports observe only which callers ask for a condition. The DESIGN assigns the answer-equality law (L1, failure B1) to adapter tests of each new named read with an in-memory oracle over a seeded set, at the repository test files listed as craft targets (work item, feature, work item transition, feature transition and work item blocked transition repository tests), plus the re-wired service and handler tests with unchanged assertions; those files are targets, not oracle supports, and the named reads they drive do not exist until craft names them
+</code></pre>
+
+<p>nw-software-crafter</p>
 
 <h2>Expectations</h2>
 
