@@ -344,7 +344,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RolePorts\/Featur
 The\_feature\_and\_portfolio\_ports\_take\_and\_return\_no\_filter\_or\_query
 
 ```text
-A filter member inherited only from the generic base (the base is dropped, so none remains)
+A filter-typed member (a Func parameter or an IQueryable return) declared on either port; observed red when an IQueryable-returning member was added to the Portfolio port and then removed
 ```
 
 ###### Obligations

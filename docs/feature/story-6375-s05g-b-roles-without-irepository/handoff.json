@@ -185,7 +185,7 @@
 "obligations": [
 "T3"
 ],
-"still_passes_if": "F318",
+"still_passes_if": "F319",
 "test": "The_feature_and_portfolio_ports_take_and_return_no_filter_or_query",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FeatureAndPortfolioPortsAreNotTheGenericRepositoryArchUnitTest.cs"
 },
@@ -200,7 +200,7 @@
 "C": 2,
 "D": 13,
 "E": 3,
-"F": 318,
+"F": 319,
 "K": 7,
 "L": 5,
 "P": 3,
@@ -2194,7 +2194,7 @@
 "F315": "Check the members of the Feature port and the Portfolio port",
 "F316": "No member takes or returns a filter, query, expression or delegate",
 "F317": "Callers cannot decide how a table is read through these ports",
-"F318": "A filter member inherited only from the generic base (the base is dropped, so none remains)",
+"F319": "A filter-typed member (a Func parameter or an IQueryable return) declared on either port; observed red when an IQueryable-returning member was added to the Portfolio port and then removed",
 "F32": "Boundary and ratchet lists only shrink: an IRepository listed-edge row leaves in the commit that removes the edge, never earlier or later; ApiTypesThatDependOnARepository goes from 11 to 10 at S5 (ApiHelpers leaves).",
 "F33": "Test runs: single-term dotnet test filters; architecture classes run one at a time as background jobs; code-fact is not used (memory).",
 "F34": "Reads the compiled production module once per class; the S5 assembly-wide scan uses it instead of a second IL reader.",
