@@ -1,0 +1,2041 @@
+{
+"counters": {
+"B": 3,
+"C": 2,
+"D": 13,
+"F": 263,
+"K": 7,
+"L": 5,
+"P": 3,
+"S": 5,
+"T": 7,
+"Y": 7
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"agreement": [
+{
+"contract": "IRepository<T> generic repository contract",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IRepository.cs:5",
+"party": "Producer",
+"reason": "F45"
+},
+{
+"contract": "IRepository<T> generic repository contract",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RepositoryBase.cs:9",
+"party": "Producer",
+"reason": "F46"
+},
+{
+"contract": "IRepository<T> generic repository contract",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs:7",
+"party": "Consumer",
+"reason": "F47"
+},
+{
+"contract": "IRepository<T> generic repository contract",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReader.cs:7",
+"party": "Consumer",
+"reason": "F48"
+},
+{
+"contract": "IRepository<T> generic repository contract",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionStore.cs:7",
+"party": "Consumer",
+"reason": "F48"
+},
+{
+"contract": "IRepository<T> generic repository contract",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1274",
+"party": "Consumer",
+"reason": "F49"
+},
+{
+"contract": "IRepository<T> generic repository contract",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpdateServiceBase.cs:321",
+"party": "Consumer",
+"reason": "F50"
+},
+{
+"contract": "IRepository<T> generic repository contract",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs:63",
+"party": "Consumer",
+"reason": "F51"
+},
+{
+"contract": "IRepository<T> generic repository contract",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/APIHelpers.cs:11",
+"party": "Consumer",
+"reason": "F52"
+},
+{
+"contract": "IRepository<T> generic repository contract",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditionsAreExpressionsArchUnitTest.cs:92",
+"party": "Consumer",
+"reason": "F53"
+},
+{
+"contract": "The fourteen role ports (Services/Interfaces/Repositories and Modules/FlowMetrics/Application)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs:5",
+"party": "Producer",
+"reason": "F54"
+},
+{
+"contract": "The fourteen role ports (Services/Interfaces/Repositories and Modules/FlowMetrics/Application)",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RepositoryBase.cs:9",
+"party": "Producer",
+"reason": "F55"
+},
+{
+"contract": "The fourteen role ports (Services/Interfaces/Repositories and Modules/FlowMetrics/Application)",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
+"party": "Consumer",
+"reason": "F56"
+},
+{
+"contract": "IUnitReader (Organisation set-up published contract)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:18",
+"party": "Producer",
+"reason": "F57"
+},
+{
+"contract": "IUnitReader (Organisation set-up published contract)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:7",
+"party": "Producer",
+"reason": "F58"
+},
+{
+"contract": "IUnitReader (Organisation set-up published contract)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs:37",
+"party": "Consumer",
+"reason": "F59"
+},
+{
+"contract": "IUnitReader (Organisation set-up published contract)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:71",
+"party": "Consumer",
+"reason": "F60"
+},
+{
+"contract": "IUnitReader (Organisation set-up published contract)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:22",
+"party": "Consumer",
+"reason": "F60"
+},
+{
+"contract": "IUnitReader (Organisation set-up published contract)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs:63",
+"party": "Consumer",
+"reason": "F61"
+},
+{
+"contract": "IUnitReader (Organisation set-up published contract)",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitReaderTest.cs:1",
+"party": "Consumer",
+"reason": "F62"
+}
+],
+"boundaries": {
+"dependency_direction": "F68",
+"driven_ports": [
+"F65",
+"F66",
+"F67"
+],
+"driving_port": "F64",
+"failures": [
+{
+"condition": "F69",
+"id": "B1",
+"observation": "F70",
+"outcome": "Refusal"
+},
+{
+"condition": "F71",
+"id": "B2",
+"observation": "F72",
+"outcome": "Refusal"
+},
+{
+"condition": "F73",
+"id": "B3",
+"observation": "F74",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F126",
+"bypass": "F128",
+"constructor": "Role port interfaces declaring members without an IRepository<T> base",
+"consumer": "Application services, policies, controllers and filters",
+"harm": "F125",
+"id": "C1",
+"owner": "RolePortRule",
+"proposition": "F124",
+"public_observation": "F127"
+},
+{
+"admitted_input": "F126",
+"bypass": "F132",
+"constructor": "internal modifier on IRepository<T> plus the S5 assembly-wide IL scan",
+"consumer": "Every production type",
+"harm": "F130",
+"id": "C2",
+"owner": "IRepository",
+"proposition": "F129",
+"public_observation": "F131"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F140",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F139"
+},
+{
+"axis": "Inhabitation",
+"basis": "F141",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F139"
+},
+{
+"axis": "PublicReachability",
+"basis": "F142",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F139"
+},
+{
+"axis": "Liveness",
+"basis": "F143",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F139"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"slices": [
+"S5"
+],
+"text": "F27"
+},
+{
+"id": "K2",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F28"
+},
+{
+"id": "K3",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F29"
+},
+{
+"id": "K4",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F30"
+},
+{
+"id": "K5",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F31"
+},
+{
+"id": "K6",
+"slices": [
+"S4",
+"S5"
+],
+"text": "F32"
+},
+{
+"id": "K7",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F33"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"slices": [
+"S5"
+],
+"text": "F14"
+},
+{
+"id": "D2",
+"slices": [
+"S5"
+],
+"text": "F15"
+},
+{
+"id": "D3",
+"slices": [
+"S5"
+],
+"text": "F16"
+},
+{
+"id": "D4",
+"slices": [
+"S3"
+],
+"text": "F17"
+},
+{
+"id": "D5",
+"slices": [
+"S5"
+],
+"text": "F18"
+},
+{
+"id": "D6",
+"slices": [
+"S5"
+],
+"text": "F19"
+},
+{
+"id": "D7",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F20"
+},
+{
+"id": "D8",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F21"
+},
+{
+"id": "D9",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F22"
+},
+{
+"id": "D10",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F23"
+},
+{
+"id": "D11",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F24"
+},
+{
+"id": "D12",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F25"
+},
+{
+"id": "D13",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F26"
+}
+],
+"equality": [
+{
+"definition": "F83",
+"under": "role port before versus after narrowing"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IRepository.cs:5",
+"reason": "F39"
+},
+{
+"decision": "Changed",
+"kind": "build-metadata",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj:71",
+"reason": "F40"
+},
+{
+"decision": "Changed",
+"kind": "composition-root",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1272",
+"reason": "F41"
+},
+{
+"decision": "Changed",
+"kind": "public-api",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/APIHelpers.cs:11",
+"reason": "F42"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
+"reason": "F43"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "export",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj:1",
+"reason": "F44"
+}
+],
+"laws": [
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/RolePortRule.cs"
+],
+"id": "L1",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "RolePortRule",
+"statement": "F84",
+"treatment": {
+"cases": [
+"F85",
+"F86",
+"F87",
+"F88",
+"F89"
+],
+"kind": "Finite",
+"reason": "F90"
+}
+},
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/NoOneReachesTheGenericRepositoryExceptThePersistenceAdaptersArchUnitTest.cs"
+],
+"id": "L2",
+"kind": "Invariant",
+"layer": "Infrastructure",
+"owner": "IRepository",
+"statement": "F91",
+"treatment": {
+"cases": [
+"F92",
+"F93",
+"F94",
+"F95",
+"F96",
+"F97"
+],
+"kind": "Finite",
+"reason": "F98"
+}
+},
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/NoOneReachesTheGenericRepositoryExceptThePersistenceAdaptersArchUnitTest.cs"
+],
+"id": "L3",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "RolePortRule",
+"statement": "F99",
+"treatment": {
+"cases": [
+"F100",
+"F101",
+"F102",
+"F103"
+],
+"kind": "Finite",
+"reason": "F104"
+}
+},
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitReaderTest.cs"
+],
+"id": "L4",
+"kind": "Refinement",
+"layer": "Adapter",
+"owner": "UnitReader",
+"statement": "F105",
+"treatment": {
+"cases": [
+"F106",
+"F107",
+"F108"
+],
+"kind": "Finite",
+"reason": "F109"
+}
+},
+{
+"evidence": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/TeamUpdaterTest.cs"
+],
+"id": "L5",
+"kind": "Refinement",
+"layer": "Application",
+"owner": "UpdateServiceBase",
+"statement": "F110",
+"treatment": {
+"cases": [
+"F111",
+"F112",
+"F113"
+],
+"kind": "Finite",
+"reason": "F114"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F63"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F76",
+"description": "F75",
+"result_type": "IReadOnlyList<string>"
+},
+{
+"cannot_distinguish": "F78",
+"description": "F77",
+"result_type": "IReadOnlyList<string>"
+},
+{
+"cannot_distinguish": "F80",
+"description": "F79",
+"result_type": "bool IsNotPublic; IReadOnlyList<string>"
+},
+{
+"cannot_distinguish": "F82",
+"description": "F81",
+"result_type": "IReadOnlyList<string>"
+}
+],
+"refuted": [
+{
+"cause": "F116",
+"counterexample": "F117",
+"statement": "F115"
+},
+{
+"cause": "F119",
+"counterexample": "F120",
+"statement": "F118"
+},
+{
+"cause": "F122",
+"counterexample": "F123",
+"statement": "F121"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs:30",
+"reason": "F34",
+"symbol": "IlDependencies"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SmallTablePorts/SmallTablePortsRule.cs:15",
+"reason": "F35",
+"symbol": "RolePortRule"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/RepositoryBase.cs:9",
+"reason": "F36",
+"symbol": "RepositoryBase"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:18",
+"reason": "F37",
+"symbol": "IUnitReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:31",
+"reason": "F38",
+"symbol": "RepositoryLeakRatchetArchUnitTest"
+}
+],
+"risks": [
+{
+"allowed": "F146",
+"forbidden": "F147",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "solution-architect",
+"preserved": "F145",
+"residue": "F148",
+"source": "F144"
+},
+{
+"allowed": "F151",
+"forbidden": "F152",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "software-crafter",
+"preserved": "F150",
+"residue": "F153",
+"source": "F149"
+},
+{
+"allowed": "F156",
+"forbidden": "F157",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "software-crafter",
+"preserved": "F155",
+"residue": "F158",
+"source": "F154"
+},
+{
+"allowed": "F161",
+"forbidden": "F162",
+"id": "Y4",
+"kind": "SinglePointOfFailure",
+"owner": "software-crafter",
+"preserved": "F160",
+"residue": "F163",
+"source": "F159"
+},
+{
+"allowed": "F166",
+"forbidden": "F167",
+"id": "Y5",
+"kind": "Bypass",
+"owner": "reviewer",
+"preserved": "F165",
+"residue": "F168",
+"source": "F164"
+},
+{
+"allowed": "F171",
+"forbidden": "F172",
+"id": "Y6",
+"kind": "Stressor",
+"owner": "reviewer",
+"preserved": "F170",
+"residue": "F173",
+"source": "F169"
+},
+{
+"allowed": "F176",
+"forbidden": "F177",
+"id": "Y7",
+"kind": "Stressor",
+"owner": "host",
+"preserved": "F175",
+"residue": "F178",
+"source": "F174"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"state": "F133"
+},
+{
+"kind": "Admitted",
+"owner": "acceptance-designer",
+"state": "F134"
+},
+{
+"kind": "Excluded",
+"state": "F135"
+},
+{
+"kind": "Excluded",
+"state": "F136"
+},
+{
+"kind": "Excluded",
+"state": "F137"
+},
+{
+"kind": "Unknown",
+"owner": "maintainer",
+"state": "F138"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs",
+"public_oracle": {
+"expected": "F182",
+"falsifier": "F183",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F181"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest\"",
+"id": "T1",
+"obligation": "F191",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs:6",
+"reason": "F184"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs:6",
+"reason": "F184"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs:6",
+"reason": "F184"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleSnapshotRepository.cs:6",
+"reason": "F184"
+},
+{
+"decision": "Changed",
+"kind": "composition-root",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs:12",
+"reason": "F185"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Adapters/Persistence/BlockedCountSnapshotRepositoryTests.cs:1",
+"reason": "F186"
+}
+],
+"not_applicable": [
+{
+"analysis": "reuse",
+"reason": "F187"
+},
+{
+"analysis": "agreement",
+"reason": "F188"
+},
+{
+"analysis": "contract_tests",
+"reason": "F189"
+},
+{
+"analysis": "prefactoring",
+"reason": "F190"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/RolePortRule.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/RolePortFixtures.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IBlockedCountSnapshotRepository.cs",
+"reason": "F179"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IPercentilesOverTimeSnapshotRepository.cs",
+"reason": "F179"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IProcessBehaviorSnapshotRepository.cs",
+"reason": "F179"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/IWithinSleSnapshotRepository.cs",
+"reason": "F179"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/FlowMetricsModule.cs",
+"reason": "F180"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~BlockedCountSnapshotRepositoryTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~PercentilesOverTimeSnapshotRepositoryTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ProcessBehaviorSnapshotRepositoryTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WithinSleSnapshotRepositoryTests\"",
+"pwsh Lighthouse.Backend/Test-Fast.ps1"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/WorkItemPortsAreNotTheGenericRepositoryArchUnitTest.cs",
+"public_oracle": {
+"expected": "F195",
+"falsifier": "F196",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F194"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkItemPortsAreNotTheGenericRepositoryArchUnitTest\"",
+"id": "T2",
+"obligation": "F200",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/WorkItemPortsAreNotTheGenericRepositoryArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs:5",
+"reason": "F184"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemStateTransitionRepository.cs:5",
+"reason": "F184"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureStateTransitionRepository.cs:5",
+"reason": "F184"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemBlockedTransitionRepository.cs:5",
+"reason": "F184"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureBlockedTransitionRepository.cs:5",
+"reason": "F184"
+},
+{
+"decision": "Changed",
+"kind": "composition-root",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1282",
+"reason": "F197"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs:1",
+"reason": "F198"
+}
+],
+"not_applicable": [
+{
+"analysis": "reuse",
+"reason": "F187"
+},
+{
+"analysis": "agreement",
+"reason": "F188"
+},
+{
+"analysis": "contract_tests",
+"reason": "F189"
+},
+{
+"analysis": "prefactoring",
+"reason": "F199"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/RolePortRule.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/RolePortFixtures.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemRepository.cs",
+"reason": "F192"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemStateTransitionRepository.cs",
+"reason": "F192"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureStateTransitionRepository.cs",
+"reason": "F192"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IWorkItemBlockedTransitionRepository.cs",
+"reason": "F192"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureBlockedTransitionRepository.cs",
+"reason": "F192"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"reason": "F193"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkItemPortsAreNotTheGenericRepositoryArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkItemServiceTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkItemRepositoryTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkItemBlockedTransitionRepositoryTests\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~PortFixtureLifetimesTest\"",
+"pwsh Lighthouse.Backend/Test-Fast.ps1"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FeatureAndPortfolioPortsAreNotTheGenericRepositoryArchUnitTest.cs",
+"public_oracle": {
+"expected": "F205",
+"falsifier": "F206",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F204"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~FeatureAndPortfolioPortsAreNotTheGenericRepositoryArchUnitTest\"",
+"id": "T3",
+"obligation": "F213",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FeatureAndPortfolioPortsAreNotTheGenericRepositoryArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:5",
+"reason": "F207"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IPortfolioRepository.cs:5",
+"reason": "F208"
+},
+{
+"decision": "Changed",
+"kind": "composition-root",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1278",
+"reason": "F209"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Policies/FeatureOrderingPolicyChangedForecastTriggerHandler.cs:1",
+"reason": "F210"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PortFixtureLifetimesTest.cs:1",
+"reason": "F211"
+}
+],
+"not_applicable": [
+{
+"analysis": "reuse",
+"reason": "F187"
+},
+{
+"analysis": "agreement",
+"reason": "F188"
+},
+{
+"analysis": "contract_tests",
+"reason": "F189"
+},
+{
+"analysis": "prefactoring",
+"reason": "F212"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/RolePortRule.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/RolePortFixtures.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs",
+"reason": "F201"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IPortfolioRepository.cs",
+"reason": "F202"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"reason": "F203"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~FeatureAndPortfolioPortsAreNotTheGenericRepositoryArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~FeatureRepositoryTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~PortfolioRepositoryTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~PortFixtureLifetimesTest\"",
+"pwsh Lighthouse.Backend/Test-Fast.ps1"
+]
+},
+"S4": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/DeliveryApiKeyAndSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs",
+"public_oracle": {
+"expected": "F217",
+"falsifier": "F218",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F216"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DeliveryApiKeyAndSnapshotPortsAreNotTheGenericRepositoryArchUnitTest\"",
+"id": "T4",
+"obligation": "F226",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/DeliveryApiKeyAndSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IDeliveryRepository.cs:6",
+"reason": "F219"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IDeliveryMetricSnapshotRepository.cs:5",
+"reason": "F220"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IApiKeyRepository.cs:6",
+"reason": "F221"
+},
+{
+"decision": "Changed",
+"kind": "composition-root",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1289",
+"reason": "F185"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs:134",
+"reason": "F222"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneBoundariesArchUnitTest.cs:36",
+"reason": "F223"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesModuleBoundariesArchUnitTest.cs:158",
+"reason": "F224"
+}
+],
+"not_applicable": [
+{
+"analysis": "reuse",
+"reason": "F187"
+},
+{
+"analysis": "agreement",
+"reason": "F188"
+},
+{
+"analysis": "contract_tests",
+"reason": "F189"
+},
+{
+"analysis": "prefactoring",
+"reason": "F225"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/RolePortRule.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/RolePortFixtures.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IDeliveryRepository.cs",
+"reason": "F192"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IDeliveryMetricSnapshotRepository.cs",
+"reason": "F192"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IApiKeyRepository.cs",
+"reason": "F192"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs",
+"reason": "F214"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs",
+"reason": "F215"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PlatformLaneBoundariesArchUnitTest.cs",
+"reason": "F215"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PromisesModuleBoundariesArchUnitTest.cs",
+"reason": "F215"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DeliveryApiKeyAndSnapshotPortsAreNotTheGenericRepositoryArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~AccessModuleBoundariesArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~PlatformLaneBoundariesArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~PromisesModuleBoundariesArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ApiKeyServiceTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DeliveryMetricSnapshotRecordingHandlerTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DemoDataServiceTest\"",
+"pwsh Lighthouse.Backend/Test-Fast.ps1"
+]
+},
+"S5": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/NoOneReachesTheGenericRepositoryExceptThePersistenceAdaptersArchUnitTest.cs",
+"public_oracle": {
+"expected": "F248",
+"falsifier": "F249",
+"promises": [
+"P1",
+"P2",
+"P3"
+],
+"stimulus": "F247"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NoOneReachesTheGenericRepositoryExceptThePersistenceAdaptersArchUnitTest\"",
+"id": "T5",
+"obligation": "F261",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/NoOneReachesTheGenericRepositoryExceptThePersistenceAdaptersArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RepositoryLeakRatchetArchUnitTest\"",
+"id": "T6",
+"obligation": "F262",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~LicensingModuleBoundariesArchUnitTest\"",
+"id": "T7",
+"obligation": "F263",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/LicensingModuleBoundariesArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IRepository.cs:5",
+"reason": "F227"
+},
+{
+"decision": "Changed",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpdateServiceBase.cs:321",
+"reason": "F228"
+},
+{
+"decision": "Changed",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs:20",
+"reason": "F229"
+},
+{
+"decision": "Changed",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:24",
+"reason": "F230"
+},
+{
+"decision": "Changed",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:22",
+"reason": "F230"
+},
+{
+"decision": "Changed",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs:63",
+"reason": "F231"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:18",
+"reason": "F232"
+},
+{
+"decision": "Changed",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:7",
+"reason": "F233"
+},
+{
+"decision": "Changed",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs:7",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReader.cs:7",
+"reason": "F235"
+},
+{
+"decision": "Changed",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionStore.cs:7",
+"reason": "F48"
+},
+{
+"decision": "Changed",
+"kind": "class",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/APIHelpers.cs:11",
+"reason": "F236"
+},
+{
+"decision": "Changed",
+"kind": "build-metadata",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj:71",
+"reason": "F237"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:33",
+"reason": "F238"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditionsAreExpressionsArchUnitTest.cs:92",
+"reason": "F239"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Licensing/Adapters/Http/LicenseGuardAttributeTest.cs:1",
+"reason": "F240"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/TeamUpdaterTest.cs:1",
+"reason": "F241"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/PortfolioUpdaterTest.cs:1",
+"reason": "F242"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs:1",
+"reason": "F243"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitReaderTest.cs:1",
+"reason": "F244"
+},
+{
+"decision": "Changed",
+"kind": "doc",
+"locator": "ARCHITECTURE.md:1",
+"reason": "F245"
+},
+{
+"decision": "Changed",
+"kind": "doc",
+"locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:1",
+"reason": "F246"
+}
+],
+"not_applicable": [
+{
+"analysis": "agreement",
+"reason": "F258"
+},
+{
+"analysis": "contract_tests",
+"reason": "F259"
+},
+{
+"analysis": "prefactoring",
+"reason": "F260"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpdateServiceBase.cs:14",
+"reason": "F250",
+"symbol": "UpdateServiceBase"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs:7",
+"reason": "F251",
+"symbol": "UnitReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs:59",
+"reason": "F252",
+"symbol": "LicenseGuardAttribute"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs:30",
+"reason": "F253",
+"symbol": "IlDependencies"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IRepository.cs:1",
+"reason": "F254",
+"symbol": "IRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs:1",
+"reason": "F254",
+"symbol": "TeamUpdater"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs:1",
+"reason": "F254",
+"symbol": "PortfolioUpdater"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:1",
+"reason": "F254",
+"symbol": "ForecastUpdater"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs:1",
+"reason": "F254",
+"symbol": "IUnitReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs:1",
+"reason": "F254",
+"symbol": "UnitStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReader.cs:1",
+"reason": "F254",
+"symbol": "ConnectionReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionStore.cs:1",
+"reason": "F254",
+"symbol": "ConnectionStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj:1",
+"reason": "F254",
+"symbol": "Lighthouse.Backend"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs:1",
+"reason": "F254",
+"symbol": "RepositoryLeakRatchetArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditionsAreExpressionsArchUnitTest.cs:1",
+"reason": "F254",
+"symbol": "RepositoryConditionsAreExpressionsArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Licensing/Adapters/Http/LicenseGuardAttributeTest.cs:1",
+"reason": "F254",
+"symbol": "LicenseGuardAttributeTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/TeamUpdaterTest.cs:1",
+"reason": "F254",
+"symbol": "TeamUpdaterTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/PortfolioUpdaterTest.cs:1",
+"reason": "F254",
+"symbol": "PortfolioUpdaterTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs:1",
+"reason": "F254",
+"symbol": "ForecastUpdaterTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitReaderTest.cs:1",
+"reason": "F254",
+"symbol": "UnitReaderTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/APIHelpers.cs:9",
+"reason": "F255",
+"symbol": "ApiHelpers"
+},
+{
+"decision": "Extend",
+"locator": "ARCHITECTURE.md:275",
+"reason": "F256",
+"symbol": "IRepository"
+},
+{
+"decision": "Extend",
+"locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:390",
+"reason": "F257",
+"symbol": "IRepository"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/RolePortRule.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/RolePortFixtures.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IRepository.cs",
+"reason": "F227"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/UpdateServiceBase.cs",
+"reason": "F228"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs",
+"reason": "F229"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/PortfolioUpdater.cs",
+"reason": "F230"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs",
+"reason": "F230"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Licensing/Adapters/Http/LicenseGuardAttribute.cs",
+"reason": "F231"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs",
+"reason": "F232"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs",
+"reason": "F233"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitStore.cs",
+"reason": "F234"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionReader.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Persistence/ConnectionStore.cs",
+"reason": "F48"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/APIHelpers.cs",
+"reason": "F236"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj",
+"reason": "F237"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs",
+"reason": "F238"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditionsAreExpressionsArchUnitTest.cs",
+"reason": "F239"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Licensing/Adapters/Http/LicenseGuardAttributeTest.cs",
+"reason": "F240"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/TeamUpdaterTest.cs",
+"reason": "F241"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/PortfolioUpdaterTest.cs",
+"reason": "F242"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs",
+"reason": "F243"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitReaderTest.cs",
+"reason": "F244"
+},
+{
+"change": "Extend",
+"path": "ARCHITECTURE.md",
+"reason": "F245"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
+"reason": "F246"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NoOneReachesTheGenericRepositoryExceptThePersistenceAdaptersArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RepositoryLeakRatchetArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~RepositoryConditionsAreExpressionsArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~LicensingModuleBoundariesArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~LicenseGuardAttributeTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~TeamUpdaterTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~PortfolioUpdaterTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ForecastUpdaterTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~UnitReaderTest\"",
+"pwsh Lighthouse.Backend/Test-Fast.ps1",
+"dotnet build Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj"
+]
+}
+}
+},
+"facts": {
+"F1": "Story #6375 S05g feature B: the role ports stop extending IRepository<T> and declare only the members their production consumers use; the generic users (UpdateServiceBase and its three updaters, LicenseGuardAttribute, ApiHelpers) move onto IUnitReader; IRepository<T> becomes internal, reachable only by the composition root, the repository classes and the persistence adapters; per the DESIGN record docs/feature/story-6375-s05g-getallbypredicate-protected/feature-delta.md (feature B, decisions D-4, D-5, D-8, D-9, D-11).",
+"F10": "The Work Items family of ports (work items, the two state-transition and the two blocked-transition ports) declares only what its consumers use",
+"F100": "a fixture port returning IQueryable<T> is named",
+"F101": "a fixture port taking Expression<Func<T,bool>> is named",
+"F102": "a fixture port taking Func<T,bool> is named",
+"F103": "the fourteen real ports are not named",
+"F104": "Finite set of forbidden type families over a finite set of ports.",
+"F105": "TeamCount() equals the number of stored Teams and PortfolioCount() the number of stored Portfolios, counted in the database, including units with no connection.",
+"F106": "no units: both zero",
+"F107": "two Teams and one Portfolio, one Team without a connection: 2 and 1",
+"F108": "Portfolios never count as Teams and the reverse",
+"F109": "The count has three distinct shapes (empty, mixed levels, missing connection); a generator adds no case the examples miss. Expected values are written out from the seed, not computed by the repository.",
+"F11": "The Feature and Portfolio ports declare only what their consumers use; the four Forecasting readers of the portfolio port are unchanged",
+"F110": "UpdateAll triggers an update for exactly those entities returned by StoredEntities that ShouldUpdateEntity admits, as it did over IRepository<TEntity>.GetAll.",
+"F111": "two Teams, one due: one update triggered for its id",
+"F112": "no units: no update",
+"F113": "Portfolio updater and Forecast updater read AllPortfolios",
+"F114": "Existing updater tests already enumerate the due and not-due shapes; the source changes, the rule does not.",
+"F115": "UnitReader must become internal sealed at S5 because its constructor names IRepository<T>.",
+"F116": "Feature A moved UnitReader onto the concrete TeamRepository and PortfolioRepository; only UnitStore, ConnectionReader and ConnectionStore still take IRepository<T>.",
+"F117": "UnitReader.cs line 7: UnitReader(TeamRepository teams, PortfolioRepository portfolios).",
+"F118": "Swapping GetAll for IUnitReader.AllTeams in UpdateServiceBase may widen what each refresh scan loads.",
+"F119": "AllTeams and AllPortfolios delegate to the same GetAll overrides that IRepository<Team> and IRepository<Portfolio> resolve to.",
+"F12": "The Delivery, delivery-metric-snapshot and API-key ports declare only what their consumers use",
+"F120": "UnitReader.cs line 13: AllTeams() => [.. teams.GetAll()]; Program.cs line 1274 forwards IRepository<Team> to TeamRepository.",
+"F121": "The S5 accessibility change breaks the public nested fixtures of SmallTablePortsFixtures and the connection-port test.",
+"F122": "Those fixtures are already internal; the real compile break is two public nested interfaces extending IRepository<T> in RepositoryConditionsAreExpressionsArchUnitTest.",
+"F123": "SmallTablePortsFixtures.cs line 21 internal sealed class ConstructorParameterDependent; RepositoryConditionsAreExpressionsArchUnitTest.cs line 92 public interface IRepositoryWithADelegateLookup<T> : IRepository<T>.",
+"F124": "A holder of a role port can call only the members that port declares; no role port carries GetAll, Remove, Update or Save unless a consumer calls it.",
+"F125": "A read-only caller writes, or a caller removes rows it never removes, through an inherited generic member.",
+"F126": "The compiled production assembly",
+"F127": "The slice oracle under Architecture/RolePorts and the production compile",
+"F128": "A cast of a role port to RepositoryBase<T> or IRepository<T> inside the assembly; reflection. Remaining obligation: review; owner: reviewer.",
+"F129": "IRepository<T> is a persistence detail: it cannot be named outside the assembly and, inside it, only the composition root, repository classes and persistence adapters reference it.",
+"F13": "IRepository<T> is internal; the updaters and the licence guard read through the unit reader, the persistence adapters are the only holders outside the repositories, and the assembly-wide guard is the end state",
+"F130": "Code outside the persistence layer depends on the generic repository and regains whole-table access.",
+"F131": "IsNotPublic and the empty scan in the S5 oracle",
+"F132": "Same-assembly internal visibility (ADR-289), guarded only by the S5 test; InternalsVisibleTo the test assembly and DynamicProxyGenAssembly2; reflection.",
+"F133": "A role port declaring a subset of the IRepository<T> members by the same signature, plus its named reads",
+"F134": "Test types holding IRepository<T> through InternalsVisibleTo for seeding",
+"F135": "A role port assignable to any IRepository<T>",
+"F136": "A production type outside Program, the repository classes and Adapters.Persistence referencing IRepository<T>",
+"F137": "A public IRepository<T> or a public member of a public type whose signature names it",
+"F138": "Reflection or type-name lookups of IRepository<T> inside the assembly",
+"F139": "Role ports without the generic base and an internal IRepository<T>",
+"F14": "IRepository<T> becomes internal, not deleted, at S5, keeping its nine members (Add, ApplyConcurrencyTokenForEdit, GetAll, GetById, Remove(int), Remove(T?), Update, Save, Exists(int)). It stays the contract of RepositoryBase<T>, the persistence adapters and the composition root; tests reach it through the existing InternalsVisibleTo Lighthouse.Backend.Tests, and one csproj item InternalsVisibleTo DynamicProxyGenAssembly2 lets Moq proxy it. Guarantee ceiling: internal is visible to the whole assembly (ADR-289 keeps one assembly), so who may hold it inside the assembly is enforced by the S5 architecture test, not the compiler; outside the assembly it cannot be named. Rejected: delete it (forces several hundred container-seeding tests onto another route with no consumer benefit); keep it public (the end state would hold only by a test).",
+"F140": "The compiler refuses a public port extending the internal interface and a public type exposing it; RolePortRule and the S5 IL scan name the rest.",
+"F141": "Each declared member is implemented by its repository class through RepositoryBase<T> public members; existing registrations construct every port.",
+"F142": "Each slice oracle reads the compiled assembly through the declared dotnet test argv.",
+"F143": "No liveness claim: no scheduling, queue or background progress is added; the UpdateServiceBase loop and its interval are unchanged.",
+"F144": "Assumption negated: Moq can proxy an internal interface once DynamicProxyGenAssembly2 is visible",
+"F145": "Tests mocking IRepository<T> keep compiling and running",
+"F146": "S5 stops at its first step and returns to DESIGN",
+"F147": "Deleting or weakening the mocking tests to get green",
+"F148": "Fallback keeps IRepository<T> public with the S5 scan as the only law",
+"F149": "Assumption negated: the lexical member lists are complete (a method group or GetRequiredService result was missed)",
+"F15": "Consequence of the delivered feature A for S5: UnitReader already takes TeamRepository and PortfolioRepository as concrete classes and Program.cs registers both by type with forwards of IRepository<Team>, IRepository<Portfolio> and IPortfolioRepository to the same scoped instance. UnitReader therefore names no IRepository<T> and stays public sealed; S5 changes it only for the two counts. UnitStore, ConnectionReader and ConnectionStore take IRepository<T> in a public constructor and become internal sealed at S5 (a public type cannot expose an internal parameter type). Rejected: an ITeamRepository port (an interface with one caller).",
+"F150": "Consumers keep compiling",
+"F151": "The crafter declares the missed member on the port with the same signature",
+"F152": "Re-adding the IRepository<T> base or casting in the consumer",
+"F153": "None after the compile",
+"F154": "Assumption negated: boundary tests list only the IRepository rows named in the DESIGN record",
+"F155": "Two-way ratchets stay exact",
+"F156": "Deleting a listed row in the commit that removes its edge",
+"F157": "Adding a row or widening a pattern",
+"F158": "Licensing boundary may list IUnitReader by type; add it there or move the count behind IOrganisationStructureQuery",
+"F159": "Program.cs and FlowMetricsModule are the only place a forward decides instance identity",
+"F16": "The generic users move onto IUnitReader. UpdateServiceBase<TEntity> gets protected abstract IReadOnlyList<TEntity> StoredEntities(IServiceScope scope); UpdateAll keeps creating its own scope and iterates StoredEntities(scope) where it iterated repository.GetAll().ToList(); TeamUpdater returns IUnitReader.AllTeams(), PortfolioUpdater and ForecastUpdater return IUnitReader.AllPortfolios(), each resolved from the scope handed in. The base class then holds no repository. LicenseGuardAttribute reads two new IUnitReader members, TeamCount() and PortfolioCount(), counted in the database, where it did GetAll().Count(). ApiHelpers loses its two generic IRepository overloads (no caller); the IConnectionReader overload stays. AllTeams() and AllPortfolios() delegate to the same TeamRepository.GetAll and PortfolioRepository.GetAll overrides that IRepository<Team> and IRepository<Portfolio> resolve to today, so the refresh scan loads the same graph and no narrower read is added. Rejected: AllTeams().Count for the guard (loads a graph to count); TeamCountsByConnection sum (drops units with no connection).",
+"F160": "One repository instance and one unit of work per scope",
+"F161": "A forward resolving the class registered by type",
+"F162": "A second AddScoped of the same class behind a port, giving two units of work",
+"F163": "Covered by PortFixtureLifetimesTest and the integration suite on the push",
+"F164": "Same-assembly internal visibility, reflection and casts",
+"F165": "No production type outside the homes names IRepository<T>",
+"F166": "Test types through InternalsVisibleTo",
+"F167": "A production cast of a role port to IRepository<T> or RepositoryBase<T>",
+"F168": "Guarded by the S5 IL scan only; casts to RepositoryBase<T> are visible to review, not to the scan",
+"F169": "Second walk, assumption negated: no new role port is added later",
+"F17": "The four Forecasting readers of IPortfolioRepository stay on it: they use only its named reads, so removing the IRepository<Portfolio> base narrows them with no edit. A Forecasting-owned portfolio read port is a follow-up improvement item, not this Story.",
+"F170": "A new public port cannot extend the internal interface (compile error)",
+"F171": "A new internal port extending it inside the persistence layer",
+"F172": "A new port outside the homes holding IRepository<T>",
+"F173": "The S5 scan covers types added later because it reads the whole assembly",
+"F174": "Second walk, assumption negated: the architecture test host fits in memory alongside other runs",
+"F175": "Oracles give a verdict",
+"F176": "Running one architecture class at a time as a background job, then dotnet build-server shutdown",
+"F177": "Two heavy runs at once, or reporting an exit 137 as a test result",
+"F178": "About 13 GB per architecture class run",
+"F179": "Drops the IRepository<T> base; declares Add and Save, the members its consumers call.",
+"F18": "ADR-290 (Proposed) and ADR-163 (Proposed) move to Accepted at S5 finalize with the maintainer's yes, ADR-163 gaining one line pointing to ADR-290. Durable SSOT edits at S5: ARCHITECTURE.md section 8 states IRepository<T> is internal to the persistence layer; ADR-270 updates the line that lists IRepository<T> and RepositoryBase<T> outside the modules and every listed-edge row naming IRepository that the slices remove.",
+"F180": "Registers a snapshot repository class by type and forwards the port and IRepository<T> to it, only where a test compile asks.",
+"F181": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest\"",
+"F182": "RolePortRule names none of IBlockedCountSnapshotRepository, IPercentilesOverTimeSnapshotRepository, IProcessBehaviorSnapshotRepository, IWithinSleSnapshotRepository; it names each inheriting fixture (direct base, base through another interface, two bases, generic constraint) and not the clean control; the ports declare no IQueryable, Expression, Func or Action member.",
+"F183": "Re-adding : IRepository<BlockedCountSnapshot> to IBlockedCountSnapshotRepository fails the oracle naming that port; a rule that checks only direct bases leaves the through-another-interface fixture unnamed and fails.",
+"F184": "Base removed, used members declared by the same signature.",
+"F185": "Forwards added only on a compile error; one instance per scope.",
+"F186": "Test files that call an undeclared member resolve IRepository<T> instead; found by the compile.",
+"F187": "Every target is an existing role port declaration or registration owner, extended in place; the shared reuse records cover RepositoryBase<T> (implements the declared members), IlDependencies and RolePortRule (created at S1 by the acceptance designer).",
+"F188": "The shared agreement records cover every producer and consumer of the role ports, IRepository<T> and IUnitReader; this slice adds no other shared contract.",
+"F189": "Producer and consumers are in one deployable and change in the same commit; no wire or persisted data changes.",
+"F19": "Carried from feature A: the A5 check that repository members called by UnitReader take and return no filter or query type scopes to members declared on repository types. Once the role ports stop extending IRepository<T>, the S5 oracle also asserts that every member declared on the fourteen role ports takes and returns no IQueryable, Expression, Func or Action, by reflection over the ports.",
+"F190": "Each touched file holds one top-level type (read): the four snapshot port interfaces and FlowMetricsModule. New files RolePortRule, RolePortFixtures and the oracle are one type per file by construction.",
+"F191": "None of the four Flow metrics snapshot ports is assignable to any IRepository<T>; RolePortRule names each fixture way of inheriting and not the clean control.",
+"F192": "Drops the IRepository<T> base; declares only the members its consumers call.",
+"F193": "Registers a repository class by type and forwards the port and IRepository<T>, only where a test compile asks.",
+"F194": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkItemPortsAreNotTheGenericRepositoryArchUnitTest\"",
+"F195": "RolePortRule names none of the five Work Items family ports; their declared members take and return no IQueryable, Expression, Func or Action.",
+"F196": "Re-adding : IRepository<WorkItem> to IWorkItemRepository fails the oracle naming that port.",
+"F197": "Forwards for WorkItem and the four transition entities added only on a compile error; one instance per scope.",
+"F198": "Test files that call an undeclared member resolve IRepository<T> or mock the narrowed port; found by the compile.",
+"F199": "Each touched file holds one top-level type (read): the five port interfaces and Program.",
+"F2": "A read-only caller cannot write and no caller can remove what it never removes: each role port names exactly what its consumers use, and the generic repository interface is a persistence detail no code outside the persistence layer can depend on.",
+"F20": "Each role port declares only the members its production consumers call, by the same signature as IRepository<T>, and inherits nothing from it. Target, decided by the compiler when the base is removed: IFeatureRepository GetAll, GetById, Save, Add (keeps IFeatureListReader); IWorkItemRepository GetAll, Add, Update, Remove(int), Save; the two state-transition ports Remove(T), Save; the two blocked-transition ports Add, Update, Save; IDeliveryRepository GetById, Add, Remove(int), Save, ApplyConcurrencyTokenForEdit; IDeliveryMetricSnapshotRepository Save; IApiKeyRepository GetAll, GetById, Add, Remove(int), Exists(int), Save; the four Flow metrics snapshot ports Add, Save; IPortfolioRepository none. A member a consumer calls that the list misses is declared where it is used, never inherited. Repository classes keep their public RepositoryBase<T> members, which implement the declared ones implicitly. Rejected: re-declaring all nine members on every port (a renamed IRepository<T>).",
+"F200": "None of IWorkItemRepository, IWorkItemStateTransitionRepository, IFeatureStateTransitionRepository, IWorkItemBlockedTransitionRepository, IFeatureBlockedTransitionRepository is assignable to any IRepository<T>.",
+"F201": "Drops the IRepository<Feature> base, keeps IFeatureListReader, declares GetAll, GetById, Save, Add.",
+"F202": "Drops the IRepository<Portfolio> base; declares no inherited member.",
+"F203": "FeatureRepository registered by type; IFeatureRepository, IFeatureListReader and IRepository<Feature> forward to it (the IRepository<Portfolio> forward already resolves PortfolioRepository).",
+"F204": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~FeatureAndPortfolioPortsAreNotTheGenericRepositoryArchUnitTest\"",
+"F205": "RolePortRule names neither IFeatureRepository nor IPortfolioRepository; IFeatureRepository remains assignable to IFeatureListReader; declared members take and return no IQueryable, Expression, Func or Action.",
+"F206": "Re-adding : IRepository<Portfolio> to IPortfolioRepository fails the oracle naming that port.",
+"F207": "Base removed, used members declared.",
+"F208": "Base removed; consumers use only its named reads.",
+"F209": "The IRepository<Feature> forward through IFeatureRepository no longer compiles; FeatureRepository by type, one instance per scope.",
+"F21": "Ratchet shape for this feature: one shared test-owned rule, RolePortRule.InheritsTheGenericRepository(type), true when a type is assignable to any constructed IRepository<> directly, through another interface or through several bases; one oracle class per slice under Lighthouse.Backend.Tests/Architecture/RolePorts/ naming its ports; fixtures per way of inheriting (direct base, base through another interface, two bases, generic constraint) plus a clean port as negative control, in RolePortFixtures. RolePortRule and its fixtures are created at S1 and owned by the acceptance designer; S2 to S5 reuse them, never copy. The S5 oracle adds the assembly-wide IL scan (IlDependencies) for any T. ApiTypesThatDependOnARepository stays (controllers on role ports are out of scope) and only shrinks.",
+"F210": "The four Forecasting readers use only named reads of IPortfolioRepository; no edit.",
+"F211": "Mirrors the production registration of IRepository<Feature> if the compile or its run shows it; other test files follow the compile.",
+"F212": "Each touched file holds one top-level type (read): IFeatureRepository, IPortfolioRepository, Program.",
+"F213": "Neither IFeatureRepository nor IPortfolioRepository is assignable to any IRepository<T>; IFeatureRepository is still an IFeatureListReader.",
+"F214": "Forwards for Delivery, DeliveryMetricSnapshot and ApiKey, only where a test compile asks.",
+"F215": "Its listed edge to IRepository`1 vanishes when the slice's ports stop extending it; the row leaves in the same commit (two-way ratchet).",
+"F216": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DeliveryApiKeyAndSnapshotPortsAreNotTheGenericRepositoryArchUnitTest\"",
+"F217": "RolePortRule names none of the three ports; their declared members take and return no IQueryable, Expression, Func or Action.",
+"F218": "Re-adding : IRepository<ApiKey> to IApiKeyRepository fails the oracle naming that port, and the Access boundary test then sees an unlisted edge.",
+"F219": "Base removed; GetById, Add, Remove(int), Save, ApplyConcurrencyTokenForEdit declared.",
+"F22": "Improve the tests you touch: a touched unit-test class mocks the narrowed port, not IRepository<T>; a touched HostUsersStillToMove row moves to the application-service port (ServicePortHarness) or unit level in the same commit. Test files the compile breaks when a base is removed are re-wired mechanically in the slice that breaks them (a type name or a registration), never changing what a test asserts; they are found by the compile, so they are not enumerated here beyond the files already known.",
+"F220": "Base removed; Save declared.",
+"F221": "Base removed; GetAll, GetById, Add, Remove(int), Exists(int), Save declared.",
+"F222": "ApiKeyService row leaves; ApiKeyService reaches only IApiKeyRepository.",
+"F223": "DemoDataService row leaves; it reaches only S4 ports and ISizingLogRepository, which does not extend IRepository<T>.",
+"F224": "DeliveryMetricSnapshotRecordingHandler row leaves; it reaches only IDeliveryRepository and IDeliveryMetricSnapshotRepository.",
+"F225": "Each touched file holds one top-level type (read): the three port interfaces, Program and the three boundary test classes.",
+"F226": "None of IDeliveryRepository, IDeliveryMetricSnapshotRepository, IApiKeyRepository is assignable to any IRepository<T>; the three boundary lists lose exactly their IRepository rows.",
+"F227": "Becomes internal; members unchanged.",
+"F228": "Gets protected abstract StoredEntities(IServiceScope); UpdateAll iterates it and no longer resolves IRepository<TEntity>.",
+"F229": "StoredEntities returns IUnitReader.AllTeams() from the scope.",
+"F23": "Test seeding after a port narrows: a test that needs a member its role port no longer declares resolves the same scoped instance as IRepository<T> (internal, reachable through InternalsVisibleTo). Where the entity has no IRepository<T> registration (WorkItem, the four transitions, Delivery, DeliveryMetricSnapshot, ApiKey, the four snapshots), Program.cs or FlowMetricsModule registers the repository class by type and forwards both the role port and IRepository<T> to it, one instance per scope, as Program.cs already does for TeamRepository and PortfolioRepository; added only when a compile error asks for it. The existing IRepository<Feature> forward resolves IFeatureRepository and stops compiling at S3, so FeatureRepository is registered by type there and IFeatureRepository, IFeatureListReader and IRepository<Feature> forward to it. ServicePortHarness mirrors module registrations; each slice checks the harness reaches a forward it adds. Rejected: a seeding helper over LighthouseAppContext; declaring test-only members on a port.",
+"F230": "StoredEntities returns IUnitReader.AllPortfolios() from the scope.",
+"F231": "Reads IUnitReader.TeamCount() and PortfolioCount() instead of IRepository<TEntity>.GetAll().Count().",
+"F232": "Gains TeamCount() and PortfolioCount().",
+"F233": "Implements TeamCount and PortfolioCount as database counts on TeamRepository and PortfolioRepository; stays public sealed.",
+"F234": "Becomes internal sealed: its public constructor takes IRepository<Team> and IRepository<Portfolio>.",
+"F235": "Becomes internal sealed: its constructor takes IRepository<WorkTrackingSystemConnection>.",
+"F236": "The two generic IRepository<TRepo> overloads are deleted; the IConnectionReader overload stays.",
+"F237": "One InternalsVisibleTo DynamicProxyGenAssembly2 item so Moq can proxy the internal interface.",
+"F238": "ApiHelpers leaves ApiTypesThatDependOnARepository (11 to 10).",
+"F239": "Its two nested public interfaces extending IRepository<T> become internal (a public interface cannot extend an internal one).",
+"F24": "Formal verification: no model. Every claim is a structural law over compiled types or IL, or an equality of one call delegated to the same scoped repository; no shared state, multi-step protocol, concurrency or crash window is added. Checkers per claim: the C# compiler (a public interface cannot extend an internal one; a public type cannot expose an internal type), RolePortRule by reflection, the Mono.Cecil IL scan through IlDependencies, and the existing GREEN tests plus the UnitReader count tests for behaviour.",
+"F240": "Arranges the unit counts through IUnitReader instead of IRepository<TEntity>.",
+"F241": "Arranges stored Teams through IUnitReader.AllTeams.",
+"F242": "Arranges stored Portfolios through IUnitReader.AllPortfolios; drops its IRepository mocks.",
+"F243": "Arranges stored Portfolios through IUnitReader.AllPortfolios.",
+"F244": "Pins TeamCount and PortfolioCount against written-out counts, including a unit with no connection.",
+"F245": "Section 8 states IRepository<T> is internal to the persistence layer.",
+"F246": "The line listing IRepository<T> and RepositoryBase<T> outside the modules, and the listed-edge rows naming IRepository, follow the end state.",
+"F247": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~NoOneReachesTheGenericRepositoryExceptThePersistenceAdaptersArchUnitTest\"",
+"F248": "The assembly-wide scan lists no type outside Program, the repository classes and Adapters.Persistence that references IRepository<T>; IRepository<T>.IsNotPublic is true; no public member of a public type names it; no role port member takes or returns IQueryable, Expression, Func or Action; fixtures for a field, a constructor parameter, a GetRequiredService<IRepository<TEntity>> in a generic class and a generic helper parameter are each named.",
+"F249": "A GetRequiredService<IRepository<TEntity>>() left in LicenseGuardAttribute or UpdateServiceBase, or making IRepository<T> public again, fails the oracle naming the type or the accessibility row.",
+"F25": "One push after S5. Program.cs is edited across S2 to S5, which forces the full backend integration suite; S1 to S4 are committed locally after their oracle and the fast loop are GREEN, and the full gates run once before the push.",
+"F250": "Owns the refresh scan; gains one abstract source method so the base holds no repository; its three subclasses already resolve services from the scope.",
+"F251": "Already answers AllTeams and AllPortfolios over the same repository overrides; the counts belong with it.",
+"F252": "Keeps its limit rule (FreeTierLimits); only its count source changes.",
+"F253": "The assembly-wide scan reads IL through it.",
+"F254": "Existing owner of this fact, extended in place; no other file decides it.",
+"F255": "Existing static helper; two dead generic overloads are deleted, the used overload stays.",
+"F256": "The durable architecture overview owns the persistence statement; extended in place.",
+"F257": "ADR-270 owns the module layout and listed edges; extended in place.",
+"F258": "The shared agreement records cover IRepository<T> and IUnitReader with every producer and consumer this slice migrates.",
+"F259": "One deployable, same commit, no wire or persisted data changes.",
+"F26": "Carriers and owners. Decision carrier: each role port interface owns its declared member set (Services/Interfaces/Repositories and Modules/FlowMetrics/Application); IRepository<T> is owned by the persistence layer (Services/Interfaces/Repositories, internal). Effects: the repository classes on the scoped LighthouseAppContext, unchanged. Errors: no new error type; the existing exceptions of RepositoryBase<T> pass through unchanged. Per-process state: one repository instance per DI scope, owned by the composition root (Program.cs, FlowMetricsModule). Cross-layer algebra: domain unchanged (no entity or rule changes); application states are the declared member sets of the ports, operations are the same calls, observation is which members compile; adapter states are the repository classes implementing the declared members through RepositoryBase<T>; infrastructure states are the registrations, observation one instance per scope. Paradigm object_oriented: interface segregation by role; no new production class.",
+"F260": "Each touched production file holds one top-level type (read: IRepository, UpdateServiceBase, TeamUpdater, PortfolioUpdater, ForecastUpdater, LicenseGuardAttribute, IUnitReader, UnitReader, UnitStore, ConnectionReader, ConnectionStore, ApiHelpers). RepositoryLeakRatchetArchUnitTest and RepositoryConditionsAreExpressionsArchUnitTest hold one top-level class each (their nested fixtures belong to it). Other test files the compile touches are decided per file at the touch, default not-applicable.",
+"F261": "For any T, only Program, RepositoryBase<T> subclasses and Modules.<module>.Adapters.Persistence types reference IRepository<T>; IRepository<T> is not public; no public member of a public type names it; every member declared on the fourteen role ports takes and returns no IQueryable, Expression, Func or Action.",
+"F262": "ApiTypesThatDependOnARepository holds exactly the controllers still depending on a repository (ApiHelpers gone).",
+"F263": "Licensing reaches Organisation set-up only through its published Contracts, now including IUnitReader.",
+"F27": "Order: S1 to S4 precede S5, because a public role port cannot extend an internal interface (compile error CS0061).",
+"F28": "Behaviour-free: no schema, migration, route, response, status code, copy or UI change; no frontend file changes.",
+"F29": "Role port members take and return no IQueryable, Expression, Func or Action.",
+"F3": "No role port is assignable to any IRepository<T>, directly, through another interface or through several bases; each declares only the members its production consumers call, by the same signature.",
+"F30": "IRepository<T> keeps its nine members with unchanged signatures; no stored or validated input changes, so no input bound applies (stated absence of a bound).",
+"F31": "A forward added to Program.cs or a module resolves the registered class, giving one repository instance per scope; no forward is added unless a compile error asks for it.",
+"F32": "Boundary and ratchet lists only shrink: an IRepository listed-edge row leaves in the commit that removes the edge, never earlier or later; ApiTypesThatDependOnARepository goes from 11 to 10 at S5 (ApiHelpers leaves).",
+"F33": "Test runs: single-term dotnet test filters; architecture classes run one at a time as background jobs; code-fact is not used (memory).",
+"F34": "Reads the compiled production module once per class; the S5 assembly-wide scan uses it instead of a second IL reader.",
+"F35": "SmallTablePortsRule decides which types reach a table through IL; no existing rule decides whether an interface is assignable to a constructed IRepository<>. RolePortRule is the one owner of that check, shaped like SmallTablePortsRule.",
+"F36": "Its public members implement the members each role port declares, by the same signature, so no repository class changes.",
+"F37": "Already published by Organisation set-up with AllTeams and AllPortfolios; the updaters reuse those, and the licence guard needs two counts it lacks. IOrganisationStructureQuery is the fallback if the Licensing boundary test lists edges by type.",
+"F38": "Its ApiTypesThatDependOnARepository list loses ApiHelpers when the generic overloads go.",
+"F39": "Becomes internal at S5; members unchanged.",
+"F4": "IRepository<T> is internal: outside the composition root, the repository classes and the persistence adapters no production type references it, and no public type has a public member whose signature names it.",
+"F40": "One InternalsVisibleTo DynamicProxyGenAssembly2 item at S5; no package, project reference, manifest or lock change.",
+"F41": "Repository classes registered by type with role port and IRepository<T> forwards where the compile asks (S2 to S4); FeatureRepository by type at S3.",
+"F42": "Two generic overloads with no caller are deleted at S5; the IConnectionReader overload used by WizardsController and WorkTrackingSystemConnectionController is unchanged.",
+"F43": "Role-port consumers that call only declared members compile without edits; the compiler is the exact check.",
+"F44": "Routes, DTOs and payloads unchanged; IRepository<T> leaves the public surface of the assembly, which no other assembly references (Lighthouse.Clients uses the HTTP API).",
+"F45": "Becomes internal; same members.",
+"F46": "A public class may implement an internal interface; its public members stay.",
+"F47": "Becomes internal sealed; a public constructor cannot take an internal type.",
+"F48": "Becomes internal sealed for the same reason.",
+"F49": "The composition root may name internal types; registrations compile unchanged.",
+"F5": "Every consumer keeps its behaviour: the updaters update the same units, the licence guard counts the same teams and portfolios (in the database), and the role ports still take and return no IQueryable, Expression or Func.",
+"F50": "Stops resolving IRepository<TEntity>; reads StoredEntities through IUnitReader.",
+"F51": "Stops resolving IRepository<TEntity>; reads TeamCount and PortfolioCount.",
+"F52": "The two generic overloads are deleted.",
+"F53": "Two nested public test interfaces extend IRepository<T>; they become internal at S5 or the test project stops compiling.",
+"F54": "Each port drops its IRepository<T> base and declares only the members its consumers call.",
+"F55": "Repository classes implement the declared members through their inherited public members.",
+"F56": "Production consumers call declared members only; a missed member is declared on the port, not worked around in the consumer.",
+"F57": "Gains TeamCount and PortfolioCount; existing members unchanged.",
+"F58": "Implements the two counts in the database.",
+"F59": "Returns AllTeams from StoredEntities.",
+"F6": "The 14 role ports in Services/Interfaces/Repositories and Modules/FlowMetrics, IRepository<T>, UpdateServiceBase and its three updaters, LicenseGuardAttribute, IUnitReader and UnitReader, UnitStore, ConnectionReader, ConnectionStore, ApiHelpers, Program.cs and module registrations, the csproj InternalsVisibleTo line, the architecture boundary lists, and the tests the compile re-wires, as listed in the DESIGN record",
+"F60": "Returns AllPortfolios from StoredEntities.",
+"F61": "Reads TeamCount and PortfolioCount.",
+"F62": "Test doubles implementing IUnitReader gain the two members where the compile asks.",
+"F63": "Producers and consumers of every touched contract sit in one deployable and change in the same commits; no wire or persisted format changes, so the primary oracles and the compiler cover them.",
+"F64": "The compiled production assembly, read by reflection and by Mono.Cecil through IlDependencies.ReadModule(typeof(Team).Assembly), driven by dotnet test on Lighthouse.Backend.Tests",
+"F65": "The fourteen role port interfaces",
+"F66": "IUnitReader (Organisation set-up Contracts)",
+"F67": "IRepository<T>, internal to the persistence layer",
+"F68": "Application services, policies, controllers and filters depend on role ports and published Contracts; only Program, RepositoryBase<T> subclasses and Modules.<module>.Adapters.Persistence types depend on IRepository<T>; nothing depends outward on a repository class except the composition root and the persistence adapters.",
+"F69": "A role port is still assignable to a constructed IRepository<T>",
+"F7": "The condition members (feature A, already delivered); controllers depending on role ports (ApiTypesThatDependOnARepository stays); a Forecasting-owned portfolio read port (follow-up improvement item)",
+"F70": "The slice oracle fails naming the port and the way it inherits.",
+"F71": "Moq cannot proxy the internal IRepository<T> after the DynamicProxyGenAssembly2 item",
+"F72": "A fixture mocking IRepository<Team> fails at S5 start; S5 stops and returns to DESIGN (fallback: interface stays public, the S5 scan is the only law).",
+"F73": "A production type outside the allowed homes references IRepository<T>",
+"F74": "The S5 oracle fails naming the type and the referencing member.",
+"F75": "Role ports assignable to any constructed IRepository<>, by name and way of inheriting",
+"F76": "Whether a declared member is actually called; the compiler decides that.",
+"F77": "Production types outside Program, RepositoryBase<> subclasses and Adapters.Persistence that reference IRepository<> in IL (field, parameter, local, generic argument, method reference)",
+"F78": "A lookup by type-name string through reflection.",
+"F79": "Accessibility of IRepository<> and public members of public types whose signature names it",
+"F8": "Any schema, migration, route, response, copy or UI change",
+"F80": "Use inside the assembly, which internal does not stop.",
+"F81": "Members declared on the role ports whose parameters or return name IQueryable, Expression, Func or Action",
+"F82": "An IEnumerable that is a lazy query at runtime.",
+"F83": "Every production call site compiles against a member of the same signature and is answered by the same scoped repository instance; equal under the observations of the existing GREEN tests and the unit counts.",
+"F84": "No role port is assignable to any constructed IRepository<T>, directly, through another interface or through several bases.",
+"F85": "a port with a direct IRepository<T> base is named",
+"F86": "a port extending an interface that extends IRepository<T> is named",
+"F87": "a port with two bases, one of them IRepository<T>, is named",
+"F88": "a port with a generic constraint to IRepository<T> is named",
+"F89": "a clean port declaring Add and Save is not named",
+"F9": "The four Flow metrics snapshot ports no longer inherit the generic repository interface and declare what they use; the shared role-port rule and its fixtures exist",
+"F90": "C# offers a finite set of ways for an interface to inherit; one fixture per way covers them.",
+"F91": "Outside Program, RepositoryBase<T> subclasses and Modules.<module>.Adapters.Persistence types, no production type references IRepository<T> for any T; IRepository<T> is not public; no public member of a public type names it in its signature.",
+"F92": "a field of IRepository<Team> outside the homes is named",
+"F93": "a constructor parameter of IRepository<T> outside the homes is named",
+"F94": "GetRequiredService<IRepository<TEntity>> in a generic class is named",
+"F95": "a generic helper parameter IRepository<TRepo> is named",
+"F96": "UnitStore in Adapters.Persistence is not named",
+"F97": "making IRepository public fails the accessibility row",
+"F98": "Finite set of IL reference kinds; the assembly scan covers every type in it, including types added later.",
+"F99": "Every member declared on a role port takes and returns no IQueryable, Expression, Func or Action."
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+}
+],
+"scope_in": [
+"F6"
+],
+"scope_out": [
+"F7",
+"F8"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F9",
+"promises": [
+"P1",
+"P3"
+]
+},
+{
+"id": "S2",
+"observation": "F10",
+"promises": [
+"P1",
+"P3"
+]
+},
+{
+"id": "S3",
+"observation": "F11",
+"promises": [
+"P1",
+"P3"
+]
+},
+{
+"id": "S4",
+"observation": "F12",
+"promises": [
+"P1",
+"P3"
+]
+},
+{
+"id": "S5",
+"observation": "F13",
+"promises": [
+"P1",
+"P2",
+"P3"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6375-s05g-b-roles-without-irepository",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "L",
+"value": "F2"
+}
+}
