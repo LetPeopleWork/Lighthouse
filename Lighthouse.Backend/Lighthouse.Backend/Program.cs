@@ -1282,7 +1282,9 @@ namespace Lighthouse.Backend
             builder.Services.AddScoped<IWorkItemRepository, WorkItemRepository>();
             builder.Services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();
             builder.Services.AddScoped<IFeatureStateTransitionRepository, FeatureStateTransitionRepository>();
-            builder.Services.AddScoped<IWorkItemBlockedTransitionRepository, WorkItemBlockedTransitionRepository>();
+            builder.Services.AddScoped<WorkItemBlockedTransitionRepository>();
+            builder.Services.AddScoped<IWorkItemBlockedTransitionRepository>(services => services.GetRequiredService<WorkItemBlockedTransitionRepository>());
+            builder.Services.AddScoped<IRepository<WorkItemBlockedTransition>>(services => services.GetRequiredService<WorkItemBlockedTransitionRepository>());
             builder.Services.AddScoped<IFeatureBlockedTransitionRepository, FeatureBlockedTransitionRepository>();
             builder.Services.AddFlowMetrics();
             builder.Services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();

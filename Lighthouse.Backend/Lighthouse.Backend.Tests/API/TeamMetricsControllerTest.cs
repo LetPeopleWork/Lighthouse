@@ -1974,9 +1974,6 @@ namespace Lighthouse.Backend.Tests.API
             workItemBlockedTransitionRepositoryMock
                 .Setup(x => x.GetBlockedWorkItemIdsAt(targetDate))
                 .Returns(new List<int> { 42 });
-            workItemBlockedTransitionRepositoryMock
-                .Setup(x => x.GetAll())
-                .Returns(new List<WorkItemBlockedTransition>());
 
             // ...but the captured snapshot for THIS owner/type/date says 3 — a divergence that must never be
             // silent. Apply the guard's predicate against a candidate set so a mis-scoped lookup (wrong owner,
@@ -2071,9 +2068,6 @@ namespace Lighthouse.Backend.Tests.API
             workItemBlockedTransitionRepositoryMock
                 .Setup(x => x.GetBlockedWorkItemIdsAt(targetDate))
                 .Returns(new List<int> { 42 });
-            workItemBlockedTransitionRepositoryMock
-                .Setup(x => x.GetAll())
-                .Returns(new List<WorkItemBlockedTransition>());
             blockedCountSnapshotRepositoryMock
                 .Setup(x => x.GetOnDate(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<DateOnly>()))
                 .Returns(new BlockedCountSnapshot { OwnerId = 1, OwnerType = OwnerType.Team, RecordedAt = targetDate, BlockedCount = 1 });

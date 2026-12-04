@@ -2,8 +2,12 @@ using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Services.Interfaces.Repositories
 {
-    public interface IFeatureBlockedTransitionRepository : IRepository<FeatureBlockedTransition>
+    public interface IFeatureBlockedTransitionRepository
     {
+        void Add(FeatureBlockedTransition item);
+        void Update(FeatureBlockedTransition item);
+        Task Save();
+
         /// <summary>
         /// The single open (LeftAt == null) blocked spell for (<paramref name="featureId"/>,
         /// <paramref name="portfolioId"/>), or null when the feature is not currently blocked in that

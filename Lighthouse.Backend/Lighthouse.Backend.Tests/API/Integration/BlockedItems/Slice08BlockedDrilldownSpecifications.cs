@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             var item = sp.GetRequiredService<LighthouseAppContext>().WorkItems.SingleOrDefault(w => w.TeamId == team.TeamId && w.ReferenceId == referenceId)
                 ?? throw new InvalidOperationException($"Seeded work item {referenceId} not found");
 
-            var transitionRepository = sp.GetRequiredService<IWorkItemBlockedTransitionRepository>();
+            var transitionRepository = sp.GetRequiredService<IRepository<WorkItemBlockedTransition>>();
             transitionRepository.Add(new WorkItemBlockedTransition
             {
                 WorkItemId = item.Id,
@@ -191,7 +191,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
                 .Select(w => w.Id)
                 .ToHashSet();
 
-            var transitionRepository = sp.GetRequiredService<IWorkItemBlockedTransitionRepository>();
+            var transitionRepository = sp.GetRequiredService<IRepository<WorkItemBlockedTransition>>();
             return transitionRepository
                 .GetAll()
                 .Where(t => teamWorkItemIds.Contains(t.WorkItemId))

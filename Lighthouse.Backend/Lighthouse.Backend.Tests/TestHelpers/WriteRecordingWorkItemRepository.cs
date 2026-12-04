@@ -28,16 +28,9 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             inner.Update(item);
         }
 
-        public void ApplyConcurrencyTokenForEdit(IConcurrencyTokenEntity entity, Guid clientToken)
-            => inner.ApplyConcurrencyTokenForEdit(entity, clientToken);
-
         public IEnumerable<WorkItem> GetAll() => inner.GetAll();
 
-        public WorkItem? GetById(int id) => inner.GetById(id);
-
         public void Remove(int id) => inner.Remove(id);
-
-        public void Remove(WorkItem? item) => inner.Remove(item);
 
         public void RemoveWorkItemsForTeam(int teamId) => inner.RemoveWorkItemsForTeam(teamId);
 
@@ -54,8 +47,6 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         public DateTime? EarliestClosedDateOfTeam(int teamId) => inner.EarliestClosedDateOfTeam(teamId);
 
         public IReadOnlyList<WorkItem> ItemsWithParent(string parentReferenceId) => inner.ItemsWithParent(parentReferenceId);
-
-        public bool Exists(int id) => inner.Exists(id);
 
         public Task Save() => inner.Save();
     }

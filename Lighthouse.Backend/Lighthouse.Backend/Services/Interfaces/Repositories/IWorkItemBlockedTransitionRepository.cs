@@ -2,8 +2,12 @@ using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Services.Interfaces.Repositories
 {
-    public interface IWorkItemBlockedTransitionRepository : IRepository<WorkItemBlockedTransition>
+    public interface IWorkItemBlockedTransitionRepository
     {
+        void Add(WorkItemBlockedTransition item);
+        void Update(WorkItemBlockedTransition item);
+        Task Save();
+
         IReadOnlyList<int> GetBlockedWorkItemIdsAt(DateOnly date);
 
         /// <summary>

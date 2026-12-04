@@ -204,7 +204,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Staleness
         protected void SeedBlockedSince(int workItemId, DateTime since)
         {
             using var scope = Factory.Services.CreateScope();
-            var repository = scope.ServiceProvider.GetRequiredService<IWorkItemBlockedTransitionRepository>();
+            var repository = scope.ServiceProvider.GetRequiredService<IRepository<WorkItemBlockedTransition>>();
 
             repository.Add(new WorkItemBlockedTransition { WorkItemId = workItemId, EnteredAt = since, LeftAt = null });
             repository.Save().GetAwaiter().GetResult();
@@ -307,7 +307,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Staleness
         protected List<StoredBlockedSpell> TheStoredBlockedSpells()
         {
             using var scope = Factory.Services.CreateScope();
-            return [.. scope.ServiceProvider.GetRequiredService<IWorkItemBlockedTransitionRepository>().GetAll()
+            return [.. scope.ServiceProvider.GetRequiredService<IRepository<WorkItemBlockedTransition>>().GetAll()
                 .OrderBy(spell => spell.Id)
                 .Select(spell => new StoredBlockedSpell(spell.WorkItemId, spell.EnteredAt, spell.LeftAt))];
         }
