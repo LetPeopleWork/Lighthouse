@@ -2199,7 +2199,9 @@ None.
 
 ##### Decisions
 
-None.
+```text
+S4 P3 behavioural observation (oracle review F2): the P3 behaviour half of S4 is carried by three existing consumer tests, required GREEN at S4 completion: Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceTest.cs, Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandlerTest.cs, Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DemoData/DemoDataServiceTest.cs. Their S4 verification commands (dotnet test ... --filter FullyQualifiedName~ApiKeyServiceTest, ~DeliveryMetricSnapshotRecordingHandlerTest, ~DemoDataServiceTest) are already recorded; no verification added.
+```
 
 ##### Constraints
 
