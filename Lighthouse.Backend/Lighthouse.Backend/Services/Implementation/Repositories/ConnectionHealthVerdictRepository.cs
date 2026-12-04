@@ -7,6 +7,10 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
     public class ConnectionHealthVerdictRepository(LighthouseAppContext context, ILogger<ConnectionHealthVerdictRepository> logger)
         : RepositoryBase<ConnectionHealthVerdict>(context, ctx => ctx.ConnectionHealthVerdicts, logger)
     {
+        /// <summary>The verdict recorded for this connection, or null when none was. Two of them throw, as a lookup of one must.</summary>
+        public ConnectionHealthVerdict? VerdictOf(int connectionId)
+            => GetByPredicate(verdict => verdict.WorkTrackingSystemConnectionId == connectionId);
+
         /// <summary>
         /// Wins, or does not win, the right to ask this connection how it is. The row itself is the claim:
         /// the update only matches while the recorded moment is still older than the cutoff, so of several

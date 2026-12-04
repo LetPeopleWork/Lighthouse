@@ -99,6 +99,52 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Adapters.Persistence
                 "snapshots of a different OwnerId or OwnerType must never seed the series");
         }
 
+        [Test]
+        public async Task GetOnDate_ReturnsTheSnapshotOfThatOwnerOnExactlyThatDay()
+        {
+            var day = new DateOnly(2026, 7, 9);
+            using var context = CreateContext();
+            await GivenSnapshot(context, 1, OwnerType.Team, day.AddDays(-1), 1);
+            await GivenSnapshot(context, 1, OwnerType.Team, day, 2);
+            await GivenSnapshot(context, 1, OwnerType.Team, day.AddDays(1), 3);
+            await GivenSnapshot(context, 2, OwnerType.Team, day, 40);
+            await GivenSnapshot(context, 1, OwnerType.Portfolio, day, 50);
+
+            var found = CreateSubject(context).GetOnDate(1, OwnerType.Team, day);
+
+            Assert.That(found, Is.Not.Null);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(found.BlockedCount, Is.EqualTo(2));
+                Assert.That(found.OwnerId, Is.EqualTo(1));
+                Assert.That(found.OwnerType, Is.EqualTo(OwnerType.Team));
+                Assert.That(found.RecordedAt, Is.EqualTo(day));
+            }
+        }
+
+        [Test]
+        public async Task GetOnDate_NothingWasTakenOnThatDay_ReturnsNull()
+        {
+            var day = new DateOnly(2026, 7, 9);
+            using var context = CreateContext();
+            await GivenSnapshot(context, 1, OwnerType.Team, day.AddDays(-1), 1);
+            await GivenSnapshot(context, 2, OwnerType.Team, day, 40);
+            await GivenSnapshot(context, 1, OwnerType.Portfolio, day, 50);
+
+            Assert.That(CreateSubject(context).GetOnDate(1, OwnerType.Team, day), Is.Null);
+        }
+
+        [Test]
+        public async Task GetOnDate_TwoSnapshotsOfThatOwnerOnThatDay_Throws()
+        {
+            var day = new DateOnly(2026, 7, 9);
+            using var context = CreateContext();
+            await GivenSnapshot(context, 1, OwnerType.Team, day, 1);
+            await GivenSnapshot(context, 1, OwnerType.Team, day, 2);
+
+            Assert.Throws<InvalidOperationException>(() => CreateSubject(context).GetOnDate(1, OwnerType.Team, day));
+        }
+
         private BlockedCountSnapshotRepository CreateSubject(LighthouseAppContext context)
         {
             return new BlockedCountSnapshotRepository(context, Mock.Of<ILogger<BlockedCountSnapshotRepository>>());

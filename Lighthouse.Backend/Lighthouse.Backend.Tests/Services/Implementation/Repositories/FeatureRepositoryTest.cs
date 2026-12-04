@@ -13,6 +13,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         private static readonly string[] LadderOrder = ["0", "1", "2", "2", "3", "", "", "abc"];
         private static readonly string[] LadderReferenceIds = ["F-3", "F-empty-a", "F-1", "F-2a", "F-2b", "F-abc", "F-empty-b", "F-0"];
         private static readonly string[] JustAtlas = ["Atlas"];
+        private static readonly string[] LadderOrderOfFourFeatures = ["0", "1", "3", "abc"];
         private static readonly string[] LadderOrderWithoutTheBug = ["1", "2", "2", "3", "", "", "abc"];
 
         [Test]
@@ -125,6 +126,53 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             {
                 Assert.That(found.Portfolios.Select(held => held.Name), Is.EqualTo(JustAtlas));
                 Assert.That(reading.Entry(found).State, Is.EqualTo(Microsoft.EntityFrameworkCore.EntityState.Unchanged));
+            }
+        }
+
+        [Test]
+        public async Task FeaturesWithIds_ReadsOnlyTheFeaturesHoldingThoseIds_InForecastOrder()
+        {
+            var subject = await GivenTheLadderFixture();
+            string[] asked = ["F-abc", "F-3", "F-0", "F-1"];
+            var askedIds = DatabaseContext.Features.AsEnumerable().Where(feature => asked.Contains(feature.ReferenceId)).Select(feature => feature.Id).ToList();
+
+            var read = subject.FeaturesWithIds([.. askedIds, 9999]);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(askedIds, Has.Count.EqualTo(asked.Length));
+                Assert.That(read.Select(feature => feature.Order), Is.EqualTo(LadderOrderOfFourFeatures));
+                Assert.That(read.Select(feature => feature.Id), Is.EquivalentTo(askedIds));
+            }
+        }
+
+        [Test]
+        public async Task FeaturesWithIds_NoIdIsHeld_ReadsNothing()
+        {
+            var subject = await GivenTheLadderFixture();
+
+            Assert.That(subject.FeaturesWithIds([9999]), Is.Empty);
+        }
+
+        [Test]
+        public async Task FeaturesWithIds_ReadsEachFeatureWithItsPortfolios_Tracked()
+        {
+            var writer = CreateSubject();
+            var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
+            var portfolio = new Portfolio { Name = "Atlas", WorkTrackingSystemConnection = connection };
+            var feature = AFeature("F-held", "1", "Feature");
+            feature.Portfolios.Add(portfolio);
+            writer.Add(feature);
+            await writer.Save();
+
+            var reading = AFreshContext();
+            var read = new FeatureRepository(reading, FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>()).FeaturesWithIds([feature.Id]);
+
+            Assert.That(read, Has.Count.EqualTo(1));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(read[0].Portfolios.Select(held => held.Name), Is.EqualTo(JustAtlas));
+                Assert.That(reading.Entry(read[0]).State, Is.EqualTo(Microsoft.EntityFrameworkCore.EntityState.Unchanged));
             }
         }
 

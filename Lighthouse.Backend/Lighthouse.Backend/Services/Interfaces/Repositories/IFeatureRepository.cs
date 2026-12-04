@@ -27,6 +27,13 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         IReadOnlyList<Feature> FeaturesWithReferenceIds(IReadOnlyCollection<string> referenceIds);
 
         /// <summary>
+        /// The Features holding these ids and no others, in forecast order, each read whole as
+        /// <see cref="IRepository{T}.GetAll"/> reads it and tracked. An id nothing holds simply has no Feature
+        /// in the answer.
+        /// </summary>
+        IReadOnlyList<Feature> FeaturesWithIds(IReadOnlyCollection<int> featureIds);
+
+        /// <summary>
         /// The one Feature holding this reference id, read whole as <see cref="IRepository{T}.GetAll"/> reads it
         /// and tracked, or null when none does. Two Features holding it throw, as a lookup of one must.
         /// </summary>

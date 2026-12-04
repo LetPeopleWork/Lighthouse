@@ -188,6 +188,9 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             return featureOrdering.Order(GetFeatures().Where(feature => referenceIds.Contains(feature.ReferenceId)).ToList()).ToList();
         }
 
+        public IReadOnlyList<Feature> FeaturesWithIds(IReadOnlyCollection<int> featureIds)
+            => GetAllByPredicate(feature => featureIds.Contains(feature.Id)).ToList();
+
         public Feature? FeatureWithReferenceId(string referenceId)
             => GetByPredicate(feature => feature.ReferenceId == referenceId);
 

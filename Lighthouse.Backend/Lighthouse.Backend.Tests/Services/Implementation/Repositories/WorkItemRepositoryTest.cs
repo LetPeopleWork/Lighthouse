@@ -56,6 +56,33 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             }
         }
 
+        [Test]
+        public async Task ItemsOfTeam_ReadsEveryItemOfThatTeamWhateverItsState_WithItsTeam_Tracked()
+        {
+            var random = new Random(6376);
+            string[] states = ["To Do", "Doing", "Done"];
+            var teams = new[] { ATeam("Platform"), ATeam("Checkout") };
+            var seeded = Enumerable.Range(1, 12)
+                .Select(number => new WorkItem(AnItem($"WI-{number}", string.Empty, states[random.Next(states.Length)]), teams[number % teams.Length]))
+                .ToList();
+            var expected = seeded.Where(item => item.Team == teams[0]).Select(item => (item.ReferenceId, item.State)).ToList();
+            var writer = CreateSubject();
+            seeded.ForEach(writer.Add);
+            await writer.Save();
+            var platformId = DatabaseContext.Teams.Single(team => team.Name == "Platform").Id;
+
+            var reading = AFreshContext();
+            var read = new WorkItemRepository(reading, Mock.Of<ILogger<WorkItemRepository>>()).ItemsOfTeam(platformId);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(expected.Select(item => item.State).Distinct().Count(), Is.GreaterThan(1), "The seed must hold items in several states.");
+                Assert.That(read.Select(item => (item.ReferenceId, item.State)), Is.EquivalentTo(expected));
+                Assert.That(read.Select(item => item.Team.Name), Has.All.EqualTo("Platform"));
+                Assert.That(read.Select(item => reading.Entry(item).State), Has.All.EqualTo(EntityState.Unchanged));
+            }
+        }
+
         private static Team ATeam(string name)
         {
             var connection = new WorkTrackingSystemConnection { Name = name, WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
@@ -63,8 +90,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             return new Team { Name = name, WorkTrackingSystemConnection = connection };
         }
 
-        private static WorkItemBase AnItem(string referenceId, string parentReferenceId)
-            => new() { ClosedDate = DateTime.UtcNow, StartedDate = DateTime.UtcNow, Name = referenceId, Order = "12", ReferenceId = referenceId, ParentReferenceId = parentReferenceId, State = "Done", StateCategory = StateCategories.Done, Type = "Bug", Url = "https://letpeople.work/1886" };
+        private static WorkItemBase AnItem(string referenceId, string parentReferenceId, string state = "Done")
+            => new() { ClosedDate = DateTime.UtcNow, StartedDate = DateTime.UtcNow, Name = referenceId, Order = "12", ReferenceId = referenceId, ParentReferenceId = parentReferenceId, State = state, StateCategory = StateCategories.Done, Type = "Bug", Url = "https://letpeople.work/1886" };
 
         private WorkItemRepository CreateSubject()
         {
