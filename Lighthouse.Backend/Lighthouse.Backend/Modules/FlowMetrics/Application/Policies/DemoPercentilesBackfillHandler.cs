@@ -109,13 +109,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             // process-behaviour store: an owner an earlier release backfilled for percentiles only
             // must STILL gain its natural-process-limit history. An owner-scoped guard would make
             // every newly added family a permanent no-op wherever an older one already ran.
-            var alreadyBackfilled = processBehaviorSnapshotRepository
-                .GetAllByPredicate(snapshot =>
-                    snapshot.OwnerId == ownerId
-                    && snapshot.OwnerType == ownerType
-                    && snapshot.MetricType == metricType
-                    && snapshot.RecordedAt < todayDate)
-                .Any();
+            var alreadyBackfilled = processBehaviorSnapshotRepository.HasSnapshotBefore(ownerId, ownerType, metricType, todayDate);
 
             if (alreadyBackfilled)
             {
@@ -153,11 +147,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             int ownerId, OwnerType ownerType, ProcessBehaviorMetricType metricType, DateOnly recordedAt,
             (int Lnpl, int Average, int Unpl) limits)
         {
-            var existing = processBehaviorSnapshotRepository.GetByPredicate(snapshot =>
-                snapshot.OwnerId == ownerId
-                && snapshot.OwnerType == ownerType
-                && snapshot.MetricType == metricType
-                && snapshot.RecordedAt == recordedAt);
+            var existing = processBehaviorSnapshotRepository.GetOnDate(ownerId, ownerType, metricType, recordedAt);
 
             if (existing != null)
             {
@@ -188,13 +178,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             // already backfilled a different one. The forward-only recording handler only writes
             // RecordedAt == today, so RecordedAt < today is a clean "backfill already ran" signal
             // that never collides with the live sync.
-            var alreadyBackfilled = snapshotRepository
-                .GetAllByPredicate(snapshot =>
-                    snapshot.OwnerId == ownerId
-                    && snapshot.OwnerType == ownerType
-                    && snapshot.MetricType == metricType
-                    && snapshot.RecordedAt < todayDate)
-                .Any();
+            var alreadyBackfilled = snapshotRepository.HasSnapshotBefore(ownerId, ownerType, metricType, todayDate);
 
             if (alreadyBackfilled)
             {
@@ -235,12 +219,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             int ownerId, OwnerType ownerType, MetricType metricType, int horizon, DateOnly recordedAt,
             (int P50, int P70, int P85, int P95) percentiles)
         {
-            var existing = snapshotRepository.GetByPredicate(snapshot =>
-                snapshot.OwnerId == ownerId
-                && snapshot.OwnerType == ownerType
-                && snapshot.MetricType == metricType
-                && snapshot.Horizon == horizon
-                && snapshot.RecordedAt == recordedAt);
+            var existing = snapshotRepository.GetOnDate(ownerId, ownerType, metricType, horizon, recordedAt);
 
             if (existing != null)
             {

@@ -30,11 +30,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         /// Files outside the repositories folder that call GetAllByPredicate today. Delete an entry when
         /// its file stops calling; never add one.
         /// </summary>
-        private static readonly string[] FilesThatCallGetAllByPredicate =
-        [
-            "Modules/FlowMetrics/Application/Policies/DemoBlockedHistoryBackfillHandler.cs",
-            "Modules/FlowMetrics/Application/Policies/DemoPercentilesBackfillHandler.cs",
-        ];
+        private static readonly string[] FilesThatCallGetAllByPredicate = [];
 
         /// <summary>
         /// Driving-adapter types that depend on a repository today. Delete an entry when its type stops
@@ -83,7 +79,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void GetAllByPredicate_IsCalledOnlyFromTheFilesOnTheList()
         {
-            Assert.That(FilesThatCallGetAllByPredicate, Has.Length.EqualTo(2).And.Unique);
+            Assert.That(FilesThatCallGetAllByPredicate, Has.Length.EqualTo(0).And.Unique);
 
             var callers = GetAllByPredicateCallSites(ProductionSource.Files())
                 .Select(site => site[..site.LastIndexOf(':')])

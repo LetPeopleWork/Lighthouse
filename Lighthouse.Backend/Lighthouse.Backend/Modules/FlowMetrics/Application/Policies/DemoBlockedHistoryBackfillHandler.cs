@@ -138,14 +138,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
             }
 
             // Idempotency: a backdated snapshot means this demo owner's snapshot history was already
-            // backfilled. GetAllByPredicate (not GetByPredicate/Exists, which both use SingleOrDefault)
-            // because the guard predicate matches the whole history window, not a single row.
-            var alreadyBackfilled = snapshotRepository
-                .GetAllByPredicate(snapshot =>
-                    snapshot.OwnerId == ownerId
-                    && snapshot.OwnerType == ownerType
-                    && snapshot.RecordedAt < todayDate)
-                .Any();
+            // backfilled. The guard matches the whole history window, not a single row, so it must
+            // stay an existence read (an Any) and never a lookup of one.
+            var alreadyBackfilled = snapshotRepository.HasSnapshotBefore(ownerId, ownerType, todayDate);
 
             if (alreadyBackfilled)
             {
@@ -209,8 +204,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         private void UpsertBackdatedTransition(int workItemId, DateTime enteredAt)
         {
-            var existingOpen = transitionRepository.GetByPredicate(
-                transition => transition.WorkItemId == workItemId && transition.LeftAt == null);
+            var existingOpen = transitionRepository.GetOpenSpell(workItemId);
 
             if (existingOpen != null)
             {
@@ -247,10 +241,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application.Policies
 
         private void UpsertSnapshot(int ownerId, OwnerType ownerType, DateOnly recordedAt, int blockedCount)
         {
-            var existing = snapshotRepository.GetByPredicate(snapshot =>
-                snapshot.OwnerId == ownerId
-                && snapshot.OwnerType == ownerType
-                && snapshot.RecordedAt == recordedAt);
+            var existing = snapshotRepository.GetOnDate(ownerId, ownerType, recordedAt);
 
             if (existing != null)
             {
