@@ -304,6 +304,30 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             }
         }
 
+        [Test]
+        public async Task EarliestClosedDateOfPortfolio_AFeatureOfTwoPortfolios_CountsForEachOfThem()
+        {
+            var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
+            var atlas = new Portfolio { Name = "Atlas", WorkTrackingSystemConnection = connection };
+            var borealis = new Portfolio { Name = "Borealis", WorkTrackingSystemConnection = connection };
+            var shared = AFeature("F-shared", "1", "Feature");
+            shared.ClosedDate = new DateTime(2026, 3, 5, 8, 0, 0, DateTimeKind.Utc);
+            shared.Portfolios.Add(atlas);
+            shared.Portfolios.Add(borealis);
+            var writer = CreateSubject();
+            writer.Add(shared);
+            await writer.Save();
+            var idOf = (string name) => DatabaseContext.Portfolios.Single(portfolio => portfolio.Name == name).Id;
+
+            var subject = new FeatureRepository(AFreshContext(), FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>());
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(subject.EarliestClosedDateOfPortfolio(idOf("Atlas")), Is.EqualTo(shared.ClosedDate));
+                Assert.That(subject.EarliestClosedDateOfPortfolio(idOf("Borealis")), Is.EqualTo(shared.ClosedDate));
+            }
+        }
+
         private static readonly DateTime TheFirstOfNovember = new(2025, 11, 1, 0, 0, 0, DateTimeKind.Utc);
 
         private static readonly DateTime TheFifteenthOfJanuary = new(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc);
