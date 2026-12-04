@@ -129,7 +129,7 @@
 "C": 2,
 "D": 13,
 "E": 3,
-"F": 300,
+"F": 302,
 "K": 7,
 "L": 5,
 "P": 3,
@@ -1020,6 +1020,9 @@
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/WorkItemPortsAreNotTheGenericRepositoryArchUnitTest.cs"
 }
 ],
+"decisions": [
+"F301"
+],
 "impact": [
 {
 "decision": "Changed",
@@ -1062,6 +1065,30 @@
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WorkItemServiceTest.cs:1",
 "reason": "F198"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest.cs:1",
+"reason": "F302"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest.cs:1",
+"reason": "F302"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest.cs:1",
+"reason": "F302"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest.cs:1",
+"reason": "F302"
 }
 ],
 "not_applicable": [
@@ -1085,7 +1112,11 @@
 },
 "supports": [
 "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/RolePortRule.cs",
-"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/RolePortFixtures.cs"
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/RolePortFixtures.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest.cs"
 ],
 "targets": [
 {
@@ -1125,7 +1156,11 @@
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkItemRepositoryTest\"",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~WorkItemBlockedTransitionRepositoryTests\"",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~PortFixtureLifetimesTest\"",
-"pwsh Lighthouse.Backend/Test-Fast.ps1"
+"pwsh Lighthouse.Backend/Test-Fast.ps1",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest\""
 ]
 },
 "S3": {
@@ -2070,6 +2105,8 @@
 "F3": "No role port is assignable to any IRepository<T>, directly, through another interface or through several bases; each declares only the members its production consumers call, by the same signature.",
 "F30": "IRepository<T> keeps its nine members with unchanged signatures; no stored or validated input changes, so no input bound applies (stated absence of a bound).",
 "F300": "A member exposing a filter is added through a new nested interface the rule does not follow",
+"F301": "The acceptance designer widens, in all four feature A signature oracles at once (DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest, ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest, FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest, ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest), the private IsRepositoryType scope so that a role port (an interface a repository class implements, or one declared beside the ports) counts as a repository type, in addition to types deriving from IRepository<T> or RepositoryBase<T>. Reason: once a role port stops extending IRepository<T>, calls through it leave the old scope and the non-empty guard of the demo backfill oracle fails. Feature A is delivered; these are its oracle files, edited by B with the same meaning: the guard and every assertion stay unchanged. Owner: acceptance designer; the crafter does not edit them.",
+"F302": "Feature A oracle: its private IsRepositoryType scope is widened to count role ports as repository types; guard and assertions unchanged. Owner: acceptance designer.",
 "F31": "A forward added to Program.cs or a module resolves the registered class, giving one repository instance per scope; no forward is added unless a compile error asks for it.",
 "F32": "Boundary and ratchet lists only shrink: an IRepository listed-edge row leaves in the commit that removes the edge, never earlier or later; ApiTypesThatDependOnARepository goes from 11 to 10 at S5 (ApiHelpers leaves).",
 "F33": "Test runs: single-term dotnet test filters; architecture classes run one at a time as background jobs; code-fact is not used (memory).",

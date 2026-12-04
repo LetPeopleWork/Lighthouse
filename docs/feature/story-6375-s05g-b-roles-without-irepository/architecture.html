@@ -1541,6 +1541,10 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~WorkItemBlockedTransitionRepositoryTests&quot;
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~PortFixtureLifetimesTest&quot;
 pwsh Lighthouse.Backend/Test-Fast.ps1
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest&quot;
 </code></pre>
 
 <h4>Supports</h4>
@@ -1548,6 +1552,14 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/RolePortRule.cs</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/RolePortFixtures.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest.cs</p>
 
 <p>None.</p>
 
@@ -1578,7 +1590,8 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 
 <h5>Decisions</h5>
 
-<p>None.</p>
+<pre><code>The acceptance designer widens, in all four feature A signature oracles at once (DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest, ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest, FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest, ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest), the private IsRepositoryType scope so that a role port (an interface a repository class implements, or one declared beside the ports) counts as a repository type, in addition to types deriving from IRepository&lt;T&gt; or RepositoryBase&lt;T&gt;. Reason: once a role port stops extending IRepository&lt;T&gt;, calls through it leave the old scope and the non-empty guard of the demo backfill oracle fails. Feature A is delivered; these are its oracle files, edited by B with the same meaning: the guard and every assertion stay unchanged. Owner: acceptance designer; the crafter does not edit them.
+</code></pre>
 
 <h5>Constraints</h5>
 
@@ -1651,6 +1664,42 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <p>Migrated</p>
 
 <pre><code>Test files that call an undeclared member resolve IRepository&lt;T&gt; or mock the narrowed port; found by the compile.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/DemoBackfillHandlersAskTheirRepositoriesByNameArchUnitTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Feature A oracle: its private IsRepositoryType scope is widened to count role ports as repository types; guard and assertions unchanged. Owner: acceptance designer.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Feature A oracle: its private IsRepositoryType scope is widened to count role ports as repository types; guard and assertions unchanged. Owner: acceptance designer.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/FlowMetricsApplicationAsksItsRepositoriesByNameArchUnitTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Feature A oracle: its private IsRepositoryType scope is widened to count role ports as repository types; guard and assertions unchanged. Owner: acceptance designer.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryConditions/ConditionMembersAreProtectedOnTheRepositoryBaseArchUnitTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Feature A oracle: its private IsRepositoryType scope is widened to count role ports as repository types; guard and assertions unchanged. Owner: acceptance designer.
 </code></pre>
 
 <h5>Agreement</h5>
