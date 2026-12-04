@@ -14,6 +14,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         private static readonly string[] LadderReferenceIds = ["F-3", "F-empty-a", "F-1", "F-2a", "F-2b", "F-abc", "F-empty-b", "F-0"];
         private static readonly string[] JustAtlas = ["Atlas"];
         private static readonly string[] LadderOrderOfFourFeatures = ["0", "1", "3", "abc"];
+        private static readonly string[] AtlasFeaturesInForecastOrder = ["F-1", "F-2", "F-3"];
+        private static readonly string[] JustTheSharedFeature = ["F-shared"];
         private static readonly string[] LadderOrderWithoutTheBug = ["1", "2", "2", "3", "", "", "abc"];
 
         [Test]
@@ -174,6 +176,76 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 Assert.That(read[0].Portfolios.Select(held => held.Name), Is.EqualTo(JustAtlas));
                 Assert.That(reading.Entry(read[0]).State, Is.EqualTo(Microsoft.EntityFrameworkCore.EntityState.Unchanged));
             }
+        }
+
+        [Test]
+        public async Task FeaturesWithReferenceIds_ReadsOnlyTheFeaturesHoldingThoseReferenceIds_InForecastOrder()
+        {
+            var subject = await GivenTheLadderFixture();
+
+            var read = subject.FeaturesWithReferenceIds(["F-abc", "F-3", "F-0", "F-1", "F-missing"]);
+
+            Assert.That(read.Select(feature => feature.Order), Is.EqualTo(LadderOrderOfFourFeatures));
+        }
+
+        [Test]
+        public async Task FeaturesWithReferenceIds_NoReferenceIdIsAsked_ReadsNothing()
+        {
+            var subject = await GivenTheLadderFixture();
+
+            Assert.That(subject.FeaturesWithReferenceIds([]), Is.Empty);
+        }
+
+        [Test]
+        public async Task EveryFeatureOfPortfolio_ReadsOnlyThatPortfoliosFeatures_InForecastOrder_WithTheirPortfolios()
+        {
+            var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
+            var atlas = new Portfolio { Name = "Atlas", WorkTrackingSystemConnection = connection };
+            var borealis = new Portfolio { Name = "Borealis", WorkTrackingSystemConnection = connection };
+            var seeded = new[]
+            {
+                (Reference: "F-3", Order: "3", Owner: atlas),
+                (Reference: "F-other", Order: "1", Owner: borealis),
+                (Reference: "F-1", Order: "1", Owner: atlas),
+                (Reference: "F-2", Order: "2", Owner: atlas),
+            };
+            var writer = CreateSubject();
+            foreach (var (reference, order, owner) in seeded)
+            {
+                var feature = AFeature(reference, order, "Feature");
+                feature.Portfolios.Add(owner);
+                writer.Add(feature);
+            }
+            await writer.Save();
+            var atlasId = DatabaseContext.Portfolios.Single(portfolio => portfolio.Name == "Atlas").Id;
+
+            var reading = AFreshContext();
+            var read = new FeatureRepository(reading, FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>()).EveryFeatureOfPortfolio(atlasId);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(read.Select(feature => feature.ReferenceId), Is.EqualTo(AtlasFeaturesInForecastOrder));
+                Assert.That(read.SelectMany(feature => feature.Portfolios).Select(held => held.Name), Has.All.EqualTo("Atlas"));
+            }
+        }
+
+        [Test]
+        public async Task EveryFeatureOfPortfolio_AFeatureOfTwoPortfolios_IsReadForEachOfThem()
+        {
+            var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.AzureDevOps };
+            var atlas = new Portfolio { Name = "Atlas", WorkTrackingSystemConnection = connection };
+            var borealis = new Portfolio { Name = "Borealis", WorkTrackingSystemConnection = connection };
+            var shared = AFeature("F-shared", "1", "Feature");
+            shared.Portfolios.Add(atlas);
+            shared.Portfolios.Add(borealis);
+            var writer = CreateSubject();
+            writer.Add(shared);
+            await writer.Save();
+            var borealisId = DatabaseContext.Portfolios.Single(portfolio => portfolio.Name == "Borealis").Id;
+
+            var read = new FeatureRepository(AFreshContext(), FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<ILogger<FeatureRepository>>()).EveryFeatureOfPortfolio(borealisId);
+
+            Assert.That(read.Select(feature => feature.ReferenceId), Is.EqualTo(JustTheSharedFeature));
         }
 
         [Test]
