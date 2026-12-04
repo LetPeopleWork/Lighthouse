@@ -1059,13 +1059,56 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>Waivers</h3>
 
-<p>None.</p>
+<h4>E3</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer), standing waiver for the Stories of Epic 6507 (2026-12-02)
+</code></pre>
+
+<pre><code>2026-12-04T12:24:33Z
+</code></pre>
+
+<pre><code>Behaviour-free move: a named read replaces each predicate call with the same filter, order and includes. No admitted public probe shows emitted SQL, row order or loaded includes; the backend-tests probe printed nothing and metrics-answers-compare timed out.
+</code></pre>
+
+<pre><code>Adapter tests on a real database (RepositoryAdapterFixture) pin each named read&#x27;s filter, order and includes: FeatureRepositoryTest 22/22, WorkItemRepositoryTeamStateReadsTest 2/2, the snapshot repository tests; the five RepositoryConditions architecture tests 17/17; host pre-push gate at 2814bc4e7: filtered dotnet test 17776 passed, 0 failed.
+</code></pre>
 
 <h2>Charter</h2>
 
 <p>None.</p>
 
 <h2>Examination</h2>
+
+<h3>E1</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe architecture-rules (whole architecture suite, run once): &#x27;Test Run Successful. Total tests: 2799 Passed: 2799&#x27;, exit 0. Test names not shown in captured tail, so the five S05g rule classes are not individually named.
+</code></pre>
+
+<h3>E2</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe architecture-rules (whole architecture suite, run once): &#x27;Test Run Successful. Total tests: 2799 Passed: 2799&#x27;, exit 0. Test names not shown in captured tail, so the five S05g rule classes are not individually named.
+</code></pre>
+
+<h3>E3</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>Probe backend-tests with a filter for the five S05g arch classes plus UnitReaderTest: exit 0 but empty output, so no pass count or test names observed. Probe workitems-edge-show: 100 tests, 100 passed. metrics-answers-compare timed out at 100s with no result. No emitted SQL or timing was captured for row order, includes or in-database filtering.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
 
 <p>None.</p>
 

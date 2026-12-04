@@ -544,7 +544,7 @@
 "C": 2,
 "D": 11,
 "E": 3,
-"F": 346,
+"F": 352,
 "K": 6,
 "L": 6,
 "P": 3,
@@ -3879,6 +3879,27 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F347"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F347"
+],
+"verdict": "met"
+},
+"E3": {
+"class": "observation_gap",
+"observations": [
+"F348"
+],
+"verdict": "unmet"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -3905,7 +3926,15 @@
 ],
 "text": "F232"
 }
-]
+],
+"waivers": {
+"E3": {
+"by": "F349",
+"coverage": "F352",
+"reason": "F351",
+"waived_at": "F350"
+}
+}
 },
 "facts": {
 "F1": "Story #6375 S05g feature A: the 17 production files that still ask a repository for a condition (GetAllByPredicate, GetByPredicate, Exists(Expression)) read through named members instead, and the three condition members become protected on RepositoryBase<T>, per the DESIGN record docs/feature/story-6375-s05g-getallbypredicate-protected/feature-delta.md.",
@@ -4179,7 +4208,13 @@
 "F344": "Yes",
 "F345": "The demo backfill skips an owner with a single earlier snapshot instead of filling it again",
 "F346": "A read that answers yes for every owner; the no-earlier-snapshot test answers no",
+"F347": "Probe architecture-rules (whole architecture suite, run once): 'Test Run Successful. Total tests: 2799 Passed: 2799', exit 0. Test names not shown in captured tail, so the five S05g rule classes are not individually named.",
+"F348": "Probe backend-tests with a filter for the five S05g arch classes plus UnitReaderTest: exit 0 but empty output, so no pass count or test names observed. Probe workitems-edge-show: 100 tests, 100 passed. metrics-answers-compare timed out at 100s with no result. No emitted SQL or timing was captured for row order, includes or in-database filtering.",
+"F349": "Benjamin Huser-Berta (maintainer), standing waiver for the Stories of Epic 6507 (2026-12-02)",
 "F35": "S5 removes the three members from the interface; all production consumers have moved to named reads in S1 to S4 first.",
+"F350": "2026-12-04T12:24:33Z",
+"F351": "Behaviour-free move: a named read replaces each predicate call with the same filter, order and includes. No admitted public probe shows emitted SQL, row order or loaded includes; the backend-tests probe printed nothing and metrics-answers-compare timed out.",
+"F352": "Adapter tests on a real database (RepositoryAdapterFixture) pin each named read's filter, order and includes: FeatureRepositoryTest 22/22, WorkItemRepositoryTeamStateReadsTest 2/2, the snapshot repository tests; the five RepositoryConditions architecture tests 17/17; host pre-push gate at 2814bc4e7: filtered dotnet test 17776 passed, 0 failed.",
 "F36": "S5 makes the three members protected; the virtual dispatch to overrides is kept.",
 "F37": "Overrides become protected override at S5; its named reads call them inside the class.",
 "F38": "Override becomes protected override at S5.",

@@ -1035,12 +1035,62 @@ None.
 
 ### Waivers
 
-None.
+#### E3
+
+```text
+Benjamin Huser-Berta (maintainer), standing waiver for the Stories of Epic 6507 (2026-12-02)
+```
+
+```text
+2026-12-04T12:24:33Z
+```
+
+```text
+Behaviour-free move: a named read replaces each predicate call with the same filter, order and includes. No admitted public probe shows emitted SQL, row order or loaded includes; the backend-tests probe printed nothing and metrics-answers-compare timed out.
+```
+
+```text
+Adapter tests on a real database (RepositoryAdapterFixture) pin each named read's filter, order and includes: FeatureRepositoryTest 22/22, WorkItemRepositoryTeamStateReadsTest 2/2, the snapshot repository tests; the five RepositoryConditions architecture tests 17/17; host pre-push gate at 2814bc4e7: filtered dotnet test 17776 passed, 0 failed.
+```
 
 ## Charter
 
 None.
 
 ## Examination
+
+### E1
+
+met
+
+#### Observations
+
+```text
+Probe architecture-rules (whole architecture suite, run once): 'Test Run Successful. Total tests: 2799 Passed: 2799', exit 0. Test names not shown in captured tail, so the five S05g rule classes are not individually named.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Probe architecture-rules (whole architecture suite, run once): 'Test Run Successful. Total tests: 2799 Passed: 2799', exit 0. Test names not shown in captured tail, so the five S05g rule classes are not individually named.
+```
+
+### E3
+
+unmet
+
+#### Observations
+
+```text
+Probe backend-tests with a filter for the five S05g arch classes plus UnitReaderTest: exit 0 but empty output, so no pass count or test names observed. Probe workitems-edge-show: 100 tests, 100 passed. metrics-answers-compare timed out at 100s with no result. No emitted SQL or timing was captured for row order, includes or in-database filtering.
+```
+
+observation_gap
+
+#### Waiver
 
 None.
