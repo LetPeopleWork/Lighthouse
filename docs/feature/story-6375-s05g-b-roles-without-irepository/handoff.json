@@ -246,6 +246,212 @@
 "stimulus": "F328",
 "user_result": "F330"
 }
+],
+"S5": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5",
+"L2/F97"
+],
+"still_passes_if": "F337",
+"test": "The_generic_repository_contract_is_not_public",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/NoOneReachesTheGenericRepositoryExceptThePersistenceAdaptersArchUnitTest.cs"
+},
+"expected": "F335",
+"stimulus": "F334",
+"user_result": "F336"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F341",
+"test": "No_type_outside_the_composition_root_the_repository_classes_and_the_persistence_adapters_holds_the_generic_repository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/NoOneReachesTheGenericRepositoryExceptThePersistenceAdaptersArchUnitTest.cs"
+},
+"expected": "F339",
+"stimulus": "F338",
+"user_result": "F340"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F345",
+"test": "No_public_member_of_a_public_type_names_the_generic_repository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/NoOneReachesTheGenericRepositoryExceptThePersistenceAdaptersArchUnitTest.cs"
+},
+"expected": "F343",
+"stimulus": "F342",
+"user_result": "F344"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5",
+"L3/F103"
+],
+"still_passes_if": "F349",
+"test": "None_of_the_fourteen_role_ports_takes_or_returns_a_filter_or_a_query",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/NoOneReachesTheGenericRepositoryExceptThePersistenceAdaptersArchUnitTest.cs"
+},
+"expected": "F347",
+"stimulus": "F346",
+"user_result": "F348"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5",
+"L2/F92",
+"L2/F93",
+"L2/F94",
+"L2/F95",
+"L2/F96"
+],
+"still_passes_if": "F353",
+"test": "The_scan_names_every_way_a_type_can_hold_the_repository_with_its_member_and_leaves_the_homes_alone",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/NoOneReachesTheGenericRepositoryExceptThePersistenceAdaptersArchUnitTest.cs"
+},
+"expected": "F351",
+"stimulus": "F350",
+"user_result": "F352"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F106",
+"L4/F107",
+"L4/F108"
+],
+"still_passes_if": "F357",
+"test": "UnitReaderTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitReaderTest.cs"
+},
+"expected": "F355",
+"stimulus": "F354",
+"user_result": "F356"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F111",
+"L5/F112",
+"L5/F113"
+],
+"still_passes_if": "F361",
+"test": "TeamUpdaterTest, PortfolioUpdaterTest, ForecastUpdaterTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/TeamUpdaterTest.cs"
+},
+"expected": "F359",
+"stimulus": "F358",
+"user_result": "F360"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F86",
+"L1/F87",
+"L1/F88",
+"L1/F89"
+],
+"still_passes_if": "F365",
+"test": "The_rule_names_every_way_a_port_can_inherit_the_repository_and_leaves_a_clean_port_alone",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs"
+},
+"expected": "F363",
+"stimulus": "F362",
+"user_result": "F364"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F100",
+"L3/F101",
+"L3/F102"
+],
+"still_passes_if": "F369",
+"test": "The_rule_names_every_way_a_port_can_take_or_return_a_filter_or_a_query_and_leaves_a_clean_port_alone",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs"
+},
+"expected": "F367",
+"stimulus": "F366",
+"user_result": "F368"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F373",
+"test": "RepositoryLeakRatchetArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs"
+},
+"expected": "F371",
+"stimulus": "F370",
+"user_result": "F372"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T7"
+],
+"still_passes_if": "F377",
+"test": "LicensingModuleBoundariesArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/LicensingModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F375",
+"stimulus": "F374",
+"user_result": "F376"
+}
 ]
 },
 "counters": {
@@ -253,7 +459,7 @@
 "C": 2,
 "D": 13,
 "E": 3,
-"F": 333,
+"F": 377,
 "K": 7,
 "L": 5,
 "P": 3,
@@ -2266,10 +2472,54 @@
 "F330": "Each port still offers reads named for what the caller asks, so consumers keep their behaviour",
 "F332": "a filter-typed member, a Func parameter or an IQueryable return, declared on any of the three ports; observed red when an IQueryable-returning member was added to IApiKeyRepository and removed",
 "F333": "S4 P3 behavioural observation (oracle review F2): the P3 behaviour half of S4 is carried by three existing consumer tests, required GREEN at S4 completion: Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Access/Application/ApiKeyServiceTest.cs, Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandlerTest.cs, Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DemoData/DemoDataServiceTest.cs. Their S4 verification commands (dotnet test ... --filter FullyQualifiedName~ApiKeyServiceTest, ~DeliveryMetricSnapshotRecordingHandlerTest, ~DemoDataServiceTest) are already recorded; no verification added.",
+"F334": "The architecture check reads the accessibility of the generic repository contract in the built backend.",
+"F335": "The contract exists and is not public.",
+"F336": "Code outside the backend cannot name the generic repository; every caller goes through a port that names what it reads.",
+"F337": "The contract is internal but a public type still exposes it; the public-member check catches that.",
+"F338": "The architecture check scans every compiled type of the backend for members that reference the generic repository.",
+"F339": "No member is named outside the composition root, the repository classes and the persistence adapters; a failure names the type and the member.",
 "F34": "Reads the compiled production module once per class; the S5 assembly-wide scan uses it instead of a second IL reader.",
+"F340": "The updaters, the licence guard and the API helpers read through the unit reader or a role port, never the generic repository.",
+"F341": "A holder reaches the contract only through reflection by name, which the IL scan cannot see.",
+"F342": "The architecture check reads the signatures of every public member of every public backend type.",
+"F343": "No public member takes, returns or exposes the generic repository.",
+"F344": "No public entry point hands the generic repository to a caller.",
+"F345": "A protected member of a public type names the contract; the compiler refuses that once the contract is internal.",
+"F346": "The architecture check reads every member declared on the fourteen role ports.",
+"F347": "No member takes or returns a queryable, an expression, a function or an action.",
+"F348": "Each port answers named questions with materialised results; callers cannot shape the database read.",
+"F349": "A port returns a lazily evaluated sequence that is not a queryable.",
 "F35": "SmallTablePortsRule decides which types reach a table through IL; no existing rule decides whether an interface is assignable to a constructed IRepository<>. RolePortRule is the one owner of that check, shaped like SmallTablePortsRule.",
+"F350": "The holder scan runs over made-up holders (a field, a constructor parameter, a resolve inside a generic class, a generic helper parameter, a type beside a module registration) and over made-up homes.",
+"F351": "Exactly the five holders are named, each with its holding member; the module registration, the persistence adapter, the repository base and a repository class are not named.",
+"F352": "The guard names a new holder however it holds the contract and leaves the legitimate homes alone.",
+"F353": "A holder in a namespace the scan pattern excludes; the production scan reads every namespace.",
+"F354": "The unit reader counts Teams and Portfolios over stored units: none; two Teams (one without a connection) and one Portfolio.",
+"F355": "Both counts are zero when nothing is stored; the counts are 2 and 1, the Team without a connection included, and Portfolios never count as Teams.",
+"F356": "The licence guard refuses and allows adding units at the same limits as before, counted in the database.",
+"F357": "The guard keeps loading every unit to count it; the holder scan names any guard still resolving the generic repository.",
+"F358": "The Team, Portfolio and Forecast updaters run their refresh scan over the units the unit reader returns.",
+"F359": "An update is triggered for exactly the stored units that are due, and none when no unit is stored, as before.",
 "F36": "Its public members implement the members each role port declares, by the same signature, so no repository class changes.",
+"F360": "Background refreshes update the same Teams and Portfolios as before.",
+"F361": "An updater reads a narrower unit list than before; the existing due and not-due rows of each updater test catch a missing unit.",
+"F362": "The role port rule runs over made-up ports: a direct base, a base through another interface, two bases, a generic constraint, and a clean port declaring Add and Save.",
+"F363": "The four inheriting ports are named and the clean port is not.",
+"F364": "A port cannot hide the generic repository by any way of inheriting it.",
+"F365": "A port reaches the contract through a member type rather than a base; the holder scan names that member.",
+"F366": "The filter rule runs over made-up ports returning a queryable, taking an expression, taking a function, and a clean port.",
+"F367": "Each filter member is named and the clean port is not.",
+"F368": "A port cannot hand its caller a filter or a query in any wrapping.",
+"F369": "A delegate type other than Func or Action in a port signature.",
 "F37": "Already published by Organisation set-up with AllTeams and AllPortfolios; the updaters reuse those, and the licence guard needs two counts it lacks. IOrganisationStructureQuery is the fallback if the Licensing boundary test lists edges by type.",
+"F370": "The repository leak ratchet lists the API types that still depend on a repository.",
+"F371": "The list holds exactly the controllers still depending on a repository; the API helpers are no longer on it.",
+"F372": "API code reaches stored data only through role ports and published readers.",
+"F373": "A controller swaps one repository dependency for another; the ratchet only bounds the set.",
+"F374": "The licensing boundary check scans what the licensing module references in Organisation set-up.",
+"F375": "Licensing reaches Organisation set-up only through its published contracts, the unit reader included.",
+"F376": "The licence guard counts units through the published reader, not the persistence classes.",
+"F377": "Licensing calls a published contract member that loads more than it needs.",
 "F38": "Its ApiTypesThatDependOnARepository list loses ApiHelpers when the generic overloads go.",
 "F39": "Becomes internal at S5; members unchanged.",
 "F4": "IRepository<T> is internal: outside the composition root, the repository classes and the persistence adapters no production type references it, and no public type has a public member whose signature names it.",

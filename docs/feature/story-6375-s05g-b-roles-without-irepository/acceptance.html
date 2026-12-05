@@ -543,6 +543,323 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S5</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The architecture check reads the accessibility of the generic repository contract in the built backend.
+</code></pre>
+
+<pre><code>The contract exists and is not public.
+</code></pre>
+
+<pre><code>Code outside the backend cannot name the generic repository; every caller goes through a port that names what it reads.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/NoOneReachesTheGenericRepositoryExceptThePersistenceAdaptersArchUnitTest.cs</p>
+
+<p>The_generic_repository_contract_is_not_public</p>
+
+<pre><code>The contract is internal but a public type still exposes it; the public-member check catches that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The architecture check scans every compiled type of the backend for members that reference the generic repository.
+</code></pre>
+
+<pre><code>No member is named outside the composition root, the repository classes and the persistence adapters; a failure names the type and the member.
+</code></pre>
+
+<pre><code>The updaters, the licence guard and the API helpers read through the unit reader or a role port, never the generic repository.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/NoOneReachesTheGenericRepositoryExceptThePersistenceAdaptersArchUnitTest.cs</p>
+
+<p>No_type_outside_the_composition_root_the_repository_classes_and_the_persistence_adapters_holds_the_generic_repository</p>
+
+<pre><code>A holder reaches the contract only through reflection by name, which the IL scan cannot see.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The architecture check reads the signatures of every public member of every public backend type.
+</code></pre>
+
+<pre><code>No public member takes, returns or exposes the generic repository.
+</code></pre>
+
+<pre><code>No public entry point hands the generic repository to a caller.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/NoOneReachesTheGenericRepositoryExceptThePersistenceAdaptersArchUnitTest.cs</p>
+
+<p>No_public_member_of_a_public_type_names_the_generic_repository</p>
+
+<pre><code>A protected member of a public type names the contract; the compiler refuses that once the contract is internal.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>The architecture check reads every member declared on the fourteen role ports.
+</code></pre>
+
+<pre><code>No member takes or returns a queryable, an expression, a function or an action.
+</code></pre>
+
+<pre><code>Each port answers named questions with materialised results; callers cannot shape the database read.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/NoOneReachesTheGenericRepositoryExceptThePersistenceAdaptersArchUnitTest.cs</p>
+
+<p>None_of_the_fourteen_role_ports_takes_or_returns_a_filter_or_a_query</p>
+
+<pre><code>A port returns a lazily evaluated sequence that is not a queryable.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The holder scan runs over made-up holders (a field, a constructor parameter, a resolve inside a generic class, a generic helper parameter, a type beside a module registration) and over made-up homes.
+</code></pre>
+
+<pre><code>Exactly the five holders are named, each with its holding member; the module registration, the persistence adapter, the repository base and a repository class are not named.
+</code></pre>
+
+<pre><code>The guard names a new holder however it holds the contract and leaves the legitimate homes alone.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/NoOneReachesTheGenericRepositoryExceptThePersistenceAdaptersArchUnitTest.cs</p>
+
+<p>The_scan_names_every_way_a_type_can_hold_the_repository_with_its_member_and_leaves_the_homes_alone</p>
+
+<pre><code>A holder in a namespace the scan pattern excludes; the production scan reads every namespace.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The unit reader counts Teams and Portfolios over stored units: none; two Teams (one without a connection) and one Portfolio.
+</code></pre>
+
+<pre><code>Both counts are zero when nothing is stored; the counts are 2 and 1, the Team without a connection included, and Portfolios never count as Teams.
+</code></pre>
+
+<pre><code>The licence guard refuses and allows adding units at the same limits as before, counted in the database.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Persistence/UnitReaderTest.cs</p>
+
+<p>UnitReaderTest</p>
+
+<pre><code>The guard keeps loading every unit to count it; the holder scan names any guard still resolving the generic repository.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The Team, Portfolio and Forecast updaters run their refresh scan over the units the unit reader returns.
+</code></pre>
+
+<pre><code>An update is triggered for exactly the stored units that are due, and none when no unit is stored, as before.
+</code></pre>
+
+<pre><code>Background refreshes update the same Teams and Portfolios as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/TeamUpdaterTest.cs</p>
+
+<p>TeamUpdaterTest, PortfolioUpdaterTest, ForecastUpdaterTest</p>
+
+<pre><code>An updater reads a narrower unit list than before; the existing due and not-due rows of each updater test catch a missing unit.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The role port rule runs over made-up ports: a direct base, a base through another interface, two bases, a generic constraint, and a clean port declaring Add and Save.
+</code></pre>
+
+<pre><code>The four inheriting ports are named and the clean port is not.
+</code></pre>
+
+<pre><code>A port cannot hide the generic repository by any way of inheriting it.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs</p>
+
+<p>The_rule_names_every_way_a_port_can_inherit_the_repository_and_leaves_a_clean_port_alone</p>
+
+<pre><code>A port reaches the contract through a member type rather than a base; the holder scan names that member.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The filter rule runs over made-up ports returning a queryable, taking an expression, taking a function, and a clean port.
+</code></pre>
+
+<pre><code>Each filter member is named and the clean port is not.
+</code></pre>
+
+<pre><code>A port cannot hand its caller a filter or a query in any wrapping.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RolePorts/FlowMetricsSnapshotPortsAreNotTheGenericRepositoryArchUnitTest.cs</p>
+
+<p>The_rule_names_every_way_a_port_can_take_or_return_a_filter_or_a_query_and_leaves_a_clean_port_alone</p>
+
+<pre><code>A delegate type other than Func or Action in a port signature.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The repository leak ratchet lists the API types that still depend on a repository.
+</code></pre>
+
+<pre><code>The list holds exactly the controllers still depending on a repository; the API helpers are no longer on it.
+</code></pre>
+
+<pre><code>API code reaches stored data only through role ports and published readers.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RepositoryLeakRatchetArchUnitTest.cs</p>
+
+<p>RepositoryLeakRatchetArchUnitTest</p>
+
+<pre><code>A controller swaps one repository dependency for another; the ratchet only bounds the set.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The licensing boundary check scans what the licensing module references in Organisation set-up.
+</code></pre>
+
+<pre><code>Licensing reaches Organisation set-up only through its published contracts, the unit reader included.
+</code></pre>
+
+<pre><code>The licence guard counts units through the published reader, not the persistence classes.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/LicensingModuleBoundariesArchUnitTest.cs</p>
+
+<p>LicensingModuleBoundariesArchUnitTest</p>
+
+<pre><code>Licensing calls a published contract member that loads more than it needs.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
