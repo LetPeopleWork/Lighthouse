@@ -45,10 +45,10 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
 
         /// <summary>What the simulation expects of one contributing team's completion, mirroring the above.</summary>
         public WhenForecast? CompletionForecastFor(Team team)
-            => SomethingToSay(completionRows.Find(forecast => (forecast.Team?.Id ?? forecast.TeamId) == team.Id));
+            => SomethingToSay(completionRows.Find(forecast => IsRowOfTeam(forecast, team.Id)));
 
         public bool HasForecastRowFor(FeatureWork work)
-            => completionRows.Exists(forecast => (forecast.Team?.Id ?? forecast.TeamId) == work.TeamId);
+            => completionRows.Exists(forecast => IsRowOfTeam(forecast, work.TeamId));
 
         /// <summary>
         /// The contributing teams that must still finish but have no honest completion distribution. An item with no
@@ -103,6 +103,10 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
                 startRows.Add(startForecast);
             }
         }
+
+        // A row names its team through the navigation just after a run, and through the id alone once read back.
+        private static bool IsRowOfTeam(WhenForecast forecast, int teamId)
+            => (forecast.Team?.Id ?? forecast.TeamId) == teamId;
 
         // A distribution built from no runs at all is not an answer: every percentile off an empty histogram
         // reads as day zero, which every date projection turns into today.
