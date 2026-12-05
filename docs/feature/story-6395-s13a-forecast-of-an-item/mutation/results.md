@@ -50,3 +50,21 @@ The filter selects `ItemForecastReaderRelationalTest`, `ItemForecastTest` and `F
   first kill these mutants itself: line 56 (`Sum` to `Max`, equivalent), line 63 (the team look-up of a completion row:
   null-coalescing and `FirstOrDefault` to `First`), line 68 (`> 0` to `>= 0` on remaining work), the statements at 83
   and 95, and line 106 (`TeamId ?? Team?.Id`).
+
+## A3 (S3) — the API reads an item's forecast through the port
+
+Run 2026-12-05 against `f3c150984` (A3 craft `9635161e9`, refactor `2371be07f`), config `stryker.6395-a3.backend.json`:
+17 changed production files, the touched test classes in the filter; 880 mutants tested, 59.91 % whole files (the
+controllers carry many lines S3 did not touch). **On the lines S3 changed:** 24 killed, 11 survived, 2 no coverage,
+12 compile errors.
+
+- 9 survivors and the 2 no-coverage mutants sit on lines S3 changed only by adding the forecast argument: the object
+  initialisers of `new FeatureDto(...)` in the Features, Portfolio-metrics, Team-metrics and Team-feature-size
+  controllers, and `f.Portfolios.Any` to `All` beside them. They are older gaps in those controllers' tests, not
+  behaviour S3 wrote; left for the slices that touch those test classes (the move-tests-down rule).
+- 2 survivors on lines S3 wrote: `Feature.WhenWorkBeginsAccordingTo` (`StartedDate ?? CreatedDate` swapped) and the
+  temporary `FeatureForecastWindow.EndFor` overload for a Delivery's completion forecasts (`Max` to `Min`). A
+  follow-up run (`stryker.6395-a3b.backend.json`, the two files with their own test classes: 49 mutants, 78.95 %)
+  showed the first still surviving and the second not covered by its own tests. Both are killed by `54a988984` (a
+  Feature in flight with both dates reports the started date; several forecasts read as far as the one that finishes
+  last). Line 163's block removal is killed by `FeatureWhenWorkBeginsTest`.
