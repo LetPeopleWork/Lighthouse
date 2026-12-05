@@ -1,0 +1,357 @@
+# ADR-291: Aggregates and invariants per context
+
+- **Status**: **Accepted** (maintainer decisions 2026-12-05; text reviewed independently)
+- **Date**: 2026-12-05
+- **Feature**: story-6381-s08-aggregates-and-invariants (Story S08 "Aggregates and invariants", ADO #6381, Epic #6511)
+- **Deciders**: Benjamin Huser-Berta (maintainer)
+- **Relates to**: [ADR-270](./adr-270-bounded-contexts-context-map-and-module-layout.md) (the contexts, the context map, the
+  glossary and who owns which data), [ADR-290](./adr-290-persistence-is-reached-by-role-and-the-generic-repository-is-an-adapter-detail.md)
+  (persistence by role), [ADR-164](./adr-164-archived-delivery-write-refusal-in-the-aggregate.md) and
+  [ADR-169](./adr-169-remote-owned-fields-refuse-hand-mutation.md) (refusals the Delivery already holds)
+- **Session record**: [`design/session-decisions.md`](../../feature/story-6381-s08-aggregates-and-invariants/design/session-decisions.md)
+  (the decisions), seeded from [`design/es-seed.md`](../../feature/story-6381-s08-aggregates-and-invariants/design/es-seed.md)
+  (today's code, with file and line references read on 2026-12-05)
+
+> **Today and target.** Each row below says what the code does **today** and where it goes (**target**). A target
+> is reached one behaviour-free Story at a time (the follow-ups at the end), or by a named Epic. Line numbers are
+> from the read on 2026-12-05 and drift as the code changes.
+
+## Context
+
+Most rules about what a valid unit, connection, Delivery or user looks like are not held by those objects. They sit in
+controller helpers under `API/Helpers`, in the controllers themselves, and in large application services such as
+`RbacAdministrationService` (1,568 lines). So the same rule is checked in more than one place, and a create path can
+check fewer rules than the update path of the same object. Only a few objects hold their own rules today: `Delivery`,
+`OrganisationStructure`, `ConnectionMapping`, and value objects such as `FeatureWip`, `ParentSources`,
+`StalenessPolicy` and `WeeklyRecurrence`.
+
+Objects also refer to other aggregates by object reference across context boundaries (for example
+`Feature.Forecasts`, `FeatureWork.Team`, `Delivery.Features`). Those references force loads across contexts and hide
+which context owns which write.
+
+Two Epics come next and shape where the boundaries go:
+
+- **Epic 6455 (deeper hierarchies)** removes Team and Portfolio as concepts. Every item may become "a work item on a
+  level", and every unit "a unit on a level". The leaf level (the one that produces throughput) stays different from
+  the levels above it. Epic 6455 is the next, or the one after next, Epic after Epic 6511.
+- **Epic 6349 (settings per connection and level)** splits tracker settings into two kinds: how we connect (URL,
+  credentials, health), and how a level is read and written (item types, additional fields, write-back, Closed Items
+  Cutoff, default states), as defaults per level and connection with explicit overrides per unit.
+
+So this ADR names boundaries by role and level (leaf unit, unit, item, forecast of an item), not by today's entity
+names. It puts no new rule on the difference between Team and Portfolio, because Epic 6455 deletes that difference.
+
+## Decision
+
+### General rules
+
+1. **An aggregate refers to another aggregate by id only.** An object reference across two aggregates goes. Readers
+   that need data of the other aggregate (for example a unit's name) read it through the owner's port (for example
+   `IUnitReader`).
+2. **A rule that spans aggregates is a named domain policy** in the context that owns the decision. It is unit-tested
+   alone, and the application service calls it before the write. The store keeps the final word on races (a unique
+   index, a concurrency token).
+3. **Each unit setting is its own value object.** It refuses an invalid value when it is built, and the unit holds it.
+   The leaf unit's capacity inputs (the throughput window and the forecast-filter rule set) are the exception: as
+   ADR-270 decided, Forecasting owns them in `LeafCapacity`, keyed by the unit's id, so `LeafCapacity` holds those two
+   value objects. The copy of them on `Team` is the previous-release copy and goes when that copy is dropped.
+   The value objects carry no Team or Portfolio shape, so a later "unit on a level" holds them unchanged, and Epic 6349
+   uses the same value objects for both the default layer and the override layer.
+4. **History is append-only records keyed by id.** State transitions, blocked spells, sizing log entries and
+   snapshots are written once and never changed.
+5. **Snapshots store values, never references (the maintainer's guardrail).** Every metric that shows past days keeps
+   its own copy of the numbers as they were on that day. When a live reference becomes an id, this changes how
+   *today's* value is computed, never what a snapshot holds. A snapshot row never gains a reference that is read back
+   to rebuild a past value. Today `DeliveryMetricSnapshot` stores values (`TotalWork`, `DoneWork`, `RemainingWork`,
+   `LikelihoodPercentage`, `WhenDistributionJson`, `FeatureBreakdownJson`, `TargetDateAtSnapshot`) keyed by
+   `DeliveryId` and day, and the four Flow metrics snapshot tables are value rows. Story S13 "Aggregate boundaries in persistence" (ADO #6395) and Story S10 "Data ownership" (ADO #6384) carry this
+   guardrail in their DESIGN, and their oracles pin that past snapshot values read back unchanged.
+6. **Foreign keys and cascading deletes stay.** Removing a navigation from the model does not remove the database
+   relation. Deleting a unit still deletes its items. Data ownership stays logical (ADR-270, one database).
+7. **Inputs from the wire stay at the boundary.** A check that is about the request (a known enum value, a request
+   limit, a concurrency token) or that needs the outside world (a remote tracker call, the key ring) is not a domain
+   invariant. It stays in the controller or becomes a policy.
+8. **Every follow-up that moves a rule is behaviour-free.** A move that would change behaviour is its own Story first
+   (see #6781).
+
+### Concurrency tokens today
+
+Eleven entities carry a concurrency token today (`LighthouseAppContext.cs:355-385, 753, 790, 915`): Team and Portfolio
+(both through `WorkTrackingSystemOptionsOwner.cs:9`), WorkTrackingSystemConnection, Delivery, UserProfile,
+RbacGroupMapping, EveryoneSignedInSetting, ApiKey, OrganisationStructureRecord, ConnectionLevelMappingRecord and Report.
+The high-churn sync entities (WorkItem, Feature, FeatureWork, state transitions) stay untokened on purpose.
+
+## Catalogue per context
+
+Context names follow ADR-270. "Home" says where each invariant lives in the target: **aggregate**, **value object**
+(VO), **policy**, or **boundary** (stays at the edge). "Moved by" names the Story that moves it; "—" means it is
+already there.
+
+### Organisation set-up
+
+| Root | Consistency boundary | Today / target |
+|---|---|---|
+| Team | The leaf unit's own settings | Today a root, tokened. Target: a unit on a level (Epic 6455) |
+| Portfolio | A unit above the leaf, its own settings | Today a root, tokened. Target: a unit on a level (Epic 6455) |
+| OrganisationStructure | The levels and their names | Today; rename, remove and add return outcomes; constructor refuses invalid levels (`OrganisationStructure.cs:21`) |
+| ConnectionMapping | Item types per level of one connection | Today; add, remove and copy return outcomes. Target: becomes the read/write configuration per connection and level (Epic 6349, see Tracker integration) |
+| BlackoutPeriod | One row | Today, root only |
+| RecurringBlackoutRule | One row | Today, root only |
+
+Team and Portfolio stay two roots until Epic 6455 makes one unit root on a level. Their shared base class
+`WorkTrackingSystemOptionsOwner` empties step by step as the settings move into value objects; Epic 6455 deletes what is
+left. The other entities of this context (TerminologyEntry, AppSetting, OptionalFeature, UnitTypeLossNotice,
+UpgradeNoteDismissal) are single-row roots. No follow-up.
+
+| # | Rule | Today (file:line) | Home | Moved by |
+|---|---|---|---|---|
+| 8 | Process-behaviour baseline dates valid; state mappings valid; refinement valid; throughput history at least 1 day; stage rules valid | `API/TeamsController.cs:103-133` (create), `API/TeamController.cs:216-267` (update) | VOs: baseline window and state mappings held by the unit; throughput window held by `LeafCapacity` (Forecasting) | #6782 |
+| 9 | Staleness and blocked-staleness thresholds between 0 and 365 days | `TeamController.cs:53-58, 274-283`, reused by `API/PortfolioController.cs:118-125` through a Team controller constant | New VO `StalenessThresholds` (time in state and blocked, 0 to 365 days each), held by the unit; the shared constant goes. `StalenessPolicy` is not extended: it judges items and is built from the unit's values on demand, it does not hold the setting. It is then built from the VO | #6782 |
+| 10 | Forecast-filter and blocked rule sets are valid JSON with known fields | `TeamController.cs:294`, `PortfolioController.cs:130` | VO (rule set): the forecast-filter rule set held by `LeafCapacity` (Forecasting); the blocked rule set held by the unit | #6782 |
+| 11 | Cycle-time end state after start state; names unique | `API/Helpers/CycleTimeDefinitionValidator.cs:8, 24` | VO list (cycle-time definitions) | #6782 |
+| 12 | A state mapping has a state, unique names, a state in one mapping only, one category per mapping, no clash with state names or wait states | `API/Helpers/StateMappingValidator.cs:43-158` | VO (state mappings) | #6782 |
+| 13 | Refinement days, cadence, refinement states, readiness votes, need band | `API/Helpers/RefinementSettingsValidator.cs:41-137` | VO `RefinementSettings`, held by the leaf unit | #6783 |
+| 14 | Baseline both or neither set, end not in the future, end after start, minimum length, inside the cutoff | `Modules/FlowMetrics/Domain/BaselineValidationService.cs:26-84` | VO `BaselineWindow`. The clock-free checks (both or neither, end after start, minimum length) are in the value object itself. The clock-dependent checks (end not in the future, inside the cutoff) run when the setting is set, through a factory that takes today's date; loading a stored value does not re-run them | #6783 |
+| 15 | Parent sources: known source, field exists on the connection, 1 to maximum sources | `API/Helpers/OwnerSettingRefusals.cs:22-111` | Partly in `ParentSources` already; the check against the connection's fields spans two aggregates, so it is a named policy for now. It moves with the per-connection-and-level settings | Epic 6349 |
+| 16 | Feature WIP at least 1 | `OwnerSettingRefusals.cs:126`, `Modules/Forecasting/Domain/FeatureWip.cs:15-18` | VO `FeatureWip` | — |
+| | Rows 17-20 are under Tracker integration | | | |
+| 21 | Blackout period starts on or before its end | `Modules/OrganisationSetup/Application/BlackoutPeriodService.cs:96` | Entity (or date-range VO) | #6788 |
+| 22 | Recurring rule: at least one weekday, interval at least 1 week, end on or after start | `Modules/OrganisationSetup/Application/RecurringBlackoutRuleService.cs:73, 78, 83` | Entity, with `WeeklyRecurrence` | #6788 |
+
+The controller and `API/Helpers` checks for rows 8-14 go when their value objects land.
+
+**Create checks fewer rules than update (today).** Team create (`TeamsController.cs:103-133`) skips the staleness range,
+rule-set and cycle-time checks that Team update runs. Portfolio create (`PortfoliosController.cs:94-107`) skips the
+staleness range and the blocked rule-set check. API, CLI and MCP callers can therefore store settings that a later edit
+refuses (the UI shares the edit forms). Closing the gap is a behaviour change, so it is its own Story, #6781, and it
+runs before #6782 so that the value-object moves stay behaviour-free.
+
+**Cross-aggregate references, today → target**
+
+| Reference today | Where | Target | Removed by |
+|---|---|---|---|
+| `Team.WorkItems` ↔ `WorkItem.Team` | `Models/Team.cs`, `Models/WorkItem.cs`; `LighthouseAppContext.cs:432-434` | `Team.WorkItems` goes; a unit's items are read through a Work Items port keyed by unit id. The item points at its unit, never the reverse | S13 #6395 where it touches loading, otherwise S10 #6384. `WorkItem.Team` becomes an id (the item points at its unit) |
+| `Portfolio.Features` ↔ `Feature.Portfolios` | `Portfolio.cs:13`; `LighthouseAppContext.cs:312-314` | `Portfolio.Features` goes; read through a Work Items port keyed by unit id | S13 #6395 where it touches loading, otherwise S10 #6384 |
+| `Portfolio.OwningTeam` → Team | `Portfolio.cs:27`; `LighthouseAppContext.cs:513-517` | By id (general rule 1) | S10 #6384 |
+| `WorkTrackingSystemOptionsOwner.WorkTrackingSystemConnection` (Team, Portfolio) | `WorkTrackingSystemOptionsOwner.cs:99` | The unit refers to its connection by id | S10 #6384, or earlier if a follow-up touches it |
+
+### Tracker integration
+
+| Root | Consistency boundary | Today / target |
+|---|---|---|
+| WorkTrackingSystemConnection | The connection with Options, AdditionalFieldDefinitions and WriteBackMappingDefinitions (`WorkTrackingSystemConnection.cs:19-23`; cascades `LighthouseAppContext.cs:525-540`) | **Today.** Stays this shape until Epic 6349 |
+| `Connection` | How we connect: URL, auth options, credentials | **Target** (Epic 6349) |
+| OAuthCredential | One credential, keyed by `ConnectionId` | Today and target; separate root, written by the OAuth refresh |
+| ConnectionHealthVerdict | One verdict, keyed by `ConnectionId` | Today and target; separate root, written by the health probe |
+
+**Target (Epic 6349):** the read/write configuration per connection and level moves to Organisation set-up and joins
+`ConnectionMapping`: item types per level, additional fields, write-back mappings, Closed Items Cutoff and later the
+default states, with unit overrides. The write-back mapping rule (row 17) travels with it.
+
+| # | Rule | Today (file:line) | Home | Moved by |
+|---|---|---|---|---|
+| 17 | A write-back mapping targets a field of this connection; date format required and valid for formatted text; one mapping per field and scope | `API/WorkTrackingSystemConnectionsController.cs:104`, `WorkTrackingSystemConnectionController.cs:139` → `API/Helpers/WriteBackMappingValidator.cs:23-54` | Aggregate: today's connection, which holds both lists. Epic 6349 moves the lists, rule included | #6786 |
+| 18 | Secrets must be readable before save | `WorkTrackingSystemConnectionsController.cs:151` | Policy (needs the key ring) | stays |
+| 19 | The connection works against the tracker | `WorkTrackingSystemConnectionsController.cs:160` | Policy (remote call) | stays |
+| 20 | A connection used by a unit cannot be deleted | `WorkTrackingSystemConnectionController.cs:168-170` | Policy `ConnectionInUsePolicy`, reading unit usage through Organisation set-up's port | #6786 |
+
+**Cross-aggregate references:** `WriteBackMappingDefinition.AdditionalFieldDefinition`
+(`LighthouseAppContext.cs:565-570`) is inside the connection aggregate and stays. S10 #6384 records the target owner
+of the additional-field and write-back tables as Organisation set-up, marked "target — moves with Epic 6349".
+
+### Work Items
+
+| Root | Consistency boundary | Today / target |
+|---|---|---|
+| Item above the leaf (today `Feature`) | The item, its remaining work per leaf unit (`FeatureWork`) and its dependency references | Today `Feature` also holds forecasts and forecast logic. Target: `FeatureWork` stays inside, written with the item by the roll-up, holding the leaf unit's id only |
+| Leaf item (today `WorkItem`) | The item only | Root only (seed; no rule spans two items) |
+| State transitions, blocked spells | Separate append-only records keyed by item id (any level) | Today and target (already FK-only, `LighthouseAppContext.cs:436-510`); written once by the capture handlers, never changed |
+
+Rules already in the item: one `FeatureWork` per leaf unit, duplicates removed (`AddOrUpdateWorkForTeam`); dependency
+references read-only, rewritten only by the reconciler. The sync stays untokened. RefreshLog is an append-only record. No follow-up.
+
+**Cross-aggregate references, today → target**
+
+| Reference today | Where | Target | Removed by |
+|---|---|---|---|
+| `FeatureWork.Team` → Team, and `Feature.Teams` through it | `Models/FeatureWork.cs`; `LighthouseAppContext.cs:254-258` | `FeatureWork` holds the leaf unit's id; readers get the name through `IUnitReader` | S13 #6395 |
+| `Feature.Forecasts`, `Feature.StartForecasts` | `Models/Feature.cs`; `LighthouseAppContext.cs:270-284, 306-310` | Move to the Forecast aggregate (Forecasting), by item id | S13 #6395 |
+| Forecast logic on `Feature` (`AggregatedWhenForecast`, `GetLikelhoodForDate`, `TeamsWithoutForecast`, `WhenWorkBegins`) | `Models/Feature.cs` | Moves to Forecasting | S13 #6395 |
+| `Feature.Portfolios` | see Organisation set-up | — | S13 #6395 / S10 #6384 |
+
+### Forecasting
+
+| Root | Consistency boundary | Today / target |
+|---|---|---|
+| Forecast of an item | The when-forecast, the start-forecast and their results for one item, referring to it by id (today always a Feature, so `FeatureId`) | **Target**; S13 #6395 builds it first, as the first extension table of its kind. Today held by `Feature`. Named for "the forecast of an item", not "of a Feature" |
+| LeafCapacity | Single row, keyed by the leaf unit's id | Today; `FeatureWip` is its VO |
+| ForecastFingerprint | Single row, keyed by unit id | Today (keyed by Portfolio id); target names the key as unit id |
+
+The forecast round stays a process that ends with `ForecastRoundFinished`; it is not an aggregate. Rule already held:
+the forecast and start-forecast sets are replaced together in one pass.
+
+**Cross-aggregate references, today → target**
+
+| Reference today | Where | Target | Removed by |
+|---|---|---|---|
+| `WhenForecast.Feature`, `StartForecast.Feature` | `Models/Forecast/WhenForecast.cs:27`, `StartForecast.cs:53` | Item id | S13 #6395 |
+| `WhenForecast.Team`, `StartForecast.Team` | `WhenForecast.cs:31`, `StartForecast.cs:57`; `LighthouseAppContext.cs:300-304, 519-523` | Unit id (general rule 1) | S10 #6384; S13 #6395 where it already touches that code |
+| `LeafCapacity.Team` | `Modules/Forecasting/Domain/LeafCapacity.cs:14`; `LighthouseAppContext.cs:343` | Unit id (general rule 1) | S10 #6384; S13 #6395 where it already touches that code |
+| `ForecastFingerprint.Portfolio` | `LighthouseAppContext.cs:352` | Unit id (general rule 1) | S10 #6384; S13 #6395 where it already touches that code |
+
+### Flow metrics
+
+No aggregate. The four snapshot tables (`BlockedCountSnapshot`, `PercentilesOverTimeSnapshot`,
+`ProcessBehaviorSnapshot`, `WithinSleSnapshot`) are append-only read models; the snapshot guardrail applies.
+`BaselineValidationService` validates a unit setting but lives here; it becomes the `BaselineWindow` VO of Organisation
+set-up (row 14, #6783).
+
+### Promises
+
+| Root | Consistency boundary | Today / target |
+|---|---|---|
+| Delivery | One Delivery: name, dates, selection (by hand or by rule set), source binding, forecast publishing | Today rich and tokened; holds Feature objects. **Target**: holds Feature ids only; a Promises domain service computes its metrics through the forecast read port S13 builds |
+| DeliveryNote, DeliveryClosureRecord, DeliveryMetricSnapshot | Separate records keyed by `DeliveryId` | Today (FK-only, `LighthouseAppContext.cs:612-655`); the closure record and metric snapshot are value records under the guardrail |
+
+Rules already in the Delivery: refuses writes when archived (`Delivery.cs:522-528`) and when source-bound (`535-541`);
+`Archive` refuses twice (`454-470`); `ReplaceFeatures` keeps the token when nothing changed (`483-520`); name required.
+
+| # | Rule | Today (file:line) | Home | Moved by |
+|---|---|---|---|---|
+| 1 | A Delivery needs a name | `API/DeliveriesController.cs:606-608` (duplicate) | Aggregate (constructor already) | — |
+| 2 | A hand-entered Delivery date is in the future | `DeliveriesController.cs:612` | Boundary (a source-bound date is not the user's) | stays |
+| 3 | A source-bound Delivery names its source | `DeliveriesController.cs:599-602` | Aggregate (`BindToSource`) | #6784 |
+| 4 | Follow only a source that resolved and carries a date | `DeliveriesController.cs:475-477, 592` | Policy (remote lookup) | stays |
+| 5 | Rule selection needs at least one condition | `DeliveriesController.cs:738-740` | VO (rule set) | #6784 |
+| 6 | Selection mode is a known value | `DeliveriesController.cs:281` | Boundary | stays |
+| 7 | A note needs text | `API/DeliveryNotesController.cs:61, 108` | The note | #6784 |
+
+**Cross-aggregate references, today → target**
+
+| Reference today | Where | Target | Removed by |
+|---|---|---|---|
+| `Delivery.Features`, `TeamsWithoutForecast`, `CalculateMetrics` reading Feature forecasts | `Delivery.cs:556-681`; `LighthouseAppContext.cs:603-610` | Feature ids; metrics from a Promises domain service over the forecast read port | #6785 (after S13 #6395) |
+| `Delivery.Portfolio` | `Delivery.cs:56`; `LighthouseAppContext.cs:597-601` | Unit id (general rule 1) | S10 #6384 |
+
+### Signals
+
+Target only. No aggregate today.
+
+### Refinement
+
+`RefinementSettings` is a VO held by the leaf unit (row 13, #6783). `SizingLogEntry` is an append-only record keyed by
+unit id. No aggregate root of its own.
+
+### Reports
+
+`Report` is a single-row root, tokened; `Report.For` builds exactly one owner, with a database check constraint.
+`ReportNote` is a separate record keyed by `ReportId`.
+
+| # | Rule | Today (file:line) | Home | Moved by |
+|---|---|---|---|---|
+| 30 | A bulk run creates at most `ReportBulkRun.MostPerRun` reports | `API/ReportsController.cs:44-72` | Policy (a request limit) | stays |
+| 31 | Edits carry the token | `API/ReportsControllerBase.cs:35` | Boundary (concurrency mechanism) | stays |
+
+### Access
+
+| Root | Consistency boundary | Today / target |
+|---|---|---|
+| UserProfile | One user with its UserPermissions | Today anemic; rules in `RbacAdministrationService`. Target: holds its rules |
+| ApiKey | One key with its ApiKeyPermissions (cascade `LighthouseAppContext.cs:189-193`) | Today anemic. Target: holds its rules |
+| RbacGroupMapping | Single row | Today and target |
+| EveryoneSignedInSetting | Single row | Today and target |
+
+`RoleInScope` (target VO): a role and a scope that is organisation-wide or a unit id. It is level-neutral; Epic 6455
+replaces "Team or Portfolio" with "unit on a level" inside it. Everything stays behind `IRbacAdministrationService`.
+EmbedSessionToken is a single-row root. No follow-up.
+
+| # | Rule | Today (file:line) | Home | Moved by |
+|---|---|---|---|---|
+| 23 | Bootstrap only while no System Admin exists | `Modules/Access/Application/RbacAdministrationService.cs:481` | Policy (with the last-System-Admin rule) | #6787 |
+| 24 | Never remove the last System Admin | `RbacAdministrationService.cs:557` | Policy `LastSystemAdminPolicy`; the store keeps the final word on races | #6787 |
+| 25 | A role must be valid for its scope | `RbacAdministrationService.cs:725-735, 772-781` | VO `RoleInScope` | #6787 |
+| 26 | Removing unit assignments only for a unit scope | `RbacAdministrationService.cs:855` | VO (the scope inside `RoleInScope`) | #6787 |
+| 27 | Only a System Admin changes everyone-signed-in; token required | `RbacAdministrationService.cs:1034-1045` | Boundary (authorization, not a data invariant) | stays |
+| 28 | Group value required; role valid for scope; no duplicate group, role and scope | `RbacAdministrationService.cs:1086-1097, 1157-1161, 1402` | VO, plus a duplicate group-mapping policy in Access | #6787 |
+| 29 | An API key needs a name; scope entries valid | `API/ApiKeyController.cs:33, 55` | ApiKey aggregate / VO | #6787 |
+
+#6787 runs under the `thorough` profile with the existing RBAC tests unmodified. Its DESIGN first checks today's guard
+against two concurrent "remove System Admin" requests and keeps it.
+
+### Licensing
+
+`LicenseInformation` is a single-row root. The free-tier limits stay a policy
+(`Modules/Licensing/Contracts/DefaultFreeTierLimit.cs`).
+
+## S07c #6379 is not adopted (superseded)
+
+Story S07c (ADO #6379) proposed replacing the base class `WorkTrackingSystemOptionsOwner` with a `WorkTrackingOptions` value object.
+It is not adopted, for these reasons:
+
+- The unit-settings value objects of this ADR (#6782, #6783) already move the settings out of the base class into
+  value objects the unit holds.
+- Epic 6349 turns settings into defaults per level and connection with explicit overrides per unit; the connection
+  keeps only URL, credentials and health. The unit-settings value objects serve both layers. A `WorkTrackingOptions`
+  value object built today would bake in today's two-layer shape, and Epic 6349 would replace it.
+- Epic 6455 removes Team and Portfolio. With one unit type, the inheritance has nothing left to share.
+
+The base class therefore empties step by step, and Epic 6455 deletes what is left. The reference from a unit to its
+connection becomes an id, with S10 #6384. Story #6379 closes with no code.
+
+## Follow-ups
+
+Created under Epic 6511 on 2026-12-05. Each is behaviour-free (except #6781) and releasable alone. Listed in run order.
+
+| Order | Story | What it does | Depends on | Elevator pitch |
+|---|---|---|---|---|
+| 1 | #6781 | Creating a Team or Portfolio checks the same settings rules as editing it (behaviour change) | — | Before: API, CLI and MCP callers could create a Team or Portfolio with settings a later edit refuses. After: create refuses them too. This is the one user-visible behaviour change. |
+| 2 | #6782 S08-F1 | Unit settings become value objects (rows 8-12) | #6781 | Before: each unit setting rule lived in controller helpers and was checked twice. After: each setting checks itself once when built, ready for units on levels. |
+| 3 | #6783 S08-F2 | Refinement settings and baseline window become value objects (rows 13-14); may join F1 | #6781 | Before: refinement and baseline rules lived in a helper and in Flow metrics. After: the setting checks itself, so every path applies the same rule. |
+| 4 | #6784 S08-F3 | Delivery rules move onto the Delivery, its rule set and its note (rows 3, 5, 7) | — | Before: three Delivery rules were checked only by the controllers. After: the Delivery, its rule set and its note refuse invalid values wherever they are built. |
+| 5 | #6785 S08-F4 | A Delivery refers to its Features by id | S13 #6395 (the forecast read port) | Before: a Delivery loaded whole Features and their forecasts. After: it holds Feature ids and reads metrics through a port, so Promises no longer loads Work Items. |
+| 6 | #6786 S08-F5 | Write-back mapping rule onto the connection; `ConnectionInUsePolicy` (rows 17, 20) | — | Before: the write-back and connection-in-use rules lived in two controllers. After: the connection and a named policy hold them, unit-tested alone. |
+| 7 | #6787 S08-F6 | Access aggregates, `RoleInScope` and the System Admin policies (rows 23-26, 28-29); `thorough` profile | — | Before: Access rules lived in one service of over 1,500 lines. After: the user, the API key, `RoleInScope` and two named policies hold them. |
+| 8 | #6788 S08-F7 | Blackout rules move into their entities (rows 21-22) | — | Before: blackout rules lived in the application services. After: each blackout entity refuses an invalid date range or recurrence itself. |
+
+Owned elsewhere:
+
+- **S13 #6395**: the Forecast aggregate; `FeatureWork` holds the unit id; removing `Team.WorkItems` and
+  `Portfolio.Features` where it touches loading.
+- **S10 #6384**: the unit's connection by id; removing `Team.WorkItems` and `Portfolio.Features` otherwise; the
+  data-ownership table and rules.
+- **Epic 6349**: the `Connection` aggregate and the per-connection-and-level configuration.
+- **Epic 6455**: one unit root and one item model on a level.
+
+Each follow-up's DESIGN checks that its mapping needs no schema change.
+
+## Alternatives considered
+
+- **One unit root with a level now.** Rejected: that is Epic 6455's work; doing it here would build it twice.
+- **Unit settings rules as methods on Team and Portfolio, or left in `API/Helpers`.** Rejected: methods bind the rules
+  to today's two unit types; helpers keep the duplication and the create/update gap.
+- **Transitions and blocked spells as children of the item.** Rejected: they are written by handlers, already FK-only,
+  and never change.
+- **One forecast aggregate per forecast round.** Rejected: the round is a process; the forecast of one item is
+  rewritten as one set.
+- **The Delivery keeps Feature objects.** Rejected: it couples Promises to Work Items and Forecasting loads.
+- **OAuthCredential inside the connection aggregate.** Rejected: it is written by another process at other times.
+- **A collection aggregate (for example "System Administrators") for rules that span rows.** Rejected: a named policy
+  plus the store's guard is smaller.
+- **Permissions as their own root.** Rejected: "role valid for scope" touches one user's permissions.
+- **One follow-up per context.** Rejected: one per aggregate or value-object group keeps each small and releasable.
+- **S07c's `WorkTrackingOptions` value object.** Rejected; see above.
+
+## Consequences
+
+- **Positive**: each rule has one named home, so it is checked once and tested alone.
+- **Positive**: boundaries named by role and level survive Epic 6455; the settings value objects serve Epic 6349's
+  default and override layers.
+- **Positive**: the create path and the update path check the same rules after #6781.
+- **Positive**: removing object references across aggregates makes loads smaller and owners clear, without changing
+  what a past snapshot shows.
+- **Negative**: Team and Portfolio stay two roots with a shared base class until Epic 6455.
+- **Negative**: the connection keeps both concerns (how we connect, how a level is read and written) until Epic 6349.
+- **ARCHITECTURE.md §4**: N/A, no new context or context-map edge.
+- **Negative**: eight follow-ups and parts of S13 and S10 carry the work; until they run, rules stay where they are.
+- **Negative**: the parent-sources check against the connection's fields (row 15) stays a policy across two
+  aggregates until Epic 6349 moves it with the per-connection-and-level settings.

@@ -820,3 +820,13 @@ Direction the maintainer expects: unit routes keyed by level (for example `/leve
 - **The contract is the OpenAPI document** (ADR-288): CI's oasdiff refuses an unintended break, so the new routes and
   the deprecations land as a deliberate contract change, with a Lighthouse-Clients major version (as #6474 slice 14
   does for its 400).
+
+## Input for #6455 DESIGN: Work Items state on the unit row (maintainer, 2026-12-05)
+
+From Epic 6511 (S10 #6384, data ownership). `Teams.FetchFingerprint` is Work Items' state, but it sits on the Team row
+that Organisation set-up owns, and Work Items writes it (`WorkItemService.cs:120`, through `IUnitStore`). The target is
+a Work Items extension table keyed by unit id, like Forecasting's `LeafCapacity`. That is a schema change, so S10 leaves
+it on its owner-only-writes exception list. The maintainer chose to resolve it here, because #6455 reshapes the unit
+tables anyway: when Team and Portfolio become units on levels, place Work Items' per-unit refresh state in its own
+table keyed by unit id, and remove the S10 exception list entry in the same change. (`Portfolios.ForecastInputFingerprint`
+already goes with the contract step of #6474.)
