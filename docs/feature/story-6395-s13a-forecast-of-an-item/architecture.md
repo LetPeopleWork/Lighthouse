@@ -11,7 +11,7 @@ object_oriented
 #### D1
 
 ```text
-Paradigm object_oriented. ItemForecast (Modules/Forecasting/Domain) is the aggregate root keyed by item id; it owns the item's completion rows (WhenForecast), start rows (StartForecast) and their IndividualSimulationResult histogram rows, and the rules over them: Completion (built with AggregatedWhenForecast), WhenWorkBegins, StartForecastFor, CompletionForecastFor, HasForecastRowFor, LikelihoodFor, Replace, LeafUnitsWithoutForecast(work). ItemForecast.None(itemId) answers exactly what empty lists answer today. CanBeForecast stays on Feature (reads only the item's own state). Row entity files stay in Models/Forecast; moving them is out of scope.
+Paradigm object_oriented. ItemForecast is the aggregate root keyed by item id, owned by Forecasting; it holds the item's completion rows (WhenForecast), start rows (StartForecast) and their IndividualSimulationResult histogram rows, and the rules over them: Completion (built with AggregatedWhenForecast), WhenWorkBegins, StartForecastFor, CompletionForecastFor, HasForecastRowFor, LikelihoodFor, Replace, LeafUnitsWithoutForecast(work). ItemForecast.None(itemId) answers exactly what empty lists answer today. CanBeForecast stays on Feature. Location: Models/Forecast, in namespace Lighthouse.Backend.Models.Forecast beside the row types it holds and the AggregatedWhenForecast it composes, as an owned row of the kernel catalogue claiming Forecasting. It cannot sit in Modules/Forecasting/Domain: the published reader port returns it and Contracts may not reach a Domain type, and the Models (Feature, Delivery, DeliveryCompletionForecast) that take it as an argument may not reach a module. It moves to Modules/Forecasting/Domain together with the row types in the later pure move of the row entity files, behaviour unchanged.
 ```
 
 #### D2
@@ -65,7 +65,7 @@ Deviation from the design record's rows A3/A4: the reader ratchet ReadersAskForT
 #### D10
 
 ```text
-Delegate seam (S1 to S5): Feature's forecast delegates to ItemForecast are a TEMPORARY transitional edge Feature -> Lighthouse.Backend.Modules.Forecasting.Domain.ItemForecast, named by exact type (never a namespace). (1) KernelRules.ModelsDoNotDependOnServices gains an optional allowance of exact 'Dependent -> Target' pair entries holding exactly 'Lighthouse.Backend.Models.Feature -> Lighthouse.Backend.Modules.Forecasting.Domain.ItemForecast'; it is compared both ways, so an unlisted pair is caught and an entry that matches no real edge fails and is named (a left-over pair after S5 fails). The S1 crafter proves both with reverted probes. (2) The Forecasting domain inbound list (OutsideTypesReachingTheDomain) stays keyed by source type (changing InboundVerdict is out of scope) and gains Lighthouse.Backend.Models.Feature; bounded looseness accepted: until S5 that list lets Feature reach any Forecasting Domain type, but rule (1) is pair-keyed and still catches Feature reaching any Modules type other than ItemForecast, so the combined effect is the one exact pair; S1's reverted probe shows Feature -> another Forecasting Domain type is caught by the kernel rule. (3) The KernelCatalogue row Forecast.AggregatedWhenForecast gains the Shared blocker the measured model demands. S5 deletes the pair entry and the Feature entry. Rejected: a second copy of the logic on Feature until S5 (duplicated knowledge); placing ItemForecast where Models may reference it (contradicts the aggregate living in Forecasting).
+ItemForecast location and the transitional edge. The aggregate lives in Models/Forecast (see D1), so the Feature to ItemForecast delegate seam is an ordinary Models-to-Models reference and needs no transitional allowance: no pair entry in KernelRules.ModelsDoNotDependOnServices, no Feature entry on the Forecasting domain inbound list, and no permanent edge on the contracts rule (its list ContractsEdgesBeyondTheKernelAndOtherContracts stays empty, because Contracts may reach the kernel). The reader port IItemForecastReader stays in Modules/Forecasting/Contracts and returns ItemForecast from the kernel; later readers (API, Promises, Work Items, Delivery in Models) reach it through the port and the kernel only. The one logic owner stays ItemForecast, so nothing is duplicated. S2 undoes what S1 added for the Domain placement: it moves ItemForecast to Models/Forecast (a pure move commit), removes the pair entry from the kernel rule, the Feature entry from the inbound list and the catalogue blocker caused by that edge, and adds ItemForecast to the kernel catalogue as measured. Rejected: a Contracts read view duplicating the logic or moving the aggregate into Contracts (then Models reach a module, so a permanent kernel edge); a permanent edge on the contracts rule (a loosening); the port outside Contracts (readers would reach Forecasting's Application, a larger list).
 ```
 
 ### Constraints
@@ -91,7 +91,7 @@ Ratchets are IL architecture tests in Lighthouse.Backend.Tests/Architecture with
 #### K4
 
 ```text
-The transitional Feature -> ItemForecast edge is one exact pair, held as a pair-keyed kernel allowance (compared both ways, a stale pair fails) plus one source-keyed inbound entry whose extra reach is closed by the pair-keyed rule; it never grows; no other list is loosened for any other type; S5 removes the entries.
+No allowance list is loosened for ItemForecast: the kernel rule, the Forecasting domain inbound list and the contracts edges list gain no entry, and entries S1 added for the Domain placement are removed in S2.
 ```
 
 ### Reuse
@@ -1336,6 +1336,78 @@ Extend
 Register the reader and the store
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/ItemForecast\.cs
+
+Create
+
+```text
+Pure move of the aggregate from Modules/Forecasting/Domain into the kernel namespace beside its rows
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/ItemForecast\.cs
+
+Extend
+
+```text
+Removed by the move; the file is deleted
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs
+
+Extend
+
+```text
+Namespace using follows the move; no behaviour change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Domain\/ItemForecastTest\.cs
+
+Extend
+
+```text
+Namespace using follows the move; assertions untouched
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastLogicLivesInForecastingArchUnitTest\.cs
+
+Extend
+
+```text
+Approved S1 oracle: its ItemForecastType constant names the new full type name; one line, needs re-approval
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelRules\.cs
+
+Extend
+
+```text
+Remove the pair entry S1 added; the allowance list is back to its earlier content
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ModuleBoundariesArchUnitTest\.cs
+
+Extend
+
+```text
+Stop passing the Feature to ItemForecast pair
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModuleBoundariesArchUnitTest\.cs
+
+Extend
+
+```text
+Remove the Feature entry S1 added to the inbound list
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogue\.cs
+
+Extend
+
+```text
+Add the ItemForecast owned row as measured and drop the blocker that only the removed edge caused
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/Persistence\/ItemForecastReaderRelationalTest\.cs
 
 #### Verification
@@ -1449,6 +1521,96 @@ Extend
 Existing owner of this code; edited in place as the slice requires
 ```
 
+ItemForecast
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/ItemForecast\.cs\:1
+
+CreateNew
+
+```text
+Same owner and responsibility; moved or edited in place, no second implementation
+```
+
+ItemForecast
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/ItemForecast\.cs\:1
+
+Extend
+
+```text
+Same owner and responsibility; moved or edited in place, no second implementation
+```
+
+Feature
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs\:1
+
+Extend
+
+```text
+Same owner and responsibility; moved or edited in place, no second implementation
+```
+
+ItemForecastTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Domain\/ItemForecastTest\.cs\:1
+
+Extend
+
+```text
+Same owner and responsibility; moved or edited in place, no second implementation
+```
+
+ForecastLogicLivesInForecastingArchUnitTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastLogicLivesInForecastingArchUnitTest\.cs\:1
+
+Extend
+
+```text
+Same owner and responsibility; moved or edited in place, no second implementation
+```
+
+KernelRules
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelRules\.cs\:1
+
+Extend
+
+```text
+Same owner and responsibility; moved or edited in place, no second implementation
+```
+
+ModuleBoundariesArchUnitTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ModuleBoundariesArchUnitTest\.cs\:1
+
+Extend
+
+```text
+Same owner and responsibility; moved or edited in place, no second implementation
+```
+
+ForecastingModuleBoundariesArchUnitTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModuleBoundariesArchUnitTest\.cs\:1
+
+Extend
+
+```text
+Same owner and responsibility; moved or edited in place, no second implementation
+```
+
+KernelCatalogue
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogue\.cs\:1
+
+Extend
+
+```text
+Same owner and responsibility; moved or edited in place, no second implementation
+```
+
 ##### Impact
 
 composition root
@@ -1509,6 +1671,96 @@ Changed
 
 ```text
 Edited by this slice as declared; behaviour unchanged
+```
+
+ItemForecast location
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/ItemForecast\.cs\:1
+
+Changed
+
+```text
+Follows the move of ItemForecast into Models/Forecast; behaviour unchanged
+```
+
+ItemForecast location
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/ItemForecast\.cs\:1
+
+Changed
+
+```text
+Follows the move of ItemForecast into Models/Forecast; behaviour unchanged
+```
+
+ItemForecast location
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs\:1
+
+Changed
+
+```text
+Follows the move of ItemForecast into Models/Forecast; behaviour unchanged
+```
+
+ItemForecast location
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Domain\/ItemForecastTest\.cs\:1
+
+Changed
+
+```text
+Follows the move of ItemForecast into Models/Forecast; behaviour unchanged
+```
+
+ItemForecast location
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastLogicLivesInForecastingArchUnitTest\.cs\:1
+
+Changed
+
+```text
+Follows the move of ItemForecast into Models/Forecast; behaviour unchanged
+```
+
+ItemForecast location
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelRules\.cs\:1
+
+Changed
+
+```text
+Follows the move of ItemForecast into Models/Forecast; behaviour unchanged
+```
+
+ItemForecast location
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ModuleBoundariesArchUnitTest\.cs\:1
+
+Changed
+
+```text
+Follows the move of ItemForecast into Models/Forecast; behaviour unchanged
+```
+
+ItemForecast location
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModuleBoundariesArchUnitTest\.cs\:1
+
+Changed
+
+```text
+Follows the move of ItemForecast into Models/Forecast; behaviour unchanged
+```
+
+ItemForecast location
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogue\.cs\:1
+
+Changed
+
+```text
+Follows the move of ItemForecast into Models/Forecast; behaviour unchanged
 ```
 
 ##### Agreement
@@ -3513,38 +3765,6 @@ Extend
 Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelRules\.cs
-
-Extend
-
-```text
-Remove the transitional Feature to ItemForecast entries and the catalogue blocker that only that edge caused, when Feature's delegates go
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ModuleBoundariesArchUnitTest\.cs
-
-Extend
-
-```text
-Remove the transitional Feature to ItemForecast entries and the catalogue blocker that only that edge caused, when Feature's delegates go
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModuleBoundariesArchUnitTest\.cs
-
-Extend
-
-```text
-Remove the transitional Feature to ItemForecast entries and the catalogue blocker that only that edge caused, when Feature's delegates go
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogue\.cs
-
-Extend
-
-```text
-Remove the transitional Feature to ItemForecast entries and the catalogue blocker that only that edge caused, when Feature's delegates go
-```
-
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ItemsHoldNoForecastArchUnitTest\.cs
 
 #### Verification
@@ -3565,15 +3785,15 @@ None.
 #### Public oracle
 
 ```text
-Run the IL rule over the production assembly (Feature members, forecast row navigations); on relational SQLite with the EF command log, load a Feature on the refresh path (FeatureWithReferenceId) and load a Portfolio by id, then ask the reader port; load an item in a refresh context, replace its forecasts in a second context through the store, remove the item in the first and save; delete a Feature; run NoPendingModelChangesTest, the module boundary and kernel rules, and the KPI 13 after-run on the restored dev database
+Run the IL rule over the production assembly (Feature members, forecast row navigations); on relational SQLite with the EF command log, load a Feature on the refresh path (FeatureWithReferenceId) and load a Portfolio by id, then ask the reader port; load an item in a refresh context, replace its forecasts in a second context through the store, remove the item in the first and save; delete a Feature; run NoPendingModelChangesTest and the KPI 13 after-run on the restored dev database
 ```
 
 ```text
-Feature names no forecast type and WhenForecast and StartForecast hold no Feature or Team navigation (lists empty, compared both ways); the transitional Feature to ItemForecast entries are gone from the kernel, Forecasting-domain and catalogue rules and those rules pass; the two loads issue no SELECT on the forecast tables while the port read does; the refresh save raises no DbUpdateConcurrencyException and the item's forecast and histogram rows are gone; deleting a Feature removes its forecast and histogram rows; no pending model change or one empty expand-only migration; the second ratchet list is [ItemForecastStore]; KPI 13 after-numbers recorded
+Feature names no forecast row type or navigation and WhenForecast and StartForecast hold no Feature or Team navigation (lists empty, compared both ways); the two loads issue no SELECT on the forecast tables while the port read does; the refresh save raises no DbUpdateConcurrencyException and the item's forecast and histogram rows are gone; deleting a Feature removes its forecast and histogram rows; no pending model change or one empty expand-only migration; the second ratchet list is [ItemForecastStore]; KPI 13 after-numbers recorded
 ```
 
 ```text
-A remaining navigation or forecast type named by Feature is reported with its offender; a transitional entry left in an allowance list makes the rule fail on a stale entry; an include left in a repository shows a forecast SELECT on the two loads or a refresh conflict; a cascade lost shows orphan rows
+A remaining navigation or forecast row type named by Feature is reported with its offender; an include left in a repository shows a forecast SELECT on the two loads or a refresh conflict; a cascade lost shows orphan rows
 ```
 
 ##### Promises
@@ -4188,46 +4408,6 @@ Extend
 
 ```text
 Existing test; arrange edit only
-```
-
-KernelRules
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelRules\.cs\:1
-
-Extend
-
-```text
-Same owner as S1; entries removed
-```
-
-ModuleBoundariesArchUnitTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ModuleBoundariesArchUnitTest\.cs\:1
-
-Extend
-
-```text
-Same owner as S1; entries removed
-```
-
-ForecastingModuleBoundariesArchUnitTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModuleBoundariesArchUnitTest\.cs\:1
-
-Extend
-
-```text
-Same owner as S1; entries removed
-```
-
-KernelCatalogue
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogue\.cs\:1
-
-Extend
-
-```text
-Same owner as S1; entries removed
 ```
 
 ##### Impact
@@ -4850,46 +5030,6 @@ Migrated
 
 ```text
 Test follows its code: arrange or location edit only, assertions and expected values unchanged
-```
-
-architecture rule
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelRules\.cs\:1
-
-Changed
-
-```text
-Transitional entries removed; lists back to their earlier content
-```
-
-architecture rule
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ModuleBoundariesArchUnitTest\.cs\:1
-
-Changed
-
-```text
-Transitional entries removed; lists back to their earlier content
-```
-
-architecture rule
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModuleBoundariesArchUnitTest\.cs\:1
-
-Changed
-
-```text
-Transitional entries removed; lists back to their earlier content
-```
-
-architecture rule
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogue\.cs\:1
-
-Changed
-
-```text
-Transitional entries removed; lists back to their earlier content
 ```
 
 ##### Agreement
