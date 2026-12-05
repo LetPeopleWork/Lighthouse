@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using System.Reflection;
 using System.Text.Json;
@@ -94,7 +95,7 @@ namespace Lighthouse.Backend.Tests.API
                 deliverySourceResolverMock.Object,
                 blackoutPeriodServiceMock.Object,
                 blockedItemServiceMock.Object,
-                TestToday.Clock);
+                TestToday.Clock, new ForecastsCarriedByTheFeatures());
         }
 
         [TestCaseSource(nameof(SystemsThatOfferNothing))]

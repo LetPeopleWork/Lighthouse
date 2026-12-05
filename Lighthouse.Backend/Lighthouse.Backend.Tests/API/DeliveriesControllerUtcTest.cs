@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.DTO.Archived;
@@ -73,7 +74,7 @@ namespace Lighthouse.Backend.Tests.API
                 deliveryMetricSnapshotRepository.Object,
                 new DeliveryMetricValuesProjector(Mock.Of<IBlackoutPeriodService>()),
                 TestToday.Clock,
-                Mock.Of<IDeliverySourceResolver>());
+                Mock.Of<IDeliverySourceResolver>(), new ForecastsCarriedByTheFeatures());
         }
 
         [Test]
@@ -268,7 +269,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetByPortfolio_ReturnsDeliveriesWithUtcDates()
+        public async Task GetByPortfolio_ReturnsDeliveriesWithUtcDates()
         {
             // Arrange
             var portfolioId = 1;
@@ -282,7 +283,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Returns(deliveries);
 
             // Act
-            var result = subject.GetByPortfolio(portfolioId) as OkObjectResult;
+            var result = (await subject.GetByPortfolio(portfolioId)) as OkObjectResult;
 
             // Assert
             Assert.That(result, Is.Not.Null);

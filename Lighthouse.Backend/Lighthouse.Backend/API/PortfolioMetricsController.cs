@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
@@ -33,7 +34,8 @@ namespace Lighthouse.Backend.API
         IWithinSleInfoQuery withinSleInfoQuery,
         IWithinSleOverTimeSeriesQuery withinSleOverTimeSeriesQuery,
         ILighthouseClock clock,
-        ILogger<PortfolioMetricsController> logger)
+        ILogger<PortfolioMetricsController> logger,
+        IItemForecastReader itemForecasts)
         : ControllerBase
 #pragma warning restore S107
     {
@@ -121,14 +123,15 @@ namespace Lighthouse.Backend.API
         }
 
         [HttpGet("wip")]
-        public ActionResult<IEnumerable<FeatureDto>> GetInProgressFeatures(int portfolioId, [FromQuery] DateTime asOfDate)
+        public async Task<ActionResult<IEnumerable<FeatureDto>>> GetInProgressFeatures(int portfolioId, [FromQuery] DateTime asOfDate)
         {
-            return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
+            return await this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, async (portfolio) =>
             {
                 var features = portfolioMetricsService.GetInProgressFeaturesForPortfolio(portfolio, asOfDate).ToList();
+                var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
                 var forecastWindowStart = clock.TodayAsUtcMidnight;
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
-                    forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, features));
+                    forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
 
                 // The population and the age are already as of the chosen day, but the state would otherwise
                 // be today's — and the aging chart buckets by state, so features that have moved on to a Done
@@ -174,7 +177,7 @@ namespace Lighthouse.Backend.API
                     var liveBlockedSince = openSpells.TryGetValue(f.Id, out var openSpell) ? openSpell.EnteredAt : (DateTime?)null;
                     var blockedSince = answerFromHistory ? blockedSpell?.EnteredAt : liveBlockedSince;
 
-                    var dto = new FeatureDto(f, clock, blackoutPeriods, isBlocked, blockedSince, null, null, asOfDate, statesAsOf.GetValueOrDefault(f.Id)) { Estimate = WorkItemEstimateDto.For(portfolio, f) };
+                    var dto = new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, isBlocked, blockedSince, null, null, asOfDate, statesAsOf.GetValueOrDefault(f.Id)) { Estimate = WorkItemEstimateDto.For(portfolio, f) };
                     dto.CarryStaleness(stalenessPolicy, clock.Zone, asOfDay);
                     return dto;
                 });
@@ -267,7 +270,7 @@ namespace Lighthouse.Backend.API
         }
 
         [HttpGet("cycleTimeData")]
-        public ActionResult<IEnumerable<FeatureDto>> GetCycleTimeData(int portfolioId, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate, [FromQuery] int? definitionId = null)
+        public async Task<ActionResult<IEnumerable<FeatureDto>>> GetCycleTimeData(int portfolioId, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate, [FromQuery] int? definitionId = null)
         {
             if (startDate.Date > endDate.Date)
             {
@@ -275,32 +278,34 @@ namespace Lighthouse.Backend.API
             }
 
             LogDateBoundaries("cycleTimeData", portfolioId, startDate, endDate);
-            return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
+            return await this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, async (portfolio) =>
             {
                 var data = portfolioMetricsService.GetNamedCycleTimeDataForPortfolio(portfolio, startDate, endDate, IsNamedRequest(definitionId) ? definitionId : null);
                 var features = data.Select(entry => entry.Feature).ToList();
+                var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
                 var forecastWindowStart = clock.TodayAsUtcMidnight;
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
-                    forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, features));
-                return data.Select(entry => new FeatureDto(entry.Feature, clock, blackoutPeriods, blockedItemService.IsBlocked(entry.Feature, portfolio), null, namedCycleTimes: entry.NamedCycleTimes) { Estimate = WorkItemEstimateDto.For(portfolio, entry.Feature) });
+                    forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
+                return data.Select(entry => new FeatureDto(entry.Feature, forecasts[entry.Feature.Id], clock, blackoutPeriods, blockedItemService.IsBlocked(entry.Feature, portfolio), null, namedCycleTimes: entry.NamedCycleTimes) { Estimate = WorkItemEstimateDto.For(portfolio, entry.Feature) });
             });
         }
 
         [HttpGet("allFeaturesForSizeChart")]
-        public ActionResult<IEnumerable<FeatureDto>> GetAllFeaturesForSizeChart(int portfolioId, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate)
+        public async Task<ActionResult<IEnumerable<FeatureDto>>> GetAllFeaturesForSizeChart(int portfolioId, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate)
         {
             if (startDate.Date > endDate.Date)
             {
                 return BadRequest(StartDateMustBeBeforeEndDateErrorMessage);
             }
 
-            return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
+            return await this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, async (portfolio) =>
             {
                 var features = portfolioMetricsService.GetAllFeaturesForSizeChart(portfolio, startDate, endDate).ToList();
+                var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
                 var forecastWindowStart = clock.TodayAsUtcMidnight;
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
-                    forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, features));
-                return features.Select(f => new FeatureDto(f, clock, blackoutPeriods, blockedItemService.IsBlocked(f, portfolio), null) { Estimate = WorkItemEstimateDto.For(portfolio, f) });
+                    forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
+                return features.Select(f => new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, blockedItemService.IsBlocked(f, portfolio), null) { Estimate = WorkItemEstimateDto.For(portfolio, f) });
             });
         }
 

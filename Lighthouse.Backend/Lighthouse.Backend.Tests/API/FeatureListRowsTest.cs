@@ -40,21 +40,21 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void A_Feature_held_by_two_Portfolios_is_blocked_when_only_one_of_them_blocks_it()
+        public async Task A_Feature_held_by_two_Portfolios_is_blocked_when_only_one_of_them_blocks_it()
         {
             blockedMock.Setup(blocked => blocked.IsBlocked(checkout, strategy)).Returns(true);
 
-            var list = TheRows().Of(ARead(FeatureMoveVerdict.Allowed));
+            var list = await TheRows().Of(ARead(FeatureMoveVerdict.Allowed));
 
             Assert.That(list.Features.Single().IsBlocked, Is.True);
         }
 
         [Test]
-        public void A_row_names_the_Portfolios_that_stand_in_the_way_of_moving_it()
+        public async Task A_row_names_the_Portfolios_that_stand_in_the_way_of_moving_it()
         {
             var refused = new FeatureMoveVerdict(false, FeatureMoveVerdict.NoWriteOnEveryPortfolio, [strategy]);
 
-            var list = TheRows().Of(ARead(refused));
+            var list = await TheRows().Of(ARead(refused));
 
             using (Assert.EnterMultipleScope())
             {
@@ -68,7 +68,7 @@ namespace Lighthouse.Backend.Tests.API
             var blackouts = new Mock<IBlackoutPeriodService>();
             blackouts.Setup(service => service.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
 
-            return new FeatureListRows(blackouts.Object, blockedMock.Object, new FakeLighthouseClock(Now));
+            return new FeatureListRows(blackouts.Object, blockedMock.Object, new FakeLighthouseClock(Now), new ForecastsCarriedByTheFeatures(checkout));
         }
 
         private FeatureListRead ARead(FeatureMoveVerdict verdict)

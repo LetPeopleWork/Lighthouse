@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
@@ -34,7 +35,7 @@ namespace Lighthouse.Backend.Tests.API
                 deliveryRuleServiceMock.Object,
                 blackoutPeriodServiceMock.Object,
                 Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IBlockedItemService>(),
-                TestToday.Clock);
+                TestToday.Clock, new ForecastsCarriedByTheFeatures());
         }
 
         [Test]
@@ -70,18 +71,18 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void Validate_PortfolioNotFound_ReturnsNotFound()
+        public async Task Validate_PortfolioNotFound_ReturnsNotFound()
         {
             unitReaderMock.Setup(r => r.FindPortfolio(1)).Returns((Portfolio?)null);
             var request = new ValidateDeliveryRulesRequest { Rules = [] };
 
-            var result = subject.Validate(1, request);
+            var result = await subject.Validate(1, request);
 
             Assert.That(result, Is.TypeOf<NotFoundObjectResult>());
         }
 
         [Test]
-        public void Validate_InvalidRules_ReturnsBadRequest()
+        public async Task Validate_InvalidRules_ReturnsBadRequest()
         {
             var portfolio = CreateTestPortfolio();
             unitReaderMock.Setup(r => r.FindPortfolio(1)).Returns(portfolio);
@@ -91,7 +92,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Returns([]);
 
             var request = new ValidateDeliveryRulesRequest { Rules = [] };
-            var result = subject.Validate(1, request);
+            var result = await subject.Validate(1, request);
             
             using (Assert.EnterMultipleScope())
             {
@@ -105,7 +106,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void Validate_ValidRules_ReturnsMatchingFeatures()
+        public async Task Validate_ValidRules_ReturnsMatchingFeatures()
         {
             var portfolio = CreateTestPortfolio();
             var feature = CreateTestFeature();
@@ -121,7 +122,7 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Rules = [new WorkItemRuleCondition { FieldKey = "feature.type", Operator = "equals", Value = "Feature" }]
             };
-            var result = subject.Validate(1, request);
+            var result = await subject.Validate(1, request);
 
             using (Assert.EnterMultipleScope())
             {

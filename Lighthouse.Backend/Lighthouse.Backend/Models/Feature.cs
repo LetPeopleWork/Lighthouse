@@ -149,22 +149,22 @@ namespace Lighthouse.Backend.Models
         /// about how a forecast is produced depends on it.
         /// </summary>
         [NotMapped]
-        public FeatureStart WhenWorkBegins
+        public FeatureStart WhenWorkBegins => WhenWorkBeginsAccordingTo(Forecasting());
+
+        /// <summary>The same answer, with the simulation's rows handed in rather than read from this Feature.</summary>
+        public FeatureStart WhenWorkBeginsAccordingTo(ItemForecast forecast)
         {
-            get
+            if (StateCategory is StateCategories.Doing or StateCategories.Done)
             {
-                if (StateCategory is StateCategories.Doing or StateCategories.Done)
-                {
-                    return (StartedDate ?? CreatedDate) is { } begunOn ? FeatureStart.On(begunOn) : FeatureStart.NotKnown;
-                }
-
-                if (!CanBeForecast)
-                {
-                    return FeatureStart.NotKnown;
-                }
-
-                return Forecasting().WhenWorkBegins();
+                return (StartedDate ?? CreatedDate) is { } begunOn ? FeatureStart.On(begunOn) : FeatureStart.NotKnown;
             }
+
+            if (forecast.LeafUnitsWithoutForecast(FeatureWork).Any())
+            {
+                return FeatureStart.NotKnown;
+            }
+
+            return forecast.WhenWorkBegins();
         }
 
         /// <summary>What the simulation expects of one contributing team, or nothing if it has no answer.</summary>
@@ -184,22 +184,7 @@ namespace Lighthouse.Backend.Models
         private ItemForecast Forecasting() => new(Id, Forecasts, StartForecasts);
 
         public double? GetLikelhoodForDate(DateTime date, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
-        {
-            if (date != default && FeatureWork.Sum(r => r.RemainingWorkItems) > 0)
-            {
-                // An un-forecastable feature reports "unknown", not a number.
-                if (!CanBeForecast)
-                {
-                    return null;
-                }
-
-                var timeToTargetDate = blackoutPeriods.CountWorkingDays(InstanceCalendar.AsUtcMidnight(today), date);
-
-                return Forecasting().LikelihoodFor(timeToTargetDate);
-            }
-
-            return 100;
-        }
+            => Forecasting().LikelihoodOn(date, today, blackoutPeriods, FeatureWork);
 
         public void AddOrUpdateWorkForTeam(Team team, int remainingWork, int totalItems)
         {

@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -23,7 +24,8 @@ namespace Lighthouse.Backend.API
         IDeliveryRuleService deliveryRuleService,
         IBlackoutPeriodService blackoutPeriodService,
         IBlockedItemService blockedItemService,
-        ILighthouseClock clock)
+        ILighthouseClock clock,
+        IItemForecastReader itemForecasts)
         : ControllerBase
     {
         [HttpGet("schema")]
@@ -49,7 +51,7 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType<List<FeatureDto>>(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public IActionResult Validate(int portfolioId, [FromBody] ValidateDeliveryRulesRequest request)
+        public async Task<IActionResult> Validate(int portfolioId, [FromBody] ValidateDeliveryRulesRequest request)
         {
             var portfolio = units.FindPortfolio(portfolioId);
             if (portfolio == null)
@@ -59,11 +61,12 @@ namespace Lighthouse.Backend.API
 
             var ruleSet = ConvertToRuleSet(request);
             var result = deliveryRuleService.GetMatchingFeaturesForRuleset(ruleSet, portfolio.Features).ToList();
+            var forecasts = await itemForecasts.ForecastsOf([.. result.Select(feature => feature.Id)], ForecastParts.CompletionAndStarts);
             var forecastWindowStart = clock.TodayAsUtcMidnight;
             var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
-                forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, result));
+                forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
 
-            var matchingFeatures = new List<FeatureDto>(result.Select(f => new FeatureDto(f, clock, blackoutPeriods, f.Portfolios.Any(p => blockedItemService.IsBlocked(f, p)), null)));
+            var matchingFeatures = new List<FeatureDto>(result.Select(f => new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, f.Portfolios.Any(p => blockedItemService.IsBlocked(f, p)), null)));
 
             if (matchingFeatures.Count == 0)
             {

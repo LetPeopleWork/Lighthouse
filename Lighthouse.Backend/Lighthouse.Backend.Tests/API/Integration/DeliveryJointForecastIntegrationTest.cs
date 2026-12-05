@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -111,7 +112,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var trackedBefore = DatabaseContext.ChangeTracker.Entries<WhenForecast>().Count();
             var trackedResultsBefore = DatabaseContext.ChangeTracker.Entries<IndividualSimulationResult>().Count();
 
-            DeliveryWithLikelihoodDto.FromDelivery(delivery, DateOnly.FromDateTime(InstanceToday), []);
+            DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsCarriedByTheFeatures.OfEach(delivery.Features), DateOnly.FromDateTime(InstanceToday), []);
 
             using (Assert.EnterMultipleScope())
             {

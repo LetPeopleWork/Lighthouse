@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
@@ -68,7 +69,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Setup(q => q.GetSeries(It.IsAny<int>(), It.IsAny<OwnerType>(), It.IsAny<int>(), It.IsAny<DateOnly?>(), It.IsAny<DateOnly?>()))
                 .Returns(new WithinSleOverTimeDto(70, 10, [], 5));
             loggerMock = new Mock<ILogger<PortfolioMetricsController>>();
-            subject = new PortfolioMetricsController(unitReader.Object, projectMetricsService.Object, blackoutPeriodServiceMock.Object, blockedCountSnapshotRepositoryMock.Object, blockedItemServiceMock.Object, featureBlockedTransitionRepositoryMock.Object, percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, new Mock<IWithinSleInfoQuery>().Object, withinSleOverTimeSeriesQueryMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object);
+            subject = new PortfolioMetricsController(unitReader.Object, projectMetricsService.Object, blackoutPeriodServiceMock.Object, blockedCountSnapshotRepositoryMock.Object, blockedItemServiceMock.Object, featureBlockedTransitionRepositoryMock.Object, percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, new Mock<IWithinSleInfoQuery>().Object, withinSleOverTimeSeriesQueryMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object, new ForecastsCarriedByTheFeatures());
 
             project = new Portfolio
             {
@@ -330,7 +331,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetInProgressFeatures_WithValidInput_ReturnsOk()
+        public async Task GetInProgressFeatures_WithValidInput_ReturnsOk()
         {
             var features = new List<Feature>
             {
@@ -341,7 +342,7 @@ namespace Lighthouse.Backend.Tests.API
             projectMetricsService.Setup(x => x.GetInProgressFeaturesForPortfolio(project, asOfDate))
                 .Returns(features);
 
-            var result = subject.GetInProgressFeatures(1, asOfDate);
+            var result = await subject.GetInProgressFeatures(1, asOfDate);
 
             using (Assert.EnterMultipleScope())
             {
@@ -356,7 +357,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetInProgressFeatures_HistoricRange_ReportsStateTheFeatureHadThen()
+        public async Task GetInProgressFeatures_HistoricRange_ReportsStateTheFeatureHadThen()
         {
             // UPSTREAM-7: the feature has since closed, so its current state would drop it out of the
             // aging chart's state buckets entirely while WIP-over-time still counts it.
@@ -376,7 +377,7 @@ namespace Lighthouse.Backend.Tests.API
                     [1] = new StateAsOf("Active", StateCategories.Doing, enteredAt),
                 });
 
-            var result = subject.GetInProgressFeatures(1, asOfDate);
+            var result = await subject.GetInProgressFeatures(1, asOfDate);
 
             var featureDto = ((IEnumerable<FeatureDto>)((OkObjectResult)result.Result!).Value!).Single();
 
@@ -389,7 +390,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetInProgressFeatures_NoStateHistory_KeepsCurrentState()
+        public async Task GetInProgressFeatures_NoStateHistory_KeepsCurrentState()
         {
             var features = new List<Feature>
             {
@@ -400,7 +401,7 @@ namespace Lighthouse.Backend.Tests.API
             projectMetricsService.Setup(x => x.GetInProgressFeaturesForPortfolio(project, asOfDate))
                 .Returns(features);
 
-            var result = subject.GetInProgressFeatures(1, asOfDate);
+            var result = await subject.GetInProgressFeatures(1, asOfDate);
 
             var featureDto = ((IEnumerable<FeatureDto>)((OkObjectResult)result.Result!).Value!).Single();
 
@@ -437,7 +438,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetCycleTimeData_NamedDefinition_ReturnsTheDefinitionsFeaturesWithTheirEndDates()
+        public async Task GetCycleTimeData_NamedDefinition_ReturnsTheDefinitionsFeaturesWithTheirEndDates()
         {
             var startDate = new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc);
             var endDate = new DateTime(2026, 11, 30, 0, 0, 0, DateTimeKind.Utc);
@@ -449,7 +450,7 @@ namespace Lighthouse.Backend.Tests.API
             projectMetricsService.Setup(x => x.GetNamedCycleTimeDataForPortfolio(project, startDate, endDate, It.IsAny<int?>())).Returns([]);
             projectMetricsService.Setup(x => x.GetNamedCycleTimeDataForPortfolio(project, startDate, endDate, 7)).Returns(data);
 
-            var result = subject.GetCycleTimeData(1, startDate, endDate, 7);
+            var result = await subject.GetCycleTimeData(1, startDate, endDate, 7);
 
             var features = ((IEnumerable<FeatureDto>)((OkObjectResult)result.Result!).Value!).ToList();
             using (Assert.EnterMultipleScope())
@@ -461,7 +462,7 @@ namespace Lighthouse.Backend.Tests.API
 
         [TestCase(null)]
         [TestCase(0)]
-        public void GetCycleTimeData_NoNamedDefinition_AsksForTheDefaultCycleTime(int? definitionId)
+        public async Task GetCycleTimeData_NoNamedDefinition_AsksForTheDefaultCycleTime(int? definitionId)
         {
             var startDate = new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var endDate = new DateTime(2023, 1, 31, 0, 0, 0, DateTimeKind.Utc);
@@ -473,7 +474,7 @@ namespace Lighthouse.Backend.Tests.API
             projectMetricsService.Setup(x => x.GetNamedCycleTimeDataForPortfolio(project, startDate, endDate, It.IsAny<int?>())).Returns([]);
             projectMetricsService.Setup(x => x.GetNamedCycleTimeDataForPortfolio(project, startDate, endDate, null)).Returns(data);
 
-            var result = subject.GetCycleTimeData(1, startDate, endDate, definitionId);
+            var result = await subject.GetCycleTimeData(1, startDate, endDate, definitionId);
 
             var features = (IEnumerable<FeatureDto>)((OkObjectResult)result.Result!).Value!;
             Assert.That(features.Select(feature => feature.Id), Is.EqualTo([1, 2]), "Without a definition (or with 0) the default Cycle Time must be asked for, so the service has to be called without a definition id.");
@@ -590,7 +591,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetAllFeaturesForSizeChart_WithValidInput_ReturnsOk()
+        public async Task GetAllFeaturesForSizeChart_WithValidInput_ReturnsOk()
         {
             var startDate = new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var endDate = new DateTime(2023, 1, 31, 0, 0, 0, DateTimeKind.Utc);
@@ -604,7 +605,7 @@ namespace Lighthouse.Backend.Tests.API
             projectMetricsService.Setup(x => x.GetAllFeaturesForSizeChart(project, startDate, endDate))
                 .Returns(features);
 
-            var result = subject.GetAllFeaturesForSizeChart(1, startDate, endDate);
+            var result = await subject.GetAllFeaturesForSizeChart(1, startDate, endDate);
 
             using (Assert.EnterMultipleScope())
             {
@@ -686,29 +687,29 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetAllFeaturesForSizeChart_WithInvalidDateRange_ReturnsBadRequest()
+        public async Task GetAllFeaturesForSizeChart_WithInvalidDateRange_ReturnsBadRequest()
         {
             var startDate = new DateTime(2023, 1, 31, 0, 0, 0, DateTimeKind.Utc);
             var endDate = new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);  // End date before start date
 
-            var result = subject.GetAllFeaturesForSizeChart(1, startDate, endDate);
+            var result = await subject.GetAllFeaturesForSizeChart(1, startDate, endDate);
 
             Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
         }
 
         [Test]
-        public void GetAllFeaturesForSizeChart_WithInvalidProjectId_ReturnsNotFound()
+        public async Task GetAllFeaturesForSizeChart_WithInvalidProjectId_ReturnsNotFound()
         {
             var startDate = new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var endDate = new DateTime(2023, 1, 31, 0, 0, 0, DateTimeKind.Utc);
 
-            var result = subject.GetAllFeaturesForSizeChart(999, startDate, endDate);
+            var result = await subject.GetAllFeaturesForSizeChart(999, startDate, endDate);
 
             Assert.That(result.Result, Is.InstanceOf<NotFoundResult>());
         }
 
         [Test]
-        public void GetAllFeaturesForSizeChart_EmptyResult_ReturnsOkWithEmptyList()
+        public async Task GetAllFeaturesForSizeChart_EmptyResult_ReturnsOkWithEmptyList()
         {
             var startDate = new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var endDate = new DateTime(2023, 1, 31, 0, 0, 0, DateTimeKind.Utc);
@@ -717,7 +718,7 @@ namespace Lighthouse.Backend.Tests.API
             projectMetricsService.Setup(x => x.GetAllFeaturesForSizeChart(project, startDate, endDate))
                 .Returns(emptyFeatures);
 
-            var result = subject.GetAllFeaturesForSizeChart(1, startDate, endDate);
+            var result = await subject.GetAllFeaturesForSizeChart(1, startDate, endDate);
 
             using (Assert.EnterMultipleScope())
             {

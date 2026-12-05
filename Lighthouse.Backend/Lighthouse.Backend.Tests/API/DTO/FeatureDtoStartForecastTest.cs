@@ -190,7 +190,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         }
 
         private static FeatureDto TheReadOf(Feature feature)
-            => new(feature, new FakeLighthouseClock(AMondayMorning), NoBlackoutDays, isBlocked: false, blockedSince: null);
+            => new(feature, ForecastsCarriedByTheFeatures.Of(feature), new FakeLighthouseClock(AMondayMorning), NoBlackoutDays, isBlocked: false, blockedSince: null);
 
         private static Team ATeam(int id) => new() { Id = id, Name = $"Team {id}" };
 

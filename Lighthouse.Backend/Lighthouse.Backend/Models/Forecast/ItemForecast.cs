@@ -26,6 +26,25 @@ namespace Lighthouse.Backend.Models.Forecast
 
         public double LikelihoodFor(int daysToTarget) => Completion().GetLikelihood(daysToTarget);
 
+        /// <summary>
+        /// The chance the item is done by a date, unknown when a team that must still finish has no honest distribution,
+        /// and certain when there is no date or no work left.
+        /// </summary>
+        public double? LikelihoodOn(DateTime date, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods, IReadOnlyCollection<FeatureWork> work)
+        {
+            if (date == default || work.Sum(unit => unit.RemainingWorkItems) <= 0)
+            {
+                return 100;
+            }
+
+            if (LeafUnitsWithoutForecast(work).Any())
+            {
+                return null;
+            }
+
+            return LikelihoodFor(blackoutPeriods.CountWorkingDays(InstanceCalendar.AsUtcMidnight(today), date));
+        }
+
         /// <summary>The start of the item's own row, the one no single team owns, or nothing when it has no trials.</summary>
         public FeatureStart WhenWorkBegins()
         {

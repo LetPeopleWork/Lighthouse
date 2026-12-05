@@ -119,7 +119,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
             // A Delivery's dates run as far as its Features' forecasts do, which can be well past the
             // target date. Recurring rules are only expanded inside the window, so a shorter one would
             // count every weekend beyond it as a working day.
-            var reachOfTheForecasts = FeatureForecastWindow.EndFor(today, deliveries.SelectMany(delivery => delivery.Features));
+            var reachOfTheForecasts = FeatureForecastWindow.EndFor(today, deliveries.SelectMany(delivery => delivery.CompletionForecastsOfItsFeatures()));
 
             // Across Teams a Delivery is done only when every Team is, so its own percentiles can lie
             // well beyond those of any single Feature.

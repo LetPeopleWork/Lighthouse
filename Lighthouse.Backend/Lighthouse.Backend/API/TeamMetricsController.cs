@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
@@ -39,10 +40,11 @@ namespace Lighthouse.Backend.API
         private readonly IWithinSleInfoQuery withinSleInfoQuery;
         private readonly IWithinSleOverTimeSeriesQuery withinSleOverTimeSeriesQuery;
         private readonly ILighthouseClock clock;
+        private readonly IItemForecastReader itemForecasts;
         private readonly ILogger<TeamMetricsController> logger;
 
 #pragma warning disable S107 // The blocked-drill-through endpoint (slice-08) genuinely needs the snapshot repo, work-item repo and blocked-transition repo alongside the existing metrics collaborators; grouping them into an aggregate purely to dodge the 7-param threshold would add indirection without a domain rationale (same rationale as OAuthService).
-        public TeamMetricsController(IUnitReader unitReader, ITeamMetricsService teamMetricsService, IBlackoutPeriodService blackoutPeriodService, IBlockedItemService blockedItemService, IBlockedCountSnapshotRepository blockedCountSnapshotRepository, IWorkItemRepository workItemRepository, IWorkItemBlockedTransitionRepository workItemBlockedTransitionRepository, IPercentilesOverTimeSeriesQuery percentilesOverTimeSeriesQuery, IProcessBehaviorSeriesQuery processBehaviorSeriesQuery, IWithinSleInfoQuery withinSleInfoQuery, IWithinSleOverTimeSeriesQuery withinSleOverTimeSeriesQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger)
+        public TeamMetricsController(IUnitReader unitReader, ITeamMetricsService teamMetricsService, IBlackoutPeriodService blackoutPeriodService, IBlockedItemService blockedItemService, IBlockedCountSnapshotRepository blockedCountSnapshotRepository, IWorkItemRepository workItemRepository, IWorkItemBlockedTransitionRepository workItemBlockedTransitionRepository, IPercentilesOverTimeSeriesQuery percentilesOverTimeSeriesQuery, IProcessBehaviorSeriesQuery processBehaviorSeriesQuery, IWithinSleInfoQuery withinSleInfoQuery, IWithinSleOverTimeSeriesQuery withinSleOverTimeSeriesQuery, ILighthouseClock clock, ILogger<TeamMetricsController> logger, IItemForecastReader itemForecasts)
 #pragma warning restore S107
         {
             this.unitReader = unitReader;
@@ -58,6 +60,7 @@ namespace Lighthouse.Backend.API
             this.withinSleOverTimeSeriesQuery = withinSleOverTimeSeriesQuery;
             this.clock = clock;
             this.logger = logger;
+            this.itemForecasts = itemForecasts;
         }
 
         [HttpGet("throughput")]
@@ -133,16 +136,17 @@ namespace Lighthouse.Backend.API
         }
 
         [HttpGet("featuresInProgress")]
-        public ActionResult<IEnumerable<FeatureDto>> GetFeaturesInProgress(int teamId, [FromQuery] DateTime asOfDate)
+        public async Task<ActionResult<IEnumerable<FeatureDto>>> GetFeaturesInProgress(int teamId, [FromQuery] DateTime asOfDate)
         {
-            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, (team) =>
+            return await this.GetTeamByIdAnExecuteAction(unitReader, teamId, async (team) =>
             {
                 var features = teamMetricsService.GetCurrentFeaturesInProgressForTeam(team, asOfDate).ToList();
+                var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
                 var forecastWindowStart = clock.TodayAsUtcMidnight;
                 var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
-                    forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, features));
+                    forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
 
-                return features.Select(f => new FeatureDto(f, clock, blackoutPeriods, f.Portfolios.Any(p => blockedItemService.IsBlocked(f, p)), null) { Size = f.SizeFor(team.Id) });
+                return features.Select(f => new FeatureDto(f, forecasts[f.Id], clock, blackoutPeriods, f.Portfolios.Any(p => blockedItemService.IsBlocked(f, p)), null) { Size = f.SizeFor(team.Id) });
             });
         }
 

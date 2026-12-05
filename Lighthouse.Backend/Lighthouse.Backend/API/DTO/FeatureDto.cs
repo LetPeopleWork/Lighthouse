@@ -1,4 +1,5 @@
 ﻿using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Platform.Host;
 
@@ -18,11 +19,11 @@ namespace Lighthouse.Backend.API.DTO
         /// report different ages for the same Feature over the same range.
         /// </param>
 #pragma warning disable S107 // Bug #5567: the instance calendar has to arrive with the item, taking this one past the threshold. Grouping the projection flags into a record would hide which ones the aging surfaces depend on.
-        public FeatureDto(Feature feature, ILighthouseClock clock, IReadOnlyList<BlackoutPeriod> blackoutPeriods, bool isBlocked, DateTime? blockedSince, ISet<int>? readablePortfolioIds = null, IReadOnlyList<NamedCycleTimeValue>? namedCycleTimes = null, DateTime? asOf = null, StateAsOf? stateAsOf = null)
+        public FeatureDto(Feature feature, ItemForecast forecast, ILighthouseClock clock, IReadOnlyList<BlackoutPeriod> blackoutPeriods, bool isBlocked, DateTime? blockedSince, ISet<int>? readablePortfolioIds = null, IReadOnlyList<NamedCycleTimeValue>? namedCycleTimes = null, DateTime? asOf = null, StateAsOf? stateAsOf = null)
 #pragma warning restore S107
             : base(feature, clock, isBlocked, namedCycleTimes ?? [], blockedSince, asOf, stateAsOf)
         {
-            LastUpdated = DateTime.SpecifyKind(feature.Forecast?.CreationTime ?? DateTime.MinValue, DateTimeKind.Utc);
+            LastUpdated = DateTime.SpecifyKind(forecast.Completion().CreationTime, DateTimeKind.Utc);
             IsUsingDefaultFeatureSize = feature.IsUsingDefaultFeatureSize;
             HasNoChildWorkItemsYet = feature.HasNoChildWorkItemsYet;
             Size = feature.Size;
@@ -30,21 +31,22 @@ namespace Lighthouse.Backend.API.DTO
 
             // A feature a contributing team cannot be forecast for reports no dates at all rather than
             // dates built from the teams that could be forecast - a partial forecast reads as a whole one.
-            TeamsWithoutForecast.AddRange(feature.TeamsWithoutForecast.Select(team => team.Name).Distinct().Order());
+            var teamsWithoutForecast = forecast.LeafUnitsWithoutForecast(feature.FeatureWork).ToList();
+            TeamsWithoutForecast.AddRange(teamsWithoutForecast.Select(team => team.Name).Distinct().Order());
 
-            if (feature.CanBeForecast)
+            if (teamsWithoutForecast.Count == 0)
             {
-                Forecasts.AddRange(feature.Forecast?.CreateForecastDtos(clock.Today, blackoutPeriods, TheUsualPercentiles) ?? []);
+                Forecasts.AddRange(forecast.Completion().CreateForecastDtos(clock.Today, blackoutPeriods, TheUsualPercentiles));
             }
 
-            StartForecast = new FeatureStartDto(feature.WhenWorkBegins, clock.Today, blackoutPeriods, TheUsualPercentiles);
+            StartForecast = new FeatureStartDto(feature.WhenWorkBeginsAccordingTo(forecast), clock.Today, blackoutPeriods, TheUsualPercentiles);
 
             foreach (var team in feature.Teams.DistinctBy(team => team.Id))
             {
                 TeamForecasts.Add(new FeatureTeamForecastDto(
                     team.Id,
-                    feature.StartForecastFor(team),
-                    feature.CompletionForecastFor(team),
+                    forecast.StartForecastFor(team),
+                    forecast.CompletionForecastFor(team),
                     clock.Today,
                     blackoutPeriods,
                     TheUsualPercentiles));

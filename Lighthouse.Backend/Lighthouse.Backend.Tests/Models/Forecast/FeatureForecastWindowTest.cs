@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 
@@ -55,7 +56,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
             var early = AFeatureFinishingOn(10, "PAY-1");
             var late = AFeatureFinishingOn(40, "PAY-2");
 
-            var end = FeatureForecastWindow.EndFor(Today, [early, late]);
+            var end = FeatureForecastWindow.EndFor(Today, [ForecastsCarriedByTheFeatures.Of(early), ForecastsCarriedByTheFeatures.Of(late)]);
 
             Assert.That(end, Is.EqualTo(Today.AddDays((40 * 2) + TwoWeeksOfHeadroom)));
         }
@@ -63,7 +64,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
         [Test]
         public void No_Features_read_only_the_headroom()
         {
-            var end = FeatureForecastWindow.EndFor(Today, Array.Empty<Feature>());
+            var end = FeatureForecastWindow.EndFor(Today, Array.Empty<ItemForecast>());
 
             Assert.That(end, Is.EqualTo(Today.AddDays(TwoWeeksOfHeadroom)));
         }

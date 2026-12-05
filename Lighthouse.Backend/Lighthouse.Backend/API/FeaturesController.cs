@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -36,6 +37,7 @@ namespace Lighthouse.Backend.API
         private readonly IFeatureOrderingPolicyProvider featureOrderingPolicyProvider;
         private readonly ILighthouseClock clock;
         private readonly FeatureDependencyRendering dependencyRendering;
+        private readonly IItemForecastReader itemForecasts;
 
 #pragma warning disable S107 // Every parameter is a distinct port this controller drives; bundling them into a parameter object would only hide the arity, not the coupling.
         public FeaturesController(
@@ -49,7 +51,8 @@ namespace Lighthouse.Backend.API
             IFeatureRankingService featureRankingService,
             IFeatureOrderingPolicyProvider featureOrderingPolicyProvider,
             ILighthouseClock clock,
-            IDependencyDecision dependencyDecision)
+            IDependencyDecision dependencyDecision,
+            IItemForecastReader itemForecasts)
 #pragma warning restore S107
         {
             this.featureRepository = featureRepository;
@@ -62,6 +65,7 @@ namespace Lighthouse.Backend.API
             this.featureRankingService = featureRankingService;
             this.featureOrderingPolicyProvider = featureOrderingPolicyProvider;
             this.clock = clock;
+            this.itemForecasts = itemForecasts;
             dependencyRendering = new FeatureDependencyRendering(featureRepository, rbacAdministrationService, dependencyDecision);
         }
 
@@ -229,21 +233,23 @@ namespace Lighthouse.Backend.API
         {
             var readablePortfolioIdSet = await GetReadablePortfolioIds(features.SelectMany(f => f.Portfolios).Select(p => p.Id));
             var positions = await featurePositionMap.GetAsync(RequestAborted);
+            var forecasts = await itemForecasts.ForecastsOf([.. features.Select(f => f.Id)], ForecastParts.CompletionAndStarts);
             var forecastWindowStart = clock.TodayAsUtcMidnight;
             var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
-                forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, features));
+                forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
 
             var readable = features.Where(f => IsReadableBy(f, readablePortfolioIdSet)).ToList();
             var verdicts = await featureMoveAuthorization.GetVerdictsAsync(User, readable, readablePortfolioIdSet, RequestAborted);
             var dependencies = await dependencyRendering.WhatTheseFeaturesWaitOn(User, features, positions, everyFeatureIsLoaded, RequestAborted);
 
             return readable
-                .Select(f => BuildFeatureDto(f, blackoutPeriods, readablePortfolioIdSet, positions, verdicts[f.Id], dependencies))
+                .Select(f => BuildFeatureDto(f, forecasts[f.Id], blackoutPeriods, readablePortfolioIdSet, positions, verdicts[f.Id], dependencies))
                 .ToList();
         }
 
         private FeatureDto BuildFeatureDto(
             Feature feature,
+            ItemForecast forecast,
             IReadOnlyList<BlackoutPeriod> blackoutPeriods,
             HashSet<int> readablePortfolioIds,
             IReadOnlyDictionary<int, int> positions,
@@ -252,7 +258,7 @@ namespace Lighthouse.Backend.API
         {
             var isBlocked = feature.Portfolios.Any(p => blockedItemService.IsBlocked(feature, p));
 
-            var dto = new FeatureDto(feature, clock, blackoutPeriods, isBlocked, null, readablePortfolioIds)
+            var dto = new FeatureDto(feature, forecast, clock, blackoutPeriods, isBlocked, null, readablePortfolioIds)
             {
                 // Null only if the Feature was deleted between the row read and the position read.
                 Position = positions.TryGetValue(feature.Id, out var position) ? position : null,

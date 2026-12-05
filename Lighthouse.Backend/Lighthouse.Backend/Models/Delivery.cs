@@ -60,6 +60,9 @@ namespace Lighthouse.Backend.Models
         // place that can refuse.
         public IReadOnlyList<Feature> Features => features;
 
+        /// <summary>The completion forecast of each Feature, for the reader that sizes a calendar window around them.</summary>
+        public IEnumerable<WhenForecast> CompletionForecastsOfItsFeatures() => features.Select(feature => feature.Forecast);
+
         // Named here rather than at each reader, so what an archived Delivery says about a team it
         // was waiting on is the same sentence a live one says.
         [NotMapped]

@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Platform.Host;
 
@@ -15,26 +16,28 @@ namespace Lighthouse.Backend.API.DTO
 
         public FeatureListRowDto(
             Feature feature,
+            ItemForecast forecast,
             ILighthouseClock clock,
             IReadOnlyList<BlackoutPeriod> blackoutPeriods,
             bool isBlocked,
             ISet<int> readablePortfolioIds)
             : base(feature, clock, isBlocked, [], null)
         {
-            LastUpdated = DateTime.SpecifyKind(feature.Forecast?.CreationTime ?? DateTime.MinValue, DateTimeKind.Utc);
+            LastUpdated = DateTime.SpecifyKind(forecast.Completion().CreationTime, DateTimeKind.Utc);
             IsUsingDefaultFeatureSize = feature.IsUsingDefaultFeatureSize;
             HasNoChildWorkItemsYet = feature.HasNoChildWorkItemsYet;
             Size = feature.Size;
             OwningTeam = feature.OwningTeam;
 
-            TeamsWithoutForecast.AddRange(feature.TeamsWithoutForecast.Select(team => team.Name).Distinct().Order());
+            var teamsWithoutForecast = forecast.LeafUnitsWithoutForecast(feature.FeatureWork).ToList();
+            TeamsWithoutForecast.AddRange(teamsWithoutForecast.Select(team => team.Name).Distinct().Order());
 
-            if (feature.CanBeForecast)
+            if (teamsWithoutForecast.Count == 0)
             {
-                Forecasts.AddRange(feature.Forecast?.CreateForecastDtos(clock.Today, blackoutPeriods, TheUsualPercentiles) ?? []);
+                Forecasts.AddRange(forecast.Completion().CreateForecastDtos(clock.Today, blackoutPeriods, TheUsualPercentiles));
             }
 
-            StartForecast = new FeatureStartDto(feature.WhenWorkBegins, clock.Today, blackoutPeriods, TheUsualPercentiles);
+            StartForecast = new FeatureStartDto(feature.WhenWorkBeginsAccordingTo(forecast), clock.Today, blackoutPeriods, TheUsualPercentiles);
 
             foreach (var work in feature.FeatureWork)
             {

@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.DeliverySources;
+using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.WorkItemRules;
 
 namespace Lighthouse.Backend.API.DTO
@@ -58,9 +59,9 @@ namespace Lighthouse.Backend.API.DTO
 
         public Guid ConcurrencyToken { get; set; }
 
-        public static DeliveryWithLikelihoodDto FromDelivery(Delivery delivery, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
+        public static DeliveryWithLikelihoodDto FromDelivery(Delivery delivery, IReadOnlyDictionary<int, ItemForecast> forecasts, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
         {
-            var featureLikelihoods = CalculateFeatureLikelihoods(delivery, today, blackoutPeriods);
+            var featureLikelihoods = CalculateFeatureLikelihoods(delivery, forecasts, today, blackoutPeriods);
 
             var metrics = delivery.CalculateMetrics(today, blackoutPeriods, 70, 85, 95);
             var completionDates = metrics.WhenDistribution.Select(ToWhenForecastDto).ToList();
@@ -139,25 +140,26 @@ namespace Lighthouse.Backend.API.DTO
             return (progress, remainingWork, totalWork);
         }
 
-        private static List<FeatureLikelihoodDto> CalculateFeatureLikelihoods(Delivery delivery, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
+        private static List<FeatureLikelihoodDto> CalculateFeatureLikelihoods(Delivery delivery, IReadOnlyDictionary<int, ItemForecast> forecasts, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
         {
             var featureLikelihoods = new List<FeatureLikelihoodDto>();
 
             foreach (var feature in delivery.Features)
             {
-                var likelihood = feature.GetLikelhoodForDate(delivery.Date, today, blackoutPeriods);
+                var forecast = forecasts[feature.Id];
+                var teamsWithoutForecast = forecast.LeafUnitsWithoutForecast(feature.FeatureWork).ToList();
 
-                var completionDates = feature.CanBeForecast
-                    ? feature.Forecast.CreateForecastDtos(today, blackoutPeriods, 70, 85, 95).ToList()
+                var completionDates = teamsWithoutForecast.Count == 0
+                    ? forecast.Completion().CreateForecastDtos(today, blackoutPeriods, 70, 85, 95).ToList()
                     : [];
 
                 featureLikelihoods.Add(new FeatureLikelihoodDto
                 {
                     FeatureId = feature.Id,
-                    LikelihoodPercentage = likelihood,
-                    TeamsWithoutForecast = feature.TeamsWithoutForecast.Select(team => team.Name).Distinct().Order().ToList(),
+                    LikelihoodPercentage = forecast.LikelihoodOn(delivery.Date, today, blackoutPeriods, feature.FeatureWork),
+                    TeamsWithoutForecast = teamsWithoutForecast.Select(team => team.Name).Distinct().Order().ToList(),
                     CompletionDates = completionDates,
-                    HasSufficientData = feature.Forecast.HasSufficientData,
+                    HasSufficientData = forecast.Completion().HasSufficientData,
                 });
             }
 

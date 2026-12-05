@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.API;
+﻿using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.API;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
@@ -298,11 +299,11 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetFeaturesInProgress_TeamIdDoesNotExist_ReturnsNotFound()
+        public async Task GetFeaturesInProgress_TeamIdDoesNotExist_ReturnsNotFound()
         {
             var subject = CreateSubject();
 
-            var response = subject.GetFeaturesInProgress(1337, TestToday.AmbientAsUtcMidnight);
+            var response = await subject.GetFeaturesInProgress(1337, TestToday.AmbientAsUtcMidnight);
 
             using (Assert.EnterMultipleScope())
             {
@@ -314,7 +315,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetFeaturesInProgress_TeamExists_GetsFeaturesFromTeamMetricsService()
+        public async Task GetFeaturesInProgress_TeamExists_GetsFeaturesFromTeamMetricsService()
         {
             var team = new Team { Id = 1 };
             unitReaderMock.Setup(repo => repo.FindTeam(1)).Returns(team);
@@ -335,7 +336,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var subject = CreateSubject();
 
-            var response = subject.GetFeaturesInProgress(team.Id, asOfDate);
+            var response = await subject.GetFeaturesInProgress(team.Id, asOfDate);
 
             using (Assert.EnterMultipleScope())
             {
@@ -2113,7 +2114,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private TeamMetricsController CreateSubject()
         {
-            return new TeamMetricsController(unitReaderMock.Object, teamMetricsServiceMock.Object, blackoutPeriodServiceMock.Object, blockedItemServiceMock.Object, blockedCountSnapshotRepositoryMock.Object, workItemRepositoryMock.Object, workItemBlockedTransitionRepositoryMock.Object, percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, new Mock<IWithinSleInfoQuery>().Object, withinSleOverTimeSeriesQueryMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object)
+            return new TeamMetricsController(unitReaderMock.Object, teamMetricsServiceMock.Object, blackoutPeriodServiceMock.Object, blockedItemServiceMock.Object, blockedCountSnapshotRepositoryMock.Object, workItemRepositoryMock.Object, workItemBlockedTransitionRepositoryMock.Object, percentilesOverTimeSeriesQueryMock.Object, processBehaviorSeriesQueryMock.Object, new Mock<IWithinSleInfoQuery>().Object, withinSleOverTimeSeriesQueryMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(TestToday.FrozenNow), loggerMock.Object, new ForecastsCarriedByTheFeatures())
             {
                 ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
             };

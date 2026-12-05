@@ -6,15 +6,18 @@ namespace Lighthouse.Backend.Models.Forecast
         private const int BlackoutDensityMultiplier = 2;
         private const int WorstCasePercentile = 95;
 
-        public static DateTime EndFor(DateTime windowStart, IEnumerable<Feature> features)
+        public static DateTime EndFor(DateTime windowStart, IEnumerable<ItemForecast> forecasts)
         {
-            var worstCaseWorkingDays = features
-                .Select(feature => WorstCaseWorkingDaysOf(feature.Forecast))
+            var worstCaseWorkingDays = forecasts
+                .Select(forecast => WorstCaseWorkingDaysOf(forecast.Completion()))
                 .DefaultIfEmpty(0)
                 .Max();
 
             return EndFor(windowStart, worstCaseWorkingDays);
         }
+
+        public static DateTime EndFor(DateTime windowStart, IEnumerable<WhenForecast> forecasts)
+            => EndFor(windowStart, forecasts.Select(WorstCaseWorkingDaysOf).DefaultIfEmpty(0).Max());
 
         public static DateTime EndFor(DateTime windowStart, WhenForecast? forecast)
         {

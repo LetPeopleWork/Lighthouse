@@ -1,6 +1,7 @@
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
@@ -12,34 +13,36 @@ namespace Lighthouse.Backend.API
     public class FeatureListRows(
         IBlackoutPeriodService blackoutPeriodService,
         IBlockedItemService blockedItemService,
-        ILighthouseClock clock)
+        ILighthouseClock clock,
+        IItemForecastReader itemForecasts)
     {
-        public FeatureListDto Of(FeatureListRead read)
+        public async Task<FeatureListDto> Of(FeatureListRead read)
         {
             var list = new FeatureListDto();
 
-            list.Features.AddRange(Rows(read));
+            list.Features.AddRange(await Rows(read));
             list.Parents.AddRange(read.Parents.Select(parent => new FeatureListParentDto(parent.ReferenceId, parent.Name, parent.Url)));
             list.ActiveWork.AddRange(read.ActiveWork.Select(work => new FeatureListActiveWorkDto(work.TeamId, work.FeatureReferenceIds)));
 
             return list;
         }
 
-        private List<FeatureListRowDto> Rows(FeatureListRead read)
+        private async Task<List<FeatureListRowDto>> Rows(FeatureListRead read)
         {
+            var forecasts = await itemForecasts.ForecastsOf([.. read.Features.Select(feature => feature.Id)], ForecastParts.CompletionAndItemStart);
             var forecastWindowStart = clock.TodayAsUtcMidnight;
             var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
-                forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, read.Features));
+                forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
 
-            return [.. read.Features.Select(feature => ARow(feature, blackoutPeriods, read))];
+            return [.. read.Features.Select(feature => ARow(feature, forecasts[feature.Id], blackoutPeriods, read))];
         }
 
-        private FeatureListRowDto ARow(Feature feature, IReadOnlyList<BlackoutPeriod> blackoutPeriods, FeatureListRead read)
+        private FeatureListRowDto ARow(Feature feature, ItemForecast forecast, IReadOnlyList<BlackoutPeriod> blackoutPeriods, FeatureListRead read)
         {
             var isBlocked = feature.Portfolios.Any(portfolio => blockedItemService.IsBlocked(feature, portfolio));
             var verdict = read.Verdicts[feature.Id];
 
-            var row = new FeatureListRowDto(feature, clock, blackoutPeriods, isBlocked, read.ReadablePortfolioIds)
+            var row = new FeatureListRowDto(feature, forecast, clock, blackoutPeriods, isBlocked, read.ReadablePortfolioIds)
             {
                 // Null only if the Feature was deleted between the row read and the position read.
                 Position = read.Positions.TryGetValue(feature.Id, out var position) ? position : null,
