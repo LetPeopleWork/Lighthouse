@@ -359,15 +359,15 @@ A new reader is added to the list instead of fixed, or the list stays loosened a
 P1
 
 ```text
-Run the two-way comparison on made-up types: users unlisted, a lambda, an async method, an API-namespace type, a type that only asks CanBeForecast, a listed type that no longer uses the members, and a list that matches exactly
+Run the two-way comparison on made-up types (unlisted users, a lambda, an async method, an API-namespace type, a CanBeForecast-only type, a stale entry, an exact list) and, for each of the seven listed positions, once with that position missing from the list and once with that position no longer offending
 ```
 
 ```text
-Each unlisted user is named including lambda and async ones by their writing type; a CanBeForecast-only or unrelated type is not named; a stale entry is named with a delete hint; an exact list passes; the API rule names only the API-namespace offender
+Each unlisted user is named including lambda and async ones by their writing type; a CanBeForecast-only or unrelated type is not named; for every listed position, leaving it off the list names it as a newcomer and a position that stopped using the members is named with a delete hint; an exact list passes; the API rule names only the API-namespace offender
 ```
 
 ```text
-The rule fails for a newcomer and for a stale entry, and never blames compiler-made types
+The rule fails for a newcomer and for a stale entry at every list position, and never blames compiler-made types
 ```
 
 ##### Disposition
@@ -379,7 +379,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReadersAskForTheF
 AMadeUpTypeThatUsesTheMembersAndIsNotListed\_FailsAndIsNamed
 
 ```text
-Only direct calls are scanned, so lambda or async users slip through; or a stale list entry is silently accepted
+Only direct calls are scanned so lambda or async users slip through; a stale list entry is silently accepted; or one list position is exempt from either direction
 ```
 
 ###### Obligations

@@ -468,13 +468,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>Run the two-way comparison on made-up types: users unlisted, a lambda, an async method, an API-namespace type, a type that only asks CanBeForecast, a listed type that no longer uses the members, and a list that matches exactly
+<pre><code>Run the two-way comparison on made-up types (unlisted users, a lambda, an async method, an API-namespace type, a CanBeForecast-only type, a stale entry, an exact list) and, for each of the seven listed positions, once with that position missing from the list and once with that position no longer offending
 </code></pre>
 
-<pre><code>Each unlisted user is named including lambda and async ones by their writing type; a CanBeForecast-only or unrelated type is not named; a stale entry is named with a delete hint; an exact list passes; the API rule names only the API-namespace offender
+<pre><code>Each unlisted user is named including lambda and async ones by their writing type; a CanBeForecast-only or unrelated type is not named; for every listed position, leaving it off the list names it as a newcomer and a position that stopped using the members is named with a delete hint; an exact list passes; the API rule names only the API-namespace offender
 </code></pre>
 
-<pre><code>The rule fails for a newcomer and for a stale entry, and never blames compiler-made types
+<pre><code>The rule fails for a newcomer and for a stale entry at every list position, and never blames compiler-made types
 </code></pre>
 
 <h5>Disposition</h5>
@@ -485,7 +485,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>AMadeUpTypeThatUsesTheMembersAndIsNotListed_FailsAndIsNamed</p>
 
-<pre><code>Only direct calls are scanned, so lambda or async users slip through; or a stale list entry is silently accepted
+<pre><code>Only direct calls are scanned so lambda or async users slip through; a stale list entry is silently accepted; or one list position is exempt from either direction
 </code></pre>
 
 <h6>Obligations</h6>

@@ -144,6 +144,26 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(offenders, Is.EqualTo(new[] { typeof(AnApiTypeThatStillAsksTheFeature).FullName }));
         }
 
+        public static IEnumerable<string> ListedPositions => TypesThatUseTheMembers;
+
+        [TestCaseSource(nameof(ListedPositions))]
+        public void ATypeThatUsesTheMembersAndIsMissingFromItsListPosition_FailsAndIsNamed(string position)
+        {
+            var failure = Assert.Throws<AssertionException>(
+                () => InlineBaseline.AssertMatches(TypesThatUseTheMembers, TypesThatUseTheMembers.Where(type => type != position), "ask the port"));
+
+            Assert.That(failure!.Message, Does.Contain($"Not on the list, and offending: {position}.").And.Not.Contain("no longer offending"));
+        }
+
+        [TestCaseSource(nameof(ListedPositions))]
+        public void AListedPositionWhoseTypeStoppedUsingTheMembers_FailsAndIsNamedUntilItIsDeleted(string position)
+        {
+            var failure = Assert.Throws<AssertionException>(
+                () => InlineBaseline.AssertMatches(TypesThatUseTheMembers.Where(type => type != position), TypesThatUseTheMembers, "ask the port"));
+
+            Assert.That(failure!.Message, Does.Contain($"On the list, but no longer offending: {position}.").And.Contain("delete").And.Not.Contain("Not on the list"));
+        }
+
         [Test]
         public void AListedTypeThatNoLongerUsesTheMembers_FailsAndIsNamedUntilItIsDeleted()
         {

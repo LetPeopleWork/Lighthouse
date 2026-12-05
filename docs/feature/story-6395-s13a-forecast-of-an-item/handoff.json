@@ -194,13 +194,13 @@
 "obligations": [
 "T3"
 ],
-"still_passes_if": "F288",
+"still_passes_if": "F323",
 "test": "AMadeUpTypeThatUsesTheMembersAndIsNotListed_FailsAndIsNamed",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReadersAskForTheForecastOfAnItemArchUnitTest.cs"
 },
-"expected": "F286",
-"stimulus": "F285",
-"user_result": "F287"
+"expected": "F321",
+"stimulus": "F320",
+"user_result": "F322"
 },
 {
 "covers": [
@@ -222,7 +222,7 @@
 "C": 1,
 "D": 10,
 "E": 6,
-"F": 319,
+"F": 323,
 "K": 4,
 "L": 4,
 "P": 3,
@@ -3697,10 +3697,6 @@
 "F282": "Exactly the listed readers use the members (delivery, delivery completion forecast, forecast service, write-back trigger, the three repositories); the feature forecast window is not listed, so it is named until it moves to the port",
 "F283": "The readers still to move are visible and can only shrink",
 "F284": "A new reader is added to the list instead of fixed, or the list stays loosened after a reader moves",
-"F285": "Run the two-way comparison on made-up types: users unlisted, a lambda, an async method, an API-namespace type, a type that only asks CanBeForecast, a listed type that no longer uses the members, and a list that matches exactly",
-"F286": "Each unlisted user is named including lambda and async ones by their writing type; a CanBeForecast-only or unrelated type is not named; a stale entry is named with a delete hint; an exact list passes; the API rule names only the API-namespace offender",
-"F287": "The rule fails for a newcomer and for a stale entry, and never blames compiler-made types",
-"F288": "Only direct calls are scanned, so lambda or async users slip through; or a stale list entry is silently accepted",
 "F289": "Call the feature, feature list, delivery and metrics endpoints through the existing API and DTO tests",
 "F29": "Sibling Forecasting persistence adapter whose placement and registration in ForecastingModule ItemForecastStore follows; it owns another table, so it cannot own item forecast rows and the store is CreateNew.",
 "F290": "Every response value equals what it was before the readers moved to the port",
@@ -3737,6 +3733,10 @@
 "F318": "Existing support or test edited in place: Rewritten without Feature.Forecasts and StartForecasts: a fake reader keyed by item id, fed from the rows the test seeds; its public shape stays so its users need no edit",
 "F319": "Existing support or test edited in place: Arrange only: seeds forecasts through the store or the port instead of Feature's forecast members; assertions unchanged",
 "F32": "Delegates to ItemForecast in S1; removed in S5.",
+"F320": "Run the two-way comparison on made-up types (unlisted users, a lambda, an async method, an API-namespace type, a CanBeForecast-only type, a stale entry, an exact list) and, for each of the seven listed positions, once with that position missing from the list and once with that position no longer offending",
+"F321": "Each unlisted user is named including lambda and async ones by their writing type; a CanBeForecast-only or unrelated type is not named; for every listed position, leaving it off the list names it as a newcomer and a position that stopped using the members is named with a delete hint; an exact list passes; the API rule names only the API-namespace offender",
+"F322": "The rule fails for a newcomer and for a stale entry at every list position, and never blames compiler-made types",
+"F323": "Only direct calls are scanned so lambda or async users slip through; a stale list entry is silently accepted; or one list position is exempt from either direction",
 "F33": "Reads the forecast from an ItemForecast obtained through the port or passed in.",
 "F34": "Only the constructor argument changes; serialized shape and values are identical.",
 "F35": "Frontend, CLI and MCP clients see the same JSON; no route or DTO change.",
