@@ -387,7 +387,7 @@ types in 13 files, and the two `Models` types admitted), and two layout tests pi
 | R-P3, Domain inbound | Outside types reach `Domain` only from the list | empty (only the renderer reads the forecast block, and it is inside the module) |
 | R-P4, Application inbound | `API` and the composition root by namespace (legal), plus the list | 1: `PortfolioUpdater` (the Portfolio refresh calls the rule service and the sync service; ratchet candidate 4, owner Epic 6474 slice 12) |
 | R-P5, Policies inbound | Only the composition root reaches `Application/Policies`, plus the list | empty |
-| R-P6, Application outbound | No EF Core, `Data`, `API` or module `Adapters` type; Work Items' and Tracker integration's `Application` are legal by namespace; the platform only through the list | 17 edges into six platform types: the clock (`ILighthouseClock`), the Delivery records (`IDeliveryRepository`, `IDeliveryMetricSnapshotRepository`, `IRepository<T>`, `RecordableDeliveries`) and the domain event handler contract (`IDomainEventHandler<T>`). The repositories have no module of their own yet |
+| R-P6, Application outbound | No EF Core, `Data`, `API` or module `Adapters` type; Work Items' and Tracker integration's `Application` are legal by namespace; the platform only through the list | 16 edges into five platform types: the clock (`ILighthouseClock`), the Delivery records (`IDeliveryRepository`, `IDeliveryMetricSnapshotRepository`, `RecordableDeliveries`) and the domain event handler contract (`IDomainEventHandler<T>`). The repositories have no module of their own yet |
 | R-P7, upstream | The module reaches no other module's `Adapters`, no update code, no write-back round, no Access and no Licensing | empty |
 | Work Items, Tracker integration | Promises' `Application` is a legal caller by namespace | their inbound lists lost 3 entries: `DeliveryRuleService` (Work Items, now 6 listed types), `DeliverySourceResolver` and `DeliveryForecastPublishingService` (Tracker integration R-T4, now 5) |
 | R-T7, Tracker integration leaf | Tracker integration reaches no Promises type | empty since the C2 slice; `TrackerIntegrationReachesNoPromisesArchUnitTest` |
@@ -506,7 +506,7 @@ Placement decisions the measurement settled:
 - Eleven areas and no layers: `Domain`, `Application` and `Adapters` have no meaning for infrastructure that has no domain.
 - The update queue's mechanics (the queue, its status store and the round summary) are platform. The Team and Portfolio
   pipelines stay in the update code until Epic 6474 slice 12 replaces them.
-- Stay outside, each with an owner: `Data` and the migrations, every repository with `IRepository<T>` and `RepositoryBase<T>` (whose condition members are `protected`, so only a repository reads its own table by a condition)
+- Stay outside, each with an owner: `Data` and the migrations, every repository with `RepositoryBase<T>` (whose condition members are `protected`, so only a repository reads its own table by a condition) and the generic `IRepository<T>`, which is `internal`: only the composition root, the repository classes and the modules' persistence adapters hold it, and every other caller uses a role port with only the members it needs
   (the repositories-by-role work), the seven context seeders, the host band (`Program`, start-up, health) and the
   domain-event handlers (each context's own).
 
