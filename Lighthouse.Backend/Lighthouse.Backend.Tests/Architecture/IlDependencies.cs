@@ -64,6 +64,23 @@ namespace Lighthouse.Backend.Tests.Architecture
                 .Select(group => new IlDependent(group.Key, [.. group.Select(edge => edge.Target).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)]))
                 .ToList();
 
+        /// <summary>
+        /// Each member, of the types in the namespaces matching the pattern, that references a type the predicate
+        /// picks, unless the type that wrote it is exempt. A member of a compiler-made type (a lambda closure, an
+        /// async state machine) is reported against the type that wrote it, prefixed with the compiler-made type's
+        /// name; what a type declares about itself (its bases, its interfaces, its constraints, its attributes) is
+        /// reported as its declaration.
+        /// </summary>
+        public static List<IlMemberReference> MembersReferencingIn(ModuleDefinition module, string namespacePattern, Func<TypeReference, bool> isTarget, Func<TypeDefinition, bool> isExempt)
+            => TypesWrittenIn(module, namespacePattern)
+                .Where(type => !isExempt(type))
+                .SelectMany(TypeAndItsNestedTypes)
+                .SelectMany(type => TypesByMember(type)
+                    .Where(entry => entry.Types.SelectMany(Unwrapped).Any(isTarget))
+                    .Select(entry => MemberReference(type, entry.Member)))
+                .Distinct()
+                .ToList();
+
         public static bool ResidesInNamespaceMatching(TypeReference type, string namespacePattern)
             => Regex.IsMatch(NamespaceOf(type), namespacePattern, RegexOptions.None, PatternTimeout);
 
@@ -98,6 +115,30 @@ namespace Lighthouse.Backend.Tests.Architecture
                 .Concat(type.Properties.SelectMany(property => TypesInAttributes(property).Prepend(property.PropertyType)))
                 .Concat(type.Methods.SelectMany(TypesInMethod))
                 .SelectMany(Unwrapped);
+
+        private const string ItsDeclaration = "its declaration";
+
+        private static IEnumerable<(string Member, IEnumerable<TypeReference> Types)> TypesByMember(TypeDefinition type)
+            => new (string Member, IEnumerable<TypeReference> Types)[]
+                {
+                    (ItsDeclaration, type.Interfaces.Select(implemented => implemented.InterfaceType)
+                        .Prepend(type.BaseType)
+                        .OfType<TypeReference>()
+                        .Concat(type.GenericParameters.SelectMany(TypesInConstraints))
+                        .Concat(TypesInAttributes(type))),
+                }
+                .Concat(type.Fields.Select(field => (field.Name, TypesInAttributes(field).Prepend(field.FieldType))))
+                .Concat(type.Properties.Select(property => (property.Name, TypesInAttributes(property).Prepend(property.PropertyType))))
+                .Concat(type.Methods.Select(method => (method.Name, TypesInMethod(method))));
+
+        private static IlMemberReference MemberReference(TypeDefinition type, string member)
+        {
+            var typeName = NameOf(type);
+            var writer = DeclaringTypeOf(typeName);
+            var compilerMadeLevel = typeName[writer.Length..].TrimStart('+');
+
+            return new IlMemberReference(writer, compilerMadeLevel.Length == 0 ? member : $"{compilerMadeLevel}.{member}");
+        }
 
         private static IEnumerable<TypeReference> TypesInMethod(MethodDefinition method)
         {
@@ -172,4 +213,10 @@ namespace Lighthouse.Backend.Tests.Architecture
 
     /// <summary>A type caught referencing what a rule forbids, with the names of what it referenced.</summary>
     internal sealed record IlDependent(string TypeName, IReadOnlyList<string> Targets);
+
+    /// <summary>A member caught referencing what a rule forbids, named with the type that wrote it.</summary>
+    internal sealed record IlMemberReference(string TypeName, string Member)
+    {
+        public override string ToString() => $"{TypeName}.{Member}";
+    }
 }
