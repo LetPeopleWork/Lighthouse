@@ -42,3 +42,18 @@ the finalize checklist and the single push, with CI watched.
   DeliveryRules validate and DeliverySources preview have no load guard (host-accepted).
 - Worktrees made this session for gates (the maintainer removes them): `/storage/repos/Lighthouse-gates-s13a`,
   `-gates-s13a-s3`, `-gates-s13a-s3b`.
+
+## Update from the A4 crafter's final hand-back (after the notes above)
+- Two more A4 commits: `34f166c7f` (the Reality Check and Refinement port fixtures register the store;
+  `PortFixtureLifetimes` forwards both forecast ports to `ItemForecastStore`; the `ItemForecast` row in
+  `KernelCatalogue.cs` now claims Shared, because Work Items' `DependencyFacts` uses it) and `9941b63ae` (write-back asks
+  the forecast port; new double `TestDoubles/ForecastsOfTheFeaturesItIsShown.cs`). Write-back is DONE: do not apply
+  `s4-wip/s4-writeback-wip.patch` again.
+- Reviewer checks: the `KernelCatalogue.cs` edit (the file is in this feature's handoff; does it stale an earlier
+  slice's approval?) and the arrange change in `RecurringBlackoutRulesWriteBackIntegrationTest`.
+- Test-Fast on HEAD is NOT measured (the last run was killed by the shutdown).
+- Remaining A4 work: Test-Fast; Delivery, Promises and the 3 delivery controllers to the port (the
+  `IDeliveryRepository` reads without forecasts; `Delivery.CalculateMetrics` and the teams-without-forecast question
+  take the forecasts; `DeliveryCompletionForecast.Build(features, forecasts)`; the projector and the snapshot and
+  publishing handlers ask the port with `ForecastParts.Completion`); readers list; the move-down of
+  `DeliveryJointForecastIntegrationTest`; done set; craft record.
