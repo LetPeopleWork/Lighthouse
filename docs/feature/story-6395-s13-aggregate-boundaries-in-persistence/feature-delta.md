@@ -398,3 +398,10 @@ Feature B then turns `FeatureWork → Team` into a unit id and drops `Portfolio 
 - Slice wrap-up: refactor, review and mutation per slice. Each slice is pushed on its own and CI is watched.
 - No 5-minute review window: the work is behaviour-free, so no UI sketch and no review window.
 - KPI 13 before-measurement taken on the restored dev database, after a full refresh: `design/kpi13-measurements.md`.
+
+## Host decisions during DELIVER (AFK, engineering)
+
+- A1 ratchet list (2026-12-05): the IL shows a second builder of `AggregatedWhenForecast`, `DeliveryCompletionForecast.Build`,
+  which combines the forecasts of several items into one Delivery completion. It is a legitimate builder, not Feature
+  logic, so it stays on the list for good: the list is `[Feature, DeliveryCompletionForecast]`, and only `Feature` leaves
+  it (A5).

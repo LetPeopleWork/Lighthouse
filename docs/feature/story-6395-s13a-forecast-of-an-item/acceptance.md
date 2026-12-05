@@ -2,6 +2,100 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+```text
+Read the compiled production code and ask which types create the aggregated forecast of an item
+```
+
+```text
+Only the item Forecasting aggregate creates it; the types still creating it elsewhere are exactly the named list, a newcomer or a stale entry fails and is named, and the aggregate itself creates it
+```
+
+```text
+The forecast of an item is composed in one Forecasting place, and any other type that starts composing it is named by the rule
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastLogicLivesInForecastingArchUnitTest\.cs
+
+TheItemForecast\_BuildsTheAggregatedForecast
+
+```text
+Feature keeps composing the forecast and the aggregate exists only as an empty shell would pass the list test; the aggregate-builds test fails that
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Run the rule against made-up types in a fixture namespace that create the aggregated forecast directly, in a lambda, in an async method, or only pass it on
+```
+
+```text
+Direct, lambda and async builders are each named as the type that wrote them; a type that only passes it on or an unrelated type is not named; a listed type that no longer builds it is named for deletion; an exact list passes
+```
+
+```text
+A new offender cannot slip in and a cleaned-up entry cannot linger unseen
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastLogicLivesInForecastingArchUnitTest\.cs
+
+AMadeUpTypeThatBuildsTheAggregatedForecastAndIsNotListed\_FailsAndIsNamed
+
+```text
+A rule that checks only the direct case or only one comparison direction would still pass the real-code test; the made-up cases fail it
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Ask Feature for its forecast answers (completion, start, likelihood, missing rows) as before the move
+```
+
+```text
+Every answer is unchanged: the existing Feature forecast unit tests keep passing with assertions untouched while the logic moves to ItemForecast
+```
+
+```text
+Readers get the same forecast rows, likelihoods and dates as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/FeatureWhenWorkBeginsTest\.cs
+
+FeatureWhenWorkBeginsTest
+
+```text
+A moved rule returning a different answer for a case no existing Feature test covers would pass; the ItemForecastTest cases moved with the logic are the craft to carry
+```
+
+###### Obligations
+
 None.
 
 ## Expectations
