@@ -358,3 +358,13 @@ Feature --nav--> Forecasts (S13)         Forecast.FeatureId --FK--> Feature (S13
 - Order across Stories: S10 A1 (pin both join tables) runs before S13 B4 (removes `Portfolio.Features`), because EF names
   join columns after the navigations.
 - DESIGN and DEVOPS closed. DELIVER opens with the rigor profile per slice.
+
+## Maintainer decisions at the start of DELIVER (2026-12-05)
+
+- Rigor profile per slice: `thorough` (crafter and acceptance designer `opus`, reviewers `sonnet`) for S10-1, S10-5
+  and S10-9, the slices that change the EF mapping or remove navigations. `standard` (`sonnet`, reviewers `haiku`)
+  for S10-2, S10-3, S10-4, S10-6, S10-7 and S10-8.
+- AFK chain: S13 A → S10 A → S13 B → S10 B, then hold. Feature A runs after S13 feature A; S10-1 still lands before
+  S13 B4.
+- Slice wrap-up: refactor, review and mutation per slice. Each slice is pushed on its own and CI is watched.
+- No 5-minute review window: the work is behaviour-free.

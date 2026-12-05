@@ -388,3 +388,13 @@ Feature B then turns `FeatureWork → Team` into a unit id and drops `Portfolio 
 - Open: when the maintainer restores the backup and starts the dev instance for the before-measurement (needed before
   DELIVER starts).
 - DESIGN and DEVOPS closed. DELIVER opens with the rigor profile per slice.
+
+## Maintainer decisions at the start of DELIVER (2026-12-05)
+
+- Rigor profile per slice: `thorough` (crafter and acceptance designer `opus`, reviewers `sonnet`) for A4, A5, B2
+  and B4, the slices that change the EF mapping or remove navigations. `standard` (`sonnet`, reviewers `haiku`) for
+  A1, A2, A3, B1, B3 and B5.
+- AFK chain: S13 A → S10 A → S13 B → S10 B, then hold before the S08 follow-ups (#6781–#6788 have no DESIGN yet).
+- Slice wrap-up: refactor, review and mutation per slice. Each slice is pushed on its own and CI is watched.
+- No 5-minute review window: the work is behaviour-free, so no UI sketch and no review window.
+- KPI 13 before-measurement taken on the restored dev database, after a full refresh: `design/kpi13-measurements.md`.
