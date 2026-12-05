@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Dependencies;
+using Lighthouse.Backend.Models.Forecast;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Contracts
 {
@@ -11,6 +12,6 @@ namespace Lighthouse.Backend.Modules.WorkItems.Contracts
     /// </summary>
     public interface IWhatTheForecastWaitsFor
     {
-        ForecastWaits Of(IReadOnlyCollection<Feature> featuresBeingForecast);
+        ForecastWaits Of(IReadOnlyCollection<Feature> featuresBeingForecast, IReadOnlyDictionary<int, ItemForecast> forecasts);
     }
 }

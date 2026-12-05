@@ -88,6 +88,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 Mock.Of<ILogger<ForecastService>>(),
                 teamMetrics.Object,
                 features.Object,
+                new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(features.Object),
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                 waits,
                 new ForecastSimulation(draws, limits),

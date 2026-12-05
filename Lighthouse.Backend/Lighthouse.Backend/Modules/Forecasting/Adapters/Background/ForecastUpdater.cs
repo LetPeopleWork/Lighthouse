@@ -358,7 +358,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
                 return;
             }
 
-            await serviceProvider.GetRequiredService<IFeatureRepository>()
+            await serviceProvider.GetRequiredService<IItemForecastStore>()
                 .ConfirmForecastsAsOf(confirmed.FeatureIds, CurrentInstant, cancellationContext.Current);
         }
 

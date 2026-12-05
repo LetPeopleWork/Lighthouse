@@ -45,6 +45,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
         private Mock<IForecastInputFingerprintStore> fingerprintStoreMock = null!;
 
         private Mock<IFeatureRepository> featureRepositoryMock;
+
+        private Mock<IItemForecastStore> itemForecastStoreMock;
         private ForecastLane forecastLane;
         private Mock<IHostApplicationLifetime> lighthouseLifetime;
 
@@ -110,11 +112,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
                 .Setup(x => x.TeamIdsOf(It.IsAny<int>()))
                 .Returns((int portfolioId) => forecastInputsMock.Object.OneWithoutForecasts(portfolioId)?.Teams.Select(team => team.Id).ToList() ?? []);
 
+            itemForecastStoreMock = new Mock<IItemForecastStore>();
             featureRepositoryMock = new Mock<IFeatureRepository>();
             featureRepositoryMock
                 .Setup(x => x.FeaturesOfPortfolio(It.IsAny<int>()))
                 .Returns([]);
-            featureRepositoryMock
+            itemForecastStoreMock
                 .Setup(x => x.ConfirmForecastsAsOf(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
                 .Returns(Task.CompletedTask);
 
@@ -123,6 +126,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             SetupServiceProviderMock(forecastInputsMock.Object);
             SetupServiceProviderMock(fingerprintStoreMock.Object);
             SetupServiceProviderMock(featureRepositoryMock.Object);
+            SetupServiceProviderMock(itemForecastStoreMock.Object);
             SetupServiceProviderMock(forecastServiceMock.Object);
             SetupServiceProviderMock(writeBackTriggerServiceMock.Object);
             SetupServiceProviderMock<ILighthouseClock>(new FakeLighthouseClock(new DateTimeOffset(InstanceDay, new TimeOnly(10, 0), TimeSpan.Zero)));
@@ -1228,7 +1232,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             var portfolio = CreatePortfolio();
             forecastInputsMock.Setup(x => x.OneWithoutForecasts(portfolio.Id)).Returns(portfolio);
             TheForecastAnswers(new ForecastRunOutcome.ConfirmedUnchanged(TheFeaturesTheSkippedForecastRead));
-            featureRepositoryMock
+            itemForecastStoreMock
                 .Setup(x => x.ConfirmForecastsAsOf(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
                 .Returns(async () => await Task.Delay(SlowForecastMilliseconds, CancellationToken.None));
 
@@ -1258,7 +1262,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             var sequence = new List<string>();
             IReadOnlyCollection<int>? confirmedFeatures = null;
             var confirmedAt = DateTime.MinValue;
-            featureRepositoryMock
+            itemForecastStoreMock
                 .Setup(x => x.ConfirmForecastsAsOf(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
                 .Callback<IReadOnlyCollection<int>, DateTime, CancellationToken>((ids, at, _) =>
                 {
@@ -1342,6 +1346,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
         {
             featureRepositoryMock.Verify(x => x.FeaturesOfPortfolio(It.IsAny<int>()), Times.AtMost(int.MaxValue));
             featureRepositoryMock.VerifyNoOtherCalls();
+            itemForecastStoreMock.VerifyNoOtherCalls();
         }
 
         private void VerifyTheRoundSurvivedAWriteBackThatCouldNotBeRead(Portfolio portfolio, RecordedFinishedRound recorded)

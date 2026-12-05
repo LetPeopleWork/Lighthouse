@@ -62,6 +62,9 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         /// </summary>
         IReadOnlyList<Feature> FeaturesWorkedOnBy(IReadOnlyCollection<int> teamIds);
 
+        /// <summary>The same Features, read without their forecast rows, for a round that takes them from the forecast store.</summary>
+        IReadOnlyList<Feature> FeaturesWorkedOnByWithoutForecasts(IReadOnlyCollection<int> teamIds);
+
         /// <summary>
         /// The Features in which this Team has at least one work item, leaving out those still on the
         /// default size, in forecast order, each read whole as <see cref="GetAll"/> reads it
@@ -126,12 +129,5 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         /// </summary>
         DateTime? EarliestClosedDateOfPortfolio(int portfolioId);
 
-        /// <summary>
-        /// Marks the forecasts of these Features as confirmed current at the given moment, leaving every
-        /// forecast value as it is. One statement, because a large Portfolio holds thousands of forecasts.
-        /// A forecast that already reads a later time keeps it, so an overlapping round that stamps last
-        /// cannot move it back.
-        /// </summary>
-        Task ConfirmForecastsAsOf(IReadOnlyCollection<int> featureIds, DateTime confirmedAt, CancellationToken cancellationToken);
     }
 }

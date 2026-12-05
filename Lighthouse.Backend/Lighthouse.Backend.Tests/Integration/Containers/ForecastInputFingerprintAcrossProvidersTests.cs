@@ -148,6 +148,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 NullLogger<ForecastService>.Instance,
                 teamMetrics.Object,
                 features,
+                new Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore(context),
                 new ForecastInputFingerprintStore(context),
                 new NothingWaitsForAnything(),
                 new ForecastSimulation(new DrawsTheSameNumberEveryTime(), ForecastSimulationLimits.Default),

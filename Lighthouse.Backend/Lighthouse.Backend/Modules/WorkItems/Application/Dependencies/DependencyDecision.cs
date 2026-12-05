@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Dependencies;
+using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies;
@@ -24,5 +25,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
 
             return dependencyHonourPolicy.Evaluate(facts);
         }
+
+        public HonouredDependencies About(
+            IReadOnlyCollection<Feature> features,
+            IReadOnlyDictionary<int, ItemForecast> forecasts)
+            => dependencyHonourPolicy.Evaluate(DependencyFacts.About(features, forecasts, licenseService.CanUsePremiumFeatures()));
     }
 }

@@ -238,7 +238,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             using (var context = AContext())
             {
-                await new FeatureRepository(context, Mock.Of<IFeatureOrdering>(), NullLogger<FeatureRepository>.Instance)
+                await new ItemForecastStore(context)
                     .ConfirmForecastsAsOf([cardVault], ConfirmedAtNineFortyFive, CancellationToken.None);
             }
 
@@ -272,7 +272,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             using (var context = AContext())
             {
-                await new FeatureRepository(context, Mock.Of<IFeatureOrdering>(), NullLogger<FeatureRepository>.Instance)
+                await new ItemForecastStore(context)
                     .ConfirmForecastsAsOf([cardVault, refunds], ConfirmedAtFive, CancellationToken.None);
             }
 

@@ -19,6 +19,12 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 .Setup(r => r.FeaturesWorkedOnBy(It.IsAny<IReadOnlyCollection<int>>()))
                 .Returns((IReadOnlyCollection<int> teamIds) => held.Where(feature => feature.FeatureWork.Any(work => teamIds.Contains(work.TeamId))).ToList());
             repository
+                .Setup(r => r.FeaturesWorkedOnByWithoutForecasts(It.IsAny<IReadOnlyCollection<int>>()))
+                .Returns((IReadOnlyCollection<int> teamIds) => held.Where(feature => feature.FeatureWork.Any(work => teamIds.Contains(work.TeamId))).ToList());
+            repository
+                .Setup(r => r.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>()))
+                .Returns((IReadOnlyCollection<int> featureIds) => held.Where(feature => featureIds.Contains(feature.Id)).ToList());
+            repository
                 .Setup(r => r.FeaturesWithReferenceIds(It.IsAny<IReadOnlyCollection<string>>()))
                 .Returns((IReadOnlyCollection<string> referenceIds) => held.Where(feature => referenceIds.Contains(feature.ReferenceId)).ToList());
             repository

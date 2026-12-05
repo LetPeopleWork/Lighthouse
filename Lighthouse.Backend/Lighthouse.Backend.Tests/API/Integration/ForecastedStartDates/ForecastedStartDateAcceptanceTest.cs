@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using System.Text.Json;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Dependencies;
@@ -235,7 +236,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
         protected void GivenTheForecastIsNowWaitingFor(Feature waiting, Feature blocker)
         {
             var features = ServiceProvider.GetRequiredService<IRepository<Feature>>();
-            var waits = ServiceProvider.GetRequiredService<IWhatTheForecastWaitsFor>().Of(features.GetAll().ToList());
+            var waits = ServiceProvider.GetRequiredService<IWhatTheForecastWaitsFor>().Of(features.GetAll().ToList(), ForecastsCarriedByTheFeatures.OfEach(features.GetAll()));
 
             Assert.That(
                 waits.Of(waiting.ReferenceId),

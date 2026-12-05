@@ -287,6 +287,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
                 Mock.Of<ILogger<ForecastService>>(),
                 Mock.Of<ITeamMetricsService>(),
                 Mock.Of<IFeatureRepository>(),
+                Mock.Of<Lighthouse.Backend.Modules.Forecasting.Application.IItemForecastStore>(),
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                 new NothingWaitsForAnything(),
                 new ForecastSimulation(new DrawsAfreshEveryTime(), ForecastSimulationLimits.Default),

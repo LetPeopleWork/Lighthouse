@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Dependencies;
+using Lighthouse.Backend.Models.Forecast;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
 {
@@ -19,5 +20,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
         HonouredDependencies About(
             IReadOnlyCollection<Feature> features,
             IReadOnlyDictionary<int, int>? placeOfEachFeature = null);
+
+        /// <summary>The same decision for Features read without their forecast rows, judged on the forecasts handed in.</summary>
+        HonouredDependencies About(
+            IReadOnlyCollection<Feature> features,
+            IReadOnlyDictionary<int, ItemForecast> forecasts);
     }
 }

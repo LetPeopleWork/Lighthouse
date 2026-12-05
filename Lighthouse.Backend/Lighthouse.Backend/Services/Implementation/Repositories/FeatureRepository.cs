@@ -28,21 +28,6 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             return featureOrdering.Order(GetFeatures().ToList());
         }
 
-        /// <summary>
-        /// A plain update rather than a compare-and-set: a forecast rewritten by another run in the
-        /// meantime is newer still, so reading it as current at this moment is true of it as well.
-        /// </summary>
-        public async Task ConfirmForecastsAsOf(IReadOnlyCollection<int> featureIds, DateTime confirmedAt, CancellationToken cancellationToken)
-        {
-            await Context.Set<WhenForecast>()
-                .Where(forecast => featureIds.Contains(forecast.FeatureId) && forecast.CreationTime < confirmedAt)
-                .ExecuteUpdateAsync(setters => setters.SetProperty(forecast => forecast.CreationTime, confirmedAt), cancellationToken);
-
-            await Context.Set<StartForecast>()
-                .Where(forecast => featureIds.Contains(forecast.FeatureId) && forecast.CreationTime < confirmedAt)
-                .ExecuteUpdateAsync(setters => setters.SetProperty(forecast => forecast.CreationTime, confirmedAt), cancellationToken);
-        }
-
         protected override IQueryable<Feature> GetAllByPredicate(Expression<Func<Feature, bool>> predicate)
         {
             return featureOrdering.Order(GetFeatures().Where(predicate).AsEnumerable()).AsQueryable();
@@ -90,6 +75,18 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 .Include(f => f.DependsOnReferences)
                 .ToList();
 #pragma warning restore S8733
+
+            return featureOrdering.Order(features).ToList();
+        }
+
+        public IReadOnlyList<Feature> FeaturesWorkedOnByWithoutForecasts(IReadOnlyCollection<int> teamIds)
+        {
+            var features = Context.Features
+                .Where(feature => feature.FeatureWork.Any(work => teamIds.Contains(work.TeamId)))
+                .Include(f => f.Portfolios)
+                .Include(f => f.FeatureWork).ThenInclude(rw => rw.Team)
+                .Include(f => f.DependsOnReferences)
+                .ToList();
 
             return featureOrdering.Order(features).ToList();
         }

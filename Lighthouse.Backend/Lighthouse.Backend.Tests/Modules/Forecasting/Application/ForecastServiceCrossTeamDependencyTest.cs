@@ -215,6 +215,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 logger.Object,
                 teamMetricsServiceMock.Object,
                 featureRepositoryMock.Object,
+                new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(featureRepositoryMock.Object),
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                 new WaitsHandedStraightToTheForecast(waits),
                 new ForecastSimulation(new DrawsFromAPinnedStartingNumber(20260824), ForecastSimulationLimits.Default),

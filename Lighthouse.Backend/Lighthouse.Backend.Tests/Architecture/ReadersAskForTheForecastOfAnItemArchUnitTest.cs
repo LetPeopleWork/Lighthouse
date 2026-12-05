@@ -56,7 +56,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "Lighthouse.Backend.Models.Delivery",
             "Lighthouse.Backend.Models.Forecast.DeliveryCompletionForecast",
-            "Lighthouse.Backend.Modules.Forecasting.Application.ForecastService",
             "Lighthouse.Backend.Modules.Forecasting.Application.WriteBack.WriteBackTriggerService",
             "Lighthouse.Backend.Services.Implementation.Repositories.DeliveryRepository",
             "Lighthouse.Backend.Services.Implementation.Repositories.FeatureRepository",

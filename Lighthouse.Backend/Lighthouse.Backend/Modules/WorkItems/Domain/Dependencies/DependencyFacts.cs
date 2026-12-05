@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Forecast;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies
 {
@@ -22,13 +23,30 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies
             IReadOnlyCollection<Feature> features,
             bool hasPremiumLicence,
             IReadOnlyDictionary<int, int>? placeOfEachFeature = null)
+            => About(features, hasPremiumLicence, placeOfEachFeature, feature => feature.CanBeForecast);
+
+        /// <summary>
+        /// The same facts for Features read without their forecast rows: whether each can be forecast is read
+        /// off the forecast handed in, and a Feature with none handed in has nothing forecast.
+        /// </summary>
+        public static DependencyHonourInput About(
+            IReadOnlyCollection<Feature> features,
+            IReadOnlyDictionary<int, ItemForecast> forecasts,
+            bool hasPremiumLicence)
+            => About(features, hasPremiumLicence, null, feature => !(forecasts.GetValueOrDefault(feature.Id) ?? ItemForecast.None(feature.Id)).LeafUnitsWithoutForecast(feature.FeatureWork).Any());
+
+        private static DependencyHonourInput About(
+            IReadOnlyCollection<Feature> features,
+            bool hasPremiumLicence,
+            IReadOnlyDictionary<int, int>? placeOfEachFeature,
+            Func<Feature, bool> canBeForecast)
         {
             var facts = features
                 .Select(feature => new FeatureDependencyFacts(
                     feature.ReferenceId,
                     feature.Portfolios.Select(portfolio => portfolio.Id).ToList(),
                     PlaceOf(feature, placeOfEachFeature),
-                    feature.CanBeForecast,
+                    canBeForecast(feature),
                     feature.DependsOnReferences.Select(reference => reference.ReferenceId).ToList()))
                 .ToList();
 

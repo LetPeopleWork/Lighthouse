@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Dependencies;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
@@ -11,6 +12,6 @@ namespace Lighthouse.Backend.Tests.TestDoubles
     /// </summary>
     public sealed class WaitsHandedStraightToTheForecast(ForecastWaits waits) : IWhatTheForecastWaitsFor
     {
-        public ForecastWaits Of(IReadOnlyCollection<Feature> featuresBeingForecast) => waits;
+        public ForecastWaits Of(IReadOnlyCollection<Feature> featuresBeingForecast, IReadOnlyDictionary<int, ItemForecast> forecasts) => waits;
     }
 }

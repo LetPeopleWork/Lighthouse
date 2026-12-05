@@ -222,6 +222,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 NullLogger<ForecastService>.Instance,
                 teamMetrics.Object,
                 new FeatureRepository(context, FeatureOrderingTestHelper.FollowingTheTracker(), NullLogger<FeatureRepository>.Instance),
+                new Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore(context),
                 new ForecastInputFingerprintStore(context),
                 new NothingWaitsForAnything(),
                 new ForecastSimulation(new CountedDrawStream(RunsInTenThatFinish), FourHundredRunsOnFourCores),

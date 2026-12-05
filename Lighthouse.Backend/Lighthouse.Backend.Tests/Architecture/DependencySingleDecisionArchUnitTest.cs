@@ -927,6 +927,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 Mock.Of<ILogger<ForecastService>>(),
                 teamMetricsService.Object,
                 featureRepository.Object,
+                new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(featureRepository.Object),
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                 new Lighthouse.Backend.Tests.TestDoubles.NothingWaitsForAnything(),
                 new ForecastSimulation(new Lighthouse.Backend.Tests.TestDoubles.DrawsFromAPinnedStartingNumber(TheSeedBothRunsShare), Lighthouse.Backend.Models.Forecast.ForecastSimulationLimits.Default),

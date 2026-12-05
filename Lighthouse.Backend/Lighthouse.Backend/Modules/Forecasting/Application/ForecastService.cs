@@ -14,13 +14,14 @@ using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.Modules.Forecasting.Application
 {
-#pragma warning disable S107 // The run marks the Portfolio's recorded inputs right beside saving its forecasts, so the fingerprint store joins. Every other collaborator is used on its own, and grouping any of them would invent a concept.
+#pragma warning disable S107 // The run marks the Portfolio's recorded inputs right beside saving its forecasts through the forecast store, so both stores join. Every other collaborator is used on its own, and grouping any of them would invent a concept.
     public class ForecastService(
         ILeafCapacityStore leafCapacityStore,
         IRandomNumberService randomNumberService,
         ILogger<ForecastService> logger,
         ITeamMetricsService teamMetricsService,
         IFeatureRepository featureRepository,
+        IItemForecastStore itemForecastStore,
         IForecastInputFingerprintStore fingerprintStore,
         IWhatTheForecastWaitsFor whatTheForecastWaitsFor,
         ForecastSimulation simulation,
@@ -71,11 +72,12 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             logger.LogDebug("Running Monte Carlo Forecast When for Team {TeamName} and {RemainingItems} items (mode {Mode}).", team.Name, remainingItems, mode);
 
             var fakeFeature = new Feature(team, remainingItems);
-            await Simulate(await Gather([fakeFeature], mode, CancellationToken.None), CancellationToken.None);
+            var forecasts = new Dictionary<int, ItemForecast> { [fakeFeature.Id] = ItemForecast.None(fakeFeature.Id) };
+            await Simulate(await Gather([fakeFeature], forecasts, mode, CancellationToken.None), forecasts, CancellationToken.None);
 
             logger.LogDebug("Finished running Monte Carlo Forecast When for Team {TeamName} and {RemainingItems} items.", team.Name, remainingItems);
 
-            return fakeFeature.Forecast;
+            return forecasts[fakeFeature.Id].Completion();
         }
 
         /// <summary>
@@ -102,7 +104,8 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
 
             logger.LogDebug("Features that are being forecasted: {Features}", string.Join(",", features.Select(f => f.Name)));
 
-            var gathered = await Gather(features, ThroughputFilterMode.RespectTeamSetting, cancellationToken);
+            var forecasts = await itemForecastStore.ForecastsToReplace([.. features.Select(feature => feature.Id)], cancellationToken);
+            var gathered = await Gather(features, forecasts, ThroughputFilterMode.RespectTeamSetting, cancellationToken);
             var fresh = FingerprintOf(gathered, instanceDay, portfolio);
             var gatherMs = MillisecondsSince(gatherStart);
 
@@ -113,12 +116,12 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             }
 
             var simulateStart = Stopwatch.GetTimestamp();
-            await Simulate(gathered, cancellationToken);
+            await Simulate(gathered, forecasts, cancellationToken);
             var simulateMs = MillisecondsSince(simulateStart);
 
             var saveStart = Stopwatch.GetTimestamp();
             var runMark = await fingerprintStore.TryMarkRunning(UnitId.ForPortfolio(portfolio.Id), recorded, cancellationToken);
-            await featureRepository.Save();
+            await itemForecastStore.SaveReplaced(cancellationToken);
 
             return new ForecastRunOutcome.Computed(runMark, fresh) { GatherMs = gatherMs, SimulateMs = simulateMs, SaveMs = MillisecondsSince(saveStart) };
         }
@@ -132,7 +135,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         {
             var teamIds = teams.Select(team => team.Id).ToList();
 
-            return featureRepository.FeaturesWorkedOnBy(teamIds).ToList();
+            return featureRepository.FeaturesWorkedOnByWithoutForecasts(teamIds).ToList();
         }
 
         /// <summary>
@@ -155,14 +158,14 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             }
         }
 
-        private async Task<GatheredInputs> Gather(List<Feature> features, ThroughputFilterMode mode, CancellationToken cancellationToken)
+        private async Task<GatheredInputs> Gather(List<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts, ThroughputFilterMode mode, CancellationToken cancellationToken)
         {
             var (throughputByTeam, chipStatusByTeam, featureWipByTeam) = await InitializeThroughputPerTeam(features, mode, cancellationToken);
 
-            return new GatheredInputs(features, throughputByTeam, chipStatusByTeam, featureWipByTeam, whatTheForecastWaitsFor.Of(features));
+            return new GatheredInputs(features, throughputByTeam, chipStatusByTeam, featureWipByTeam, whatTheForecastWaitsFor.Of(features, forecasts));
         }
 
-        private async Task Simulate(GatheredInputs gathered, CancellationToken cancellationToken)
+        private async Task Simulate(GatheredInputs gathered, IReadOnlyDictionary<int, ItemForecast> forecasts, CancellationToken cancellationToken)
         {
             var simulationResults = InitializeSimulationResults(gathered.Features);
             var draws = drawStreamFactory.ForOneRun();
@@ -175,7 +178,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
                 TaskCreationOptions.DenyChildAttach,
                 TaskScheduler.Current);
 
-            UpdateFeatureForecasts(gathered.Features, simulationResults, gathered.ChipStatusByTeam, startForecasts, CreationInstant());
+            UpdateFeatureForecasts(gathered.Features, forecasts, simulationResults, gathered.ChipStatusByTeam, startForecasts, CreationInstant());
         }
 
         private sealed record GatheredInputs(
@@ -388,6 +391,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
 
         private static void UpdateFeatureForecasts(
             IEnumerable<Feature> features,
+            IReadOnlyDictionary<int, ItemForecast> forecasts,
             List<SimulationResult> simulationResults,
             Dictionary<int, ForecastThroughputStatus> chipStatusByTeam,
             Dictionary<Feature, List<StartForecast>> startForecasts,
@@ -395,10 +399,12 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         {
             foreach (var feature in features)
             {
+                var forecast = forecasts[feature.Id];
+
                 // Every Feature being forecast has its start distributions rewritten, including the ones
                 // the run admitted no row for. Left alone they would go on reporting the last run that
                 // did have them, which is a date from a world that no longer exists.
-                feature.SetStartForecasts(startForecasts.TryGetValue(feature, out var ofThisFeature) ? ofThisFeature : []);
+                forecast.ReplaceStarts(startForecasts.TryGetValue(feature, out var ofThisFeature) ? ofThisFeature : []);
 
                 var simulationResultsForFeature = simulationResults
                     .Where(x => x.Feature == feature).ToList();
@@ -411,7 +417,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
                 }
 
                 var featureForecasts = simulationResultsForFeature.Select(r => CreateWhenForecastForSimulationResult(r, chipStatusByTeam, creationTime));
-                feature.SetFeatureForecasts(featureForecasts);
+                forecast.ReplaceCompletion(featureForecasts);
             }
         }
 

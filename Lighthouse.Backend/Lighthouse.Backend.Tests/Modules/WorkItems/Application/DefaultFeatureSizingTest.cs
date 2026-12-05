@@ -246,6 +246,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     Mock.Of<ILogger<ForecastService>>(),
                     teamMetrics.Object,
                     featureRepository.Object,
+                    new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(featureRepository.Object),
                     Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                     new NothingWaitsForAnything(),
                     new ForecastSimulation(new DrawsTheSameNumberEveryTime(), new ForecastSimulationLimits(50, ForecastSimulationLimits.Default.MostDaysOneSimulatedRunMayCover)),

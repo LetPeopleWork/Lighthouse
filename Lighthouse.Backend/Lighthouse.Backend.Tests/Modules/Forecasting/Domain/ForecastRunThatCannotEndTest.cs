@@ -169,6 +169,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
                 logger.Object,
                 teamMetricsServiceMock.Object,
                 featureRepositoryMock.Object,
+                new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(featureRepositoryMock.Object),
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                 new NothingWaitsForAnything(),
                 new ForecastSimulation(

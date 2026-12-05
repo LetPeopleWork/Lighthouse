@@ -90,6 +90,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 Mock.Of<ILogger<ForecastService>>(),
                 teamMetricsServiceMock.Object,
                 Mock.Of<IFeatureRepository>(),
+                Mock.Of<Lighthouse.Backend.Modules.Forecasting.Application.IItemForecastStore>(),
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
                 new NothingWaitsForAnything(),
                 new ForecastSimulation(round, limits),

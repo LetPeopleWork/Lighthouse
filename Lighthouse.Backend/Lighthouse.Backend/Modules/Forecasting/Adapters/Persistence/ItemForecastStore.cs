@@ -9,6 +9,8 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
     /// <summary>Owns the completion rows and start rows of every item, and reads and writes them by the item's id.</summary>
     public sealed class ItemForecastStore(LighthouseAppContext context) : IItemForecastReader, IItemForecastStore
     {
+        private readonly List<RowsBeingReplaced> beingReplaced = [];
+
         public async Task<IReadOnlyDictionary<int, ItemForecast>> ForecastsOf(IReadOnlyCollection<int> itemIds, ForecastParts parts)
         {
             if (itemIds.Count == 0)
@@ -33,6 +35,68 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
             await context.Set<StartForecast>()
                 .Where(forecast => itemIds.Contains(forecast.FeatureId) && forecast.CreationTime < confirmedAt)
                 .ExecuteUpdateAsync(setters => setters.SetProperty(forecast => forecast.CreationTime, confirmedAt), cancellationToken);
+        }
+
+        // Loaded without their histograms, as the round always loaded them: a dropped row takes its
+        // histogram with it through the database's cascade.
+        public async Task<IReadOnlyDictionary<int, ItemForecast>> ForecastsToReplace(IReadOnlyCollection<int> itemIds, CancellationToken cancellationToken)
+        {
+            if (itemIds.Count == 0)
+            {
+                return new Dictionary<int, ItemForecast>();
+            }
+
+            var completionRows = (await context.Set<WhenForecast>().AsTracking().Where(row => itemIds.Contains(row.FeatureId)).ToListAsync(cancellationToken)).ToLookup(row => row.FeatureId);
+            var startRows = (await context.Set<StartForecast>().AsTracking().Where(row => itemIds.Contains(row.FeatureId)).ToListAsync(cancellationToken)).ToLookup(row => row.FeatureId);
+
+            var forecasts = new Dictionary<int, ItemForecast>();
+
+            foreach (var id in itemIds.Distinct())
+            {
+                var rows = new RowsBeingReplaced([.. completionRows[id]], [.. startRows[id]]);
+                beingReplaced.Add(rows);
+                forecasts[id] = new ItemForecast(id, rows.Completion, rows.Starts);
+            }
+
+            return forecasts;
+        }
+
+        public async Task SaveReplaced(CancellationToken cancellationToken)
+        {
+            foreach (var rows in beingReplaced)
+            {
+                rows.HandTheChangesTo(context);
+            }
+
+            beingReplaced.Clear();
+            await context.SaveChangesAsync(cancellationToken);
+        }
+
+        /// <summary>
+        /// The lists an ItemForecast was built over, beside the rows they held when they were read, so the
+        /// rows a replacement dropped are deleted and the ones it added are inserted.
+        /// </summary>
+        private sealed class RowsBeingReplaced(List<WhenForecast> completion, List<StartForecast> starts)
+        {
+            private readonly List<WhenForecast> storedCompletion = [.. completion];
+
+            private readonly List<StartForecast> storedStarts = [.. starts];
+
+            public List<WhenForecast> Completion { get; } = completion;
+
+            public List<StartForecast> Starts { get; } = starts;
+
+            public void HandTheChangesTo(LighthouseAppContext context)
+            {
+                HandTheChangesTo(context, storedCompletion, Completion);
+                HandTheChangesTo(context, storedStarts, Starts);
+            }
+
+            private static void HandTheChangesTo<TRow>(LighthouseAppContext context, List<TRow> stored, List<TRow> current) where TRow : class
+            {
+                context.RemoveRange(stored.Where(row => !current.Exists(kept => ReferenceEquals(kept, row))));
+                context.AddRange(current.Where(row => !stored.Exists(held => ReferenceEquals(held, row))));
+            }
         }
 
         private static bool WithHistograms(ForecastParts parts)
