@@ -84,7 +84,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task GetByPortfolio_WithForecastedFeatures_ReturnsDeliveriesWithLikelihood()
+        public void GetByPortfolio_WithForecastedFeatures_ReturnsDeliveriesWithLikelihood()
         {
             // Arrange
             const int portfolioId = 1;
@@ -126,7 +126,7 @@ namespace Lighthouse.Backend.Tests.API
             var controller = CreateSubject();
 
             // Act
-            var result = await controller.GetByPortfolio(portfolioId);
+            var result = controller.GetByPortfolio(portfolioId);
 
             // Assert
             Assert.That(result, Is.InstanceOf<OkObjectResult>());
@@ -358,7 +358,7 @@ namespace Lighthouse.Backend.Tests.API
                 deliveryMetricSnapshotRepositoryMock.Object,
                 new DeliveryMetricValuesProjector(blackoutPeriodServiceMock.Object),
                 clock,
-                deliverySourceResolverMock.Object, new ForecastsCarriedByTheFeatures());
+                deliverySourceResolverMock.Object);
         }
 
         [Test]
@@ -470,7 +470,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task GetByPortfolio_WithFeaturesAndWork_ReturnsDeliveriesWithProgressAndFeatures()
+        public void GetByPortfolio_WithFeaturesAndWork_ReturnsDeliveriesWithProgressAndFeatures()
         {
             // Arrange
             const int portfolioId = 1;
@@ -516,7 +516,7 @@ namespace Lighthouse.Backend.Tests.API
             var controller = CreateSubject();
 
             // Act
-            var result = await controller.GetByPortfolio(portfolioId);
+            var result = controller.GetByPortfolio(portfolioId);
 
             // Assert
             Assert.That(result, Is.InstanceOf<OkObjectResult>());
@@ -545,7 +545,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task GetByPortfolio_WithRecordedSnapshots_ReturnsMetricSnapshotCountPerDelivery()
+        public void GetByPortfolio_WithRecordedSnapshots_ReturnsMetricSnapshotCountPerDelivery()
         {
             const int portfolioId = 1;
             var deliveryWithout = new Delivery("No Snapshots", TestToday.FrozenNow.UtcDateTime.AddDays(30), portfolioId) { Id = 10 };
@@ -559,7 +559,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var controller = CreateSubject();
 
-            var result = await controller.GetByPortfolio(portfolioId);
+            var result = controller.GetByPortfolio(portfolioId);
 
             var okResult = result as OkObjectResult;
             var deliveries = (okResult!.Value as PortfolioDeliveriesDto)!.Active;
@@ -572,7 +572,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task GetByPortfolio_ValidPortfolioId_ReturnsDeliveries()
+        public void GetByPortfolio_ValidPortfolioId_ReturnsDeliveries()
         {
             // Arrange
             const int portfolioId = 1;
@@ -588,7 +588,7 @@ namespace Lighthouse.Backend.Tests.API
             var controller = CreateSubject();
 
             // Act
-            var result = await controller.GetByPortfolio(portfolioId);
+            var result = controller.GetByPortfolio(portfolioId);
 
             // Assert
             Assert.That(result, Is.InstanceOf<OkObjectResult>());
@@ -604,7 +604,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task GetByPortfolio_ValidPortfolioId_ReturnsInCorrectOrder()
+        public void GetByPortfolio_ValidPortfolioId_ReturnsInCorrectOrder()
         {
             // Arrange
             const int portfolioId = 1;
@@ -620,7 +620,7 @@ namespace Lighthouse.Backend.Tests.API
             var controller = CreateSubject();
 
             // Act
-            var result = await controller.GetByPortfolio(portfolioId);
+            var result = controller.GetByPortfolio(portfolioId);
 
             // Assert
             Assert.That(result, Is.InstanceOf<OkObjectResult>());

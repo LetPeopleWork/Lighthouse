@@ -1,4 +1,3 @@
-using Lighthouse.Backend.Tests.TestDoubles;
 using System.Security.Claims;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
@@ -333,7 +332,7 @@ namespace Lighthouse.Backend.Tests.API
                 deliveryMetricSnapshotRepositoryMock.Object,
                 new DeliveryMetricValuesProjector(blackoutPeriodServiceMock.Object),
                 TestToday.Clock,
-                Mock.Of<IDeliverySourceResolver>(), new ForecastsCarriedByTheFeatures());
+                Mock.Of<IDeliverySourceResolver>());
         }
     }
 }

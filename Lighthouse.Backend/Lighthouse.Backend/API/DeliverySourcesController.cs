@@ -1,5 +1,4 @@
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
-using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -26,8 +25,7 @@ namespace Lighthouse.Backend.API
         IDeliverySourceResolver deliverySourceResolver,
         IBlackoutPeriodService blackoutPeriodService,
         IBlockedItemService blockedItemService,
-        ILighthouseClock clock,
-        IItemForecastReader itemForecasts)
+        ILighthouseClock clock)
         : ControllerBase
     {
         [HttpGet]
@@ -127,7 +125,7 @@ namespace Lighthouse.Backend.API
             // this screen exists to explain into an error the client can only render as a failure.
             return preview.Resolution switch
             {
-                DeliverySourceResolution.Resolved resolved => Ok(await PreviewOf(resolved.Snapshot, preview)),
+                DeliverySourceResolution.Resolved resolved => Ok(PreviewOf(resolved.Snapshot, preview)),
                 DeliverySourceResolution.NoDate noDate => BadRequest($"'{noDate.Name}' carries no date, so there is no date to preview"),
                 DeliverySourceResolution.NotFound => NotFound($"The delivery source '{request.SourceReference}' no longer exists"),
                 _ => CouldNotBeAsked(request.SourceReference),
@@ -141,10 +139,10 @@ namespace Lighthouse.Backend.API
                 $"The delivery source '{sourceReference}' could not be read right now");
         }
 
-        private async Task<DeliverySourcePreviewDto> PreviewOf(DeliverySourceSnapshot snapshot, PortfolioSourcePreview preview)
+        private DeliverySourcePreviewDto PreviewOf(DeliverySourceSnapshot snapshot, PortfolioSourcePreview preview)
         {
             return new DeliverySourcePreviewDto(
-                snapshot.Name, snapshot.Date, await FeaturesComingAlong(preview.TrackedFeatures), EmptyReasonFor(preview));
+                snapshot.Name, snapshot.Date, FeaturesComingAlong(preview.TrackedFeatures), EmptyReasonFor(preview));
         }
 
         private static DeliverySourcePreviewEmptyReason EmptyReasonFor(PortfolioSourcePreview preview)
@@ -159,9 +157,9 @@ namespace Lighthouse.Backend.API
                 : DeliverySourcePreviewEmptyReason.TaggedWorkNotTrackedByThisPortfolio;
         }
 
-        private async Task<List<FeatureDto>> FeaturesComingAlong(IReadOnlyList<Feature> features)
+        private List<FeatureDto> FeaturesComingAlong(IReadOnlyList<Feature> features)
         {
-            var forecasts = await itemForecasts.ForecastsOf([.. features.Select(feature => feature.Id)], ForecastParts.CompletionAndStarts);
+            var forecasts = Delivery.ItemForecastsOf(features);
             var forecastWindowStart = clock.TodayAsUtcMidnight;
             var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
                 forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));

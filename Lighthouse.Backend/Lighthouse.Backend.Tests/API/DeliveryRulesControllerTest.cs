@@ -1,4 +1,3 @@
-using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
@@ -35,7 +34,7 @@ namespace Lighthouse.Backend.Tests.API
                 deliveryRuleServiceMock.Object,
                 blackoutPeriodServiceMock.Object,
                 Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IBlockedItemService>(),
-                TestToday.Clock, new ForecastsCarriedByTheFeatures());
+                TestToday.Clock);
         }
 
         [Test]
@@ -71,28 +70,28 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task Validate_PortfolioNotFound_ReturnsNotFound()
+        public void Validate_PortfolioNotFound_ReturnsNotFound()
         {
-            unitReaderMock.Setup(r => r.FindPortfolioWithoutForecasts(1)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(r => r.FindPortfolio(1)).Returns((Portfolio?)null);
             var request = new ValidateDeliveryRulesRequest { Rules = [] };
 
-            var result = await subject.Validate(1, request);
+            var result = subject.Validate(1, request);
 
             Assert.That(result, Is.TypeOf<NotFoundObjectResult>());
         }
 
         [Test]
-        public async Task Validate_InvalidRules_ReturnsBadRequest()
+        public void Validate_InvalidRules_ReturnsBadRequest()
         {
             var portfolio = CreateTestPortfolio();
-            unitReaderMock.Setup(r => r.FindPortfolioWithoutForecasts(1)).Returns(portfolio);
+            unitReaderMock.Setup(r => r.FindPortfolio(1)).Returns(portfolio);
             
             deliveryRuleServiceMock
                 .Setup(s => s.GetMatchingFeaturesForRuleset(It.IsAny<WorkItemRuleSet>(), It.IsAny<IEnumerable<Feature>>()))
                 .Returns([]);
 
             var request = new ValidateDeliveryRulesRequest { Rules = [] };
-            var result = await subject.Validate(1, request);
+            var result = subject.Validate(1, request);
             
             using (Assert.EnterMultipleScope())
             {
@@ -106,13 +105,13 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task Validate_ValidRules_ReturnsMatchingFeatures()
+        public void Validate_ValidRules_ReturnsMatchingFeatures()
         {
             var portfolio = CreateTestPortfolio();
             var feature = CreateTestFeature();
             portfolio.Features.Add(feature);
             
-            unitReaderMock.Setup(r => r.FindPortfolioWithoutForecasts(1)).Returns(portfolio);
+            unitReaderMock.Setup(r => r.FindPortfolio(1)).Returns(portfolio);
             
             deliveryRuleServiceMock
                 .Setup(s => s.GetMatchingFeaturesForRuleset(It.IsAny<WorkItemRuleSet>(), It.IsAny<IEnumerable<Feature>>()))
@@ -122,7 +121,7 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Rules = [new WorkItemRuleCondition { FieldKey = "feature.type", Operator = "equals", Value = "Feature" }]
             };
-            var result = await subject.Validate(1, request);
+            var result = subject.Validate(1, request);
 
             using (Assert.EnterMultipleScope())
             {

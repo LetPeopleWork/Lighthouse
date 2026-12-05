@@ -1,5 +1,4 @@
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
-using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -24,8 +23,7 @@ namespace Lighthouse.Backend.API
         IDeliveryRuleService deliveryRuleService,
         IBlackoutPeriodService blackoutPeriodService,
         IBlockedItemService blockedItemService,
-        ILighthouseClock clock,
-        IItemForecastReader itemForecasts)
+        ILighthouseClock clock)
         : ControllerBase
     {
         [HttpGet("schema")]
@@ -51,9 +49,9 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType<List<FeatureDto>>(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> Validate(int portfolioId, [FromBody] ValidateDeliveryRulesRequest request)
+        public IActionResult Validate(int portfolioId, [FromBody] ValidateDeliveryRulesRequest request)
         {
-            var portfolio = units.FindPortfolioWithoutForecasts(portfolioId);
+            var portfolio = units.FindPortfolio(portfolioId);
             if (portfolio == null)
             {
                 return NotFound($"Portfolio with ID {portfolioId} not found");
@@ -61,7 +59,7 @@ namespace Lighthouse.Backend.API
 
             var ruleSet = ConvertToRuleSet(request);
             var result = deliveryRuleService.GetMatchingFeaturesForRuleset(ruleSet, portfolio.Features).ToList();
-            var forecasts = await itemForecasts.ForecastsOf([.. result.Select(feature => feature.Id)], ForecastParts.CompletionAndStarts);
+            var forecasts = Delivery.ItemForecastsOf(result);
             var forecastWindowStart = clock.TodayAsUtcMidnight;
             var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
                 forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));

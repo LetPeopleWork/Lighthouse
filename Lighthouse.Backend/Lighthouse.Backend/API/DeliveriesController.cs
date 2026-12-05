@@ -1,5 +1,4 @@
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
-using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.DTO.Archived;
 using Lighthouse.Backend.Models;
@@ -31,15 +30,14 @@ namespace Lighthouse.Backend.API
         IDeliveryMetricSnapshotRepository deliveryMetricSnapshotRepository,
         DeliveryMetricValuesProjector deliveryMetricValuesProjector,
         ILighthouseClock clock,
-        IDeliverySourceResolver deliverySourceResolver,
-        IItemForecastReader itemForecasts)
+        IDeliverySourceResolver deliverySourceResolver)
 #pragma warning restore S107
         : ControllerBase
     {
         [HttpGet("portfolio/{portfolioId:int}")]
         [RbacGuard(RbacGuardRequirement.PortfolioRead, ScopeIdRouteKey = "portfolioId")]
         [ProducesResponseType<PortfolioDeliveriesDto>(StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetByPortfolio(int portfolioId)
+        public IActionResult GetByPortfolio(int portfolioId)
         {
             var deliveries = deliveryRepository.GetByPortfolioAsync(portfolioId).ToList();
             var active = deliveries.Where(delivery => delivery.ArchivedOn == null).ToList();
@@ -47,7 +45,7 @@ namespace Lighthouse.Backend.API
 
             return Ok(new PortfolioDeliveriesDto
             {
-                Active = await ActiveRows(active),
+                Active = ActiveRows(active),
                 Archived = ArchivedRows(archived),
             });
         }
@@ -58,12 +56,11 @@ namespace Lighthouse.Backend.API
         /// and the day's recorded history read against two different sets of non-working days for a
         /// Delivery nobody touched.
         /// </summary>
-        private async Task<List<DeliveryWithLikelihoodDto>> ActiveRows(List<Delivery> deliveries)
+        private List<DeliveryWithLikelihoodDto> ActiveRows(List<Delivery> deliveries)
         {
             var blackoutPeriods = deliveryMetricValuesProjector.BlackoutPeriodsFor(deliveries, clock.Today);
-            var forecasts = await itemForecasts.ForecastsOf([.. deliveries.SelectMany(delivery => delivery.Features).Select(feature => feature.Id).Distinct()], ForecastParts.Completion);
             var deliveryDtos = deliveries
-                .Select(delivery => DeliveryWithLikelihoodDto.FromDelivery(delivery, forecasts, clock.Today, blackoutPeriods))
+                .Select(delivery => DeliveryWithLikelihoodDto.FromDelivery(delivery, delivery.ItemForecastsOfItsFeatures(), clock.Today, blackoutPeriods))
                 .ToList();
 
             var snapshotCounts = deliveryMetricSnapshotRepository.GetSnapshotCountsByDelivery(deliveryDtos.Select(d => d.Id));

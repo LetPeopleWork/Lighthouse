@@ -66,6 +66,19 @@ namespace Lighthouse.Backend.Models
         /// </summary>
         public IEnumerable<WhenForecast> CompletionForecastsOfItsFeatures() => features.Select(feature => feature.Forecast);
 
+        /// <summary>
+        /// What the simulation said about each Feature, from the rows this Delivery was read with, keyed by the Feature's id.
+        /// Temporary: the Delivery's own figures still read those rows, so the readers cannot ask the forecast port for them
+        /// until the Delivery is handed the forecasts instead.
+        /// </summary>
+        public IReadOnlyDictionary<int, ItemForecast> ItemForecastsOfItsFeatures() => ItemForecastsOf(features);
+
+        /// <summary>The same for any Features that were read with their forecast rows. Temporary, for the same reason.</summary>
+        public static IReadOnlyDictionary<int, ItemForecast> ItemForecastsOf(IEnumerable<Feature> loaded)
+            => loaded.GroupBy(feature => feature.Id).ToDictionary(
+                group => group.Key,
+                group => new ItemForecast(group.Key, group.First().Forecasts, group.First().StartForecasts));
+
         // Named here rather than at each reader, so what an archived Delivery says about a team it
         // was waiting on is the same sentence a live one says.
         [NotMapped]
