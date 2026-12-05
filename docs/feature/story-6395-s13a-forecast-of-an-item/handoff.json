@@ -3,7 +3,8 @@
 "B": 1,
 "C": 1,
 "D": 9,
-"F": 180,
+"E": 6,
+"F": 192,
 "K": 3,
 "L": 4,
 "P": 3,
@@ -2599,6 +2600,58 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F182",
+"promises": [
+"P1"
+],
+"text": "F181"
+},
+{
+"id": "E2",
+"lacuna": "F184",
+"promises": [
+"P1"
+],
+"text": "F183"
+},
+{
+"id": "E3",
+"lacuna": "F186",
+"promises": [
+"P2"
+],
+"text": "F185"
+},
+{
+"id": "E4",
+"lacuna": "F188",
+"promises": [
+"P2"
+],
+"text": "F187"
+},
+{
+"id": "E5",
+"lacuna": "F190",
+"promises": [
+"P2"
+],
+"text": "F189"
+},
+{
+"id": "E6",
+"lacuna": "F192",
+"promises": [
+"P3"
+],
+"text": "F191"
+}
+]
+},
 "facts": {
 "F1": "Story #6395 S13 feature A: the forecast of an item becomes its own Forecasting aggregate, ItemForecast, read and written through Forecasting's ports; Feature loses its forecast navigations and members, per the DESIGN record docs/feature/story-6395-s13-aggregate-boundaries-in-persistence/feature-delta.md (nwdes feature A, rows A1-A5).",
 "F10": "The forecast reader and store ports and the ItemForecastStore adapter exist beside the navigation, and for each ForecastParts choice the port returns exactly the rows the old include returned",
@@ -2691,7 +2744,19 @@
 "F179": "S5 removes members and navigations from files that each hold one type (Feature.cs, WhenForecast.cs, StartForecast.cs, LighthouseAppContext.cs, the three repositories); nothing moves or splits. The arrange edits are test-only.",
 "F18": "Readers: FeatureDto, FeatureListDto, DeliveryWithLikelihoodDto take the ItemForecast as a constructor argument; FeatureForecastWindow.EndFor takes ItemForecasts; the 7 controllers (DeliveryRules, DeliverySources, Features, Forecast, PortfolioMetrics, TeamFeatureSizeMetrics, TeamMetrics) ask the port once per request, batched. Delivery, DeliveryCompletionForecast and DeliveryMetricValuesProjector receive IReadOnlyDictionary<int, ItemForecast>. WriteBackTriggerService asks the port; ForecastService's manual answer builds an ItemForecast in memory. Readers that load forecasts today and use none (Flow metrics, the refresh via FeatureWithReferenceId) do not call the port.",
 "F180": "Feature names no forecast type; forecast rows hold no navigation to Feature or Team; lists empty, compared both ways; second ratchet list shrinks to [ItemForecastStore]",
+"F181": "A user who inspects an item's forecast data through the product's public surfaces sees it served by Forecasting alone: no Feature or Team type appears in the forecast's public shape, and a forecast row cannot be traced to a Feature or Team link.",
+"F182": "An oracle on structure sees what is declared, not whether a user-reachable path still reaches forecast rows through the Feature; a user cannot see ports or navigation, so only public shapes and behaviours count.",
+"F183": "Every way to read or save an item's completion rows, start rows and simulation histograms works through the forecast reader and store; a forecast saved for an item is read back complete (completion, start, histograms) with no other path needed.",
+"F184": "Reader and store tests may check one row kind or one reader shape; they do not show that every row kind and every reader shape round-trips, nor that no side path is still used.",
+"F185": "For the same data, every forecast reader shape returns the same forecast rows, likelihoods, dates and API responses as before the change.",
+"F186": "A before/after comparison on chosen fixtures cannot see data shapes not in the fixtures (items with only start rows, no histogram, archived or multi-team items).",
+"F187": "A forecast round saves its results in one transaction, and a user or subscriber sees PortfolioForecastsUpdated then ForecastRoundFinished, in that order, at the same point as before; a failed round leaves no partial forecast rows.",
+"F188": "Event-order and atomicity checks on a happy-path round do not show the failure path, nor that no event fires before the save is committed.",
+"F189": "Deleting a Feature or Team still removes its forecast rows as before (foreign keys and cascades unchanged), and stored snapshot values read back exactly as they were saved.",
 "F19": "Navigations removed in feature A: Feature.Forecasts, Feature.StartForecasts, WhenForecast.Feature, StartForecast.Feature, WhenForecast.Team, StartForecast.Team. Each is re-mapped navigation-less (HasOne<T>().WithMany().HasForeignKey) with the same column, constraint and delete behaviour. Left for S13 feature B: FeatureWork.Team, Feature.Teams, Portfolio.Features. Left for S10: the other navigations.",
+"F190": "Once navigations are gone, a cascade can silently vanish and tests that only read forecasts do not notice; snapshot equality needs data saved before the change.",
+"F191": "Opening a Feature on the refresh path, and opening a Portfolio, loads no forecast rows; a screen or API call that needs forecasts still gets them by asking the forecast reader.",
+"F192": "Absence of a load is hard to observe from outside; the oracle may see only that results are right, not that forecast rows stayed unread, and may miss a reader that now gets empty forecasts.",
 "F2": "Loading a Feature on the refresh path no longer drags its forecast rows in, and the forecast round owns its rows alone, so refresh and forecast round stop sharing a conflict surface and the seam for referring to items by id exists.",
 "F20": "Schema: expected none. NoPendingModelChangesTest decides in slice S5: no pending change means no migration; otherwise one empty-Up/Down migration through Create-Migration.ps1 (expand-only). InMemory cascades only tracked rows, so a test relying on the database cascade runs on relational SQLite. Test arrange edits seed forecasts through one builder helper keyed by item id; assertions and expected values never change.",
 "F21": "Claim-to-checker. C1 (NoRefreshConflict) and C2 (NoOrphanRows): Quint model docs/feature/story-6395-s13-aggregate-boundaries-in-persistence/design/refresh-forecast-writes.qnt, run by this design (quint verify NoError; mutant NAV_LOADED=true violates), DESIGN Pass, runtime DesignedNotBuilt; refinement by executable projections in the default suite on relational SQLite. C3 (reads byte-identical per ForecastParts): no model (no shared state, protocol or concurrency; the risk is EF query translation), checked by the S2 shape tests on the real provider. C4 (snapshot values unchanged): no model (no new snapshot writer), checked by a read-back test. TLA+ and Agda: not needed, no temporal or proof claim. Liveness: not applicable, no retry or scheduling step changes.",
