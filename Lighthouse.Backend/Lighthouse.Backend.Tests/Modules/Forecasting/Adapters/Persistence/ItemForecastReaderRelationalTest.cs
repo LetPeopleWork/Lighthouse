@@ -268,7 +268,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
         private static string RowOf(ForecastBase? row)
             => row is null
                 ? "none"
-                : $"{row.TotalTrials} runs [{string.Join(",", row.SimulationResult.Select(day => $"{day.Key}:{day.Value}"))}]";
+                : $"{row.TotalTrials} runs made {row.CreationTime:O} [{string.Join(",", row.SimulationResult.Select(day => $"{day.Key}:{day.Value}"))}]";
 
         private async Task SeedFourItemsInOnePortfolio()
         {
@@ -316,14 +316,14 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
 
         private static WhenForecast ACompletion(Team team, int runs, Dictionary<int, int> histogram)
         {
-            var row = new WhenForecast { Team = team, TotalTrials = runs, CreationTime = WhenItWasSimulated };
+            var row = new WhenForecast { Team = team, TotalTrials = runs, CreationTime = WhenItWasSimulated.AddHours(histogram.Keys.Min()) };
             row.SimulationResults.AddRange(histogram.Select(day => new IndividualSimulationResult { Key = day.Key, Value = day.Value }));
 
             return row;
         }
 
         private static StartForecast AStart(Team? team, int runs, Dictionary<int, int> histogram)
-            => new(histogram, team, runs, WhenItWasSimulated);
+            => new(histogram, team, runs, WhenItWasSimulated.AddHours(histogram.Keys.Min()));
 
         private static WorkTrackingSystemConnection AConnection(string owner)
             => new() { Name = $"{owner} Connection", WorkTrackingSystem = WorkTrackingSystems.Jira, AuthenticationMethodKey = "pat" };
