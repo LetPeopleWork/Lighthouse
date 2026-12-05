@@ -29,20 +29,20 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
 
         /// <summary>
         /// The Features holding these reference ids and no others, in forecast order, each read whole as
-        /// <see cref="IRepository{T}.GetAll"/> reads it. One database statement however many ids are asked
+        /// <see cref="GetAll"/> reads it. One database statement however many ids are asked
         /// for; an id nothing holds simply has no Feature in the answer.
         /// </summary>
         IReadOnlyList<Feature> FeaturesWithReferenceIds(IReadOnlyCollection<string> referenceIds);
 
         /// <summary>
         /// The Features holding these ids and no others, in forecast order, each read whole as
-        /// <see cref="IRepository{T}.GetAll"/> reads it and tracked. An id nothing holds simply has no Feature
+        /// <see cref="GetAll"/> reads it and tracked. An id nothing holds simply has no Feature
         /// in the answer.
         /// </summary>
         IReadOnlyList<Feature> FeaturesWithIds(IReadOnlyCollection<int> featureIds);
 
         /// <summary>
-        /// The one Feature holding this reference id, read whole as <see cref="IRepository{T}.GetAll"/> reads it
+        /// The one Feature holding this reference id, read whole as <see cref="GetAll"/> reads it
         /// and tracked, or null when none does. Two Features holding it throw, as a lookup of one must.
         /// </summary>
         Feature? FeatureWithReferenceId(string referenceId);
@@ -58,38 +58,38 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
 
         /// <summary>
         /// The Features in which this Team has at least one work item, leaving out those still on the
-        /// default size, in forecast order, each read whole as <see cref="IRepository{T}.GetAll"/> reads it
+        /// default size, in forecast order, each read whole as <see cref="GetAll"/> reads it
         /// and tracked. With <paramref name="onlyIn"/> set, only the Features in that state category.
         /// </summary>
         IReadOnlyList<Feature> FeaturesWithRealWorkForTeam(int teamId, StateCategories? onlyIn);
 
         /// <summary>
         /// The Done Features of this Portfolio, in forecast order, each read whole as
-        /// <see cref="IRepository{T}.GetAll"/> reads it and tracked.
+        /// <see cref="GetAll"/> reads it and tracked.
         /// </summary>
         IReadOnlyList<Feature> DoneFeaturesOfPortfolio(int portfolioId);
 
         /// <summary>
         /// The Doing or Done Features of this Portfolio, in forecast order, each read whole as
-        /// <see cref="IRepository{T}.GetAll"/> reads it and tracked.
+        /// <see cref="GetAll"/> reads it and tracked.
         /// </summary>
         IReadOnlyList<Feature> DoingOrDoneFeaturesOfPortfolio(int portfolioId);
 
         /// <summary>
         /// The To Do or Doing Features of this Portfolio, in forecast order, each read whole as
-        /// <see cref="IRepository{T}.GetAll"/> reads it and tracked.
+        /// <see cref="GetAll"/> reads it and tracked.
         /// </summary>
         IReadOnlyList<Feature> ToDoOrDoingFeaturesOfPortfolio(int portfolioId);
 
         /// <summary>
         /// The Features of this Portfolio in any of the To Do, Doing or Done categories, in forecast order,
-        /// each read whole as <see cref="IRepository{T}.GetAll"/> reads it and tracked.
+        /// each read whole as <see cref="GetAll"/> reads it and tracked.
         /// </summary>
         IReadOnlyList<Feature> ToDoDoingOrDoneFeaturesOfPortfolio(int portfolioId);
 
         /// <summary>
         /// Every Feature of this Portfolio, in forecast order, each read whole as
-        /// <see cref="IRepository{T}.GetAll"/> reads it and tracked. Unlike the list read of the same
+        /// <see cref="GetAll"/> reads it and tracked. Unlike the list read of the same
         /// Portfolio, it carries every start forecast and the change tracker sees it.
         /// </summary>
         IReadOnlyList<Feature> EveryFeatureOfPortfolio(int portfolioId);
