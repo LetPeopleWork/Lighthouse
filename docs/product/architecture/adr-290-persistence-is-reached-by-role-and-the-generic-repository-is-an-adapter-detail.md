@@ -57,9 +57,11 @@ calls through the other two.
   depends on generic `IRepository<T>`" holds as "outside the repository classes, the persistence adapters and the composition root".
 - **Positive**: the text-search half of that first guard (the list of files that call `GetAllByPredicate`) retires; the compiler replaces it.
 - **Negative**: named reads multiply on the repositories (about a dozen); each needs an adapter test with an independent oracle.
-- **Negative**: Moq cannot proxy an `internal` interface without `InternalsVisibleTo DynamicProxyGenAssembly2`; one csproj line, untested at
-  design time (the feature record names this as a risk, with a stated fallback: keep the interface public and keep only the architecture test as the law).
-- **Negative**: hundreds of test files are re-wired by the compiler, mechanically.
+- **Negative**: Moq cannot proxy an `internal` interface without `InternalsVisibleTo DynamicProxyGenAssembly2`; one csproj line. It was
+  untested at design time and was proved before the last slice was built: with the interface `internal` and that line added, the
+  mocks of `IRepository<T>` still pass, so the fallback (keep the interface public, the architecture test as the only law) was not needed.
+- **Negative**: hundreds of test files were expected to need re-wiring by the compiler; in the end about thirty did (outside the architecture tests), because tests reach
+  the internal interface through `InternalsVisibleTo`.
 - **Reuse verdict**: `RepositoryBase<T>` and the repositories **EXTEND** (named reads, `protected`); the role ports **EXTEND** (declare members);
   `IRepository<T>` **EXTEND** (narrow, then `internal`); `IUnitReader` **EXTEND** (two count members, a consumer's need); no new component.
 - Cross-refs: ADR-163, ADR-268, ADR-270 (module lists that name `IRepository`1` shrink), ADR-289.
