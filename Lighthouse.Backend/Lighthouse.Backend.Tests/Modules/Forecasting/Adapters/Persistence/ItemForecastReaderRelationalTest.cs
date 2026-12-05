@@ -120,6 +120,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
         {
             var theRead = TheReadItReplaces(oldRead);
 
+            Assert.That(theRead, Is.Not.Empty, $"{oldRead} returned no item, so any reader would pass the comparison. The seeded items must be reachable through every old read; fix the seeding so the comparison has rows to compare.");
+
             var answers = TheForecastsOf(AllFourItems(), parts);
 
             Assert.That(
@@ -204,6 +206,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
 
             var choice = ChoiceNamed(choices!, parts);
             var answer = port!.GetMethod("ForecastsOf")!.Invoke(reader, [ids, choice]);
+
+            if (answer is Task pending)
+            {
+                pending.GetAwaiter().GetResult();
+                answer = pending.GetType().GetProperty("Result")!.GetValue(pending);
+            }
 
             return (IReadOnlyDictionary<int, ItemForecast>)answer!;
         }

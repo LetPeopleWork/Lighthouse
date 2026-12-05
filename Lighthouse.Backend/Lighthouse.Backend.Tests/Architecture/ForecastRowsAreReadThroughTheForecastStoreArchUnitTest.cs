@@ -68,6 +68,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             Assert.That(TypesThatReadTheRows, Is.Unique);
 
+            var missing = TypesThatReadTheRows.Where(type => ProductionModule.Value.GetType(type) is null).ToList();
+            Assert.That(missing, Is.Empty, $"Listed types that do not exist: {string.Join(", ", missing)}. They must be created: add each under its namespace so the rows can be read there.");
+
             AssertOnlyTheListedTypesReadTheRows(ProductionModule.Value, AnyNamespace, TypesThatReadTheRows);
         }
 
