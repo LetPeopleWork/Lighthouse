@@ -194,7 +194,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Owned("FeatureOrderingPolicy", "OrganisationSetup", Wire, KernelBlocker.Wire),
             CatalogueRow.Owned("FeatureStateTransition", "WorkItems", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.Shared, KernelBlocker.InfraReached),
             CatalogueRow.Owned("FeatureWork", "WorkItems", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached),
-            CatalogueRow.Owned("Forecast.AggregatedWhenForecast", "Forecasting", Held, KernelBlocker.HeldBy),
+            CatalogueRow.Owned("Forecast.AggregatedWhenForecast", "Forecasting", Shared, KernelBlocker.HeldBy, KernelBlocker.Shared),
             CatalogueRow.Owned("Forecast.CellOutcome", "Forecasting", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy),
             CatalogueRow.Owned("Forecast.ComonotonicCompletionDistribution", "Forecasting", Held, KernelBlocker.HeldBy),
             CatalogueRow.Owned("Forecast.CompletionHistogram", "Forecasting", Held, KernelBlocker.HeldBy),

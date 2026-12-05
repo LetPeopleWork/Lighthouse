@@ -95,10 +95,16 @@ namespace Lighthouse.Backend.Tests.Architecture
                 .Check(Architecture);
         }
 
+        // Single edges from a Model into a module that are held until the Model stops delegating. The list only shrinks.
+        private static readonly (string Dependent, string Target)[] EdgesHeldFromTheModelsIntoTheModules =
+        [
+            ("Lighthouse.Backend.Models.Feature", "Lighthouse.Backend.Modules.Forecasting.Domain.ItemForecast"),
+        ];
+
         [Test]
         public void SharedKernel_DoesNotDependOnServices()
         {
-            KernelRules.ModelsDoNotDependOnServices(ProductionModule.Value).Check();
+            KernelRules.ModelsDoNotDependOnServices(ProductionModule.Value, allowedEdges: EdgesHeldFromTheModelsIntoTheModules).Check();
         }
 
         [Test]
