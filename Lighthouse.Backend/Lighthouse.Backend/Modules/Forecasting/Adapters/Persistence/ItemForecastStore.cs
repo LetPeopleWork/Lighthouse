@@ -16,15 +16,12 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
                 return new Dictionary<int, ItemForecast>();
             }
 
-            var completionRows = await CompletionRowsOf(itemIds, WithHistograms(parts)).ToListAsync();
-            var startRows = StartRowsOf(itemIds, parts) is { } startQuery ? await startQuery.ToListAsync() : [];
+            var completionRows = (await CompletionRowsOf(itemIds, WithHistograms(parts)).ToListAsync()).ToLookup(row => row.FeatureId);
+            var startRows = (StartRowsOf(itemIds, parts) is { } startQuery ? await startQuery.ToListAsync() : []).ToLookup(row => row.FeatureId);
 
             return itemIds.Distinct().ToDictionary(
                 id => id,
-                id => new ItemForecast(
-                    id,
-                    [.. completionRows.Where(row => row.FeatureId == id)],
-                    [.. startRows.Where(row => row.FeatureId == id)]));
+                id => new ItemForecast(id, [.. completionRows[id]], [.. startRows[id]]));
         }
 
         public async Task ConfirmForecastsAsOf(IReadOnlyCollection<int> itemIds, DateTime confirmedAt, CancellationToken cancellationToken)
