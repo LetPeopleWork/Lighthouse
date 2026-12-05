@@ -30,7 +30,7 @@ namespace Lighthouse.Backend.Services.Implementation
         {
             var asked = references.OfType<string>().Where(reference => reference.Length > 0).Distinct().ToList();
 
-            var byReference = featureRepository.FeaturesWithReferenceIds(asked)
+            var byReference = featureRepository.FeaturesWithReferenceIdsWithoutForecasts(asked)
                 .GroupBy(feature => feature.ReferenceId, StringComparer.Ordinal)
                 .ToList();
 

@@ -32,6 +32,16 @@ namespace Lighthouse.Backend.API
             return await GetEntityByIdAndExecuteActionInternal(controller, units.FindPortfolio, id, action);
         }
 
+        public static ActionResult<TResult> GetPortfolioWithoutForecastsByIdAnExecuteAction<TResult>(this ControllerBase controller, IUnitReader units, int id, Func<Portfolio, TResult> action)
+        {
+            return GetEntityByIdAndExecuteActionInternal(controller, units.FindPortfolioWithoutForecasts, id, portfolio => Task.FromResult(action(portfolio))).Result;
+        }
+
+        public static async Task<ActionResult<TResult>> GetPortfolioWithoutForecastsByIdAnExecuteAction<TResult>(this ControllerBase controller, IUnitReader units, int id, Func<Portfolio, Task<TResult>> action)
+        {
+            return await GetEntityByIdAndExecuteActionInternal(controller, units.FindPortfolioWithoutForecasts, id, action);
+        }
+
         private static async Task<ActionResult<TResult>> GetEntityByIdAndExecuteActionInternal<TResult, TEntity>(ControllerBase controller, Func<int, TEntity?> find, int id, Func<TEntity, Task<TResult>> action) where TEntity : class
         {
             var entity = find(id);

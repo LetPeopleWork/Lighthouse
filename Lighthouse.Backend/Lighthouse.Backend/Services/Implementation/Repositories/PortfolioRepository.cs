@@ -128,13 +128,25 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
 #pragma warning restore S8733
         }
 
-        private IQueryable<Portfolio> GetAllProjectsWithIncludes()
+        /// <summary>The same Portfolio as <see cref="GetById"/>, with its Features but none of their forecast rows.</summary>
+        public Portfolio? GetByIdWithoutForecasts(int id)
+        {
+            return GetAllProjectsWithIncludes(withForecasts: false)
+                .SingleOrDefault(x => x.Id == id);
+        }
+
+        private IQueryable<Portfolio> GetAllProjectsWithIncludes(bool withForecasts = true)
         {
             // Split queries are configured globally for every relational provider (DatabaseConfigurator), so S8733's Cartesian explosion cannot occur.
 #pragma warning disable S8733
-            return Context.Portfolios
-                .Include(r => r.Features).ThenInclude(f => f.FeatureWork).ThenInclude(rw => rw.Team.WorkTrackingSystemConnection.Options)
-                .Include(f => f.Features).ThenInclude(f => f.Forecasts).ThenInclude(f => f.SimulationResults)
+            IQueryable<Portfolio> read = Context.Portfolios
+                .Include(r => r.Features).ThenInclude(f => f.FeatureWork).ThenInclude(rw => rw.Team.WorkTrackingSystemConnection.Options);
+
+            IQueryable<Portfolio> withItsForecasts = withForecasts
+                ? read.Include(f => f.Features).ThenInclude(f => f.Forecasts).ThenInclude(f => f.SimulationResults)
+                : read;
+
+            return withItsForecasts
                 .Include(p => p.WorkTrackingSystemConnection.Options)
                 .Include(p => p.WorkTrackingSystemConnection.AdditionalFieldDefinitions)
                 .Include(p => p.WorkTrackingSystemConnection.WriteBackMappingDefinitions);

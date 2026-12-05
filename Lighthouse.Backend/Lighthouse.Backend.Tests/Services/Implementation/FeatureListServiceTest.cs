@@ -79,7 +79,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var checkout = AFeature(1, "NW-1", "Checkout redesign");
             var search = AFeature(2, "NW-2", "Search revamp");
-            featureListReaderMock.Setup(r => r.FeaturesOfPortfolio(Platform)).Returns([checkout, search]);
+            featureListReaderMock.Setup(r => r.FeaturesOfPortfolioWithoutForecasts(Platform)).Returns([checkout, search]);
 
             var list = await TheListOfThePlatform();
 
@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var checkout = AFeature(1, "NW-1", "Checkout redesign", parentReferenceId: "ST-1");
             var search = AFeature(2, "NW-2", "Search revamp", parentReferenceId: "ST-2");
-            featureListReaderMock.Setup(r => r.FeaturesOfPortfolio(Platform)).Returns([checkout, search]);
+            featureListReaderMock.Setup(r => r.FeaturesOfPortfolioWithoutForecasts(Platform)).Returns([checkout, search]);
             featureListReaderMock
                 .Setup(r => r.ParentsOf(It.Is<IReadOnlyCollection<string>>(references => references.OrderBy(reference => reference).SequenceEqual(ParentsOfTheRows))))
                 .Returns([
@@ -115,7 +115,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
             var checkout = AFeature(1, "NW-1", "Checkout redesign");
             checkout.AddOrUpdateWorkForTeam(atlas, 3, 5);
             checkout.AddOrUpdateWorkForTeam(cobalt, 3, 5);
-            featureListReaderMock.Setup(r => r.FeaturesOfPortfolio(Platform)).Returns([checkout]);
+            featureListReaderMock.Setup(r => r.FeaturesOfPortfolioWithoutForecasts(Platform)).Returns([checkout]);
             teamMetricsMock.Setup(metrics => metrics.GetInProgressFeatureReferences(It.IsAny<Team>(), It.IsAny<DateTime>()))
                 .Returns(["NW-1", null, string.Empty]);
 
@@ -133,7 +133,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var checkout = AFeature(1, "NW-1", "Checkout redesign");
             checkout.AddOrUpdateWorkForTeam(atlas, 3, 5);
-            featureListReaderMock.Setup(r => r.FeaturesOfPortfolio(Platform)).Returns([checkout]);
+            featureListReaderMock.Setup(r => r.FeaturesOfPortfolioWithoutForecasts(Platform)).Returns([checkout]);
             teamMetricsMock.Setup(metrics => metrics.GetInProgressFeatureReferences(It.IsAny<Team>(), It.IsAny<DateTime>()))
                 .Returns(["NW-1", "NW-9"]);
 
@@ -147,7 +147,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         public async Task A_parent_held_twice_is_named_once_from_the_copy_the_reader_may_read_whichever_copy_comes_first(bool unreadableCopyFirst)
         {
             var checkout = AFeature(1, "NW-1", "Checkout redesign", parentReferenceId: "ST-1");
-            featureListReaderMock.Setup(r => r.FeaturesOfPortfolio(Platform)).Returns([checkout]);
+            featureListReaderMock.Setup(r => r.FeaturesOfPortfolioWithoutForecasts(Platform)).Returns([checkout]);
             var hiddenCopy = new FeatureParent("ST-1", "Hidden copy", "https://tracker.example/hidden", [Strategy]);
             var readableCopy = new FeatureParent("ST-1", "Readable copy", "https://tracker.example/readable", [Platform]);
             featureListReaderMock.Setup(r => r.ParentsOf(It.IsAny<IReadOnlyCollection<string>>()))
@@ -162,7 +162,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         public async Task A_parent_held_twice_in_Portfolios_the_reader_may_read_is_named_once()
         {
             var checkout = AFeature(1, "NW-1", "Checkout redesign", parentReferenceId: "ST-1");
-            featureListReaderMock.Setup(r => r.FeaturesOfPortfolio(Platform)).Returns([checkout]);
+            featureListReaderMock.Setup(r => r.FeaturesOfPortfolioWithoutForecasts(Platform)).Returns([checkout]);
             featureListReaderMock.Setup(r => r.ParentsOf(It.IsAny<IReadOnlyCollection<string>>())).Returns([
                 new FeatureParent("ST-1", "First copy", "https://tracker.example/first", [Platform]),
                 new FeatureParent("ST-1", "Second copy", "https://tracker.example/second", [Platform]),
@@ -201,7 +201,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var checkout = AFeature(1, "NW-1", "Checkout redesign");
             var hidden = AFeature(2, "NW-2", "Hidden", portfolioId: Strategy);
-            featureListReaderMock.Setup(r => r.FeaturesOfTeam(Atlas)).Returns([checkout, hidden]);
+            featureListReaderMock.Setup(r => r.FeaturesOfTeamWithoutForecasts(Atlas)).Returns([checkout, hidden]);
 
             var list = await AService().ForTeamAsync(reader, Atlas, CancellationToken.None);
 
@@ -227,7 +227,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         public async Task A_parent_held_by_several_Portfolios_is_named_when_the_reader_may_read_any_one_of_them()
         {
             var checkout = AFeature(1, "NW-1", "Checkout redesign", parentReferenceId: "ST-1");
-            featureListReaderMock.Setup(r => r.FeaturesOfPortfolio(Platform)).Returns([checkout]);
+            featureListReaderMock.Setup(r => r.FeaturesOfPortfolioWithoutForecasts(Platform)).Returns([checkout]);
             featureListReaderMock.Setup(r => r.ParentsOf(It.IsAny<IReadOnlyCollection<string>>())).Returns([
                 new FeatureParent("ST-1", "Platform 2027", "https://tracker.example/ST-1", [Strategy, Platform]),
             ]);
@@ -241,7 +241,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         public async Task Where_nothing_limits_what_the_reader_may_read_the_parents_of_the_rows_are_all_named()
         {
             var checkout = AFeature(1, "NW-1", "Checkout redesign", parentReferenceId: "ST-1");
-            featureListReaderMock.Setup(r => r.FeaturesOfPortfolio(Platform)).Returns([checkout]);
+            featureListReaderMock.Setup(r => r.FeaturesOfPortfolioWithoutForecasts(Platform)).Returns([checkout]);
             featureListReaderMock.Setup(r => r.ParentsOf(It.IsAny<IReadOnlyCollection<string>>())).Returns([
                 new FeatureParent("ST-1", "Platform 2027", "https://tracker.example/ST-1", [Strategy]),
             ]);
@@ -258,7 +258,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             var unreferenced = AFeature(1, string.Empty, "Not yet in the tracker");
             unreferenced.AddOrUpdateWorkForTeam(atlas, 3, 5);
-            featureListReaderMock.Setup(r => r.FeaturesOfPortfolio(Platform)).Returns([unreferenced]);
+            featureListReaderMock.Setup(r => r.FeaturesOfPortfolioWithoutForecasts(Platform)).Returns([unreferenced]);
             teamMetricsMock.Setup(metrics => metrics.GetInProgressFeatureReferences(It.IsAny<Team>(), It.IsAny<DateTime>()))
                 .Returns([string.Empty]);
 

@@ -10,6 +10,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
 
         public Portfolio? FindPortfolio(int portfolioId) => portfolios.GetById(portfolioId);
 
+        public Portfolio? FindPortfolioWithoutForecasts(int portfolioId) => portfolios.GetByIdWithoutForecasts(portfolioId);
+
         public IReadOnlyList<Team> AllTeams() => [.. teams.GetAll()];
 
         public IReadOnlyList<Portfolio> AllPortfolios() => [.. portfolios.GetAll()];

@@ -53,7 +53,7 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> Validate(int portfolioId, [FromBody] ValidateDeliveryRulesRequest request)
         {
-            var portfolio = units.FindPortfolio(portfolioId);
+            var portfolio = units.FindPortfolioWithoutForecasts(portfolioId);
             if (portfolio == null)
             {
                 return NotFound($"Portfolio with ID {portfolioId} not found");

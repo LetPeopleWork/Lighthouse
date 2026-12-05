@@ -21,6 +21,12 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         /// </summary>
         IReadOnlyList<Feature> FeaturesOfTeam(int teamId);
 
+        /// <summary>The same Features as <see cref="FeaturesOfPortfolio"/>, read without any forecast row, for a reader that asks the forecast port for them.</summary>
+        IReadOnlyList<Feature> FeaturesOfPortfolioWithoutForecasts(int portfolioId);
+
+        /// <summary>The same Features as <see cref="FeaturesOfTeam"/>, read without any forecast row.</summary>
+        IReadOnlyList<Feature> FeaturesOfTeamWithoutForecasts(int teamId);
+
         /// <summary>
         /// Every Feature held, in forecast order, with its Portfolios, its work per Team and those Teams, what
         /// it depends on, and the header of each completion forecast, but none of the simulation results

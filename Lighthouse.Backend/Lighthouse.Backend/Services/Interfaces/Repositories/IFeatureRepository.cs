@@ -34,6 +34,9 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         /// </summary>
         IReadOnlyList<Feature> FeaturesWithReferenceIds(IReadOnlyCollection<string> referenceIds);
 
+        /// <summary>The same Features as <see cref="FeaturesWithReferenceIds"/>, read without any forecast row, for a reader that asks the forecast port for them.</summary>
+        IReadOnlyList<Feature> FeaturesWithReferenceIdsWithoutForecasts(IReadOnlyCollection<string> referenceIds);
+
         /// <summary>
         /// The Features holding these ids and no others, in forecast order, each read whole as
         /// <see cref="GetAll"/> reads it and tracked. An id nothing holds simply has no Feature
@@ -62,6 +65,27 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         /// and tracked. With <paramref name="onlyIn"/> set, only the Features in that state category.
         /// </summary>
         IReadOnlyList<Feature> FeaturesWithRealWorkForTeam(int teamId, StateCategories? onlyIn);
+
+        /// <summary>The same Features as <see cref="FeaturesWithRealWorkForTeam"/>, read without any forecast row, for a reader that asks the forecast port for them.</summary>
+        IReadOnlyList<Feature> FeaturesWithRealWorkForTeamWithoutForecasts(int teamId, StateCategories? onlyIn);
+
+        /// <summary>The same Features as <see cref="DoneFeaturesOfPortfolio"/>, read without any forecast row.</summary>
+        IReadOnlyList<Feature> DoneFeaturesOfPortfolioWithoutForecasts(int portfolioId);
+
+        /// <summary>The same Features as <see cref="DoingOrDoneFeaturesOfPortfolio"/>, read without any forecast row.</summary>
+        IReadOnlyList<Feature> DoingOrDoneFeaturesOfPortfolioWithoutForecasts(int portfolioId);
+
+        /// <summary>The same Features as <see cref="ToDoOrDoingFeaturesOfPortfolio"/>, read without any forecast row.</summary>
+        IReadOnlyList<Feature> ToDoOrDoingFeaturesOfPortfolioWithoutForecasts(int portfolioId);
+
+        /// <summary>The same Features as <see cref="ToDoDoingOrDoneFeaturesOfPortfolio"/>, read without any forecast row.</summary>
+        IReadOnlyList<Feature> ToDoDoingOrDoneFeaturesOfPortfolioWithoutForecasts(int portfolioId);
+
+        /// <summary>The same Features as <see cref="EveryFeatureOfPortfolio"/>, read without any forecast row.</summary>
+        IReadOnlyList<Feature> EveryFeatureOfPortfolioWithoutForecasts(int portfolioId);
+
+        /// <summary>The same Features as <see cref="FeaturesWithIds"/>, read without any forecast row.</summary>
+        IReadOnlyList<Feature> FeaturesWithIdsWithoutForecasts(IReadOnlyCollection<int> featureIds);
 
         /// <summary>
         /// The Done Features of this Portfolio, in forecast order, each read whole as

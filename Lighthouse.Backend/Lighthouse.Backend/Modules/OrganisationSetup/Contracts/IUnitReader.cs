@@ -15,6 +15,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         /// <summary>The Portfolio with this number, tracked and with its Features and connection, or null when there is none.</summary>
         Portfolio? FindPortfolio(int portfolioId);
 
+        /// <summary>The same Portfolio as <see cref="FindPortfolio"/>, with its Features but none of their forecast rows, for a reader that asks the forecast port for them.</summary>
+        Portfolio? FindPortfolioWithoutForecasts(int portfolioId);
+
         IReadOnlyList<Team> AllTeams();
 
         IReadOnlyList<Portfolio> AllPortfolios();

@@ -91,7 +91,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest();
             }
 
-            var featureDetails = await FeatureDtosOf(featureRepository.FeaturesWithIds(featureIds));
+            var featureDetails = await FeatureDtosOf(featureRepository.FeaturesWithIdsWithoutForecasts(featureIds));
 
             return Ok(featureDetails);
         }
@@ -105,7 +105,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest();
             }
 
-            var featureDetails = await FeatureDtosOf(featureRepository.FeaturesWithReferenceIds(featureReferences));
+            var featureDetails = await FeatureDtosOf(featureRepository.FeaturesWithReferenceIdsWithoutForecasts(featureReferences));
 
             return Ok(featureDetails);
         }
