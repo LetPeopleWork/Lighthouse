@@ -4066,6 +4066,27 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/ForecastsCarriedByTheFeatures.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Rewritten without Feature.Forecasts and StartForecasts: a fake reader keyed by item id, fed from the rows the test seeds; its public shape stays so its users need no edit
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seeds forecasts through the store or the port instead of Feature&#x27;s forecast members; assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seeds forecasts through the store or the port instead of Feature&#x27;s forecast members; assertions unchanged
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ItemsHoldNoForecastArchUnitTest.cs</p>
 
 <h4>Verification</h4>
@@ -4648,6 +4669,33 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <pre><code>Existing test; arrange edit only
 </code></pre>
 
+<p>ForecastsCarriedByTheFeatures</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/ForecastsCarriedByTheFeatures.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing support or test edited in place: Rewritten without Feature.Forecasts and StartForecasts: a fake reader keyed by item id, fed from the rows the test seeds; its public shape stays so its users need no edit
+</code></pre>
+
+<p>DeliveryJointForecastIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing support or test edited in place: Arrange only: seeds forecasts through the store or the port instead of Feature&#x27;s forecast members; assertions unchanged
+</code></pre>
+
+<p>DeliveryForecastPublishingServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing support or test edited in place: Arrange only: seeds forecasts through the store or the port instead of Feature&#x27;s forecast members; assertions unchanged
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>EF mapping and model snapshot</p>
@@ -5206,6 +5254,33 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <p>Migrated</p>
 
 <pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>test support</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/ForecastsCarriedByTheFeatures.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Rewritten without Feature.Forecasts and StartForecasts: a fake reader keyed by item id, fed from the rows the test seeds; its public shape stays so its users need no edit
+</code></pre>
+
+<p>test support</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Arrange only: seeds forecasts through the store or the port instead of Feature&#x27;s forecast members; assertions unchanged
+</code></pre>
+
+<p>test support</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Arrange only: seeds forecasts through the store or the port instead of Feature&#x27;s forecast members; assertions unchanged
 </code></pre>
 
 <h5>Agreement</h5>

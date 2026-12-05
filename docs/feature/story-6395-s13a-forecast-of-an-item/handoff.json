@@ -222,7 +222,7 @@
 "C": 1,
 "D": 10,
 "E": 6,
-"F": 315,
+"F": 319,
 "K": 4,
 "L": 4,
 "P": 3,
@@ -2734,6 +2734,24 @@
 "kind": "slice target",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs:1",
 "reason": "F120"
+},
+{
+"decision": "Migrated",
+"kind": "test support",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/ForecastsCarriedByTheFeatures.cs:1",
+"reason": "F316"
+},
+{
+"decision": "Migrated",
+"kind": "test support",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs:1",
+"reason": "F317"
+},
+{
+"decision": "Migrated",
+"kind": "test support",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs:1",
+"reason": "F317"
 }
 ],
 "not_applicable": [
@@ -3096,6 +3114,24 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.BeyondTheHorizon.cs:1",
 "reason": "F172",
 "symbol": "WriteBackTriggerServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/ForecastsCarriedByTheFeatures.cs:1",
+"reason": "F318",
+"symbol": "ForecastsCarriedByTheFeatures"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs:1",
+"reason": "F319",
+"symbol": "DeliveryJointForecastIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs:1",
+"reason": "F319",
+"symbol": "DeliveryForecastPublishingServiceTest"
 }
 ]
 },
@@ -3407,6 +3443,21 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs",
 "reason": "F165"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/ForecastsCarriedByTheFeatures.cs",
+"reason": "F316"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs",
+"reason": "F317"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs",
+"reason": "F317"
 }
 ],
 "verification": [
@@ -3681,6 +3732,10 @@
 "F313": "New support for wiring-only test edits",
 "F314": "Wiring-only edit forced by the changed reader constructors",
 "F315": "Not an S3 target: it never read Feature's forecast members and only uses the WhenForecast overload of FeatureForecastWindow.EndFor.",
+"F316": "Rewritten without Feature.Forecasts and StartForecasts: a fake reader keyed by item id, fed from the rows the test seeds; its public shape stays so its users need no edit",
+"F317": "Arrange only: seeds forecasts through the store or the port instead of Feature's forecast members; assertions unchanged",
+"F318": "Existing support or test edited in place: Rewritten without Feature.Forecasts and StartForecasts: a fake reader keyed by item id, fed from the rows the test seeds; its public shape stays so its users need no edit",
+"F319": "Existing support or test edited in place: Arrange only: seeds forecasts through the store or the port instead of Feature's forecast members; assertions unchanged",
 "F32": "Delegates to ItemForecast in S1; removed in S5.",
 "F33": "Reads the forecast from an ItemForecast obtained through the port or passed in.",
 "F34": "Only the constructor argument changes; serialized shape and values are identical.",

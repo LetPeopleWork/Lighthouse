@@ -4373,6 +4373,30 @@ Extend
 Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsCarriedByTheFeatures\.cs
+
+Extend
+
+```text
+Rewritten without Feature.Forecasts and StartForecasts: a fake reader keyed by item id, fed from the rows the test seeds; its public shape stays so its users need no edit
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryJointForecastIntegrationTest\.cs
+
+Extend
+
+```text
+Arrange only: seeds forecasts through the store or the port instead of Feature's forecast members; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveryForecastPublishingServiceTest\.cs
+
+Extend
+
+```text
+Arrange only: seeds forecasts through the store or the port instead of Feature's forecast members; assertions unchanged
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ItemsHoldNoForecastArchUnitTest\.cs
 
 #### Verification
@@ -5018,6 +5042,36 @@ Extend
 Existing test; arrange edit only
 ```
 
+ForecastsCarriedByTheFeatures
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsCarriedByTheFeatures\.cs\:1
+
+Extend
+
+```text
+Existing support or test edited in place: Rewritten without Feature.Forecasts and StartForecasts: a fake reader keyed by item id, fed from the rows the test seeds; its public shape stays so its users need no edit
+```
+
+DeliveryJointForecastIntegrationTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryJointForecastIntegrationTest\.cs\:1
+
+Extend
+
+```text
+Existing support or test edited in place: Arrange only: seeds forecasts through the store or the port instead of Feature's forecast members; assertions unchanged
+```
+
+DeliveryForecastPublishingServiceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveryForecastPublishingServiceTest\.cs\:1
+
+Extend
+
+```text
+Existing support or test edited in place: Arrange only: seeds forecasts through the store or the port instead of Feature's forecast members; assertions unchanged
+```
+
 ##### Impact
 
 EF mapping and model snapshot
@@ -5638,6 +5692,36 @@ Migrated
 
 ```text
 Test follows its code: arrange or location edit only, assertions and expected values unchanged
+```
+
+test support
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsCarriedByTheFeatures\.cs\:1
+
+Migrated
+
+```text
+Rewritten without Feature.Forecasts and StartForecasts: a fake reader keyed by item id, fed from the rows the test seeds; its public shape stays so its users need no edit
+```
+
+test support
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryJointForecastIntegrationTest\.cs\:1
+
+Migrated
+
+```text
+Arrange only: seeds forecasts through the store or the port instead of Feature's forecast members; assertions unchanged
+```
+
+test support
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveryForecastPublishingServiceTest\.cs\:1
+
+Migrated
+
+```text
+Arrange only: seeds forecasts through the store or the port instead of Feature's forecast members; assertions unchanged
 ```
 
 ##### Agreement
