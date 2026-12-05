@@ -1,6 +1,6 @@
 # ADR-290: Persistence is reached by role: a condition never crosses a repository's public surface, and the generic repository is an adapter detail
 
-- **Status**: **Proposed** (DESIGN, 2026-12-03)
+- **Status**: **Accepted** (2026-12-05, maintainer, at the Story #6375 finalize; Proposed at DESIGN, 2026-12-03)
 - **Date**: 2026-12-03
 - **Feature**: story-6375-s05g-getallbypredicate-protected (ADO Story #6375, Epic #6507)
 - **Deciders**: Benjamin Huser-Berta (maintainer), Morgan (Solution Architect)

@@ -285,6 +285,7 @@ Conventions for every Story: `@infrastructure` · `job_id: infrastructure-only` 
   - [ ] `IRepository<T>.GetAllByPredicate` removed from the interface and `protected` on `RepositoryBase`. The build fails on any outside call.
   - [ ] ADR-163 → Accepted with a generalising note, or a new ADR.
 - *Extended 2026-11-29 (maintainer):* S05g also ends the inheritance: role interfaces (`IFeatureRepository`, `IWorkItemRepository`, `IDeliveryRepository`, `IApiKeyRepository`, the snapshot ports …) stop extending `IRepository<T>`, and the generic interface is deleted or becomes internal to the persistence adapters. Then the Epic DoD line "no production code depends on generic `IRepository<T>`" holds.
+- *S05g done (2026-12-05):* two nwdes features. A: every condition call moved to a named read on the owning repository; `GetAllByPredicate`, `GetByPredicate` and `Exists(Expression)` are `protected` on `RepositoryBase<T>` and the source scan retired. B: the fourteen role ports stop extending `IRepository<T>` and declare only what their consumers use; `IRepository<T>` is `internal` (repository classes, persistence adapters, `Program` and the module registrations), kept so by `NoOneReachesTheGenericRepositoryExceptThePersistenceAdaptersArchUnitTest`; the updaters and the licence guard read through `IUnitReader`. ADR-290 and ADR-163 Accepted. The Epic 6507 DoD line holds. Record: `docs/evolution/story-6375-s05g-getallbypredicate-protected/evolution.md`.
 
 #### S05h — Role-specific ports for the remaining small tables
 

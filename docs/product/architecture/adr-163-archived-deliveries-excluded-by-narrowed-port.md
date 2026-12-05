@@ -1,6 +1,7 @@
 # ADR-163: The recorder stops at an archived Delivery because its port cannot yield one, not because a global query filter hides it
 
-- **Status**: **Proposed** (DESIGN, 2026-08-21)
+- **Status**: **Accepted** (2026-12-05, maintainer; Proposed at DESIGN, 2026-08-21)
+- **Generalised by**: [ADR-290](./adr-290-persistence-is-reached-by-role-and-the-generic-repository-is-an-adapter-detail.md), which makes this ADR's narrowed port the rule for every repository: a caller reaches persistence through a role port that declares only what it uses, and no condition crosses a repository's public surface.
 - **Date**: 2026-08-21
 - **Feature**: epic-5698-deliveries-as-durable-records (ADO Epic #5698, slice 04)
 - **Deciders**: Benjamin Huser-Berta (maintainer), Morgan (Solution Architect)
