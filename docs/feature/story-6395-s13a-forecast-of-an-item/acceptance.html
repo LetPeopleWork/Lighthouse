@@ -240,6 +240,174 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Store four items with completion rows, start rows with and without a team, and histograms, one item with no rows at all; ask the forecast reader for each choice of parts, and read the same items with the read that choice replaces
+</code></pre>
+
+<pre><code>For each choice the reader gives each item the same completion rows, start rows and histograms the old read gave it, as seen per team, folded and for where work begins
+</code></pre>
+
+<pre><code>A screen or API that moves to the reader shows the same forecast rows, dates and likelihoods as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs</p>
+
+<p>Give_each_item_the_rows_the_read_it_replaces_gave</p>
+
+<pre><code>A reader that drops a start row or histogram, or loads start rows the old read did not, differs from the old read on the seeded items; a reader that returned the full rows for every choice fails the narrower choices
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Ask the reader for the item with every row type, once per choice of parts
+</code></pre>
+
+<pre><code>Completion rows always load; the item&#x27;s own start row loads for completion with starts and with the item start; team start rows only for completion with starts; histograms only where the choice does not say without histograms
+</code></pre>
+
+<pre><code>A list that needs only an item&#x27;s start never pays for the start of every team, and a dependency view never pays for histograms
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs</p>
+
+<p>Load_exactly_the_parts_the_choice_names</p>
+
+<pre><code>A reader that always loads every row or never loads a histogram would pass the old-read comparison for one choice only; this names the rows each choice must and must not load
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Ask for an item with nothing stored and for an id no item has, once per choice
+</code></pre>
+
+<pre><code>Every asked id has an answer equal to an item with no forecast, never a missing entry
+</code></pre>
+
+<pre><code>A screen never meets a missing forecast for an item that has none
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs</p>
+
+<p>Answer_an_item_with_nothing_stored_and_an_unknown_item_with_an_empty_forecast</p>
+
+<pre><code>A reader that leaves out ids with no rows would pass the seeded comparisons and fails here
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Ask for one item and for four items, once per choice, and count the queries sent
+</code></pre>
+
+<pre><code>Four items cost the same number of queries as one item
+</code></pre>
+
+<pre><code>A list of many features does not slow down with one query per feature
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs</p>
+
+<p>Read_many_items_in_as_many_queries_as_one_item</p>
+
+<pre><code>A reader that queries once per id gives the right rows and passes every comparison, so only the query count catches it
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Ask for no items, once per choice
+</code></pre>
+
+<pre><code>Nothing is answered
+</code></pre>
+
+<pre><code>A screen with no items asks for nothing and gets nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs</p>
+
+<p>Answer_nothing_when_no_item_is_asked_for</p>
+
+<pre><code>A reader that answers every stored item when given no ids passes every comparison where ids are given
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the compiled production code and ask which types include or ask the database for the forecast rows; run the rule on made-up types that include them directly, in a lambda or ask the context for them, and on types that only hold them in memory
+</code></pre>
+
+<pre><code>Only the listed repositories and the forecast store read the rows; a newcomer or a listed type that stopped reading them fails and is named; made-up readers are named, in-memory holders are not; the store exists
+</code></pre>
+
+<pre><code>The stored forecast rows of an item are reachable through one Forecasting place, and any new reader is named by the rule
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastRowsAreReadThroughTheForecastStoreArchUnitTest.cs</p>
+
+<p>TheForecastRows_AreReadOnlyByTheTypesOnTheList</p>
+
+<pre><code>A rule that only checks one failure direction, or ignores includes inside lambdas, still passes the real-code test; the made-up type tests fail it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

@@ -49,6 +49,106 @@
 "stimulus": "F211",
 "user_result": "F213"
 }
+],
+"S2": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F49",
+"L1/F50"
+],
+"still_passes_if": "F237",
+"test": "Give_each_item_the_rows_the_read_it_replaces_gave",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs"
+},
+"expected": "F235",
+"stimulus": "F234",
+"user_result": "F236"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F241",
+"test": "Load_exactly_the_parts_the_choice_names",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs"
+},
+"expected": "F239",
+"stimulus": "F238",
+"user_result": "F240"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F49"
+],
+"still_passes_if": "F245",
+"test": "Answer_an_item_with_nothing_stored_and_an_unknown_item_with_an_empty_forecast",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs"
+},
+"expected": "F243",
+"stimulus": "F242",
+"user_result": "F244"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F249",
+"test": "Read_many_items_in_as_many_queries_as_one_item",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs"
+},
+"expected": "F247",
+"stimulus": "F246",
+"user_result": "F248"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F253",
+"test": "Answer_nothing_when_no_item_is_asked_for",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs"
+},
+"expected": "F251",
+"stimulus": "F250",
+"user_result": "F252"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F257",
+"test": "TheForecastRows_AreReadOnlyByTheTypesOnTheList",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastRowsAreReadThroughTheForecastStoreArchUnitTest.cs"
+},
+"expected": "F255",
+"stimulus": "F254",
+"user_result": "F256"
+}
 ]
 },
 "counters": {
@@ -56,7 +156,7 @@
 "C": 1,
 "D": 10,
 "E": 6,
-"F": 233,
+"F": 257,
 "K": 4,
 "L": 4,
 "P": 3,
@@ -2985,8 +3085,32 @@
 "F230": "Transitional entries removed; lists back to their earlier content",
 "F232": "Delegate seam (S1 to S5): Feature's forecast delegates to ItemForecast are a TEMPORARY transitional edge Feature -> Lighthouse.Backend.Modules.Forecasting.Domain.ItemForecast, named by exact type (never a namespace). (1) KernelRules.ModelsDoNotDependOnServices gains an optional allowance of exact 'Dependent -> Target' pair entries holding exactly 'Lighthouse.Backend.Models.Feature -> Lighthouse.Backend.Modules.Forecasting.Domain.ItemForecast'; it is compared both ways, so an unlisted pair is caught and an entry that matches no real edge fails and is named (a left-over pair after S5 fails). The S1 crafter proves both with reverted probes. (2) The Forecasting domain inbound list (OutsideTypesReachingTheDomain) stays keyed by source type (changing InboundVerdict is out of scope) and gains Lighthouse.Backend.Models.Feature; bounded looseness accepted: until S5 that list lets Feature reach any Forecasting Domain type, but rule (1) is pair-keyed and still catches Feature reaching any Modules type other than ItemForecast, so the combined effect is the one exact pair; S1's reverted probe shows Feature -> another Forecasting Domain type is caught by the kernel rule. (3) The KernelCatalogue row Forecast.AggregatedWhenForecast gains the Shared blocker the measured model demands. S5 deletes the pair entry and the Feature entry. Rejected: a second copy of the logic on Feature until S5 (duplicated knowledge); placing ItemForecast where Models may reference it (contradicts the aggregate living in Forecasting).",
 "F233": "The transitional Feature -> ItemForecast edge is one exact pair, held as a pair-keyed kernel allowance (compared both ways, a stale pair fails) plus one source-keyed inbound entry whose extra reach is closed by the pair-keyed rule; it never grows; no other list is loosened for any other type; S5 removes the entries.",
+"F234": "Store four items with completion rows, start rows with and without a team, and histograms, one item with no rows at all; ask the forecast reader for each choice of parts, and read the same items with the read that choice replaces",
+"F235": "For each choice the reader gives each item the same completion rows, start rows and histograms the old read gave it, as seen per team, folded and for where work begins",
+"F236": "A screen or API that moves to the reader shows the same forecast rows, dates and likelihoods as before",
+"F237": "A reader that drops a start row or histogram, or loads start rows the old read did not, differs from the old read on the seeded items; a reader that returned the full rows for every choice fails the narrower choices",
+"F238": "Ask the reader for the item with every row type, once per choice of parts",
+"F239": "Completion rows always load; the item's own start row loads for completion with starts and with the item start; team start rows only for completion with starts; histograms only where the choice does not say without histograms",
 "F24": "A Feature reached through the Portfolio or Delivery include carries no start rows today, so WhenWorkBegins answers NotKnown there; ForecastParts.Completion keeps that. Input bounds: item ids are the stored Feature ids (no bound beyond int); an empty id collection returns an empty result.",
+"F240": "A list that needs only an item's start never pays for the start of every team, and a dependency view never pays for histograms",
+"F241": "A reader that always loads every row or never loads a histogram would pass the old-read comparison for one choice only; this names the rows each choice must and must not load",
+"F242": "Ask for an item with nothing stored and for an id no item has, once per choice",
+"F243": "Every asked id has an answer equal to an item with no forecast, never a missing entry",
+"F244": "A screen never meets a missing forecast for an item that has none",
+"F245": "A reader that leaves out ids with no rows would pass the seeded comparisons and fails here",
+"F246": "Ask for one item and for four items, once per choice, and count the queries sent",
+"F247": "Four items cost the same number of queries as one item",
+"F248": "A list of many features does not slow down with one query per feature",
+"F249": "A reader that queries once per id gives the right rows and passes every comparison, so only the query count catches it",
 "F25": "Ratchets are IL architecture tests in Lighthouse.Backend.Tests/Architecture with inline lists compared both ways (assert by the rule's failure naming the offender; a made-up offender per list position in a fixture namespace); each ratchet lands in the slice where its list shrinks. Tests follow the test-writing skill: backend scenarios drive the application-service port; port shape tests run on relational SQLite, Postgres parity under Integration/Containers; no nWave scenario tags. Default budgets apply; no derogation.",
+"F250": "Ask for no items, once per choice",
+"F251": "Nothing is answered",
+"F252": "A screen with no items asks for nothing and gets nothing",
+"F253": "A reader that answers every stored item when given no ids passes every comparison where ids are given",
+"F254": "Read the compiled production code and ask which types include or ask the database for the forecast rows; run the rule on made-up types that include them directly, in a lambda or ask the context for them, and on types that only hold them in memory",
+"F255": "Only the listed repositories and the forecast store read the rows; a newcomer or a listed type that stopped reading them fails and is named; made-up readers are named, in-memory holders are not; the store exists",
+"F256": "The stored forecast rows of an item are reachable through one Forecasting place, and any new reader is named by the rule",
+"F257": "A rule that only checks one failure direction, or ignores includes inside lambdas, still passes the real-code test; the made-up type tests fail it",
 "F26": "Owns the item's own state and CanBeForecast; loses its forecast members and navigations in S5; delegates to ItemForecast in S1 to S4.",
 "F27": "Completion distribution over rows is unchanged; only ItemForecast constructs it.",
 "F28": "Loses forecast includes and ConfirmForecastsAsOf; keeps item reads.",

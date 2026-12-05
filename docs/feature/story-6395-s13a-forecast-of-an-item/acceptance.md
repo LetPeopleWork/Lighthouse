@@ -98,6 +98,198 @@ A moved rule returning a different answer for a case no existing Feature test co
 
 None.
 
+### S2
+
+##### Covers
+
+P2
+
+```text
+Store four items with completion rows, start rows with and without a team, and histograms, one item with no rows at all; ask the forecast reader for each choice of parts, and read the same items with the read that choice replaces
+```
+
+```text
+For each choice the reader gives each item the same completion rows, start rows and histograms the old read gave it, as seen per team, folded and for where work begins
+```
+
+```text
+A screen or API that moves to the reader shows the same forecast rows, dates and likelihoods as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/Persistence\/ItemForecastReaderRelationalTest\.cs
+
+Give\_each\_item\_the\_rows\_the\_read\_it\_replaces\_gave
+
+```text
+A reader that drops a start row or histogram, or loads start rows the old read did not, differs from the old read on the seeded items; a reader that returned the full rows for every choice fails the narrower choices
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P2
+
+```text
+Ask the reader for the item with every row type, once per choice of parts
+```
+
+```text
+Completion rows always load; the item's own start row loads for completion with starts and with the item start; team start rows only for completion with starts; histograms only where the choice does not say without histograms
+```
+
+```text
+A list that needs only an item's start never pays for the start of every team, and a dependency view never pays for histograms
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/Persistence\/ItemForecastReaderRelationalTest\.cs
+
+Load\_exactly\_the\_parts\_the\_choice\_names
+
+```text
+A reader that always loads every row or never loads a histogram would pass the old-read comparison for one choice only; this names the rows each choice must and must not load
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Ask for an item with nothing stored and for an id no item has, once per choice
+```
+
+```text
+Every asked id has an answer equal to an item with no forecast, never a missing entry
+```
+
+```text
+A screen never meets a missing forecast for an item that has none
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/Persistence\/ItemForecastReaderRelationalTest\.cs
+
+Answer\_an\_item\_with\_nothing\_stored\_and\_an\_unknown\_item\_with\_an\_empty\_forecast
+
+```text
+A reader that leaves out ids with no rows would pass the seeded comparisons and fails here
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Ask for one item and for four items, once per choice, and count the queries sent
+```
+
+```text
+Four items cost the same number of queries as one item
+```
+
+```text
+A list of many features does not slow down with one query per feature
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/Persistence\/ItemForecastReaderRelationalTest\.cs
+
+Read\_many\_items\_in\_as\_many\_queries\_as\_one\_item
+
+```text
+A reader that queries once per id gives the right rows and passes every comparison, so only the query count catches it
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Ask for no items, once per choice
+```
+
+```text
+Nothing is answered
+```
+
+```text
+A screen with no items asks for nothing and gets nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/Persistence\/ItemForecastReaderRelationalTest\.cs
+
+Answer\_nothing\_when\_no\_item\_is\_asked\_for
+
+```text
+A reader that answers every stored item when given no ids passes every comparison where ids are given
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Read the compiled production code and ask which types include or ask the database for the forecast rows; run the rule on made-up types that include them directly, in a lambda or ask the context for them, and on types that only hold them in memory
+```
+
+```text
+Only the listed repositories and the forecast store read the rows; a newcomer or a listed type that stopped reading them fails and is named; made-up readers are named, in-memory holders are not; the store exists
+```
+
+```text
+The stored forecast rows of an item are reachable through one Forecasting place, and any new reader is named by the rule
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastRowsAreReadThroughTheForecastStoreArchUnitTest\.cs
+
+TheForecastRows\_AreReadOnlyByTheTypesOnTheList
+
+```text
+A rule that only checks one failure direction, or ignores includes inside lambdas, still passes the real-code test; the made-up type tests fail it
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
