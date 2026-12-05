@@ -36,6 +36,19 @@ namespace Lighthouse.Backend.Tests.Models
             }
         }
 
+        [Test]
+        public void AFeatureInFlightThatCarriesBothDates_ReportsTheStartedDateNotTheCreatedOne()
+        {
+            var feature = AForecastableFeature();
+            feature.StateCategory = StateCategories.Doing;
+            feature.StartedDate = TheDayWorkBegan;
+            feature.CreatedDate = TheDayTheFeatureWasCreated;
+
+            var start = feature.WhenWorkBegins;
+
+            Assert.That(start.ObservedDate, Is.EqualTo(TheDayWorkBegan));
+        }
+
         /// <summary>
         /// The state settles whether work has begun; the dates only supply the value. Several connectors
         /// legitimately report a Feature as in progress without ever saying when - a blank started-date

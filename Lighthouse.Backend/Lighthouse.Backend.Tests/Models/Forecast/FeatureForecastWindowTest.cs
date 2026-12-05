@@ -35,6 +35,17 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
         }
 
         [Test]
+        public void Several_forecasts_read_as_far_as_the_one_that_finishes_last()
+        {
+            var early = AForecastFinishingOn(10, finished: Runs);
+            var late = AForecastFinishingOn(40, finished: Runs);
+
+            var end = FeatureForecastWindow.EndFor(Today, new[] { early, late });
+
+            Assert.That(end, Is.EqualTo(FeatureForecastWindow.EndFor(Today, late)));
+        }
+
+        [Test]
         public void A_day_count_reads_twice_that_plus_the_headroom()
         {
             var end = FeatureForecastWindow.EndFor(Today, 12);
