@@ -183,12 +183,6 @@ namespace Lighthouse.Backend.Models
 
         private ItemForecast Forecasting() => new(Id, Forecasts, StartForecasts);
 
-        /// <summary>
-        /// The forecast rows this Feature already carries, for a read that loaded them with the Feature and must not read
-        /// them a second time. Temporary: such a read is to ask the forecast port instead.
-        /// </summary>
-        public ItemForecast ForecastRowsAsLoaded() => Forecasting();
-
         public double? GetLikelhoodForDate(DateTime date, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
             => Forecasting().LikelihoodOn(date, today, blackoutPeriods, FeatureWork);
 
