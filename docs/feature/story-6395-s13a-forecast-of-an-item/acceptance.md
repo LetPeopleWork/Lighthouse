@@ -411,6 +411,161 @@ Response values are carried by the existing unmodified DTO and API tests, which 
 
 crafter
 
+##### Covers
+
+P2
+
+```text
+Open the Deliveries of Northwind Platform
+```
+
+```text
+The two Features of the Delivery have their completion forecast rows read once: 9 rows
+```
+
+```text
+The page loads without reading its forecast rows twice
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/MovedRoutesLoadForecastRowsOnceScenarios\.cs
+
+The\_Deliveries\_of\_Northwind\_Platform\_read\_the\_completion\_forecast\_rows\_of\_their\_Features\_once
+
+```text
+The rows are read through the repository include and again through the forecast port
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Check a rule for Northwind Platform's Deliveries
+```
+
+```text
+The matching Features have their forecast rows read once: 19 rows
+```
+
+```text
+Checking a rule does not read the rows twice
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/MovedRoutesLoadForecastRowsOnceScenarios\.cs
+
+Checking\_a\_rule\_for\_Northwind\_Platforms\_Deliveries\_reads\_the\_forecast\_rows\_of\_the\_matching\_Features\_once
+
+```text
+Rows come with the Portfolio's Features and again from the port
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Open the in-progress Features, the size chart and the cycle times of Northwind Platform
+```
+
+```text
+Each forecast row of the Features shown is read once
+```
+
+```text
+Portfolio metrics pages load their Features without reading the rows twice
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/MovedRoutesLoadForecastRowsOnceScenarios\.cs
+
+The\_Features\_Northwind\_Platform\_has\_in\_progress\_read\_their\_forecast\_rows\_once
+
+```text
+Any of the three portfolio reads still loads the rows with the Feature and again from the port
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Open the Features Atlas has in progress
+```
+
+```text
+Each forecast row of the Features shown is read once: 12 rows
+```
+
+```text
+The Team page loads without reading the rows twice
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/MovedRoutesLoadForecastRowsOnceScenarios\.cs
+
+The\_Features\_Atlas\_has\_in\_progress\_read\_their\_forecast\_rows\_once
+
+```text
+The repository read keeps its forecast include beside the port
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Open the size chart of Atlas
+```
+
+```text
+Each forecast row of the Features shown is read once
+```
+
+```text
+The Team size chart loads without reading the rows twice
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/MovedRoutesLoadForecastRowsOnceScenarios\.cs
+
+The\_size\_chart\_of\_Atlas\_reads\_the\_forecast\_rows\_of\_the\_Features\_it\_shows\_once
+
+```text
+The size chart read keeps its forecast include beside the port
+```
+
+###### Obligations
+
+
 ### S4
 
 ##### Covers

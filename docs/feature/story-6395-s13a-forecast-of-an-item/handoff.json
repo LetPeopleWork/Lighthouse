@@ -214,6 +214,91 @@
 "expected": "F290",
 "stimulus": "F289",
 "user_result": "F291"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F346",
+"test": "The_Deliveries_of_Northwind_Platform_read_the_completion_forecast_rows_of_their_Features_once",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs"
+},
+"expected": "F344",
+"stimulus": "F343",
+"user_result": "F345"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F350",
+"test": "Checking_a_rule_for_Northwind_Platforms_Deliveries_reads_the_forecast_rows_of_the_matching_Features_once",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs"
+},
+"expected": "F348",
+"stimulus": "F347",
+"user_result": "F349"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F354",
+"test": "The_Features_Northwind_Platform_has_in_progress_read_their_forecast_rows_once",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs"
+},
+"expected": "F352",
+"stimulus": "F351",
+"user_result": "F353"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F358",
+"test": "The_Features_Atlas_has_in_progress_read_their_forecast_rows_once",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs"
+},
+"expected": "F356",
+"stimulus": "F355",
+"user_result": "F357"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F361",
+"test": "The_size_chart_of_Atlas_reads_the_forecast_rows_of_the_Features_it_shows_once",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs"
+},
+"expected": "F352",
+"stimulus": "F359",
+"user_result": "F360"
 }
 ],
 "S4": [
@@ -271,7 +356,7 @@
 "C": 1,
 "D": 11,
 "E": 6,
-"F": 342,
+"F": 361,
 "K": 4,
 "L": 4,
 "P": 3,
@@ -3968,8 +4053,27 @@
 "F340": "Load shape during the move. A route that asks IItemForecastReader must not also load the forecast rows through its repository read. The existing reads keep their forecast includes untouched until S5, so the tests that pin today's includes (FeatureListReaderRelationalTest, the write-back tests, the forecast round, FeatureDependencyRendering, Delivery's transitional CompletionForecastsOfItsFeatures) stay as they are. S3 adds NEW named forecast-less reads that only the moved routes call, over a forecast-less sibling of the shared base (WholeFeaturesWhereWithoutForecasts beside WholeFeaturesWhere, ListRead without the forecast includes beside ListRead). Route to read: feature list (FeatureListRows via FeatureListService) calls FeaturesOfPortfolioWithoutForecasts and FeaturesOfTeamWithoutForecasts; FeaturesController calls FeaturesWithIdsWithoutForecasts; TeamMetrics calls FeaturesWithRealWorkForTeamWithoutForecasts; PortfolioMetrics calls the portfolio-state reads' WithoutForecasts variants (EveryFeatureOfPortfolio, DoneFeaturesOfPortfolio, DoingOrDoneFeaturesOfPortfolio, ToDoOrDoingFeaturesOfPortfolio, ToDoDoingOrDoneFeaturesOfPortfolio); Deliveries, DeliveryRules and DeliverySources call WithoutForecasts variants of DeliveryRepository's reads they use (GetByPortfolioAsync and GetById) and of the Portfolio read where they use one; TeamFeatureSizeMetrics: the crafter names the read it calls by grep and gives it the same variant. Any read a moved route calls that is not listed gets the same variant under the same rule. Nothing reads Feature's forecast rows under a new name. Guard: the moved-route load-shape scenario file (S3 support) counts, per route family above, the IndividualSimulationResult rows materialised through CapturedMaterialisations and expects each forecast row once (the port's), never the include's; the two existing feature-list scenario classes stay in the S3 verification. The S2/S3 ratchets do not see which read a route calls and claim nothing about it. S4 moves the unmoved consumers (round, Promises, Work Items, write-back) and removes ConfirmForecastsAsOf from FeatureRepository; it removes no include. S5 deletes the including reads, the forecast includes in FeatureRepository, PortfolioRepository and DeliveryRepository and their interface members, and the tests that pinned them move with them. Interface growth is only the named WithoutForecasts reads on the existing repository interfaces.",
 "F341": "Remove the including reads and their interface members with the forecast includes",
 "F342": "Existing interface edited in place: Remove the including reads and their interface members with the forecast includes",
+"F343": "Open the Deliveries of Northwind Platform",
+"F344": "The two Features of the Delivery have their completion forecast rows read once: 9 rows",
+"F345": "The page loads without reading its forecast rows twice",
+"F346": "The rows are read through the repository include and again through the forecast port",
+"F347": "Check a rule for Northwind Platform's Deliveries",
+"F348": "The matching Features have their forecast rows read once: 19 rows",
+"F349": "Checking a rule does not read the rows twice",
 "F35": "Frontend, CLI and MCP clients see the same JSON; no route or DTO change.",
+"F350": "Rows come with the Portfolio's Features and again from the port",
+"F351": "Open the in-progress Features, the size chart and the cycle times of Northwind Platform",
+"F352": "Each forecast row of the Features shown is read once",
+"F353": "Portfolio metrics pages load their Features without reading the rows twice",
+"F354": "Any of the three portfolio reads still loads the rows with the Feature and again from the port",
+"F355": "Open the Features Atlas has in progress",
+"F356": "Each forecast row of the Features shown is read once: 12 rows",
+"F357": "The Team page loads without reading the rows twice",
+"F358": "The repository read keeps its forecast include beside the port",
+"F359": "Open the size chart of Atlas",
 "F36": "Navigations removed; same tables, columns, FKs and cascades. Snapshot text changes; NoPendingModelChangesTest decides whether an empty migration is owed.",
+"F360": "The Team size chart loads without reading the rows twice",
+"F361": "The size chart read keeps its forecast include beside the port",
 "F37": "Sqlite and Postgres migrations apply to the same schema; expand-only guard stays green.",
 "F38": "Producer and consumer of every changed contract live in one deployable and change in the same commit; the wire shape is pinned by the existing unmodified API and DTO tests, so the primary oracles cover them.",
 "F39": "IItemForecastReader.ForecastsOf (Forecasting Contracts) for API and Promises readers; IForecastService and IForecastUpdater for the round",
