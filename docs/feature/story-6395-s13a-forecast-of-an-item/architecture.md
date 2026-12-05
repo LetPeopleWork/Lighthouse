@@ -65,7 +65,7 @@ Deviation from the design record's rows A3/A4: the reader ratchet ReadersAskForT
 #### D10
 
 ```text
-Delegate seam (S1 to S5): Feature's forecast delegates to ItemForecast are a TEMPORARY transitional edge Feature -> Modules.Forecasting.Domain.ItemForecast, named by exact type (never a namespace). It is allowed by exact-type entries only: KernelRules.ModelsDoNotDependOnServices gains an optional exact-type allowance list holding that one edge; the Forecasting domain inbound list (OutsideTypesReachingTheDomain) gains Lighthouse.Backend.Models.Feature; the KernelCatalogue row Forecast.AggregatedWhenForecast gains the Shared blocker that the measured model demands. Each change is proven by a reverted probe: an unlisted made-up offender is still caught. S5 deletes both edge entries when Feature's delegates go. Rejected: a second copy of the logic on Feature until S5 (duplicated knowledge); placing ItemForecast where Models may reference it (contradicts the aggregate living in Forecasting).
+Delegate seam (S1 to S5): Feature's forecast delegates to ItemForecast are a TEMPORARY transitional edge Feature -> Lighthouse.Backend.Modules.Forecasting.Domain.ItemForecast, named by exact type (never a namespace). (1) KernelRules.ModelsDoNotDependOnServices gains an optional allowance of exact 'Dependent -> Target' pair entries holding exactly 'Lighthouse.Backend.Models.Feature -> Lighthouse.Backend.Modules.Forecasting.Domain.ItemForecast'; it is compared both ways, so an unlisted pair is caught and an entry that matches no real edge fails and is named (a left-over pair after S5 fails). The S1 crafter proves both with reverted probes. (2) The Forecasting domain inbound list (OutsideTypesReachingTheDomain) stays keyed by source type (changing InboundVerdict is out of scope) and gains Lighthouse.Backend.Models.Feature; bounded looseness accepted: until S5 that list lets Feature reach any Forecasting Domain type, but rule (1) is pair-keyed and still catches Feature reaching any Modules type other than ItemForecast, so the combined effect is the one exact pair; S1's reverted probe shows Feature -> another Forecasting Domain type is caught by the kernel rule. (3) The KernelCatalogue row Forecast.AggregatedWhenForecast gains the Shared blocker the measured model demands. S5 deletes the pair entry and the Feature entry. Rejected: a second copy of the logic on Feature until S5 (duplicated knowledge); placing ItemForecast where Models may reference it (contradicts the aggregate living in Forecasting).
 ```
 
 ### Constraints
@@ -91,7 +91,7 @@ Ratchets are IL architecture tests in Lighthouse.Backend.Tests/Architecture with
 #### K4
 
 ```text
-The transitional Feature -> ItemForecast edge is one exact type pair in two allowance lists and never grows; no list is loosened for any other type, and S5 removes the entries and its ratchet then passes with empty lists.
+The transitional Feature -> ItemForecast edge is one exact pair, held as a pair-keyed kernel allowance (compared both ways, a stale pair fails) plus one source-keyed inbound entry whose extra reach is closed by the pair-keyed rule; it never grows; no other list is loosened for any other type; S5 removes the entries.
 ```
 
 ### Reuse

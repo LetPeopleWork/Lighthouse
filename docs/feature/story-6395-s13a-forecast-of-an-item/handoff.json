@@ -56,7 +56,7 @@
 "C": 1,
 "D": 10,
 "E": 6,
-"F": 231,
+"F": 233,
 "K": 4,
 "L": 4,
 "P": 3,
@@ -264,7 +264,7 @@
 },
 {
 "id": "K4",
-"text": "F215"
+"text": "F233"
 }
 ],
 "constructors": [
@@ -316,7 +316,7 @@
 },
 {
 "id": "D10",
-"text": "F231"
+"text": "F232"
 }
 ],
 "equality": [
@@ -2966,7 +2966,6 @@
 "F212": "Every answer is unchanged: the existing Feature forecast unit tests keep passing with assertions untouched while the logic moves to ItemForecast",
 "F213": "Readers get the same forecast rows, likelihoods and dates as before",
 "F214": "A moved rule returning a different answer for a case no existing Feature test covers would pass; the ItemForecastTest cases moved with the logic are the craft to carry",
-"F215": "The transitional Feature -> ItemForecast edge is one exact type pair in two allowance lists and never grows; no list is loosened for any other type, and S5 removes the entries and its ratchet then passes with empty lists.",
 "F216": "Exact-type entry for the transitional Feature to ItemForecast edge, never a namespace; reverted probe shows an unlisted offender still caught",
 "F217": "Owner of the Models-versus-core rule; gains an optional exact-type allowance rather than a second rule",
 "F218": "Passes the one allowed edge to the existing rule",
@@ -2984,7 +2983,8 @@
 "F229": "Same owner as S1; entries removed",
 "F23": "Behaviour-free: forecast results byte-identical, API routes, DTO shapes, responses, E2E unchanged; FKs and cascades unchanged (deleting a Feature deletes its forecasts; Team delete still cascades start rows and nulls when-rows); events PortfolioForecastsUpdated then ForecastRoundFinished after the commit in the same order; DeliveryMetricSnapshot and the four Flow metrics snapshots keep their values and gain no reference; any schema change only through Create-Migration.ps1, expand-only; no ratchet list is loosened.",
 "F230": "Transitional entries removed; lists back to their earlier content",
-"F231": "Delegate seam (S1 to S5): Feature's forecast delegates to ItemForecast are a TEMPORARY transitional edge Feature -> Modules.Forecasting.Domain.ItemForecast, named by exact type (never a namespace). It is allowed by exact-type entries only: KernelRules.ModelsDoNotDependOnServices gains an optional exact-type allowance list holding that one edge; the Forecasting domain inbound list (OutsideTypesReachingTheDomain) gains Lighthouse.Backend.Models.Feature; the KernelCatalogue row Forecast.AggregatedWhenForecast gains the Shared blocker that the measured model demands. Each change is proven by a reverted probe: an unlisted made-up offender is still caught. S5 deletes both edge entries when Feature's delegates go. Rejected: a second copy of the logic on Feature until S5 (duplicated knowledge); placing ItemForecast where Models may reference it (contradicts the aggregate living in Forecasting).",
+"F232": "Delegate seam (S1 to S5): Feature's forecast delegates to ItemForecast are a TEMPORARY transitional edge Feature -> Lighthouse.Backend.Modules.Forecasting.Domain.ItemForecast, named by exact type (never a namespace). (1) KernelRules.ModelsDoNotDependOnServices gains an optional allowance of exact 'Dependent -> Target' pair entries holding exactly 'Lighthouse.Backend.Models.Feature -> Lighthouse.Backend.Modules.Forecasting.Domain.ItemForecast'; it is compared both ways, so an unlisted pair is caught and an entry that matches no real edge fails and is named (a left-over pair after S5 fails). The S1 crafter proves both with reverted probes. (2) The Forecasting domain inbound list (OutsideTypesReachingTheDomain) stays keyed by source type (changing InboundVerdict is out of scope) and gains Lighthouse.Backend.Models.Feature; bounded looseness accepted: until S5 that list lets Feature reach any Forecasting Domain type, but rule (1) is pair-keyed and still catches Feature reaching any Modules type other than ItemForecast, so the combined effect is the one exact pair; S1's reverted probe shows Feature -> another Forecasting Domain type is caught by the kernel rule. (3) The KernelCatalogue row Forecast.AggregatedWhenForecast gains the Shared blocker the measured model demands. S5 deletes the pair entry and the Feature entry. Rejected: a second copy of the logic on Feature until S5 (duplicated knowledge); placing ItemForecast where Models may reference it (contradicts the aggregate living in Forecasting).",
+"F233": "The transitional Feature -> ItemForecast edge is one exact pair, held as a pair-keyed kernel allowance (compared both ways, a stale pair fails) plus one source-keyed inbound entry whose extra reach is closed by the pair-keyed rule; it never grows; no other list is loosened for any other type; S5 removes the entries.",
 "F24": "A Feature reached through the Portfolio or Delivery include carries no start rows today, so WhenWorkBegins answers NotKnown there; ForecastParts.Completion keeps that. Input bounds: item ids are the stored Feature ids (no bound beyond int); an empty id collection returns an empty result.",
 "F25": "Ratchets are IL architecture tests in Lighthouse.Backend.Tests/Architecture with inline lists compared both ways (assert by the rule's failure naming the offender; a made-up offender per list position in a fixture namespace); each ratchet lands in the slice where its list shrinks. Tests follow the test-writing skill: backend scenarios drive the application-service port; port shape tests run on relational SQLite, Postgres parity under Integration/Containers; no nWave scenario tags. Default budgets apply; no derogation.",
 "F26": "Owns the item's own state and CanBeForecast; loses its forecast members and navigations in S5; delegates to ItemForecast in S1 to S4.",
