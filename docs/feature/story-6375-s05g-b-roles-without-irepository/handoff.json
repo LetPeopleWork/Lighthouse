@@ -459,7 +459,7 @@
 "C": 2,
 "D": 13,
 "E": 3,
-"F": 377,
+"F": 379,
 "K": 7,
 "L": 5,
 "P": 3,
@@ -2187,6 +2187,24 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F378"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F378"
+],
+"verdict": "met"
+},
+"E3": {
+"reason": "F379",
+"verdict": "not_examined"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -2520,6 +2538,8 @@
 "F375": "Licensing reaches Organisation set-up only through its published contracts, the unit reader included.",
 "F376": "The licence guard counts units through the published reader, not the persistence classes.",
 "F377": "Licensing calls a published contract member that loads more than it needs.",
+"F378": "Probe architecture-rules (Architecture suite incl. the five S1-S5 oracles, run via declared console script): Test Run Successful, 2814/2814 passed, exit 0. Covers role ports not assignable to IRepository<T> (inheriting fixtures named), IRepository<T> internal, assembly-wide scan, no IQueryable/Expression/Func members.",
+"F379": "No public observation of updater or licence-guard behaviour or database-side counting; backend-tests probe returned empty output. Prerequisite: behavioural run output; owner: evidence capture.",
 "F38": "Its ApiTypesThatDependOnARepository list loses ApiHelpers when the generic overloads go.",
 "F39": "Becomes internal at S5; members unchanged.",
 "F4": "IRepository<T> is internal: outside the composition root, the repository classes and the persistence adapters no production type references it, and no public type has a public member whose signature names it.",

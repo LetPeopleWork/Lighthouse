@@ -880,4 +880,30 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+Probe architecture-rules (Architecture suite incl. the five S1-S5 oracles, run via declared console script): Test Run Successful, 2814/2814 passed, exit 0. Covers role ports not assignable to IRepository<T> (inheriting fixtures named), IRepository<T> internal, assembly-wide scan, no IQueryable/Expression/Func members.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Probe architecture-rules (Architecture suite incl. the five S1-S5 oracles, run via declared console script): Test Run Successful, 2814/2814 passed, exit 0. Covers role ports not assignable to IRepository<T> (inheriting fixtures named), IRepository<T> internal, assembly-wide scan, no IQueryable/Expression/Func members.
+```
+
+### E3
+
+not_examined
+
+```text
+No public observation of updater or licence-guard behaviour or database-side counting; backend-tests probe returned empty output. Prerequisite: behavioural run output; owner: evidence capture.
+```
