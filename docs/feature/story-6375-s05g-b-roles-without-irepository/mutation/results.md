@@ -29,3 +29,12 @@ port, `IFeatureListReader` and `IRepository<Feature>` to one scoped instance (a 
 `FeatureListReaderRegistrationTest`, which a separate registration turns red). The rest is test wiring: port fixtures
 register by type as the host does, and `PortFixtureLifetimes` lists the new forwarders. Kept behaviour: the S3 oracle (3/3)
 and the full filtered backend suite at `eae0f1090` (17787 passed, 0 failed).
+
+## B4 (S4)
+
+**No run: nothing to mutate.** `IDeliveryRepository`, `IDeliveryMetricSnapshotRepository` and `IApiKeyRepository` drop the
+`IRepository<T>` base and declare what their consumers call (interface declarations); `Program.cs` registers
+`DeliveryRepository` by type and forwards the port and `IRepository<Delivery>` to one scoped instance (a registration). No
+named read or other logic was added. Kept behaviour: the S4 oracle (2/2), the consumer tests `ApiKeyServiceTest` (38),
+`DeliveryMetricSnapshotRecordingHandlerTest` (24), `DemoDataServiceTest` (24), the slice review's runs at `20411d517`, and
+the full filtered backend suite at `6622a4f91` (17803 passed, 0 failed).
