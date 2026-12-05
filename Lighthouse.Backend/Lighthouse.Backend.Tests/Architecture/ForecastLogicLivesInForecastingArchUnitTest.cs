@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     [TestFixture]
     public class ForecastLogicLivesInForecastingArchUnitTest
     {
-        private const string ItemForecastType = "Lighthouse.Backend.Modules.Forecasting.Domain.ItemForecast";
+        private const string ItemForecastType = "Lighthouse.Backend.Models.Forecast.ItemForecast";
 
         private const string AnyNamespace = ".*";
 

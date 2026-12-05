@@ -19,15 +19,9 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         public const string TheUpdateQueue = @"^Lighthouse\.Backend\.Services\.Implementation\.BackgroundServices\.Update(\.|$)|^Lighthouse\.Backend\.Platform\.UpdateQueue(\.|$)";
 
-        /// <summary>
-        /// No type in the Models reaches a type in the application core: Services, or a module. The optional
-        /// <paramref name="allowedEdges"/> names single Model-to-type edges, by exact type name and never by
-        /// namespace, that are held for now. Both directions are checked: an edge that is not listed fails, and a
-        /// listed edge that no longer exists fails until it is deleted, so the list only shrinks.
-        /// </summary>
-        public static KernelRuleVerdict ModelsDoNotDependOnServices(ModuleDefinition module, string models = TheModels, string services = ApplicationCoreRules.ApplicationCore, IReadOnlyCollection<(string Dependent, string Target)>? allowedEdges = null)
-        {
-            var verdict = Verdict(
+        /// <summary>No type in the Models reaches a type in the application core: Services, or a module.</summary>
+        public static KernelRuleVerdict ModelsDoNotDependOnServices(ModuleDefinition module, string models = TheModels, string services = ApplicationCoreRules.ApplicationCore)
+            => Verdict(
                 module,
                 models,
                 services,
@@ -35,23 +29,6 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "Services makes the kernel depend on the very code that depends on it, so it cannot be " +
                 "understood or tested without the application core. What a Model needs from Services " +
                 "belongs in the Models, or the Services side should depend on the Model instead.");
-
-            if (allowedEdges is null || allowedEdges.Count == 0)
-            {
-                return verdict;
-            }
-
-            var found = verdict.Offenders.SelectMany(offender => offender.Targets.Select(target => (Dependent: offender.TypeName, Target: target))).ToList();
-            var unlisted = found
-                .Where(edge => !allowedEdges.Contains(edge))
-                .GroupBy(edge => edge.Dependent)
-                .Select(group => new IlDependent(group.Key, group.Select(edge => edge.Target).ToList()));
-            var stale = allowedEdges
-                .Where(edge => !found.Contains(edge))
-                .Select(edge => new IlDependent($"Stale entry on the allowed list, delete it: {edge.Dependent} no longer", [edge.Target]));
-
-            return verdict with { Offenders = [.. unlisted, .. stale] };
-        }
 
         /// <summary>No type in the Models reaches a type in the update queue's namespace, not even its enum.</summary>
         public static KernelRuleVerdict ModelsDoNotDependOnTheUpdateQueue(ModuleDefinition module, string models = TheModels, string updateQueue = TheUpdateQueue)

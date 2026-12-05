@@ -102,9 +102,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             // The database context maps Forecasting's own leaf-capacity record to its table.
             "Lighthouse.Backend.Data.LighthouseAppContext",
-
-            // Held until Feature stops delegating its forecast to the item's forecast.
-            "Lighthouse.Backend.Models.Feature",
         ];
 
         // The outside types, besides the API, the composition root and Refinement, that reach Forecasting's Application.
