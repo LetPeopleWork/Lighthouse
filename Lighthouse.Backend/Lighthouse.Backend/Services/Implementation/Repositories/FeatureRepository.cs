@@ -18,6 +18,11 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             this.featureOrdering = featureOrdering;
         }
 
+        public IReadOnlyList<Feature> GetAllWithoutForecasts()
+        {
+            return [.. featureOrdering.Order(GetFeatures(withForecasts: false).ToList())];
+        }
+
         public override IEnumerable<Feature> GetAll()
         {
             return featureOrdering.Order(GetFeatures().ToList());

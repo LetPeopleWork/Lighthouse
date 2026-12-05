@@ -6,6 +6,9 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
     {
         IEnumerable<Feature> GetAll();
 
+        /// <summary>The same Features as <see cref="GetAll"/>, read without any forecast row, for a reader that asks the forecast port for them.</summary>
+        IReadOnlyList<Feature> GetAllWithoutForecasts();
+
         Feature? GetById(int id);
 
         void Add(Feature item);

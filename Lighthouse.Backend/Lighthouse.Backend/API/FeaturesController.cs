@@ -77,7 +77,7 @@ namespace Lighthouse.Backend.API
         [HttpGet]
         public async Task<ActionResult<List<FeatureDto>>> GetAllFeatures()
         {
-            var features = await FeatureDtosOf(featureRepository.GetAll().ToList(), everyFeatureIsLoaded: true);
+            var features = await FeatureDtosOf(featureRepository.GetAllWithoutForecasts(), everyFeatureIsLoaded: true);
 
             return Ok(features);
         }
