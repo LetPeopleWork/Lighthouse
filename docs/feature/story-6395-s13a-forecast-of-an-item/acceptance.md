@@ -416,15 +416,15 @@ crafter
 P2
 
 ```text
-Open the Deliveries of Northwind Platform
+Read the Deliveries of Northwind Platform through the delivery read
 ```
 
 ```text
-The two Features of the Delivery have their completion forecast rows read once: 9 rows
+The completion forecast rows of the two Features of the Delivery are read once: 6 rows
 ```
 
 ```text
-The page loads without reading its forecast rows twice
+The Deliveries page loads without reading its forecast rows twice
 ```
 
 ##### Disposition
@@ -433,10 +433,10 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/MovedRoutesLoadForecastRowsOnceScenarios\.cs
 
-The\_Deliveries\_of\_Northwind\_Platform\_read\_the\_completion\_forecast\_rows\_of\_their\_Features\_once
+The\_Deliveries\_of\_Northwind\_Platform\_read\_the\_forecast\_rows\_of\_their\_Features\_once
 
 ```text
-The rows are read through the repository include and again through the forecast port
+The delivery read keeps its forecast include and a second read asks for the rows again
 ```
 
 ###### Obligations
@@ -447,46 +447,15 @@ The rows are read through the repository include and again through the forecast 
 P2
 
 ```text
-Check a rule for Northwind Platform's Deliveries
+Read the Features Northwind Platform has in progress, then their forecast
 ```
 
 ```text
-The matching Features have their forecast rows read once: 19 rows
+Each forecast row of the Features shown is read once: 7 rows per Feature
 ```
 
 ```text
-Checking a rule does not read the rows twice
-```
-
-##### Disposition
-
-Tested
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/MovedRoutesLoadForecastRowsOnceScenarios\.cs
-
-Checking\_a\_rule\_for\_Northwind\_Platforms\_Deliveries\_reads\_the\_forecast\_rows\_of\_the\_matching\_Features\_once
-
-```text
-Rows come with the Portfolio's Features and again from the port
-```
-
-###### Obligations
-
-
-##### Covers
-
-P2
-
-```text
-Open the in-progress Features, the size chart and the cycle times of Northwind Platform
-```
-
-```text
-Each forecast row of the Features shown is read once
-```
-
-```text
-Portfolio metrics pages load their Features without reading the rows twice
+The Portfolio metrics page loads its Features without reading the rows twice
 ```
 
 ##### Disposition
@@ -498,7 +467,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyF
 The\_Features\_Northwind\_Platform\_has\_in\_progress\_read\_their\_forecast\_rows\_once
 
 ```text
-Any of the three portfolio reads still loads the rows with the Feature and again from the port
+The metrics read keeps its forecast include beside the forecast port
 ```
 
 ###### Obligations
@@ -509,11 +478,11 @@ Any of the three portfolio reads still loads the rows with the Feature and again
 P2
 
 ```text
-Open the Features Atlas has in progress
+Read the Features Atlas has in progress, then their forecast
 ```
 
 ```text
-Each forecast row of the Features shown is read once: 12 rows
+Each forecast row of the Features shown is read once: 7 rows per Feature
 ```
 
 ```text
@@ -540,11 +509,11 @@ The repository read keeps its forecast include beside the port
 P2
 
 ```text
-Open the size chart of Atlas
+Read the size chart of Atlas, then the forecast of the Features shown
 ```
 
 ```text
-Each forecast row of the Features shown is read once
+Each forecast row of the Features shown is read once, finished Feature included
 ```
 
 ```text
@@ -558,6 +527,37 @@ Tested
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/MovedRoutesLoadForecastRowsOnceScenarios\.cs
 
 The\_size\_chart\_of\_Atlas\_reads\_the\_forecast\_rows\_of\_the\_Features\_it\_shows\_once
+
+```text
+The size chart read keeps its forecast include beside the port
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Read the size chart of Northwind Platform, then the forecast of the Features shown
+```
+
+```text
+Each forecast row of the Features shown is read once
+```
+
+```text
+The Portfolio size chart loads without reading the rows twice
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/MovedRoutesLoadForecastRowsOnceScenarios\.cs
+
+The\_size\_chart\_of\_Northwind\_Platform\_reads\_the\_forecast\_rows\_of\_the\_Features\_it\_shows\_once
 
 ```text
 The size chart read keeps its forecast include beside the port

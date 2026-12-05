@@ -517,13 +517,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>Open the Deliveries of Northwind Platform
+<pre><code>Read the Deliveries of Northwind Platform through the delivery read
 </code></pre>
 
-<pre><code>The two Features of the Delivery have their completion forecast rows read once: 9 rows
+<pre><code>The completion forecast rows of the two Features of the Delivery are read once: 6 rows
 </code></pre>
 
-<pre><code>The page loads without reading its forecast rows twice
+<pre><code>The Deliveries page loads without reading its forecast rows twice
 </code></pre>
 
 <h5>Disposition</h5>
@@ -532,9 +532,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs</p>
 
-<p>The_Deliveries_of_Northwind_Platform_read_the_completion_forecast_rows_of_their_Features_once</p>
+<p>The_Deliveries_of_Northwind_Platform_read_the_forecast_rows_of_their_Features_once</p>
 
-<pre><code>The rows are read through the repository include and again through the forecast port
+<pre><code>The delivery read keeps its forecast include and a second read asks for the rows again
 </code></pre>
 
 <h6>Obligations</h6>
@@ -544,40 +544,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>Check a rule for Northwind Platform&#x27;s Deliveries
+<pre><code>Read the Features Northwind Platform has in progress, then their forecast
 </code></pre>
 
-<pre><code>The matching Features have their forecast rows read once: 19 rows
+<pre><code>Each forecast row of the Features shown is read once: 7 rows per Feature
 </code></pre>
 
-<pre><code>Checking a rule does not read the rows twice
-</code></pre>
-
-<h5>Disposition</h5>
-
-<p>Tested</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs</p>
-
-<p>Checking_a_rule_for_Northwind_Platforms_Deliveries_reads_the_forecast_rows_of_the_matching_Features_once</p>
-
-<pre><code>Rows come with the Portfolio&#x27;s Features and again from the port
-</code></pre>
-
-<h6>Obligations</h6>
-
-
-<h5>Covers</h5>
-
-<p>P2</p>
-
-<pre><code>Open the in-progress Features, the size chart and the cycle times of Northwind Platform
-</code></pre>
-
-<pre><code>Each forecast row of the Features shown is read once
-</code></pre>
-
-<pre><code>Portfolio metrics pages load their Features without reading the rows twice
+<pre><code>The Portfolio metrics page loads its Features without reading the rows twice
 </code></pre>
 
 <h5>Disposition</h5>
@@ -588,7 +561,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>The_Features_Northwind_Platform_has_in_progress_read_their_forecast_rows_once</p>
 
-<pre><code>Any of the three portfolio reads still loads the rows with the Feature and again from the port
+<pre><code>The metrics read keeps its forecast include beside the forecast port
 </code></pre>
 
 <h6>Obligations</h6>
@@ -598,10 +571,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>Open the Features Atlas has in progress
+<pre><code>Read the Features Atlas has in progress, then their forecast
 </code></pre>
 
-<pre><code>Each forecast row of the Features shown is read once: 12 rows
+<pre><code>Each forecast row of the Features shown is read once: 7 rows per Feature
 </code></pre>
 
 <pre><code>The Team page loads without reading the rows twice
@@ -625,10 +598,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>Open the size chart of Atlas
+<pre><code>Read the size chart of Atlas, then the forecast of the Features shown
 </code></pre>
 
-<pre><code>Each forecast row of the Features shown is read once
+<pre><code>Each forecast row of the Features shown is read once, finished Feature included
 </code></pre>
 
 <pre><code>The Team size chart loads without reading the rows twice
@@ -641,6 +614,33 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs</p>
 
 <p>The_size_chart_of_Atlas_reads_the_forecast_rows_of_the_Features_it_shows_once</p>
+
+<pre><code>The size chart read keeps its forecast include beside the port
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Read the size chart of Northwind Platform, then the forecast of the Features shown
+</code></pre>
+
+<pre><code>Each forecast row of the Features shown is read once
+</code></pre>
+
+<pre><code>The Portfolio size chart loads without reading the rows twice
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs</p>
+
+<p>The_size_chart_of_Northwind_Platform_reads_the_forecast_rows_of_the_Features_it_shows_once</p>
 
 <pre><code>The size chart read keeps its forecast include beside the port
 </code></pre>
