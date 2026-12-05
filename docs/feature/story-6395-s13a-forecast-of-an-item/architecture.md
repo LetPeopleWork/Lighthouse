@@ -68,6 +68,13 @@ Deviation from the design record's rows A3/A4: the reader ratchet ReadersAskForT
 ItemForecast location and the transitional edge. The aggregate lives in Models/Forecast (see D1), so the Feature to ItemForecast delegate seam is an ordinary Models-to-Models reference and needs no transitional allowance: no pair entry in KernelRules.ModelsDoNotDependOnServices, no Feature entry on the Forecasting domain inbound list, and no permanent edge on the contracts rule (its list ContractsEdgesBeyondTheKernelAndOtherContracts stays empty, because Contracts may reach the kernel). The reader port IItemForecastReader stays in Modules/Forecasting/Contracts and returns ItemForecast from the kernel; later readers (API, Promises, Work Items, Delivery in Models) reach it through the port and the kernel only. The one logic owner stays ItemForecast, so nothing is duplicated. S2 undoes what S1 added for the Domain placement: it moves ItemForecast to Models/Forecast (a pure move commit), removes the pair entry from the kernel rule, the Feature entry from the inbound list and the catalogue blocker caused by that edge, and adds ItemForecast to the kernel catalogue as measured. Rejected: a Contracts read view duplicating the logic or moving the aggregate into Contracts (then Models reach a module, so a permanent kernel edge); a permanent edge on the contracts rule (a loosening); the port outside Contracts (readers would reach Forecasting's Application, a larger list).
 ```
 
+#### D11
+
+```text
+Load shape during the move (S3 to S5). A route that asks IItemForecastReader must not also load the forecast rows through its repository read. So S3 gives every repository read that a moved route calls a forecast-less shape: the Include of Forecasts, StartForecasts and their SimulationResults is split off the shared include set into the read variant the unmoved consumers keep (the forecast round's FeaturesWorkedOnBy, FeatureDependencyRendering's WholeGraphWithoutHistograms, the Promises and Work Items readers and Delivery's transitional CompletionForecastsOfItsFeatures), and the moved routes (FeatureListRows, FeaturesController, Deliveries, DeliveryRules, DeliverySources, PortfolioMetrics, TeamMetrics, TeamFeatureSizeMetrics) call the forecast-less read. Where every consumer of an include has moved, the include is simply removed. No consumer reads Feature's forecast rows under a new name: a moved route that reaches a read still carrying the include is a defect the S3 ratchet and the load-shape scenarios must show. Interim interface growth is allowed only as named reads on the existing repository interfaces and goes away with the includes. S4 removes the last unmoved consumers and the including variants; S5 removes the navigations. Expected loads: the feature list read keeps the baseline row counts of the load-shape scenarios (19 and 13 histograms in those scenarios), never 2 to 3 times.
+```
+Governed slices: S3
+
 ### Constraints
 
 #### K1
@@ -2159,6 +2166,54 @@ Extend
 Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/FeatureRepository\.cs
+
+Extend
+
+```text
+Forecast-less read shape for the reads a moved route calls; the including shape stays for unmoved consumers until S4 and S5
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IFeatureRepository\.cs
+
+Extend
+
+```text
+Forecast-less read shape for the reads a moved route calls; the including shape stays for unmoved consumers until S4 and S5
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/PortfolioRepository\.cs
+
+Extend
+
+```text
+Forecast-less read shape for the reads a moved route calls; the including shape stays for unmoved consumers until S4 and S5
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IPortfolioRepository\.cs
+
+Extend
+
+```text
+Forecast-less read shape for the reads a moved route calls; the including shape stays for unmoved consumers until S4 and S5
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/DeliveryRepository\.cs
+
+Extend
+
+```text
+Forecast-less read shape for the reads a moved route calls; the including shape stays for unmoved consumers until S4 and S5
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IDeliveryRepository\.cs
+
+Extend
+
+```text
+Forecast-less read shape for the reads a moved route calls; the including shape stays for unmoved consumers until S4 and S5
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReadersAskForTheForecastOfAnItemArchUnitTest\.cs
 
 #### Verification
@@ -2167,6 +2222,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReadersAskForTheF
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~ReadersAskForTheForecastOfAnItemArchUnitTest"
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~FeatureDtoTest|FullyQualifiedName~DeliveryWithLikelihoodDtoTest|FullyQualifiedName~FeatureListReaderRelationalTest"
 pwsh Lighthouse.Backend/Test-Fast.ps1
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~Slice03FeaturesListReadsScenarios|FullyQualifiedName~Slice04OneListPerOwnerScenarios"
 ```
 
 #### Supports
@@ -2637,6 +2693,66 @@ Extend
 Existing test edited in place for wiring only
 ```
 
+FeatureRepository
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/FeatureRepository\.cs\:1
+
+Extend
+
+```text
+Existing owner of the read; gains a forecast-less variant instead of a new reader
+```
+
+IFeatureRepository
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IFeatureRepository\.cs\:1
+
+Extend
+
+```text
+Existing owner of the read; gains a forecast-less variant instead of a new reader
+```
+
+PortfolioRepository
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/PortfolioRepository\.cs\:1
+
+Extend
+
+```text
+Existing owner of the read; gains a forecast-less variant instead of a new reader
+```
+
+IPortfolioRepository
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IPortfolioRepository\.cs\:1
+
+Extend
+
+```text
+Existing owner of the read; gains a forecast-less variant instead of a new reader
+```
+
+DeliveryRepository
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/DeliveryRepository\.cs\:1
+
+Extend
+
+```text
+Existing owner of the read; gains a forecast-less variant instead of a new reader
+```
+
+IDeliveryRepository
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IDeliveryRepository\.cs\:1
+
+Extend
+
+```text
+Existing owner of the read; gains a forecast-less variant instead of a new reader
+```
+
 ##### Impact
 
 API controllers and DTOs
@@ -3077,6 +3193,66 @@ UnchangedCompatible
 
 ```text
 Not an S3 target: it never read Feature's forecast members and only uses the WhenForecast overload of FeatureForecastWindow.EndFor.
+```
+
+repository read shape
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/FeatureRepository\.cs\:1
+
+Changed
+
+```text
+Forecast-less read shape for the reads a moved route calls; the including shape stays for unmoved consumers until S4 and S5; the rows other consumers see are unchanged
+```
+
+repository read shape
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IFeatureRepository\.cs\:1
+
+Changed
+
+```text
+Forecast-less read shape for the reads a moved route calls; the including shape stays for unmoved consumers until S4 and S5; the rows other consumers see are unchanged
+```
+
+repository read shape
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/PortfolioRepository\.cs\:1
+
+Changed
+
+```text
+Forecast-less read shape for the reads a moved route calls; the including shape stays for unmoved consumers until S4 and S5; the rows other consumers see are unchanged
+```
+
+repository read shape
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IPortfolioRepository\.cs\:1
+
+Changed
+
+```text
+Forecast-less read shape for the reads a moved route calls; the including shape stays for unmoved consumers until S4 and S5; the rows other consumers see are unchanged
+```
+
+repository read shape
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/DeliveryRepository\.cs\:1
+
+Changed
+
+```text
+Forecast-less read shape for the reads a moved route calls; the including shape stays for unmoved consumers until S4 and S5; the rows other consumers see are unchanged
+```
+
+repository read shape
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IDeliveryRepository\.cs\:1
+
+Changed
+
+```text
+Forecast-less read shape for the reads a moved route calls; the including shape stays for unmoved consumers until S4 and S5; the rows other consumers see are unchanged
 ```
 
 ##### Agreement
