@@ -149,6 +149,72 @@
 "stimulus": "F254",
 "user_result": "F256"
 }
+],
+"S3": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F280",
+"test": "TheApi_TakesTheForecastOfAnItemFromTheForecastPort",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReadersAskForTheForecastOfAnItemArchUnitTest.cs"
+},
+"expected": "F278",
+"stimulus": "F277",
+"user_result": "F279"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F284",
+"test": "TheForecastMembers_AreUsedOnlyByTheTypesOnTheList",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReadersAskForTheForecastOfAnItemArchUnitTest.cs"
+},
+"expected": "F282",
+"stimulus": "F281",
+"user_result": "F283"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F288",
+"test": "AMadeUpTypeThatUsesTheMembersAndIsNotListed_FailsAndIsNamed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReadersAskForTheForecastOfAnItemArchUnitTest.cs"
+},
+"expected": "F286",
+"stimulus": "F285",
+"user_result": "F287"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "crafter",
+"reason": "F292"
+},
+"expected": "F290",
+"stimulus": "F289",
+"user_result": "F291"
+}
 ]
 },
 "counters": {
@@ -156,7 +222,7 @@
 "C": 1,
 "D": 10,
 "E": 6,
-"F": 276,
+"F": 292,
 "K": 4,
 "L": 4,
 "P": 3,
@@ -3206,8 +3272,24 @@
 "F272": "Run the IL rule over the production assembly (Feature members, forecast row navigations); on relational SQLite with the EF command log, load a Feature on the refresh path (FeatureWithReferenceId) and load a Portfolio by id, then ask the reader port; load an item in a refresh context, replace its forecasts in a second context through the store, remove the item in the first and save; delete a Feature; run NoPendingModelChangesTest and the KPI 13 after-run on the restored dev database",
 "F275": "Feature names no forecast type, meaning no forecast row type and not ItemForecast, and WhenForecast and StartForecast hold no Feature or Team navigation (lists empty, compared both ways); the two loads issue no SELECT on the forecast tables while the port read does; the refresh save raises no DbUpdateConcurrencyException and the item's forecast and histogram rows are gone; deleting a Feature removes its forecast and histogram rows; no pending model change or one empty expand-only migration; the second ratchet list is [ItemForecastStore]; KPI 13 after-numbers recorded",
 "F276": "A remaining navigation or forecast type named by Feature (a forecast row type or ItemForecast) is reported with its offender; an include left in a repository shows a forecast SELECT on the two loads or a refresh conflict; a cascade lost shows orphan rows",
+"F277": "Run the rule over the compiled production code for API types that use the forecast members of a Feature",
+"F278": "No API type asks the Feature for its forecast; today the delivery likelihood DTO, the feature DTO and the feature list row DTO are named",
+"F279": "Feature, feature list and delivery pages get their forecast from the forecast port, so the forecast of an item has one reader",
 "F28": "Loses forecast includes and ConfirmForecastsAsOf; keeps item reads.",
+"F280": "A controller or DTO reads the forecast rows through a lambda or async method and is missed; or the rule only checks one member",
+"F281": "Run the rule over all production types and compare the users of the Feature forecast members with the inline list of non-API readers still open",
+"F282": "Exactly the listed readers use the members (delivery, delivery completion forecast, forecast service, write-back trigger, the three repositories); the feature forecast window is not listed, so it is named until it moves to the port",
+"F283": "The readers still to move are visible and can only shrink",
+"F284": "A new reader is added to the list instead of fixed, or the list stays loosened after a reader moves",
+"F285": "Run the two-way comparison on made-up types: users unlisted, a lambda, an async method, an API-namespace type, a type that only asks CanBeForecast, a listed type that no longer uses the members, and a list that matches exactly",
+"F286": "Each unlisted user is named including lambda and async ones by their writing type; a CanBeForecast-only or unrelated type is not named; a stale entry is named with a delete hint; an exact list passes; the API rule names only the API-namespace offender",
+"F287": "The rule fails for a newcomer and for a stale entry, and never blames compiler-made types",
+"F288": "Only direct calls are scanned, so lambda or async users slip through; or a stale list entry is silently accepted",
+"F289": "Call the feature, feature list, delivery and metrics endpoints through the existing API and DTO tests",
 "F29": "Sibling Forecasting persistence adapter whose placement and registration in ForecastingModule ItemForecastStore follows; it owns another table, so it cannot own item forecast rows and the store is CreateNew.",
+"F290": "Every response value equals what it was before the readers moved to the port",
+"F291": "Pages show the same likelihoods, dates and forecasts as before",
+"F292": "Response values are carried by the existing unmodified DTO and API tests, which the crafter runs; an IL rule cannot observe values and no new value test is owed",
 "F3": "The forecast rows of an item (its completion rows, start rows and their simulation histograms) belong to one Forecasting aggregate, ItemForecast, and are read and written only through Forecasting's reader and store ports; Feature names no forecast type and the forecast rows hold no navigation to the Feature or the Team.",
 "F30": "ConfirmForecastsAsOf moves to IItemForecastStore in S4; the interface loses it.",
 "F31": "Calls the store instead of the repository from S4.",

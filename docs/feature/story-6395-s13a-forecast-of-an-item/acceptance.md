@@ -290,6 +290,127 @@ A rule that only checks one failure direction, or ignores includes inside lambda
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P1
+
+```text
+Run the rule over the compiled production code for API types that use the forecast members of a Feature
+```
+
+```text
+No API type asks the Feature for its forecast; today the delivery likelihood DTO, the feature DTO and the feature list row DTO are named
+```
+
+```text
+Feature, feature list and delivery pages get their forecast from the forecast port, so the forecast of an item has one reader
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReadersAskForTheForecastOfAnItemArchUnitTest\.cs
+
+TheApi\_TakesTheForecastOfAnItemFromTheForecastPort
+
+```text
+A controller or DTO reads the forecast rows through a lambda or async method and is missed; or the rule only checks one member
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Run the rule over all production types and compare the users of the Feature forecast members with the inline list of non-API readers still open
+```
+
+```text
+Exactly the listed readers use the members (delivery, delivery completion forecast, forecast service, write-back trigger, the three repositories); the feature forecast window is not listed, so it is named until it moves to the port
+```
+
+```text
+The readers still to move are visible and can only shrink
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReadersAskForTheForecastOfAnItemArchUnitTest\.cs
+
+TheForecastMembers\_AreUsedOnlyByTheTypesOnTheList
+
+```text
+A new reader is added to the list instead of fixed, or the list stays loosened after a reader moves
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Run the two-way comparison on made-up types: users unlisted, a lambda, an async method, an API-namespace type, a type that only asks CanBeForecast, a listed type that no longer uses the members, and a list that matches exactly
+```
+
+```text
+Each unlisted user is named including lambda and async ones by their writing type; a CanBeForecast-only or unrelated type is not named; a stale entry is named with a delete hint; an exact list passes; the API rule names only the API-namespace offender
+```
+
+```text
+The rule fails for a newcomer and for a stale entry, and never blames compiler-made types
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReadersAskForTheForecastOfAnItemArchUnitTest\.cs
+
+AMadeUpTypeThatUsesTheMembersAndIsNotListed\_FailsAndIsNamed
+
+```text
+Only direct calls are scanned, so lambda or async users slip through; or a stale list entry is silently accepted
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Call the feature, feature list, delivery and metrics endpoints through the existing API and DTO tests
+```
+
+```text
+Every response value equals what it was before the readers moved to the port
+```
+
+```text
+Pages show the same likelihoods, dates and forecasts as before
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Response values are carried by the existing unmodified DTO and API tests, which the crafter runs; an IL rule cannot observe values and no new value test is owed
+```
+
+crafter
+
 ## Expectations
 
 ### Rows
