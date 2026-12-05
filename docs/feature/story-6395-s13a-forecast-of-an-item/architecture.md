@@ -71,7 +71,7 @@ ItemForecast location and the transitional edge. The aggregate lives in Models/F
 #### D11
 
 ```text
-Load shape during the move. A route that asks IItemForecastReader must not also load the forecast rows through its repository read. The existing reads keep their forecast includes untouched until S5, so the tests that pin today's includes (FeatureListReaderRelationalTest, the write-back tests, the forecast round, FeatureDependencyRendering) stay as they are. S3 adds NEW named forecast-less reads that only the moved routes call, over forecast-less siblings of WholeFeaturesWhere and ListRead. Route to read: feature list (FeatureListRows via FeatureListService) calls FeaturesOfPortfolioWithoutForecasts and FeaturesOfTeamWithoutForecasts; FeaturesController GetAll calls a forecast-less GetAll read and its by-ids route FeaturesWithIdsWithoutForecasts; TeamMetrics calls FeaturesWithRealWorkForTeamWithoutForecasts; PortfolioMetrics calls the WithoutForecasts variants of its five portfolio-state reads (EveryFeatureOfPortfolio, DoneFeaturesOfPortfolio, DoingOrDoneFeaturesOfPortfolio, ToDoOrDoingFeaturesOfPortfolio, ToDoDoingOrDoneFeaturesOfPortfolio); TeamFeatureSizeMetrics: the crafter names the read it calls by grep and gives it the same variant. Any other read a moved route calls gets the same variant under the same rule. Deliveries, DeliveryRules and DeliverySources do NOT ask the port in S3: Delivery.CalculateMetrics, TeamsWithoutForecast and the likelihoods still read Feature's forecast rows inside Delivery until S4, so a forecast-less delivery read would change answers and a port read on top would read every row twice. They keep the delivery reads and their includes; a temporary Delivery member ItemForecastsOfItsFeatures(), beside CompletionForecastsOfItsFeatures, builds each Feature's ItemForecast from the rows the delivery read already loaded, and the three controllers' DTOs take those. Delivery stays on the S3 readers list until S4, so no rule moves. S4 moves Delivery to the port and drops both temporary members. Nothing reads Feature's forecast rows under a new name beyond that one Delivery member. Guard: the moved-route load-shape support file (MovedRoutesLoadForecastRowsOnceScenarios.cs, path and name kept) drives the application-service port, not an HTTP host, and counts the IndividualSimulationResult rows materialised through CapturedMaterialisations per route family above, expecting each forecast row once; the two existing feature-list scenario classes stay in the S3 verification. The S2/S3 ratchets do not see which read a route calls and claim nothing about it. S4 moves the unmoved consumers (round, Promises, Work Items, write-back, Delivery) and removes ConfirmForecastsAsOf from FeatureRepository; it removes no include. S5 deletes the including reads, the forecast includes in FeatureRepository, PortfolioRepository and DeliveryRepository and their interface members, and the tests that pinned them move with them. Interface growth is only the named WithoutForecasts reads on IFeatureRepository. Guard coverage limit (host-accepted): the load guard drives the application services, no host; DeliveryRules validate and DeliverySources preview are read inside their controllers with no application service and are not covered by the guard. Further S3 growth, temporary and removed in S5 with the including reads: IUnitReader.FindPortfolioWithoutForecasts (a growth of the OrganisationSetup contract, with its UnitReader adapter) and a forecast-less member on IFeatureListReader. The two temporary Delivery members are the instance ItemForecastsOfItsFeatures and the static ItemForecastsOf, and S4 drops both. The including portfolio-state reads in FeatureRepository and the GetPortfolioByIdAnExecuteAction overloads in API/APIHelpers.cs have no production caller after S3; S5 deletes them. Readers ratchet and the includes: the rule counts an Include(f => f.Forecasts) expression as a use of Feature's forecast members, and the includes stay until S5, so S4 shrinks the ratchet's list to [DeliveryRepository, FeatureRepository, PortfolioRepository], not to empty; S5 empties it when it removes the includes. No rule is loosened and no string-based Include is used.
+Load shape during the move. A route that asks IItemForecastReader must not also load the forecast rows through its repository read. The existing reads keep their forecast includes untouched until S5, so the tests that pin today's includes (FeatureListReaderRelationalTest, the write-back tests, the forecast round, FeatureDependencyRendering) stay as they are. S3 adds NEW named forecast-less reads that only the moved routes call, over forecast-less siblings of WholeFeaturesWhere and ListRead. Route to read: feature list (FeatureListRows via FeatureListService) calls FeaturesOfPortfolioWithoutForecasts and FeaturesOfTeamWithoutForecasts; FeaturesController GetAll calls a forecast-less GetAll read and its by-ids route FeaturesWithIdsWithoutForecasts; TeamMetrics calls FeaturesWithRealWorkForTeamWithoutForecasts; PortfolioMetrics calls the WithoutForecasts variants of its five portfolio-state reads (EveryFeatureOfPortfolio, DoneFeaturesOfPortfolio, DoingOrDoneFeaturesOfPortfolio, ToDoOrDoingFeaturesOfPortfolio, ToDoDoingOrDoneFeaturesOfPortfolio); TeamFeatureSizeMetrics: the crafter names the read it calls by grep and gives it the same variant. Any other read a moved route calls gets the same variant under the same rule. Deliveries, DeliveryRules and DeliverySources do NOT ask the port in S3: Delivery.CalculateMetrics, TeamsWithoutForecast and the likelihoods still read Feature's forecast rows inside Delivery until S4, so a forecast-less delivery read would change answers and a port read on top would read every row twice. They keep the delivery reads and their includes; a temporary Delivery member ItemForecastsOfItsFeatures(), beside CompletionForecastsOfItsFeatures, builds each Feature's ItemForecast from the rows the delivery read already loaded, and the three controllers' DTOs take those. Delivery stays on the S3 readers list until S4, so no rule moves. S4 moves Delivery to the port and drops both temporary members. Nothing reads Feature's forecast rows under a new name beyond that one Delivery member. Guard: the moved-route load-shape support file (MovedRoutesLoadForecastRowsOnceScenarios.cs, path and name kept) drives the application-service port, not an HTTP host, and counts the IndividualSimulationResult rows materialised through CapturedMaterialisations per route family above, expecting each forecast row once; the two existing feature-list scenario classes stay in the S3 verification. The S2/S3 ratchets do not see which read a route calls and claim nothing about it. S4 moves the unmoved consumers (round, Promises, Work Items, write-back, Delivery) and removes ConfirmForecastsAsOf from FeatureRepository; it removes no include. S5 deletes the including reads, the forecast includes in FeatureRepository, PortfolioRepository and DeliveryRepository and their interface members, and the tests that pinned them move with them. Interface growth is only the named WithoutForecasts reads on IFeatureRepository. Guard coverage limit (host-accepted): the load guard drives the application services, no host; DeliveryRules validate and DeliverySources preview are read inside their controllers with no application service and are not covered by the guard. Further S3 growth, temporary and removed in S5 with the including reads: IUnitReader.FindPortfolioWithoutForecasts (a growth of the OrganisationSetup contract, with its UnitReader adapter) and a forecast-less member on IFeatureListReader. The two temporary Delivery members are the instance ItemForecastsOfItsFeatures and the static ItemForecastsOf, and S4 drops both. The including portfolio-state reads in FeatureRepository and the GetPortfolioByIdAnExecuteAction overloads in API/APIHelpers.cs have no production caller after S3; S5 deletes them. Readers ratchet and the includes: the rule counts an Include(f => f.Forecasts) expression as a use of Feature's forecast members, and the includes stay until S5, so S4 shrinks the ratchet's list to [DeliveryRepository, FeatureRepository, PortfolioRepository], not to empty; S5 empties it when it removes the includes. No rule is loosened and no string-based Include is used. Delivery reads in S4: the delivery routes and handlers (DeliveryMetricSnapshotRecordingHandler, DeliveryForecastPublishingHandler and Service, the three delivery controllers) use forecast-less delivery reads on IDeliveryRepository (GetByPortfolioWithoutForecasts, GetRecordableByPortfolioWithoutForecasts) and ask the port, so each forecast row is read once; the allowed interface growth now includes IDeliveryRepository, temporary, and S5 removes the including reads. The forecast round reads its Features without forecasts, so the dependency path (DependencyDecision, WhatTheForecastWaitsFor, DependencyFacts) takes the forecasts explicitly from the store's ForecastsToReplace.
 ```
 
 ### Constraints
@@ -3665,6 +3665,326 @@ Extend
 Arrange follows the controller: no temporary Delivery member, the port answers; assertions unchanged
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/ForecastWallClockProbe\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/SharedClockBaselineFixture\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastRealityCheck\/RealityCheckWallClockProbe\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastedStartDates\/ForecastedStartDateAcceptanceTest\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastedStartDates\/StartForecastWallClockProbe\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DependencySingleDecisionArchUnitTest\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastInputFingerprintAcrossProvidersTests\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastOnTheLaneIdentityOnPostgresTests\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/Background\/ForecastUpdaterTest\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastDrawCoordinatesTest\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastInputFingerprintTest\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceCrossTeamDependencyTest\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceDependencyTest\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceSchedulerTest\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceStartDayTest\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceTest\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/MultiTeamJointForecastTest\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/OnePortfolioForecast\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Domain\/ForecastRunThatCannotEndTest\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DefaultFeatureSizingTest\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsKeptOnTheFeatures\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/NothingWaitsForAnything\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/WaitsHandedStraightToTheForecast\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/FeatureRepositoryDoubles\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/DependencyDecision\.cs
+
+Extend
+
+```text
+The round reads Features without forecasts, so the dependency path takes the forecasts explicitly
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/IDependencyDecision\.cs
+
+Extend
+
+```text
+The round reads Features without forecasts, so the dependency path takes the forecasts explicitly
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/WhatTheForecastWaitsFor\.cs
+
+Extend
+
+```text
+The round reads Features without forecasts, so the dependency path takes the forecasts explicitly
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Contracts\/IWhatTheForecastWaitsFor\.cs
+
+Extend
+
+```text
+The round reads Features without forecasts, so the dependency path takes the forecasts explicitly
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastRealityCheck\/RealityCheckOnAWebHost\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/Refinement\/RefinementNeedAcceptanceTest\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ResponsiveDuringUpdates\/ForecastWhileItUpdatesAcceptanceTest\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/SkipUnchangedForecasts\/SkipUnchangedForecastsAcceptanceTest\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/ForecastRoundsKeepTheirRefreshLogEntryTest\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/SeededForecastsStayTheSameTest\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LeafCapacityInForecastingTest\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitNumbersRecorder\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitReadsItsSubsetTest\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpgradeFixture\.cs
+
+Extend
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/DeliveryRepository\.cs
+
+Extend
+
+```text
+Forecast-less delivery reads (GetByPortfolioWithoutForecasts, GetRecordableByPortfolioWithoutForecasts); temporary, S5 removes the including reads
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IDeliveryRepository\.cs
+
+Extend
+
+```text
+Forecast-less delivery reads (GetByPortfolioWithoutForecasts, GetRecordableByPortfolioWithoutForecasts); temporary, S5 removes the including reads
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastRoundWritesThroughTheStoreRelationalTest\.cs
 
 #### Verification
@@ -4003,6 +4323,406 @@ Extend
 Existing owner edited in place: Arrange follows the controller: no temporary Delivery member, the port answers; assertions unchanged
 ```
 
+ForecastWallClockProbe
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/ForecastWallClockProbe\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+SharedClockBaselineFixture
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/SharedClockBaselineFixture\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+RealityCheckWallClockProbe
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastRealityCheck\/RealityCheckWallClockProbe\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+ForecastedStartDateAcceptanceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastedStartDates\/ForecastedStartDateAcceptanceTest\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+StartForecastWallClockProbe
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastedStartDates\/StartForecastWallClockProbe\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+DependencySingleDecisionArchUnitTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DependencySingleDecisionArchUnitTest\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+ForecastInputFingerprintAcrossProvidersTests
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastInputFingerprintAcrossProvidersTests\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+ForecastOnTheLaneIdentityOnPostgresTests
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastOnTheLaneIdentityOnPostgresTests\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+ForecastUpdaterTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/Background\/ForecastUpdaterTest\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+ForecastDrawCoordinatesTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastDrawCoordinatesTest\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+ForecastInputFingerprintTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastInputFingerprintTest\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+ForecastServiceCrossTeamDependencyTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceCrossTeamDependencyTest\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+ForecastServiceDependencyTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceDependencyTest\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+ForecastServiceSchedulerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceSchedulerTest\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+ForecastServiceStartDayTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceStartDayTest\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+ForecastServiceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceTest\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+MultiTeamJointForecastTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/MultiTeamJointForecastTest\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+OnePortfolioForecast
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/OnePortfolioForecast\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+ForecastRunThatCannotEndTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Domain\/ForecastRunThatCannotEndTest\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+DefaultFeatureSizingTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DefaultFeatureSizingTest\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+ForecastsKeptOnTheFeatures
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsKeptOnTheFeatures\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+NothingWaitsForAnything
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/NothingWaitsForAnything\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+WaitsHandedStraightToTheForecast
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/WaitsHandedStraightToTheForecast\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+FeatureRepositoryDoubles
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/FeatureRepositoryDoubles\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+DependencyDecision
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/DependencyDecision\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: The round reads Features without forecasts, so the dependency path takes the forecasts explicitly
+```
+
+IDependencyDecision
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/IDependencyDecision\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: The round reads Features without forecasts, so the dependency path takes the forecasts explicitly
+```
+
+WhatTheForecastWaitsFor
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/WhatTheForecastWaitsFor\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: The round reads Features without forecasts, so the dependency path takes the forecasts explicitly
+```
+
+IWhatTheForecastWaitsFor
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Contracts\/IWhatTheForecastWaitsFor\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: The round reads Features without forecasts, so the dependency path takes the forecasts explicitly
+```
+
+RealityCheckOnAWebHost
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastRealityCheck\/RealityCheckOnAWebHost\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+RefinementNeedAcceptanceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/Refinement\/RefinementNeedAcceptanceTest\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+ForecastWhileItUpdatesAcceptanceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ResponsiveDuringUpdates\/ForecastWhileItUpdatesAcceptanceTest\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+SkipUnchangedForecastsAcceptanceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/SkipUnchangedForecasts\/SkipUnchangedForecastsAcceptanceTest\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+ForecastRoundsKeepTheirRefreshLogEntryTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/ForecastRoundsKeepTheirRefreshLogEntryTest\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+SeededForecastsStayTheSameTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/SeededForecastsStayTheSameTest\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+LeafCapacityInForecastingTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LeafCapacityInForecastingTest\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+UnitNumbersRecorder
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitNumbersRecorder\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+UnitReadsItsSubsetTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitReadsItsSubsetTest\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+UpgradeFixture
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpgradeFixture\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+DeliveryRepository
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/DeliveryRepository\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Forecast-less delivery reads (GetByPortfolioWithoutForecasts, GetRecordableByPortfolioWithoutForecasts); temporary, S5 removes the including reads
+```
+
+IDeliveryRepository
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IDeliveryRepository\.cs\:1
+
+Extend
+
+```text
+Same owner, edited in place or split out: Forecast-less delivery reads (GetByPortfolioWithoutForecasts, GetRecordableByPortfolioWithoutForecasts); temporary, S5 removes the including reads
+```
+
 ##### Impact
 
 forecast round write path
@@ -4293,6 +5013,406 @@ Changed
 
 ```text
 Arrange follows the controller: no temporary Delivery member, the port answers; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/ForecastWallClockProbe\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DependencyAwareForecasting\/SharedClockBaselineFixture\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastRealityCheck\/RealityCheckWallClockProbe\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastedStartDates\/ForecastedStartDateAcceptanceTest\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastedStartDates\/StartForecastWallClockProbe\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DependencySingleDecisionArchUnitTest\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastInputFingerprintAcrossProvidersTests\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Integration\/Containers\/ForecastOnTheLaneIdentityOnPostgresTests\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Adapters\/Background\/ForecastUpdaterTest\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastDrawCoordinatesTest\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastInputFingerprintTest\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceCrossTeamDependencyTest\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceDependencyTest\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceSchedulerTest\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceStartDayTest\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastServiceTest\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/MultiTeamJointForecastTest\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/OnePortfolioForecast\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Domain\/ForecastRunThatCannotEndTest\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/DefaultFeatureSizingTest\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsKeptOnTheFeatures\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/NothingWaitsForAnything\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/WaitsHandedStraightToTheForecast\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/FeatureRepositoryDoubles\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/DependencyDecision\.cs\:1
+
+Changed
+
+```text
+The round reads Features without forecasts, so the dependency path takes the forecasts explicitly
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/IDependencyDecision\.cs\:1
+
+Changed
+
+```text
+The round reads Features without forecasts, so the dependency path takes the forecasts explicitly
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/WhatTheForecastWaitsFor\.cs\:1
+
+Changed
+
+```text
+The round reads Features without forecasts, so the dependency path takes the forecasts explicitly
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Contracts\/IWhatTheForecastWaitsFor\.cs\:1
+
+Changed
+
+```text
+The round reads Features without forecasts, so the dependency path takes the forecasts explicitly
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastRealityCheck\/RealityCheckOnAWebHost\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/Refinement\/RefinementNeedAcceptanceTest\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ResponsiveDuringUpdates\/ForecastWhileItUpdatesAcceptanceTest\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/SkipUnchangedForecasts\/SkipUnchangedForecastsAcceptanceTest\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/ForecastRoundsKeepTheirRefreshLogEntryTest\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/Forecasting\/SeededForecastsStayTheSameTest\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/LeafCapacityInForecastingTest\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitNumbersRecorder\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitReadsItsSubsetTest\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpgradeFixture\.cs\:1
+
+Migrated
+
+```text
+Wiring only: composes or seeds the forecast store; assertions unchanged
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/DeliveryRepository\.cs\:1
+
+Changed
+
+```text
+Forecast-less delivery reads (GetByPortfolioWithoutForecasts, GetRecordableByPortfolioWithoutForecasts); temporary, S5 removes the including reads
+```
+
+slice target
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IDeliveryRepository\.cs\:1
+
+Changed
+
+```text
+Forecast-less delivery reads (GetByPortfolioWithoutForecasts, GetRecordableByPortfolioWithoutForecasts); temporary, S5 removes the including reads
 ```
 
 ##### Agreement
