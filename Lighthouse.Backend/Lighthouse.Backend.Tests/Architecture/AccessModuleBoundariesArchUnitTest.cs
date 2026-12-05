@@ -131,7 +131,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "Lighthouse.Backend.Modules.Access.Application.ApiKeyService -> Lighthouse.Backend.Data.LighthouseAppContext",
             "Lighthouse.Backend.Modules.Access.Application.ApiKeyService -> Lighthouse.Backend.Services.Interfaces.Repositories.IApiKeyRepository",
-            "Lighthouse.Backend.Modules.Access.Application.ApiKeyService -> Lighthouse.Backend.Services.Interfaces.Repositories.IRepository`1",
             "Lighthouse.Backend.Modules.Access.Application.ApiKeyService -> Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry",
             "Lighthouse.Backend.Modules.Access.Application.ApiKeyService -> Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry`1",
             "Lighthouse.Backend.Modules.Access.Application.ApiKeyService -> Microsoft.EntityFrameworkCore.DbContext",

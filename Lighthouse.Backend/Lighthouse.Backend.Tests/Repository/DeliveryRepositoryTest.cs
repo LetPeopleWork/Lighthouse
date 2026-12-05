@@ -102,7 +102,7 @@ namespace Lighthouse.Backend.Tests.Repository
         public async Task GetAll_ReturnsAllDeliveriesWithIncludes()
         {
             // Arrange
-            var repository = ServiceProvider.GetService<IDeliveryRepository>();
+            var repository = ServiceProvider.GetService<IRepository<Delivery>>();
             var portfolioRepository = ServiceProvider.GetService<IRepository<Portfolio>>();
 
             var portfolio = GetTestPortfolio();
@@ -155,7 +155,7 @@ namespace Lighthouse.Backend.Tests.Repository
         [Test]
         public async Task Remove_AddedValidDelivery_RemovesFromDatabase()
         {
-            var repository = ServiceProvider.GetService<IDeliveryRepository>();
+            var repository = ServiceProvider.GetService<IRepository<Delivery>>();
             var portfolioRepository = ServiceProvider.GetService<IRepository<Portfolio>>();
             var featureRepository = ServiceProvider.GetService<IRepository<Feature>>();
 

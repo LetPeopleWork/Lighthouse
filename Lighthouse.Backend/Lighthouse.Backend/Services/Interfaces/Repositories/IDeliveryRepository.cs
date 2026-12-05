@@ -3,8 +3,18 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Services.Interfaces.Repositories
 {
-    public interface IDeliveryRepository : IRepository<Delivery>
+    public interface IDeliveryRepository
     {
+        Delivery? GetById(int id);
+
+        void Add(Delivery item);
+
+        void Remove(int id);
+
+        Task Save();
+
+        void ApplyConcurrencyTokenForEdit(IConcurrencyTokenEntity entity, Guid clientToken);
+
         IEnumerable<Delivery> GetByPortfolioAsync(int portfolioId);
 
         RecordableDeliveries GetRecordableByPortfolio(int portfolioId);

@@ -1288,7 +1288,9 @@ namespace Lighthouse.Backend
             builder.Services.AddScoped<IFeatureBlockedTransitionRepository, FeatureBlockedTransitionRepository>();
             builder.Services.AddFlowMetrics();
             builder.Services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
-            builder.Services.AddScoped<IDeliveryRepository, DeliveryRepository>();
+            builder.Services.AddScoped<DeliveryRepository>();
+            builder.Services.AddScoped<IDeliveryRepository>(services => services.GetRequiredService<DeliveryRepository>());
+            builder.Services.AddScoped<IRepository<Delivery>>(services => services.GetRequiredService<DeliveryRepository>());
             builder.Services.AddScoped<IDeliveryMetricSnapshotRepository, DeliveryMetricSnapshotRepository>();
             builder.Services.AddScoped<ConnectionHealthVerdictRepository>();
             builder.Services.AddScoped<IRepository<ConnectionHealthVerdict>>(services => services.GetRequiredService<ConnectionHealthVerdictRepository>());

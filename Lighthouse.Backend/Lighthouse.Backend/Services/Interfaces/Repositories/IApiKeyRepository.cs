@@ -3,7 +3,18 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Services.Interfaces.Repositories
 {
-    public interface IApiKeyRepository : IRepository<ApiKey>
+    public interface IApiKeyRepository
     {
+        IEnumerable<ApiKey> GetAll();
+
+        ApiKey? GetById(int id);
+
+        void Add(ApiKey item);
+
+        void Remove(int id);
+
+        bool Exists(int id);
+
+        Task Save();
     }
 }

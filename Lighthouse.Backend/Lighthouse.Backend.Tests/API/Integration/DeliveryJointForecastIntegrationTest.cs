@@ -106,7 +106,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var portfolio = await SeedPortfolioWithTwoSingleTeamFeatures();
             await CreateDelivery(portfolio, InstanceToday.AddDays(TargetDays));
 
-            var delivery = ServiceProvider.GetRequiredService<IDeliveryRepository>().GetAll().Single();
+            var delivery = ServiceProvider.GetRequiredService<IRepository<Delivery>>().GetAll().Single();
 
             var trackedBefore = DatabaseContext.ChangeTracker.Entries<WhenForecast>().Count();
             var trackedResultsBefore = DatabaseContext.ChangeTracker.Entries<IndividualSimulationResult>().Count();
