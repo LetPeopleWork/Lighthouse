@@ -1,0 +1,112 @@
+using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Forecast;
+
+namespace Lighthouse.Backend.Modules.Forecasting.Domain
+{
+    /// <summary>
+    /// What the simulation said about one item: its completion rows, one per contributing team, and its start rows,
+    /// plus the rules that read them. Both lists are the item's own rows, shared and not copied, so a row added
+    /// through the item stays visible here.
+    /// </summary>
+    public sealed class ItemForecast
+    {
+        private readonly List<WhenForecast> completionRows;
+        private readonly List<StartForecast> startRows;
+
+        public ItemForecast(int itemId, List<WhenForecast> completionRows, List<StartForecast> startRows)
+        {
+            ItemId = itemId;
+            this.completionRows = completionRows;
+            this.startRows = startRows;
+        }
+
+        public int ItemId { get; }
+
+        public static ItemForecast None(int itemId) => new(itemId, [], []);
+
+        /// <summary>The completion rows folded into one distribution.</summary>
+        public WhenForecast Completion() => new AggregatedWhenForecast(completionRows);
+
+        public double LikelihoodFor(int daysToTarget) => Completion().GetLikelihood(daysToTarget);
+
+        /// <summary>The start of the item's own row, the one no single team owns, or nothing when it has no trials.</summary>
+        public FeatureStart WhenWorkBegins()
+        {
+            var acrossEveryTeam = startRows.Find(forecast => forecast.TeamId is null);
+
+            return acrossEveryTeam is null || acrossEveryTeam.TotalTrials == 0
+                ? FeatureStart.NotKnown
+                : FeatureStart.ExpectedFrom(acrossEveryTeam);
+        }
+
+        /// <summary>What the simulation expects of one contributing team, or nothing if it has no answer.</summary>
+        public StartForecast? StartForecastFor(Team team)
+            => SomethingToSay(startRows.Find(forecast => forecast.TeamId == team.Id));
+
+        /// <summary>What the simulation expects of one contributing team's completion, mirroring the above.</summary>
+        public WhenForecast? CompletionForecastFor(Team team)
+            => SomethingToSay(completionRows.Find(forecast => (forecast.Team?.Id ?? forecast.TeamId) == team.Id));
+
+        public bool HasForecastRowFor(FeatureWork work)
+            => completionRows.Exists(forecast => (forecast.Team?.Id ?? forecast.TeamId) == work.TeamId);
+
+        /// <summary>
+        /// The contributing teams that must still finish but have no honest completion distribution. An item with no
+        /// remaining work is exempt - it carries a day-0 sentinel with no trials, which is a fact, not a forecast.
+        /// </summary>
+        public IEnumerable<Team> LeafUnitsWithoutForecast(IReadOnlyCollection<FeatureWork> work)
+        {
+            if (work.Sum(unit => unit.RemainingWorkItems) <= 0)
+            {
+                return [];
+            }
+
+            var withoutThroughput = completionRows
+                .Where(forecast => forecast.TotalTrials == 0)
+                .Select(forecast => forecast.Team ?? work.Select(unit => unit.Team).FirstOrDefault(team => team.Id == forecast.TeamId));
+
+            // A pair added by work-item sync after the last forecast run has no row at all, which
+            // is strictly worse than a zero-trial one - nothing has been simulated for it.
+            var withoutAnyRow = work
+                .Where(unit => unit.RemainingWorkItems > 0)
+                .Where(unit => !HasForecastRowFor(unit))
+                .Select(unit => unit.Team);
+
+            // Distinct at the source: both clauses can name the same team.
+            return withoutThroughput
+                .Concat(withoutAnyRow)
+                .Where(team => team is not null)
+                .Select(team => team!)
+                .Distinct();
+        }
+
+        /// <summary>A forecast is current state, so a run replaces the completion rows in full.</summary>
+        public void ReplaceCompletion(IEnumerable<WhenForecast> forecasts)
+        {
+            completionRows.Clear();
+
+            foreach (var forecast in forecasts)
+            {
+                forecast.FeatureId = ItemId;
+                completionRows.Add(forecast);
+            }
+        }
+
+        /// <summary>Replaced in the same pass as the completion rows, so the item never starts on a day unrelated to the day it finishes.</summary>
+        public void ReplaceStarts(IEnumerable<StartForecast> startForecasts)
+        {
+            startRows.Clear();
+
+            foreach (var startForecast in startForecasts)
+            {
+                startForecast.FeatureId = ItemId;
+                startRows.Add(startForecast);
+            }
+        }
+
+        // A distribution built from no runs at all is not an answer: every percentile off an empty histogram
+        // reads as day zero, which every date projection turns into today.
+        private static TForecast? SomethingToSay<TForecast>(TForecast? forecast) where TForecast : ForecastBase
+            => forecast is not null && forecast.TotalTrials > 0 ? forecast : null;
+    }
+}
