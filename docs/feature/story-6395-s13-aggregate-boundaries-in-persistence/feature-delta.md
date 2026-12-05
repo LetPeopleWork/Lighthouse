@@ -405,3 +405,9 @@ Feature B then turns `FeatureWork → Team` into a unit id and drops `Portfolio 
   which combines the forecasts of several items into one Delivery completion. It is a legitimate builder, not Feature
   logic, so it stays on the list for good: the list is `[Feature, DeliveryCompletionForecast]`, and only `Feature` leaves
   it (A5).
+- Placement of `ItemForecast` (2026-12-05, after two blocked crafts): the shared kernel (`Models`) may not depend on a
+  module, and a context's Contracts may not reach its Domain. Readers in Models (`Feature`, `Delivery`,
+  `DeliveryCompletionForecast`) and the port in Forecasting's Contracts both need the type. So `ItemForecast` lives in
+  `Models/Forecast` beside its row types for now, catalogued as owned by Forecasting, and moves to `Modules/Forecasting/
+  Domain` with the row entity files later. No rule list is loosened; the temporary Feature-to-module edge S1 added is
+  removed again in A2.
