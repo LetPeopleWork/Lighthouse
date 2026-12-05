@@ -38,3 +38,37 @@ and the full filtered backend suite at `eae0f1090` (17787 passed, 0 failed).
 named read or other logic was added. Kept behaviour: the S4 oracle (2/2), the consumer tests `ApiKeyServiceTest` (38),
 `DeliveryMetricSnapshotRecordingHandlerTest` (24), `DemoDataServiceTest` (24), the slice review's runs at `20411d517`, and
 the full filtered backend suite at `6622a4f91` (17803 passed, 0 failed).
+
+## B5 (S5)
+
+Run 2026-12-05 against `main` @ `86b99c297`, config `stryker.6375-b5.backend.json` (Stryker.NET, `perTestInIsolation`,
+filter: `UpdateServiceBaseTest`, `TeamUpdaterTest`, `PortfolioUpdaterTest`, `ForecastUpdaterTest`, `LicenseGuardAttribute*`,
+`UnitReaderTest`, `TeamRepositoryTest`, `PortfolioRepositoryTest`; acceptance and `API.Integration` excluded). 296 mutants
+tested across the 8 files, 10 m 18 s.
+
+**Score on the lines B5 changed: 100 % (9 killed of 9 tested, 0 survived).** Stryker.NET mutates whole files, so its
+whole-scope score (79.50 %) is dominated by untouched code; every survivor and no-coverage mutant it reports sits on a
+line B5 did not change and is out of scope for this slice.
+
+| file | changed-line mutants | outcome |
+| --- | --- | --- |
+| `LicenseGuardAttribute.cs` | 7 | all killed: both `RefuseAboveTheLimit` call statements removed (49, 54), the four null-guard mutations (63), the dropped `!` around `Exceeded(storedUnits(units))` (70) |
+| `TeamRepository.cs` | 1 (+1 CompileError) | `Count()` predicate `_ => true` to `false` killed (81); `Count()` to `Sum()` does not compile, never tested |
+| `PortfolioRepository.cs` | 1 (+1 CompileError) | as for `TeamRepository.cs` (111) |
+| `UnitReader.cs` | 0 (2 CompileError) | `TeamCount()`/`PortfolioCount()` are plain delegations; only `Count()` to `Sum()` was generated, and it does not compile |
+| `UpdateServiceBase.cs` | 0 | the `foreach (var entity in StoredEntities(scope))` line has no mutator; the loop body is unchanged and its block-removal mutant is ignored by config |
+| `TeamUpdater.cs`, `PortfolioUpdater.cs`, `ForecastUpdater.cs` | 0 | the expression-bodied `StoredEntities` overrides are a single service call returning a list; Stryker.NET generates no mutant for them |
+
+### Closed by this pass
+
+None needed: no mutant on a changed line survived.
+
+### Accepted survivors
+
+None on changed lines. The known gap, `ForecastUpdater.StoredEntities` having no driving test, produced no mutant, so the
+run neither shows nor hides it. Its wiring has the same shape as the `TeamUpdater` and `PortfolioUpdater` overrides, which
+`TeamUpdaterTest` and `PortfolioUpdaterTest` drive through `UpdateAll`.
+
+### Tests added
+
+None.
