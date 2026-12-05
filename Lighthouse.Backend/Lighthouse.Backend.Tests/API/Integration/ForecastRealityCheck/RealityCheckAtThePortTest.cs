@@ -175,6 +175,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
 
             RegisterTheShippedEngine(services);
             services.AddScoped(provider => forecasts.Over(ActivatorUtilities.CreateInstance<ForecastService>(provider)));
+            services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>();
+            services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Application.IItemForecastStore>(provider => provider.GetRequiredService<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>());
         }
 
         /// <summary>The engine as the product builds it, with its starting number pinned and fewer runs.</summary>

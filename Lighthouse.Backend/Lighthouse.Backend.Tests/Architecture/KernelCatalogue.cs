@@ -213,7 +213,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Owned("Forecast.ForecastSimulationLimits", "Forecasting", Infra, KernelBlocker.InfraReached),
             CatalogueRow.Owned("Forecast.HowManyForecast", "Forecasting", Shared, KernelBlocker.HeldBy, KernelBlocker.Shared),
             CatalogueRow.Owned("Forecast.IndividualSimulationResult", "Forecasting", Entity, KernelBlocker.Entity, KernelBlocker.HeldBy, KernelBlocker.InfraReached),
-            CatalogueRow.Owned("Forecast.ItemForecast", "Forecasting", Held, KernelBlocker.HeldBy),
+            CatalogueRow.Owned("Forecast.ItemForecast", "Forecasting", Shared, KernelBlocker.HeldBy, KernelBlocker.Shared),
             CatalogueRow.Owned("Forecast.JointCompletionDistribution", "Forecasting", Held, KernelBlocker.HeldBy),
             CatalogueRow.Owned("Forecast.LevelReading", "Forecasting", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy),
             CatalogueRow.Owned("Forecast.NotTestedReason", "Forecasting", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy),

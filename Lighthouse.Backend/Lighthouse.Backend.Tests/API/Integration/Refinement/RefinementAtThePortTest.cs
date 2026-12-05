@@ -331,6 +331,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
 
             RegisterTheShippedEngine(services);
             services.AddScoped<IForecastService>(provider => new ForecastWithScriptedHorizons(ActivatorUtilities.CreateInstance<ForecastService>(provider), forecasts));
+            services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>();
+            services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Application.IItemForecastStore>(provider => provider.GetRequiredService<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>());
         }
 
         /// <summary>The engine as the product builds it. A horizon no scenario scripted runs it over the Team's finished Work Items.</summary>
