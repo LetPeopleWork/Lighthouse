@@ -301,11 +301,11 @@ Run the rule over the compiled production code for API types that use the foreca
 ```
 
 ```text
-No API type asks the Feature for its forecast; today the delivery likelihood DTO, the feature DTO and the feature list row DTO are named
+No API type reads an item's forecast from the Feature directly; today the delivery likelihood DTO, the feature DTO and the feature list row DTO are named
 ```
 
 ```text
-Feature, feature list and delivery pages get their forecast from the forecast port, so the forecast of an item has one reader
+Feature, feature list and delivery pages no longer read the forecast from the Feature; transitive reads are the empty-list obligation of the list test
 ```
 
 ##### Disposition
@@ -314,7 +314,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReadersAskForTheForecastOfAnItemArchUnitTest\.cs
 
-TheApi\_TakesTheForecastOfAnItemFromTheForecastPort
+TheApi\_DoesNotReadTheForecastOfAnItemFromTheFeatureDirectly
 
 ```text
 A controller or DTO reads the forecast rows through a lambda or async method and is missed; or the rule only checks one member

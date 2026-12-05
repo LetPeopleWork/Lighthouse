@@ -161,12 +161,12 @@
 "T3"
 ],
 "still_passes_if": "F280",
-"test": "TheApi_TakesTheForecastOfAnItemFromTheForecastPort",
+"test": "TheApi_DoesNotReadTheForecastOfAnItemFromTheFeatureDirectly",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReadersAskForTheForecastOfAnItemArchUnitTest.cs"
 },
-"expected": "F278",
+"expected": "F293",
 "stimulus": "F277",
-"user_result": "F279"
+"user_result": "F294"
 },
 {
 "covers": [
@@ -222,7 +222,7 @@
 "C": 1,
 "D": 10,
 "E": 6,
-"F": 292,
+"F": 294,
 "K": 4,
 "L": 4,
 "P": 3,
@@ -3273,8 +3273,6 @@
 "F275": "Feature names no forecast type, meaning no forecast row type and not ItemForecast, and WhenForecast and StartForecast hold no Feature or Team navigation (lists empty, compared both ways); the two loads issue no SELECT on the forecast tables while the port read does; the refresh save raises no DbUpdateConcurrencyException and the item's forecast and histogram rows are gone; deleting a Feature removes its forecast and histogram rows; no pending model change or one empty expand-only migration; the second ratchet list is [ItemForecastStore]; KPI 13 after-numbers recorded",
 "F276": "A remaining navigation or forecast type named by Feature (a forecast row type or ItemForecast) is reported with its offender; an include left in a repository shows a forecast SELECT on the two loads or a refresh conflict; a cascade lost shows orphan rows",
 "F277": "Run the rule over the compiled production code for API types that use the forecast members of a Feature",
-"F278": "No API type asks the Feature for its forecast; today the delivery likelihood DTO, the feature DTO and the feature list row DTO are named",
-"F279": "Feature, feature list and delivery pages get their forecast from the forecast port, so the forecast of an item has one reader",
 "F28": "Loses forecast includes and ConfirmForecastsAsOf; keeps item reads.",
 "F280": "A controller or DTO reads the forecast rows through a lambda or async method and is missed; or the rule only checks one member",
 "F281": "Run the rule over all production types and compare the users of the Feature forecast members with the inline list of non-API readers still open",
@@ -3290,6 +3288,8 @@
 "F290": "Every response value equals what it was before the readers moved to the port",
 "F291": "Pages show the same likelihoods, dates and forecasts as before",
 "F292": "Response values are carried by the existing unmodified DTO and API tests, which the crafter runs; an IL rule cannot observe values and no new value test is owed",
+"F293": "No API type reads an item's forecast from the Feature directly; today the delivery likelihood DTO, the feature DTO and the feature list row DTO are named",
+"F294": "Feature, feature list and delivery pages no longer read the forecast from the Feature; transitive reads are the empty-list obligation of the list test",
 "F3": "The forecast rows of an item (its completion rows, start rows and their simulation histograms) belong to one Forecasting aggregate, ItemForecast, and are read and written only through Forecasting's reader and store ports; Feature names no forecast type and the forecast rows hold no navigation to the Feature or the Team.",
 "F30": "ConfirmForecastsAsOf moves to IItemForecastStore in S4; the interface loses it.",
 "F31": "Calls the store instead of the repository from S4.",

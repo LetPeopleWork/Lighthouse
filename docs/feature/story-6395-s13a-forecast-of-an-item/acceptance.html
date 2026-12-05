@@ -417,10 +417,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Run the rule over the compiled production code for API types that use the forecast members of a Feature
 </code></pre>
 
-<pre><code>No API type asks the Feature for its forecast; today the delivery likelihood DTO, the feature DTO and the feature list row DTO are named
+<pre><code>No API type reads an item&#x27;s forecast from the Feature directly; today the delivery likelihood DTO, the feature DTO and the feature list row DTO are named
 </code></pre>
 
-<pre><code>Feature, feature list and delivery pages get their forecast from the forecast port, so the forecast of an item has one reader
+<pre><code>Feature, feature list and delivery pages no longer read the forecast from the Feature; transitive reads are the empty-list obligation of the list test
 </code></pre>
 
 <h5>Disposition</h5>
@@ -429,7 +429,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReadersAskForTheForecastOfAnItemArchUnitTest.cs</p>
 
-<p>TheApi_TakesTheForecastOfAnItemFromTheForecastPort</p>
+<p>TheApi_DoesNotReadTheForecastOfAnItemFromTheFeatureDirectly</p>
 
 <pre><code>A controller or DTO reads the forecast rows through a lambda or async method and is missed; or the rule only checks one member
 </code></pre>

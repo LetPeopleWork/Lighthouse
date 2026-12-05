@@ -79,14 +79,14 @@ namespace Lighthouse.Backend.Tests.Architecture
         // ---- The real code ----
 
         [Test]
-        public void TheApi_TakesTheForecastOfAnItemFromTheForecastPort()
+        public void TheApi_DoesNotReadTheForecastOfAnItemFromTheFeatureDirectly()
         {
             var offenders = TypesThatUseTheMembersIn(ProductionModule.Value, TheApi);
 
             Assert.That(
                 offenders,
                 Is.Empty,
-                $"API types that still ask the Feature for its forecast: {string.Join(", ", offenders)}. Ask IItemForecastReader once per request, or take the ItemForecast as an argument.");
+                $"API types that still read an item's forecast from the Feature directly: {string.Join(", ", offenders)}. The API reads an item's forecast through the forecast port (IItemForecastReader), not from the Feature.");
         }
 
         [Test]
