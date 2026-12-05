@@ -1,7 +1,6 @@
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
-using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
@@ -13,28 +12,27 @@ namespace Lighthouse.Backend.API
     public class FeatureListRows(
         IBlackoutPeriodService blackoutPeriodService,
         IBlockedItemService blockedItemService,
-        ILighthouseClock clock,
-        IItemForecastReader itemForecasts)
+        ILighthouseClock clock)
     {
-        public async Task<FeatureListDto> Of(FeatureListRead read)
+        public FeatureListDto Of(FeatureListRead read)
         {
             var list = new FeatureListDto();
 
-            list.Features.AddRange(await Rows(read));
+            list.Features.AddRange(Rows(read));
             list.Parents.AddRange(read.Parents.Select(parent => new FeatureListParentDto(parent.ReferenceId, parent.Name, parent.Url)));
             list.ActiveWork.AddRange(read.ActiveWork.Select(work => new FeatureListActiveWorkDto(work.TeamId, work.FeatureReferenceIds)));
 
             return list;
         }
 
-        private async Task<List<FeatureListRowDto>> Rows(FeatureListRead read)
+        private List<FeatureListRowDto> Rows(FeatureListRead read)
         {
-            var forecasts = await itemForecasts.ForecastsOf([.. read.Features.Select(feature => feature.Id)], ForecastParts.CompletionAndItemStart);
+            var forecasts = read.Features.Select(feature => feature.ForecastRowsAsLoaded()).ToList();
             var forecastWindowStart = clock.TodayAsUtcMidnight;
             var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
-                forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
+                forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts));
 
-            return [.. read.Features.Select(feature => ARow(feature, forecasts[feature.Id], blackoutPeriods, read))];
+            return [.. read.Features.Select(feature => ARow(feature, feature.ForecastRowsAsLoaded(), blackoutPeriods, read))];
         }
 
         private FeatureListRowDto ARow(Feature feature, ItemForecast forecast, IReadOnlyList<BlackoutPeriod> blackoutPeriods, FeatureListRead read)

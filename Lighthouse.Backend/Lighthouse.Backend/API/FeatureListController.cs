@@ -26,7 +26,7 @@ namespace Lighthouse.Backend.API
 
             var read = await featureListService.ForPortfolioAsync(User, portfolioId, HttpContext.RequestAborted);
 
-            return Ok(await rows.Of(read));
+            return Ok(rows.Of(read));
         }
 
         [HttpGet("teams/{teamId:int}/feature-list")]
@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.API
 
             var read = await featureListService.ForTeamAsync(User, teamId, HttpContext.RequestAborted);
 
-            return Ok(await rows.Of(read));
+            return Ok(rows.Of(read));
         }
     }
 }
