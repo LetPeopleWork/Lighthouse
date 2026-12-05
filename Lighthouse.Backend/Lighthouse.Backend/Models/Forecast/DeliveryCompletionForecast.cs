@@ -1,9 +1,5 @@
 namespace Lighthouse.Backend.Models.Forecast
 {
-    // A contributing (team, feature) pair joined to the forecast row covering it. Forecast is null when
-    // the pair has remaining work but no row at all, which must surface as "cannot forecast".
-    internal sealed record DeliveryForecastRow(int TeamId, WhenForecast? Forecast);
-
     // Composes a delivery's completion distribution from the existing combinators, reimplementing no
     // maths. Separate from Delivery so the grain rule is machine-checkable and the mutation gate has a
     // target needing no EF graph; Delivery keeps the guards.
