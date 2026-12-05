@@ -356,7 +356,7 @@
 "C": 1,
 "D": 11,
 "E": 6,
-"F": 375,
+"F": 382,
 "K": 4,
 "L": 4,
 "P": 3,
@@ -612,7 +612,7 @@
 },
 {
 "id": "D9",
-"text": "F22"
+"text": "F376"
 },
 {
 "id": "D10",
@@ -620,7 +620,7 @@
 },
 {
 "id": "D11",
-"text": "F362"
+"text": "F377"
 }
 ],
 "equality": [
@@ -1331,7 +1331,7 @@
 ]
 },
 "public_oracle": {
-"expected": "F195",
+"expected": "F378",
 "falsifier": "F196",
 "promises": [
 "P1",
@@ -2314,6 +2314,48 @@
 "kind": "slice target",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastConfirmationRepositoryRelationalTest.cs:1",
 "reason": "F120"
+},
+{
+"decision": "Changed",
+"kind": "controller or its test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:1",
+"reason": "F379"
+},
+{
+"decision": "Changed",
+"kind": "controller or its test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs:1",
+"reason": "F379"
+},
+{
+"decision": "Changed",
+"kind": "controller or its test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:1",
+"reason": "F380"
+},
+{
+"decision": "Changed",
+"kind": "controller or its test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs:1",
+"reason": "F380"
+},
+{
+"decision": "Changed",
+"kind": "controller or its test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerUtcTest.cs:1",
+"reason": "F380"
+},
+{
+"decision": "Changed",
+"kind": "controller or its test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs:1",
+"reason": "F380"
+},
+{
+"decision": "Changed",
+"kind": "controller or its test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourcesControllerTest.cs:1",
+"reason": "F380"
 }
 ],
 "reuse": [
@@ -2436,6 +2478,48 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:1",
 "reason": "F155",
 "symbol": "ForecastService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:1",
+"reason": "F381",
+"symbol": "DeliveryRulesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs:1",
+"reason": "F381",
+"symbol": "DeliverySourcesController"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:1",
+"reason": "F382",
+"symbol": "DeliveriesControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs:1",
+"reason": "F382",
+"symbol": "DeliveriesControllerArchiveTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerUtcTest.cs:1",
+"reason": "F382",
+"symbol": "DeliveriesControllerUtcTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs:1",
+"reason": "F382",
+"symbol": "DeliveryRulesControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourcesControllerTest.cs:1",
+"reason": "F382",
+"symbol": "DeliverySourcesControllerTest"
 }
 ]
 },
@@ -2544,6 +2628,41 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastConfirmationRepositoryRelationalTest.cs",
 "reason": "F149"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs",
+"reason": "F379"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs",
+"reason": "F379"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs",
+"reason": "F380"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs",
+"reason": "F380"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerUtcTest.cs",
+"reason": "F380"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs",
+"reason": "F380"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourcesControllerTest.cs",
+"reason": "F380"
 }
 ],
 "verification": [
@@ -3878,7 +3997,6 @@
 "F192": "Absence of a load is hard to observe from outside; the oracle may see only that results are right, not that forecast rows stayed unread, and may miss a reader that now gets empty forecasts.",
 "F193": "The FK refuses the round's single SaveChanges, so nothing of that round is written; the item is gone for the next round, which skips it",
 "F194": "Run the IL rule over the production assembly for types that use Feature's forecast members, and call the feature, feature list, delivery and metrics endpoints through the existing API and DTO tests",
-"F195": "No type in the API namespace uses Feature's forecast members; the inline list holds the non-API readers still open (S4), compared both ways with a made-up offender per position; the API readers ask the forecast port; every API response is byte-identical to before. Batching stays with the S2 port shape tests and the port's batched signature",
 "F196": "A controller or DTO that still reads Feature's forecast members is named by the rule; a changed response value fails the existing unmodified API and DTO tests",
 "F197": "On relational SQLite, run a forecast round through ForecastUpdater for a Portfolio and confirm forecasts through the store; read DeliveryMetricSnapshot and Flow metrics snapshot rows seeded before the round",
 "F198": "Rows are written through IItemForecastStore with one SaveChanges after TryMarkRunning; PortfolioForecastsUpdated then ForecastRoundFinished fire after the commit in that order; ConfirmForecastsAsOf on the store gives the rows it gave on the repository; seeded snapshot values read back unchanged",
@@ -3901,7 +4019,6 @@
 "F217": "Owner of the Models-versus-core rule; gains an optional exact-type allowance rather than a second rule",
 "F218": "Passes the one allowed edge to the existing rule",
 "F219": "Existing inbound list for the Forecasting domain; one exact entry added",
-"F22": "Deviation from the design record's rows A3/A4: the reader ratchet ReadersAskForTheForecastOfAnItemArchUnitTest is created in S3 with its list holding the non-API readers still open, and S4 shrinks that list to empty as a declared target; S4's own oracle is the relational round test. The S2 ratchet list shrink to [ItemForecastStore] is a declared target of S5. Each list shrinks in the slice that earns it and is never loosened; the host re-approves those two oracle files when the shrinking slice starts.",
 "F220": "Existing catalogue row for AggregatedWhenForecast gets the blocker the compiled code measures",
 "F221": "Optional exact-type allowance list, default empty; other callers and the fixture rule tests unchanged.",
 "F222": "Passes the single transitional edge.",
@@ -4025,7 +4142,6 @@
 "F36": "Navigations removed; same tables, columns, FKs and cascades. Snapshot text changes; NoPendingModelChangesTest decides whether an empty migration is owed.",
 "F360": "The Team size chart loads without reading the rows twice",
 "F361": "The size chart read keeps its forecast include beside the port",
-"F362": "Load shape during the move. A route that asks IItemForecastReader must not also load the forecast rows through its repository read. The existing reads keep their forecast includes untouched until S5, so the tests that pin today's includes (FeatureListReaderRelationalTest, the write-back tests, the forecast round, FeatureDependencyRendering) stay as they are. S3 adds NEW named forecast-less reads that only the moved routes call, over forecast-less siblings of WholeFeaturesWhere and ListRead. Route to read: feature list (FeatureListRows via FeatureListService) calls FeaturesOfPortfolioWithoutForecasts and FeaturesOfTeamWithoutForecasts; FeaturesController GetAll calls a forecast-less GetAll read and its by-ids route FeaturesWithIdsWithoutForecasts; TeamMetrics calls FeaturesWithRealWorkForTeamWithoutForecasts; PortfolioMetrics calls the WithoutForecasts variants of its five portfolio-state reads (EveryFeatureOfPortfolio, DoneFeaturesOfPortfolio, DoingOrDoneFeaturesOfPortfolio, ToDoOrDoingFeaturesOfPortfolio, ToDoDoingOrDoneFeaturesOfPortfolio); TeamFeatureSizeMetrics: the crafter names the read it calls by grep and gives it the same variant. Any other read a moved route calls gets the same variant under the same rule. Deliveries, DeliveryRules and DeliverySources do NOT ask the port in S3: Delivery.CalculateMetrics, TeamsWithoutForecast and the likelihoods still read Feature's forecast rows inside Delivery until S4, so a forecast-less delivery read would change answers and a port read on top would read every row twice. They keep the delivery reads and their includes; a temporary Delivery member ItemForecastsOfItsFeatures(), beside CompletionForecastsOfItsFeatures, builds each Feature's ItemForecast from the rows the delivery read already loaded, and the three controllers' DTOs take those. Delivery stays on the S3 readers list until S4, so no rule moves. S4 moves Delivery to the port and drops both temporary members. Nothing reads Feature's forecast rows under a new name beyond that one Delivery member. Guard: the moved-route load-shape support file (MovedRoutesLoadForecastRowsOnceScenarios.cs, path and name kept) drives the application-service port, not an HTTP host, and counts the IndividualSimulationResult rows materialised through CapturedMaterialisations per route family above, expecting each forecast row once; the two existing feature-list scenario classes stay in the S3 verification. The S2/S3 ratchets do not see which read a route calls and claim nothing about it. S4 moves the unmoved consumers (round, Promises, Work Items, write-back, Delivery) and removes ConfirmForecastsAsOf from FeatureRepository; it removes no include. S5 deletes the including reads, the forecast includes in FeatureRepository, PortfolioRepository and DeliveryRepository and their interface members, and the tests that pinned them move with them. Interface growth is only the named WithoutForecasts reads on IFeatureRepository.",
 "F363": "Read the Deliveries of Northwind Platform through the delivery read",
 "F364": "The completion forecast rows of the two Features of the Delivery are read once: 6 rows",
 "F365": "The Deliveries page loads without reading its forecast rows twice",
@@ -4040,7 +4156,14 @@
 "F373": "Each forecast row of the Features shown is read once, finished Feature included",
 "F374": "Read the size chart of Northwind Platform, then the forecast of the Features shown",
 "F375": "The Portfolio size chart loads without reading the rows twice",
+"F376": "Deviation from the design record's rows A3/A4: the reader ratchet ReadersAskForTheForecastOfAnItemArchUnitTest is created in S3 with its list holding the non-API readers still open, and S4 shrinks that list to empty as a declared target; S4's own oracle is the relational round test. The S2 ratchet list shrink to [ItemForecastStore] is a declared target of S5. Each list shrinks in the slice that earns it and is never loosened; the host re-approves those two oracle files when the shrinking slice starts. Deviation from D5 (readers ask the port): in S3 the three delivery controllers (Deliveries, DeliveryRules, DeliverySources) do not ask the port; they take each Feature's forecast from the temporary Delivery.ItemForecastsOfItsFeatures() built from the rows the delivery read already loaded, until S4 moves Delivery to the port.",
+"F377": "Load shape during the move. A route that asks IItemForecastReader must not also load the forecast rows through its repository read. The existing reads keep their forecast includes untouched until S5, so the tests that pin today's includes (FeatureListReaderRelationalTest, the write-back tests, the forecast round, FeatureDependencyRendering) stay as they are. S3 adds NEW named forecast-less reads that only the moved routes call, over forecast-less siblings of WholeFeaturesWhere and ListRead. Route to read: feature list (FeatureListRows via FeatureListService) calls FeaturesOfPortfolioWithoutForecasts and FeaturesOfTeamWithoutForecasts; FeaturesController GetAll calls a forecast-less GetAll read and its by-ids route FeaturesWithIdsWithoutForecasts; TeamMetrics calls FeaturesWithRealWorkForTeamWithoutForecasts; PortfolioMetrics calls the WithoutForecasts variants of its five portfolio-state reads (EveryFeatureOfPortfolio, DoneFeaturesOfPortfolio, DoingOrDoneFeaturesOfPortfolio, ToDoOrDoingFeaturesOfPortfolio, ToDoDoingOrDoneFeaturesOfPortfolio); TeamFeatureSizeMetrics: the crafter names the read it calls by grep and gives it the same variant. Any other read a moved route calls gets the same variant under the same rule. Deliveries, DeliveryRules and DeliverySources do NOT ask the port in S3: Delivery.CalculateMetrics, TeamsWithoutForecast and the likelihoods still read Feature's forecast rows inside Delivery until S4, so a forecast-less delivery read would change answers and a port read on top would read every row twice. They keep the delivery reads and their includes; a temporary Delivery member ItemForecastsOfItsFeatures(), beside CompletionForecastsOfItsFeatures, builds each Feature's ItemForecast from the rows the delivery read already loaded, and the three controllers' DTOs take those. Delivery stays on the S3 readers list until S4, so no rule moves. S4 moves Delivery to the port and drops both temporary members. Nothing reads Feature's forecast rows under a new name beyond that one Delivery member. Guard: the moved-route load-shape support file (MovedRoutesLoadForecastRowsOnceScenarios.cs, path and name kept) drives the application-service port, not an HTTP host, and counts the IndividualSimulationResult rows materialised through CapturedMaterialisations per route family above, expecting each forecast row once; the two existing feature-list scenario classes stay in the S3 verification. The S2/S3 ratchets do not see which read a route calls and claim nothing about it. S4 moves the unmoved consumers (round, Promises, Work Items, write-back, Delivery) and removes ConfirmForecastsAsOf from FeatureRepository; it removes no include. S5 deletes the including reads, the forecast includes in FeatureRepository, PortfolioRepository and DeliveryRepository and their interface members, and the tests that pinned them move with them. Interface growth is only the named WithoutForecasts reads on IFeatureRepository. Guard coverage limit (host-accepted): the load guard drives the application services, no host; DeliveryRules validate and DeliverySources preview are read inside their controllers with no application service and are not covered by the guard.",
+"F378": "No type in the API namespace uses Feature's forecast members; the inline list holds the non-API readers still open (S4), compared both ways with a made-up offender per position; FeaturesController, the feature list, TeamMetrics, PortfolioMetrics and TeamFeatureSizeMetrics ask the forecast port; the three delivery controllers take each Feature's forecast from the temporary Delivery.ItemForecastsOfItsFeatures() until S4; every API response is byte-identical to before. Batching stays with the S2 port shape tests and the port's batched signature",
+"F379": "Drops the temporary Delivery member and asks the port",
 "F38": "Producer and consumer of every changed contract live in one deployable and change in the same commit; the wire shape is pinned by the existing unmodified API and DTO tests, so the primary oracles cover them.",
+"F380": "Arrange follows the controller: no temporary Delivery member, the port answers; assertions unchanged",
+"F381": "Existing owner edited in place: Drops the temporary Delivery member and asks the port",
+"F382": "Existing owner edited in place: Arrange follows the controller: no temporary Delivery member, the port answers; assertions unchanged",
 "F39": "IItemForecastReader.ForecastsOf (Forecasting Contracts) for API and Promises readers; IForecastService and IForecastUpdater for the round",
 "F4": "Every reader gets the same answers as before: the same forecast rows per reader shape, the same likelihoods, dates and API responses; the forecast round saves in the same transaction and raises PortfolioForecastsUpdated then ForecastRoundFinished at the same point; foreign keys, cascades and snapshot values are unchanged.",
 "F40": "IItemForecastStore (Forecasting Application)",

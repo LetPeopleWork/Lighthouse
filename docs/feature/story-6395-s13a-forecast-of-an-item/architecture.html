@@ -204,7 +204,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>D9</h4>
 
-<pre><code>Deviation from the design record&#x27;s rows A3/A4: the reader ratchet ReadersAskForTheForecastOfAnItemArchUnitTest is created in S3 with its list holding the non-API readers still open, and S4 shrinks that list to empty as a declared target; S4&#x27;s own oracle is the relational round test. The S2 ratchet list shrink to [ItemForecastStore] is a declared target of S5. Each list shrinks in the slice that earns it and is never loosened; the host re-approves those two oracle files when the shrinking slice starts.
+<pre><code>Deviation from the design record&#x27;s rows A3/A4: the reader ratchet ReadersAskForTheForecastOfAnItemArchUnitTest is created in S3 with its list holding the non-API readers still open, and S4 shrinks that list to empty as a declared target; S4&#x27;s own oracle is the relational round test. The S2 ratchet list shrink to [ItemForecastStore] is a declared target of S5. Each list shrinks in the slice that earns it and is never loosened; the host re-approves those two oracle files when the shrinking slice starts. Deviation from D5 (readers ask the port): in S3 the three delivery controllers (Deliveries, DeliveryRules, DeliverySources) do not ask the port; they take each Feature&#x27;s forecast from the temporary Delivery.ItemForecastsOfItsFeatures() built from the rows the delivery read already loaded, until S4 moves Delivery to the port.
 </code></pre>
 
 <h4>D10</h4>
@@ -214,7 +214,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>D11</h4>
 
-<pre><code>Load shape during the move. A route that asks IItemForecastReader must not also load the forecast rows through its repository read. The existing reads keep their forecast includes untouched until S5, so the tests that pin today&#x27;s includes (FeatureListReaderRelationalTest, the write-back tests, the forecast round, FeatureDependencyRendering) stay as they are. S3 adds NEW named forecast-less reads that only the moved routes call, over forecast-less siblings of WholeFeaturesWhere and ListRead. Route to read: feature list (FeatureListRows via FeatureListService) calls FeaturesOfPortfolioWithoutForecasts and FeaturesOfTeamWithoutForecasts; FeaturesController GetAll calls a forecast-less GetAll read and its by-ids route FeaturesWithIdsWithoutForecasts; TeamMetrics calls FeaturesWithRealWorkForTeamWithoutForecasts; PortfolioMetrics calls the WithoutForecasts variants of its five portfolio-state reads (EveryFeatureOfPortfolio, DoneFeaturesOfPortfolio, DoingOrDoneFeaturesOfPortfolio, ToDoOrDoingFeaturesOfPortfolio, ToDoDoingOrDoneFeaturesOfPortfolio); TeamFeatureSizeMetrics: the crafter names the read it calls by grep and gives it the same variant. Any other read a moved route calls gets the same variant under the same rule. Deliveries, DeliveryRules and DeliverySources do NOT ask the port in S3: Delivery.CalculateMetrics, TeamsWithoutForecast and the likelihoods still read Feature&#x27;s forecast rows inside Delivery until S4, so a forecast-less delivery read would change answers and a port read on top would read every row twice. They keep the delivery reads and their includes; a temporary Delivery member ItemForecastsOfItsFeatures(), beside CompletionForecastsOfItsFeatures, builds each Feature&#x27;s ItemForecast from the rows the delivery read already loaded, and the three controllers&#x27; DTOs take those. Delivery stays on the S3 readers list until S4, so no rule moves. S4 moves Delivery to the port and drops both temporary members. Nothing reads Feature&#x27;s forecast rows under a new name beyond that one Delivery member. Guard: the moved-route load-shape support file (MovedRoutesLoadForecastRowsOnceScenarios.cs, path and name kept) drives the application-service port, not an HTTP host, and counts the IndividualSimulationResult rows materialised through CapturedMaterialisations per route family above, expecting each forecast row once; the two existing feature-list scenario classes stay in the S3 verification. The S2/S3 ratchets do not see which read a route calls and claim nothing about it. S4 moves the unmoved consumers (round, Promises, Work Items, write-back, Delivery) and removes ConfirmForecastsAsOf from FeatureRepository; it removes no include. S5 deletes the including reads, the forecast includes in FeatureRepository, PortfolioRepository and DeliveryRepository and their interface members, and the tests that pinned them move with them. Interface growth is only the named WithoutForecasts reads on IFeatureRepository.
+<pre><code>Load shape during the move. A route that asks IItemForecastReader must not also load the forecast rows through its repository read. The existing reads keep their forecast includes untouched until S5, so the tests that pin today&#x27;s includes (FeatureListReaderRelationalTest, the write-back tests, the forecast round, FeatureDependencyRendering) stay as they are. S3 adds NEW named forecast-less reads that only the moved routes call, over forecast-less siblings of WholeFeaturesWhere and ListRead. Route to read: feature list (FeatureListRows via FeatureListService) calls FeaturesOfPortfolioWithoutForecasts and FeaturesOfTeamWithoutForecasts; FeaturesController GetAll calls a forecast-less GetAll read and its by-ids route FeaturesWithIdsWithoutForecasts; TeamMetrics calls FeaturesWithRealWorkForTeamWithoutForecasts; PortfolioMetrics calls the WithoutForecasts variants of its five portfolio-state reads (EveryFeatureOfPortfolio, DoneFeaturesOfPortfolio, DoingOrDoneFeaturesOfPortfolio, ToDoOrDoingFeaturesOfPortfolio, ToDoDoingOrDoneFeaturesOfPortfolio); TeamFeatureSizeMetrics: the crafter names the read it calls by grep and gives it the same variant. Any other read a moved route calls gets the same variant under the same rule. Deliveries, DeliveryRules and DeliverySources do NOT ask the port in S3: Delivery.CalculateMetrics, TeamsWithoutForecast and the likelihoods still read Feature&#x27;s forecast rows inside Delivery until S4, so a forecast-less delivery read would change answers and a port read on top would read every row twice. They keep the delivery reads and their includes; a temporary Delivery member ItemForecastsOfItsFeatures(), beside CompletionForecastsOfItsFeatures, builds each Feature&#x27;s ItemForecast from the rows the delivery read already loaded, and the three controllers&#x27; DTOs take those. Delivery stays on the S3 readers list until S4, so no rule moves. S4 moves Delivery to the port and drops both temporary members. Nothing reads Feature&#x27;s forecast rows under a new name beyond that one Delivery member. Guard: the moved-route load-shape support file (MovedRoutesLoadForecastRowsOnceScenarios.cs, path and name kept) drives the application-service port, not an HTTP host, and counts the IndividualSimulationResult rows materialised through CapturedMaterialisations per route family above, expecting each forecast row once; the two existing feature-list scenario classes stay in the S3 verification. The S2/S3 ratchets do not see which read a route calls and claim nothing about it. S4 moves the unmoved consumers (round, Promises, Work Items, write-back, Delivery) and removes ConfirmForecastsAsOf from FeatureRepository; it removes no include. S5 deletes the including reads, the forecast includes in FeatureRepository, PortfolioRepository and DeliveryRepository and their interface members, and the tests that pinned them move with them. Interface growth is only the named WithoutForecasts reads on IFeatureRepository. Guard coverage limit (host-accepted): the load guard drives the application services, no host; DeliveryRules validate and DeliverySources preview are read inside their controllers with no application service and are not covered by the guard.
 </code></pre>
 
 <h3>Constraints</h3>
@@ -2136,7 +2136,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>Run the IL rule over the production assembly for types that use Feature&#x27;s forecast members, and call the feature, feature list, delivery and metrics endpoints through the existing API and DTO tests
 </code></pre>
 
-<pre><code>No type in the API namespace uses Feature&#x27;s forecast members; the inline list holds the non-API readers still open (S4), compared both ways with a made-up offender per position; the API readers ask the forecast port; every API response is byte-identical to before. Batching stays with the S2 port shape tests and the port&#x27;s batched signature
+<pre><code>No type in the API namespace uses Feature&#x27;s forecast members; the inline list holds the non-API readers still open (S4), compared both ways with a made-up offender per position; FeaturesController, the feature list, TeamMetrics, PortfolioMetrics and TeamFeatureSizeMetrics ask the forecast port; the three delivery controllers take each Feature&#x27;s forecast from the temporary Delivery.ItemForecastsOfItsFeatures() until S4; every API response is byte-identical to before. Batching stays with the S2 port shape tests and the port&#x27;s batched signature
 </code></pre>
 
 <pre><code>A controller or DTO that still reads Feature&#x27;s forecast members is named by the rule; a changed response value fails the existing unmodified API and DTO tests
@@ -3233,6 +3233,55 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>Moves with ConfirmForecastsAsOf to call the store; assertions untouched
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Drops the temporary Delivery member and asks the port
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Drops the temporary Delivery member and asks the port
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange follows the controller: no temporary Delivery member, the port answers; assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange follows the controller: no temporary Delivery member, the port answers; assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerUtcTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange follows the controller: no temporary Delivery member, the port answers; assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange follows the controller: no temporary Delivery member, the port answers; assertions unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourcesControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange follows the controller: no temporary Delivery member, the port answers; assertions unchanged
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs</p>
 
 <h4>Verification</h4>
@@ -3474,6 +3523,69 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <pre><code>Already saves the round; keeps its place and transaction and writes through the store.
 </code></pre>
 
+<p>DeliveryRulesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner edited in place: Drops the temporary Delivery member and asks the port
+</code></pre>
+
+<p>DeliverySourcesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner edited in place: Drops the temporary Delivery member and asks the port
+</code></pre>
+
+<p>DeliveriesControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner edited in place: Arrange follows the controller: no temporary Delivery member, the port answers; assertions unchanged
+</code></pre>
+
+<p>DeliveriesControllerArchiveTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner edited in place: Arrange follows the controller: no temporary Delivery member, the port answers; assertions unchanged
+</code></pre>
+
+<p>DeliveriesControllerUtcTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerUtcTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner edited in place: Arrange follows the controller: no temporary Delivery member, the port answers; assertions unchanged
+</code></pre>
+
+<p>DeliveryRulesControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner edited in place: Arrange follows the controller: no temporary Delivery member, the port answers; assertions unchanged
+</code></pre>
+
+<p>DeliverySourcesControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourcesControllerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner edited in place: Arrange follows the controller: no temporary Delivery member, the port answers; assertions unchanged
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>forecast round write path</p>
@@ -3672,6 +3784,69 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <p>Migrated</p>
 
 <pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>controller or its test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Drops the temporary Delivery member and asks the port
+</code></pre>
+
+<p>controller or its test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Drops the temporary Delivery member and asks the port
+</code></pre>
+
+<p>controller or its test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange follows the controller: no temporary Delivery member, the port answers; assertions unchanged
+</code></pre>
+
+<p>controller or its test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange follows the controller: no temporary Delivery member, the port answers; assertions unchanged
+</code></pre>
+
+<p>controller or its test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerUtcTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange follows the controller: no temporary Delivery member, the port answers; assertions unchanged
+</code></pre>
+
+<p>controller or its test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange follows the controller: no temporary Delivery member, the port answers; assertions unchanged
+</code></pre>
+
+<p>controller or its test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourcesControllerTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Arrange follows the controller: no temporary Delivery member, the port answers; assertions unchanged
 </code></pre>
 
 <h5>Agreement</h5>
