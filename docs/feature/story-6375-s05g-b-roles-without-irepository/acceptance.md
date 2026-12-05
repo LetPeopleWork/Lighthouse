@@ -872,7 +872,23 @@ None.
 
 ### Waivers
 
-None.
+#### E3
+
+```text
+Benjamin Huser-Berta (maintainer), waiver given 2026-12-05 for feature B under the standing Epic 6507 waiver
+```
+
+```text
+2026-12-05T08:54:33Z
+```
+
+```text
+Behaviour-free re-wiring: the updaters and the licence guard read the same units through IUnitReader, and the counts are database COUNTs over the same rows. No admitted public probe shows per-class test results or emitted SQL; the backend-tests probe printed nothing.
+```
+
+```text
+UnitReaderTest count tests (seen red), TeamUpdaterTest 33, PortfolioUpdaterTest 47, ForecastUpdaterTest 60, LicenseGuardAttribute* 14, full filtered suite 17810/0 at 03b3bbf5d, B5 mutation 9/9 on changed lines
+```
 
 ## Charter
 

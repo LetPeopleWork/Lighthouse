@@ -459,7 +459,7 @@
 "C": 2,
 "D": 13,
 "E": 3,
-"F": 379,
+"F": 383,
 "K": 7,
 "L": 5,
 "P": 3,
@@ -2231,7 +2231,15 @@
 ],
 "text": "F268"
 }
-]
+],
+"waivers": {
+"E3": {
+"by": "F380",
+"coverage": "F383",
+"reason": "F382",
+"waived_at": "F381"
+}
+}
 },
 "facts": {
 "F1": "Story #6375 S05g feature B: the role ports stop extending IRepository<T> and declare only the members their production consumers use; the generic users (UpdateServiceBase and its three updaters, LicenseGuardAttribute, ApiHelpers) move onto IUnitReader; IRepository<T> becomes internal, reachable only by the composition root, the repository classes and the persistence adapters; per the DESIGN record docs/feature/story-6375-s05g-getallbypredicate-protected/feature-delta.md (feature B, decisions D-4, D-5, D-8, D-9, D-11).",
@@ -2541,6 +2549,10 @@
 "F378": "Probe architecture-rules (Architecture suite incl. the five S1-S5 oracles, run via declared console script): Test Run Successful, 2814/2814 passed, exit 0. Covers role ports not assignable to IRepository<T> (inheriting fixtures named), IRepository<T> internal, assembly-wide scan, no IQueryable/Expression/Func members.",
 "F379": "No public observation of updater or licence-guard behaviour or database-side counting; backend-tests probe returned empty output. Prerequisite: behavioural run output; owner: evidence capture.",
 "F38": "Its ApiTypesThatDependOnARepository list loses ApiHelpers when the generic overloads go.",
+"F380": "Benjamin Huser-Berta (maintainer), waiver given 2026-12-05 for feature B under the standing Epic 6507 waiver",
+"F381": "2026-12-05T08:54:33Z",
+"F382": "Behaviour-free re-wiring: the updaters and the licence guard read the same units through IUnitReader, and the counts are database COUNTs over the same rows. No admitted public probe shows per-class test results or emitted SQL; the backend-tests probe printed nothing.",
+"F383": "UnitReaderTest count tests (seen red), TeamUpdaterTest 33, PortfolioUpdaterTest 47, ForecastUpdaterTest 60, LicenseGuardAttribute* 14, full filtered suite 17810/0 at 03b3bbf5d, B5 mutation 9/9 on changed lines",
 "F39": "Becomes internal at S5; members unchanged.",
 "F4": "IRepository<T> is internal: outside the composition root, the repository classes and the persistence adapters no production type references it, and no public type has a public member whose signature names it.",
 "F40": "One InternalsVisibleTo DynamicProxyGenAssembly2 item at S5; no package, project reference, manifest or lock change.",
