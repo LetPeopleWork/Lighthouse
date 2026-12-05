@@ -156,18 +156,4253 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Paradigm</h2>
 
-<p>None.</p>
+<p>object_oriented</p>
 
 <h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Paradigm object_oriented. ItemForecast (Modules/Forecasting/Domain) is the aggregate root keyed by item id; it owns the item&#x27;s completion rows (WhenForecast), start rows (StartForecast) and their IndividualSimulationResult histogram rows, and the rules over them: Completion (built with AggregatedWhenForecast), WhenWorkBegins, StartForecastFor, CompletionForecastFor, HasForecastRowFor, LikelihoodFor, Replace, LeafUnitsWithoutForecast(work). ItemForecast.None(itemId) answers exactly what empty lists answer today. CanBeForecast stays on Feature (reads only the item&#x27;s own state). Row entity files stay in Models/Forecast; moving them is out of scope.
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>Read port IItemForecastReader (Modules/Forecasting/Contracts): ForecastsOf(IReadOnlyCollection&lt;int&gt; itemIds, ForecastParts parts) returns one ItemForecast per asked id, one batched query per call. ForecastParts is a closed choice naming today&#x27;s five include shapes: CompletionAndStarts, CompletionAndItemStart (start rows with TeamId null only), Completion (start stays NotKnown), CompletionAndStartsWithoutHistograms, CompletionWithoutHistograms. Each choice returns exactly the rows the old include returned.
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>Write port IItemForecastStore (Modules/Forecasting/Application) and adapter ItemForecastStore (Modules/Forecasting/Adapters/Persistence), which also implements the reader. ConfirmForecastsAsOf moves there from FeatureRepository unchanged. The forecast round loads item rows via FeaturesWorkedOnBy (no forecasts), loads ItemForecasts tracked through the store, replaces them, and saves with one SaveChanges on the same scoped context at the same point (after TryMarkRunning). PortfolioForecastsUpdated then ForecastRoundFinished fire where they fire today, after the commit.
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>Cross-layer algebra. Domain: ItemForecast states = None | rows present; operations Replace, Completion, WhenWorkBegins, LikelihoodFor, LeafUnitsWithoutForecast; observations = the same values Feature answers today. Application/ports: ForecastsOf returns an ItemForecast for every asked id (never null, never missing); the store save commits all rows of the round or none. Adapter: EF query shape per ForecastParts; rows keep FeatureId/TeamId columns, FKs and cascades unchanged, no navigations to Feature or Team. Infrastructure: a round for an item the refresh removed mid-round is refused by the FK; the item&#x27;s forecast is not written and the next round skips it.
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>Readers: FeatureDto, FeatureListDto, DeliveryWithLikelihoodDto take the ItemForecast as a constructor argument; FeatureForecastWindow.EndFor takes ItemForecasts; the 7 controllers (DeliveryRules, DeliverySources, Features, Forecast, PortfolioMetrics, TeamFeatureSizeMetrics, TeamMetrics) ask the port once per request, batched. Delivery, DeliveryCompletionForecast and DeliveryMetricValuesProjector receive IReadOnlyDictionary&lt;int, ItemForecast&gt;. WriteBackTriggerService asks the port; ForecastService&#x27;s manual answer builds an ItemForecast in memory. Readers that load forecasts today and use none (Flow metrics, the refresh via FeatureWithReferenceId) do not call the port.
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>Navigations removed in feature A: Feature.Forecasts, Feature.StartForecasts, WhenForecast.Feature, StartForecast.Feature, WhenForecast.Team, StartForecast.Team. Each is re-mapped navigation-less (HasOne&lt;T&gt;().WithMany().HasForeignKey) with the same column, constraint and delete behaviour. Left for S13 feature B: FeatureWork.Team, Feature.Teams, Portfolio.Features. Left for S10: the other navigations.
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>Schema: expected none. NoPendingModelChangesTest decides in slice S5: no pending change means no migration; otherwise one empty-Up/Down migration through Create-Migration.ps1 (expand-only). InMemory cascades only tracked rows, so a test relying on the database cascade runs on relational SQLite. Test arrange edits seed forecasts through one builder helper keyed by item id; assertions and expected values never change.
+</code></pre>
+
+<h4>D8</h4>
+
+<pre><code>Claim-to-checker. C1 (NoRefreshConflict) and C2 (NoOrphanRows): Quint model docs/feature/story-6395-s13-aggregate-boundaries-in-persistence/design/refresh-forecast-writes.qnt, run by this design (quint verify NoError; mutant NAV_LOADED=true violates), DESIGN Pass, runtime DesignedNotBuilt; refinement by executable projections in the default suite on relational SQLite. C3 (reads byte-identical per ForecastParts): no model (no shared state, protocol or concurrency; the risk is EF query translation), checked by the S2 shape tests on the real provider. C4 (snapshot values unchanged): no model (no new snapshot writer), checked by a read-back test. TLA+ and Agda: not needed, no temporal or proof claim. Liveness: not applicable, no retry or scheduling step changes.
+</code></pre>
+
+<h4>D9</h4>
+
+<pre><code>Deviation from the design record&#x27;s rows A3/A4: the reader ratchet ReadersAskForTheForecastOfAnItemArchUnitTest is created in S3 with its list holding the non-API readers still open, and S4 shrinks that list to empty as a declared target; S4&#x27;s own oracle is the relational round test. The S2 ratchet list shrink to [ItemForecastStore] is a declared target of S5. Each list shrinks in the slice that earns it and is never loosened; the host re-approves those two oracle files when the shrinking slice starts.
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>Behaviour-free: forecast results byte-identical, API routes, DTO shapes, responses, E2E unchanged; FKs and cascades unchanged (deleting a Feature deletes its forecasts; Team delete still cascades start rows and nulls when-rows); events PortfolioForecastsUpdated then ForecastRoundFinished after the commit in the same order; DeliveryMetricSnapshot and the four Flow metrics snapshots keep their values and gain no reference; any schema change only through Create-Migration.ps1, expand-only; no ratchet list is loosened.
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>A Feature reached through the Portfolio or Delivery include carries no start rows today, so WhenWorkBegins answers NotKnown there; ForecastParts.Completion keeps that. Input bounds: item ids are the stored Feature ids (no bound beyond int); an empty id collection returns an empty result.
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>Ratchets are IL architecture tests in Lighthouse.Backend.Tests/Architecture with inline lists compared both ways (assert by the rule&#x27;s failure naming the offender; a made-up offender per list position in a fixture namespace); each ratchet lands in the slice where its list shrinks. Tests follow the test-writing skill: backend scenarios drive the application-service port; port shape tests run on relational SQLite, Postgres parity under Integration/Containers; no nWave scenario tags. Default budgets apply; no derogation.
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>Feature</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:52</p>
+
+<p>Extend</p>
+
+<pre><code>Owns the item&#x27;s own state and CanBeForecast; loses its forecast members and navigations in S5; delegates to ItemForecast in S1 to S4.
+</code></pre>
+
+<p>AggregatedWhenForecast</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/AggregatedWhenForecast.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Completion distribution over rows is unchanged; only ItemForecast constructs it.
+</code></pre>
+
+<p>FeatureRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:30</p>
+
+<p>Extend</p>
+
+<pre><code>Loses forecast includes and ConfirmForecastsAsOf; keeps item reads.
+</code></pre>
+
+<p>ForecastInputFingerprintStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ForecastInputFingerprintStore.cs:1</p>
+
+<p>Reuse</p>
+
+<pre><code>Sibling Forecasting persistence adapter whose placement and registration in ForecastingModule ItemForecastStore follows; it owns another table, so it cannot own item forecast rows and the store is CreateNew.
+</code></pre>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>IFeatureRepository (forecast includes and ConfirmForecastsAsOf)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:108</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>ConfirmForecastsAsOf moves to IItemForecastStore in S4; the interface loses it.
+</code></pre>
+
+<p>IFeatureRepository (forecast includes and ConfirmForecastsAsOf)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:362</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Calls the store instead of the repository from S4.
+</code></pre>
+
+<p>Feature forecast members (Forecast, WhenWorkBegins, CompletionForecastFor, StartForecastFor, GetLikelhoodForDate, TeamsWithoutForecast)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:52</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Delegates to ItemForecast in S1; removed in S5.
+</code></pre>
+
+<p>Feature forecast members (Forecast, WhenWorkBegins, CompletionForecastFor, StartForecastFor, GetLikelhoodForDate, TeamsWithoutForecast)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads the forecast from an ItemForecast obtained through the port or passed in.
+</code></pre>
+
+<p>Feature forecast members (Forecast, WhenWorkBegins, CompletionForecastFor, StartForecastFor, GetLikelhoodForDate, TeamsWithoutForecast)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListDto.cs:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads the forecast from an ItemForecast obtained through the port or passed in.
+</code></pre>
+
+<p>Feature forecast members (Forecast, WhenWorkBegins, CompletionForecastFor, StartForecastFor, GetLikelhoodForDate, TeamsWithoutForecast)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads the forecast from an ItemForecast obtained through the port or passed in.
+</code></pre>
+
+<p>Feature forecast members (Forecast, WhenWorkBegins, CompletionForecastFor, StartForecastFor, GetLikelhoodForDate, TeamsWithoutForecast)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads the forecast from an ItemForecast obtained through the port or passed in.
+</code></pre>
+
+<p>Feature forecast members (Forecast, WhenWorkBegins, CompletionForecastFor, StartForecastFor, GetLikelhoodForDate, TeamsWithoutForecast)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads the forecast from an ItemForecast obtained through the port or passed in.
+</code></pre>
+
+<p>Feature forecast members (Forecast, WhenWorkBegins, CompletionForecastFor, StartForecastFor, GetLikelhoodForDate, TeamsWithoutForecast)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads the forecast from an ItemForecast obtained through the port or passed in.
+</code></pre>
+
+<p>Feature forecast members (Forecast, WhenWorkBegins, CompletionForecastFor, StartForecastFor, GetLikelhoodForDate, TeamsWithoutForecast)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads the forecast from an ItemForecast obtained through the port or passed in.
+</code></pre>
+
+<p>Feature forecast members (Forecast, WhenWorkBegins, CompletionForecastFor, StartForecastFor, GetLikelhoodForDate, TeamsWithoutForecast)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/Dependencies/DependencyFacts.cs:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads the forecast from an ItemForecast obtained through the port or passed in.
+</code></pre>
+
+<p>Feature forecast members (Forecast, WhenWorkBegins, CompletionForecastFor, StartForecastFor, GetLikelhoodForDate, TeamsWithoutForecast)</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/Dependencies/DependencyHonourPolicy.cs:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Reads the forecast from an ItemForecast obtained through the port or passed in.
+</code></pre>
+
+<p>API wire shape: FeatureDto, FeatureListDto, DeliveryWithLikelihoodDto JSON</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:1</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Only the constructor argument changes; serialized shape and values are identical.
+</code></pre>
+
+<p>API wire shape: FeatureDto, FeatureListDto, DeliveryWithLikelihoodDto JSON</p>
+
+<p>Lighthouse.Frontend/src:1</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Frontend, CLI and MCP clients see the same JSON; no route or DTO change.
+</code></pre>
+
+<p>EF model and forecast table schema</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:270</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Navigations removed; same tables, columns, FKs and cascades. Snapshot text changes; NoPendingModelChangesTest decides whether an empty migration is owed.
+</code></pre>
+
+<p>EF model and forecast table schema</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/Migrations:1</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Sqlite and Postgres migrations apply to the same schema; expand-only guard stays green.
+</code></pre>
+
+<h3>Not applicable</h3>
+
+<p>contract_tests</p>
+
+<pre><code>Producer and consumer of every changed contract live in one deployable and change in the same commit; the wire shape is pinned by the existing unmodified API and DTO tests, so the primary oracles cover them.
+</code></pre>
+
+<h3>Boundaries</h3>
+
+<pre><code>IItemForecastReader.ForecastsOf (Forecasting Contracts) for API and Promises readers; IForecastService and IForecastUpdater for the round
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>IItemForecastStore (Forecasting Application)
+</code></pre>
+
+<pre><code>Controllers, Promises and Work Items readers -&gt; Forecasting Contracts; ForecastService -&gt; IItemForecastStore -&gt; ItemForecastStore -&gt; LighthouseAppContext rows; Feature names no forecast type; ItemForecast depends only on the Forecasting domain and the row types.
+</code></pre>
+
+<h4>Failures</h4>
+
+<h5>B1</h5>
+
+<pre><code>Forecast round saves for an item the refresh removed
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>FK refuses that row; the other items are saved and the item is skipped next round
+</code></pre>
+
+<h3>Observations</h3>
+
+<pre><code>ForecastsOf(ids, parts) as seen by a caller: per id, the completion rows, start rows and histograms for the chosen part
+</code></pre>
+
+<p>IReadOnlyDictionary&lt;int, ItemForecast&gt;</p>
+
+<pre><code>How the rows were fetched (query count, split query), and rows of parts the choice does not load.
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>ItemForecast observations</p>
+
+<pre><code>Two ItemForecasts are equal when, for the item and every leaf unit id, Completion, start rows, WhenWorkBegins and LikelihoodFor give the same values; identity of row objects is not compared.
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>ItemForecast.None</p>
+
+<p>None(int itemId) -&gt; ItemForecast</p>
+
+<p>ItemForecast.Replace</p>
+
+<p>Replace(IEnumerable&lt;WhenForecast&gt;, IEnumerable&lt;StartForecast&gt;) -&gt; void</p>
+
+<h3>Laws</h3>
+
+<h4>L1</h4>
+
+<pre><code>For every ForecastParts choice and every seeded set of items, ForecastsOf returns for each id exactly the rows the old include for that shape returned
+</code></pre>
+
+<p>Refinement</p>
+
+<p>Adapter</p>
+
+<p>ItemForecastStore</p>
+
+<h5>Treatment</h5>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>item count 0..5, each with 0..3 completion rows, 0..3 start rows (null and non-null TeamId), 0..3 histogram rows
+</code></pre>
+
+<p>5 items, 3 rows per set</p>
+
+<p>fixed seed recorded in the test, replayable</p>
+
+<h6>Must include</h6>
+
+<pre><code>item with no rows
+</code></pre>
+
+<pre><code>start row with null TeamId
+</code></pre>
+
+<p>1</p>
+
+<pre><code>drop items then rows; seeded manual halving
+</code></pre>
+
+<pre><code>Rows read by the retained old include query on the same context
+</code></pre>
+
+<pre><code>A choice that drops a start row or histogram, or loads start rows the old shape did not
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L2</h4>
+
+<pre><code>Replace(w, s) then reading back gives exactly w and s; replacing twice with the same input equals replacing once
+</code></pre>
+
+<p>RoundTrip</p>
+
+<p>Domain</p>
+
+<p>ItemForecast</p>
+
+<h5>Treatment</h5>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>lists of 0..4 WhenForecast and 0..4 StartForecast with 0..3 histogram rows
+</code></pre>
+
+<p>4 per list</p>
+
+<p>fixed replayable seed</p>
+
+<h6>Must include</h6>
+
+<pre><code>empty lists
+</code></pre>
+
+<p>2 replaces</p>
+
+<pre><code>shorten lists
+</code></pre>
+
+<pre><code>Row lists compared with the input lists
+</code></pre>
+
+<pre><code>Replace that appends to old rows or loses a histogram
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L3</h4>
+
+<pre><code>ItemForecast.None(id) answers every observation exactly as an empty row list does today
+</code></pre>
+
+<p>Algebraic</p>
+
+<p>Domain</p>
+
+<p>ItemForecast</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>No rows: Completion absent
+</code></pre>
+
+<pre><code>No rows: WhenWorkBegins NotKnown
+</code></pre>
+
+<pre><code>No rows: LikelihoodFor 0
+</code></pre>
+
+<pre><code>Closed finite domain: one empty state, three observations
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L4</h4>
+
+<pre><code>No refresh failure is caused by forecast rows the round replaced (NoRefreshConflict) and no forecast row outlives its item (NoOrphanRows)
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Infrastructure</p>
+
+<p>ItemForecastStore</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>Refresh read of an item in one context, round replaces forecasts in a second, refresh removes the item and saves: no DbUpdateConcurrencyException, rows gone
+</code></pre>
+
+<pre><code>Delete a Feature on relational SQLite: its forecast and histogram rows go
+</code></pre>
+
+<pre><code>Two concrete scenarios project the model; concurrency needs two contexts, not a generated domain
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>docs/feature/story-6395-s13-aggregate-boundaries-in-persistence/design/refresh-forecast-writes.qnt</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<h4>C1</h4>
+
+<pre><code>A Feature load on the refresh path and a Portfolio load read no forecast rows
+</code></pre>
+
+<pre><code>Refresh and the forecast round share rows and conflict
+</code></pre>
+
+<p>Feature</p>
+
+<pre><code>Any Feature or Portfolio load through the repositories
+</code></pre>
+
+<p>FeatureRepository</p>
+
+<p>WorkItemService refresh</p>
+
+<pre><code>No SELECT on the forecast tables in the EF command log for those loads
+</code></pre>
+
+<pre><code>A new Include of a forecast row type: held by the ratchets; Entry().Collection().Load(): no navigation exists to load
+</code></pre>
+
+<h3>States</h3>
+
+<p>Excluded</p>
+
+<pre><code>A forecast row holding a navigation to Feature or Team; Feature naming a forecast type
+</code></pre>
+
+<p>ItemForecast</p>
+
+<p>Admitted</p>
+
+<pre><code>ItemForecast.None for an item with no rows
+</code></pre>
+
+<p>ItemForecast</p>
+
+<p>Unknown</p>
+
+<pre><code>Whether the refresh removes an item through a tracked save (model assumption; the KPI 13 overlap run decides)
+</code></pre>
+
+<p>ItemForecastStore</p>
+
+<h3>Models</h3>
+
+<p>Quint</p>
+
+<p>docs/feature/story-6395-s13-aggregate-boundaries-in-persistence/design/refresh-forecast-writes.qnt</p>
+
+<h5>Properties</h5>
+
+<p>None.</p>
+
+<h5>Atoms</h5>
+
+<p>None.</p>
+
+<h5>Assumptions</h5>
+
+<pre><code>The refresh removes an item through a tracked save (not yet read in code; the KPI 13 overlap run discriminates)
+</code></pre>
+
+<pre><code>Bounded to 8 steps
+</code></pre>
+
+<h5>Mutants</h5>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<pre><code>ItemForecast read and written through ports
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Model C1/C2 verified (quint verify NoError, mutants violated); removed navigations make a forecast row on a Feature load unrepresentable
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>docs/feature/story-6395-s13-aggregate-boundaries-in-persistence/design/refresh-forecast-writes.qnt</p>
+
+<pre><code>ItemForecast read and written through ports
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>ItemForecast.None and ForecastsOf build a value for every asked id, also with no rows
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>ItemForecast read and written through ports
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Controllers and handlers -&gt; IItemForecastReader.ForecastsOf -&gt; Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ItemForecastStore.cs (to create); round -&gt; ForecastService -&gt; IItemForecastStore
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>ItemForecast read and written through ports
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: no retry, scheduling or fairness step changes; the round keeps its existing worker.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>Assumption negated: the refresh removes an item through a tracked save
+</code></pre>
+
+<pre><code>Refresh never fails on rows the round replaced
+</code></pre>
+
+<pre><code>Round refused by the FK for a removed item; its forecast is not written
+</code></pre>
+
+<pre><code>Orphan forecast row; refresh conflict on forecast rows
+</code></pre>
+
+<pre><code>Assumption unread in code; the KPI 13 overlap run (10 parallel runs, 0 failures) decides
+</code></pre>
+
+<p>ItemForecastStore</p>
+
+<h4>Y2</h4>
+
+<p>Bypass</p>
+
+<pre><code>A reader keeps asking Feature for forecasts or a repository includes a forecast row type
+</code></pre>
+
+<pre><code>Readers see the forecast through the port
+</code></pre>
+
+<pre><code>Delegates until S5
+</code></pre>
+
+<pre><code>A forgotten reader seeing an empty list
+</code></pre>
+
+<pre><code>Navigation and members are removed in S5; ratchets list offenders until then
+</code></pre>
+
+<p>Feature</p>
+
+<h4>Y3</h4>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>ItemForecastStore is the sole writer of forecast rows
+</code></pre>
+
+<pre><code>One SaveChanges per round, same events
+</code></pre>
+
+<pre><code>Round fails and the existing worker retries
+</code></pre>
+
+<pre><code>Half-written round saved
+</code></pre>
+
+<pre><code>Single transaction on the scoped context; fault injection stays out (no derogation)
+</code></pre>
+
+<p>ItemForecastStore</p>
+
+<h4>Y4</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second stressor set: Team deleted mid-round; Postgres instead of SQLite; reader asks for an id with no Feature
+</code></pre>
+
+<pre><code>Cascade and SetNull FKs unchanged; same rows on both providers; None for an unknown id
+</code></pre>
+
+<pre><code>No forecast for an unknown id
+</code></pre>
+
+<pre><code>Null ItemForecast or provider-dependent rows
+</code></pre>
+
+<pre><code>Walkthrough only: S2 shape tests on SQLite with Postgres parity; not executed here
+</code></pre>
+
+<p>ItemForecastStore</p>
+
+<h3>Architectural tests</h3>
+
+<p>None.</p>
+
+<h3>Contract tests</h3>
 
 <p>None.</p>
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/ItemForecast.cs</p>
+
+<p>Create</p>
+
+<pre><code>Aggregate root holding the item&#x27;s forecast rows and the moved forecast logic
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Forecast members become one-line delegates; CanBeForecast stays
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ItemForecastTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>Unit tests of the moved logic move here
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureWhenWorkBeginsTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moved logic tests move to ItemForecastTest; arrange only
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureMissingForecastRowTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moved logic tests move to ItemForecastTest; arrange only
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureUnknownForecastTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moved logic tests move to ItemForecastTest; arrange only
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastLogicLivesInForecastingArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ForecastLogicLivesInForecastingArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ItemForecastTest&quot;
+pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastLogicRatchetFixtures.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Run the IL architecture rule over the production assembly: which types construct AggregatedWhenForecast, plus the moved logic cases through ItemForecast (completion, WhenWorkBegins, likelihood, None)
+</code></pre>
+
+<pre><code>Only ItemForecast constructs AggregatedWhenForecast; the inline list is [Feature] until Feature&#x27;s delegates stop constructing it, and the rule&#x27;s failure names any other offender; ItemForecast answers every moved case exactly as Feature did
+</code></pre>
+
+<pre><code>A made-up type in a fixture namespace that constructs AggregatedWhenForecast is not named by the rule; or an ItemForecast case differs from the old Feature answer
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>L4 extract: move the forecast logic of Feature (Forecast, WhenWorkBegins, StartForecastFor, CompletionForecastFor, HasForecastRowFor, GetLikelhoodForDate, SetFeatureForecasts, SetStartForecasts, TeamsWithoutForecast) and its unit tests into the new ItemForecast and ItemForecastTest as a refactor(forecasting) move commit before the delegates edit; Feature.cs holds one type, so no split
+</code></pre>
+
+<pre><code>Every Feature forecast answer is unchanged; delegates keep the public members
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureWhenWorkBeginsTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~FeatureWhenWorkBeginsTest|FullyQualifiedName~FeatureMissingForecastRowTest|FullyQualifiedName~FeatureUnknownForecastTest&quot;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>ItemForecast</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/ForecastFingerprint.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No candidate owns an item&#x27;s forecast rows and rules: Feature holds them today and ForecastFingerprint is per-Portfolio inputs, so the cohesive owner is a new aggregate next to its Forecasting domain peers.
+</code></pre>
+
+<p>ItemForecast</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/ItemForecast.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this responsibility; new file placed per the module layout
+</code></pre>
+
+<p>FeatureMissingForecastRowTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureMissingForecastRowTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>FeatureUnknownForecastTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureUnknownForecastTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>FeatureWhenWorkBeginsTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureWhenWorkBeginsTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>ItemForecastTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ItemForecastTest.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this responsibility; new file placed per the module layout
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>domain type</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:52</p>
+
+<p>Changed</p>
+
+<pre><code>Forecast logic moves out; members delegate.
+</code></pre>
+
+<p>unit test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureWhenWorkBeginsTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Logic tests move to ItemForecastTest with their code.
+</code></pre>
+
+<p>consumer: every reader of Feature forecast members</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:25</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Delegates keep the public members until S3 and S4 migrate each reader.
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/ItemForecast.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureMissingForecastRowTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureUnknownForecastTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ItemForecastTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T1</h6>
+
+<pre><code>Only ItemForecast builds AggregatedWhenForecast (list [Feature] until S3 to S5 remove the delegates&#x27; construction), both directions
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastLogicLivesInForecastingArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ForecastLogicLivesInForecastingArchUnitTest&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IItemForecastReader.cs</p>
+
+<p>Create</p>
+
+<pre><code>Batched named read port
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ForecastParts.cs</p>
+
+<p>Create</p>
+
+<pre><code>Closed choice naming the five include shapes
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/IItemForecastStore.cs</p>
+
+<p>Create</p>
+
+<pre><code>Write port
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ItemForecastStore.cs</p>
+
+<p>Create</p>
+
+<pre><code>Adapter implementing reader and store over LighthouseAppContext
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Register the reader and the store
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ItemForecastReaderRelationalTest|FullyQualifiedName~ForecastRowsAreReadThroughTheForecastStoreArchUnitTest&quot;
+pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastRowsAreReadThroughTheForecastStoreArchUnitTest.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>On relational SQLite, seed items with completion rows, start rows (null and non-null TeamId) and histograms; call IItemForecastReader.ForecastsOf(ids, parts) for each ForecastParts value, and read the same items with the retained old include shape of FeatureRepository, PortfolioRepository and DeliveryRepository
+</code></pre>
+
+<pre><code>For every ForecastParts choice the port returns per id exactly the rows the old include returned (same completion rows, start rows, histograms; Completion leaves start NotKnown; CompletionAndItemStart loads only the item-level start row); an id with no rows returns ItemForecast.None; one batched call for many ids
+</code></pre>
+
+<pre><code>A choice that omits a start row or histogram, loads start rows the old shape did not, returns null for an id, or issues one query per id
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>ItemForecastStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/LeafCapacityStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>LeafCapacityStore and ForecastInputFingerprintStore own other tables; no store owns the item forecast rows, and the include shapes live in Feature and Portfolio repositories that must lose them.
+</code></pre>
+
+<p>ItemForecastStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ItemForecastStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this responsibility; new file placed per the module layout
+</code></pre>
+
+<p>IItemForecastStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/IItemForecastStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this responsibility; new file placed per the module layout
+</code></pre>
+
+<p>ForecastParts</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ForecastParts.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this responsibility; new file placed per the module layout
+</code></pre>
+
+<p>IItemForecastReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IItemForecastReader.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this responsibility; new file placed per the module layout
+</code></pre>
+
+<p>ForecastingModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>composition root</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs:17</p>
+
+<p>Changed</p>
+
+<pre><code>Registers IItemForecastReader and IItemForecastStore.
+</code></pre>
+
+<p>module architecture tests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>New types sit in the existing Contracts, Application and Adapters/Persistence folders the layout rules already allow.
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ItemForecastStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/IItemForecastStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ForecastParts.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/IItemForecastReader.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>S2 only adds files and one registration line; the only touched existing file, ForecastingModule.cs, holds one type, so there is nothing to move or split.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T2</h6>
+
+<pre><code>Only FeatureRepository, PortfolioRepository, DeliveryRepository and ItemForecastStore name or include the forecast row sets; the list is compared both ways, no newcomer
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastRowsAreReadThroughTheForecastStoreArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ForecastRowsAreReadThroughTheForecastStoreArchUnitTest&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the forecast port once per request, or take the ItemForecast as an argument
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the forecast port once per request, or take the ItemForecast as an argument
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the forecast port once per request, or take the ItemForecast as an argument
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the forecast port once per request, or take the ItemForecast as an argument
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/FeatureForecastWindow.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the forecast port once per request, or take the ItemForecast as an argument
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the forecast port once per request, or take the ItemForecast as an argument
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the forecast port once per request, or take the ItemForecast as an argument
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the forecast port once per request, or take the ItemForecast as an argument
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the forecast port once per request, or take the ItemForecast as an argument
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the forecast port once per request, or take the ItemForecast as an argument
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the forecast port once per request, or take the ItemForecast as an argument
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the forecast port once per request, or take the ItemForecast as an argument
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the forecast port once per request, or take the ItemForecast as an argument
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the forecast port once per request, or take the ItemForecast as an argument
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListParentDto.cs</p>
+
+<p>Create</p>
+
+<pre><code>Type split out of its multi-type file before the edit
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListActiveWorkDto.cs</p>
+
+<p>Create</p>
+
+<pre><code>Type split out of its multi-type file before the edit
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs</p>
+
+<p>Create</p>
+
+<pre><code>Type split out of its multi-type file before the edit
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureLikelihoodDto.cs</p>
+
+<p>Create</p>
+
+<pre><code>Type split out of its multi-type file before the edit
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: pass the ItemForecast
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: pass the ItemForecast
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReadersAskForTheForecastOfAnItemArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ReadersAskForTheForecastOfAnItemArchUnitTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~FeatureDtoTest|FullyQualifiedName~DeliveryWithLikelihoodDtoTest|FullyQualifiedName~FeatureListReaderRelationalTest&quot;
+pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Run the IL rule over the production assembly for types that use Feature&#x27;s forecast members, and call the feature, feature list, delivery and metrics endpoints through the existing API tests
+</code></pre>
+
+<pre><code>No type in the API namespace uses Feature&#x27;s forecast members; the inline list holds the non-API readers still open (about 8 files, S4), compared both ways with a made-up offender per position; every API response is byte-identical to before and each request asks the port once with all ids
+</code></pre>
+
+<pre><code>A controller or DTO that still reads feature.Forecast is named by the rule; a changed response value fails the existing unmodified API tests; a per-feature port call shows as N queries
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>L4 split-now, as a separate commit before the behaviour change: FeatureListDto.cs holds FeatureListDto, FeatureListParentDto, FeatureListActiveWorkDto and FeatureListRowDto (not variants of one sum type), so FeatureListParentDto, FeatureListActiveWorkDto and FeatureListRowDto each move to a file named after the type; DeliveryWithLikelihoodDto.cs holds DeliveryWithLikelihoodDto and FeatureLikelihoodDto, so FeatureLikelihoodDto moves to its own file. FeatureDto.cs, FeatureListRows.cs, FeatureForecastWindow.cs, the seven controllers and Feature.cs each hold one type: not applicable, nothing moves. Follow-up: constructor arguments change in the edit commit
+</code></pre>
+
+<pre><code>DTO type names, namespaces, JSON shape and values unchanged; no ILogger category involved
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~FeatureDtoTest|FullyQualifiedName~DeliveryWithLikelihoodDtoTest&quot;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>DeliveriesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DeliveryRulesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DeliverySourcesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DeliveryWithLikelihoodDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>FeatureDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>FeatureLikelihoodDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureLikelihoodDto.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this responsibility; new file placed per the module layout
+</code></pre>
+
+<p>FeatureListActiveWorkDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListActiveWorkDto.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this responsibility; new file placed per the module layout
+</code></pre>
+
+<p>FeatureListDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListDto.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>FeatureListParentDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListParentDto.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this responsibility; new file placed per the module layout
+</code></pre>
+
+<p>FeatureListRowDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this responsibility; new file placed per the module layout
+</code></pre>
+
+<p>FeatureListRows</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>FeaturesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>ForecastController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>PortfolioMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>TeamFeatureSizeMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>TeamMetricsController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>FeatureForecastWindow</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/FeatureForecastWindow.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DeliveryWithLikelihoodDtoTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>FeatureDtoTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>API controllers and DTOs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Take forecasts from the port; response unchanged.
+</code></pre>
+
+<p>DTO tests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Arrange passes the ItemForecast; assertions untouched.
+</code></pre>
+
+<p>Lighthouse-Clients, frontend, E2E</p>
+
+<p>Lighthouse.Frontend/src:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same routes and JSON.
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveryRulesController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliverySourcesController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DeliveryWithLikelihoodDto.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureDto.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureLikelihoodDto.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListActiveWorkDto.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListDto.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListParentDto.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/FeatureListRowDto.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/FeatureListRows.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamFeatureSizeMetricsController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/TeamMetricsController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/FeatureForecastWindow.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T3</h6>
+
+<pre><code>Production types outside the allowed list do not use Feature&#x27;s forecast members; API entries removed; list compared both ways
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReadersAskForTheForecastOfAnItemArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ReadersAskForTheForecastOfAnItemArchUnitTest&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S4</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the port or write through the store; ConfirmForecastsAsOf moves
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/DeliveryCompletionForecast.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the port or write through the store; ConfirmForecastsAsOf moves
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the port or write through the store; ConfirmForecastsAsOf moves
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandler.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the port or write through the store; ConfirmForecastsAsOf moves
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryForecastPublishingService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the port or write through the store; ConfirmForecastsAsOf moves
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryForecastPublishingHandler.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the port or write through the store; ConfirmForecastsAsOf moves
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/Dependencies/DependencyFacts.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the port or write through the store; ConfirmForecastsAsOf moves
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/Dependencies/DependencyHonourPolicy.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the port or write through the store; ConfirmForecastsAsOf moves
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/Dependencies/IDependencyHonourPolicy.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the port or write through the store; ConfirmForecastsAsOf moves
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the port or write through the store; ConfirmForecastsAsOf moves
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the port or write through the store; ConfirmForecastsAsOf moves
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the port or write through the store; ConfirmForecastsAsOf moves
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/IItemForecastStore.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the port or write through the store; ConfirmForecastsAsOf moves
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ItemForecastStore.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the port or write through the store; ConfirmForecastsAsOf moves
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the port or write through the store; ConfirmForecastsAsOf moves
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the port or write through the store; ConfirmForecastsAsOf moves
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Ask the port or write through the store; ConfirmForecastsAsOf moves
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/DeliveryForecastRow.cs</p>
+
+<p>Create</p>
+
+<pre><code>Type split out of its multi-type file before the edit
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValues.cs</p>
+
+<p>Create</p>
+
+<pre><code>Type split out of its multi-type file before the edit
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReadersAskForTheForecastOfAnItemArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Shrink the reader ratchet list to empty; never loosened
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastConfirmationRepositoryRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Moves with ConfirmForecastsAsOf to call the store; assertions untouched
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ForecastRoundWritesThroughTheStoreRelationalTest&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ReadersAskForTheForecastOfAnItemArchUnitTest|FullyQualifiedName~ForecastServiceTest|FullyQualifiedName~DeliveryCompletionForecastTest|FullyQualifiedName~DomainEventHandlerOrderPinTest|FullyQualifiedName~ForecastConfirmationRepositoryRelationalTest&quot;
+pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>On relational SQLite, run a forecast round through ForecastUpdater for a Portfolio while a refresh context removes one of its items; confirm forecasts through the store; read DeliveryMetricSnapshot and Flow metrics snapshot rows seeded before the round
+</code></pre>
+
+<pre><code>Rows are written through IItemForecastStore with one SaveChanges after TryMarkRunning; PortfolioForecastsUpdated then ForecastRoundFinished fire after the commit in that order; the refresh raises no DbUpdateConcurrencyException on replaced rows and removed items leave no forecast or histogram rows; ConfirmForecastsAsOf on the store gives the rows it gave on the repository; seeded snapshot values read back unchanged
+</code></pre>
+
+<pre><code>A round that saves per item, fires an event before the commit or in another order, an orphan row after deletion, a refresh conflict, or a changed snapshot value
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>L4 split-now plus move, as separate commits before the behaviour change: DeliveryCompletionForecast.cs holds DeliveryForecastRow and DeliveryCompletionForecast (not sum-type variants), so DeliveryForecastRow moves to its own file; DeliveryMetricValuesProjector.cs holds DeliveryMetricValues and DeliveryMetricValuesProjector, so DeliveryMetricValues moves to its own file; ConfirmForecastsAsOf moves from FeatureRepository to ItemForecastStore (refactor(forecasting) move commit, then the edit commit changes its callers). The other touched production files hold one type: not applicable. Follow-up: the Delivery readers take forecasts as an argument
+</code></pre>
+
+<pre><code>Type names, namespaces, bulk-update statement and its results unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastConfirmationRepositoryRelationalTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ForecastConfirmationRepositoryRelationalTest|FullyQualifiedName~DeliveryCompletionForecastTest|FullyQualifiedName~DeliveryMetricValuesProjectorTest&quot;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>DeliveriesController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>Delivery</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DeliveryCompletionForecast</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/DeliveryCompletionForecast.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DeliveryForecastRow</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/DeliveryForecastRow.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this responsibility; new file placed per the module layout
+</code></pre>
+
+<p>ForecastUpdater</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>ItemForecastStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ItemForecastStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this responsibility; new file placed per the module layout
+</code></pre>
+
+<p>IItemForecastStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/IItemForecastStore.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this responsibility; new file placed per the module layout
+</code></pre>
+
+<p>WriteBackTriggerService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DeliveryForecastPublishingService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryForecastPublishingService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DeliveryMetricValues</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValues.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this responsibility; new file placed per the module layout
+</code></pre>
+
+<p>DeliveryMetricValuesProjector</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DeliveryForecastPublishingHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryForecastPublishingHandler.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DeliveryMetricSnapshotRecordingHandler</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandler.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DependencyFacts</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/Dependencies/DependencyFacts.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DependencyHonourPolicy</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/Dependencies/DependencyHonourPolicy.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>IDependencyHonourPolicy</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/Dependencies/IDependencyHonourPolicy.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>IFeatureRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>ReadersAskForTheForecastOfAnItemArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReadersAskForTheForecastOfAnItemArchUnitTest.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this responsibility; new file placed per the module layout
+</code></pre>
+
+<p>ForecastConfirmationRepositoryRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastConfirmationRepositoryRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>ForecastService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Already saves the round; keeps its place and transaction and writes through the store.
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>forecast round write path</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastService.cs:120</p>
+
+<p>Changed</p>
+
+<pre><code>Writes ItemForecasts through the store; same SaveChanges point and events.
+</code></pre>
+
+<p>Promises readers</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs:47</p>
+
+<p>Changed</p>
+
+<pre><code>Take forecasts as IReadOnlyDictionary&lt;int, ItemForecast&gt;.
+</code></pre>
+
+<p>repository interface</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IFeatureRepository.cs:108</p>
+
+<p>Changed</p>
+
+<pre><code>ConfirmForecastsAsOf removed; callers migrated to the store.
+</code></pre>
+
+<p>event handler order</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DomainEventHandlerOrderPinTest.cs:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Events and handler order do not change.
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/DeliveryCompletionForecast.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/DeliveryForecastRow.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Background/ForecastUpdater.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/Persistence/ItemForecastStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/IItemForecastStore.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/WriteBack/WriteBackTriggerService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryForecastPublishingService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValues.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryForecastPublishingHandler.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/Policies/DeliveryMetricSnapshotRecordingHandler.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/Dependencies/DependencyFacts.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/Dependencies/DependencyHonourPolicy.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/Dependencies/IDependencyHonourPolicy.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReadersAskForTheForecastOfAnItemArchUnitTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastConfirmationRepositoryRelationalTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T4</h6>
+
+<pre><code>Readers ratchet list empty: no production type outside the port, ItemForecast and the store uses Feature forecast members; both directions
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReadersAskForTheForecastOfAnItemArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ReadersAskForTheForecastOfAnItemArchUnitTest&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S5</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Remove forecast navigations, includes and delegates; FKs and cascades re-mapped without navigations
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/WhenForecast.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Remove forecast navigations, includes and delegates; FKs and cascades re-mapped without navigations
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/StartForecast.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Remove forecast navigations, includes and delegates; FKs and cascades re-mapped without navigations
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Remove forecast navigations, includes and delegates; FKs and cascades re-mapped without navigations
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Remove forecast navigations, includes and delegates; FKs and cascades re-mapped without navigations
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Remove forecast navigations, includes and delegates; FKs and cascades re-mapped without navigations
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Remove forecast navigations, includes and delegates; FKs and cascades re-mapped without navigations
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastRowsAreReadThroughTheForecastStoreArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Shrink the list to [ItemForecastStore]; never loosened
+</code></pre>
+
+<p>ARCHITECTURE.md</p>
+
+<p>Extend</p>
+
+<pre><code>Section 4: forecast of an item aggregate and port
+</code></pre>
+
+<p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md</p>
+
+<p>Extend</p>
+
+<pre><code>Glossary term forecast of an item; Forecasting aggregate
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliverySufficiencyDtoTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryUnknownForecastDtoTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoStartForecastTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/Slice00OneForecastPerBatchScenarios.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/ForecastWhileItUpdatesAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/Slice02StopEndsAForecastScenarios.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/Slice05CancelAllScenarios.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/SkipUnchangedForecasts/SkipUnchangedForecastsAcceptanceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/SkipUnchangedForecasts/Slice02ConfirmedNowScenarios.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TaskManager/Slice04StopARefreshSpecifications.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TaskManager/Story6055ActivityNamesTheWorkScenarios.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TaskManager/Story6055ActivityNamesTheWorkSpecifications.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/UpdateControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureListParityOnPostgresTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/LighterRoundsOnPostgresTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PortfolioMetricsReadsParityOnBothProvidersTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TeamMetricsReadsParityOnBothProvidersTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureUnknownForecastTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureWhenWorkBeginsTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/FeatureForecastWindowBeyondTheHorizonTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/FeatureForecastWindowTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/InstanceDayAnchorEntityTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastBeyondTheHorizonTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastInputFingerprintTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceStartDayTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/MultiTeamJointForecastTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.BeyondTheHorizon.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyRefreshReporterTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyVerdictIdentityTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DatabaseManagement/DatabaseMaintenanceGateTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/UpdateQueue/CancelAllWhileWorkIsAdmittedTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/UpdateQueue/UpdateQueueServiceTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/RoundWriteBackDuringDatabaseMaintenanceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/OrphanedFeatureCleanupServiceTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeletionTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureGraphReaderRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureListReaderRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastConfirmationRepositoryRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastGatherReaderRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ItemsHoldNoForecastArchUnitTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ItemsHoldNoForecastArchUnitTest|FullyQualifiedName~ForecastRowsAreNotLoadedUnlessAskedRelationalTest|FullyQualifiedName~NoPendingModelChangesTest|FullyQualifiedName~ForecastRowsAreReadThroughTheForecastStoreArchUnitTest&quot;
+pwsh Lighthouse.Backend/Test-Fast.ps1
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ForecastRowsAreNotLoadedUnlessAskedRelationalTest.cs</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Run the IL rule over the production assembly (Feature members, forecast row navigations); on relational SQLite with the EF command log, load a Feature on the refresh path (FeatureWithReferenceId) and load a Portfolio by id, then ask the reader port; delete a Feature; run NoPendingModelChangesTest and the KPI 13 after-run on the restored dev database
+</code></pre>
+
+<pre><code>Feature names no forecast type and WhenForecast and StartForecast hold no Feature or Team navigation (lists empty, compared both ways); the two loads issue no SELECT on the forecast tables while the port read does; deleting a Feature removes its forecast and histogram rows; no pending model change or one empty expand-only migration; the second ratchet list is [ItemForecastStore]; KPI 13 after-numbers recorded
+</code></pre>
+
+<pre><code>A remaining navigation or forecast type named by Feature is reported with its offender; an include left in a repository shows a forecast SELECT on the two loads; a cascade lost shows orphan rows
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>LighthouseAppContext</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:270</p>
+
+<p>Extend</p>
+
+<pre><code>The same mapping block keeps the FK, column and delete behaviour; it re-maps navigation-less.
+</code></pre>
+
+<p>StartForecast</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/StartForecast.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>WhenForecast</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/WhenForecast.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DeliveryRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>PortfolioRepository</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>LeafCapacityInForecastingTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DeliveriesControllerArchiveTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DeliveriesControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DeliverySufficiencyDtoTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliverySufficiencyDtoTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DeliveryUnknownForecastDtoTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryUnknownForecastDtoTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DeliveryWithLikelihoodDtoTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>FeatureDtoStartForecastTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoStartForecastTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>FeatureDtoTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>Slice00OneForecastPerBatchScenarios</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/Slice00OneForecastPerBatchScenarios.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>ForecastWhileItUpdatesAcceptanceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/ForecastWhileItUpdatesAcceptanceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>Slice02StopEndsAForecastScenarios</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/Slice02StopEndsAForecastScenarios.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>Slice05CancelAllScenarios</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/Slice05CancelAllScenarios.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>SkipUnchangedForecastsAcceptanceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/SkipUnchangedForecasts/SkipUnchangedForecastsAcceptanceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>Slice02ConfirmedNowScenarios</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/SkipUnchangedForecasts/Slice02ConfirmedNowScenarios.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>UpdateControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/UpdateControllerTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>ForecastRowsAreReadThroughTheForecastStoreArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastRowsAreReadThroughTheForecastStoreArchUnitTest.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>No existing type owns this responsibility; new file placed per the module layout
+</code></pre>
+
+<p>FeatureListParityOnPostgresTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureListParityOnPostgresTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>ForecastOnTheLaneIdentityOnPostgresTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>LighterRoundsOnPostgresTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/LighterRoundsOnPostgresTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>PortfolioMetricsReadsParityOnBothProvidersTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PortfolioMetricsReadsParityOnBothProvidersTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>RepositoryConditionLookupOnBothProvidersTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>TeamMetricsReadsParityOnBothProvidersTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TeamMetricsReadsParityOnBothProvidersTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>FeatureTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>FeatureUnknownForecastTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureUnknownForecastTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>FeatureWhenWorkBeginsTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureWhenWorkBeginsTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>FeatureForecastWindowBeyondTheHorizonTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/FeatureForecastWindowBeyondTheHorizonTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>FeatureForecastWindowTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/FeatureForecastWindowTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>InstanceDayAnchorEntityTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/InstanceDayAnchorEntityTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>ForecastUpdaterTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>ForecastBeyondTheHorizonTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastBeyondTheHorizonTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>ForecastInputFingerprintTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastInputFingerprintTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>ForecastServiceStartDayTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceStartDayTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>ForecastServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>MultiTeamJointForecastTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/MultiTeamJointForecastTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>WriteBackTriggerServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DependencyRefreshReporterTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyRefreshReporterTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DependencyVerdictIdentityTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyVerdictIdentityTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DatabaseMaintenanceGateTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DatabaseManagement/DatabaseMaintenanceGateTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>CancelAllWhileWorkIsAdmittedTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/UpdateQueue/CancelAllWhileWorkIsAdmittedTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>UpdateQueueServiceTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/UpdateQueue/UpdateQueueServiceTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>RoundWriteBackDuringDatabaseMaintenanceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/RoundWriteBackDuringDatabaseMaintenanceTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>OrphanedFeatureCleanupServiceTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/OrphanedFeatureCleanupServiceTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>DeletionTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeletionTests.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>FeatureGraphReaderRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureGraphReaderRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>FeatureListReaderRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureListReaderRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>ForecastConfirmationRepositoryRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastConfirmationRepositoryRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>ForecastGatherReaderRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastGatherReaderRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>PortfolioCatalogueReaderRelationalTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing owner of this code; edited in place as the slice requires
+</code></pre>
+
+<p>Forecasting</p>
+
+<p>ARCHITECTURE.md:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing architecture document; section 4 updated.
+</code></pre>
+
+<p>Forecasting</p>
+
+<p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing context map ADR; glossary term added.
+</code></pre>
+
+<p>Slice04StopARefreshTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TaskManager/Slice04StopARefreshSpecifications.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test; arrange edit only
+</code></pre>
+
+<p>Story6055ActivityNamesTheWorkTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TaskManager/Story6055ActivityNamesTheWorkScenarios.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test; arrange edit only
+</code></pre>
+
+<p>Story6055ActivityNamesTheWorkTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TaskManager/Story6055ActivityNamesTheWorkSpecifications.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test; arrange edit only
+</code></pre>
+
+<p>WriteBackTriggerServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.BeyondTheHorizon.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Existing test; arrange edit only
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>EF mapping and model snapshot</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:270</p>
+
+<p>Changed</p>
+
+<pre><code>Navigation-less HasOne&lt;T&gt;().WithMany().HasForeignKey with the same column and delete behaviour.
+</code></pre>
+
+<p>repositories</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/FeatureRepository.cs:84</p>
+
+<p>Changed</p>
+
+<pre><code>Four include chains removed.
+</code></pre>
+
+<p>repositories</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/PortfolioRepository.cs:137</p>
+
+<p>Changed</p>
+
+<pre><code>Include removed; Portfolio load reads no forecast rows.
+</code></pre>
+
+<p>repositories</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/Repositories/DeliveryRepository.cs:149</p>
+
+<p>Changed</p>
+
+<pre><code>Include removed; Delivery readers already ask the port.
+</code></pre>
+
+<p>migrations and manifest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Data/Migrations:1</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Expected none; if NoPendingModelChangesTest reports a change, one empty expand-only migration through Create-Migration.ps1.
+</code></pre>
+
+<p>docs</p>
+
+<p>ARCHITECTURE.md:1</p>
+
+<p>Changed</p>
+
+<pre><code>Section 4 and ADR-270 glossary updated in the same slice.
+</code></pre>
+
+<p>slice target</p>
+
+<p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/StartForecast.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/WhenForecast.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Edited by this slice as declared; behaviour unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/LeafCapacityInForecastingTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliverySufficiencyDtoTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryUnknownForecastDtoTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoStartForecastTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DependencyAwareForecasting/Slice00OneForecastPerBatchScenarios.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/ForecastWhileItUpdatesAcceptanceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/Slice02StopEndsAForecastScenarios.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ResponsiveDuringUpdates/Slice05CancelAllScenarios.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/SkipUnchangedForecasts/SkipUnchangedForecastsAcceptanceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/SkipUnchangedForecasts/Slice02ConfirmedNowScenarios.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TaskManager/Slice04StopARefreshSpecifications.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TaskManager/Story6055ActivityNamesTheWorkScenarios.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TaskManager/Story6055ActivityNamesTheWorkSpecifications.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/UpdateControllerTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastRowsAreReadThroughTheForecastStoreArchUnitTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureListParityOnPostgresTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/LighterRoundsOnPostgresTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PortfolioMetricsReadsParityOnBothProvidersTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TeamMetricsReadsParityOnBothProvidersTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureUnknownForecastTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureWhenWorkBeginsTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/FeatureForecastWindowBeyondTheHorizonTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/FeatureForecastWindowTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/InstanceDayAnchorEntityTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Background/ForecastUpdaterTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastBeyondTheHorizonTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastInputFingerprintTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceStartDayTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastServiceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/MultiTeamJointForecastTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.BeyondTheHorizon.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyRefreshReporterTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/DependencyVerdictIdentityTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DatabaseManagement/DatabaseMaintenanceGateTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/UpdateQueue/CancelAllWhileWorkIsAdmittedTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/UpdateQueue/UpdateQueueServiceTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/RoundWriteBackDuringDatabaseMaintenanceTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/OrphanedFeatureCleanupServiceTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/DeletionTests.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureGraphReaderRelationalTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureListReaderRelationalTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastConfirmationRepositoryRelationalTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/ForecastGatherReaderRelationalTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>slice target</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs:1</p>
+
+<p>Migrated</p>
+
+<pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>S5 removes members and navigations from files that each hold one type (Feature.cs, WhenForecast.cs, StartForecast.cs, LighthouseAppContext.cs, the three repositories); nothing moves or splits. The arrange edits are test-only.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T5</h6>
+
+<pre><code>Feature names no forecast type; forecast rows hold no navigation to Feature or Team; lists empty, compared both ways; second ratchet list shrinks to [ItemForecastStore]
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ItemsHoldNoForecastArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter &quot;FullyQualifiedName~ItemsHoldNoForecastArchUnitTest&quot;
+</code></pre>
+
+<h5>Contract tests</h5>
+
 <p>None.</p>
 
 <h2>ADRs</h2>
 
-<p>None.</p>
+<p>- 013 The forecast of an item is a Forecasting aggregate — Proposed</p>
 
 </body></html>
