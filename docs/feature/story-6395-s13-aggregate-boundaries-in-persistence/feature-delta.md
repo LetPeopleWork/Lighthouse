@@ -411,3 +411,9 @@ Feature B then turns `FeatureWork → Team` into a unit id and drops `Portfolio 
   `Models/Forecast` beside its row types for now, catalogued as owned by Forecasting, and moves to `Modules/Forecasting/
   Domain` with the row entity files later. No rule list is loosened; the temporary Feature-to-module edge S1 added is
   removed again in A2.
+- Tests move down (maintainer, 2026-12-05, for the rest of Epic 6511): from S13 A4 on, and in S10 A, S13 B and S10 B, a
+  slice that touches a test class checking forecast values or forecast loading through a host or a seeded graph moves
+  those rows down to the forecast port (a fake `IItemForecastReader`) or to unit level, in a separate `test(...)`
+  commit. A1 to A3 need no catch-up: of the 28 test classes they touched, none is on `HostUsersStillToMove`, and A1
+  already moved the forecast rules to `ItemForecastTest`. The one database-backed class A3 touched,
+  `DeliveryJointForecastIntegrationTest`, is A4's first candidate, because A4 changes the delivery readers it covers.
