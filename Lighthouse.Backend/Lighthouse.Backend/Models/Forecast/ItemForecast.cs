@@ -1,7 +1,4 @@
-using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Models.Forecast;
-
-namespace Lighthouse.Backend.Modules.Forecasting.Domain
+namespace Lighthouse.Backend.Models.Forecast
 {
     /// <summary>
     /// What the simulation said about one item: its completion rows, one per contributing team, and its start rows,
