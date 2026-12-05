@@ -71,9 +71,8 @@ ItemForecast location and the transitional edge. The aggregate lives in Models/F
 #### D11
 
 ```text
-Load shape during the move (S3 to S5). A route that asks IItemForecastReader must not also load the forecast rows through its repository read. So S3 gives every repository read that a moved route calls a forecast-less shape: the Include of Forecasts, StartForecasts and their SimulationResults is split off the shared include set into the read variant the unmoved consumers keep (the forecast round's FeaturesWorkedOnBy, FeatureDependencyRendering's WholeGraphWithoutHistograms, the Promises and Work Items readers and Delivery's transitional CompletionForecastsOfItsFeatures), and the moved routes (FeatureListRows, FeaturesController, Deliveries, DeliveryRules, DeliverySources, PortfolioMetrics, TeamMetrics, TeamFeatureSizeMetrics) call the forecast-less read. Where every consumer of an include has moved, the include is simply removed. No consumer reads Feature's forecast rows under a new name: a moved route that reaches a read still carrying the include is a defect the S3 ratchet and the load-shape scenarios must show. Interim interface growth is allowed only as named reads on the existing repository interfaces and goes away with the includes. S4 removes the last unmoved consumers and the including variants; S5 removes the navigations. Expected loads: the feature list read keeps the baseline row counts of the load-shape scenarios (19 and 13 histograms in those scenarios), never 2 to 3 times.
+Load shape during the move. A route that asks IItemForecastReader must not also load the forecast rows through its repository read. The existing reads keep their forecast includes untouched until S5, so the tests that pin today's includes (FeatureListReaderRelationalTest, the write-back tests, the forecast round, FeatureDependencyRendering, Delivery's transitional CompletionForecastsOfItsFeatures) stay as they are. S3 adds NEW named forecast-less reads that only the moved routes call, over a forecast-less sibling of the shared base (WholeFeaturesWhereWithoutForecasts beside WholeFeaturesWhere, ListRead without the forecast includes beside ListRead). Route to read: feature list (FeatureListRows via FeatureListService) calls FeaturesOfPortfolioWithoutForecasts and FeaturesOfTeamWithoutForecasts; FeaturesController calls FeaturesWithIdsWithoutForecasts; TeamMetrics calls FeaturesWithRealWorkForTeamWithoutForecasts; PortfolioMetrics calls the portfolio-state reads' WithoutForecasts variants (EveryFeatureOfPortfolio, DoneFeaturesOfPortfolio, DoingOrDoneFeaturesOfPortfolio, ToDoOrDoingFeaturesOfPortfolio, ToDoDoingOrDoneFeaturesOfPortfolio); Deliveries, DeliveryRules and DeliverySources call WithoutForecasts variants of DeliveryRepository's reads they use (GetByPortfolioAsync and GetById) and of the Portfolio read where they use one; TeamFeatureSizeMetrics: the crafter names the read it calls by grep and gives it the same variant. Any read a moved route calls that is not listed gets the same variant under the same rule. Nothing reads Feature's forecast rows under a new name. Guard: the moved-route load-shape scenario file (S3 support) counts, per route family above, the IndividualSimulationResult rows materialised through CapturedMaterialisations and expects each forecast row once (the port's), never the include's; the two existing feature-list scenario classes stay in the S3 verification. The S2/S3 ratchets do not see which read a route calls and claim nothing about it. S4 moves the unmoved consumers (round, Promises, Work Items, write-back) and removes ConfirmForecastsAsOf from FeatureRepository; it removes no include. S5 deletes the including reads, the forecast includes in FeatureRepository, PortfolioRepository and DeliveryRepository and their interface members, and the tests that pinned them move with them. Interface growth is only the named WithoutForecasts reads on the existing repository interfaces.
 ```
-Governed slices: S3
 
 ### Constraints
 
@@ -2223,11 +2222,12 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~FeatureDtoTest|FullyQualifiedName~DeliveryWithLikelihoodDtoTest|FullyQualifiedName~FeatureListReaderRelationalTest"
 pwsh Lighthouse.Backend/Test-Fast.ps1
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~Slice03FeaturesListReadsScenarios|FullyQualifiedName~Slice04OneListPerOwnerScenarios"
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~MovedRoutesLoadForecastRowsOnceScenarios"
 ```
 
 #### Supports
 
-None.
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/MovedRoutesLoadForecastRowsOnceScenarios\.cs
 
 None.
 
@@ -4573,6 +4573,30 @@ Extend
 Arrange only: seeds forecasts through the store or the port instead of Feature's forecast members; assertions unchanged
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IFeatureRepository\.cs
+
+Extend
+
+```text
+Remove the including reads and their interface members with the forecast includes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IPortfolioRepository\.cs
+
+Extend
+
+```text
+Remove the including reads and their interface members with the forecast includes
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IDeliveryRepository\.cs
+
+Extend
+
+```text
+Remove the including reads and their interface members with the forecast includes
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ItemsHoldNoForecastArchUnitTest\.cs
 
 #### Verification
@@ -5248,6 +5272,36 @@ Extend
 Existing support or test edited in place: Arrange only: seeds forecasts through the store or the port instead of Feature's forecast members; assertions unchanged
 ```
 
+IFeatureRepository
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IFeatureRepository\.cs\:1
+
+Extend
+
+```text
+Existing interface edited in place: Remove the including reads and their interface members with the forecast includes
+```
+
+IPortfolioRepository
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IPortfolioRepository\.cs\:1
+
+Extend
+
+```text
+Existing interface edited in place: Remove the including reads and their interface members with the forecast includes
+```
+
+IDeliveryRepository
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IDeliveryRepository\.cs\:1
+
+Extend
+
+```text
+Existing interface edited in place: Remove the including reads and their interface members with the forecast includes
+```
+
 ##### Impact
 
 EF mapping and model snapshot
@@ -5898,6 +5952,36 @@ Migrated
 
 ```text
 Arrange only: seeds forecasts through the store or the port instead of Feature's forecast members; assertions unchanged
+```
+
+repository interface
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IFeatureRepository\.cs\:1
+
+Changed
+
+```text
+Remove the including reads and their interface members with the forecast includes
+```
+
+repository interface
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IPortfolioRepository\.cs\:1
+
+Changed
+
+```text
+Remove the including reads and their interface members with the forecast includes
+```
+
+repository interface
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IDeliveryRepository\.cs\:1
+
+Changed
+
+```text
+Remove the including reads and their interface members with the forecast includes
 ```
 
 ##### Agreement
