@@ -417,3 +417,10 @@ Feature B then turns `FeatureWork → Team` into a unit id and drops `Portfolio 
   commit. A1 to A3 need no catch-up: of the 28 test classes they touched, none is on `HostUsersStillToMove`, and A1
   already moved the forecast rules to `ItemForecastTest`. The one database-backed class A3 touched,
   `DeliveryJointForecastIntegrationTest`, is A4's first candidate, because A4 changes the delivery readers it covers.
+- Load guard for the routes A3 moves to the forecast port (2026-12-05, host): A3's full gate showed the moved routes
+  read every forecast row twice (their repository read still included the forecast navigations, and the port read
+  them again; the store also loaded each histogram twice, fixed in `56c1df868`). Design decision D11: the existing
+  reads keep their includes until A5; the moved routes call new reads without forecasts. A3 gained
+  `MovedRoutesLoadForecastRowsOnceScenarios` (forecast rows read once per route family). DeliverySources' preview is
+  not covered: the test harness has no fake delivery-source provider, and building one is more than the guard is
+  worth for a route that reads the same Features as DeliveryRules. Accepted as covered by D11's rule and review only.
