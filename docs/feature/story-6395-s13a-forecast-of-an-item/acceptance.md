@@ -411,6 +411,107 @@ Response values are carried by the existing unmodified DTO and API tests, which 
 
 crafter
 
+### S4
+
+##### Covers
+
+P2
+
+```text
+A computed forecast round runs for a Portfolio whose Delivery has a metric snapshot and whose blocked count has a snapshot recorded yesterday
+```
+
+```text
+Yesterday's Delivery snapshot and blocked count snapshot read back with exactly their seeded values, and today's Delivery snapshot is recorded with a likelihood
+```
+
+```text
+Charts of past days show the same numbers after the round, and today's point appears
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastRoundWritesThroughTheStoreRelationalTest\.cs
+
+A\_computed\_round\_leaves\_the\_snapshots\_recorded\_yesterday\_as\_they\_were\_and\_records\_today
+
+```text
+A recording handler that writes today's snapshot from different but non-null likelihood values; the Delivery forecast tests pin those values
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P2
+
+```text
+A forecast round runs for a Portfolio with two Features in one Delivery and a Team that delivers, with nothing forecast yet, on a relational database
+```
+
+```text
+The forecast store is asked before the forecasts are saved; the round marks its inputs as running, then saves the forecast rows once, then announces the new forecasts, then announces its end; every Feature holds a completion forecast written at the round's time
+```
+
+```text
+Every Feature shows a fresh forecast, and the new forecasts and the round's end are announced only after that forecast is stored, as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastRoundWritesThroughTheStoreRelationalTest\.cs
+
+A\_computed\_round\_writes\_the\_forecasts\_through\_the\_forecast\_store\_in\_one\_save\_announced\_after\_it\_commits
+
+```text
+A round that asks the store for something but still writes the rows through the Feature navigation in the same single save; the readers ratchet and the next slice's navigation removal close that
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P2
+
+```text
+A forecast round runs a second time, three hours after the first, with its inputs unchanged
+```
+
+```text
+The round asks the forecast store to confirm the forecasts, saves no forecast row, and every completion and start row of both Features reads as current at the second round's time
+```
+
+```text
+Unchanged forecasts read as updated now, exactly as the confirmation on the repository gave them
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastRoundWritesThroughTheStoreRelationalTest\.cs
+
+A\_round\_that\_finds\_its\_inputs\_unchanged\_confirms\_the\_forecasts\_through\_the\_forecast\_store
+
+```text
+A store whose confirmation stamps the rows by another statement giving the same instants; the moved relational confirmation test pins the statement's race behaviour
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

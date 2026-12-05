@@ -215,6 +215,55 @@
 "stimulus": "F289",
 "user_result": "F291"
 }
+],
+"S4": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F327",
+"test": "A_computed_round_leaves_the_snapshots_recorded_yesterday_as_they_were_and_records_today",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs"
+},
+"expected": "F325",
+"stimulus": "F324",
+"user_result": "F326"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F331",
+"test": "A_computed_round_writes_the_forecasts_through_the_forecast_store_in_one_save_announced_after_it_commits",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs"
+},
+"expected": "F329",
+"stimulus": "F328",
+"user_result": "F330"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F335",
+"test": "A_round_that_finds_its_inputs_unchanged_confirms_the_forecasts_through_the_forecast_store",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs"
+},
+"expected": "F333",
+"stimulus": "F332",
+"user_result": "F334"
+}
 ]
 },
 "counters": {
@@ -222,7 +271,7 @@
 "C": 1,
 "D": 10,
 "E": 6,
-"F": 323,
+"F": 335,
 "K": 4,
 "L": 4,
 "P": 3,
@@ -3737,7 +3786,19 @@
 "F321": "Each unlisted user is named including lambda and async ones by their writing type; a CanBeForecast-only or unrelated type is not named; for every listed position, leaving it off the list names it as a newcomer and a position that stopped using the members is named with a delete hint; an exact list passes; the API rule names only the API-namespace offender",
 "F322": "The rule fails for a newcomer and for a stale entry at every list position, and never blames compiler-made types",
 "F323": "Only direct calls are scanned so lambda or async users slip through; a stale list entry is silently accepted; or one list position is exempt from either direction",
+"F324": "A computed forecast round runs for a Portfolio whose Delivery has a metric snapshot and whose blocked count has a snapshot recorded yesterday",
+"F325": "Yesterday's Delivery snapshot and blocked count snapshot read back with exactly their seeded values, and today's Delivery snapshot is recorded with a likelihood",
+"F326": "Charts of past days show the same numbers after the round, and today's point appears",
+"F327": "A recording handler that writes today's snapshot from different but non-null likelihood values; the Delivery forecast tests pin those values",
+"F328": "A forecast round runs for a Portfolio with two Features in one Delivery and a Team that delivers, with nothing forecast yet, on a relational database",
+"F329": "The forecast store is asked before the forecasts are saved; the round marks its inputs as running, then saves the forecast rows once, then announces the new forecasts, then announces its end; every Feature holds a completion forecast written at the round's time",
 "F33": "Reads the forecast from an ItemForecast obtained through the port or passed in.",
+"F330": "Every Feature shows a fresh forecast, and the new forecasts and the round's end are announced only after that forecast is stored, as before",
+"F331": "A round that asks the store for something but still writes the rows through the Feature navigation in the same single save; the readers ratchet and the next slice's navigation removal close that",
+"F332": "A forecast round runs a second time, three hours after the first, with its inputs unchanged",
+"F333": "The round asks the forecast store to confirm the forecasts, saves no forecast row, and every completion and start row of both Features reads as current at the second round's time",
+"F334": "Unchanged forecasts read as updated now, exactly as the confirmation on the repository gave them",
+"F335": "A store whose confirmation stamps the rows by another statement giving the same instants; the moved relational confirmation test pins the statement's race behaviour",
 "F34": "Only the constructor argument changes; serialized shape and values are identical.",
 "F35": "Frontend, CLI and MCP clients see the same JSON; no route or DTO change.",
 "F36": "Navigations removed; same tables, columns, FKs and cascades. Snapshot text changes; NoPendingModelChangesTest decides whether an empty migration is owed.",

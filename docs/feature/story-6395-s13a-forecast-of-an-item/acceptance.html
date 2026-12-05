@@ -513,6 +513,95 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>crafter</p>
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A computed forecast round runs for a Portfolio whose Delivery has a metric snapshot and whose blocked count has a snapshot recorded yesterday
+</code></pre>
+
+<pre><code>Yesterday&#x27;s Delivery snapshot and blocked count snapshot read back with exactly their seeded values, and today&#x27;s Delivery snapshot is recorded with a likelihood
+</code></pre>
+
+<pre><code>Charts of past days show the same numbers after the round, and today&#x27;s point appears
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs</p>
+
+<p>A_computed_round_leaves_the_snapshots_recorded_yesterday_as_they_were_and_records_today</p>
+
+<pre><code>A recording handler that writes today&#x27;s snapshot from different but non-null likelihood values; the Delivery forecast tests pin those values
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>A forecast round runs for a Portfolio with two Features in one Delivery and a Team that delivers, with nothing forecast yet, on a relational database
+</code></pre>
+
+<pre><code>The forecast store is asked before the forecasts are saved; the round marks its inputs as running, then saves the forecast rows once, then announces the new forecasts, then announces its end; every Feature holds a completion forecast written at the round&#x27;s time
+</code></pre>
+
+<pre><code>Every Feature shows a fresh forecast, and the new forecasts and the round&#x27;s end are announced only after that forecast is stored, as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs</p>
+
+<p>A_computed_round_writes_the_forecasts_through_the_forecast_store_in_one_save_announced_after_it_commits</p>
+
+<pre><code>A round that asks the store for something but still writes the rows through the Feature navigation in the same single save; the readers ratchet and the next slice&#x27;s navigation removal close that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>A forecast round runs a second time, three hours after the first, with its inputs unchanged
+</code></pre>
+
+<pre><code>The round asks the forecast store to confirm the forecasts, saves no forecast row, and every completion and start row of both Features reads as current at the second round&#x27;s time
+</code></pre>
+
+<pre><code>Unchanged forecasts read as updated now, exactly as the confirmation on the repository gave them
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs</p>
+
+<p>A_round_that_finds_its_inputs_unchanged_confirms_the_forecasts_through_the_forecast_store</p>
+
+<pre><code>A store whose confirmation stamps the rows by another statement giving the same instants; the moved relational confirmation test pins the statement&#x27;s race behaviour
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
