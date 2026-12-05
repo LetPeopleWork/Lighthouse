@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
 
         private IQueryable<WhenForecast> CompletionRowsOf(IReadOnlyCollection<int> itemIds, bool withHistograms)
         {
-            var rows = context.Set<WhenForecast>().AsNoTracking().Where(row => itemIds.Contains(row.FeatureId));
+            var rows = context.Set<WhenForecast>().AsNoTrackingWithIdentityResolution().Where(row => itemIds.Contains(row.FeatureId));
 
             return withHistograms ? rows.Include(row => row.SimulationResults) : rows;
         }
@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence
         // A choice that loads no start row sends no query for them, as the reads it replaces included none.
         private IQueryable<StartForecast>? StartRowsOf(IReadOnlyCollection<int> itemIds, ForecastParts parts)
         {
-            var rows = context.Set<StartForecast>().AsNoTracking().Where(row => itemIds.Contains(row.FeatureId));
+            var rows = context.Set<StartForecast>().AsNoTrackingWithIdentityResolution().Where(row => itemIds.Contains(row.FeatureId));
 
             return parts switch
             {
