@@ -108,7 +108,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 .OrderBy(portfolio => portfolio.Id)
                 .Select(portfolio => new UnitNameAndCutoff(UnitId.ForPortfolio(portfolio.Id), portfolio.Name, portfolio.DoneItemsCutoffDays))];
 
-        public virtual int Count() => GetAllByPredicate(_ => true).Count();
+        public int Count() => GetAllByPredicate(_ => true).Count();
 
         public virtual IReadOnlyList<Portfolio> AllWithoutIncludes() => [.. GetAllByPredicate(_ => true)];
 

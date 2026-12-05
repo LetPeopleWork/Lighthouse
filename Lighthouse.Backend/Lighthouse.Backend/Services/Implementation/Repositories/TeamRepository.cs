@@ -78,7 +78,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 .OrderBy(team => team.Id)
                 .Select(team => new UnitNameAndCutoff(UnitId.ForTeam(team.Id), team.Name, team.DoneItemsCutoffDays))];
 
-        public virtual int Count() => GetAllByPredicate(_ => true).Count();
+        public int Count() => GetAllByPredicate(_ => true).Count();
 
         public virtual IReadOnlyList<Team> AllWithoutIncludes() => [.. GetAllByPredicate(_ => true)];
 
