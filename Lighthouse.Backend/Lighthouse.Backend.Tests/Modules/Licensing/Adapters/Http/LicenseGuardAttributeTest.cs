@@ -3,7 +3,6 @@ using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
@@ -17,21 +16,18 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Adapters.Http;
 public class LicenseGuardAttributeTest
 {
     private Mock<ILicenseService> licenseServiceMock = null!;
-    private Mock<IRepository<Team>> teamRepositoryMock = null!;
-    private Mock<IRepository<Portfolio>> projectRepositoryMock = null!;
+    private Mock<IUnitReader> unitReaderMock = null!;
     private AuthorizationFilterContext context = null!;
 
     [SetUp]
     public void Setup()
     {
         licenseServiceMock = new Mock<ILicenseService>();
-        teamRepositoryMock = new Mock<IRepository<Team>>();
-        projectRepositoryMock = new Mock<IRepository<Portfolio>>();
+        unitReaderMock = new Mock<IUnitReader>();
 
         var services = new ServiceCollection();
         services.AddSingleton(licenseServiceMock.Object);
-        services.AddSingleton(teamRepositoryMock.Object);
-        services.AddSingleton(projectRepositoryMock.Object);
+        services.AddSingleton(unitReaderMock.Object);
         services.AddSingleton(TheOrganisationCallsItsUnits());
 
         var httpContext = new DefaultHttpContext
@@ -80,7 +76,7 @@ public class LicenseGuardAttributeTest
     public async Task LicenseGuard_TeamLimitExceeded_ReturnsForbid()
     {
         licenseServiceMock.Setup(s => s.CanUsePremiumFeatures()).Returns(false);
-        teamRepositoryMock.Setup(r => r.GetAll()).Returns(GetTeams(5)); // more than allowed
+        unitReaderMock.Setup(r => r.TeamCount()).Returns(5); // more than allowed
 
         var attribute = new LicenseGuardAttribute { CheckTeamConstraint = true };
 
@@ -98,7 +94,7 @@ public class LicenseGuardAttributeTest
     public async Task LicenseGuard_TeamLimitNotExceeded_AllowsExecution()
     {
         licenseServiceMock.Setup(s => s.CanUsePremiumFeatures()).Returns(false);
-        teamRepositoryMock.Setup(r => r.GetAll()).Returns(GetTeams(2));
+        unitReaderMock.Setup(r => r.TeamCount()).Returns(2);
 
         var attribute = new LicenseGuardAttribute { CheckTeamConstraint = true };
 
@@ -111,7 +107,7 @@ public class LicenseGuardAttributeTest
     public async Task LicenseGuard_ProjectLimitExceeded_ReturnsBadRequest()
     {
         licenseServiceMock.Setup(s => s.CanUsePremiumFeatures()).Returns(false);
-        projectRepositoryMock.Setup(r => r.GetAll()).Returns(GetProjects(2));
+        unitReaderMock.Setup(r => r.PortfolioCount()).Returns(2);
 
         var attribute = new LicenseGuardAttribute { CheckPortfolioConstraint = true };
 
@@ -129,8 +125,8 @@ public class LicenseGuardAttributeTest
     public async Task LicenseGuard_WithoutLimitFlags_AllowsExecutionWhateverTheCounts()
     {
         licenseServiceMock.Setup(s => s.CanUsePremiumFeatures()).Returns(false);
-        teamRepositoryMock.Setup(r => r.GetAll()).Returns(GetTeams(50));
-        projectRepositoryMock.Setup(r => r.GetAll()).Returns(GetProjects(50));
+        unitReaderMock.Setup(r => r.TeamCount()).Returns(50);
+        unitReaderMock.Setup(r => r.PortfolioCount()).Returns(50);
 
         await new LicenseGuardAttribute().OnAuthorizationAsync(context);
 
@@ -141,7 +137,7 @@ public class LicenseGuardAttributeTest
     public async Task LicenseGuard_TeamCountExactlyAtTheLimit_AllowsExecution()
     {
         licenseServiceMock.Setup(s => s.CanUsePremiumFeatures()).Returns(false);
-        teamRepositoryMock.Setup(r => r.GetAll()).Returns(GetTeams(3));
+        unitReaderMock.Setup(r => r.TeamCount()).Returns(3);
 
         await new LicenseGuardAttribute { CheckTeamConstraint = true }.OnAuthorizationAsync(context);
 
@@ -152,7 +148,7 @@ public class LicenseGuardAttributeTest
     public async Task LicenseGuard_PortfolioCountExactlyAtTheLimit_AllowsExecution()
     {
         licenseServiceMock.Setup(s => s.CanUsePremiumFeatures()).Returns(false);
-        projectRepositoryMock.Setup(r => r.GetAll()).Returns(GetProjects(1));
+        unitReaderMock.Setup(r => r.PortfolioCount()).Returns(1);
 
         await new LicenseGuardAttribute { CheckPortfolioConstraint = true }.OnAuthorizationAsync(context);
 
@@ -176,12 +172,12 @@ public class LicenseGuardAttributeTest
     public async Task LicenseGuard_BeforeTheLevelsAreBuilt_NamesTheUnitsByTheLevelKey()
     {
         licenseServiceMock.Setup(s => s.CanUsePremiumFeatures()).Returns(false);
-        teamRepositoryMock.Setup(r => r.GetAll()).Returns(GetTeams(4));
+        unitReaderMock.Setup(r => r.TeamCount()).Returns(4);
         var structure = new Mock<IOrganisationStructureQuery>();
         structure.Setup(query => query.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(new StructureRead.NotMigrated());
         var services = new ServiceCollection();
         services.AddSingleton(licenseServiceMock.Object);
-        services.AddSingleton(teamRepositoryMock.Object);
+        services.AddSingleton(unitReaderMock.Object);
         services.AddSingleton(structure.Object);
         context.HttpContext.RequestServices = services.BuildServiceProvider();
 
@@ -200,10 +196,4 @@ public class LicenseGuardAttributeTest
         ])));
         return structure.Object;
     }
-
-    private IQueryable<Team> GetTeams(int count) =>
-        Enumerable.Range(1, count).Select(i => new Team { Id = i, Name = $"Team {i}" }).AsQueryable();
-
-    private IQueryable<Portfolio> GetProjects(int count) =>
-        Enumerable.Range(1, count).Select(i => new Portfolio { Id = i, Name = $"Project {i}" }).AsQueryable();
 }

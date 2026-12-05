@@ -2,7 +2,6 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
@@ -52,7 +51,7 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Adapters.Http
 
             await new LicenseGuardAttribute { CheckTeamConstraint = true }.OnAuthorizationAsync(context);
 
-            Assert.That((context.Result as StatusCodeResult)?.StatusCode, Is.EqualTo(500), "WHAT: the limit check ran without the structure query. WHY: it cannot name the unit in a refusal. HOW: answer 500 when either the repository or the structure query is missing.");
+            Assert.That((context.Result as StatusCodeResult)?.StatusCode, Is.EqualTo(500), "WHAT: the limit check ran without the structure query. WHY: it cannot name the unit in a refusal. HOW: answer 500 when either the unit reader or the structure query is missing.");
         }
 
         [Test]
@@ -80,11 +79,11 @@ namespace Lighthouse.Backend.Tests.Modules.Licensing.Adapters.Http
             return services;
         }
 
-        private static IRepository<Team> TeamsCounted(int count)
+        private static IUnitReader TeamsCounted(int count)
         {
-            var teams = new Mock<IRepository<Team>>();
-            teams.Setup(repository => repository.GetAll()).Returns(Enumerable.Range(1, count).Select(id => new Team { Id = id, Name = $"Team {id}" }).AsQueryable());
-            return teams.Object;
+            var units = new Mock<IUnitReader>();
+            units.Setup(reader => reader.TeamCount()).Returns(count);
+            return units.Object;
         }
 
         private static IOrganisationStructureQuery StructureOf(StructureRead read)

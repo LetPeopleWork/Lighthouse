@@ -88,7 +88,6 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             WriteBackCollectorMock.Invocations.Clear();
 
             SetupServiceProviderMock(cryptoServiceMock.Object);
-            SetupServiceProviderMock<IRepository<Team>>(teamRepoMock.Object);
             SetupServiceProviderMock<IUnitReader>(new UnitReader(teamRepoMock.Object, UnitRepositoryDoubles.Portfolios().Object));
             SetupServiceProviderMock(appSettingServiceMock.Object);
             SetupServiceProviderMock(licenseServiceMock.Object);

@@ -210,6 +210,41 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
             Assert.That(exists, Is.EqualTo(expected), $"WHAT: the {level} unit {number} answered exists = {exists}. WHY: a Team, a Portfolio and a Feature may share a number, so the level decides the table. HOW: look the unit up on its own level only.");
         }
 
+        [Test]
+        public void No_team_and_no_portfolio_is_counted_when_nothing_is_stored()
+        {
+            using var scope = harness.NewScope();
+            var reader = UnitPorts.Reader(scope);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(reader.TeamCount(), Is.Zero, "WHAT: Teams were counted in an empty database. WHY: the free-tier limit counts stored Teams only. HOW: count the rows of the Team table.");
+                Assert.That(reader.PortfolioCount(), Is.Zero, "WHAT: Portfolios were counted in an empty database. WHY: the free-tier limit counts stored Portfolios only. HOW: count the rows of the Portfolio table.");
+            }
+        }
+
+        [Test]
+        public async Task Every_stored_team_is_counted_whatever_its_connection_and_a_portfolio_is_never_counted_as_a_team()
+        {
+            var connection = await UnitPorts.AConnection(harness);
+            var otherConnection = await UnitPorts.AConnection(harness);
+            await UnitPorts.Stored(harness, context =>
+            {
+                context.Teams.Add(UnitPorts.ATeam(3, "Billing Crew", connection));
+                context.Teams.Add(UnitPorts.ATeam(9, "Search Crew", otherConnection));
+                context.Portfolios.Add(UnitPorts.APortfolio(SharedNumber, "Checkout Revamp", connection));
+            });
+
+            using var scope = harness.NewScope();
+            var reader = UnitPorts.Reader(scope);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(reader.TeamCount(), Is.EqualTo(2), "WHAT: the two stored Teams, each on its own connection, were not counted as 2. WHY: the free-tier limit counts every stored Team, whatever its connection, and never a Portfolio. HOW: count the rows of the Team table, not the Teams per connection.");
+                Assert.That(reader.PortfolioCount(), Is.EqualTo(1), "WHAT: the one stored Portfolio was not counted as 1. WHY: the free-tier limit counts stored Portfolios only, never a Team. HOW: count the rows of the Portfolio table.");
+            }
+        }
+
         [TestCase(2, 0, TestName = "Deleting_a_connection_that_two_teams_use_answers_conflict")]
         [TestCase(0, 2, TestName = "Deleting_a_connection_that_two_portfolios_use_answers_conflict")]
         [TestCase(1, 0, TestName = "Deleting_a_connection_that_one_team_uses_answers_conflict")]

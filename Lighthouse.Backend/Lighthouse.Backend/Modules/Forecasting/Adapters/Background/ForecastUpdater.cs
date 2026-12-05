@@ -174,6 +174,9 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
             throw new NotSupportedException("Forecast Update Service does not support periodic refresh");
         }
 
+        protected override IReadOnlyList<Portfolio> StoredEntities(IServiceScope scope)
+            => GetServiceFromServiceScope<IUnitReader>(scope).AllPortfolios();
+
         protected override async Task Update(int id, IServiceProvider serviceProvider)
         {
             if (WaitsForThePortfoliosOwnRefresh(id))

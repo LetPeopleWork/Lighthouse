@@ -31,7 +31,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             return portfolios;
         }
 
-        public static TeamRepository TeamsReadFrom(IRepository<Team> stored)
+        internal static TeamRepository TeamsReadFrom(IRepository<Team> stored)
         {
             if (stored is TeamRepository repository)
             {
@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             return teams.Object;
         }
 
-        public static PortfolioRepository PortfoliosReadFrom(IRepository<Portfolio> stored)
+        internal static PortfolioRepository PortfoliosReadFrom(IRepository<Portfolio> stored)
         {
             if (stored is PortfolioRepository repository)
             {

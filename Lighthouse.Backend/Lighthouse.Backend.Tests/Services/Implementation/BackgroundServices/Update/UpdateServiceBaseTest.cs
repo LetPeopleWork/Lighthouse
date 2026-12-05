@@ -303,6 +303,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
 
         protected override RefreshSettings GetRefreshSettings() => new();
 
+        protected override IReadOnlyList<Team> StoredEntities(IServiceScope scope) => [];
+
         protected override Task Update(int id, IServiceProvider serviceProvider) => Task.CompletedTask;
 
         protected override bool ShouldUpdateEntity(Team entity, RefreshSettings refreshSettings) => false;

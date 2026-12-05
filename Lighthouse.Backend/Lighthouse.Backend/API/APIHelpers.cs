@@ -1,23 +1,12 @@
 ﻿using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Lighthouse.Backend.API
 {
     public static class ApiHelpers
     {
-        public static ActionResult<TResult> GetEntityByIdAnExecuteAction<TResult, TRepo>(this ControllerBase controller, IRepository<TRepo> repo, int id, Func<TRepo, TResult> action) where TRepo : class, IEntity
-        {
-            return GetEntityByIdAndExecuteActionInternal(controller, repo.GetById, id, entity => Task.FromResult(action(entity))).Result;
-        }
-
-        public static async Task<ActionResult<TResult>> GetEntityByIdAnExecuteAction<TResult, TRepo>(this ControllerBase controller, IRepository<TRepo> repo, int id, Func<TRepo, Task<TResult>> action) where TRepo : class, IEntity
-        {
-            return await GetEntityByIdAndExecuteActionInternal(controller, repo.GetById, id, action);
-        }
-
         public static async Task<ActionResult<TResult>> GetEntityByIdAnExecuteAction<TResult>(this ControllerBase controller, IConnectionReader connections, int id, Func<WorkTrackingSystemConnection, Task<TResult>> action)
         {
             return await GetEntityByIdAndExecuteActionInternal(controller, connections.Find, id, action);

@@ -37,6 +37,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         /// <summary>Whether any Team or Portfolio is stored on this connection.</summary>
         bool AnyOnConnection(int connectionId);
 
+        /// <summary>How many Teams are stored, counted by the database, including any without a connection.</summary>
+        int TeamCount();
+
+        /// <summary>How many Portfolios are stored, counted by the database, including any without a connection.</summary>
+        int PortfolioCount();
+
         /// <summary>How many Teams are stored on each connection that has one.</summary>
         IReadOnlyDictionary<int, int> TeamCountsByConnection();
 

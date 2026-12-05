@@ -28,6 +28,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
         public bool AnyOnConnection(int connectionId)
             => teams.AnyOnConnection(connectionId) || portfolios.AnyOnConnection(connectionId);
 
+        public int TeamCount() => teams.Count();
+
+        public int PortfolioCount() => portfolios.Count();
+
         public IReadOnlyDictionary<int, int> TeamCountsByConnection() => teams.CountsByConnection();
 
         public IReadOnlyDictionary<int, int> PortfolioCountsByConnection() => portfolios.CountsByConnection();

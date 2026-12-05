@@ -95,7 +95,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             return this;
         }
 
-        public WorkItemServiceTestBuilder WithTeamRepository(IRepository<Team> repository)
+        internal WorkItemServiceTestBuilder WithTeamRepository(IRepository<Team> repository)
         {
             teamRepository = repository;
             return this;

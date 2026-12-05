@@ -66,6 +66,9 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
             }
         }
 
+        protected override IReadOnlyList<Portfolio> StoredEntities(IServiceScope scope)
+            => GetServiceFromServiceScope<IUnitReader>(scope).AllPortfolios();
+
         protected override async Task Update(int id, IServiceProvider serviceProvider)
         {
             var unitReader = serviceProvider.GetRequiredService<IUnitReader>();

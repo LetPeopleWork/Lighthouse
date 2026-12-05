@@ -4,7 +4,7 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence
 {
-    public sealed class ConnectionStore(IRepository<WorkTrackingSystemConnection> connections) : IConnectionStore
+    internal sealed class ConnectionStore(IRepository<WorkTrackingSystemConnection> connections) : IConnectionStore
     {
         public void Add(WorkTrackingSystemConnection connection) => connections.Add(connection);
 

@@ -2,7 +2,7 @@
 
 namespace Lighthouse.Backend.Services.Interfaces.Repositories
 {
-    public interface IRepository<T> where T : class
+    internal interface IRepository<T> where T : class
     {
         void Add(T item);
 

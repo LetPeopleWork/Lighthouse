@@ -32,6 +32,9 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
             return GetServiceFromServiceScope<IAppSettingService>(scope).GetTeamDataRefreshSettings();
         }
 
+        protected override IReadOnlyList<Team> StoredEntities(IServiceScope scope)
+            => GetServiceFromServiceScope<IUnitReader>(scope).AllTeams();
+
         protected override async Task Update(int id, IServiceProvider serviceProvider)
         {
             var unitReader = serviceProvider.GetRequiredService<IUnitReader>();

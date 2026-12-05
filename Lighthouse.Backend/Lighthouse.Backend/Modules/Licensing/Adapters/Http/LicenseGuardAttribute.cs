@@ -2,7 +2,6 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.Licensing.Domain;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
@@ -47,29 +46,28 @@ namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
 
             if (CheckTeamConstraint)
             {
-                await RefuseAboveTheLimit<Team>(context, UnitId.TeamLevel, TeamLimitOverride);
+                await RefuseAboveTheLimit(context, UnitId.TeamLevel, TeamLimitOverride, units => units.TeamCount());
             }
 
             if (CheckPortfolioConstraint)
             {
-                await RefuseAboveTheLimit<Portfolio>(context, UnitId.PortfolioLevel, PortfolioLimitOverride);
+                await RefuseAboveTheLimit(context, UnitId.PortfolioLevel, PortfolioLimitOverride, units => units.PortfolioCount());
             }
         }
 
-        private static async Task RefuseAboveTheLimit<TEntity>(AuthorizationFilterContext context, string level, int routeLimit)
-            where TEntity : class, IEntity
+        private static async Task RefuseAboveTheLimit(AuthorizationFilterContext context, string level, int routeLimit, Func<IUnitReader, int> storedUnits)
         {
             var services = context.HttpContext.RequestServices;
-            var repository = services.GetService<IRepository<TEntity>>();
+            var units = services.GetService<IUnitReader>();
             var structure = services.GetService<IOrganisationStructureQuery>();
-            if (repository == null || structure == null)
+            if (units == null || structure == null)
             {
                 context.Result = new StatusCodeResult(500);
                 return;
             }
 
             var role = new UnitId(level, 0).Role;
-            if (!FreeTierLimits.For(role, routeLimit).Exceeded(repository.GetAll().Count()))
+            if (!FreeTierLimits.For(role, routeLimit).Exceeded(storedUnits(units)))
             {
                 return;
             }

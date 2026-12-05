@@ -4,7 +4,7 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
 {
-    public sealed class UnitStore(IRepository<Team> teams, IRepository<Portfolio> portfolios) : IUnitStore
+    internal sealed class UnitStore(IRepository<Team> teams, IRepository<Portfolio> portfolios) : IUnitStore
     {
         public void Add(Team team) => teams.Add(team);
 

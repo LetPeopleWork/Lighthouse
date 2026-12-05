@@ -125,9 +125,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                 .Returns(Task.CompletedTask);
 
             SetupServiceProviderMock(cryptoServiceMock.Object);
-            SetupServiceProviderMock<IRepository<Team>>(teamRepoMock.Object);
             SetupServiceProviderMock(teamDataServiceMock.Object);
-            SetupServiceProviderMock<IRepository<Portfolio>>(projectRepoMock.Object);
             SetupServiceProviderMock<IUnitReader>(new UnitReader(teamRepoMock.Object, projectRepoMock.Object));
             SetupServiceProviderMock(appSettingServiceMock.Object);
             SetupServiceProviderMock(forecastServiceMock.Object);

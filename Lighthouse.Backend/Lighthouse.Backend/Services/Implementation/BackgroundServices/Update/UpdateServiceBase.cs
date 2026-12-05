@@ -4,7 +4,6 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHealth
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Platform.UpdateQueue;
 using Lighthouse.Backend.Services.Interfaces;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Update;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.Forecasting.Application.WriteBack;
@@ -315,13 +314,14 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
             }
         }
 
+        protected abstract IReadOnlyList<TEntity> StoredEntities(IServiceScope scope);
+
         private void UpdateAll()
         {
             using var scope = CreateServiceScope();
-            var repository = GetServiceFromServiceScope<IRepository<TEntity>>(scope);
             var refreshSettings = GetRefreshSettings();
 
-            foreach (var entity in repository.GetAll().ToList())
+            foreach (var entity in StoredEntities(scope))
             {
                 Logger.LogDebug("Checking last update for {Entity}", entity.Id);
                 if (ShouldUpdateEntity(entity, refreshSettings))

@@ -89,12 +89,12 @@ namespace Lighthouse.Backend.Tests.Architecture
             return definition == typeof(Func<,>) || parameterType.GetGenericArguments().Any(MentionsAFunc);
         }
 
-        public interface IRepositoryWithADelegateLookup<T> : IRepository<T> where T : class
+        internal interface IRepositoryWithADelegateLookup<T> : IRepository<T> where T : class
         {
             T? FindFirst(Func<T, bool> condition);
         }
 
-        public interface IRepositoryWithAnExpressionLookup<T> : IRepository<T> where T : class
+        internal interface IRepositoryWithAnExpressionLookup<T> : IRepository<T> where T : class
         {
             T? FindFirst(Expression<Func<T, bool>> condition);
         }
