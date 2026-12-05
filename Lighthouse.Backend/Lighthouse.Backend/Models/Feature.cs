@@ -1,4 +1,5 @@
 ﻿﻿using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.Forecasting.Domain;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Lighthouse.Backend.Models
@@ -163,79 +164,25 @@ namespace Lighthouse.Backend.Models
                     return FeatureStart.NotKnown;
                 }
 
-                // The Feature's own row, the one no single team owns. Per-team rows name their team.
-                var acrossEveryTeam = StartForecasts.Find(forecast => forecast.TeamId is null);
-
-                return acrossEveryTeam is null || acrossEveryTeam.TotalTrials == 0
-                    ? FeatureStart.NotKnown
-                    : FeatureStart.ExpectedFrom(acrossEveryTeam);
+                return Forecasting().WhenWorkBegins();
             }
         }
 
         /// <summary>What the simulation expects of one contributing team, or nothing if it has no answer.</summary>
         public StartForecast? StartForecastFor(Team team)
-            => SomethingToSay(StartForecasts.Find(forecast => forecast.TeamId == team.Id));
+            => Forecasting().StartForecastFor(team);
 
         /// <summary>What the simulation expects of one contributing team's completion, mirroring the above.</summary>
         public WhenForecast? CompletionForecastFor(Team team)
-            => SomethingToSay(Forecasts.Find(forecast => (forecast.Team?.Id ?? forecast.TeamId) == team.Id));
-
-        /// <summary>
-        /// A distribution built from no runs at all is not an answer, and it is worse than none: every
-        /// percentile off an empty histogram reads as day zero, which every date projection turns into
-        /// today. A team that has never delivered would report that it finishes today, at every
-        /// confidence level, in the same shape a real forecast arrives in.
-        ///
-        /// A team with nothing measured is exactly the case the rest of the product is careful to say
-        /// nothing about - `TeamsWithoutForecast` names it, and `CanBeForecast` blanks the Feature's own
-        /// dates because of it. The per-team rows have to answer the same way.
-        /// </summary>
-        private static TForecast? SomethingToSay<TForecast>(TForecast? forecast) where TForecast : ForecastBase
-            => forecast is not null && forecast.TotalTrials > 0 ? forecast : null;
+            => Forecasting().CompletionForecastFor(team);
 
         // A team that must still finish but has no throughput leaves the feature with no honest
         // completion distribution. A feature with no remaining work is exempt - it carries
         // ForecastService's day-0 sentinel, which has no trials either, but is a fact, not a forecast.
         [NotMapped]
-        public IEnumerable<Team> TeamsWithoutForecast
-        {
-            get
-            {
-                if (FeatureWork.Sum(work => work.RemainingWorkItems) <= 0)
-                {
-                    return [];
-                }
+        public IEnumerable<Team> TeamsWithoutForecast => Forecasting().LeafUnitsWithoutForecast(FeatureWork);
 
-                var withoutThroughput = Forecasts
-                    .Where(forecast => forecast.TotalTrials == 0)
-                    .Select(TeamFor);
-
-                // A pair added by work-item sync after the last forecast run has no row at all, which
-                // is strictly worse than a zero-trial one - nothing has been simulated for it.
-                var withoutAnyRow = FeatureWork
-                    .Where(work => work.RemainingWorkItems > 0)
-                    .Where(work => !HasForecastRowFor(work))
-                    .Select(work => work.Team);
-
-                // Distinct at the source: AddOrUpdateWorkForTeam treats duplicate pairs for one team as
-                // reachable, and both clauses can name the same team.
-                return withoutThroughput
-                    .Concat(withoutAnyRow)
-                    .Where(team => team is not null)
-                    .Select(team => team!)
-                    .Distinct();
-            }
-        }
-
-        private Team? TeamFor(WhenForecast forecast)
-        {
-            return forecast.Team ?? Teams.FirstOrDefault(team => team.Id == forecast.TeamId);
-        }
-
-        private bool HasForecastRowFor(FeatureWork work)
-        {
-            return Forecasts.Exists(forecast => (forecast.Team?.Id ?? forecast.TeamId) == work.TeamId);
-        }
+        private ItemForecast Forecasting() => new(Id, Forecasts, StartForecasts);
 
         public double? GetLikelhoodForDate(DateTime date, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
         {
@@ -249,7 +196,7 @@ namespace Lighthouse.Backend.Models
 
                 var timeToTargetDate = blackoutPeriods.CountWorkingDays(InstanceCalendar.AsUtcMidnight(today), date);
 
-                return Forecast?.GetLikelihood(timeToTargetDate) ?? 0;
+                return Forecasting().LikelihoodFor(timeToTargetDate);
             }
 
             return 100;
@@ -299,14 +246,11 @@ namespace Lighthouse.Backend.Models
 
         public void SetFeatureForecasts(IEnumerable<WhenForecast> forecasts)
         {
-            Forecasts.Clear();
-
-            foreach (var forecast in forecasts)
+            Forecasting().ReplaceCompletion(forecasts.Select(forecast =>
             {
                 forecast.Feature = this;
-                forecast.FeatureId = Id;
-                Forecasts.Add(forecast);
-            }
+                return forecast;
+            }));
         }
 
         /// <summary>
@@ -317,14 +261,11 @@ namespace Lighthouse.Backend.Models
         /// </summary>
         public void SetStartForecasts(IEnumerable<StartForecast> startForecasts)
         {
-            StartForecasts.Clear();
-
-            foreach (var startForecast in startForecasts)
+            Forecasting().ReplaceStarts(startForecasts.Select(startForecast =>
             {
                 startForecast.Feature = this;
-                startForecast.FeatureId = Id;
-                StartForecasts.Add(startForecast);
-            }
+                return startForecast;
+            }));
         }
 
         public void ClearFeatureWork()
