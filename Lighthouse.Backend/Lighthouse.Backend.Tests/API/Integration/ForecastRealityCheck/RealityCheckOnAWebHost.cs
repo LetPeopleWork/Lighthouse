@@ -36,6 +36,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
 
             services.RemoveAll<IForecastService>();
             services.AddScoped<ForecastService>();
+            services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>();
+            services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Application.IItemForecastStore>(provider => provider.GetRequiredService<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>());
             services.AddScoped<IForecastService>(provider =>
                 script.Over(provider.GetRequiredService<ForecastService>()));
         }

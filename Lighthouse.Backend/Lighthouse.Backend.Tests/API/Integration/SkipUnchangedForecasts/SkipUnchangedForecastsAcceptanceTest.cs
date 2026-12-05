@@ -108,6 +108,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
             services.AddDefaultSizeGuess();
             services.AddForecastFingerprint();
             services.AddScoped<IForecastService, ForecastService>();
+            services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>();
+            services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Application.IItemForecastStore>(provider => provider.GetRequiredService<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>());
 
             services.RemoveAll<IDrawStreamFactory>();
             services.AddSingleton<IDrawStreamFactory>(Draws);

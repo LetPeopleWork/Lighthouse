@@ -723,6 +723,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddSingleton(new ForecastSimulationLimits(200, ForecastSimulationLimits.Default.MostDaysOneSimulatedRunMayCover) { CoresSeen = 4 });
             services.AddSingleton<ForecastSimulation>();
             services.AddScoped<IForecastService, ForecastService>();
+            services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>();
+            services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Application.IItemForecastStore>(provider => provider.GetRequiredService<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>());
         }
     }
 }

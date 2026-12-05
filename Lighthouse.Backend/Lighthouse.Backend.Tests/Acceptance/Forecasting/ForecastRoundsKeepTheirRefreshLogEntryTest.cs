@@ -322,6 +322,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             services.AddScoped<IUnitReader, UnitReader>();
             services.AddScoped<IUnitStore, UnitStore>();
             services.AddScoped<IFeatureRepository, FeatureRepository>();
+            services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>();
+            services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Application.IItemForecastStore>(provider => provider.GetRequiredService<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>());
             services.AddScoped<IFeatureOrdering, FeatureOrdering>();
             services.AddScoped<IFeatureOrderingPolicyProvider, FeatureOrderingPolicyProvider>();
             services.AddScoped<IOptionalFeatureReader, OptionalFeatureReader>();
