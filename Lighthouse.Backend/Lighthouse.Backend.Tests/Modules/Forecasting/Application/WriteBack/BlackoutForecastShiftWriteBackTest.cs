@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.WriteBack;
@@ -20,6 +21,14 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
     [TestFixture]
     public class BlackoutForecastShiftWriteBackTest
     {
+        private readonly ForecastsOfTheFeaturesItIsShown forecastsTheReaderIsShown = new();
+
+        private Task<IReadOnlyList<WriteBackFieldUpdate>> ForecastWriteBackOf(WriteBackTriggerService service, Portfolio portfolio)
+        {
+            forecastsTheReaderIsShown.Show(portfolio.Features);
+            return service.ResolveForecastWriteBackForPortfolio(portfolio);
+        }
+
         private const int WorkingDaysToCompletion = 10;
         private const string FieldReference = "customfield_forecast";
 
@@ -57,6 +66,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
                 blackoutPeriodServiceMock.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(FixedInstant),
                 Mock.Of<ITeamMetricsService>(),
+                forecastsTheReaderIsShown,
                 Mock.Of<ILogger<WriteBackTriggerService>>());
         }
 
@@ -68,48 +78,48 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ForecastWriteBackPlan_FeatureWithFutureBlackoutDays_WritesTheShiftedDate()
+        public async Task ForecastWriteBackPlan_FeatureWithFutureBlackoutDays_WritesTheShiftedDate()
         {
             ConfigureBlackoutPeriod(DateOnly.FromDateTime(Today.AddDays(3)), DateOnly.FromDateTime(Today.AddDays(4)));
             var portfolio = PortfolioWithForecastedFeature(WorkingDaysToCompletion);
 
-            capturedUpdates = [.. subject.ResolveForecastWriteBackForPortfolio(portfolio)];
+            capturedUpdates = [.. await ForecastWriteBackOf(subject, portfolio)];
 
             var written = capturedUpdates.Single().Value;
             Assert.That(written, Is.EqualTo("2026-03-22"));
         }
 
         [Test]
-        public void ForecastWriteBackPlan_FeatureWithNoBlackoutPeriods_WritesTheUnchangedDate()
+        public async Task ForecastWriteBackPlan_FeatureWithNoBlackoutPeriods_WritesTheUnchangedDate()
         {
             var portfolio = PortfolioWithForecastedFeature(WorkingDaysToCompletion);
 
-            capturedUpdates = [.. subject.ResolveForecastWriteBackForPortfolio(portfolio)];
+            capturedUpdates = [.. await ForecastWriteBackOf(subject, portfolio)];
 
             var written = capturedUpdates.Single().Value;
             Assert.That(written, Is.EqualTo("2026-03-20"));
         }
 
         [Test]
-        public void ForecastWriteBackPlan_ForecastCompletesInZeroDays_WritesTodayDespiteFutureBlackout()
+        public async Task ForecastWriteBackPlan_ForecastCompletesInZeroDays_WritesTodayDespiteFutureBlackout()
         {
             ConfigureBlackoutPeriod(DateOnly.FromDateTime(Today.AddDays(1)), DateOnly.FromDateTime(Today.AddDays(2)));
             var portfolio = PortfolioWithForecastedFeature(0);
 
-            capturedUpdates = [.. subject.ResolveForecastWriteBackForPortfolio(portfolio)];
+            capturedUpdates = [.. await ForecastWriteBackOf(subject, portfolio)];
 
             var written = capturedUpdates.Single().Value;
             Assert.That(written, Is.EqualTo("2026-03-10"));
         }
 
         [Test]
-        public void ForecastWriteBackPlan_HistoricalAndFutureBlackoutBothConfigured_DaysValueUnchangedAndDateShiftedExactlyOnce()
+        public async Task ForecastWriteBackPlan_HistoricalAndFutureBlackoutBothConfigured_DaysValueUnchangedAndDateShiftedExactlyOnce()
         {
             ConfigureBlackoutPeriod(DateOnly.FromDateTime(Today.AddDays(3)), DateOnly.FromDateTime(Today.AddDays(4)));
             var portfolio = PortfolioWithForecastedFeature(WorkingDaysToCompletion);
             var feature = portfolio.Features.Single();
 
-            capturedUpdates = [.. subject.ResolveForecastWriteBackForPortfolio(portfolio)];
+            capturedUpdates = [.. await ForecastWriteBackOf(subject, portfolio)];
 
             var written = capturedUpdates.Single().Value;
             using (Assert.EnterMultipleScope())
@@ -120,7 +130,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ForecastWriteBackPlan_WeekendRule_WritesTodayPlusWorkingDaysSkippingEveryWeekend()
+        public async Task ForecastWriteBackPlan_WeekendRule_WritesTodayPlusWorkingDaysSkippingEveryWeekend()
         {
             var rules = new List<RecurringBlackoutRule>
             {
@@ -145,16 +155,17 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
                 realBlackouts,
                 new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(FixedInstant),
                 Mock.Of<ITeamMetricsService>(),
+                forecastsTheReaderIsShown,
                 Mock.Of<ILogger<WriteBackTriggerService>>());
             var portfolio = PortfolioWithForecastedFeature(WorkingDaysToCompletion);
 
-            capturedUpdates = [.. weekendAwareSubject.ResolveForecastWriteBackForPortfolio(portfolio)];
+            capturedUpdates = [.. await ForecastWriteBackOf(weekendAwareSubject, portfolio)];
 
             Assert.That(capturedUpdates.Single().Value, Is.EqualTo("2026-03-24"));
         }
 
         [Test]
-        public void ForecastWriteBackPlan_50thWrittenWhile95thIsBeyondTheHorizon_ReadsBlackoutsOnlyAsFarAsTheDayBeingWritten()
+        public async Task ForecastWriteBackPlan_50thWrittenWhile95thIsBeyondTheHorizon_ReadsBlackoutsOnlyAsFarAsTheDayBeingWritten()
         {
             var requestedWindows = new List<(DateTime Start, DateTime End)>();
             blackoutPeriodServiceMock
@@ -165,7 +176,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
                 new WhenForecast(new Dictionary<int, int> { [WorkingDaysToCompletion] = 60 }) { TotalTrials = 100, HasSufficientData = true },
                 WriteBackValueSource.ForecastPercentile50);
 
-            capturedUpdates = [.. subject.ResolveForecastWriteBackForPortfolio(portfolio)];
+            capturedUpdates = [.. await ForecastWriteBackOf(subject, portfolio)];
 
             using (Assert.EnterMultipleScope())
             {

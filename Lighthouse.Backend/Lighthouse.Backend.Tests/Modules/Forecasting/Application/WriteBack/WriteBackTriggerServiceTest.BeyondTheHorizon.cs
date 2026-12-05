@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         [Category("ac-03.6")]
         [Category("error")]
         [Category("contract-shape:bounded-change")]
-        public void ResolveForecastWriteBackForPortfolio_PercentileBeyondTheHorizon_WritesNothingAndKeepsThePercentileThatHasADay()
+        public async Task ResolveForecastWriteBackForPortfolio_PercentileBeyondTheHorizon_WritesNothingAndKeepsThePercentileThatHasADay()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             portfolio.Features.Add(AFeatureTwoTeamsFinishInSixOfTenRuns());
 
-            var plan = CreateSubject().ResolveForecastWriteBackForPortfolio(portfolio);
+            var plan = await ForecastWriteBackOf(CreateSubject(), portfolio);
 
             AssertPlanned(plan, updates =>
                 updates.Count == 1 &&

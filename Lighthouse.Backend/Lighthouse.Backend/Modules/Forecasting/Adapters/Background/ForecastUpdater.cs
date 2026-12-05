@@ -292,7 +292,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
 
         private async Task StageTheWriteBackAndAnnounce(Portfolio portfolio, IServiceProvider serviceProvider)
         {
-            var (connection, updates) = ResolveTheForecastWriteBack(portfolio, serviceProvider);
+            var (connection, updates) = await ResolveTheForecastWriteBack(portfolio, serviceProvider);
             serviceProvider.GetRequiredService<IWriteBackCollector>().Stage(connection, updates);
 
             await domainEventDispatcher.PublishAsync(new PortfolioForecastsUpdated(portfolio.Id));
@@ -303,11 +303,11 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
         /// be read stages nothing rather than failing a round whose forecasts are current: the announcement
         /// still goes out and the inputs are still recorded. A stop is not such a failure and still stops the round.
         /// </summary>
-        private (WorkTrackingSystemConnection Connection, IReadOnlyList<WriteBackFieldUpdate> Updates) ResolveTheForecastWriteBack(Portfolio portfolio, IServiceProvider serviceProvider)
+        private async Task<(WorkTrackingSystemConnection Connection, IReadOnlyList<WriteBackFieldUpdate> Updates)> ResolveTheForecastWriteBack(Portfolio portfolio, IServiceProvider serviceProvider)
         {
             try
             {
-                return ReadAndResolveTheForecastWriteBack(portfolio, serviceProvider);
+                return await ReadAndResolveTheForecastWriteBack(portfolio, serviceProvider);
             }
 #pragma warning disable CA1031
             catch (Exception exception) when (exception is not OperationCanceledException)
@@ -320,13 +320,13 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
         }
 
         /// <summary>
-        /// Staging dates needs the forecasts as they are stored now, histograms and all, so they are read here, after
+        /// Staging dates needs the forecasts as they are stored now, histograms and all, so the write-back asks the forecast port for them here, after
         /// the round saved, and only for a Portfolio whose connection maps a forecast to a field the licence lets
         /// us write. The mappings are read from the connection itself: the Portfolio this round carries is read
         /// without them, and without forecasts, so resolving against it would stage nothing. The updates come back
         /// with that same connection, so a round never replaces a connection that carries its mappings with one that does not.
         /// </summary>
-        private static (WorkTrackingSystemConnection Connection, IReadOnlyList<WriteBackFieldUpdate> Updates) ReadAndResolveTheForecastWriteBack(Portfolio portfolio, IServiceProvider serviceProvider)
+        private static async Task<(WorkTrackingSystemConnection Connection, IReadOnlyList<WriteBackFieldUpdate> Updates)> ReadAndResolveTheForecastWriteBack(Portfolio portfolio, IServiceProvider serviceProvider)
         {
             var connection = serviceProvider.GetRequiredService<IConnectionReader>().Find(portfolio.WorkTrackingSystemConnection.Id);
 
@@ -335,10 +335,10 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
                 return (portfolio.WorkTrackingSystemConnection, []);
             }
 
-            var withItsForecasts = new Portfolio { Id = portfolio.Id, Name = portfolio.Name, WorkTrackingSystemConnection = connection };
-            withItsForecasts.UpdateFeatures(serviceProvider.GetRequiredService<IFeatureRepository>().FeaturesOfPortfolio(portfolio.Id));
+            var withItsFeatures = new Portfolio { Id = portfolio.Id, Name = portfolio.Name, WorkTrackingSystemConnection = connection };
+            withItsFeatures.UpdateFeatures(serviceProvider.GetRequiredService<IFeatureRepository>().FeaturesOfPortfolioWithoutForecasts(portfolio.Id));
 
-            return (connection, serviceProvider.GetRequiredService<IWriteBackTriggerService>().ResolveForecastWriteBackForPortfolio(withItsForecasts));
+            return (connection, await serviceProvider.GetRequiredService<IWriteBackTriggerService>().ResolveForecastWriteBackForPortfolio(withItsFeatures));
         }
 
         private static bool MapsAForecast(WorkTrackingSystemConnection connection)

@@ -18,7 +18,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
     public partial class WriteBackTriggerServiceTest
     {
         [Test]
-        public void ResolveForecastWriteBackForPortfolio_StartPercentile_WritesTheDayWorkIsExpectedToBegin()
+        public async Task ResolveForecastWriteBackForPortfolio_StartPercentile_WritesTheDayWorkIsExpectedToBegin()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
@@ -29,7 +29,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveForecastWriteBackForPortfolio(portfolio);
+            var plan = await ForecastWriteBackOf(subject, portfolio);
 
             // Six working days on from the fixed clock of 2026-03-10, with no blackout days configured.
             AssertPlanned(plan, updates =>
@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ResolveForecastWriteBackForPortfolio_StartAsFormattedText_UsesTheSameDateFormatCompletionDoes()
+        public async Task ResolveForecastWriteBackForPortfolio_StartAsFormattedText_UsesTheSameDateFormatCompletionDoes()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveForecastWriteBackForPortfolio(portfolio);
+            var plan = await ForecastWriteBackOf(subject, portfolio);
 
             AssertPlanned(plan, updates =>
                         updates.Count == 1 &&
@@ -64,7 +64,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         /// about a day that has already passed.
         /// </summary>
         [Test]
-        public void ResolveForecastWriteBackForPortfolio_StartedFeature_WritesTheDayItActuallyBegan()
+        public async Task ResolveForecastWriteBackForPortfolio_StartedFeature_WritesTheDayItActuallyBegan()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveForecastWriteBackForPortfolio(portfolio);
+            var plan = await ForecastWriteBackOf(subject, portfolio);
 
             AssertPlanned(plan, updates =>
                         updates.Count == 1 &&
@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         [Test]
         [TestCase("Europe/Zurich", "2026-02-17T23:30:00", "2026-02-18", TestName = "AheadOfUtc_TheDayHasAlreadyTurnedLocally")]
         [TestCase("America/Los_Angeles", "2026-02-18T03:00:00", "2026-02-17", TestName = "BehindUtc_TheDayHasNotTurnedYetLocally")]
-        public void ResolveForecastWriteBackForPortfolio_StartedFeature_WritesTheDayInTheInstanceZone(
+        public async Task ResolveForecastWriteBackForPortfolio_StartedFeature_WritesTheDayInTheInstanceZone(
             string zoneId, string startedAtUtc, string expectedDay)
         {
             var portfolio = CreatePortfolioWithFeatures();
@@ -110,7 +110,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject(TimeZoneInfo.FindSystemTimeZoneById(zoneId));
 
-            var plan = subject.ResolveForecastWriteBackForPortfolio(portfolio);
+            var plan = await ForecastWriteBackOf(subject, portfolio);
 
             AssertPlanned(plan, updates => updates.Count == 1 && updates[0].Value == expectedDay);
         }
@@ -124,7 +124,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         /// sitting on finished work for good.
         /// </summary>
         [Test]
-        public void ResolveForecastWriteBackForPortfolio_ClosedFeatureThatNeverRecordedAStart_WritesTheDayItWasCreated()
+        public async Task ResolveForecastWriteBackForPortfolio_ClosedFeatureThatNeverRecordedAStart_WritesTheDayItWasCreated()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
@@ -145,7 +145,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveForecastWriteBackForPortfolio(portfolio);
+            var plan = await ForecastWriteBackOf(subject, portfolio);
 
             // Thirty days before the fixed clock of 2026-03-10, which is where the helper puts a creation
             // date. The open Feature is here so this cannot pass on the closed one alone.
@@ -163,7 +163,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         /// labelled as starting on a day that never came.
         /// </summary>
         [Test]
-        public void ResolveForecastWriteBackForPortfolio_ClosedFeatureThatHasStarted_WritesTheDayItBegan()
+        public async Task ResolveForecastWriteBackForPortfolio_ClosedFeatureThatHasStarted_WritesTheDayItBegan()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
@@ -183,7 +183,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveForecastWriteBackForPortfolio(portfolio);
+            var plan = await ForecastWriteBackOf(subject, portfolio);
 
             AssertPlanned(plan, updates =>
                         updates.Count == 2 &&
@@ -201,7 +201,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         /// all never reaches that code, so on its own it proves nothing about it.
         /// </summary>
         [Test]
-        public void ResolveForecastWriteBackForPortfolio_NothingToSayAboutTheStart_WritesNothingRatherThanToday()
+        public async Task ResolveForecastWriteBackForPortfolio_NothingToSayAboutTheStart_WritesNothingRatherThanToday()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
@@ -224,7 +224,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveForecastWriteBackForPortfolio(portfolio);
+            var plan = await ForecastWriteBackOf(subject, portfolio);
 
             AssertPlanned(plan, updates =>
                         updates.Count == 1 &&
@@ -240,7 +240,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         /// refuses one, so this covers the mappings already stored before it did.
         /// </summary>
         [Test]
-        public void ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers()
+        public async Task ResolveForecastWriteBackForPortfolio_OneMappingCannotBeResolved_StillWritesTheOthers()
         {
             var portfolio = CreatePortfolioWithFeatures();
 
@@ -255,7 +255,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveForecastWriteBackForPortfolio(portfolio);
+            var plan = await ForecastWriteBackOf(subject, portfolio);
 
             AssertPlanned(plan, updates =>
                         updates.Count == 1 &&

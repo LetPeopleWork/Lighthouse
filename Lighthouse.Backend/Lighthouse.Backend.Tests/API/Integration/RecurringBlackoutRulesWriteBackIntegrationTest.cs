@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using System.Net;
@@ -156,8 +157,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
         private void ResolveWriteBack(Portfolio portfolio)
         {
             using var scope = factory.Services.CreateScope();
-            var subject = scope.ServiceProvider.GetRequiredService<IWriteBackTriggerService>();
-            capturedUpdates.AddRange(subject.ResolveForecastWriteBackForPortfolio(portfolio));
+            var subject = ActivatorUtilities.CreateInstance<WriteBackTriggerService>(scope.ServiceProvider, new ForecastsCarriedByTheFeatures([.. portfolio.Features]));
+            capturedUpdates.AddRange(subject.ResolveForecastWriteBackForPortfolio(portfolio).GetAwaiter().GetResult());
         }
 
         private async Task ConfigureRecurringRuleCovering(DateOnly firstDay, DateOnly secondDay)

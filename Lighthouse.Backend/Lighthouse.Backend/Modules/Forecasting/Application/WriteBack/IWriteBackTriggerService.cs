@@ -12,7 +12,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
     {
         IReadOnlyList<WriteBackFieldUpdate> ResolveWriteBackForTeam(Team team);
 
-        IReadOnlyList<WriteBackFieldUpdate> ResolveForecastWriteBackForPortfolio(Portfolio portfolio);
+        Task<IReadOnlyList<WriteBackFieldUpdate>> ResolveForecastWriteBackForPortfolio(Portfolio portfolio);
 
         IReadOnlyList<WriteBackFieldUpdate> ResolveFeatureWriteBackForPortfolio(Portfolio portfolio);
     }

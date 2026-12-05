@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
@@ -17,6 +18,14 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 {
     public partial class WriteBackTriggerServiceTest
     {
+        private readonly ForecastsOfTheFeaturesItIsShown forecastsTheReaderIsShown = new();
+
+        private Task<IReadOnlyList<WriteBackFieldUpdate>> ForecastWriteBackOf(WriteBackTriggerService service, Portfolio portfolio)
+        {
+            forecastsTheReaderIsShown.Show(portfolio.Features);
+            return service.ResolveForecastWriteBackForPortfolio(portfolio);
+        }
+
         private Mock<ILicenseService> licenseServiceMock;
         private Mock<IWorkItemRepository> workItemRepositoryMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
@@ -227,13 +236,13 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ResolveForecastWriteBackForPortfolio_NoMappings_ResolvesNothing()
+        public async Task ResolveForecastWriteBackForPortfolio_NoMappings_ResolvesNothing()
         {
             var portfolio = CreatePortfolioWithFeatures();
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveForecastWriteBackForPortfolio(portfolio);
+            var plan = await ForecastWriteBackOf(subject, portfolio);
 
             Assert.That(plan, Is.Empty);
         }
@@ -284,7 +293,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ResolveForecastWriteBackForPortfolio_NotPremiumLicense_ResolvesNothing()
+        public async Task ResolveForecastWriteBackForPortfolio_NotPremiumLicense_ResolvesNothing()
         {
             licenseServiceMock.Setup(l => l.CanUsePremiumFeatures()).Returns(false);
 
@@ -297,7 +306,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveForecastWriteBackForPortfolio(portfolio);
+            var plan = await ForecastWriteBackOf(subject, portfolio);
 
             Assert.That(plan, Is.Empty);
         }
@@ -326,7 +335,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ResolveForecastWriteBackForPortfolio_ForecastPercentile_WritesDateForOpenFeatures()
+        public async Task ResolveForecastWriteBackForPortfolio_ForecastPercentile_WritesDateForOpenFeatures()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
@@ -340,7 +349,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveForecastWriteBackForPortfolio(portfolio);
+            var plan = await ForecastWriteBackOf(subject, portfolio);
 
             const string expectedDate = "2026-03-24";
 
@@ -352,7 +361,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ResolveForecastWriteBackForPortfolio_ForecastAsFormattedText_UsesDateFormat()
+        public async Task ResolveForecastWriteBackForPortfolio_ForecastAsFormattedText_UsesDateFormat()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
@@ -364,7 +373,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveForecastWriteBackForPortfolio(portfolio);
+            var plan = await ForecastWriteBackOf(subject, portfolio);
 
             const string expectedDate = "03/20/2026";
 
@@ -374,7 +383,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ResolveForecastWriteBackForPortfolio_ForecastNotAvailable_SkipsFeature()
+        public async Task ResolveForecastWriteBackForPortfolio_ForecastNotAvailable_SkipsFeature()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
@@ -386,7 +395,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveForecastWriteBackForPortfolio(portfolio);
+            var plan = await ForecastWriteBackOf(subject, portfolio);
 
             Assert.That(plan, Is.Empty);
         }
@@ -435,7 +444,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ResolveForecastWriteBackForPortfolio_OnlyWritesForecastMappings()
+        public async Task ResolveForecastWriteBackForPortfolio_OnlyWritesForecastMappings()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
@@ -449,7 +458,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveForecastWriteBackForPortfolio(portfolio);
+            var plan = await ForecastWriteBackOf(subject, portfolio);
 
             AssertPlanned(plan, updates =>
                         updates.Count == 1 &&
@@ -487,7 +496,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ResolveForecastWriteBackForPortfolio_NullConnection_DoesNotThrow()
+        public async Task ResolveForecastWriteBackForPortfolio_NullConnection_DoesNotThrow()
         {
             var portfolio = new Portfolio
             {
@@ -498,7 +507,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            Assert.DoesNotThrow(() => subject.ResolveForecastWriteBackForPortfolio(portfolio));
+            await Assert.ThatAsync(() => ForecastWriteBackOf(subject, portfolio), Throws.Nothing);
         }
 
         [Test]
@@ -613,13 +622,13 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ResolveForecastWriteBackForPortfolio_SaysWhichPassItRan()
+        public async Task ResolveForecastWriteBackForPortfolio_SaysWhichPassItRan()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
                 CreateMapping(WriteBackValueSource.ForecastPercentile85, WriteBackAppliesTo.Portfolio, "Custom.Forecast85", WriteBackTargetValueType.Date));
 
-            CreateSubject().ResolveForecastWriteBackForPortfolio(portfolio);
+            await ForecastWriteBackOf(CreateSubject(), portfolio);
 
             AssertInformationLoggedContaining("forecast write-back for portfolio");
         }
@@ -671,7 +680,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ResolveForecastWriteBackForPortfolio_DateTargetCarryingAFormat_StillWritesTheIsoDate()
+        public async Task ResolveForecastWriteBackForPortfolio_DateTargetCarryingAFormat_StillWritesTheIsoDate()
         {
             var portfolio = CreatePortfolioWithFeatures();
             // A Date mapping that also carries a format: only FormattedText may honour it, so a build
@@ -685,7 +694,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveForecastWriteBackForPortfolio(portfolio);
+            var plan = await ForecastWriteBackOf(subject, portfolio);
 
             AssertPlanned(plan, updates =>
                 updates.Count == 1 &&
@@ -693,7 +702,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
         }
 
         [Test]
-        public void ResolveForecastWriteBackForPortfolio_FormattedTextCarryingAFormat_WritesThatFormat()
+        public async Task ResolveForecastWriteBackForPortfolio_FormattedTextCarryingAFormat_WritesThatFormat()
         {
             var portfolio = CreatePortfolioWithFeatures();
             portfolio.WorkTrackingSystemConnection.WriteBackMappingDefinitions.Add(
@@ -705,7 +714,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
 
             var subject = CreateSubject();
 
-            var plan = subject.ResolveForecastWriteBackForPortfolio(portfolio);
+            var plan = await ForecastWriteBackOf(subject, portfolio);
 
             AssertPlanned(plan, updates =>
                 updates.Count == 1 &&
@@ -940,6 +949,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
                 blackoutPeriodServiceMock.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(FixedInstant, zone),
                 teamMetricsServiceMock.Object,
+                forecastsTheReaderIsShown,
                 loggerMock.Object);
         }
 
@@ -997,11 +1007,15 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             };
         }
 
+        private static int lastFeatureId;
+
         private static Feature CreateFeature(string referenceId, StateCategories stateCategory, Team team,
             int remainingItems = 0, int totalItems = 0, DateTime? startedDate = null, DateTime? closedDate = null)
         {
             var feature = new Feature
             {
+                // Distinct, because the forecast port answers by the Feature's id.
+                Id = Interlocked.Increment(ref lastFeatureId),
                 ReferenceId = referenceId,
                 Name = $"Feature {referenceId}",
                 StateCategory = stateCategory,

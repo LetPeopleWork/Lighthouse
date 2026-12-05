@@ -9,6 +9,7 @@ using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Platform.Host;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 
 namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
 {
@@ -18,6 +19,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
         IBlackoutPeriodService blackoutPeriodService,
         ILighthouseClock clock,
         ITeamMetricsService teamMetricsService,
+        IItemForecastReader itemForecastReader,
         ILogger<WriteBackTriggerService> logger)
         : IWriteBackTriggerService
     {
@@ -61,17 +63,20 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
             }
         }
 
-        public IReadOnlyList<WriteBackFieldUpdate> ResolveForecastWriteBackForPortfolio(Portfolio portfolio)
+        public async Task<IReadOnlyList<WriteBackFieldUpdate>> ResolveForecastWriteBackForPortfolio(Portfolio portfolio)
         {
-            return ResolvePortfolioWriteBack(portfolio, isForecast: true);
+            var forecasts = await itemForecastReader.ForecastsOf([.. portfolio.Features.Select(feature => feature.Id)], ForecastParts.CompletionAndItemStart);
+
+            return ResolvePortfolioWriteBack(portfolio, isForecast: true, forecasts);
         }
 
         public IReadOnlyList<WriteBackFieldUpdate> ResolveFeatureWriteBackForPortfolio(Portfolio portfolio)
         {
-            return ResolvePortfolioWriteBack(portfolio, isForecast: false);
+            // A Feature's own values ask nothing of its forecast.
+            return ResolvePortfolioWriteBack(portfolio, isForecast: false, new Dictionary<int, ItemForecast>());
         }
 
-        private List<WriteBackFieldUpdate> ResolvePortfolioWriteBack(Portfolio portfolio, bool isForecast)
+        private List<WriteBackFieldUpdate> ResolvePortfolioWriteBack(Portfolio portfolio, bool isForecast, IReadOnlyDictionary<int, ItemForecast> forecasts)
         {
             try
             {
@@ -91,7 +96,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
                     "Resolving {WriteBackType} write-back for portfolio {PortfolioId} ({PortfolioName}), {MappingCount} mapping(s)",
                     isForecast ? "forecast" : "feature", portfolio.Id, portfolio.Name, mappings.Count);
 
-                return ResolvePortfolioUpdates(mappings, portfolio.Features);
+                return ResolvePortfolioUpdates(mappings, portfolio.Features, forecasts);
             }
 #pragma warning disable CA1031
             catch (Exception ex)
@@ -163,7 +168,8 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
 
         private List<WriteBackFieldUpdate> ResolvePortfolioUpdates(
             List<WriteBackMappingDefinition> mappings,
-            List<Feature> features)
+            List<Feature> features,
+            IReadOnlyDictionary<int, ItemForecast> forecasts)
         {
             var updates = new List<WriteBackFieldUpdate>();
 
@@ -178,7 +184,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
 
                 try
                 {
-                    updates.AddRange(TheUpdatesFor(mapping, fieldReference, features));
+                    updates.AddRange(TheUpdatesFor(mapping, fieldReference, features, forecasts));
                 }
 #pragma warning disable CA1031 // One bad mapping must not cost the others. The caller catches per
                 // portfolio, so without this a single unusable mapping - an invalid DateFormat is the
@@ -203,13 +209,14 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
         private List<WriteBackFieldUpdate> TheUpdatesFor(
             WriteBackMappingDefinition mapping,
             string fieldReference,
-            List<Feature> features)
+            List<Feature> features,
+            IReadOnlyDictionary<int, ItemForecast> forecasts)
         {
             var resolved = new List<WriteBackFieldUpdate>();
 
             foreach (var feature in features)
             {
-                var value = ResolveFeatureValue(mapping, feature);
+                var value = ResolveFeatureValue(mapping, feature, forecasts.GetValueOrDefault(feature.Id) ?? ItemForecast.None(feature.Id));
                 if (value != null)
                 {
                     resolved.Add(new WriteBackFieldUpdate
@@ -262,16 +269,16 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
                 : null;
         }
 
-        private string? ResolveFeatureValue(WriteBackMappingDefinition mapping, Feature feature)
+        private string? ResolveFeatureValue(WriteBackMappingDefinition mapping, Feature feature, ItemForecast forecast)
         {
             if (WriteBackValueSources.Start.Contains(mapping.ValueSource))
             {
-                return ResolveStartValue(mapping, feature);
+                return ResolveStartValue(mapping, feature, forecast);
             }
 
             if (WriteBackValueSources.Completion.Contains(mapping.ValueSource))
             {
-                return ResolveForecastValue(mapping, feature);
+                return ResolveForecastValue(mapping, feature, forecast);
             }
 
             var age = feature.WorkItemAge(clock.Zone, clock.Today);
@@ -286,14 +293,14 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
             };
         }
 
-        private string? ResolveForecastValue(WriteBackMappingDefinition mapping, Feature feature)
+        private string? ResolveForecastValue(WriteBackMappingDefinition mapping, Feature feature, ItemForecast forecast)
         {
             if (feature.StateCategory == StateCategories.Done)
             {
                 return null;
             }
 
-            return ProjectFromToday(mapping, feature.Forecast, GetPercentileFromSource(mapping.ValueSource));
+            return ProjectFromToday(mapping, forecast.Completion(), GetPercentileFromSource(mapping.ValueSource));
         }
 
         /// <summary>
@@ -302,9 +309,9 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
         /// table shows the same verdict from the same place, so a roadmap bar cannot end up starting on a
         /// forecast while the screen beside it shows the real day.
         /// </summary>
-        private string? ResolveStartValue(WriteBackMappingDefinition mapping, Feature feature)
+        private string? ResolveStartValue(WriteBackMappingDefinition mapping, Feature feature, ItemForecast forecast)
         {
-            var start = feature.WhenWorkBegins;
+            var start = feature.WhenWorkBeginsAccordingTo(forecast);
 
             return start.Source switch
             {
@@ -314,8 +321,8 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
                 // morning, which is exactly when a state transition tends to be recorded.
                 StartDateSource.Observed when start.ObservedDate is { } dayWorkBegan
                     => Format(mapping, InstanceCalendar.AsUtcMidnight(clock.ToInstanceDay(dayWorkBegan))),
-                StartDateSource.Forecast when start.Forecast is { } forecast
-                    => ProjectFromToday(mapping, forecast, GetPercentileFromSource(mapping.ValueSource)),
+                StartDateSource.Forecast when start.Forecast is { } startForecast
+                    => ProjectFromToday(mapping, startForecast, GetPercentileFromSource(mapping.ValueSource)),
 
                 // Nothing can be said. Writing anything here would fill the field with today's date, in
                 // the same shape a real answer arrives in.
