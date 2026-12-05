@@ -1,0 +1,43 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/DTO/DeliveryWithLikelihoodDto.cs",
+      "**/API/DTO/FeatureDto.cs",
+      "**/API/DTO/FeatureListRowDto.cs",
+      "**/API/DeliveriesController.cs",
+      "**/API/DeliveryRulesController.cs",
+      "**/API/DeliverySourcesController.cs",
+      "**/API/FeatureListController.cs",
+      "**/API/FeatureListRows.cs",
+      "**/API/FeaturesController.cs",
+      "**/API/PortfolioMetricsController.cs",
+      "**/API/TeamFeatureSizeMetricsController.cs",
+      "**/API/TeamMetricsController.cs",
+      "**/Models/Delivery.cs",
+      "**/Models/Feature.cs",
+      "**/Models/Forecast/FeatureForecastWindow.cs",
+      "**/Models/Forecast/ItemForecast.cs",
+      "**/Modules/Promises/Application/DeliveryMetricValuesProjector.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTestInIsolation",
+    "test-case-filter": "(FullyQualifiedName~DeliveriesControllerArchiveTest|FullyQualifiedName~DeliveriesControllerTest|FullyQualifiedName~DeliveriesControllerUtcTest|FullyQualifiedName~DeliveryForecastPublishingServiceTest|FullyQualifiedName~DeliveryJointForecastIntegrationTest|FullyQualifiedName~DeliveryRulesControllerTest|FullyQualifiedName~DeliverySourcesControllerTest|FullyQualifiedName~DeliverySufficiencyDtoTest|FullyQualifiedName~DeliveryUnknownForecastDtoTest|FullyQualifiedName~DeliveryWithLikelihoodDtoTest|FullyQualifiedName~FeatureDtoStartForecastTest|FullyQualifiedName~FeatureDtoTest|FullyQualifiedName~FeatureForecastWindowBeyondTheHorizonTest|FullyQualifiedName~FeatureForecastWindowTest|FullyQualifiedName~FeatureHasNoChildWorkItemsYetTest|FullyQualifiedName~FeatureListControllerTest|FullyQualifiedName~FeatureListRowsTest|FullyQualifiedName~FeaturesControllerTest|FullyQualifiedName~FeatureTest|FullyQualifiedName~ItemForecastTest|FullyQualifiedName~PortfolioMetricsControllerTests|FullyQualifiedName~TeamMetricsControllerTest)&FullyQualifiedName!~Tests.Acceptance&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
