@@ -222,7 +222,7 @@
 "C": 1,
 "D": 10,
 "E": 6,
-"F": 294,
+"F": 315,
 "K": 4,
 "L": 4,
 "P": 3,
@@ -470,7 +470,7 @@
 },
 {
 "id": "D7",
-"text": "F20"
+"text": "F295"
 },
 {
 "id": "D8",
@@ -968,12 +968,6 @@
 {
 "decision": "Changed",
 "kind": "ItemForecast location",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/ItemForecast.cs:1",
-"reason": "F271"
-},
-{
-"decision": "Changed",
-"kind": "ItemForecast location",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs:1",
 "reason": "F271"
 },
@@ -1065,8 +1059,8 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/ItemForecast.cs:1",
-"reason": "F270",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs:1",
+"reason": "F296",
 "symbol": "ItemForecast"
 },
 {
@@ -1146,11 +1140,6 @@
 "change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs",
 "reason": "F261"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/ItemForecast.cs",
-"reason": "F262"
 },
 {
 "change": "Extend",
@@ -1309,12 +1298,6 @@
 {
 "decision": "Changed",
 "kind": "slice target",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs:1",
-"reason": "F119"
-},
-{
-"decision": "Changed",
-"kind": "slice target",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:1",
 "reason": "F119"
 },
@@ -1347,6 +1330,150 @@
 "kind": "slice target",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs:1",
 "reason": "F120"
+},
+{
+"decision": "Changed",
+"kind": "production file",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:1",
+"reason": "F309"
+},
+{
+"decision": "Changed",
+"kind": "production file",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs:1",
+"reason": "F310"
+},
+{
+"decision": "Changed",
+"kind": "production file",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs:1",
+"reason": "F311"
+},
+{
+"decision": "Changed",
+"kind": "production file",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListController.cs:1",
+"reason": "F312"
+},
+{
+"decision": "Changed",
+"kind": "test double",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/ForecastsCarriedByTheFeatures.cs:1",
+"reason": "F313"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliverySufficiencyDtoTest.cs:1",
+"reason": "F314"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryUnknownForecastDtoTest.cs:1",
+"reason": "F314"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoStartForecastTest.cs:1",
+"reason": "F314"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs:1",
+"reason": "F314"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs:1",
+"reason": "F314"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:1",
+"reason": "F314"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerUtcTest.cs:1",
+"reason": "F314"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs:1",
+"reason": "F314"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourcesControllerTest.cs:1",
+"reason": "F314"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListControllerTest.cs:1",
+"reason": "F314"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsTest.cs:1",
+"reason": "F314"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs:1",
+"reason": "F314"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs:1",
+"reason": "F314"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:1",
+"reason": "F314"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:1",
+"reason": "F314"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/FeatureForecastWindowBeyondTheHorizonTest.cs:1",
+"reason": "F314"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/FeatureForecastWindowTest.cs:1",
+"reason": "F314"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs:1",
+"reason": "F314"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "API controller",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs:1",
+"reason": "F315"
 }
 ],
 "reuse": [
@@ -1424,12 +1551,6 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs:1",
-"reason": "F115",
-"symbol": "ForecastController"
-},
-{
-"decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/PortfolioMetricsController.cs:1",
 "reason": "F115",
 "symbol": "PortfolioMetricsController"
@@ -1463,6 +1584,144 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoTest.cs:1",
 "reason": "F115",
 "symbol": "FeatureDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs:1",
+"reason": "F303",
+"symbol": "Delivery"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs:1",
+"reason": "F304",
+"symbol": "ItemForecast"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs:1",
+"reason": "F305",
+"symbol": "DeliveryMetricValuesProjector"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListController.cs:1",
+"reason": "F306",
+"symbol": "FeatureListController"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/ForecastsCarriedByTheFeatures.cs:1",
+"reason": "F307",
+"symbol": "ForecastsCarriedByTheFeatures"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliverySufficiencyDtoTest.cs:1",
+"reason": "F308",
+"symbol": "DeliverySufficiencyDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryUnknownForecastDtoTest.cs:1",
+"reason": "F308",
+"symbol": "DeliveryUnknownForecastDtoTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoStartForecastTest.cs:1",
+"reason": "F308",
+"symbol": "FeatureDtoStartForecastTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs:1",
+"reason": "F308",
+"symbol": "FeatureHasNoChildWorkItemsYetTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs:1",
+"reason": "F308",
+"symbol": "DeliveriesControllerArchiveTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs:1",
+"reason": "F308",
+"symbol": "DeliveriesControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerUtcTest.cs:1",
+"reason": "F308",
+"symbol": "DeliveriesControllerUtcTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs:1",
+"reason": "F308",
+"symbol": "DeliveryRulesControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourcesControllerTest.cs:1",
+"reason": "F308",
+"symbol": "DeliverySourcesControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListControllerTest.cs:1",
+"reason": "F308",
+"symbol": "FeatureListControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsTest.cs:1",
+"reason": "F308",
+"symbol": "FeatureListRowsTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs:1",
+"reason": "F308",
+"symbol": "FeaturesControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs:1",
+"reason": "F308",
+"symbol": "DeliveryJointForecastIntegrationTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:1",
+"reason": "F308",
+"symbol": "PortfolioMetricsControllerTests"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:1",
+"reason": "F308",
+"symbol": "TeamMetricsControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/FeatureForecastWindowBeyondTheHorizonTest.cs:1",
+"reason": "F308",
+"symbol": "FeatureForecastWindowBeyondTheHorizonTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/FeatureForecastWindowTest.cs:1",
+"reason": "F308",
+"symbol": "FeatureForecastWindowTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs:1",
+"reason": "F308",
+"symbol": "DeliveryForecastPublishingServiceTest"
 }
 ]
 },
@@ -1505,11 +1764,6 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs",
-"reason": "F135"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs",
 "reason": "F135"
 },
 {
@@ -1566,6 +1820,121 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs",
 "reason": "F137"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Delivery.cs",
+"reason": "F297"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/ItemForecast.cs",
+"reason": "F298"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Application/DeliveryMetricValuesProjector.cs",
+"reason": "F299"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/FeatureListController.cs",
+"reason": "F300"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/ForecastsCarriedByTheFeatures.cs",
+"reason": "F301"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliverySufficiencyDtoTest.cs",
+"reason": "F302"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryUnknownForecastDtoTest.cs",
+"reason": "F302"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureDtoStartForecastTest.cs",
+"reason": "F302"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs",
+"reason": "F302"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerArchiveTest.cs",
+"reason": "F302"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerTest.cs",
+"reason": "F302"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveriesControllerUtcTest.cs",
+"reason": "F302"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliveryRulesControllerTest.cs",
+"reason": "F302"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DeliverySourcesControllerTest.cs",
+"reason": "F302"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListControllerTest.cs",
+"reason": "F302"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsTest.cs",
+"reason": "F302"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs",
+"reason": "F302"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs",
+"reason": "F302"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs",
+"reason": "F302"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs",
+"reason": "F302"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/FeatureForecastWindowBeyondTheHorizonTest.cs",
+"reason": "F302"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/Forecast/FeatureForecastWindowTest.cs",
+"reason": "F302"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs",
+"reason": "F302"
 }
 ],
 "verification": [
@@ -3202,7 +3571,6 @@
 "F198": "Rows are written through IItemForecastStore with one SaveChanges after TryMarkRunning; PortfolioForecastsUpdated then ForecastRoundFinished fire after the commit in that order; ConfirmForecastsAsOf on the store gives the rows it gave on the repository; seeded snapshot values read back unchanged",
 "F199": "A round that saves per item, fires an event before the commit or in another order, a ConfirmForecastsAsOf result that differs, or a changed snapshot value",
 "F2": "Loading a Feature on the refresh path no longer drags its forecast rows in, and the forecast round owns its rows alone, so refresh and forecast round stop sharing a conflict surface and the seam for referring to items by id exists.",
-"F20": "Schema: expected none. NoPendingModelChangesTest decides in slice S5: no pending change means no migration; otherwise one empty-Up/Down migration through Create-Migration.ps1 (expand-only). InMemory cascades only tracked rows, so a test relying on the database cascade runs on relational SQLite. Test arrange edits seed forecasts through one builder helper keyed by item id; assertions and expected values never change.",
 "F203": "Read the compiled production code and ask which types create the aggregated forecast of an item",
 "F204": "Only the item Forecasting aggregate creates it; the types still creating it elsewhere are exactly the named list, a newcomer or a stale entry fails and is named, and the aggregate itself creates it",
 "F205": "The forecast of an item is composed in one Forecasting place, and any other type that starts composing it is named by the rule",
@@ -3258,7 +3626,6 @@
 "F26": "Owns the item's own state and CanBeForecast; loses its forecast members and navigations in S5; delegates to ItemForecast in S1 to S4.",
 "F260": "No allowance list is loosened for ItemForecast: the kernel rule, the Forecasting domain inbound list and the contracts edges list gain no entry, and entries S1 added for the Domain placement are removed in S2.",
 "F261": "Pure move of the aggregate from Modules/Forecasting/Domain into the kernel namespace beside its rows",
-"F262": "Removed by the move; the file is deleted",
 "F263": "Namespace using follows the move; no behaviour change",
 "F264": "Namespace using follows the move; assertions untouched",
 "F265": "Approved S1 oracle: its ItemForecastType constant names the new full type name; one line, needs re-approval",
@@ -3290,9 +3657,30 @@
 "F292": "Response values are carried by the existing unmodified DTO and API tests, which the crafter runs; an IL rule cannot observe values and no new value test is owed",
 "F293": "No API type reads an item's forecast from the Feature directly; today the delivery likelihood DTO, the feature DTO and the feature list row DTO are named",
 "F294": "Feature, feature list and delivery pages no longer read the forecast from the Feature; transitive reads are the empty-list obligation of the list test",
+"F295": "Schema: expected none. NoPendingModelChangesTest decides in slice S5: no pending change means no migration; otherwise one empty-Up/Down migration through Create-Migration.ps1 (expand-only). InMemory cascades only tracked rows, so a test relying on the database cascade runs on relational SQLite. Test arrange edits seed forecasts through one builder helper keyed by item id; assertions and expected values never change. Exception in S3: the readers' constructors and the DTO and controller entry points change in S3 (they take the port or an ItemForecast), so the existing tests that build them take wiring-only edits in S3 (constructor arguments, sync-to-async awaits, a test double answering from the rows a Feature carries); assertions and expected values still never change. The seeding-helper arrange churn for the removed navigations stays in S5.",
+"F296": "The moved aggregate: the Domain file is removed and its content lives at the new location",
+"F297": "Transitional CompletionForecastsOfItsFeatures keeps Delivery's readers working until S4 passes the forecasts in",
+"F298": "Gains LikelihoodOn so Feature's delegate and the readers ask the one owner",
+"F299": "Follows the changed DTO and Delivery entry points; same values",
 "F3": "The forecast rows of an item (its completion rows, start rows and their simulation histograms) belong to one Forecasting aggregate, ItemForecast, and are read and written only through Forecasting's reader and store ports; Feature names no forecast type and the forecast rows hold no navigation to the Feature or the Team.",
 "F30": "ConfirmForecastsAsOf moves to IItemForecastStore in S4; the interface loses it.",
+"F300": "Follows the changed FeatureListRows and DTO entry points; same response",
+"F301": "Test double: a fake IItemForecastReader answering from the rows a Feature carries, so existing tests keep their arrange",
+"F302": "Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged",
+"F303": "Existing owner edited in place: Transitional CompletionForecastsOfItsFeatures keeps Delivery's readers working until S4 passes the forecasts in",
+"F304": "Existing owner edited in place: Gains LikelihoodOn so Feature's delegate and the readers ask the one owner",
+"F305": "Existing owner edited in place: Follows the changed DTO and Delivery entry points; same values",
+"F306": "Existing owner edited in place: Follows the changed FeatureListRows and DTO entry points; same response",
+"F307": "No existing double answers the new port from a Feature's rows; the real store is a relational concern of S2",
+"F308": "Existing test edited in place for wiring only",
+"F309": "Transitional CompletionForecastsOfItsFeatures keeps Delivery's readers working until S4 passes the forecasts in; behaviour unchanged",
 "F31": "Calls the store instead of the repository from S4.",
+"F310": "Gains LikelihoodOn so Feature's delegate and the readers ask the one owner; behaviour unchanged",
+"F311": "Follows the changed DTO and Delivery entry points; same values; behaviour unchanged",
+"F312": "Follows the changed FeatureListRows and DTO entry points; same response; behaviour unchanged",
+"F313": "New support for wiring-only test edits",
+"F314": "Wiring-only edit forced by the changed reader constructors",
+"F315": "Not an S3 target: it never read Feature's forecast members and only uses the WhenForecast overload of FeatureForecastWindow.EndFor.",
 "F32": "Delegates to ItemForecast in S1; removed in S5.",
 "F33": "Reads the forecast from an ItemForecast obtained through the port or passed in.",
 "F34": "Only the constructor argument changes; serialized shape and values are identical.",

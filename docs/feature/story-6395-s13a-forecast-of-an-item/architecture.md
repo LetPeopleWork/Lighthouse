@@ -47,7 +47,7 @@ Navigations removed in feature A: Feature.Forecasts, Feature.StartForecasts, Whe
 #### D7
 
 ```text
-Schema: expected none. NoPendingModelChangesTest decides in slice S5: no pending change means no migration; otherwise one empty-Up/Down migration through Create-Migration.ps1 (expand-only). InMemory cascades only tracked rows, so a test relying on the database cascade runs on relational SQLite. Test arrange edits seed forecasts through one builder helper keyed by item id; assertions and expected values never change.
+Schema: expected none. NoPendingModelChangesTest decides in slice S5: no pending change means no migration; otherwise one empty-Up/Down migration through Create-Migration.ps1 (expand-only). InMemory cascades only tracked rows, so a test relying on the database cascade runs on relational SQLite. Test arrange edits seed forecasts through one builder helper keyed by item id; assertions and expected values never change. Exception in S3: the readers' constructors and the DTO and controller entry points change in S3 (they take the port or an ItemForecast), so the existing tests that build them take wiring-only edits in S3 (constructor arguments, sync-to-async awaits, a test double answering from the rows a Feature carries); assertions and expected values still never change. The seeding-helper arrange churn for the removed navigations stays in S5.
 ```
 
 #### D8
@@ -1344,14 +1344,6 @@ Create
 Pure move of the aggregate from Modules/Forecasting/Domain into the kernel namespace beside its rows
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/ItemForecast\.cs
-
-Extend
-
-```text
-Removed by the move; the file is deleted
-```
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs
 
 Extend
@@ -1533,12 +1525,12 @@ Same owner and responsibility; moved or edited in place, no second implementatio
 
 ItemForecast
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/ItemForecast\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/ItemForecast\.cs\:1
 
 Extend
 
 ```text
-Same owner and responsibility; moved or edited in place, no second implementation
+The moved aggregate: the Domain file is removed and its content lives at the new location
 ```
 
 Feature
@@ -1676,16 +1668,6 @@ Edited by this slice as declared; behaviour unchanged
 ItemForecast location
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/ItemForecast\.cs\:1
-
-Changed
-
-```text
-Follows the move of ItemForecast into Models/Forecast; behaviour unchanged
-```
-
-ItemForecast location
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Domain\/ItemForecast\.cs\:1
 
 Changed
 
@@ -1905,14 +1887,6 @@ Extend
 Ask the forecast port once per request, or take the ItemForecast as an argument
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/ForecastController\.cs
-
-Extend
-
-```text
-Ask the forecast port once per request, or take the ItemForecast as an argument
-```
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs
 
 Extend
@@ -1999,6 +1973,190 @@ Extend
 
 ```text
 Arrange only: pass the ItemForecast
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Delivery\.cs
+
+Extend
+
+```text
+Transitional CompletionForecastsOfItsFeatures keeps Delivery's readers working until S4 passes the forecasts in
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/ItemForecast\.cs
+
+Extend
+
+```text
+Gains LikelihoodOn so Feature's delegate and the readers ask the one owner
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/DeliveryMetricValuesProjector\.cs
+
+Extend
+
+```text
+Follows the changed DTO and Delivery entry points; same values
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/FeatureListController\.cs
+
+Extend
+
+```text
+Follows the changed FeatureListRows and DTO entry points; same response
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsCarriedByTheFeatures\.cs
+
+Create
+
+```text
+Test double: a fake IItemForecastReader answering from the rows a Feature carries, so existing tests keep their arrange
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliverySufficiencyDtoTest\.cs
+
+Extend
+
+```text
+Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliveryUnknownForecastDtoTest\.cs
+
+Extend
+
+```text
+Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/FeatureDtoStartForecastTest\.cs
+
+Extend
+
+```text
+Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/FeatureHasNoChildWorkItemsYetTest\.cs
+
+Extend
+
+```text
+Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerArchiveTest\.cs
+
+Extend
+
+```text
+Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerTest\.cs
+
+Extend
+
+```text
+Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerUtcTest\.cs
+
+Extend
+
+```text
+Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveryRulesControllerTest\.cs
+
+Extend
+
+```text
+Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliverySourcesControllerTest\.cs
+
+Extend
+
+```text
+Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListControllerTest\.cs
+
+Extend
+
+```text
+Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListRowsTest\.cs
+
+Extend
+
+```text
+Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeaturesControllerTest\.cs
+
+Extend
+
+```text
+Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryJointForecastIntegrationTest\.cs
+
+Extend
+
+```text
+Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioMetricsControllerTests\.cs
+
+Extend
+
+```text
+Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamMetricsControllerTest\.cs
+
+Extend
+
+```text
+Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/Forecast\/FeatureForecastWindowBeyondTheHorizonTest\.cs
+
+Extend
+
+```text
+Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/Forecast\/FeatureForecastWindowTest\.cs
+
+Extend
+
+```text
+Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveryForecastPublishingServiceTest\.cs
+
+Extend
+
+```text
+Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReadersAskForTheForecastOfAnItemArchUnitTest\.cs
@@ -2189,16 +2347,6 @@ Extend
 Existing owner of this code; edited in place as the slice requires
 ```
 
-ForecastController
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/ForecastController\.cs\:1
-
-Extend
-
-```text
-Existing owner of this code; edited in place as the slice requires
-```
-
 PortfolioMetricsController
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs\:1
@@ -2257,6 +2405,236 @@ Extend
 
 ```text
 Existing owner of this code; edited in place as the slice requires
+```
+
+Delivery
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Delivery\.cs\:1
+
+Extend
+
+```text
+Existing owner edited in place: Transitional CompletionForecastsOfItsFeatures keeps Delivery's readers working until S4 passes the forecasts in
+```
+
+ItemForecast
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/ItemForecast\.cs\:1
+
+Extend
+
+```text
+Existing owner edited in place: Gains LikelihoodOn so Feature's delegate and the readers ask the one owner
+```
+
+DeliveryMetricValuesProjector
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/DeliveryMetricValuesProjector\.cs\:1
+
+Extend
+
+```text
+Existing owner edited in place: Follows the changed DTO and Delivery entry points; same values
+```
+
+FeatureListController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/FeatureListController\.cs\:1
+
+Extend
+
+```text
+Existing owner edited in place: Follows the changed FeatureListRows and DTO entry points; same response
+```
+
+ForecastsCarriedByTheFeatures
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsCarriedByTheFeatures\.cs\:1
+
+CreateNew
+
+```text
+No existing double answers the new port from a Feature's rows; the real store is a relational concern of S2
+```
+
+DeliverySufficiencyDtoTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliverySufficiencyDtoTest\.cs\:1
+
+Extend
+
+```text
+Existing test edited in place for wiring only
+```
+
+DeliveryUnknownForecastDtoTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliveryUnknownForecastDtoTest\.cs\:1
+
+Extend
+
+```text
+Existing test edited in place for wiring only
+```
+
+FeatureDtoStartForecastTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/FeatureDtoStartForecastTest\.cs\:1
+
+Extend
+
+```text
+Existing test edited in place for wiring only
+```
+
+FeatureHasNoChildWorkItemsYetTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/FeatureHasNoChildWorkItemsYetTest\.cs\:1
+
+Extend
+
+```text
+Existing test edited in place for wiring only
+```
+
+DeliveriesControllerArchiveTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerArchiveTest\.cs\:1
+
+Extend
+
+```text
+Existing test edited in place for wiring only
+```
+
+DeliveriesControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerTest\.cs\:1
+
+Extend
+
+```text
+Existing test edited in place for wiring only
+```
+
+DeliveriesControllerUtcTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerUtcTest\.cs\:1
+
+Extend
+
+```text
+Existing test edited in place for wiring only
+```
+
+DeliveryRulesControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveryRulesControllerTest\.cs\:1
+
+Extend
+
+```text
+Existing test edited in place for wiring only
+```
+
+DeliverySourcesControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliverySourcesControllerTest\.cs\:1
+
+Extend
+
+```text
+Existing test edited in place for wiring only
+```
+
+FeatureListControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListControllerTest\.cs\:1
+
+Extend
+
+```text
+Existing test edited in place for wiring only
+```
+
+FeatureListRowsTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListRowsTest\.cs\:1
+
+Extend
+
+```text
+Existing test edited in place for wiring only
+```
+
+FeaturesControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeaturesControllerTest\.cs\:1
+
+Extend
+
+```text
+Existing test edited in place for wiring only
+```
+
+DeliveryJointForecastIntegrationTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryJointForecastIntegrationTest\.cs\:1
+
+Extend
+
+```text
+Existing test edited in place for wiring only
+```
+
+PortfolioMetricsControllerTests
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioMetricsControllerTests\.cs\:1
+
+Extend
+
+```text
+Existing test edited in place for wiring only
+```
+
+TeamMetricsControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamMetricsControllerTest\.cs\:1
+
+Extend
+
+```text
+Existing test edited in place for wiring only
+```
+
+FeatureForecastWindowBeyondTheHorizonTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/Forecast\/FeatureForecastWindowBeyondTheHorizonTest\.cs\:1
+
+Extend
+
+```text
+Existing test edited in place for wiring only
+```
+
+FeatureForecastWindowTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/Forecast\/FeatureForecastWindowTest\.cs\:1
+
+Extend
+
+```text
+Existing test edited in place for wiring only
+```
+
+DeliveryForecastPublishingServiceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveryForecastPublishingServiceTest\.cs\:1
+
+Extend
+
+```text
+Existing test edited in place for wiring only
 ```
 
 ##### Impact
@@ -2403,16 +2781,6 @@ Edited by this slice as declared; behaviour unchanged
 
 slice target
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/API\/ForecastController\.cs\:1
-
-Changed
-
-```text
-Edited by this slice as declared; behaviour unchanged
-```
-
-slice target
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs\:1
 
 Changed
@@ -2469,6 +2837,246 @@ Migrated
 
 ```text
 Test follows its code: arrange or location edit only, assertions and expected values unchanged
+```
+
+production file
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Delivery\.cs\:1
+
+Changed
+
+```text
+Transitional CompletionForecastsOfItsFeatures keeps Delivery's readers working until S4 passes the forecasts in; behaviour unchanged
+```
+
+production file
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/ItemForecast\.cs\:1
+
+Changed
+
+```text
+Gains LikelihoodOn so Feature's delegate and the readers ask the one owner; behaviour unchanged
+```
+
+production file
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/DeliveryMetricValuesProjector\.cs\:1
+
+Changed
+
+```text
+Follows the changed DTO and Delivery entry points; same values; behaviour unchanged
+```
+
+production file
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/FeatureListController\.cs\:1
+
+Changed
+
+```text
+Follows the changed FeatureListRows and DTO entry points; same response; behaviour unchanged
+```
+
+test double
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsCarriedByTheFeatures\.cs\:1
+
+Changed
+
+```text
+New support for wiring-only test edits
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliverySufficiencyDtoTest\.cs\:1
+
+Migrated
+
+```text
+Wiring-only edit forced by the changed reader constructors
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliveryUnknownForecastDtoTest\.cs\:1
+
+Migrated
+
+```text
+Wiring-only edit forced by the changed reader constructors
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/FeatureDtoStartForecastTest\.cs\:1
+
+Migrated
+
+```text
+Wiring-only edit forced by the changed reader constructors
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/FeatureHasNoChildWorkItemsYetTest\.cs\:1
+
+Migrated
+
+```text
+Wiring-only edit forced by the changed reader constructors
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerArchiveTest\.cs\:1
+
+Migrated
+
+```text
+Wiring-only edit forced by the changed reader constructors
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerTest\.cs\:1
+
+Migrated
+
+```text
+Wiring-only edit forced by the changed reader constructors
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerUtcTest\.cs\:1
+
+Migrated
+
+```text
+Wiring-only edit forced by the changed reader constructors
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveryRulesControllerTest\.cs\:1
+
+Migrated
+
+```text
+Wiring-only edit forced by the changed reader constructors
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliverySourcesControllerTest\.cs\:1
+
+Migrated
+
+```text
+Wiring-only edit forced by the changed reader constructors
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListControllerTest\.cs\:1
+
+Migrated
+
+```text
+Wiring-only edit forced by the changed reader constructors
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListRowsTest\.cs\:1
+
+Migrated
+
+```text
+Wiring-only edit forced by the changed reader constructors
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeaturesControllerTest\.cs\:1
+
+Migrated
+
+```text
+Wiring-only edit forced by the changed reader constructors
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryJointForecastIntegrationTest\.cs\:1
+
+Migrated
+
+```text
+Wiring-only edit forced by the changed reader constructors
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioMetricsControllerTests\.cs\:1
+
+Migrated
+
+```text
+Wiring-only edit forced by the changed reader constructors
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamMetricsControllerTest\.cs\:1
+
+Migrated
+
+```text
+Wiring-only edit forced by the changed reader constructors
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/Forecast\/FeatureForecastWindowBeyondTheHorizonTest\.cs\:1
+
+Migrated
+
+```text
+Wiring-only edit forced by the changed reader constructors
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/Forecast\/FeatureForecastWindowTest\.cs\:1
+
+Migrated
+
+```text
+Wiring-only edit forced by the changed reader constructors
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveryForecastPublishingServiceTest\.cs\:1
+
+Migrated
+
+```text
+Wiring-only edit forced by the changed reader constructors
+```
+
+API controller
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/ForecastController\.cs\:1
+
+UnchangedCompatible
+
+```text
+Not an S3 target: it never read Feature's forecast members and only uses the WhenForecast overload of FeatureForecastWindow.EndFor.
 ```
 
 ##### Agreement
