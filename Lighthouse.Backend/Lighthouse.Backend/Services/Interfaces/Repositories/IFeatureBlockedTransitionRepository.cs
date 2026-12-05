@@ -5,7 +5,9 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
     public interface IFeatureBlockedTransitionRepository
     {
         void Add(FeatureBlockedTransition item);
+
         void Update(FeatureBlockedTransition item);
+
         Task Save();
 
         /// <summary>

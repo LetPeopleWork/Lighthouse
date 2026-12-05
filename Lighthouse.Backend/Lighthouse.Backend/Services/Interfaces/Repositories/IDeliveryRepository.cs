@@ -11,9 +11,9 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
 
         void Remove(int id);
 
-        Task Save();
-
         void ApplyConcurrencyTokenForEdit(IConcurrencyTokenEntity entity, Guid clientToken);
+
+        Task Save();
 
         IEnumerable<Delivery> GetByPortfolioAsync(int portfolioId);
 

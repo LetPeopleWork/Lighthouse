@@ -9,11 +9,11 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
 
         ApiKey? GetById(int id);
 
+        bool Exists(int id);
+
         void Add(ApiKey item);
 
         void Remove(int id);
-
-        bool Exists(int id);
 
         Task Save();
     }

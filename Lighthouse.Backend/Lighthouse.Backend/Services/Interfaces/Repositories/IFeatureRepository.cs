@@ -8,9 +8,9 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
 
         Feature? GetById(int id);
 
-        Task Save();
-
         void Add(Feature item);
+
+        Task Save();
 
         /// <summary>
         /// The reference id of every Feature held, and nothing else about them. Reading a Feature brings

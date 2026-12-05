@@ -5,9 +5,13 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
     public interface IWorkItemRepository
     {
         IEnumerable<WorkItem> GetAll();
+
         void Add(WorkItem item);
+
         void Update(WorkItem item);
+
         void Remove(int id);
+
         Task Save();
 
         void RemoveWorkItemsForTeam(int teamId);
