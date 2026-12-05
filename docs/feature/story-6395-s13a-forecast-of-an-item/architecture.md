@@ -71,7 +71,7 @@ ItemForecast location and the transitional edge. The aggregate lives in Models/F
 #### D11
 
 ```text
-Load shape during the move. A route that asks IItemForecastReader must not also load the forecast rows through its repository read. The existing reads keep their forecast includes untouched until S5, so the tests that pin today's includes (FeatureListReaderRelationalTest, the write-back tests, the forecast round, FeatureDependencyRendering, Delivery's transitional CompletionForecastsOfItsFeatures) stay as they are. S3 adds NEW named forecast-less reads that only the moved routes call, over a forecast-less sibling of the shared base (WholeFeaturesWhereWithoutForecasts beside WholeFeaturesWhere, ListRead without the forecast includes beside ListRead). Route to read: feature list (FeatureListRows via FeatureListService) calls FeaturesOfPortfolioWithoutForecasts and FeaturesOfTeamWithoutForecasts; FeaturesController calls FeaturesWithIdsWithoutForecasts; TeamMetrics calls FeaturesWithRealWorkForTeamWithoutForecasts; PortfolioMetrics calls the portfolio-state reads' WithoutForecasts variants (EveryFeatureOfPortfolio, DoneFeaturesOfPortfolio, DoingOrDoneFeaturesOfPortfolio, ToDoOrDoingFeaturesOfPortfolio, ToDoDoingOrDoneFeaturesOfPortfolio); Deliveries, DeliveryRules and DeliverySources call WithoutForecasts variants of DeliveryRepository's reads they use (GetByPortfolioAsync and GetById) and of the Portfolio read where they use one; TeamFeatureSizeMetrics: the crafter names the read it calls by grep and gives it the same variant. Any read a moved route calls that is not listed gets the same variant under the same rule. Nothing reads Feature's forecast rows under a new name. Guard: the moved-route load-shape scenario file (S3 support) counts, per route family above, the IndividualSimulationResult rows materialised through CapturedMaterialisations and expects each forecast row once (the port's), never the include's; the two existing feature-list scenario classes stay in the S3 verification. The S2/S3 ratchets do not see which read a route calls and claim nothing about it. S4 moves the unmoved consumers (round, Promises, Work Items, write-back) and removes ConfirmForecastsAsOf from FeatureRepository; it removes no include. S5 deletes the including reads, the forecast includes in FeatureRepository, PortfolioRepository and DeliveryRepository and their interface members, and the tests that pinned them move with them. Interface growth is only the named WithoutForecasts reads on the existing repository interfaces.
+Load shape during the move. A route that asks IItemForecastReader must not also load the forecast rows through its repository read. The existing reads keep their forecast includes untouched until S5, so the tests that pin today's includes (FeatureListReaderRelationalTest, the write-back tests, the forecast round, FeatureDependencyRendering) stay as they are. S3 adds NEW named forecast-less reads that only the moved routes call, over forecast-less siblings of WholeFeaturesWhere and ListRead. Route to read: feature list (FeatureListRows via FeatureListService) calls FeaturesOfPortfolioWithoutForecasts and FeaturesOfTeamWithoutForecasts; FeaturesController GetAll calls a forecast-less GetAll read and its by-ids route FeaturesWithIdsWithoutForecasts; TeamMetrics calls FeaturesWithRealWorkForTeamWithoutForecasts; PortfolioMetrics calls the WithoutForecasts variants of its five portfolio-state reads (EveryFeatureOfPortfolio, DoneFeaturesOfPortfolio, DoingOrDoneFeaturesOfPortfolio, ToDoOrDoingFeaturesOfPortfolio, ToDoDoingOrDoneFeaturesOfPortfolio); TeamFeatureSizeMetrics: the crafter names the read it calls by grep and gives it the same variant. Any other read a moved route calls gets the same variant under the same rule. Deliveries, DeliveryRules and DeliverySources do NOT ask the port in S3: Delivery.CalculateMetrics, TeamsWithoutForecast and the likelihoods still read Feature's forecast rows inside Delivery until S4, so a forecast-less delivery read would change answers and a port read on top would read every row twice. They keep the delivery reads and their includes; a temporary Delivery member ItemForecastsOfItsFeatures(), beside CompletionForecastsOfItsFeatures, builds each Feature's ItemForecast from the rows the delivery read already loaded, and the three controllers' DTOs take those. Delivery stays on the S3 readers list until S4, so no rule moves. S4 moves Delivery to the port and drops both temporary members. Nothing reads Feature's forecast rows under a new name beyond that one Delivery member. Guard: the moved-route load-shape support file (MovedRoutesLoadForecastRowsOnceScenarios.cs, path and name kept) drives the application-service port, not an HTTP host, and counts the IndividualSimulationResult rows materialised through CapturedMaterialisations per route family above, expecting each forecast row once; the two existing feature-list scenario classes stay in the S3 verification. The S2/S3 ratchets do not see which read a route calls and claim nothing about it. S4 moves the unmoved consumers (round, Promises, Work Items, write-back, Delivery) and removes ConfirmForecastsAsOf from FeatureRepository; it removes no include. S5 deletes the including reads, the forecast includes in FeatureRepository, PortfolioRepository and DeliveryRepository and their interface members, and the tests that pinned them move with them. Interface growth is only the named WithoutForecasts reads on IFeatureRepository.
 ```
 
 ### Constraints
@@ -2197,22 +2197,6 @@ Extend
 Forecast-less read shape for the reads a moved route calls; the including shape stays for unmoved consumers until S4 and S5
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/DeliveryRepository\.cs
-
-Extend
-
-```text
-Forecast-less read shape for the reads a moved route calls; the including shape stays for unmoved consumers until S4 and S5
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IDeliveryRepository\.cs
-
-Extend
-
-```text
-Forecast-less read shape for the reads a moved route calls; the including shape stays for unmoved consumers until S4 and S5
-```
-
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReadersAskForTheForecastOfAnItemArchUnitTest\.cs
 
 #### Verification
@@ -2733,26 +2717,6 @@ Extend
 Existing owner of the read; gains a forecast-less variant instead of a new reader
 ```
 
-DeliveryRepository
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/DeliveryRepository\.cs\:1
-
-Extend
-
-```text
-Existing owner of the read; gains a forecast-less variant instead of a new reader
-```
-
-IDeliveryRepository
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IDeliveryRepository\.cs\:1
-
-Extend
-
-```text
-Existing owner of the read; gains a forecast-less variant instead of a new reader
-```
-
 ##### Impact
 
 API controllers and DTOs
@@ -3228,26 +3192,6 @@ Forecast-less read shape for the reads a moved route calls; the including shape 
 repository read shape
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IPortfolioRepository\.cs\:1
-
-Changed
-
-```text
-Forecast-less read shape for the reads a moved route calls; the including shape stays for unmoved consumers until S4 and S5; the rows other consumers see are unchanged
-```
-
-repository read shape
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/DeliveryRepository\.cs\:1
-
-Changed
-
-```text
-Forecast-less read shape for the reads a moved route calls; the including shape stays for unmoved consumers until S4 and S5; the rows other consumers see are unchanged
-```
-
-repository read shape
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IDeliveryRepository\.cs\:1
 
 Changed
 
