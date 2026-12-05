@@ -3544,10 +3544,10 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <pre><code>Run the IL rule over the production assembly (Feature members, forecast row navigations); on relational SQLite with the EF command log, load a Feature on the refresh path (FeatureWithReferenceId) and load a Portfolio by id, then ask the reader port; load an item in a refresh context, replace its forecasts in a second context through the store, remove the item in the first and save; delete a Feature; run NoPendingModelChangesTest and the KPI 13 after-run on the restored dev database
 </code></pre>
 
-<pre><code>Feature names no forecast row type or navigation and WhenForecast and StartForecast hold no Feature or Team navigation (lists empty, compared both ways); the two loads issue no SELECT on the forecast tables while the port read does; the refresh save raises no DbUpdateConcurrencyException and the item&#x27;s forecast and histogram rows are gone; deleting a Feature removes its forecast and histogram rows; no pending model change or one empty expand-only migration; the second ratchet list is [ItemForecastStore]; KPI 13 after-numbers recorded
+<pre><code>Feature names no forecast type, meaning no forecast row type and not ItemForecast, and WhenForecast and StartForecast hold no Feature or Team navigation (lists empty, compared both ways); the two loads issue no SELECT on the forecast tables while the port read does; the refresh save raises no DbUpdateConcurrencyException and the item&#x27;s forecast and histogram rows are gone; deleting a Feature removes its forecast and histogram rows; no pending model change or one empty expand-only migration; the second ratchet list is [ItemForecastStore]; KPI 13 after-numbers recorded
 </code></pre>
 
-<pre><code>A remaining navigation or forecast row type named by Feature is reported with its offender; an include left in a repository shows a forecast SELECT on the two loads or a refresh conflict; a cascade lost shows orphan rows
+<pre><code>A remaining navigation or forecast type named by Feature (a forecast row type or ItemForecast) is reported with its offender; an include left in a repository shows a forecast SELECT on the two loads or a refresh conflict; a cascade lost shows orphan rows
 </code></pre>
 
 <h5>Promises</h5>

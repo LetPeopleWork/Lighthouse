@@ -156,7 +156,7 @@
 "C": 1,
 "D": 10,
 "E": 6,
-"F": 274,
+"F": 276,
 "K": 4,
 "L": 4,
 "P": 3,
@@ -1909,8 +1909,8 @@
 "S5": {
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ItemsHoldNoForecastArchUnitTest.cs",
 "public_oracle": {
-"expected": "F273",
-"falsifier": "F274",
+"expected": "F275",
+"falsifier": "F276",
 "promises": [
 "P1",
 "P2",
@@ -3204,8 +3204,8 @@
 "F270": "Same owner and responsibility; moved or edited in place, no second implementation",
 "F271": "Follows the move of ItemForecast into Models/Forecast; behaviour unchanged",
 "F272": "Run the IL rule over the production assembly (Feature members, forecast row navigations); on relational SQLite with the EF command log, load a Feature on the refresh path (FeatureWithReferenceId) and load a Portfolio by id, then ask the reader port; load an item in a refresh context, replace its forecasts in a second context through the store, remove the item in the first and save; delete a Feature; run NoPendingModelChangesTest and the KPI 13 after-run on the restored dev database",
-"F273": "Feature names no forecast row type or navigation and WhenForecast and StartForecast hold no Feature or Team navigation (lists empty, compared both ways); the two loads issue no SELECT on the forecast tables while the port read does; the refresh save raises no DbUpdateConcurrencyException and the item's forecast and histogram rows are gone; deleting a Feature removes its forecast and histogram rows; no pending model change or one empty expand-only migration; the second ratchet list is [ItemForecastStore]; KPI 13 after-numbers recorded",
-"F274": "A remaining navigation or forecast row type named by Feature is reported with its offender; an include left in a repository shows a forecast SELECT on the two loads or a refresh conflict; a cascade lost shows orphan rows",
+"F275": "Feature names no forecast type, meaning no forecast row type and not ItemForecast, and WhenForecast and StartForecast hold no Feature or Team navigation (lists empty, compared both ways); the two loads issue no SELECT on the forecast tables while the port read does; the refresh save raises no DbUpdateConcurrencyException and the item's forecast and histogram rows are gone; deleting a Feature removes its forecast and histogram rows; no pending model change or one empty expand-only migration; the second ratchet list is [ItemForecastStore]; KPI 13 after-numbers recorded",
+"F276": "A remaining navigation or forecast type named by Feature (a forecast row type or ItemForecast) is reported with its offender; an include left in a repository shows a forecast SELECT on the two loads or a refresh conflict; a cascade lost shows orphan rows",
 "F28": "Loses forecast includes and ConfirmForecastsAsOf; keeps item reads.",
 "F29": "Sibling Forecasting persistence adapter whose placement and registration in ForecastingModule ItemForecastStore follows; it owns another table, so it cannot own item forecast rows and the store is CreateNew.",
 "F3": "The forecast rows of an item (its completion rows, start rows and their simulation histograms) belong to one Forecasting aggregate, ItemForecast, and are read and written only through Forecasting's reader and store ports; Feature names no forecast type and the forecast rows hold no navigation to the Feature or the Team.",
