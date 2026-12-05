@@ -207,6 +207,11 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Deviation from the design record&#x27;s rows A3/A4: the reader ratchet ReadersAskForTheForecastOfAnItemArchUnitTest is created in S3 with its list holding the non-API readers still open, and S4 shrinks that list to empty as a declared target; S4&#x27;s own oracle is the relational round test. The S2 ratchet list shrink to [ItemForecastStore] is a declared target of S5. Each list shrinks in the slice that earns it and is never loosened; the host re-approves those two oracle files when the shrinking slice starts.
 </code></pre>
 
+<h4>D10</h4>
+
+<pre><code>Delegate seam (S1 to S5): Feature&#x27;s forecast delegates to ItemForecast are a TEMPORARY transitional edge Feature -&gt; Modules.Forecasting.Domain.ItemForecast, named by exact type (never a namespace). It is allowed by exact-type entries only: KernelRules.ModelsDoNotDependOnServices gains an optional exact-type allowance list holding that one edge; the Forecasting domain inbound list (OutsideTypesReachingTheDomain) gains Lighthouse.Backend.Models.Feature; the KernelCatalogue row Forecast.AggregatedWhenForecast gains the Shared blocker that the measured model demands. Each change is proven by a reverted probe: an unlisted made-up offender is still caught. S5 deletes both edge entries when Feature&#x27;s delegates go. Rejected: a second copy of the logic on Feature until S5 (duplicated knowledge); placing ItemForecast where Models may reference it (contradicts the aggregate living in Forecasting).
+</code></pre>
+
 <h3>Constraints</h3>
 
 <h4>K1</h4>
@@ -222,6 +227,11 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h4>K3</h4>
 
 <pre><code>Ratchets are IL architecture tests in Lighthouse.Backend.Tests/Architecture with inline lists compared both ways (assert by the rule&#x27;s failure naming the offender; a made-up offender per list position in a fixture namespace); each ratchet lands in the slice where its list shrinks. Tests follow the test-writing skill: backend scenarios drive the application-service port; port shape tests run on relational SQLite, Postgres parity under Integration/Containers; no nWave scenario tags. Default budgets apply; no derogation.
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>The transitional Feature -&gt; ItemForecast edge is one exact type pair in two allowance lists and never grows; no list is loosened for any other type, and S5 removes the entries and its ratchet then passes with empty lists.
 </code></pre>
 
 <h3>Reuse</h3>
@@ -945,6 +955,34 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Moved logic tests move to ItemForecastTest; arrange only
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelRules.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Exact-type entry for the transitional Feature to ItemForecast edge, never a namespace; reverted probe shows an unlisted offender still caught
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Exact-type entry for the transitional Feature to ItemForecast edge, never a namespace; reverted probe shows an unlisted offender still caught
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Exact-type entry for the transitional Feature to ItemForecast edge, never a namespace; reverted probe shows an unlisted offender still caught
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Exact-type entry for the transitional Feature to ItemForecast edge, never a namespace; reverted probe shows an unlisted offender still caught
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastLogicLivesInForecastingArchUnitTest.cs</p>
 
 <h4>Verification</h4>
@@ -1060,6 +1098,42 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <pre><code>No existing type owns this responsibility; new file placed per the module layout
 </code></pre>
 
+<p>KernelRules</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelRules.cs:23</p>
+
+<p>Extend</p>
+
+<pre><code>Owner of the Models-versus-core rule; gains an optional exact-type allowance rather than a second rule
+</code></pre>
+
+<p>ModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModuleBoundariesArchUnitTest.cs:99</p>
+
+<p>Extend</p>
+
+<pre><code>Passes the one allowed edge to the existing rule
+</code></pre>
+
+<p>OutsideTypesReachingTheDomain</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs:101</p>
+
+<p>Extend</p>
+
+<pre><code>Existing inbound list for the Forecasting domain; one exact entry added
+</code></pre>
+
+<p>KernelBlocker</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:197</p>
+
+<p>Extend</p>
+
+<pre><code>Existing catalogue row for AggregatedWhenForecast gets the blocker the compiled code measures
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>domain type</p>
@@ -1123,6 +1197,42 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <p>Migrated</p>
 
 <pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>architecture rule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelRules.cs:23</p>
+
+<p>Changed</p>
+
+<pre><code>Optional exact-type allowance list, default empty; other callers and the fixture rule tests unchanged.
+</code></pre>
+
+<p>architecture rule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModuleBoundariesArchUnitTest.cs:99</p>
+
+<p>Changed</p>
+
+<pre><code>Passes the single transitional edge.
+</code></pre>
+
+<p>architecture rule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs:101</p>
+
+<p>Changed</p>
+
+<pre><code>Inbound list gains Feature until S5.
+</code></pre>
+
+<p>kernel catalogue</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:197</p>
+
+<p>Changed</p>
+
+<pre><code>AggregatedWhenForecast row claims the Shared blocker as measured.
 </code></pre>
 
 <h5>Agreement</h5>
@@ -3188,6 +3298,34 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <pre><code>Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelRules.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Remove the transitional Feature to ItemForecast entries and the catalogue blocker that only that edge caused, when Feature&#x27;s delegates go
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Remove the transitional Feature to ItemForecast entries and the catalogue blocker that only that edge caused, when Feature&#x27;s delegates go
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Remove the transitional Feature to ItemForecast entries and the catalogue blocker that only that edge caused, when Feature&#x27;s delegates go
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Remove the transitional Feature to ItemForecast entries and the catalogue blocker that only that edge caused, when Feature&#x27;s delegates go
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ItemsHoldNoForecastArchUnitTest.cs</p>
 
 <h4>Verification</h4>
@@ -3206,13 +3344,13 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 
 <h4>Public oracle</h4>
 
-<pre><code>Run the IL rule over the production assembly (Feature members, forecast row navigations); on relational SQLite with the EF command log, load a Feature on the refresh path (FeatureWithReferenceId) and load a Portfolio by id, then ask the reader port; load an item in a refresh context, replace its forecasts in a second context through the store, remove the item in the first and save; delete a Feature; run NoPendingModelChangesTest and the KPI 13 after-run on the restored dev database
+<pre><code>Run the IL rule over the production assembly (Feature members, forecast row navigations); on relational SQLite with the EF command log, load a Feature on the refresh path (FeatureWithReferenceId) and load a Portfolio by id, then ask the reader port; load an item in a refresh context, replace its forecasts in a second context through the store, remove the item in the first and save; delete a Feature; run NoPendingModelChangesTest, the module boundary and kernel rules, and the KPI 13 after-run on the restored dev database
 </code></pre>
 
-<pre><code>Feature names no forecast type and WhenForecast and StartForecast hold no Feature or Team navigation (lists empty, compared both ways); the two loads issue no SELECT on the forecast tables while the port read does; the refresh save raises no DbUpdateConcurrencyException and the item&#x27;s forecast and histogram rows are gone; deleting a Feature removes its forecast and histogram rows; no pending model change or one empty expand-only migration; the second ratchet list is [ItemForecastStore]; KPI 13 after-numbers recorded
+<pre><code>Feature names no forecast type and WhenForecast and StartForecast hold no Feature or Team navigation (lists empty, compared both ways); the transitional Feature to ItemForecast entries are gone from the kernel, Forecasting-domain and catalogue rules and those rules pass; the two loads issue no SELECT on the forecast tables while the port read does; the refresh save raises no DbUpdateConcurrencyException and the item&#x27;s forecast and histogram rows are gone; deleting a Feature removes its forecast and histogram rows; no pending model change or one empty expand-only migration; the second ratchet list is [ItemForecastStore]; KPI 13 after-numbers recorded
 </code></pre>
 
-<pre><code>A remaining navigation or forecast type named by Feature is reported with its offender; an include left in a repository shows a forecast SELECT on the two loads or a refresh conflict; a cascade lost shows orphan rows
+<pre><code>A remaining navigation or forecast type named by Feature is reported with its offender; a transitional entry left in an allowance list makes the rule fail on a stale entry; an include left in a repository shows a forecast SELECT on the two loads or a refresh conflict; a cascade lost shows orphan rows
 </code></pre>
 
 <h5>Promises</h5>
@@ -3768,6 +3906,42 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <p>Extend</p>
 
 <pre><code>Existing test; arrange edit only
+</code></pre>
+
+<p>KernelRules</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelRules.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Same owner as S1; entries removed
+</code></pre>
+
+<p>ModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModuleBoundariesArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Same owner as S1; entries removed
+</code></pre>
+
+<p>ForecastingModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Same owner as S1; entries removed
+</code></pre>
+
+<p>KernelCatalogue</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>Same owner as S1; entries removed
 </code></pre>
 
 <h5>Impact</h5>
@@ -4328,6 +4502,42 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <p>Migrated</p>
 
 <pre><code>Test follows its code: arrange or location edit only, assertions and expected values unchanged
+</code></pre>
+
+<p>architecture rule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelRules.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Transitional entries removed; lists back to their earlier content
+</code></pre>
+
+<p>architecture rule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModuleBoundariesArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Transitional entries removed; lists back to their earlier content
+</code></pre>
+
+<p>architecture rule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Transitional entries removed; lists back to their earlier content
+</code></pre>
+
+<p>architecture rule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>Transitional entries removed; lists back to their earlier content
 </code></pre>
 
 <h5>Agreement</h5>

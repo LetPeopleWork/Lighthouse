@@ -54,10 +54,10 @@
 "counters": {
 "B": 2,
 "C": 1,
-"D": 9,
+"D": 10,
 "E": 6,
-"F": 214,
-"K": 3,
+"F": 231,
+"K": 4,
 "L": 4,
 "P": 3,
 "S": 5,
@@ -261,6 +261,10 @@
 {
 "id": "K3",
 "text": "F25"
+},
+{
+"id": "K4",
+"text": "F215"
 }
 ],
 "constructors": [
@@ -309,6 +313,10 @@
 {
 "id": "D9",
 "text": "F22"
+},
+{
+"id": "D10",
+"text": "F231"
 }
 ],
 "equality": [
@@ -578,6 +586,30 @@
 "kind": "slice target",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ItemForecastTest.cs:1",
 "reason": "F120"
+},
+{
+"decision": "Changed",
+"kind": "architecture rule",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelRules.cs:23",
+"reason": "F221"
+},
+{
+"decision": "Changed",
+"kind": "architecture rule",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModuleBoundariesArchUnitTest.cs:99",
+"reason": "F222"
+},
+{
+"decision": "Changed",
+"kind": "architecture rule",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs:101",
+"reason": "F223"
+},
+{
+"decision": "Changed",
+"kind": "kernel catalogue",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:197",
+"reason": "F224"
 }
 ],
 "reuse": [
@@ -616,6 +648,30 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ItemForecastTest.cs:1",
 "reason": "F114",
 "symbol": "ItemForecastTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelRules.cs:23",
+"reason": "F217",
+"symbol": "KernelRules"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModuleBoundariesArchUnitTest.cs:99",
+"reason": "F218",
+"symbol": "ModuleBoundariesArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs:101",
+"reason": "F219",
+"symbol": "OutsideTypesReachingTheDomain"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:197",
+"reason": "F220",
+"symbol": "KernelBlocker"
 }
 ]
 },
@@ -652,6 +708,26 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureUnknownForecastTest.cs",
 "reason": "F107"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelRules.cs",
+"reason": "F216"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModuleBoundariesArchUnitTest.cs",
+"reason": "F216"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs",
+"reason": "F216"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs",
+"reason": "F216"
 }
 ],
 "verification": [
@@ -1580,14 +1656,14 @@
 "S5": {
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ItemsHoldNoForecastArchUnitTest.cs",
 "public_oracle": {
-"expected": "F201",
-"falsifier": "F202",
+"expected": "F227",
+"falsifier": "F228",
 "promises": [
 "P1",
 "P2",
 "P3"
 ],
-"stimulus": "F200"
+"stimulus": "F226"
 },
 "records": {
 "architectural_tests": [
@@ -1970,6 +2046,30 @@
 "kind": "slice target",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs:1",
 "reason": "F120"
+},
+{
+"decision": "Changed",
+"kind": "architecture rule",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelRules.cs:1",
+"reason": "F230"
+},
+{
+"decision": "Changed",
+"kind": "architecture rule",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModuleBoundariesArchUnitTest.cs:1",
+"reason": "F230"
+},
+{
+"decision": "Changed",
+"kind": "architecture rule",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs:1",
+"reason": "F230"
+},
+{
+"decision": "Changed",
+"kind": "architecture rule",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:1",
+"reason": "F230"
 }
 ],
 "not_applicable": [
@@ -2332,6 +2432,30 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/WriteBack/WriteBackTriggerServiceTest.BeyondTheHorizon.cs:1",
 "reason": "F172",
 "symbol": "WriteBackTriggerServiceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelRules.cs:1",
+"reason": "F229",
+"symbol": "KernelRules"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModuleBoundariesArchUnitTest.cs:1",
+"reason": "F229",
+"symbol": "ModuleBoundariesArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs:1",
+"reason": "F229",
+"symbol": "ForecastingModuleBoundariesArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:1",
+"reason": "F229",
+"symbol": "KernelCatalogue"
 }
 ]
 },
@@ -2643,6 +2767,26 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/PortfolioCatalogueReaderRelationalTest.cs",
 "reason": "F165"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelRules.cs",
+"reason": "F225"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ModuleBoundariesArchUnitTest.cs",
+"reason": "F225"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs",
+"reason": "F225"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs",
+"reason": "F225"
 }
 ],
 "verification": [
@@ -2809,9 +2953,6 @@
 "F199": "A round that saves per item, fires an event before the commit or in another order, a ConfirmForecastsAsOf result that differs, or a changed snapshot value",
 "F2": "Loading a Feature on the refresh path no longer drags its forecast rows in, and the forecast round owns its rows alone, so refresh and forecast round stop sharing a conflict surface and the seam for referring to items by id exists.",
 "F20": "Schema: expected none. NoPendingModelChangesTest decides in slice S5: no pending change means no migration; otherwise one empty-Up/Down migration through Create-Migration.ps1 (expand-only). InMemory cascades only tracked rows, so a test relying on the database cascade runs on relational SQLite. Test arrange edits seed forecasts through one builder helper keyed by item id; assertions and expected values never change.",
-"F200": "Run the IL rule over the production assembly (Feature members, forecast row navigations); on relational SQLite with the EF command log, load a Feature on the refresh path (FeatureWithReferenceId) and load a Portfolio by id, then ask the reader port; load an item in a refresh context, replace its forecasts in a second context through the store, remove the item in the first and save; delete a Feature; run NoPendingModelChangesTest and the KPI 13 after-run on the restored dev database",
-"F201": "Feature names no forecast type and WhenForecast and StartForecast hold no Feature or Team navigation (lists empty, compared both ways); the two loads issue no SELECT on the forecast tables while the port read does; the refresh save raises no DbUpdateConcurrencyException and the item's forecast and histogram rows are gone; deleting a Feature removes its forecast and histogram rows; no pending model change or one empty expand-only migration; the second ratchet list is [ItemForecastStore]; KPI 13 after-numbers recorded",
-"F202": "A remaining navigation or forecast type named by Feature is reported with its offender; an include left in a repository shows a forecast SELECT on the two loads or a refresh conflict; a cascade lost shows orphan rows",
 "F203": "Read the compiled production code and ask which types create the aggregated forecast of an item",
 "F204": "Only the item Forecasting aggregate creates it; the types still creating it elsewhere are exactly the named list, a newcomer or a stale entry fails and is named, and the aggregate itself creates it",
 "F205": "The forecast of an item is composed in one Forecasting place, and any other type that starts composing it is named by the rule",
@@ -2825,8 +2966,25 @@
 "F212": "Every answer is unchanged: the existing Feature forecast unit tests keep passing with assertions untouched while the logic moves to ItemForecast",
 "F213": "Readers get the same forecast rows, likelihoods and dates as before",
 "F214": "A moved rule returning a different answer for a case no existing Feature test covers would pass; the ItemForecastTest cases moved with the logic are the craft to carry",
+"F215": "The transitional Feature -> ItemForecast edge is one exact type pair in two allowance lists and never grows; no list is loosened for any other type, and S5 removes the entries and its ratchet then passes with empty lists.",
+"F216": "Exact-type entry for the transitional Feature to ItemForecast edge, never a namespace; reverted probe shows an unlisted offender still caught",
+"F217": "Owner of the Models-versus-core rule; gains an optional exact-type allowance rather than a second rule",
+"F218": "Passes the one allowed edge to the existing rule",
+"F219": "Existing inbound list for the Forecasting domain; one exact entry added",
 "F22": "Deviation from the design record's rows A3/A4: the reader ratchet ReadersAskForTheForecastOfAnItemArchUnitTest is created in S3 with its list holding the non-API readers still open, and S4 shrinks that list to empty as a declared target; S4's own oracle is the relational round test. The S2 ratchet list shrink to [ItemForecastStore] is a declared target of S5. Each list shrinks in the slice that earns it and is never loosened; the host re-approves those two oracle files when the shrinking slice starts.",
+"F220": "Existing catalogue row for AggregatedWhenForecast gets the blocker the compiled code measures",
+"F221": "Optional exact-type allowance list, default empty; other callers and the fixture rule tests unchanged.",
+"F222": "Passes the single transitional edge.",
+"F223": "Inbound list gains Feature until S5.",
+"F224": "AggregatedWhenForecast row claims the Shared blocker as measured.",
+"F225": "Remove the transitional Feature to ItemForecast entries and the catalogue blocker that only that edge caused, when Feature's delegates go",
+"F226": "Run the IL rule over the production assembly (Feature members, forecast row navigations); on relational SQLite with the EF command log, load a Feature on the refresh path (FeatureWithReferenceId) and load a Portfolio by id, then ask the reader port; load an item in a refresh context, replace its forecasts in a second context through the store, remove the item in the first and save; delete a Feature; run NoPendingModelChangesTest, the module boundary and kernel rules, and the KPI 13 after-run on the restored dev database",
+"F227": "Feature names no forecast type and WhenForecast and StartForecast hold no Feature or Team navigation (lists empty, compared both ways); the transitional Feature to ItemForecast entries are gone from the kernel, Forecasting-domain and catalogue rules and those rules pass; the two loads issue no SELECT on the forecast tables while the port read does; the refresh save raises no DbUpdateConcurrencyException and the item's forecast and histogram rows are gone; deleting a Feature removes its forecast and histogram rows; no pending model change or one empty expand-only migration; the second ratchet list is [ItemForecastStore]; KPI 13 after-numbers recorded",
+"F228": "A remaining navigation or forecast type named by Feature is reported with its offender; a transitional entry left in an allowance list makes the rule fail on a stale entry; an include left in a repository shows a forecast SELECT on the two loads or a refresh conflict; a cascade lost shows orphan rows",
+"F229": "Same owner as S1; entries removed",
 "F23": "Behaviour-free: forecast results byte-identical, API routes, DTO shapes, responses, E2E unchanged; FKs and cascades unchanged (deleting a Feature deletes its forecasts; Team delete still cascades start rows and nulls when-rows); events PortfolioForecastsUpdated then ForecastRoundFinished after the commit in the same order; DeliveryMetricSnapshot and the four Flow metrics snapshots keep their values and gain no reference; any schema change only through Create-Migration.ps1, expand-only; no ratchet list is loosened.",
+"F230": "Transitional entries removed; lists back to their earlier content",
+"F231": "Delegate seam (S1 to S5): Feature's forecast delegates to ItemForecast are a TEMPORARY transitional edge Feature -> Modules.Forecasting.Domain.ItemForecast, named by exact type (never a namespace). It is allowed by exact-type entries only: KernelRules.ModelsDoNotDependOnServices gains an optional exact-type allowance list holding that one edge; the Forecasting domain inbound list (OutsideTypesReachingTheDomain) gains Lighthouse.Backend.Models.Feature; the KernelCatalogue row Forecast.AggregatedWhenForecast gains the Shared blocker that the measured model demands. Each change is proven by a reverted probe: an unlisted made-up offender is still caught. S5 deletes both edge entries when Feature's delegates go. Rejected: a second copy of the logic on Feature until S5 (duplicated knowledge); placing ItemForecast where Models may reference it (contradicts the aggregate living in Forecasting).",
 "F24": "A Feature reached through the Portfolio or Delivery include carries no start rows today, so WhenWorkBegins answers NotKnown there; ForecastParts.Completion keeps that. Input bounds: item ids are the stored Feature ids (no bound beyond int); an empty id collection returns an empty result.",
 "F25": "Ratchets are IL architecture tests in Lighthouse.Backend.Tests/Architecture with inline lists compared both ways (assert by the rule's failure naming the offender; a made-up offender per list position in a fixture namespace); each ratchet lands in the slice where its list shrinks. Tests follow the test-writing skill: backend scenarios drive the application-service port; port shape tests run on relational SQLite, Postgres parity under Integration/Containers; no nWave scenario tags. Default budgets apply; no derogation.",
 "F26": "Owns the item's own state and CanBeForecast; loses its forecast members and navigations in S5; delegates to ItemForecast in S1 to S4.",
