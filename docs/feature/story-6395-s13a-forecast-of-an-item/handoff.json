@@ -1,10 +1,10 @@
 {
 "counters": {
-"B": 1,
+"B": 2,
 "C": 1,
 "D": 9,
 "E": 6,
-"F": 192,
+"F": 202,
 "K": 3,
 "L": 4,
 "P": 3,
@@ -145,8 +145,8 @@
 "failures": [
 {
 "condition": "F42",
-"id": "B1",
-"observation": "F43",
+"id": "B2",
+"observation": "F193",
 "outcome": "Refusal"
 }
 ]
@@ -757,13 +757,13 @@
 ]
 },
 "public_oracle": {
-"expected": "F139",
-"falsifier": "F140",
+"expected": "F195",
+"falsifier": "F196",
 "promises": [
 "P1",
 "P2"
 ],
-"stimulus": "F138"
+"stimulus": "F194"
 },
 "records": {
 "architectural_tests": [
@@ -1138,13 +1138,13 @@
 ]
 },
 "public_oracle": {
-"expected": "F151",
-"falsifier": "F152",
+"expected": "F198",
+"falsifier": "F199",
 "promises": [
 "P1",
 "P2"
 ],
-"stimulus": "F150"
+"stimulus": "F197"
 },
 "records": {
 "architectural_tests": [
@@ -1528,14 +1528,14 @@
 "S5": {
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ItemsHoldNoForecastArchUnitTest.cs",
 "public_oracle": {
-"expected": "F167",
-"falsifier": "F168",
+"expected": "F201",
+"falsifier": "F202",
 "promises": [
 "P1",
 "P2",
 "P3"
 ],
-"stimulus": "F166"
+"stimulus": "F200"
 },
 "records": {
 "architectural_tests": [
@@ -2696,10 +2696,7 @@
 "F135": "Ask the forecast port once per request, or take the ItemForecast as an argument",
 "F136": "Type split out of its multi-type file before the edit",
 "F137": "Arrange only: pass the ItemForecast",
-"F138": "Run the IL rule over the production assembly for types that use Feature's forecast members, and call the feature, feature list, delivery and metrics endpoints through the existing API tests",
-"F139": "No type in the API namespace uses Feature's forecast members; the inline list holds the non-API readers still open (about 8 files, S4), compared both ways with a made-up offender per position; every API response is byte-identical to before and each request asks the port once with all ids",
 "F14": "Paradigm object_oriented. ItemForecast (Modules/Forecasting/Domain) is the aggregate root keyed by item id; it owns the item's completion rows (WhenForecast), start rows (StartForecast) and their IndividualSimulationResult histogram rows, and the rules over them: Completion (built with AggregatedWhenForecast), WhenWorkBegins, StartForecastFor, CompletionForecastFor, HasForecastRowFor, LikelihoodFor, Replace, LeafUnitsWithoutForecast(work). ItemForecast.None(itemId) answers exactly what empty lists answer today. CanBeForecast stays on Feature (reads only the item's own state). Row entity files stay in Models/Forecast; moving them is out of scope.",
-"F140": "A controller or DTO that still reads feature.Forecast is named by the rule; a changed response value fails the existing unmodified API tests; a per-feature port call shows as N queries",
 "F141": "L4 split-now, as a separate commit before the behaviour change: FeatureListDto.cs holds FeatureListDto, FeatureListParentDto, FeatureListActiveWorkDto and FeatureListRowDto (not variants of one sum type), so FeatureListParentDto, FeatureListActiveWorkDto and FeatureListRowDto each move to a file named after the type; DeliveryWithLikelihoodDto.cs holds DeliveryWithLikelihoodDto and FeatureLikelihoodDto, so FeatureLikelihoodDto moves to its own file. FeatureDto.cs, FeatureListRows.cs, FeatureForecastWindow.cs, the seven controllers and Feature.cs each hold one type: not applicable, nothing moves. Follow-up: constructor arguments change in the edit commit",
 "F142": "DTO type names, namespaces, JSON shape and values unchanged; no ILogger category involved",
 "F143": "Take forecasts from the port; response unchanged.",
@@ -2710,9 +2707,6 @@
 "F148": "Shrink the reader ratchet list to empty; never loosened",
 "F149": "Moves with ConfirmForecastsAsOf to call the store; assertions untouched",
 "F15": "Read port IItemForecastReader (Modules/Forecasting/Contracts): ForecastsOf(IReadOnlyCollection<int> itemIds, ForecastParts parts) returns one ItemForecast per asked id, one batched query per call. ForecastParts is a closed choice naming today's five include shapes: CompletionAndStarts, CompletionAndItemStart (start rows with TeamId null only), Completion (start stays NotKnown), CompletionAndStartsWithoutHistograms, CompletionWithoutHistograms. Each choice returns exactly the rows the old include returned.",
-"F150": "On relational SQLite, run a forecast round through ForecastUpdater for a Portfolio while a refresh context removes one of its items; confirm forecasts through the store; read DeliveryMetricSnapshot and Flow metrics snapshot rows seeded before the round",
-"F151": "Rows are written through IItemForecastStore with one SaveChanges after TryMarkRunning; PortfolioForecastsUpdated then ForecastRoundFinished fire after the commit in that order; the refresh raises no DbUpdateConcurrencyException on replaced rows and removed items leave no forecast or histogram rows; ConfirmForecastsAsOf on the store gives the rows it gave on the repository; seeded snapshot values read back unchanged",
-"F152": "A round that saves per item, fires an event before the commit or in another order, an orphan row after deletion, a refresh conflict, or a changed snapshot value",
 "F153": "L4 split-now plus move, as separate commits before the behaviour change: DeliveryCompletionForecast.cs holds DeliveryForecastRow and DeliveryCompletionForecast (not sum-type variants), so DeliveryForecastRow moves to its own file; DeliveryMetricValuesProjector.cs holds DeliveryMetricValues and DeliveryMetricValuesProjector, so DeliveryMetricValues moves to its own file; ConfirmForecastsAsOf moves from FeatureRepository to ItemForecastStore (refactor(forecasting) move commit, then the edit commit changes its callers). The other touched production files hold one type: not applicable. Follow-up: the Delivery readers take forecasts as an argument",
 "F154": "Type names, namespaces, bulk-update statement and its results unchanged",
 "F155": "Already saves the round; keeps its place and transaction and writes through the store.",
@@ -2727,9 +2721,6 @@
 "F163": "Section 4: forecast of an item aggregate and port",
 "F164": "Glossary term forecast of an item; Forecasting aggregate",
 "F165": "Arrange only: seed forecasts through the store helper; assertions and expected values unchanged",
-"F166": "Run the IL rule over the production assembly (Feature members, forecast row navigations); on relational SQLite with the EF command log, load a Feature on the refresh path (FeatureWithReferenceId) and load a Portfolio by id, then ask the reader port; delete a Feature; run NoPendingModelChangesTest and the KPI 13 after-run on the restored dev database",
-"F167": "Feature names no forecast type and WhenForecast and StartForecast hold no Feature or Team navigation (lists empty, compared both ways); the two loads issue no SELECT on the forecast tables while the port read does; deleting a Feature removes its forecast and histogram rows; no pending model change or one empty expand-only migration; the second ratchet list is [ItemForecastStore]; KPI 13 after-numbers recorded",
-"F168": "A remaining navigation or forecast type named by Feature is reported with its offender; an include left in a repository shows a forecast SELECT on the two loads; a cascade lost shows orphan rows",
 "F169": "The same mapping block keeps the FK, column and delete behaviour; it re-maps navigation-less.",
 "F17": "Cross-layer algebra. Domain: ItemForecast states = None | rows present; operations Replace, Completion, WhenWorkBegins, LikelihoodFor, LeafUnitsWithoutForecast; observations = the same values Feature answers today. Application/ports: ForecastsOf returns an ItemForecast for every asked id (never null, never missing); the store save commits all rows of the round or none. Adapter: EF query shape per ForecastParts; rows keep FeatureId/TeamId columns, FKs and cascades unchanged, no navigations to Feature or Team. Infrastructure: a round for an item the refresh removed mid-round is refused by the FK; the item's forecast is not written and the next round skips it.",
 "F170": "Existing architecture document; section 4 updated.",
@@ -2757,8 +2748,18 @@
 "F190": "Once navigations are gone, a cascade can silently vanish and tests that only read forecasts do not notice; snapshot equality needs data saved before the change.",
 "F191": "Opening a Feature on the refresh path, and opening a Portfolio, loads no forecast rows; a screen or API call that needs forecasts still gets them by asking the forecast reader.",
 "F192": "Absence of a load is hard to observe from outside; the oracle may see only that results are right, not that forecast rows stayed unread, and may miss a reader that now gets empty forecasts.",
+"F193": "The FK refuses the round's single SaveChanges, so nothing of that round is written; the item is gone for the next round, which skips it",
+"F194": "Run the IL rule over the production assembly for types that use Feature's forecast members, and call the feature, feature list, delivery and metrics endpoints through the existing API and DTO tests",
+"F195": "No type in the API namespace uses Feature's forecast members; the inline list holds the non-API readers still open (S4), compared both ways with a made-up offender per position; the API readers ask the forecast port; every API response is byte-identical to before. Batching stays with the S2 port shape tests and the port's batched signature",
+"F196": "A controller or DTO that still reads Feature's forecast members is named by the rule; a changed response value fails the existing unmodified API and DTO tests",
+"F197": "On relational SQLite, run a forecast round through ForecastUpdater for a Portfolio and confirm forecasts through the store; read DeliveryMetricSnapshot and Flow metrics snapshot rows seeded before the round",
+"F198": "Rows are written through IItemForecastStore with one SaveChanges after TryMarkRunning; PortfolioForecastsUpdated then ForecastRoundFinished fire after the commit in that order; ConfirmForecastsAsOf on the store gives the rows it gave on the repository; seeded snapshot values read back unchanged",
+"F199": "A round that saves per item, fires an event before the commit or in another order, a ConfirmForecastsAsOf result that differs, or a changed snapshot value",
 "F2": "Loading a Feature on the refresh path no longer drags its forecast rows in, and the forecast round owns its rows alone, so refresh and forecast round stop sharing a conflict surface and the seam for referring to items by id exists.",
 "F20": "Schema: expected none. NoPendingModelChangesTest decides in slice S5: no pending change means no migration; otherwise one empty-Up/Down migration through Create-Migration.ps1 (expand-only). InMemory cascades only tracked rows, so a test relying on the database cascade runs on relational SQLite. Test arrange edits seed forecasts through one builder helper keyed by item id; assertions and expected values never change.",
+"F200": "Run the IL rule over the production assembly (Feature members, forecast row navigations); on relational SQLite with the EF command log, load a Feature on the refresh path (FeatureWithReferenceId) and load a Portfolio by id, then ask the reader port; load an item in a refresh context, replace its forecasts in a second context through the store, remove the item in the first and save; delete a Feature; run NoPendingModelChangesTest and the KPI 13 after-run on the restored dev database",
+"F201": "Feature names no forecast type and WhenForecast and StartForecast hold no Feature or Team navigation (lists empty, compared both ways); the two loads issue no SELECT on the forecast tables while the port read does; the refresh save raises no DbUpdateConcurrencyException and the item's forecast and histogram rows are gone; deleting a Feature removes its forecast and histogram rows; no pending model change or one empty expand-only migration; the second ratchet list is [ItemForecastStore]; KPI 13 after-numbers recorded",
+"F202": "A remaining navigation or forecast type named by Feature is reported with its offender; an include left in a repository shows a forecast SELECT on the two loads or a refresh conflict; a cascade lost shows orphan rows",
 "F21": "Claim-to-checker. C1 (NoRefreshConflict) and C2 (NoOrphanRows): Quint model docs/feature/story-6395-s13-aggregate-boundaries-in-persistence/design/refresh-forecast-writes.qnt, run by this design (quint verify NoError; mutant NAV_LOADED=true violates), DESIGN Pass, runtime DesignedNotBuilt; refinement by executable projections in the default suite on relational SQLite. C3 (reads byte-identical per ForecastParts): no model (no shared state, protocol or concurrency; the risk is EF query translation), checked by the S2 shape tests on the real provider. C4 (snapshot values unchanged): no model (no new snapshot writer), checked by a read-back test. TLA+ and Agda: not needed, no temporal or proof claim. Liveness: not applicable, no retry or scheduling step changes.",
 "F22": "Deviation from the design record's rows A3/A4: the reader ratchet ReadersAskForTheForecastOfAnItemArchUnitTest is created in S3 with its list holding the non-API readers still open, and S4 shrinks that list to empty as a declared target; S4's own oracle is the relational round test. The S2 ratchet list shrink to [ItemForecastStore] is a declared target of S5. Each list shrinks in the slice that earns it and is never loosened; the host re-approves those two oracle files when the shrinking slice starts.",
 "F23": "Behaviour-free: forecast results byte-identical, API routes, DTO shapes, responses, E2E unchanged; FKs and cascades unchanged (deleting a Feature deletes its forecasts; Team delete still cascades start rows and nulls when-rows); events PortfolioForecastsUpdated then ForecastRoundFinished after the commit in the same order; DeliveryMetricSnapshot and the four Flow metrics snapshots keep their values and gain no reference; any schema change only through Create-Migration.ps1, expand-only; no ratchet list is loosened.",
@@ -2783,7 +2784,6 @@
 "F40": "IItemForecastStore (Forecasting Application)",
 "F41": "Controllers, Promises and Work Items readers -> Forecasting Contracts; ForecastService -> IItemForecastStore -> ItemForecastStore -> LighthouseAppContext rows; Feature names no forecast type; ItemForecast depends only on the Forecasting domain and the row types.",
 "F42": "Forecast round saves for an item the refresh removed",
-"F43": "FK refuses that row; the other items are saved and the item is skipped next round",
 "F44": "ForecastsOf(ids, parts) as seen by a caller: per id, the completion rows, start rows and histograms for the chosen part",
 "F45": "How the rows were fetched (query count, split query), and rows of parts the choice does not load.",
 "F46": "Two ItemForecasts are equal when, for the item and every leaf unit id, Completion, start rows, WhenWorkBegins and LikelihoodFor give the same values; identity of row objects is not compared.",

@@ -348,7 +348,7 @@ Controllers, Promises and Work Items readers -> Forecasting Contracts; ForecastS
 
 #### Failures
 
-##### B1
+##### B2
 
 ```text
 Forecast round saves for an item the refresh removed
@@ -357,7 +357,7 @@ Forecast round saves for an item the refresh removed
 Refusal
 
 ```text
-FK refuses that row; the other items are saved and the item is skipped next round
+The FK refuses the round's single SaveChanges, so nothing of that round is written; the item is gone for the next round, which skips it
 ```
 
 ### Observations
@@ -1646,15 +1646,15 @@ None.
 #### Public oracle
 
 ```text
-Run the IL rule over the production assembly for types that use Feature's forecast members, and call the feature, feature list, delivery and metrics endpoints through the existing API tests
+Run the IL rule over the production assembly for types that use Feature's forecast members, and call the feature, feature list, delivery and metrics endpoints through the existing API and DTO tests
 ```
 
 ```text
-No type in the API namespace uses Feature's forecast members; the inline list holds the non-API readers still open (about 8 files, S4), compared both ways with a made-up offender per position; every API response is byte-identical to before and each request asks the port once with all ids
+No type in the API namespace uses Feature's forecast members; the inline list holds the non-API readers still open (S4), compared both ways with a made-up offender per position; the API readers ask the forecast port; every API response is byte-identical to before. Batching stays with the S2 port shape tests and the port's batched signature
 ```
 
 ```text
-A controller or DTO that still reads feature.Forecast is named by the rule; a changed response value fails the existing unmodified API tests; a per-feature port call shows as N queries
+A controller or DTO that still reads Feature's forecast members is named by the rule; a changed response value fails the existing unmodified API and DTO tests
 ```
 
 ##### Promises
@@ -2358,15 +2358,15 @@ None.
 #### Public oracle
 
 ```text
-On relational SQLite, run a forecast round through ForecastUpdater for a Portfolio while a refresh context removes one of its items; confirm forecasts through the store; read DeliveryMetricSnapshot and Flow metrics snapshot rows seeded before the round
+On relational SQLite, run a forecast round through ForecastUpdater for a Portfolio and confirm forecasts through the store; read DeliveryMetricSnapshot and Flow metrics snapshot rows seeded before the round
 ```
 
 ```text
-Rows are written through IItemForecastStore with one SaveChanges after TryMarkRunning; PortfolioForecastsUpdated then ForecastRoundFinished fire after the commit in that order; the refresh raises no DbUpdateConcurrencyException on replaced rows and removed items leave no forecast or histogram rows; ConfirmForecastsAsOf on the store gives the rows it gave on the repository; seeded snapshot values read back unchanged
+Rows are written through IItemForecastStore with one SaveChanges after TryMarkRunning; PortfolioForecastsUpdated then ForecastRoundFinished fire after the commit in that order; ConfirmForecastsAsOf on the store gives the rows it gave on the repository; seeded snapshot values read back unchanged
 ```
 
 ```text
-A round that saves per item, fires an event before the commit or in another order, an orphan row after deletion, a refresh conflict, or a changed snapshot value
+A round that saves per item, fires an event before the commit or in another order, a ConfirmForecastsAsOf result that differs, or a changed snapshot value
 ```
 
 ##### Promises
@@ -3409,15 +3409,15 @@ None.
 #### Public oracle
 
 ```text
-Run the IL rule over the production assembly (Feature members, forecast row navigations); on relational SQLite with the EF command log, load a Feature on the refresh path (FeatureWithReferenceId) and load a Portfolio by id, then ask the reader port; delete a Feature; run NoPendingModelChangesTest and the KPI 13 after-run on the restored dev database
+Run the IL rule over the production assembly (Feature members, forecast row navigations); on relational SQLite with the EF command log, load a Feature on the refresh path (FeatureWithReferenceId) and load a Portfolio by id, then ask the reader port; load an item in a refresh context, replace its forecasts in a second context through the store, remove the item in the first and save; delete a Feature; run NoPendingModelChangesTest and the KPI 13 after-run on the restored dev database
 ```
 
 ```text
-Feature names no forecast type and WhenForecast and StartForecast hold no Feature or Team navigation (lists empty, compared both ways); the two loads issue no SELECT on the forecast tables while the port read does; deleting a Feature removes its forecast and histogram rows; no pending model change or one empty expand-only migration; the second ratchet list is [ItemForecastStore]; KPI 13 after-numbers recorded
+Feature names no forecast type and WhenForecast and StartForecast hold no Feature or Team navigation (lists empty, compared both ways); the two loads issue no SELECT on the forecast tables while the port read does; the refresh save raises no DbUpdateConcurrencyException and the item's forecast and histogram rows are gone; deleting a Feature removes its forecast and histogram rows; no pending model change or one empty expand-only migration; the second ratchet list is [ItemForecastStore]; KPI 13 after-numbers recorded
 ```
 
 ```text
-A remaining navigation or forecast type named by Feature is reported with its offender; an include left in a repository shows a forecast SELECT on the two loads; a cascade lost shows orphan rows
+A remaining navigation or forecast type named by Feature is reported with its offender; an include left in a repository shows a forecast SELECT on the two loads or a refresh conflict; a cascade lost shows orphan rows
 ```
 
 ##### Promises
