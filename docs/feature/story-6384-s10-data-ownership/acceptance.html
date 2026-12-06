@@ -160,6 +160,118 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Every table of the EF model (the 45 DbSet tables, the 8 entity tables without a DbSet and the 2 join tables) has exactly one named owner context in the code catalogue. The ownership completeness test passes today and, when a mapped table has no owner or an owner entry has no mapped table, fails naming the entity (observable through architecture-rules on the ownership class).
+</code></pre>
+
+<pre><code>A passing completeness test does not show the chosen owner of each table is the right one, nor that the 45+8+2 counts are real; the user cannot see the failure message unless a counter-case is run.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>The cross-context table-write rule passes today and fails naming the writer when code of one context writes a table owned by another. The three inline lists (cross-context writers, Platform-by-design writers, writers not yet in a module) are each compared both ways, so a stale entry or a new writer fails the build, and only shrink (observable through architecture-rules on the write-ownership class).
+</code></pre>
+
+<pre><code>The oracle sees the lists match today&#x27;s code; it does not see that a list was not padded to hide a writer, nor that the failing message names the writer.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>The navigation rule passes today and fails naming the offender as Type.Navigation when an entity navigates into an entity of another context. Today&#x27;s offenders sit in an inline baseline compared both ways that only shrinks, and a navigation hidden from the model is still counted (observable through architecture-rules on the navigation-ownership class).
+</code></pre>
+
+<pre><code>The oracle sees today&#x27;s baseline equals today&#x27;s navigations; it does not see that the baseline is complete against the real model, or that a hidden navigation really stays in the rule.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>FeaturePortfolio and DeliveryFeature join tables carry the same table name, column names, keys and delete behaviour as before, now pinned explicitly, and ForecastFingerprint has no navigation to Portfolio and holds only its id (observable through ef-model-unchanged and backend-tests on the join-table pin class).
+</code></pre>
+
+<pre><code>A pin test shows the explicit configuration equals the model, not that it equals what production databases already hold; a renamed column would only show in a migration check on both providers.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>Team exposes no WorkItems navigation, and a team update logs the same item count as before for the same data (observable through architecture-rules on the navigation baseline and backend-tests on the team update class).
+</code></pre>
+
+<pre><code>The logged count is checked for the cases the test builds; the oracle does not see counts for teams with archived, closed or cross-team items unless those are included.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>The EF model is unchanged on both providers (no schema or migration difference, same foreign keys and cascades, a Report still goes when its unit goes), and no API route, DTO shape, response, event, snapshot value, single-store or backup/restore behaviour changes (observable through ef-model-unchanged and backend-tests on the existing API, snapshot and backup classes).
+</code></pre>
+
+<pre><code>The model-unchanged probe sees the EF model, not HTTP responses or backup files; unchanged API, events and snapshots rest on the existing test classes, which may not cover every route.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>

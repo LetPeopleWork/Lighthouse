@@ -2,7 +2,8 @@
 "counters": {
 "C": 2,
 "D": 16,
-"F": 264,
+"E": 6,
+"F": 276,
 "K": 17,
 "L": 3,
 "P": 6,
@@ -1158,6 +1159,58 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F266",
+"promises": [
+"P1"
+],
+"text": "F265"
+},
+{
+"id": "E2",
+"lacuna": "F268",
+"promises": [
+"P2"
+],
+"text": "F267"
+},
+{
+"id": "E3",
+"lacuna": "F270",
+"promises": [
+"P3"
+],
+"text": "F269"
+},
+{
+"id": "E4",
+"lacuna": "F272",
+"promises": [
+"P4"
+],
+"text": "F271"
+},
+{
+"id": "E5",
+"lacuna": "F274",
+"promises": [
+"P5"
+],
+"text": "F273"
+},
+{
+"id": "E6",
+"lacuna": "F276",
+"promises": [
+"P6"
+],
+"text": "F275"
+}
+]
+},
 "facts": {
 "F1": "S10 feature A (Story 6384, Epic 6511): data ownership per context, logical only. Pin both join tables, write the table-ownership catalogue with a completeness test, add the owner-only write rule (b) and the cross-context navigation rule (c) as ratchets that list today's offenders by name, and remove Team.WorkItems. Behaviour-free: no schema change, no API change.",
 "F10": "Feature B rows S10-6..S10-9 (W1 manual rank port, W3 and W2 demo backfill and FeatureWork clean-up, the connection-by-id callers, removing the unit-to-connection navigation) are a separate nwdes feature that runs after S13 feature B, and are not part of this feature.",
@@ -1337,7 +1390,19 @@
 "F262": "Calls only AddWorkItems over ServicePortHarness, which supplies LighthouseAppContext, and runs the real TeamUpdater (:267, :387); the port is registered there, so no edit.",
 "F263": "Builds AddWorkItems over ServicePortHarness, which supplies LighthouseAppContext; gets the port with no edit.",
 "F264": "Calls AddWorkItems; gets the port with no edit.",
+"F265": "Every table of the EF model (the 45 DbSet tables, the 8 entity tables without a DbSet and the 2 join tables) has exactly one named owner context in the code catalogue. The ownership completeness test passes today and, when a mapped table has no owner or an owner entry has no mapped table, fails naming the entity (observable through architecture-rules on the ownership class).",
+"F266": "A passing completeness test does not show the chosen owner of each table is the right one, nor that the 45+8+2 counts are real; the user cannot see the failure message unless a counter-case is run.",
+"F267": "The cross-context table-write rule passes today and fails naming the writer when code of one context writes a table owned by another. The three inline lists (cross-context writers, Platform-by-design writers, writers not yet in a module) are each compared both ways, so a stale entry or a new writer fails the build, and only shrink (observable through architecture-rules on the write-ownership class).",
+"F268": "The oracle sees the lists match today's code; it does not see that a list was not padded to hide a writer, nor that the failing message names the writer.",
+"F269": "The navigation rule passes today and fails naming the offender as Type.Navigation when an entity navigates into an entity of another context. Today's offenders sit in an inline baseline compared both ways that only shrinks, and a navigation hidden from the model is still counted (observable through architecture-rules on the navigation-ownership class).",
 "F27": "The maintainer sees FeaturePortfolio and DeliveryFeature pinned explicitly in the EF mapping with today's table, column, key and delete behaviour, and ForecastFingerprint mapped by Portfolio id with no navigation. NoPendingModelChangesTest is green and unmodified on both providers, which answers the spike's open checks R1 and R2; the answers are recorded in feature-delta.md. Nothing else changes.",
+"F270": "The oracle sees today's baseline equals today's navigations; it does not see that the baseline is complete against the real model, or that a hidden navigation really stays in the rule.",
+"F271": "FeaturePortfolio and DeliveryFeature join tables carry the same table name, column names, keys and delete behaviour as before, now pinned explicitly, and ForecastFingerprint has no navigation to Portfolio and holds only its id (observable through ef-model-unchanged and backend-tests on the join-table pin class).",
+"F272": "A pin test shows the explicit configuration equals the model, not that it equals what production databases already hold; a renamed column would only show in a migration check on both providers.",
+"F273": "Team exposes no WorkItems navigation, and a team update logs the same item count as before for the same data (observable through architecture-rules on the navigation baseline and backend-tests on the team update class).",
+"F274": "The logged count is checked for the cases the test builds; the oracle does not see counts for teams with archived, closed or cross-team items unless those are included.",
+"F275": "The EF model is unchanged on both providers (no schema or migration difference, same foreign keys and cascades, a Report still goes when its unit goes), and no API route, DTO shape, response, event, snapshot value, single-store or backup/restore behaviour changes (observable through ef-model-unchanged and backend-tests on the existing API, snapshot and backup classes).",
+"F276": "The model-unchanged probe sees the EF model, not HTTP responses or backup files; unchanged API, events and snapshots rest on the existing test classes, which may not cover every route.",
 "F28": "Removing Portfolio.Features later cannot rename a join column, the one trap that would force a non-expand-only schema change.",
 "F29": "The maintainer sees a table-ownership catalogue in code (entity, owning context, aggregate) and a completeness test that names an unowned mapped entity, an owner entry with no mapped entity, or a module entity whose namespace disagrees with its owner. The ownership table appears in ARCHITECTURE.md section 8, a new ADR records the rules, and ADR-270 gains one pointer line.",
 "F3": "The Lighthouse maintainer and the CI build can rely on every database table (the 45 DbSets, the 8 entity tables without a DbSet and the 2 join tables) having exactly one named owner context. The catalogue is written in code and a completeness test fails, naming the entity, when a mapped table has no owner or an owner entry has no mapped table.",
