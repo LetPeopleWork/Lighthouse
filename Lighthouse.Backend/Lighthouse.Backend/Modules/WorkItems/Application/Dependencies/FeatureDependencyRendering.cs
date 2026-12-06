@@ -3,6 +3,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Dependencies;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
@@ -15,7 +16,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
     public class FeatureDependencyRendering(
         IFeatureListReader reader,
         IRbacAdministrationService rbacAdministrationService,
-        IDependencyDecision dependencyDecision)
+        IDependencyDecision dependencyDecision,
+        IItemForecastReader itemForecasts)
     {
         /// <summary>
         /// Which Features each of these is waiting on. A reference is only ever an id string the work tracking
@@ -58,7 +60,11 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
 
             var readablePortfolioIds = readable is { } ? readable.ToHashSet() : requestedPortfolioIds.ToHashSet();
 
-            var verdicts = VerdictsBy(dependencyDecision.About(wholeGraph, positions));
+            var forecasts = await itemForecasts
+                .ForecastsOf([.. wholeGraph.Select(feature => feature.Id)], ForecastParts.CompletionWithoutHistograms)
+                .ConfigureAwait(false);
+
+            var verdicts = VerdictsBy(dependencyDecision.About(wholeGraph, forecasts, positions));
 
             return new DependenciesAsRead(blockers, readablePortfolioIds, verdicts);
         }

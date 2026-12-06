@@ -78,7 +78,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             await UpdateRemainingWorkForPortfolio(portfolio);
 
-            dependencyRefreshReporter.ReportOn(portfolio);
+            await dependencyRefreshReporter.ReportOn(portfolio);
 
             portfolio.RefreshUpdateTime(clock.Now.UtcDateTime);
 

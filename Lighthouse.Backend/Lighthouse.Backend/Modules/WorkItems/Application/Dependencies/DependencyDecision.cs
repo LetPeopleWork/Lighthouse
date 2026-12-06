@@ -19,16 +19,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
     {
         public HonouredDependencies About(
             IReadOnlyCollection<Feature> features,
+            IReadOnlyDictionary<int, ItemForecast> forecasts,
             IReadOnlyDictionary<int, int>? placeOfEachFeature = null)
-        {
-            var facts = DependencyFacts.About(features, licenseService.CanUsePremiumFeatures(), placeOfEachFeature);
-
-            return dependencyHonourPolicy.Evaluate(facts);
-        }
-
-        public HonouredDependencies About(
-            IReadOnlyCollection<Feature> features,
-            IReadOnlyDictionary<int, ItemForecast> forecasts)
-            => dependencyHonourPolicy.Evaluate(DependencyFacts.About(features, forecasts, licenseService.CanUsePremiumFeatures()));
+            => dependencyHonourPolicy.Evaluate(DependencyFacts.About(features, forecasts, licenseService.CanUsePremiumFeatures(), placeOfEachFeature));
     }
 }

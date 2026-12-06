@@ -13,17 +13,17 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
     /// </summary>
     public interface IDependencyDecision
     {
+        /// <param name="forecasts">
+        /// The forecasts of the Features, which say whether each can be forecast. A Feature with none handed in
+        /// has nothing forecast.
+        /// </param>
         /// <param name="placeOfEachFeature">
         /// Where each Feature sits, for callers that number them. A caller that does not leaves this out and
         /// nothing is claimed about the order.
         /// </param>
         HonouredDependencies About(
             IReadOnlyCollection<Feature> features,
+            IReadOnlyDictionary<int, ItemForecast> forecasts,
             IReadOnlyDictionary<int, int>? placeOfEachFeature = null);
-
-        /// <summary>The same decision for Features read without their forecast rows, judged on the forecasts handed in.</summary>
-        HonouredDependencies About(
-            IReadOnlyCollection<Feature> features,
-            IReadOnlyDictionary<int, ItemForecast> forecasts);
     }
 }

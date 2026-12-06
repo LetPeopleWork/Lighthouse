@@ -1,4 +1,6 @@
 using System.Security.Claims;
+using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Dependencies;
 using Lighthouse.Backend.Modules.Access.Application;
@@ -31,7 +33,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             readerMock.Setup(reader => reader.WholeGraphWithoutHistograms()).Returns([]);
             rbacMock = new Mock<IRbacAdministrationService>();
             decisionMock = new Mock<IDependencyDecision>();
-            decisionMock.Setup(decision => decision.About(It.IsAny<IReadOnlyCollection<Feature>>(), It.IsAny<IReadOnlyDictionary<int, int>>()))
+            decisionMock.Setup(decision => decision.About(It.IsAny<IReadOnlyCollection<Feature>>(), It.IsAny<IReadOnlyDictionary<int, ItemForecast>>(), It.IsAny<IReadOnlyDictionary<int, int>>()))
                 .Returns(new HonouredDependencies([]));
         }
 
@@ -64,7 +66,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         }
 
         private FeatureDependencyRendering ARendering()
-            => new(readerMock.Object, rbacMock.Object, decisionMock.Object);
+            => new(readerMock.Object, rbacMock.Object, decisionMock.Object, new ForecastsCarriedByTheFeatures());
 
         private static Feature AFeature(string referenceId, int portfolioId)
         {

@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Dependencies;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
 {
@@ -10,11 +11,16 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
     /// </summary>
     public class DependencyRefreshReporter(
         IDependencyDecision dependencyDecision,
+        IItemForecastReader itemForecasts,
         ILogger<DependencyRefreshReporter> logger) : IDependencyRefreshReporter
     {
-        public void ReportOn(Portfolio portfolio)
+        public async Task ReportOn(Portfolio portfolio)
         {
-            var decided = dependencyDecision.About(portfolio.Features);
+            var forecasts = await itemForecasts
+                .ForecastsOf([.. portfolio.Features.Select(feature => feature.Id)], ForecastParts.CompletionWithoutHistograms)
+                .ConfigureAwait(false);
+
+            var decided = dependencyDecision.About(portfolio.Features, forecasts);
 
             ReportTheCircles(portfolio, decided);
             ReportWhatCannotBeForecast(portfolio, decided);

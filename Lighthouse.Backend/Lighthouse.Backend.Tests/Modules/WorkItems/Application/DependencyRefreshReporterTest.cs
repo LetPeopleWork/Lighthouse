@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Microsoft.Extensions.Logging;
@@ -21,11 +22,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         private const string TheTeamsName = "Delivery";
 
         [Test]
-        public void AnUnlicensedInstance_IsToldOnceThatItsDatesIgnoreWhatFeaturesAreWaitingOn()
+        public async Task AnUnlicensedInstance_IsToldOnceThatItsDatesIgnoreWhatFeaturesAreWaitingOn()
         {
             var logger = new Mock<ILogger<DependencyRefreshReporter>>();
 
-            ReportOn(APortfolioWhereOneFeatureWaitsOnAnother(), hasPremiumLicence: false, logger);
+            await ReportOn(APortfolioWhereOneFeatureWaitsOnAnother(), hasPremiumLicence: false, logger);
 
             Assert.That(TheWarnings(logger), Has.Count.EqualTo(1),
                 "An operator reading logs rather than screens has no other way to learn that the dates in " +
@@ -33,11 +34,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         }
 
         [Test]
-        public void TheLineAnUnlicensedInstanceGets_NamesTheTeamsWhoseDatesReadWrong()
+        public async Task TheLineAnUnlicensedInstanceGets_NamesTheTeamsWhoseDatesReadWrong()
         {
             var logger = new Mock<ILogger<DependencyRefreshReporter>>();
 
-            ReportOn(APortfolioWhereOneFeatureWaitsOnAnother(), hasPremiumLicence: false, logger);
+            await ReportOn(APortfolioWhereOneFeatureWaitsOnAnother(), hasPremiumLicence: false, logger);
 
             Assert.That(TheWarnings(logger).Single(), Does.Contain(TheTeamsName),
                 "Knowing that some dates are wrong is not the same as knowing whose.");
@@ -48,11 +49,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         /// support conversations, which is exactly how somebody notices.
         /// </summary>
         [Test]
-        public void TheLineAboutOneFeature_SaysFeatureRatherThanFeatures()
+        public async Task TheLineAboutOneFeature_SaysFeatureRatherThanFeatures()
         {
             var logger = new Mock<ILogger<DependencyRefreshReporter>>();
 
-            ReportOn(APortfolioWhereOneFeatureWaitsOnAnother(), hasPremiumLicence: false, logger);
+            await ReportOn(APortfolioWhereOneFeatureWaitsOnAnother(), hasPremiumLicence: false, logger);
 
             using (Assert.EnterMultipleScope())
             {
@@ -62,11 +63,11 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         }
 
         [Test]
-        public void ALicensedInstance_IsToldNothing()
+        public async Task ALicensedInstance_IsToldNothing()
         {
             var logger = new Mock<ILogger<DependencyRefreshReporter>>();
 
-            ReportOn(APortfolioWhereOneFeatureWaitsOnAnother(), hasPremiumLicence: true, logger);
+            await ReportOn(APortfolioWhereOneFeatureWaitsOnAnother(), hasPremiumLicence: true, logger);
 
             Assert.That(TheWarnings(logger), Is.Empty,
                 "Nothing is being held back, so there is nothing to say and a line saying it would teach an " +
@@ -78,19 +79,19 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         /// them to buy back a thing they turned off on purpose.
         /// </summary>
         [Test]
-        public void APortfolioThatSetItsDependenciesAside_IsToldNothingEitherWayAboutTheLicence()
+        public async Task APortfolioThatSetItsDependenciesAside_IsToldNothingEitherWayAboutTheLicence()
         {
             var logger = new Mock<ILogger<DependencyRefreshReporter>>();
 
             var portfolio = APortfolioWhereOneFeatureWaitsOnAnother();
             portfolio.IgnoreDependencies = true;
 
-            ReportOn(portfolio, hasPremiumLicence: false, logger);
+            await ReportOn(portfolio, hasPremiumLicence: false, logger);
 
             Assert.That(TheWarnings(logger), Is.Empty);
         }
 
-        private static void ReportOn(
+        private static async Task ReportOn(
             Portfolio portfolio, bool hasPremiumLicence, Mock<ILogger<DependencyRefreshReporter>> logger)
         {
             var licenseService = new Mock<ILicenseService>();
@@ -98,9 +99,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var reporter = new DependencyRefreshReporter(
                 new DependencyDecision(new DependencyHonourPolicy(), licenseService.Object),
+                new ForecastsCarriedByTheFeatures([.. portfolio.Features]),
                 logger.Object);
 
-            reporter.ReportOn(portfolio);
+            await reporter.ReportOn(portfolio);
         }
 
         private static Portfolio APortfolioWhereOneFeatureWaitsOnAnother()

@@ -66,7 +66,7 @@ namespace Lighthouse.Backend.API
             this.featureOrderingPolicyProvider = featureOrderingPolicyProvider;
             this.clock = clock;
             this.itemForecasts = itemForecasts;
-            dependencyRendering = new FeatureDependencyRendering(featureRepository, rbacAdministrationService, dependencyDecision);
+            dependencyRendering = new FeatureDependencyRendering(featureRepository, rbacAdministrationService, dependencyDecision, itemForecasts);
         }
 
         /// <summary>

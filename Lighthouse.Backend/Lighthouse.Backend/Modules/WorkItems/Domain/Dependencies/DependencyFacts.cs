@@ -10,43 +10,31 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies
     /// </summary>
     public static class DependencyFacts
     {
-        /// <param name="placeOfEachFeature">
-        /// Where each Feature sits, for callers that number them. A caller that does not leaves this out
-        /// and nothing is claimed about the order - which is not the same as claiming things are in it.
-        /// </param>
+        /// <summary>
+        /// Whether each Feature can be forecast is read off the forecast handed in, and a Feature with none handed
+        /// in has nothing forecast.
+        /// </summary>
         /// <param name="hasPremiumLicence">
         /// Whether this instance is licensed for the paid behaviour a dependency has. It is an argument
         /// rather than something read here so that exactly one component in the product reads the licence
         /// and everything else is told the same answer.
         /// </param>
-        public static DependencyHonourInput About(
-            IReadOnlyCollection<Feature> features,
-            bool hasPremiumLicence,
-            IReadOnlyDictionary<int, int>? placeOfEachFeature = null)
-            => About(features, hasPremiumLicence, placeOfEachFeature, feature => feature.CanBeForecast);
-
-        /// <summary>
-        /// The same facts for Features read without their forecast rows: whether each can be forecast is read
-        /// off the forecast handed in, and a Feature with none handed in has nothing forecast.
-        /// </summary>
+        /// <param name="placeOfEachFeature">
+        /// Where each Feature sits, for callers that number them. A caller that does not leaves this out
+        /// and nothing is claimed about the order - which is not the same as claiming things are in it.
+        /// </param>
         public static DependencyHonourInput About(
             IReadOnlyCollection<Feature> features,
             IReadOnlyDictionary<int, ItemForecast> forecasts,
-            bool hasPremiumLicence)
-            => About(features, hasPremiumLicence, null, feature => ItemForecast.Of(forecasts, feature.Id).CanBeForecast(feature.FeatureWork));
-
-        private static DependencyHonourInput About(
-            IReadOnlyCollection<Feature> features,
             bool hasPremiumLicence,
-            IReadOnlyDictionary<int, int>? placeOfEachFeature,
-            Func<Feature, bool> canBeForecast)
+            IReadOnlyDictionary<int, int>? placeOfEachFeature = null)
         {
             var facts = features
                 .Select(feature => new FeatureDependencyFacts(
                     feature.ReferenceId,
                     feature.Portfolios.Select(portfolio => portfolio.Id).ToList(),
                     PlaceOf(feature, placeOfEachFeature),
-                    canBeForecast(feature),
+                    ItemForecast.Of(forecasts, feature.Id).CanBeForecast(feature.FeatureWork),
                     feature.DependsOnReferences.Select(reference => reference.ReferenceId).ToList()))
                 .ToList();
 

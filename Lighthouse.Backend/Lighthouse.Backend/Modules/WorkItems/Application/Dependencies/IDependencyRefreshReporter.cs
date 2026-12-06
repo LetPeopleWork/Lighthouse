@@ -9,6 +9,6 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Dependencies
     /// </summary>
     public interface IDependencyRefreshReporter
     {
-        void ReportOn(Portfolio portfolio);
+        Task ReportOn(Portfolio portfolio);
     }
 }
