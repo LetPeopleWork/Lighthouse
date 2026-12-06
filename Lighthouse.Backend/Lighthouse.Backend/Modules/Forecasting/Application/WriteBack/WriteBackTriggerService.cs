@@ -216,7 +216,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
 
             foreach (var feature in features)
             {
-                var value = ResolveFeatureValue(mapping, feature, forecasts.GetValueOrDefault(feature.Id) ?? ItemForecast.None(feature.Id));
+                var value = ResolveFeatureValue(mapping, feature, ItemForecast.Of(forecasts, feature.Id));
                 if (value != null)
                 {
                     resolved.Add(new WriteBackFieldUpdate
