@@ -1126,6 +1126,7 @@ ownership is logical only (no database per module).
 - **Ownership is logical.** One database stays; foreign keys and cascading deletes stay (a database per module was
   rejected, see Alternatives). The data-ownership Story (S10) enforces owner-only writes; S13 pilots the extension
   table with the Forecast.
+  The per-table form of the Owns column, with each table's owner and aggregate, is the table "Who owns each table" in ARCHITECTURE.md section 8, kept true by a completeness test (ADR-292).
 
 ## Answers to the brief's open questions
 

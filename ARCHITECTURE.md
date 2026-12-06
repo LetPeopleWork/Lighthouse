@@ -6,7 +6,7 @@
 > - [ADR-027](docs/product/architecture/adr-027-target-architecture-modular-monolith-domain-events-cqrs-lite.md) — the accepted target-architecture decision this overview realises (D1–D8 + concurrency).
 > - [`brief.md`](docs/product/architecture/brief.md) — the per-feature DESIGN deltas (component decompositions, driving/driven ports per feature). Accreted over time; consult per feature.
 > - [`c4-diagrams.md`](docs/product/architecture/c4-diagrams.md) — C4 Context / Container / Component diagrams.
-> - `adr-001 … adr-291` — point decisions (in that folder). Decisions made since nWave 4 are numbered again from `ADR-001.md` (upper case, `ADR-001 … ADR-004` today), so a lower-case and an upper-case ADR can share a number. The index at the end maps the load-bearing ones, and says which are designed but not built.
+> - `adr-001 … adr-292` — point decisions (in that folder). Decisions made since nWave 4 are numbered again from `ADR-001.md` (upper case, `ADR-001 … ADR-004` today), so a lower-case and an upper-case ADR can share a number. The index at the end maps the load-bearing ones, and says which are designed but not built.
 >
 > **Status.** The dispatcher seam, the enforced module boundaries, optimistic-concurrency tokens, the config-gated cluster substrate (§2), the secret-encryption envelope and key custody (§9), and the embed surface (§11) described below are all **implemented**, not aspirational. Where something is deliberately *not* built, it says so.
 >
@@ -355,6 +355,33 @@ sequenceDiagram
 - `LighthouseAppContext` overrides `SaveChangesAsync` to `PreprocessDataBeforeSave` (encrypt secrets, stamp initial concurrency tokens on `Added`) then `SaveWithRetry` (§7). Which values are encrypted, under which key, and who owns that key is §9.
 - **Stored reports** live in one `Reports` table for every report type: the common columns (exactly one of `TeamId` / `PortfolioId`, held by a check constraint and two cascading foreign keys; template key; name; created instant; shown metric keys; concurrency token) plus the type's own data as JSON text in `TemplatePayloadJson`, with a `PayloadSchemaVersion`. Payload members are only ever added and are all optional, so a member a report predates reads as not captured and members a later version wrote survive a read by an older one; nothing is converted by EF, so the text is kept as written. A new report type adds no column and no table.
 
+### Who owns each table
+
+Every table has one owning context (ADR-292). The authority is the code: `Architecture/DataOwnership/TableOwnership.cs` lists each mapped table with its owner and aggregate, and a completeness test names a table with no owner, a table claimed twice, an entry that names no table, and a module entity whose namespace disagrees with its owner. This table is the human view; when they differ, the code is right and this table is fixed in the same change. Ownership is logical: one database, foreign keys and cascades unchanged.
+
+| Owning context | Tables | Aggregate |
+|---|---|---|
+| Organisation set-up | `Teams`, `Portfolios` | the unit roots |
+| | `AppSettings`, `OptionalFeatures`, `TerminologyEntries` | single-row settings |
+| | `BlackoutPeriods`, `RecurringBlackoutRules` | one root each |
+| | `OrganisationStructures`, `Levels`, `UnitTypeLossNotices`, `UpgradeNoteDismissals` | organisation structure |
+| | `ConnectionMappings`, `ConnectionLevelMappings` | mapping per connection and level |
+| Tracker integration | `WorkTrackingSystemConnections`, its options, `AdditionalFieldDefinitions`, `WriteBackMappingDefinitions` | Connection |
+| | `OAuthCredentials`, `ConnectionHealthVerdicts` | records by connection id |
+| Work Items | `Features`, `WorkItems`, `FeatureWork`, `FeatureDependencyReferences`, join `FeaturePortfolio` | item |
+| | the four state-transition and blocked-transition tables | append-only history by item id |
+| | `RefreshLogs`, `DefaultSizeGuess` | own records |
+| Forecasting | `ForecastBase` (`WhenForecast`, `StartForecast`), `IndividualSimulationResult` | forecast of an item |
+| | `LeafCapacities`, `ForecastFingerprints` | one row per unit |
+| Promises | `Deliveries`, join `DeliveryFeature` | Delivery |
+| | `DeliveryClosureRecords`, `DeliveryNotes`, `DeliveryMetricSnapshots` | records by Delivery id |
+| Flow metrics | the four daily snapshot tables (blocked count, percentiles over time, process behaviour, within SLE) | append-only read models |
+| Access | `UserProfiles`, `UserPermissions`, `ApiKeys`, `ApiKeyPermissions`, `RbacGroupMappings`, `EveryoneSignedInSettings`, `EmbedSessionTokens` | the Access roots |
+| Licensing | `LicenseInformation` | licence |
+| Refinement | `SizingLogEntries` | append-only by unit id |
+| Reports | `Reports`, `ReportNotes` | Report |
+| Platform lane (no context) | `UsageDataConsents` | none |
+
 ---
 
 ## 9. Secret encryption & key custody
@@ -538,6 +565,7 @@ Rejected regardless of scale: microservices, full CQRS / a separate read store, 
 | 288 | Keep REST, and make the OpenAPI document the contract that the frontend's and the clients' types are generated from. *Accepted*; the generation is not built yet (Epic 6713). |
 | 289 | The module boundaries stay in one assembly: the `Contracts` namespaces and the architecture rules are the boundary, and per-context assemblies may come later, with the data following. *Accepted* (Story 6383); amends ADR-027 D5. |
 | 291 | Aggregates and invariants per context: the aggregate catalogue, invariant homes, references by id, named cross-aggregate policies, unit settings as value objects, snapshots store values. S07c's `WorkTrackingOptions` value object is not adopted. *Accepted* (Story 6381); the moves run as follow-ups #6781–#6788, S13 and S10. |
+| 292 | Every table has one owning context, kept by one catalogue and a completeness test; only the owner writes and no entity navigates into another context's entity, each as a ratchet listing today's offenders. Ownership is logical: one database, foreign keys and cascades stay (§8) |
 | ADR-004 | Safe-method answers and static files are compressed at serve time; an answer that must never be compressed says so on its class. *Accepted*; built with Story 6712. |
 | 280 | A system-wide rule is a group mapping on the AllUnits scope, Admin on all is one generic UnitAdmin role, and permissions are resolved by reach in one pure value. *Accepted*; built with Epic 6577 |
 | **279** | **A Team or Portfolio reads its parent from an ordered list of one to five typed sources, stored as one JSON text value and ordered by the one `ParentSourceSelector`. The first that yields a parent wins, and the tracker's own parent is an entry rather than a fallback. The old single-field columns and members stay for one release, written through as a projection. Extends 193 and 241** |

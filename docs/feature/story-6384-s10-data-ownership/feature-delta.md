@@ -182,7 +182,7 @@ Owners below follow S08's aggregates. The writers column is the recount's; only 
 | Reports | `Reports`, `ReportNotes` | Report; note by report id |
 | Platform lane (no context) | `UsageDataConsents` | none; composition-root infrastructure |
 
-45 DbSets, 8 entity tables without a DbSet, 2 joins: every one has exactly one owner. The completeness test enumerates
+45 DbSets, 10 entity tables without a DbSet, 2 joins: every one has exactly one owner. The completeness test enumerates
 the EF model's entity types (its own enumerator, not a name list) and fails both ways: a mapped type with no owner, or
 an owner entry with no mapped type. An entity that already lives in `Modules/<C>/Domain` must have owner C.
 
