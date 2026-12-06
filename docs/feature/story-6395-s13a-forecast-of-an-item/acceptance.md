@@ -795,37 +795,6 @@ Nothing near: a list left with a repository on it after the includes are gone fa
 
 ##### Covers
 
-P1
-
-```text
-Check the built backend for readers that use the forecast members of an item
-```
-
-```text
-No reader uses them; the list is empty, compared both ways
-```
-
-```text
-Every reader asks Forecasting for the forecast of an item
-```
-
-##### Disposition
-
-Tested
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReadersAskForTheForecastOfAnItemArchUnitTest\.cs
-
-ReadersAskForTheForecastOfAnItemArchUnitTest
-
-```text
-A reader that reaches the forecast rows through the context set rather than the item, which the forecast-store rule catches instead
-```
-
-###### Obligations
-
-
-##### Covers
-
 P3
 
 ```text

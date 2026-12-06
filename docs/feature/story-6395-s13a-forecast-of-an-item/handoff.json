@@ -421,23 +421,6 @@
 },
 {
 "covers": [
-"P1"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"T6"
-],
-"still_passes_if": "F455",
-"test": "ReadersAskForTheForecastOfAnItemArchUnitTest",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReadersAskForTheForecastOfAnItemArchUnitTest.cs"
-},
-"expected": "F453",
-"stimulus": "F452",
-"user_result": "F454"
-},
-{
-"covers": [
 "P3"
 ],
 "disposition": {
@@ -4329,12 +4312,6 @@
 "id": "T5",
 "obligation": "F180",
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ItemsHoldNoForecastArchUnitTest.cs"
-},
-{
-"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~ReadersAskForTheForecastOfAnItemArchUnitTest\"",
-"id": "T6",
-"obligation": "F407",
-"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReadersAskForTheForecastOfAnItemArchUnitTest.cs"
 }
 ],
 "impact": [
@@ -7453,7 +7430,6 @@
 "F401": "On relational SQLite, run a forecast round through ForecastUpdater for a Portfolio and confirm forecasts through the store; read DeliveryMetricSnapshot and Flow metrics snapshot rows seeded before the round; run the readers ratchet over the production assembly",
 "F402": "Rows are written through IItemForecastStore with one SaveChanges after TryMarkRunning; PortfolioForecastsUpdated then ForecastRoundFinished fire after the commit in that order; ConfirmForecastsAsOf on the store gives the rows it gave on the repository; seeded snapshot values read back unchanged; the readers ratchet list is [DeliveryRepository, FeatureRepository, PortfolioRepository], compared both ways",
 "F403": "A round that saves per item, fires an event before the commit or in another order, a ConfirmForecastsAsOf result that differs, a changed snapshot value, or a reader outside those three repositories still using Feature's forecast members",
-"F407": "Readers ratchet list is empty once the includes of Feature's forecast navigations are removed; both directions",
 "F408": "Readers ratchet list shrinks to [DeliveryRepository, FeatureRepository, PortfolioRepository], the types that still Include Feature's forecast navigations until S5; no other production type outside the port, ItemForecast and the store uses Feature forecast members; both directions",
 "F41": "Controllers, Promises and Work Items readers -> Forecasting Contracts; ForecastService -> IItemForecastStore -> ItemForecastStore -> LighthouseAppContext rows; Feature names no forecast type; ItemForecast depends only on the Forecasting domain and the row types.",
 "F410": "Wiring only: composes or seeds the forecast store; assertions unchanged",
@@ -7497,10 +7473,6 @@
 "F45": "How the rows were fetched (query count, split query), and rows of parts the choice does not load.",
 "F450": "The forecast rows are read in one place",
 "F451": "Nothing near: a list left with a repository on it after the includes are gone fails as stale, so it passes only when shrunk",
-"F452": "Check the built backend for readers that use the forecast members of an item",
-"F453": "No reader uses them; the list is empty, compared both ways",
-"F454": "Every reader asks Forecasting for the forecast of an item",
-"F455": "A reader that reaches the forecast rows through the context set rather than the item, which the forecast-store rule catches instead",
 "F456": "On a relational database holding two forecast Features, load one Feature by its reference id as the refresh does",
 "F457": "The Feature is loaded and none of its completion, start or histogram rows are read",
 "F458": "Refreshing a Feature does not read its forecast",

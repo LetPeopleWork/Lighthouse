@@ -11114,18 +11114,6 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ItemsHoldNoForeca
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~ItemsHoldNoForecastArchUnitTest"
 ```
 
-###### T6
-
-```text
-Readers ratchet list is empty once the includes of Feature's forecast navigations are removed; both directions
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReadersAskForTheForecastOfAnItemArchUnitTest\.cs
-
-```text
-dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~ReadersAskForTheForecastOfAnItemArchUnitTest"
-```
-
 ##### Contract tests
 
 None.
