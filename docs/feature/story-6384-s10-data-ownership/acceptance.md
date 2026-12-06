@@ -1247,4 +1247,66 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+Probe architecture-rules EveryTableHasOneOwner: 9/9 pass. Includes planted rows naming unowned entity, orphan catalogue entry, double-claimed table, namespace-disagreeing owner; join tables FeaturePortfolio/DeliveryFeature and table-without-set FeatureWork are read.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Probe architecture-rules OnlyTheOwnerWrites: 18/18 pass. Three list comparisons (cross-context, Platform-by-design, not-yet-in-module) each pass both ways; planted writers (Add, ExecuteUpdate, Remove, Attach, repository port) named with writer and table; stale listed writer fails naming it; read/own-write/copy-ctor not named. Ceiling (raw SQL, entity methods) not displayed in output.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+Probe architecture-rules NoNavigationIntoAnother: 10/10 pass. Planted public, hidden (Pallet.HiddenCrate), private field-backed, skip navigations named Type.Navigation; same-context navigation not named; unlisted offender and stale listed entry both fail naming Type.Navigation; real model matches baseline.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+Probe ef-model-unchanged: 'No changes have been made to the model since the last migration' for Sqlite and Postgres. Probe backend-tests JoinTablesArePinned: 6/6 pass: FeaturePortfolio (FeaturesId,PortfoliosId) and DeliveryFeature (DeliveryId,FeaturesId) keep table/columns/key/index/cascade and are explicit; ForecastFingerprint holds no Portfolio navigation and goes with its Portfolio by id.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+Probe backend-tests TeamUpdater: 37/37 pass incl. A_Team_reaches_its_Work_Items_only_from_the_Work_Item_side_of_the_model, and refresh-history item-count tests for skipped refresh and after-data-update (tracked count, not stored). Probe TeamsController: 37/37 pass (existing team API: create, get, RBAC filtering). Counts of archived/closed/cross-team items and exact literal counts not seen in output; backup/restore, snapshot and event classes not probed.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+Probe ef-model-unchanged: 'No changes have been made to the model since the last migration' for Sqlite and Postgres. Probe backend-tests JoinTablesArePinned: 6/6 pass: FeaturePortfolio (FeaturesId,PortfoliosId) and DeliveryFeature (DeliveryId,FeaturesId) keep table/columns/key/index/cascade and are explicit; ForecastFingerprint holds no Portfolio navigation and goes with its Portfolio by id.
+```
+
+```text
+Probe backend-tests TeamUpdater: 37/37 pass incl. A_Team_reaches_its_Work_Items_only_from_the_Work_Item_side_of_the_model, and refresh-history item-count tests for skipped refresh and after-data-update (tracked count, not stored). Probe TeamsController: 37/37 pass (existing team API: create, get, RBAC filtering). Counts of archived/closed/cross-team items and exact literal counts not seen in output; backup/restore, snapshot and event classes not probed.
+```

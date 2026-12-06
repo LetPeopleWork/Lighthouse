@@ -602,7 +602,7 @@
 "C": 2,
 "D": 16,
 "E": 6,
-"F": 433,
+"F": 438,
 "K": 17,
 "L": 3,
 "P": 6,
@@ -1782,6 +1782,45 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F434"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F435"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F436"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F437"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F438"
+],
+"verdict": "met"
+},
+"E6": {
+"observations": [
+"F437",
+"F438"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -2187,6 +2226,11 @@
 "F431": "It is named with its table on the cross-context list",
 "F432": "A write through any repository of another context's table is caught",
 "F433": "A rule that reads only the generic repository and the sets",
+"F434": "Probe architecture-rules EveryTableHasOneOwner: 9/9 pass. Includes planted rows naming unowned entity, orphan catalogue entry, double-claimed table, namespace-disagreeing owner; join tables FeaturePortfolio/DeliveryFeature and table-without-set FeatureWork are read.",
+"F435": "Probe architecture-rules OnlyTheOwnerWrites: 18/18 pass. Three list comparisons (cross-context, Platform-by-design, not-yet-in-module) each pass both ways; planted writers (Add, ExecuteUpdate, Remove, Attach, repository port) named with writer and table; stale listed writer fails naming it; read/own-write/copy-ctor not named. Ceiling (raw SQL, entity methods) not displayed in output.",
+"F436": "Probe architecture-rules NoNavigationIntoAnother: 10/10 pass. Planted public, hidden (Pallet.HiddenCrate), private field-backed, skip navigations named Type.Navigation; same-context navigation not named; unlisted offender and stale listed entry both fail naming Type.Navigation; real model matches baseline.",
+"F437": "Probe ef-model-unchanged: 'No changes have been made to the model since the last migration' for Sqlite and Postgres. Probe backend-tests JoinTablesArePinned: 6/6 pass: FeaturePortfolio (FeaturesId,PortfoliosId) and DeliveryFeature (DeliveryId,FeaturesId) keep table/columns/key/index/cascade and are explicit; ForecastFingerprint holds no Portfolio navigation and goes with its Portfolio by id.",
+"F438": "Probe backend-tests TeamUpdater: 37/37 pass incl. A_Team_reaches_its_Work_Items_only_from_the_Work_Item_side_of_the_model, and refresh-history item-count tests for skipped refresh and after-data-update (tracked count, not stored). Probe TeamsController: 37/37 pass (existing team API: create, get, RBAC filtering). Counts of archived/closed/cross-team items and exact literal counts not seen in output; backup/restore, snapshot and event classes not probed.",
 "F44": "S10-1 pins both join tables with UsingEntity before any skip navigation goes, because EF names join columns after navigations and a rename is not expand-only. Pins use the shared-type Dictionary<string, object> join entity (no join navigations, so rule (c) sees no new pair) with today names from both snapshots: FeaturePortfolio(FeaturesId -> Features.Id cascade, PortfoliosId -> Portfolios.Id cascade, key FeaturesId+PortfoliosId, index PortfoliosId); DeliveryFeature(DeliveryId -> Deliveries.Id cascade, FeaturesId -> Features.Id cascade, key DeliveryId+FeaturesId, index FeaturesId). ForecastFingerprint maps HasOne<Portfolio>().WithOne().HasForeignKey<ForecastFingerprint>(PortfolioId) cascade, with the Portfolio property removed from the entity.",
 "F45": "No formal model. No model for rules (b), (c) and catalogue completeness: they are static facts about compiled IL and EF metadata with no shared mutable state, no multi-step protocol, no concurrency and no crash window; the checker is the architecture test itself. No model for schema equality (R1, R2, R3): EF model differ HasPendingModelChanges, run by NoPendingModelChangesTest on both providers and by start-up Migrate, is the checker; R1-R3 stay INDETERMINATE until S1 runs it. No liveness claim: nothing must eventually happen; every check is a single synchronous evaluation.",
 "F46": "Spike R1-R3 is the S1 check. R1 (navigation-only removal leaves both relational models equal to their snapshots), R2 (UsingEntity pin equals today schema), R3 (start-up Migrate accepts the model): open, owner S1 acceptance designer and crafter, answered by NoPendingModelChangesTest green and unmodified on both providers plus the migration container tests; answers recorded in feature-delta.md. If R1 or R2 fails the Story stops at (a)+(b), keeps rule (c) as a list with no removals and records why (product exit).",
