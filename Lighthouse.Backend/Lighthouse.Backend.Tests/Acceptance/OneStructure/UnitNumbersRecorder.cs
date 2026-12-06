@@ -216,9 +216,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 lines[$"{unit} | total Work Item Age"] = $"{metrics.GetTotalWorkItemAge(portfolio, windowEnd)}";
                 lines[$"{unit} | Work Item Age percentiles"] = Percentiles(metrics.GetWorkItemAgePercentilesForPortfolio(portfolio, windowEnd));
 
+                var forecasts = services.GetRequiredService<IItemForecastReader>()
+                    .ForecastsOf([.. portfolio.Features.Select(feature => feature.Id)], ForecastParts.Completion).GetAwaiter().GetResult();
+
                 foreach (var feature in portfolio.Features)
                 {
-                    lines[$"{unit} | Feature {feature.ReferenceId} When forecast 50/70/85/95"] = string.Join(" ", TheFourPercentiles.Select(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability));
+                    lines[$"{unit} | Feature {feature.ReferenceId} When forecast 50/70/85/95"] = string.Join(" ", TheFourPercentiles.Select(forecasts[feature.Id].Completion().GetProbability));
                 }
             }
 

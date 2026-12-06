@@ -519,8 +519,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
                 using var reading = installation.NewScope();
                 var features = reading.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetAll().Single(candidate => candidate.Name == Checkout).Features;
+                var stored = await reading.ServiceProvider.GetRequiredService<IItemForecastReader>().ForecastsOf([.. features.Select(feature => feature.Id)], ForecastParts.Completion);
                 return string.Join("; ", features.OrderBy(feature => feature.ReferenceId, StringComparer.Ordinal)
-                    .Select(feature => $"{feature.ReferenceId} {string.Join(" ", TheFourPercentiles.Select(percentile => $"{percentile}%: {ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(percentile)} days"))}"));
+                    .Select(feature => $"{feature.ReferenceId} {string.Join(" ", TheFourPercentiles.Select(percentile => $"{percentile}%: {stored[feature.Id].Completion().GetProbability(percentile)} days"))}"));
             });
             return new PortfolioForecast(forecasts, fingerprint);
         }

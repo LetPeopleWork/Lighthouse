@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Data;
+using Microsoft.EntityFrameworkCore;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.Modules.Forecasting;
@@ -263,7 +265,9 @@ namespace Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates
             using var scope = Factory.Services.CreateScope();
             var feature = scope.ServiceProvider.GetRequiredService<IRepository<Feature>>().GetAll()
                 .Single(candidate => candidate.Portfolios.Any(owner => owner.Id == portfolio.Id));
-            var forecast = ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Single();
+            var forecast = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Set<WhenForecast>()
+                .Include(row => row.SimulationResults)
+                .Single(row => row.FeatureId == feature.Id);
 
             var histogram = string.Join(", ", forecast.SimulationResults
                 .OrderBy(day => day.Key)
