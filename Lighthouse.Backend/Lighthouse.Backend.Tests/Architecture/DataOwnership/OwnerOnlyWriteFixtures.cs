@@ -29,7 +29,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
     internal sealed record WriterRoots(Regex ContextNamespace, Regex PlatformNamespace)
     {
         // Built from parts: a whole-string pattern naming the modules root would be read as a rule pattern by the move checks.
-        private static readonly string Root = string.Join(@"\.", "Lighthouse", "Backend");
+        private static string Root => string.Join(@"\.", "Lighthouse", "Backend");
 
         public static WriterRoots OfTheProduct { get; } = new(
             new Regex($@"^{Root}\.Modules\.(?<context>[^.]+)(\.|$)", RegexOptions.None, TimeSpan.FromSeconds(1)),
