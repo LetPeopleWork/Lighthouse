@@ -176,6 +176,13 @@ Two standing principles worth keeping visible here because they're easy to skip 
   than it found it. On the backend, the rows it touches move down to the service port or to unit level, so a line
   comes off `HostUsersStillToMove`. On the frontend, a test moves down a layer the frontend half allows. The skill
   carries the how.
+- **Every test earns its place, and the fast lane comes first.** No test that cannot fail or adds nothing: each new
+  test, or row of one, must be able to fail for a real defect, shown by a deliberate break that makes it fail (then
+  restored) or by the mutant it kills. A row that only repeats what another test or rule already proves is not added,
+  and an existing one found like that is deleted. New tests start no web host and no container (unit, model, IL rule,
+  or the in-process SQLite harness); the long-term goal is to move as much as possible into the fast lane and retire
+  the integration tests. Put this in every DELIVER dispatch's `--root-context`, and have every reviewer name any test
+  that cannot fail or adds nothing, and any touched host test that could have moved down.
 - **DESIGN ends with an architecture summary for the maintainer.** When a DESIGN wave finishes (in AFK
   mode too, as part of the wave-done update), post a short, high-level summary in chat, so the maintainer
   can learn from it and keep up:
