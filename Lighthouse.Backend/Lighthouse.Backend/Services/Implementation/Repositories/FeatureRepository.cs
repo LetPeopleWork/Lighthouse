@@ -58,34 +58,10 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                     StringComparer.Ordinal));
 
         public IReadOnlyList<Feature> WholeGraphWithoutHistograms()
-        {
-            // Split queries are configured globally for every relational provider (DatabaseConfigurator), so S8733's Cartesian explosion cannot occur.
-#pragma warning disable S8733
-            var features = Context.Features
-                .AsNoTrackingWithIdentityResolution()
-                .Include(f => f.Portfolios)
-                .Include(f => f.FeatureWork).ThenInclude(rw => rw.Team)
-                .Include(f => f.DependsOnReferences)
-                .ToList();
-#pragma warning restore S8733
-
-            return featureOrdering.Order(features).ToList();
-        }
+            => UntrackedListRead(GetFeatures());
 
         public IReadOnlyList<Feature> FeaturesWorkedOnBy(IReadOnlyCollection<int> teamIds)
-        {
-            // Split queries are configured globally for every relational provider (DatabaseConfigurator), so S8733's Cartesian explosion cannot occur.
-#pragma warning disable S8733
-            var features = Context.Features
-                .Where(feature => feature.FeatureWork.Any(work => teamIds.Contains(work.TeamId)))
-                .Include(f => f.Portfolios)
-                .Include(f => f.FeatureWork).ThenInclude(rw => rw.Team)
-                .Include(f => f.DependsOnReferences)
-                .ToList();
-#pragma warning restore S8733
-
-            return featureOrdering.Order(features).ToList();
-        }
+            => WholeFeaturesWhere(feature => feature.FeatureWork.Any(work => teamIds.Contains(work.TeamId)));
 
         // A Feature sized by its Portfolio's default carries made-up work for Teams that never had any,
         // so it is left out explicitly rather than trusted to show this Team a share of zero. The state
@@ -125,25 +101,13 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             => [.. GetAllByPredicate(predicate)];
 
         public IReadOnlyList<Feature> FeaturesOfPortfolio(int portfolioId)
-            => ListRead(Context.Features.Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == portfolioId)));
+            => UntrackedListRead(GetFeatures().Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == portfolioId)));
 
         public IReadOnlyList<Feature> FeaturesOfTeam(int teamId)
-            => ListRead(Context.Features.Where(feature => feature.FeatureWork.Any(work => work.TeamId == teamId)));
+            => UntrackedListRead(GetFeatures().Where(feature => feature.FeatureWork.Any(work => work.TeamId == teamId)));
 
-        private List<Feature> ListRead(IQueryable<Feature> owned)
-        {
-            // Split queries are configured globally for every relational provider (DatabaseConfigurator), so S8733's Cartesian explosion cannot occur.
-#pragma warning disable S8733
-            var features = owned
-                .AsNoTrackingWithIdentityResolution()
-                .Include(f => f.Portfolios)
-                .Include(f => f.FeatureWork).ThenInclude(rw => rw.Team)
-                .Include(f => f.DependsOnReferences)
-                .ToList();
-#pragma warning restore S8733
-
-            return featureOrdering.Order(features).ToList();
-        }
+        private List<Feature> UntrackedListRead(IQueryable<Feature> features)
+            => [.. featureOrdering.Order(features.AsNoTrackingWithIdentityResolution().ToList())];
 
         public IReadOnlyList<FeatureParent> ParentsOf(IReadOnlyCollection<string> referenceIds)
         {
