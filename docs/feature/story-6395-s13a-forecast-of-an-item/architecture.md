@@ -86,6 +86,30 @@ The forecast reader port is Forecasting's published seam, so an edge into it has
 Earlier oracles meet S5's removal of the navigations. Removing Feature.Forecasts, Feature.StartForecasts and the Feature and Team navigations of the completion and start rows stops three files from compiling that belong to earlier slices of this feature: ItemForecastReaderRelationalTest (S2 oracle), ForecastRowsAreReadThroughTheForecastStoreArchUnitTest (S2 support, already an S5 target because its list shrinks) and ReadersAskForTheForecastOfAnItemArchUnitTest (S3 oracle, already an S5 target because its list empties). Each of those three oracle approvals needs one narrow delta re-approval before the candidate close, as in the earlier story that shrank a ratchet; the edit in each is set-up or list only, with assertions and expected values unchanged. ItemForecastStoreMaterialisationTest (an S3 target and part of the load-shape guard) and 31 more test files and ItemForecast.cs, which reads the Team navigation of a row, are declared S5 targets; the set was measured by removing the members in a scratch checkout and compiling, and no other production file fails.
 ```
 
+#### D14
+
+```text
+Siblings are deleted, not kept. S5 moves every caller of a WithoutForecasts read that this feature added back to the original-named read and deletes those siblings; AllWithoutForecasts, OneWithoutForecasts and PortfoliosWithoutForecasts existed before this feature and stay. The production callers named as S5 targets are the metrics and features controllers, the portfolio and team metrics services, the forecast updater and forecast service, the in-progress resolution, the feature list service and its reader interface, the unit reader and its interface, the delivery rules and sources controllers and the two Promises handlers; their tests follow the same rule.
+```
+
+#### D15
+
+```text
+The start of an item depends on its state, so the split is by what is observed. Feature keeps the observed part: whether work has begun, and the day it began (the started date, else the created date). ItemForecast gains one method that takes the Feature and returns that observed start, or its own forecast start when work has not begun. Feature.WhenWorkBeginsAccordingTo(ItemForecast) goes, because it names ItemForecast, which the oracle for this slice forbids on an item. FeatureDto, FeatureListRowDto and WriteBackTriggerService call the ItemForecast method.
+```
+
+#### D16
+
+```text
+The dependency path asks the forecast port. Feature.CanBeForecast and the DependencyFacts.About overload that reads it are removed. FeatureDependencyRendering and DependencyRefreshReporter ask IItemForecastReader with CompletionWithoutHistograms for the features they judge, and call the one remaining IDependencyDecision.About that takes the forecasts, which takes over the optional place of each feature. IDependencyHonourPolicy and its CanBeForecast input are unchanged, so the honour policy and its tests do not move.
+```
+
+#### D17
+
+```text
+Known defect from the earlier slice that moved the features list route, not yet released. FeaturesController.GetAllFeatures judges dependencies on features read without their forecast rows and says every feature is loaded, so the dependency verdicts read Feature.CanBeForecast with no rows and every feature with remaining work counts as one that cannot be forecast. S5 fixes it through the decision above. S5 must prove it with one test in FeaturesControllerTest (an S5 target, not the frozen oracle) that fails on the commit before S5 and passes after: a feature with remaining work and a stored completion forecast is not judged as one that cannot be forecast.
+```
+
 ### Constraints
 
 #### K1
@@ -7237,6 +7261,302 @@ Extend
 S5 removes the navigations of the forecast rows: this reader of the Team of a row changes to read the TeamId the row already holds
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/FeaturesController\.cs
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/PortfolioMetricsService\.cs
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/TeamMetricsService\.cs
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Adapters\/Background\/ForecastUpdater\.cs
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/ForecastService\.cs
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/InProgressFeatureResolution\.cs
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/FeatureListService\.cs
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IFeatureListReader\.cs
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Contracts\/IUnitReader\.cs
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/UnitReader\.cs
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliveryRulesController\.cs
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliverySourcesController\.cs
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/Policies\/DeliveryForecastPublishingHandler\.cs
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/Policies\/DeliveryMetricSnapshotRecordingHandler\.cs
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureDto\.cs
+
+Extend
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureListRowDto\.cs
+
+Extend
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerService\.cs
+
+Extend
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Domain\/Dependencies\/DependencyFacts\.cs
+
+Extend
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/DependencyDecision\.cs
+
+Extend
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/IDependencyDecision\.cs
+
+Extend
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/FeatureDependencyRendering\.cs
+
+Extend
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/DependencyRefreshReporter\.cs
+
+Extend
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/CycleTimeOutliers\/CycleTimeOutliersFollowTheProcessBehaviourChartTest\.cs
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/CycleTimeOutliers\/CycleTimeOutliersWithoutProcessLimitsTest\.cs
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerUtcTest\.cs
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveryRulesControllerTest\.cs
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliverySourcesControllerTest\.cs
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeaturesControllerTest\.cs
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioMetricsControllerTests\.cs
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/TeamMetricsServiceTests\.cs
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/Policies\/DeliveryForecastPublishingHandlerTest\.cs
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/FeatureListServiceTest\.cs
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/InProgressFeatureResolutionTest\.cs
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/FeatureRepositoryDoubles\.cs
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/FeatureDependencyRenderingTest\.cs
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/WorkItemServiceTestBuilder\.cs
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ItemsHoldNoForecastArchUnitTest\.cs
 
 #### Verification
@@ -8322,6 +8642,376 @@ Extend
 S5 removes the navigations of the forecast rows: this reader of the Team of a row changes to read the TeamId the row already holds
 ```
 
+PortfolioMetricsController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs\:1
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+FeaturesController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/FeaturesController\.cs\:1
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+PortfolioMetricsService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/PortfolioMetricsService\.cs\:1
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+TeamMetricsService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/TeamMetricsService\.cs\:1
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+ForecastUpdater
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Adapters\/Background\/ForecastUpdater\.cs\:1
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+ForecastService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/ForecastService\.cs\:1
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+InProgressFeatureResolution
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/InProgressFeatureResolution\.cs\:1
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+FeatureListService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/FeatureListService\.cs\:1
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+IFeatureListReader
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IFeatureListReader\.cs\:1
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+IUnitReader
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Contracts\/IUnitReader\.cs\:1
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+UnitReader
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/UnitReader\.cs\:1
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+DeliveryRulesController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliveryRulesController\.cs\:1
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+DeliverySourcesController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliverySourcesController\.cs\:1
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+DeliveryForecastPublishingHandler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/Policies\/DeliveryForecastPublishingHandler\.cs\:1
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+DeliveryMetricSnapshotRecordingHandler
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/Policies\/DeliveryMetricSnapshotRecordingHandler\.cs\:1
+
+Extend
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+FeatureDto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureDto\.cs\:1
+
+Extend
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+FeatureListRowDto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureListRowDto\.cs\:1
+
+Extend
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+WriteBackTriggerService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerService\.cs\:1
+
+Extend
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+DependencyFacts
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Domain\/Dependencies\/DependencyFacts\.cs\:1
+
+Extend
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+DependencyDecision
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/DependencyDecision\.cs\:1
+
+Extend
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+IDependencyDecision
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/IDependencyDecision\.cs\:1
+
+Extend
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+FeatureDependencyRendering
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/FeatureDependencyRendering\.cs\:1
+
+Extend
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+DependencyRefreshReporter
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/DependencyRefreshReporter\.cs\:1
+
+Extend
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+CycleTimeOutliersFollowTheProcessBehaviourChartTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/CycleTimeOutliers\/CycleTimeOutliersFollowTheProcessBehaviourChartTest\.cs\:1
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+CycleTimeOutliersWithoutProcessLimitsTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/CycleTimeOutliers\/CycleTimeOutliersWithoutProcessLimitsTest\.cs\:1
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+DeliveriesControllerUtcTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerUtcTest\.cs\:1
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+DeliveryRulesControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveryRulesControllerTest\.cs\:1
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+DeliverySourcesControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliverySourcesControllerTest\.cs\:1
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+FeaturesControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeaturesControllerTest\.cs\:1
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+PortfolioMetricsControllerTests
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioMetricsControllerTests\.cs\:1
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+TeamMetricsServiceTests
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/TeamMetricsServiceTests\.cs\:1
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+DeliveryForecastPublishingHandlerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/Policies\/DeliveryForecastPublishingHandlerTest\.cs\:1
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+FeatureListServiceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/FeatureListServiceTest\.cs\:1
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+InProgressFeatureResolutionTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/InProgressFeatureResolutionTest\.cs\:1
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+FeatureRepositoryDoubles
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/FeatureRepositoryDoubles\.cs\:1
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+FeatureDependencyRenderingTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/FeatureDependencyRenderingTest\.cs\:1
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+WorkItemServiceTestBuilder
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/WorkItemServiceTestBuilder\.cs\:1
+
+Extend
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
 ##### Impact
 
 EF mapping and model snapshot
@@ -9382,6 +10072,376 @@ Changed
 
 ```text
 S5 removes the navigations of the forecast rows: this reader of the Team of a row changes to read the TeamId the row already holds
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/PortfolioMetricsController\.cs\:1
+
+Changed
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/FeaturesController\.cs\:1
+
+Changed
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/PortfolioMetricsService\.cs\:1
+
+Changed
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/FlowMetrics\/Application\/TeamMetricsService\.cs\:1
+
+Changed
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Adapters\/Background\/ForecastUpdater\.cs\:1
+
+Changed
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/ForecastService\.cs\:1
+
+Changed
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/InProgressFeatureResolution\.cs\:1
+
+Changed
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/FeatureListService\.cs\:1
+
+Changed
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Interfaces\/Repositories\/IFeatureListReader\.cs\:1
+
+Changed
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Contracts\/IUnitReader\.cs\:1
+
+Changed
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Adapters\/Persistence\/UnitReader\.cs\:1
+
+Changed
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliveryRulesController\.cs\:1
+
+Changed
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliverySourcesController\.cs\:1
+
+Changed
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/Policies\/DeliveryForecastPublishingHandler\.cs\:1
+
+Changed
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Application\/Policies\/DeliveryMetricSnapshotRecordingHandler\.cs\:1
+
+Changed
+
+```text
+S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureDto\.cs\:1
+
+Changed
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/FeatureListRowDto\.cs\:1
+
+Changed
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerService\.cs\:1
+
+Changed
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Domain\/Dependencies\/DependencyFacts\.cs\:1
+
+Changed
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/DependencyDecision\.cs\:1
+
+Changed
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/IDependencyDecision\.cs\:1
+
+Changed
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/FeatureDependencyRendering\.cs\:1
+
+Changed
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/DependencyRefreshReporter\.cs\:1
+
+Changed
+
+```text
+S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/CycleTimeOutliers\/CycleTimeOutliersFollowTheProcessBehaviourChartTest\.cs\:1
+
+Changed
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/CycleTimeOutliers\/CycleTimeOutliersWithoutProcessLimitsTest\.cs\:1
+
+Changed
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveriesControllerUtcTest\.cs\:1
+
+Changed
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliveryRulesControllerTest\.cs\:1
+
+Changed
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DeliverySourcesControllerTest\.cs\:1
+
+Changed
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeaturesControllerTest\.cs\:1
+
+Changed
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioMetricsControllerTests\.cs\:1
+
+Changed
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/FlowMetrics\/Application\/TeamMetricsServiceTests\.cs\:1
+
+Changed
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/Policies\/DeliveryForecastPublishingHandlerTest\.cs\:1
+
+Changed
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/FeatureListServiceTest\.cs\:1
+
+Changed
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/InProgressFeatureResolutionTest\.cs\:1
+
+Changed
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/FeatureRepositoryDoubles\.cs\:1
+
+Changed
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/FeatureDependencyRenderingTest\.cs\:1
+
+Changed
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/WorkItemServiceTestBuilder\.cs\:1
+
+Changed
+
+```text
+S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
 ```
 
 ##### Agreement
