@@ -665,7 +665,7 @@ A rule that reads only Add, Remove and ExecuteDelete
 P2
 
 ```text
-A planted copy constructor sets its own fields and a planted method fills in a row it just made
+A planted base class helper, called from its constructor, sets its own fields, and a planted method fills in a row it just made
 ```
 
 ```text
@@ -673,7 +673,7 @@ Neither is named
 ```
 
 ```text
-No false alarm for code that writes nothing stored
+No false alarm for an entity changing itself or filling a new row
 ```
 
 ##### Disposition
@@ -685,7 +685,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/On
 ReadingAnotherContextsTable\_WritingYourOwn\_FillingANewRow\_AndACopyConstructor\_AreNotNamed
 
 ```text
-A rule that names constructors and new rows
+A rule that names a type's own field changes or new rows
 ```
 
 ###### Obligations

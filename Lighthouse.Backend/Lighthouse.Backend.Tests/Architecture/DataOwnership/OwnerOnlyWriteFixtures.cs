@@ -146,12 +146,12 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             var instructions = method.Body.Instructions;
             var created = instructions.Where(instruction => instruction.OpCode.Code == Code.Newobj).Select(instruction => ((MethodReference)instruction.Operand).DeclaringType).ToList();
 
-            var isConstructor = method.IsConstructor;
+            var writer = byName[IlDependencies.DeclaringTypeOf(NameOf(method.DeclaringType))];
 
             return instructions
                 .Select(instruction => instruction.Operand)
                 .OfType<MethodReference>()
-                .Where(called => !(isConstructor && called.Name.StartsWith("set_", StringComparison.Ordinal) && IsOrDerivesFrom(method.DeclaringType, NameOf(called.DeclaringType), byName)))
+                .Where(called => !(called.Name.StartsWith("set_", StringComparison.Ordinal) && IsOrDerivesFrom(writer, NameOf(called.DeclaringType), byName)))
                 .SelectMany(called => TablesWrittenBy(called, ownerByEntity, byName).Select(table => (Called: called, Table: table)))
                 .Where(write => ownerByEntity.ContainsKey(write.Table))
                 .Where(write => !write.Called.Name.StartsWith("set_", StringComparison.Ordinal) || !created.Any(type => type.FullName.Replace('/', '+') is var name && (name == write.Table || (byName.TryGetValue(name, out var known) && IsOrDerivesFrom(known, write.Table, byName)))))
@@ -249,7 +249,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
     /// <summary>The comparison of one list with the code, with the rule's fix hint, which says what the rule cannot see.</summary>
     internal static class TheListComparison
     {
-        public const string Ceiling = "Raw SQL text is not parsed, and a method on another context's entity (one that changes its own fields) is not seen as a write; a setter in a method that also creates a row of that table is taken as filling the new row, even when it is called on another object; a setter that a constructor calls on its own object is not a write. Only the calls named in the rule are.";
+        public const string Ceiling = "Raw SQL text is not parsed, and a method on another context's entity (one that changes its own fields) is not seen as a write; a setter in a method that also creates a row of that table is taken as filling the new row, even when it is called on another object; a setter that a type, or a type derived from it, calls on its own fields is the entity changing itself and not a write (a setter called on another object of the same type is not told apart). Only the calls named in the rule are.";
 
         public static void AssertListMatches(IEnumerable<TableWrite> writes, WriterKind kind, IEnumerable<string> listed)
             => InlineBaseline.AssertMatches(
@@ -303,7 +303,9 @@ namespace Lighthouse.Backend.Modules.DataOwnershipFixtures.Alpha
         {
         }
 
-        protected GadgetBase(GadgetBase other) => Name = other.Name;
+        protected GadgetBase(GadgetBase other) => CopyFrom(other);
+
+        public void CopyFrom(GadgetBase other) => Name = other.Name;
 
         public string Name { get; set; } = string.Empty;
     }

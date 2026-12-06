@@ -371,13 +371,13 @@
 "obligations": [
 "L3/F96"
 ],
-"still_passes_if": "F370",
+"still_passes_if": "F375",
 "test": "ReadingAnotherContextsTable_WritingYourOwn_FillingANewRow_AndACopyConstructor_AreNotNamed",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
 },
 "expected": "F368",
-"stimulus": "F367",
-"user_result": "F369"
+"stimulus": "F373",
+"user_result": "F374"
 }
 ]
 },
@@ -385,7 +385,7 @@
 "C": 2,
 "D": 16,
 "E": 6,
-"F": 372,
+"F": 375,
 "K": 17,
 "L": 3,
 "P": 6,
@@ -1885,13 +1885,13 @@
 "F364": "Each is named with its table on the cross-context list",
 "F365": "No way of writing a table slips past the rule",
 "F366": "A rule that reads only Add, Remove and ExecuteDelete",
-"F367": "A planted copy constructor sets its own fields and a planted method fills in a row it just made",
 "F368": "Neither is named",
-"F369": "No false alarm for code that writes nothing stored",
 "F37": "Paradigm object_oriented, settled by CLAUDE.md and the touched code (EF entities, NUnit fixtures). Rules (b) and (c) and the catalogue are test-side architecture code: they read compiled IL (Mono.Cecil through IlDependencies) and the EF model, start no host and change no production behaviour.",
-"F370": "A rule that names constructors and new rows",
 "F371": "The one S3 target, WritesIntoAnotherContextsTable.cs, is a new list file declared once as a Create target. Nothing existing could hold the list: per-table single-writer rules cover single tables only. The IlDependencies reuse row names a code owner that S3 reads, not a target.",
 "F372": "The rule fails the build only for real cross-context writes",
+"F373": "A planted base class helper, called from its constructor, sets its own fields, and a planted method fills in a row it just made",
+"F374": "No false alarm for an entity changing itself or filling a new row",
+"F375": "A rule that names a type's own field changes or new rows",
 "F38": "Logical ownership only (D-6264-13): database FKs, cascades, joins and the single store stay; no physical separation, no schema change, no migration, no API or DTO change, no new domain event.",
 "F39": "Owner vocabulary: the ADR-270 contexts (Organisation set-up, Tracker integration, Work Items, Forecasting, Promises, Flow metrics, Access, Licensing, Refinement, Reports) plus the Platform lane, which owns only UsageDataConsents. Owners follow the S08 aggregates (Q4, Q5, Q8, Q11) as tabled in feature-delta.md section Ownership table. Every mapped entity type, including the 8 entity tables without a DbSet and the 2 join tables, has exactly one owner.",
 "F4": "The CI build fails, naming the writer, when code in one context writes a table owned by another context. Today's cross-context writers, the Platform-by-design writers and the writers not yet in a module are listed by name in inline lists that are compared both ways and only ever shrink.",

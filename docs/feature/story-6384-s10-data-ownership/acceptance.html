@@ -734,13 +734,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>A planted copy constructor sets its own fields and a planted method fills in a row it just made
+<pre><code>A planted base class helper, called from its constructor, sets its own fields, and a planted method fills in a row it just made
 </code></pre>
 
 <pre><code>Neither is named
 </code></pre>
 
-<pre><code>No false alarm for code that writes nothing stored
+<pre><code>No false alarm for an entity changing itself or filling a new row
 </code></pre>
 
 <h5>Disposition</h5>
@@ -751,7 +751,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>ReadingAnotherContextsTable_WritingYourOwn_FillingANewRow_AndACopyConstructor_AreNotNamed</p>
 
-<pre><code>A rule that names constructors and new rows
+<pre><code>A rule that names a type&#x27;s own field changes or new rows
 </code></pre>
 
 <h6>Obligations</h6>
