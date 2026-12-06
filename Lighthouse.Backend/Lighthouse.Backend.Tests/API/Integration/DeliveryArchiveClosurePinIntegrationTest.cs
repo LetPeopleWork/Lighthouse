@@ -1,4 +1,4 @@
-using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Modules.Promises.Application.Policies;
 using System.Net;
@@ -381,7 +381,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var simulation = new SimulationResult();
             simulation.SimulationResults[10] = 9000;
             simulation.SimulationResults[20] = 1000;
-            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast(simulation, DateTime.UtcNow) { HasSufficientData = true, TeamId = team.Id }]);
+            WhenForecast[] featureCompletion = [new WhenForecast(simulation, DateTime.UtcNow) { HasSufficientData = true, TeamId = team.Id }];
 
             var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
             portfolio.UpdateFeatures([feature]);
@@ -389,6 +389,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var portfolioRepository = provider.GetRequiredService<IRepository<Portfolio>>();
             portfolioRepository.Add(portfolio);
             await portfolioRepository.Save();
+            await StoreTheCompletionOf(provider, feature.Id, featureCompletion);
 
             ownersSeeded.Add((portfolio.Id, OwnerType.Portfolio));
 
@@ -434,10 +435,11 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var simulation = new SimulationResult();
             simulation.SimulationResults[10] = 9000;
             simulation.SimulationResults[20] = 1000;
-            ForecastsArrangedForTheFeatures.Of(arrival).ReplaceCompletion([new WhenForecast(simulation, DateTime.UtcNow) { HasSufficientData = true, TeamId = team.Id }]);
+            WhenForecast[] arrivalCompletion = [new WhenForecast(simulation, DateTime.UtcNow) { HasSufficientData = true, TeamId = team.Id }];
 
             portfolio.Features.Add(arrival);
             await portfolioRepository.Save();
+            await StoreTheCompletionOf(scope.ServiceProvider, arrival.Id, arrivalCompletion);
         }
 
         private async Task<HttpResponseMessage> GiveTheDeliveryEveryFeatureInThePortfolio(int deliveryId)
@@ -505,6 +507,14 @@ namespace Lighthouse.Backend.Tests.API.Integration
             return await context.DeliveryClosureRecords
                 .Where(record => record.DeliveryId == deliveryId)
                 .ToListAsync();
+        }
+
+        private static async Task StoreTheCompletionOf(IServiceProvider services, int featureId, IEnumerable<WhenForecast> rows)
+        {
+            var store = services.GetRequiredService<IItemForecastStore>();
+            var forecasts = await store.ForecastsToReplace([featureId], CancellationToken.None);
+            forecasts[featureId].ReplaceCompletion(rows);
+            await store.SaveReplaced(CancellationToken.None);
         }
     }
 }

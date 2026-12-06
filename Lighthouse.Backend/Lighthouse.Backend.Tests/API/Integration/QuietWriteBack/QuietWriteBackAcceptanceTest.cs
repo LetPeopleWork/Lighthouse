@@ -1,4 +1,3 @@
-using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -389,18 +388,17 @@ namespace Lighthouse.Backend.Tests.API.Integration.QuietWriteBack
                 .Callback((Portfolio portfolio, DateOnly _, CancellationToken _) =>
                 {
                     using var scope = Factory.Services.CreateScope();
-                    var features = scope.ServiceProvider.GetRequiredService<IRepository<Feature>>();
+                    var store = scope.ServiceProvider.GetRequiredService<IItemForecastStore>();
+                    var forecasts = store.ForecastsToReplace([.. portfolio.Features.Select(feature => feature.Id)], CancellationToken.None).GetAwaiter().GetResult();
 
-                    foreach (var held in portfolio.Features)
+                    foreach (var forecast in forecasts.Values)
                     {
                         var simulation = new SimulationResult();
                         simulation.SimulationResults[workingDaysToCompletion] = 100;
-                        var feature = features.GetById(held.Id)!;
-                        ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast(simulation, DateTime.UtcNow) { HasSufficientData = true }]);
-                        features.Update(feature);
+                        forecast.ReplaceCompletion([new WhenForecast(simulation, DateTime.UtcNow) { HasSufficientData = true }]);
                     }
 
-                    features.Save().GetAwaiter().GetResult();
+                    store.SaveReplaced(CancellationToken.None).GetAwaiter().GetResult();
                 })
                 .ReturnsAsync(ForecastServiceDoubles.Computed);
         }

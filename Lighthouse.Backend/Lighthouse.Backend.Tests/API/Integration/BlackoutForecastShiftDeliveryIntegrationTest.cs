@@ -1,4 +1,4 @@
-using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -97,7 +97,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             // #5587 the delivery rollup enumerates FROM FeatureWork and LEFT JOINs Forecasts.
             var forecast = DeterministicForecast(WorkingDaysToCompletion);
             forecast.TeamId = team.Id;
-            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([forecast]);
+            WhenForecast[] featureCompletion = [forecast];
 
             var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
             portfolio.UpdateFeatures([feature]);
@@ -105,6 +105,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var portfolioRepository = ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
             portfolioRepository.Add(portfolio);
             await portfolioRepository.Save();
+            await StoreTheCompletionOf(ServiceProvider, feature.Id, featureCompletion);
 
             return portfolioRepository.GetAll().Single();
         }
@@ -125,7 +126,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             forecastTeamA.TeamId = teamA.Id;
             var forecastTeamB = DeterministicForecast(WorkingDaysToCompletion - 3);
             forecastTeamB.TeamId = teamB.Id;
-            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([forecastTeamA, forecastTeamB]);
+            WhenForecast[] featureCompletion = [forecastTeamA, forecastTeamB];
 
             var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
             portfolio.UpdateFeatures([feature]);
@@ -133,6 +134,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var portfolioRepository = ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
             portfolioRepository.Add(portfolio);
             await portfolioRepository.Save();
+            await StoreTheCompletionOf(ServiceProvider, feature.Id, featureCompletion);
 
             return portfolioRepository.GetAll().Single();
         }
@@ -165,6 +167,14 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var body = await response.Content.ReadAsStringAsync();
             var deliveries = JsonSerializer.Deserialize<PortfolioDeliveriesDto>(body, JsonOptions)!.Active;
             return deliveries.Single();
+        }
+
+        private static async Task StoreTheCompletionOf(IServiceProvider services, int featureId, IEnumerable<WhenForecast> rows)
+        {
+            var store = services.GetRequiredService<IItemForecastStore>();
+            var forecasts = await store.ForecastsToReplace([featureId], CancellationToken.None);
+            forecasts[featureId].ReplaceCompletion(rows);
+            await store.SaveReplaced(CancellationToken.None);
         }
     }
 }

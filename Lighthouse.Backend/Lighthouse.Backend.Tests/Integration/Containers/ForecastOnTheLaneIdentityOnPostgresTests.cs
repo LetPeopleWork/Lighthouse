@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Data;
@@ -11,7 +12,6 @@ using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Tests.API;
-using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -158,9 +158,12 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             using var scope = provider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
 
-            var forecast = await context.Features.AsNoTracking()
+            var featureIds = context.Features.AsNoTracking()
                 .Where(feature => feature.Portfolios.Any(owner => owner.Id == portfolioId))
-                .SelectMany(feature => ForecastsArrangedForTheFeatures.CompletionRowsOf(feature))
+                .Select(feature => feature.Id);
+
+            var forecast = await context.Set<WhenForecast>().AsNoTracking()
+                .Where(stored => featureIds.Contains(stored.FeatureId))
                 .Include(stored => stored.SimulationResults)
                 .SingleAsync();
 

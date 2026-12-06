@@ -1,10 +1,10 @@
-using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.WriteBack;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Platform.UpdateQueue;
 using Lighthouse.Backend.Services.Implementation.BackgroundServices.Update;
@@ -455,18 +455,17 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
                 .Callback((Portfolio portfolio, DateOnly _, CancellationToken _) =>
                 {
                     using var scope = factory.Services.CreateScope();
-                    var features = scope.ServiceProvider.GetRequiredService<IRepository<Feature>>();
+                    var store = scope.ServiceProvider.GetRequiredService<IItemForecastStore>();
+                    var forecasts = store.ForecastsToReplace([.. portfolio.Features.Select(feature => feature.Id)], CancellationToken.None).GetAwaiter().GetResult();
 
-                    foreach (var held in portfolio.Features)
+                    foreach (var forecast in forecasts.Values)
                     {
                         var simulation = new SimulationResult();
                         simulation.SimulationResults[workingDays] = 100;
-                        var feature = features.GetById(held.Id)!;
-                        ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast(simulation, DateTime.UtcNow) { HasSufficientData = true }]);
-                        features.Update(feature);
+                        forecast.ReplaceCompletion([new WhenForecast(simulation, DateTime.UtcNow) { HasSufficientData = true }]);
                     }
 
-                    features.Save().GetAwaiter().GetResult();
+                    store.SaveReplaced(CancellationToken.None).GetAwaiter().GetResult();
                 })
                 .ReturnsAsync(ForecastServiceDoubles.Computed);
         }

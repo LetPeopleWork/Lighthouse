@@ -1,4 +1,4 @@
-using Lighthouse.Backend.Tests.TestDoubles;
+using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using System.Net;
 using System.Net.Http.Json;
@@ -283,7 +283,6 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 // The row has to name its team: since Story #5587 the delivery rollup enumerates FROM
                 // FeatureWork and LEFT JOINs Forecasts, so a row naming no team covers no contributing pair.
                 forecast.TeamId = team.Id;
-                ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([forecast]);
                 features.Add(feature);
             }
 
@@ -293,6 +292,11 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var portfolioRepository = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
             portfolioRepository.Add(portfolio);
             await portfolioRepository.Save();
+
+            foreach (var (feature, forecast) in features.Zip(forecasts))
+            {
+                await StoreTheCompletionOf(scope.ServiceProvider, feature.Id, [forecast]);
+            }
 
             return portfolio.Id;
         }
@@ -333,6 +337,14 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var body = await response.Content.ReadAsStringAsync();
             var deliveries = JsonSerializer.Deserialize<PortfolioDeliveriesDto>(body, JsonOptions)!.Active;
             return deliveries.Single();
+        }
+
+        private static async Task StoreTheCompletionOf(IServiceProvider services, int featureId, IEnumerable<WhenForecast> rows)
+        {
+            var store = services.GetRequiredService<IItemForecastStore>();
+            var forecasts = await store.ForecastsToReplace([featureId], CancellationToken.None);
+            forecasts[featureId].ReplaceCompletion(rows);
+            await store.SaveReplaced(CancellationToken.None);
         }
     }
 }

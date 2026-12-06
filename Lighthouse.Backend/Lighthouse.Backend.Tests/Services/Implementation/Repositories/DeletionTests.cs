@@ -1,5 +1,5 @@
-﻿using Lighthouse.Backend.Tests.TestDoubles;
-using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
+﻿using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Services.Interfaces;
@@ -269,12 +269,14 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             DatabaseContext.ChangeTracker.Clear();
 
             var afterTheDeletion = featureRepository.GetAll().Single();
+            var storedStarts = DatabaseContext.Set<StartForecast>().Where(start => start.FeatureId == afterTheDeletion.Id).ToList();
+            var stored = await ServiceProvider.GetRequiredService<IItemForecastReader>().ForecastsOf([afterTheDeletion.Id], ForecastParts.CompletionAndStarts);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(ForecastsArrangedForTheFeatures.StartRowsOf(afterTheDeletion), Has.Count.EqualTo(1),
+                Assert.That(storedStarts, Has.Count.EqualTo(1),
                     "the deleted team's row goes with it rather than being left behind with no team");
-                Assert.That(ForecastsArrangedForTheFeatures.Of(afterTheDeletion).StartOf(afterTheDeletion).Forecast?.GetProbability(85), Is.EqualTo(theDayTheFeatureStarts),
+                Assert.That(ItemForecast.Of(stored, afterTheDeletion.Id).StartOf(afterTheDeletion).Forecast?.GetProbability(85), Is.EqualTo(theDayTheFeatureStarts),
                     "the Feature still reports its own start, not the start of the team that was removed");
             }
         }

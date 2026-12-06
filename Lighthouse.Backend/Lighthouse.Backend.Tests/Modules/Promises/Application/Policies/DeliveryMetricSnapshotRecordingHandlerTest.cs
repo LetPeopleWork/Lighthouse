@@ -3,6 +3,7 @@ using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Implementation;
@@ -660,8 +661,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             featureRepository.Add(feature);
             await featureRepository.Save();
 
-            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([SingleOutcomeForecast(team, KnownForecastDays)]);
-            await featureRepository.Save();
+            await StoreTheCompletionOf(scope.ServiceProvider, feature.Id, [SingleOutcomeForecast(team, KnownForecastDays)]);
 
             var delivery = new Delivery("Release 1", DateTime.UtcNow.AddDays(KnownForecastDays), portfolio.Id);
             delivery.ReplaceFeatures([feature]);
@@ -712,8 +712,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             featureRepository.Add(emptyFeature);
             await featureRepository.Save();
 
-            ForecastsArrangedForTheFeatures.Of(inProgressFeature).ReplaceCompletion([SingleOutcomeForecast(team, KnownForecastDays)]);
-            await featureRepository.Save();
+            await StoreTheCompletionOf(scope.ServiceProvider, inProgressFeature.Id, [SingleOutcomeForecast(team, KnownForecastDays)]);
 
             var delivery = new Delivery("Release 1", DateTime.UtcNow.AddDays(KnownForecastDays), portfolio.Id);
             delivery.ReplaceFeatures([inProgressFeature, completedFeature, emptyFeature]);
@@ -1008,6 +1007,14 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             public double? LikelihoodPercentage { get; init; }
             public string? WhenDistributionJson { get; init; }
             public string? FeatureBreakdownJson { get; init; }
+        }
+
+        private static async Task StoreTheCompletionOf(IServiceProvider services, int featureId, IEnumerable<WhenForecast> rows)
+        {
+            var store = services.GetRequiredService<IItemForecastStore>();
+            var forecasts = await store.ForecastsToReplace([featureId], CancellationToken.None);
+            forecasts[featureId].ReplaceCompletion(rows);
+            await store.SaveReplaced(CancellationToken.None);
         }
     }
 }
