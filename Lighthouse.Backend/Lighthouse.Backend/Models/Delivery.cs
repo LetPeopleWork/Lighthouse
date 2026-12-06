@@ -569,7 +569,7 @@ namespace Lighthouse.Backend.Models
             // zero-trial row, the two detect the same condition and mutating this one is unobservable.
             // It stays because it asks the question one Feature at a time, which is how the rule is
             // stated, and because it runs first.
-            if (Features.Any(feature => ItemForecast.Of(forecasts, feature.Id).LeafUnitsWithoutForecast(feature.FeatureWork).Any()))
+            if (Features.Any(feature => !ItemForecast.Of(forecasts, feature.Id).CanBeForecast(feature.FeatureWork)))
             {
                 return new DeliveryMetricsProjection(null, [], featureBreakdown, hasSufficientData);
             }

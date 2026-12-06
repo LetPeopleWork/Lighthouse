@@ -132,6 +132,10 @@ namespace Lighthouse.Backend.Models.Forecast
         public bool RestsOnEnoughHistory()
             => completionRows.TrueForAll(forecast => forecast.HasSufficientData);
 
+        /// <summary>Whether every contributing team that must still finish has an honest completion distribution.</summary>
+        public bool CanBeForecast(IReadOnlyCollection<FeatureWork> work)
+            => !LeafUnitsWithoutForecast(work).Any();
+
         // A row names its team through the navigation just after a run, and through the id alone once read back.
         private static bool IsRowOfTeam(WhenForecast forecast, int teamId)
             => (forecast.Team?.Id ?? forecast.TeamId) == teamId;

@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies
             IReadOnlyCollection<Feature> features,
             IReadOnlyDictionary<int, ItemForecast> forecasts,
             bool hasPremiumLicence)
-            => About(features, hasPremiumLicence, null, feature => !ItemForecast.Of(forecasts, feature.Id).LeafUnitsWithoutForecast(feature.FeatureWork).Any());
+            => About(features, hasPremiumLicence, null, feature => ItemForecast.Of(forecasts, feature.Id).CanBeForecast(feature.FeatureWork));
 
         private static DependencyHonourInput About(
             IReadOnlyCollection<Feature> features,
