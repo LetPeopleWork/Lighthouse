@@ -16,10 +16,6 @@ namespace Lighthouse.Backend.Models.Forecast
             return EndFor(windowStart, worstCaseWorkingDays);
         }
 
-        // Temporary: only for the reader that still gets bare completion forecasts from a Delivery.
-        public static DateTime EndFor(DateTime windowStart, IEnumerable<WhenForecast> forecasts)
-            => EndFor(windowStart, forecasts.Select(WorstCaseWorkingDaysOf).DefaultIfEmpty(0).Max());
-
         public static DateTime EndFor(DateTime windowStart, WhenForecast? forecast)
         {
             return EndFor(windowStart, WorstCaseWorkingDaysOf(forecast));

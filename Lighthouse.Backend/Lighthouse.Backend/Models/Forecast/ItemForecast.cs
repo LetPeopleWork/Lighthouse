@@ -120,6 +120,18 @@ namespace Lighthouse.Backend.Models.Forecast
             }
         }
 
+        /// <summary>The forecast of an item among those answered by the forecast port, or one with nothing in it when the item was not asked about.</summary>
+        public static ItemForecast Of(IReadOnlyDictionary<int, ItemForecast> forecasts, int itemId)
+            => forecasts.TryGetValue(itemId, out var forecast) ? forecast : None(itemId);
+
+        /// <summary>The completion row of one team as it was stored, runs or not, or nothing when the team has no row.</summary>
+        public WhenForecast? CompletionRowOf(int teamId)
+            => completionRows.Find(forecast => IsRowOfTeam(forecast, teamId));
+
+        /// <summary>Whether every completion row rests on enough history: the answer the folded distribution gives, without folding it.</summary>
+        public bool RestsOnEnoughHistory()
+            => completionRows.TrueForAll(forecast => forecast.HasSufficientData);
+
         // A row names its team through the navigation just after a run, and through the id alone once read back.
         private static bool IsRowOfTeam(WhenForecast forecast, int teamId)
             => (forecast.Team?.Id ?? forecast.TeamId) == teamId;

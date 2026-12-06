@@ -42,7 +42,7 @@ namespace Lighthouse.Backend.Tests.Models
             // case. Splitting that condition is what DDD-6 fixes.
             var delivery = DeliveryOn(Clock.TodayAsUtcMidnight.AddDays(TargetDay));
 
-            var metrics = delivery.CalculateMetrics(Clock.Today, NoBlackoutPeriods, 70, 85, 95);
+            var metrics = delivery.CalculateMetrics(ForecastsCarriedByTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, 70, 85, 95);
 
             using (Assert.EnterMultipleScope())
             {
@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.Tests.Models
                 UnforecastableFeature(1, "Meridian"),
                 UnforecastableFeature(2, "Pulsar"));
 
-            var metrics = delivery.CalculateMetrics(Clock.Today, NoBlackoutPeriods, 70, 85, 95);
+            var metrics = delivery.CalculateMetrics(ForecastsCarriedByTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, 70, 85, 95);
 
             using (Assert.EnterMultipleScope())
             {
@@ -84,7 +84,7 @@ namespace Lighthouse.Backend.Tests.Models
                 FeatureFor([new Row(TeamNamed(1, "Alpha"), 3, NinetyPercentByTargetDay)]),
                 UnforecastableFeature(2, "Meridian"));
 
-            var metrics = delivery.CalculateMetrics(Clock.Today, NoBlackoutPeriods, 70, 85, 95);
+            var metrics = delivery.CalculateMetrics(ForecastsCarriedByTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, 70, 85, 95);
 
             using (Assert.EnterMultipleScope())
             {
@@ -106,7 +106,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             var delivery = DeliveryOn(Clock.TodayAsUtcMidnight.AddDays(TargetDay), finished);
 
-            var metrics = delivery.CalculateMetrics(Clock.Today, NoBlackoutPeriods, 70, 85, 95);
+            var metrics = delivery.CalculateMetrics(ForecastsCarriedByTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, 70, 85, 95);
 
             using (Assert.EnterMultipleScope())
             {
@@ -132,7 +132,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             var delivery = DeliveryOn(Clock.TodayAsUtcMidnight.AddDays(TargetDay), finished);
 
-            var metrics = delivery.CalculateMetrics(Clock.Today, NoBlackoutPeriods, 70, 85, 95);
+            var metrics = delivery.CalculateMetrics(ForecastsCarriedByTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, 70, 85, 95);
 
             using (Assert.EnterMultipleScope())
             {
@@ -156,7 +156,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             var delivery = DeliveryOn(Clock.TodayAsUtcMidnight.AddDays(TargetDay), checkout, reporting);
 
-            var metrics = delivery.CalculateMetrics(Clock.Today, NoBlackoutPeriods, 70, 85, 95);
+            var metrics = delivery.CalculateMetrics(ForecastsCarriedByTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, 70, 85, 95);
 
             using (Assert.EnterMultipleScope())
             {
@@ -185,7 +185,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             var delivery = DeliveryOn(Clock.TodayAsUtcMidnight.AddDays(TargetDay), checkout, reporting);
 
-            var metrics = delivery.CalculateMetrics(Clock.Today, NoBlackoutPeriods, 70, 85, 95);
+            var metrics = delivery.CalculateMetrics(ForecastsCarriedByTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, 70, 85, 95);
 
             using (Assert.EnterMultipleScope())
             {
@@ -210,7 +210,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             var delivery = DeliveryOn(Clock.TodayAsUtcMidnight.AddDays(TargetDay), checkout);
 
-            var metrics = delivery.CalculateMetrics(Clock.Today, NoBlackoutPeriods, 70, 85, 95);
+            var metrics = delivery.CalculateMetrics(ForecastsCarriedByTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, 70, 85, 95);
 
             using (Assert.EnterMultipleScope())
             {
@@ -235,7 +235,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             var delivery = DeliveryOn(Clock.TodayAsUtcMidnight.AddDays(TargetDay), checkout);
 
-            var metrics = delivery.CalculateMetrics(Clock.Today, NoBlackoutPeriods, 70, 85, 95);
+            var metrics = delivery.CalculateMetrics(ForecastsCarriedByTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, 70, 85, 95);
 
             using (Assert.EnterMultipleScope())
             {
@@ -259,7 +259,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             var delivery = DeliveryOn(default, checkout, reporting);
 
-            var metrics = delivery.CalculateMetrics(Clock.Today, NoBlackoutPeriods, 70, 85, 95);
+            var metrics = delivery.CalculateMetrics(ForecastsCarriedByTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, 70, 85, 95);
 
             using (Assert.EnterMultipleScope())
             {
@@ -281,7 +281,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             var delivery = DeliveryOn(Clock.TodayAsUtcMidnight.AddDays(200), late, early);
 
-            var metrics = delivery.CalculateMetrics(Clock.Today, NoBlackoutPeriods, 70, 85, 95);
+            var metrics = delivery.CalculateMetrics(ForecastsCarriedByTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, 70, 85, 95);
 
             using (Assert.EnterMultipleScope())
             {
@@ -302,7 +302,7 @@ namespace Lighthouse.Backend.Tests.Models
 
             var delivery = DeliveryOn(Clock.TodayAsUtcMidnight.AddDays(-5), checkout);
 
-            var metrics = delivery.CalculateMetrics(Clock.Today, NoBlackoutPeriods, 85);
+            var metrics = delivery.CalculateMetrics(ForecastsCarriedByTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods, 85);
 
             using (Assert.EnterMultipleScope())
             {

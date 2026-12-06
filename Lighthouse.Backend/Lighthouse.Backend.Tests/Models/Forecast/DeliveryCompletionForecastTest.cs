@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 
@@ -46,7 +47,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
             var checkout = FeatureFor([new Row(alpha, 3, AlphaOnCheckout), new Row(beta, 3, BetaOnCheckout)]);
             var reporting = FeatureFor([new Row(beta, 4, BetaOnReporting)]);
 
-            var rows = DeliveryCompletionForecast.ContributingRows([checkout, reporting]);
+            var rows = DeliveryCompletionForecast.ContributingRows([checkout, reporting], ForecastsCarriedByTheFeatures.OfEach([checkout, reporting]));
 
             Assert.That(rows, Has.Count.EqualTo(3));
         }
@@ -54,7 +55,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
         [Test]
         public void ContributingRows_NoFeatures_IsEmpty()
         {
-            var rows = DeliveryCompletionForecast.ContributingRows([]);
+            var rows = DeliveryCompletionForecast.ContributingRows([], ForecastsCarriedByTheFeatures.OfEach([]));
 
             Assert.That(rows, Is.Empty);
         }
@@ -87,7 +88,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
             var checkout = FeatureFor([new Row(alpha, 3, AlphaOnCheckout), new Row(beta, 3, BetaOnCheckout)]);
             var reporting = FeatureFor([new Row(beta, 4, BetaOnReporting)]);
 
-            var forecast = DeliveryCompletionForecast.Build([checkout, reporting])!;
+            var forecast = DeliveryCompletionForecast.Build([checkout, reporting], ForecastsCarriedByTheFeatures.OfEach([checkout, reporting]))!;
 
             using (Assert.EnterMultipleScope())
             {
@@ -133,7 +134,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
 
             var expected = shared.Forecast;
 
-            var forecast = DeliveryCompletionForecast.Build([shared])!;
+            var forecast = DeliveryCompletionForecast.Build([shared], ForecastsCarriedByTheFeatures.OfEach([shared]))!;
 
             using (Assert.EnterMultipleScope())
             {
@@ -168,7 +169,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
 
             var checkout = FeatureFor([new Row(alpha, 3, AlphaOnCheckout), new Row(newlySynced, 3, null)]);
 
-            var forecast = DeliveryCompletionForecast.Build([checkout]);
+            var forecast = DeliveryCompletionForecast.Build([checkout], ForecastsCarriedByTheFeatures.OfEach([checkout]));
 
             Assert.That(forecast, Is.Null);
         }
@@ -184,7 +185,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
 
             var checkout = FeatureFor([new Row(alpha, 0, AlphaOnCheckout), new Row(beta, 3, BetaOnCheckout)]);
 
-            var rows = DeliveryCompletionForecast.ContributingRows([checkout]);
+            var rows = DeliveryCompletionForecast.ContributingRows([checkout], ForecastsCarriedByTheFeatures.OfEach([checkout]));
 
             using (Assert.EnterMultipleScope())
             {
@@ -206,8 +207,8 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(DeliveryCompletionForecast.ContributingRows([checkout]), Has.Count.EqualTo(1));
-                Assert.That(DeliveryCompletionForecast.Build([checkout]), Is.Not.Null);
+                Assert.That(DeliveryCompletionForecast.ContributingRows([checkout], ForecastsCarriedByTheFeatures.OfEach([checkout])), Has.Count.EqualTo(1));
+                Assert.That(DeliveryCompletionForecast.Build([checkout], ForecastsCarriedByTheFeatures.OfEach([checkout])), Is.Not.Null);
             }
         }
 
@@ -223,7 +224,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
 
             var checkout = FeatureFor([new Row(alpha, 0, AlphaOnCheckout), new Row(beta, 3, BetaOnCheckout)]);
 
-            var forecast = DeliveryCompletionForecast.Build([checkout]);
+            var forecast = DeliveryCompletionForecast.Build([checkout], ForecastsCarriedByTheFeatures.OfEach([checkout]));
 
             using (Assert.EnterMultipleScope())
             {
@@ -247,7 +248,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
                 new WhenForecast(new Dictionary<int, int> { { 0, 0 } }),
             ]);
 
-            var rows = DeliveryCompletionForecast.ContributingRows([checkout]);
+            var rows = DeliveryCompletionForecast.ContributingRows([checkout], ForecastsCarriedByTheFeatures.OfEach([checkout]));
 
             using (Assert.EnterMultipleScope())
             {
@@ -313,7 +314,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
                 },
             ]);
 
-            var forecast = DeliveryCompletionForecast.Build([checkout, reporting])!;
+            var forecast = DeliveryCompletionForecast.Build([checkout, reporting], ForecastsCarriedByTheFeatures.OfEach([checkout, reporting]))!;
 
             using (Assert.EnterMultipleScope())
             {
@@ -349,7 +350,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
                 new WhenForecast(new Dictionary<int, int>()) { TeamId = alpha.Id },
             ]);
 
-            Assert.That(DeliveryCompletionForecast.Build([checkout]), Is.Null);
+            Assert.That(DeliveryCompletionForecast.Build([checkout], ForecastsCarriedByTheFeatures.OfEach([checkout])), Is.Null);
         }
 
         [Test]
@@ -367,7 +368,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
                 new WhenForecast(BetaOnCheckout) { Team = beta, TeamId = alpha.Id, HasSufficientData = true },
             ]);
 
-            var rows = DeliveryCompletionForecast.ContributingRows([checkout]);
+            var rows = DeliveryCompletionForecast.ContributingRows([checkout], ForecastsCarriedByTheFeatures.OfEach([checkout]));
 
             using (Assert.EnterMultipleScope())
             {
@@ -388,7 +389,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
 
             var checkout = FeatureFor([new Row(alpha, 3, AlphaOnCheckout)]);
 
-            var forecast = DeliveryCompletionForecast.Build([checkout])!;
+            var forecast = DeliveryCompletionForecast.Build([checkout], ForecastsCarriedByTheFeatures.OfEach([checkout]))!;
 
             Assert.That(forecast.ExcludedSummary, Is.Null);
         }
@@ -401,7 +402,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
             var checkout = FeatureFor([new Row(alpha, 3, AlphaOnCheckout), new Row(beta, 3, BetaOnCheckout)]);
             var reporting = FeatureFor([new Row(beta, 4, BetaOnReporting)]);
 
-            return DeliveryCompletionForecast.Build([checkout, reporting])!;
+            return DeliveryCompletionForecast.Build([checkout, reporting], ForecastsCarriedByTheFeatures.OfEach([checkout, reporting]))!;
         }
 
         private static Dictionary<int, int> HistogramOf(WhenForecast forecast)

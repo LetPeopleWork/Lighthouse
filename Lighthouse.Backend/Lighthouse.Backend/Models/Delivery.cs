@@ -60,30 +60,10 @@ namespace Lighthouse.Backend.Models
         // place that can refuse.
         public IReadOnlyList<Feature> Features => features;
 
-        /// <summary>
-        /// The completion forecast of each Feature, for the reader that sizes a calendar window around them. Temporary: that
-        /// reader is to be handed the forecasts instead of asking the Delivery for them.
-        /// </summary>
-        public IEnumerable<WhenForecast> CompletionForecastsOfItsFeatures() => features.Select(feature => feature.Forecast);
-
-        /// <summary>
-        /// What the simulation said about each Feature, from the rows this Delivery was read with, keyed by the Feature's id.
-        /// Temporary: the Delivery's own figures still read those rows, so the readers cannot ask the forecast port for them
-        /// until the Delivery is handed the forecasts instead.
-        /// </summary>
-        public IReadOnlyDictionary<int, ItemForecast> ItemForecastsOfItsFeatures() => ItemForecastsOf(features);
-
-        /// <summary>The same for any Features that were read with their forecast rows. Temporary, for the same reason.</summary>
-        public static IReadOnlyDictionary<int, ItemForecast> ItemForecastsOf(IEnumerable<Feature> loaded)
-            => loaded.GroupBy(feature => feature.Id).ToDictionary(
-                group => group.Key,
-                group => new ItemForecast(group.Key, group.First().Forecasts, group.First().StartForecasts));
-
         // Named here rather than at each reader, so what an archived Delivery says about a team it
         // was waiting on is the same sentence a live one says.
-        [NotMapped]
-        public IEnumerable<string> TeamsWithoutForecast => features
-            .SelectMany(feature => feature.TeamsWithoutForecast)
+        public IEnumerable<string> TeamsWithoutForecast(IReadOnlyDictionary<int, ItemForecast> forecasts) => features
+            .SelectMany(feature => ItemForecast.Of(forecasts, feature.Id).LeafUnitsWithoutForecast(feature.FeatureWork))
             .Select(team => team.Name)
             .Distinct()
             .Order();
@@ -572,10 +552,10 @@ namespace Lighthouse.Backend.Models
             ConcurrencyToken = Guid.NewGuid();
         }
 
-        public DeliveryMetricsProjection CalculateMetrics(DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods, params int[] percentiles)
+        public DeliveryMetricsProjection CalculateMetrics(IReadOnlyDictionary<int, ItemForecast> forecasts, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods, params int[] percentiles)
         {
-            var featureBreakdown = CalculateFeatureBreakdown(today, blackoutPeriods);
-            var hasSufficientData = HasSufficientDataAcrossContributingFeatures();
+            var featureBreakdown = CalculateFeatureBreakdown(forecasts, today, blackoutPeriods);
+            var hasSufficientData = HasSufficientDataAcrossContributingFeatures(forecasts);
 
             if (Features.Count == 0)
             {
@@ -589,7 +569,7 @@ namespace Lighthouse.Backend.Models
             // zero-trial row, the two detect the same condition and mutating this one is unobservable.
             // It stays because it asks the question one Feature at a time, which is how the rule is
             // stated, and because it runs first.
-            if (Features.Any(feature => !feature.CanBeForecast))
+            if (Features.Any(feature => ItemForecast.Of(forecasts, feature.Id).LeafUnitsWithoutForecast(feature.FeatureWork).Any()))
             {
                 return new DeliveryMetricsProjection(null, [], featureBreakdown, hasSufficientData);
             }
@@ -602,7 +582,7 @@ namespace Lighthouse.Backend.Models
             // The check above answers the same question a feature at a time, but this is the one place
             // that asks it of the rows the arithmetic actually consumes. Keeping both means the two
             // cannot come to disagree about what can be forecast without something failing loudly.
-            var deliveryForecast = DeliveryCompletionForecast.Build(features);
+            var deliveryForecast = DeliveryCompletionForecast.Build(features, forecasts);
 
             if (deliveryForecast == null)
             {
@@ -628,9 +608,9 @@ namespace Lighthouse.Backend.Models
         // Features with nothing left to do are left out on purpose. A finished feature carries the
         // day-0 marker ForecastService emits, which names no team, and the flag never gets set on it -
         // so counting it would report "not enough history" about a feature nobody ever asked about.
-        private bool HasSufficientDataAcrossContributingFeatures()
+        private bool HasSufficientDataAcrossContributingFeatures(IReadOnlyDictionary<int, ItemForecast> forecasts)
         {
-            return Features.Where(StillHasWork).All(RestsOnEnoughHistory);
+            return Features.Where(StillHasWork).All(feature => ItemForecast.Of(forecasts, feature.Id).RestsOnEnoughHistory());
         }
 
         // Per pair rather than summed, so this cannot disagree with the row set about what "nothing
@@ -640,15 +620,9 @@ namespace Lighthouse.Backend.Models
             return feature.FeatureWork.Exists(work => work.RemainingWorkItems > 0);
         }
 
-        // The same answer AggregatedWhenForecast gives, without paying to rebuild it.
-        private static bool RestsOnEnoughHistory(Feature feature)
-        {
-            return feature.Forecasts.TrueForAll(forecast => forecast.HasSufficientData);
-        }
-
         private double LikelihoodOf(WhenForecast forecast, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
         {
-            // Mirrors Feature.GetLikelhoodForDate's `date != default` short-circuit, which the delivery
+            // Mirrors ItemForecast.LikelihoodOn's `date != default` short-circuit, which the delivery
             // used to inherit through the deleted governing-feature call. Reachable only through the EF
             // parameterless constructor.
             if (Date == default)
@@ -666,21 +640,21 @@ namespace Lighthouse.Backend.Models
                 .ToList();
         }
 
-        private List<DeliveryFeatureMetric> CalculateFeatureBreakdown(DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
+        private List<DeliveryFeatureMetric> CalculateFeatureBreakdown(IReadOnlyDictionary<int, ItemForecast> forecasts, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
         {
             return Features
                 .Where(feature => feature.FeatureWork.Sum(work => work.TotalWorkItems) > 0)
-                .Select(feature => ToFeatureMetric(feature, today, blackoutPeriods))
+                .Select(feature => ToFeatureMetric(feature, ItemForecast.Of(forecasts, feature.Id), today, blackoutPeriods))
                 .ToList();
         }
 
-        private DeliveryFeatureMetric ToFeatureMetric(Feature feature, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
+        private DeliveryFeatureMetric ToFeatureMetric(Feature feature, ItemForecast forecast, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
         {
             var totalItems = feature.FeatureWork.Sum(work => work.TotalWorkItems);
             var remainingItems = feature.FeatureWork.Sum(work => work.RemainingWorkItems);
             var completion = Math.Clamp((double)(totalItems - remainingItems) / totalItems * 100.0, 0.0, 100.0);
 
-            return new DeliveryFeatureMetric(feature.ReferenceId, feature.Name, completion, feature.GetLikelhoodForDate(Date, today, blackoutPeriods))
+            return new DeliveryFeatureMetric(feature.ReferenceId, feature.Name, completion, forecast.LikelihoodOn(Date, today, blackoutPeriods, feature.FeatureWork))
             {
                 TotalItems = totalItems,
                 IsUsingDefaultSize = feature.IsUsingDefaultFeatureSize,

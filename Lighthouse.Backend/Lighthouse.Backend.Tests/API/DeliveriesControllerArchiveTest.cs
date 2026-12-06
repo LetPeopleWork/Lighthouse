@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using System.Security.Claims;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
@@ -20,6 +21,9 @@ namespace Lighthouse.Backend.Tests.API
 {
     public class DeliveriesControllerArchiveTest
     {
+        private readonly ForecastsOfTheFeaturesItIsShown forecasts = new();
+
+
         private const int DeliveryId = 42;
         private const int PortfolioId = 7;
 
@@ -85,7 +89,7 @@ namespace Lighthouse.Backend.Tests.API
             var closureRecord = GivenClosureRecord();
 
             var expected = new DeliveryMetricValuesProjector(blackoutPeriodServiceMock.Object)
-                .Project(delivery, TestToday.Ambient);
+                .Project(delivery, ForecastsCarriedByTheFeatures.OfEach(delivery.Features), TestToday.Ambient);
 
             await CreateSubject().ArchiveDelivery(DeliveryId, null);
 
@@ -285,6 +289,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             var delivery = DeliveryWithForecastableWork();
             deliveryRepositoryMock.Setup(x => x.GetById(DeliveryId)).Returns(delivery);
+            forecasts.Show(delivery.Features);
             deliveryRepositoryMock.Setup(x => x.GetByIdForUpdate(DeliveryId)).Returns(delivery);
             return delivery;
         }
@@ -332,7 +337,8 @@ namespace Lighthouse.Backend.Tests.API
                 deliveryMetricSnapshotRepositoryMock.Object,
                 new DeliveryMetricValuesProjector(blackoutPeriodServiceMock.Object),
                 TestToday.Clock,
-                Mock.Of<IDeliverySourceResolver>());
+                Mock.Of<IDeliverySourceResolver>(),
+                forecasts);
         }
     }
 }

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
@@ -23,7 +24,8 @@ namespace Lighthouse.Backend.API
         IDeliveryRuleService deliveryRuleService,
         IBlackoutPeriodService blackoutPeriodService,
         IBlockedItemService blockedItemService,
-        ILighthouseClock clock)
+        ILighthouseClock clock,
+        IItemForecastReader itemForecasts)
         : ControllerBase
     {
         [HttpGet("schema")]
@@ -49,9 +51,9 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType<List<FeatureDto>>(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public IActionResult Validate(int portfolioId, [FromBody] ValidateDeliveryRulesRequest request)
+        public async Task<IActionResult> Validate(int portfolioId, [FromBody] ValidateDeliveryRulesRequest request)
         {
-            var portfolio = units.FindPortfolio(portfolioId);
+            var portfolio = units.FindPortfolioWithoutForecasts(portfolioId);
             if (portfolio == null)
             {
                 return NotFound($"Portfolio with ID {portfolioId} not found");
@@ -59,7 +61,7 @@ namespace Lighthouse.Backend.API
 
             var ruleSet = ConvertToRuleSet(request);
             var result = deliveryRuleService.GetMatchingFeaturesForRuleset(ruleSet, portfolio.Features).ToList();
-            var forecasts = Delivery.ItemForecastsOf(result);
+            var forecasts = await itemForecasts.ForecastsOf([.. result.Select(feature => feature.Id).Distinct()], ForecastParts.Completion);
             var forecastWindowStart = clock.TodayAsUtcMidnight;
             var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
                 forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));

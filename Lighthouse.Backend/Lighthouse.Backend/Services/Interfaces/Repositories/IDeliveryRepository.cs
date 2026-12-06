@@ -18,6 +18,12 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
 
         RecordableDeliveries GetRecordableByPortfolio(int portfolioId);
 
+        /// <summary>The Deliveries of a Portfolio with their Features but none of the Features' forecast rows, for a reader that asks the forecast port.</summary>
+        IEnumerable<Delivery> GetByPortfolioWithoutForecasts(int portfolioId);
+
+        /// <summary>The same as <see cref="GetRecordableByPortfolio"/>, without the Features' forecast rows.</summary>
+        RecordableDeliveries GetRecordableByPortfolioWithoutForecasts(int portfolioId);
+
         Task<bool> TrySaveRecomputedDeliveries();
 
         Delivery? GetByIdForUpdate(int id);

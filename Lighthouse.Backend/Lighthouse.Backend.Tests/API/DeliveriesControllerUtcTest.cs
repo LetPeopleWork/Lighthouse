@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.DTO.Archived;
@@ -21,6 +22,15 @@ namespace Lighthouse.Backend.Tests.API
     [TestFixture]
     public class DeliveriesControllerUtcTest
     {
+        private readonly ForecastsOfTheFeaturesItIsShown forecasts = new();
+
+        private List<Delivery> Shown(IEnumerable<Delivery> deliveries)
+        {
+            var held = deliveries.ToList();
+            forecasts.Show(held.SelectMany(delivery => delivery.Features));
+            return held;
+        }
+
         private Mock<IDeliveryRepository> deliveryRepository;
         private Mock<IUnitReader> unitReader;
         private Mock<ILicenseService> licenseService;
@@ -73,7 +83,8 @@ namespace Lighthouse.Backend.Tests.API
                 deliveryMetricSnapshotRepository.Object,
                 new DeliveryMetricValuesProjector(Mock.Of<IBlackoutPeriodService>()),
                 TestToday.Clock,
-                Mock.Of<IDeliverySourceResolver>());
+                Mock.Of<IDeliverySourceResolver>(),
+                forecasts);
         }
 
         [Test]
@@ -268,7 +279,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetByPortfolio_ReturnsDeliveriesWithUtcDates()
+        public async Task GetByPortfolio_ReturnsDeliveriesWithUtcDates()
         {
             // Arrange
             var portfolioId = 1;
@@ -278,11 +289,11 @@ namespace Lighthouse.Backend.Tests.API
                 new Delivery("Delivery 2", TestToday.FrozenNow.UtcDateTime.AddDays(60), portfolioId)
             };
 
-            deliveryRepository.Setup(x => x.GetByPortfolioAsync(portfolioId))
-                .Returns(deliveries);
+            deliveryRepository.Setup(x => x.GetByPortfolioWithoutForecasts(portfolioId))
+                .Returns(Shown(deliveries));
 
             // Act
-            var result = subject.GetByPortfolio(portfolioId) as OkObjectResult;
+            var result = await subject.GetByPortfolio(portfolioId) as OkObjectResult;
 
             // Assert
             Assert.That(result, Is.Not.Null);

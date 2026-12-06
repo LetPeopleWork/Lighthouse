@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
@@ -25,7 +26,8 @@ namespace Lighthouse.Backend.API
         IDeliverySourceResolver deliverySourceResolver,
         IBlackoutPeriodService blackoutPeriodService,
         IBlockedItemService blockedItemService,
-        ILighthouseClock clock)
+        ILighthouseClock clock,
+        IItemForecastReader itemForecasts)
         : ControllerBase
     {
         [HttpGet]
@@ -102,7 +104,7 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType(StatusCodes.Status502BadGateway)]
         public async Task<IActionResult> Preview(int portfolioId, string sourceKey, [FromBody] PreviewDeliverySourceRequest request)
         {
-            var portfolio = units.FindPortfolio(portfolioId);
+            var portfolio = units.FindPortfolioWithoutForecasts(portfolioId);
             if (portfolio == null)
             {
                 return NotFound(PortfolioNotFound(portfolioId));
@@ -123,9 +125,13 @@ namespace Lighthouse.Backend.API
             // a failed request, and it is answered with the reason the list came back empty. The rules
             // route next door returns 400 for its own empty list; copying that here would turn the state
             // this screen exists to explain into an error the client can only render as a failure.
+            if (preview.Resolution is DeliverySourceResolution.Resolved resolved)
+            {
+                return Ok(await PreviewOf(resolved.Snapshot, preview));
+            }
+
             return preview.Resolution switch
             {
-                DeliverySourceResolution.Resolved resolved => Ok(PreviewOf(resolved.Snapshot, preview)),
                 DeliverySourceResolution.NoDate noDate => BadRequest($"'{noDate.Name}' carries no date, so there is no date to preview"),
                 DeliverySourceResolution.NotFound => NotFound($"The delivery source '{request.SourceReference}' no longer exists"),
                 _ => CouldNotBeAsked(request.SourceReference),
@@ -139,10 +145,10 @@ namespace Lighthouse.Backend.API
                 $"The delivery source '{sourceReference}' could not be read right now");
         }
 
-        private DeliverySourcePreviewDto PreviewOf(DeliverySourceSnapshot snapshot, PortfolioSourcePreview preview)
+        private async Task<DeliverySourcePreviewDto> PreviewOf(DeliverySourceSnapshot snapshot, PortfolioSourcePreview preview)
         {
             return new DeliverySourcePreviewDto(
-                snapshot.Name, snapshot.Date, FeaturesComingAlong(preview.TrackedFeatures), EmptyReasonFor(preview));
+                snapshot.Name, snapshot.Date, await FeaturesComingAlong(preview.TrackedFeatures), EmptyReasonFor(preview));
         }
 
         private static DeliverySourcePreviewEmptyReason EmptyReasonFor(PortfolioSourcePreview preview)
@@ -157,9 +163,9 @@ namespace Lighthouse.Backend.API
                 : DeliverySourcePreviewEmptyReason.TaggedWorkNotTrackedByThisPortfolio;
         }
 
-        private List<FeatureDto> FeaturesComingAlong(IReadOnlyList<Feature> features)
+        private async Task<List<FeatureDto>> FeaturesComingAlong(IReadOnlyList<Feature> features)
         {
-            var forecasts = Delivery.ItemForecastsOf(features);
+            var forecasts = await itemForecasts.ForecastsOf([.. features.Select(feature => feature.Id).Distinct()], ForecastParts.Completion);
             var forecastWindowStart = clock.TodayAsUtcMidnight;
             var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(
                 forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));

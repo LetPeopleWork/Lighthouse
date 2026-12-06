@@ -28,6 +28,15 @@ namespace Lighthouse.Backend.Tests.API
 {
     public class DeliveriesControllerTest
     {
+        private readonly ForecastsOfTheFeaturesItIsShown forecasts = new();
+
+        private List<Delivery> Shown(IEnumerable<Delivery> deliveries)
+        {
+            var held = deliveries.ToList();
+            forecasts.Show(held.SelectMany(delivery => delivery.Features));
+            return held;
+        }
+
         private Mock<IDeliveryRepository> deliveryRepositoryMock;
         private Mock<IUnitReader> unitReaderMock;
 
@@ -84,7 +93,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetByPortfolio_WithForecastedFeatures_ReturnsDeliveriesWithLikelihood()
+        public async Task GetByPortfolio_WithForecastedFeatures_ReturnsDeliveriesWithLikelihood()
         {
             // Arrange
             const int portfolioId = 1;
@@ -120,13 +129,13 @@ namespace Lighthouse.Backend.Tests.API
             };
             delivery.ReplaceFeatures([feature]);
 
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
-                .Returns([delivery]);
+            deliveryRepositoryMock.Setup(x => x.GetByPortfolioWithoutForecasts(portfolioId))
+                .Returns(Shown([delivery]));
 
             var controller = CreateSubject();
 
             // Act
-            var result = controller.GetByPortfolio(portfolioId);
+            var result = await controller.GetByPortfolio(portfolioId);
 
             // Assert
             Assert.That(result, Is.InstanceOf<OkObjectResult>());
@@ -214,8 +223,8 @@ namespace Lighthouse.Backend.Tests.API
             var featureIds = new List<int>();
 
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(false);
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
-                .Returns(new List<Delivery> { GetTestDelivery() });
+            deliveryRepositoryMock.Setup(x => x.GetByPortfolioWithoutForecasts(portfolioId))
+                .Returns(Shown(new List<Delivery> { GetTestDelivery() }));
 
             var controller = CreateSubject();
 
@@ -248,8 +257,8 @@ namespace Lighthouse.Backend.Tests.API
             var featureIds = new List<int>();
 
             licenseServiceMock.Setup(x => x.CanUsePremiumFeatures()).Returns(false);
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
-                .Returns(new List<Delivery>());
+            deliveryRepositoryMock.Setup(x => x.GetByPortfolioWithoutForecasts(portfolioId))
+                .Returns(Shown(new List<Delivery>()));
 
             var controller = CreateSubject();
 
@@ -358,7 +367,8 @@ namespace Lighthouse.Backend.Tests.API
                 deliveryMetricSnapshotRepositoryMock.Object,
                 new DeliveryMetricValuesProjector(blackoutPeriodServiceMock.Object),
                 clock,
-                deliverySourceResolverMock.Object);
+                deliverySourceResolverMock.Object,
+                forecasts);
         }
 
         [Test]
@@ -470,7 +480,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetByPortfolio_WithFeaturesAndWork_ReturnsDeliveriesWithProgressAndFeatures()
+        public async Task GetByPortfolio_WithFeaturesAndWork_ReturnsDeliveriesWithProgressAndFeatures()
         {
             // Arrange
             const int portfolioId = 1;
@@ -510,13 +520,13 @@ namespace Lighthouse.Backend.Tests.API
             };
             delivery.ReplaceFeatures([feature]);
 
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
-                .Returns([delivery]);
+            deliveryRepositoryMock.Setup(x => x.GetByPortfolioWithoutForecasts(portfolioId))
+                .Returns(Shown([delivery]));
 
             var controller = CreateSubject();
 
             // Act
-            var result = controller.GetByPortfolio(portfolioId);
+            var result = await controller.GetByPortfolio(portfolioId);
 
             // Assert
             Assert.That(result, Is.InstanceOf<OkObjectResult>());
@@ -545,21 +555,21 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetByPortfolio_WithRecordedSnapshots_ReturnsMetricSnapshotCountPerDelivery()
+        public async Task GetByPortfolio_WithRecordedSnapshots_ReturnsMetricSnapshotCountPerDelivery()
         {
             const int portfolioId = 1;
             var deliveryWithout = new Delivery("No Snapshots", TestToday.FrozenNow.UtcDateTime.AddDays(30), portfolioId) { Id = 10 };
             var deliveryWith = new Delivery("Four Snapshots", TestToday.FrozenNow.UtcDateTime.AddDays(60), portfolioId) { Id = 20 };
 
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
-                .Returns([deliveryWithout, deliveryWith]);
+            deliveryRepositoryMock.Setup(x => x.GetByPortfolioWithoutForecasts(portfolioId))
+                .Returns(Shown([deliveryWithout, deliveryWith]));
             deliveryMetricSnapshotRepositoryMock
                 .Setup(x => x.GetSnapshotCountsByDelivery(It.IsAny<IEnumerable<int>>()))
                 .Returns(new Dictionary<int, int> { { 20, 4 } });
 
             var controller = CreateSubject();
 
-            var result = controller.GetByPortfolio(portfolioId);
+            var result = await controller.GetByPortfolio(portfolioId);
 
             var okResult = result as OkObjectResult;
             var deliveries = (okResult!.Value as PortfolioDeliveriesDto)!.Active;
@@ -572,7 +582,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetByPortfolio_ValidPortfolioId_ReturnsDeliveries()
+        public async Task GetByPortfolio_ValidPortfolioId_ReturnsDeliveries()
         {
             // Arrange
             const int portfolioId = 1;
@@ -582,13 +592,13 @@ namespace Lighthouse.Backend.Tests.API
                 new("Q2 Release", TestToday.FrozenNow.UtcDateTime.AddDays(90), portfolioId)
             };
 
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
-                .Returns(expectedDeliveries);
+            deliveryRepositoryMock.Setup(x => x.GetByPortfolioWithoutForecasts(portfolioId))
+                .Returns(Shown(expectedDeliveries));
 
             var controller = CreateSubject();
 
             // Act
-            var result = controller.GetByPortfolio(portfolioId);
+            var result = await controller.GetByPortfolio(portfolioId);
 
             // Assert
             Assert.That(result, Is.InstanceOf<OkObjectResult>());
@@ -604,7 +614,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void GetByPortfolio_ValidPortfolioId_ReturnsInCorrectOrder()
+        public async Task GetByPortfolio_ValidPortfolioId_ReturnsInCorrectOrder()
         {
             // Arrange
             const int portfolioId = 1;
@@ -614,13 +624,13 @@ namespace Lighthouse.Backend.Tests.API
                 new("Hotfix Release", TestToday.FrozenNow.UtcDateTime.AddDays(10), portfolioId)
             };
 
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
-                .Returns(expectedDeliveries);
+            deliveryRepositoryMock.Setup(x => x.GetByPortfolioWithoutForecasts(portfolioId))
+                .Returns(Shown(expectedDeliveries));
 
             var controller = CreateSubject();
 
             // Act
-            var result = controller.GetByPortfolio(portfolioId);
+            var result = await controller.GetByPortfolio(portfolioId);
 
             // Assert
             Assert.That(result, Is.InstanceOf<OkObjectResult>());

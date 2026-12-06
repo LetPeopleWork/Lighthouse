@@ -1,5 +1,7 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.DeliverySources;
+using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Modules.Promises.Domain;
@@ -11,6 +13,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         IWorkTrackingConnectorFactory workTrackingConnectorFactory,
         IDeliveryForecastBlockRenderer renderer,
         DeliveryMetricValuesProjector projector,
+        IItemForecastReader forecastReader,
         ILighthouseClock clock,
         ILogger<DeliveryForecastPublishingService> logger) : IDeliveryForecastPublishingService
     {
@@ -48,11 +51,13 @@ namespace Lighthouse.Backend.Modules.Promises.Application
             // somebody's Release would then be days apart from the one the Lighthouse screen shows for
             // the same Delivery, which is the one thing this feature may never do. The screen and the
             // daily record both measure it over the whole set; so does this.
-            var blackoutPeriods = projector.BlackoutPeriodsFor(deliveries, today);
+            var forecasts = await forecastReader.ForecastsOf(
+                [.. deliveries.SelectMany(delivery => delivery.Features).Select(feature => feature.Id).Distinct()], ForecastParts.Completion);
+            var blackoutPeriods = projector.BlackoutPeriodsFor(deliveries, forecasts, today);
 
             foreach (var delivery in broadcasting)
             {
-                await PublishOne(portfolio, publisher, delivery, today, blackoutPeriods);
+                await PublishOne(portfolio, publisher, delivery, forecasts, today, blackoutPeriods);
             }
         }
 
@@ -116,10 +121,11 @@ namespace Lighthouse.Backend.Modules.Promises.Application
             Portfolio portfolio,
             IDeliveryForecastPublisher publisher,
             Delivery delivery,
+            IReadOnlyDictionary<int, ItemForecast> forecasts,
             DateOnly today,
             IReadOnlyList<BlackoutPeriod> blackoutPeriods)
         {
-            if (WhatThereIsToSay(delivery, today, blackoutPeriods) is not { } block)
+            if (WhatThereIsToSay(delivery, forecasts, today, blackoutPeriods) is not { } block)
             {
                 // Stryker disable once all: diagnostic log text is not behaviour. Writing nothing is,
                 // and that is asserted.
@@ -149,9 +155,9 @@ namespace Lighthouse.Backend.Modules.Promises.Application
         /// whatever was published last stays, carrying the date that says how old it is.
         /// </summary>
         private static DeliveryForecastBlock? WhatThereIsToSay(
-            Delivery delivery, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
+            Delivery delivery, IReadOnlyDictionary<int, ItemForecast> forecasts, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
         {
-            var metrics = delivery.CalculateMetrics(today, blackoutPeriods, ThePercentilesTheProductShows);
+            var metrics = delivery.CalculateMetrics(forecasts, today, blackoutPeriods, ThePercentilesTheProductShows);
 
             if (metrics.LikelihoodPercentage is not { } likelihood || metrics.WhenDistribution.Count == 0)
             {

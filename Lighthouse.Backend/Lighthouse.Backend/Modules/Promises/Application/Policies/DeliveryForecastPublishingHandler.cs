@@ -31,10 +31,10 @@ namespace Lighthouse.Backend.Modules.Promises.Application.Policies
 
             try
             {
-                var deliveries = deliveryRepository.GetRecordableByPortfolio(domainEvent.PortfolioId);
+                var deliveries = deliveryRepository.GetRecordableByPortfolioWithoutForecasts(domainEvent.PortfolioId);
 
-                // A Portfolio with no Delivery has nothing to publish, and reading it brings the histograms of
-                // every forecast of its Features along.
+                // A Portfolio with no Delivery has nothing to publish, and publishing reads the histograms of
+                // every forecast of its Features.
                 if (deliveries.Count == 0)
                 {
                     return;

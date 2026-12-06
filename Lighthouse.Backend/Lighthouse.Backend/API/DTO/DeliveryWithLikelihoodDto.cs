@@ -63,7 +63,7 @@ namespace Lighthouse.Backend.API.DTO
         {
             var featureLikelihoods = CalculateFeatureLikelihoods(delivery, forecasts, today, blackoutPeriods);
 
-            var metrics = delivery.CalculateMetrics(today, blackoutPeriods, 70, 85, 95);
+            var metrics = delivery.CalculateMetrics(forecasts, today, blackoutPeriods, 70, 85, 95);
             var completionDates = metrics.WhenDistribution.Select(ToWhenForecastDto).ToList();
 
             var (progress, remainingWork, totalWork) = CalculateDeliveryWork(delivery);
@@ -81,7 +81,7 @@ namespace Lighthouse.Backend.API.DTO
                 TotalWork = totalWork,
                 Features = delivery.Features.Select(f => f.Id).ToList(),
                 FeatureLikelihoods = featureLikelihoods,
-                TeamsWithoutForecast = delivery.TeamsWithoutForecast.ToList(),
+                TeamsWithoutForecast = delivery.TeamsWithoutForecast(forecasts).ToList(),
                 HasSufficientData = metrics.HasSufficientData,
                 SelectionMode = delivery.SelectionMode,
                 SourceKey = delivery.SourceKey,

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using System.Reflection;
 using System.Text.Json;
@@ -94,7 +95,8 @@ namespace Lighthouse.Backend.Tests.API
                 deliverySourceResolverMock.Object,
                 blackoutPeriodServiceMock.Object,
                 blockedItemServiceMock.Object,
-                TestToday.Clock);
+                TestToday.Clock,
+                new ForecastsCarriedByTheFeatures());
         }
 
         [TestCaseSource(nameof(SystemsThatOfferNothing))]
@@ -468,7 +470,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task A_Portfolio_that_does_not_exist_has_nothing_to_preview()
         {
-            unitReaderMock.Setup(r => r.FindPortfolio(PortfolioId)).Returns((Portfolio?)null);
+            unitReaderMock.Setup(r => r.FindPortfolioWithoutForecasts(PortfolioId)).Returns((Portfolio?)null);
 
             var result = await subject.Preview(PortfolioId, JiraReleaseSourceKey, ARequestForTheBoundRelease());
 
@@ -575,6 +577,7 @@ namespace Lighthouse.Backend.Tests.API
             };
 
             unitReaderMock.Setup(r => r.FindPortfolio(PortfolioId)).Returns(portfolio);
+            unitReaderMock.Setup(r => r.FindPortfolioWithoutForecasts(PortfolioId)).Returns(portfolio);
 
             var connector = offersDeliverySources
                 ? deliverySourceProviderMock.As<IWorkTrackingConnector>().Object

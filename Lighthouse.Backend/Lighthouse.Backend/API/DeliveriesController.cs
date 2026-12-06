@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.DTO.Archived;
@@ -30,22 +32,23 @@ namespace Lighthouse.Backend.API
         IDeliveryMetricSnapshotRepository deliveryMetricSnapshotRepository,
         DeliveryMetricValuesProjector deliveryMetricValuesProjector,
         ILighthouseClock clock,
-        IDeliverySourceResolver deliverySourceResolver)
+        IDeliverySourceResolver deliverySourceResolver,
+        IItemForecastReader itemForecasts)
 #pragma warning restore S107
         : ControllerBase
     {
         [HttpGet("portfolio/{portfolioId:int}")]
         [RbacGuard(RbacGuardRequirement.PortfolioRead, ScopeIdRouteKey = "portfolioId")]
         [ProducesResponseType<PortfolioDeliveriesDto>(StatusCodes.Status200OK)]
-        public IActionResult GetByPortfolio(int portfolioId)
+        public async Task<IActionResult> GetByPortfolio(int portfolioId)
         {
-            var deliveries = deliveryRepository.GetByPortfolioAsync(portfolioId).ToList();
+            var deliveries = deliveryRepository.GetByPortfolioWithoutForecasts(portfolioId).ToList();
             var active = deliveries.Where(delivery => delivery.ArchivedOn == null).ToList();
             var archived = deliveries.Where(delivery => delivery.ArchivedOn != null).ToList();
 
             return Ok(new PortfolioDeliveriesDto
             {
-                Active = ActiveRows(active),
+                Active = await ActiveRows(active),
                 Archived = ArchivedRows(archived),
             });
         }
@@ -56,11 +59,12 @@ namespace Lighthouse.Backend.API
         /// and the day's recorded history read against two different sets of non-working days for a
         /// Delivery nobody touched.
         /// </summary>
-        private List<DeliveryWithLikelihoodDto> ActiveRows(List<Delivery> deliveries)
+        private async Task<List<DeliveryWithLikelihoodDto>> ActiveRows(List<Delivery> deliveries)
         {
-            var blackoutPeriods = deliveryMetricValuesProjector.BlackoutPeriodsFor(deliveries, clock.Today);
+            var forecasts = await ForecastsOfTheFeaturesOf(deliveries);
+            var blackoutPeriods = deliveryMetricValuesProjector.BlackoutPeriodsFor(deliveries, forecasts, clock.Today);
             var deliveryDtos = deliveries
-                .Select(delivery => DeliveryWithLikelihoodDto.FromDelivery(delivery, delivery.ItemForecastsOfItsFeatures(), clock.Today, blackoutPeriods))
+                .Select(delivery => DeliveryWithLikelihoodDto.FromDelivery(delivery, forecasts, clock.Today, blackoutPeriods))
                 .ToList();
 
             var snapshotCounts = deliveryMetricSnapshotRepository.GetSnapshotCountsByDelivery(deliveryDtos.Select(d => d.Id));
@@ -91,6 +95,10 @@ namespace Lighthouse.Backend.API
                     closureRecords[delivery.Id]))
                 .OrderByDescending(archivedDelivery => archivedDelivery.ArchivedOn)];
         }
+
+        private Task<IReadOnlyDictionary<int, ItemForecast>> ForecastsOfTheFeaturesOf(IReadOnlyList<Delivery> deliveries)
+            => itemForecasts.ForecastsOf(
+                [.. deliveries.SelectMany(delivery => delivery.Features).Select(feature => feature.Id).Distinct()], ForecastParts.Completion);
 
         private static int DaysOfHistoryBehind(IReadOnlyDictionary<int, int> snapshotCounts, int deliveryId)
         {
@@ -348,7 +356,7 @@ namespace Lighthouse.Backend.API
             }
 
             delivery.Archive(clock.TodayAsUtcMidnight);
-            PinClosureRecord(delivery);
+            await PinClosureRecord(delivery);
 
             ApplyClientToken(delivery, request);
             await deliveryRepository.Save();
@@ -386,9 +394,9 @@ namespace Lighthouse.Backend.API
         /// Computed here rather than looked up, so a Delivery created and closed on the same afternoon
         /// - one the daily recorder has never seen - still keeps a complete record of how it read.
         /// </summary>
-        private void PinClosureRecord(Delivery delivery)
+        private async Task PinClosureRecord(Delivery delivery)
         {
-            var values = deliveryMetricValuesProjector.Project(delivery, clock.Today);
+            var values = deliveryMetricValuesProjector.Project(delivery, await ForecastsOfTheFeaturesOf([delivery]), clock.Today);
             var closureRecord = deliveryRepository.GetOrCreateClosureRecord(delivery.Id);
 
             closureRecord.ArchivedOn = delivery.ArchivedOn!.Value;

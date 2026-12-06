@@ -54,8 +54,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         /// </summary>
         private static readonly string[] TypesThatUseTheMembers =
         [
-            "Lighthouse.Backend.Models.Delivery",
-            "Lighthouse.Backend.Models.Forecast.DeliveryCompletionForecast",
             "Lighthouse.Backend.Services.Implementation.Repositories.DeliveryRepository",
             "Lighthouse.Backend.Services.Implementation.Repositories.FeatureRepository",
             "Lighthouse.Backend.Services.Implementation.Repositories.PortfolioRepository",

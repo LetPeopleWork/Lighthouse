@@ -8,19 +8,19 @@ namespace Lighthouse.Backend.Models.Forecast
         // Enumerated FROM FeatureWork.Where(RemainingWorkItems > 0), then LEFT JOINed to Forecasts -
         // never the reverse and never a cartesian product of teams x features.
         // FeatureWork is the authoritative pair set; Forecasts is a derived, lagging projection of it.
-        public static List<DeliveryForecastRow> ContributingRows(List<Feature> features)
+        public static List<DeliveryForecastRow> ContributingRows(List<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts)
         {
-            return features.SelectMany(RowsFor).ToList();
+            return features.SelectMany(feature => RowsFor(feature, ItemForecast.Of(forecasts, feature.Id))).ToList();
         }
 
         // Null when any contributing pair has no forecast row: the delivery reports
         // "cannot forecast" rather than quietly assuming that team's work is already done.
-        public static AggregatedWhenForecast? Build(List<Feature> features)
+        public static AggregatedWhenForecast? Build(List<Feature> features, IReadOnlyDictionary<int, ItemForecast> forecasts)
         {
-            var rows = ContributingRows(features);
+            var rows = ContributingRows(features, forecasts);
 
             // A row with no trials is the same gap as no row: Min drops it, which would turn that team
-            // into a certainty. Feature.TeamsWithoutForecast catches it first only when it can NAME the
+            // into a certainty. the teams without a forecast catch it first only when they can NAME the
             // team, and that depends on the caller's EF includes - so re-derive it here from the rows.
             if (rows.Exists(row => row.Forecast is null || row.Forecast.TotalTrials == 0))
             {
@@ -35,20 +35,13 @@ namespace Lighthouse.Backend.Models.Forecast
             return new AggregatedWhenForecast(teamForecasts);
         }
 
-        // Method groups rather than inline lambdas: CS9236 fires on Sonar when the same nested generic
-        // lambda has to be bound repeatedly.
-        private static IEnumerable<DeliveryForecastRow> RowsFor(Feature feature)
+        // The whole-feature day-0 sentinel names no team, so it matches no pair and a null-keyed bucket is
+        // unrepresentable.
+        private static IEnumerable<DeliveryForecastRow> RowsFor(Feature feature, ItemForecast forecast)
         {
             return feature.FeatureWork
                 .Where(work => work.RemainingWorkItems > 0)
-                .Select(work => new DeliveryForecastRow(work.TeamId, ForecastRowFor(feature, work)));
-        }
-
-        // The Team?.Id ?? TeamId precedence matches Feature.TeamFor. The whole-feature day-0 sentinel
-        // has both null, so it matches no pair and a null-keyed bucket is unrepresentable.
-        private static WhenForecast? ForecastRowFor(Feature feature, FeatureWork work)
-        {
-            return feature.Forecasts.FirstOrDefault(forecast => (forecast.Team?.Id ?? forecast.TeamId) == work.TeamId);
+                .Select(work => new DeliveryForecastRow(work.TeamId, forecast.CompletionRowOf(work.TeamId)));
         }
 
         // Within a bucket the metadata composes exactly as AggregatedWhenForecast composes it across

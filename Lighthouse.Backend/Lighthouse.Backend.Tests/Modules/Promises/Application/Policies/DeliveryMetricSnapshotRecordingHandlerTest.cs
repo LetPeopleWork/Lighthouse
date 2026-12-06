@@ -182,6 +182,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             var logger = new Mock<ILogger<DeliveryMetricSnapshotRecordingHandler>>();
             var handler = new DeliveryMetricSnapshotRecordingHandler(
                 scope.ServiceProvider.GetRequiredService<IDeliveryRepository>(),
+                scope.ServiceProvider.GetRequiredService<IItemForecastReader>(),
                 snapshotRepository.Object,
                 new DeliveryMetricValuesProjector(blackoutPeriodService.Object),
                 clock,
@@ -523,7 +524,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
 
             var deliveryRepository = new Mock<IDeliveryRepository>();
             deliveryRepository
-                .Setup(repository => repository.GetRecordableByPortfolio(It.IsAny<int>()))
+                .Setup(repository => repository.GetRecordableByPortfolioWithoutForecasts(It.IsAny<int>()))
                 .Returns(new RecordableDeliveries(deliveries));
 
             var snapshotRepository = new Mock<IDeliveryMetricSnapshotRepository>();
@@ -538,6 +539,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
 
             var handler = new DeliveryMetricSnapshotRecordingHandler(
                 deliveryRepository.Object,
+                new ForecastsCarriedByTheFeatures([.. deliveries.SelectMany(delivery => delivery.Features)]),
                 snapshotRepository.Object,
                 new DeliveryMetricValuesProjector(blackoutPeriodService.Object),
                 clock,
