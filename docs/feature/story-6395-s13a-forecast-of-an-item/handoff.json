@@ -637,7 +637,7 @@
 "C": 1,
 "D": 19,
 "E": 6,
-"F": 525,
+"F": 527,
 "K": 4,
 "L": 4,
 "P": 3,
@@ -4760,12 +4760,6 @@
 },
 {
 "decision": "Changed",
-"kind": "architecture ratchet",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReadersAskForTheForecastOfAnItemArchUnitTest.cs:1",
-"reason": "F522"
-},
-{
-"decision": "Changed",
 "kind": "production",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/API/DeliveriesController.cs:1",
 "reason": "F435"
@@ -5255,6 +5249,78 @@
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs:1",
 "reason": "F525"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs:1",
+"reason": "F526"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeFixture.cs:1",
+"reason": "F526"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/RefreshesStayTheSameTest.cs:1",
+"reason": "F526"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs:1",
+"reason": "F526"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs:1",
+"reason": "F527"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListControllerTest.cs:1",
+"reason": "F527"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsTest.cs:1",
+"reason": "F527"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastedStartDates/ForecastedStartDateAcceptanceTest.cs:1",
+"reason": "F527"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:1",
+"reason": "F527"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryFeatureSizeTest.cs:1",
+"reason": "F527"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/ForecastsKeptOnTheFeatures.cs:1",
+"reason": "F527"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/ForecastsOfTheFeaturesItIsShown.cs:1",
+"reason": "F527"
 }
 ],
 "not_applicable": [
@@ -5665,12 +5731,6 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/ApiHelpersTest.cs:1",
 "reason": "F399",
 "symbol": "ApiHelpersTest"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReadersAskForTheForecastOfAnItemArchUnitTest.cs:1",
-"reason": "F522",
-"symbol": "ReadersAskForTheForecastOfAnItemArchUnitTest"
 },
 {
 "decision": "Extend",
@@ -6163,6 +6223,78 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs:1",
 "reason": "F525",
 "symbol": "MovedRoutesLoadForecastRowsOnceScenarios"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs:1",
+"reason": "F526",
+"symbol": "UnitReadsItsSubsetTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeFixture.cs:1",
+"reason": "F526",
+"symbol": "UpgradeFixture"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/RefreshesStayTheSameTest.cs:1",
+"reason": "F526",
+"symbol": "RefreshesStayTheSameTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs:1",
+"reason": "F526",
+"symbol": "TeamMetricsFollowTheTeamRefreshTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs:1",
+"reason": "F527",
+"symbol": "FeatureHasNoChildWorkItemsYetTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListControllerTest.cs:1",
+"reason": "F527",
+"symbol": "FeatureListControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsTest.cs:1",
+"reason": "F527",
+"symbol": "FeatureListRowsTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastedStartDates/ForecastedStartDateAcceptanceTest.cs:1",
+"reason": "F527",
+"symbol": "ForecastedStartDateAcceptanceTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs:1",
+"reason": "F527",
+"symbol": "TeamMetricsControllerTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryFeatureSizeTest.cs:1",
+"reason": "F527",
+"symbol": "DeliveryFeatureSizeTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/ForecastsKeptOnTheFeatures.cs:1",
+"reason": "F527",
+"symbol": "ForecastsKeptOnTheFeatures"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/ForecastsOfTheFeaturesItIsShown.cs:1",
+"reason": "F527",
+"symbol": "ForecastsOfTheFeaturesItIsShown"
 }
 ]
 },
@@ -6514,11 +6646,6 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/ApiHelpersTest.cs",
 "reason": "F397"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReadersAskForTheForecastOfAnItemArchUnitTest.cs",
-"reason": "F522"
 },
 {
 "change": "Extend",
@@ -6929,6 +7056,66 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/MovedRoutesLoadForecastRowsOnceScenarios.cs",
 "reason": "F525"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitReadsItsSubsetTest.cs",
+"reason": "F526"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeFixture.cs",
+"reason": "F526"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/RefreshesStayTheSameTest.cs",
+"reason": "F526"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs",
+"reason": "F526"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/FeatureHasNoChildWorkItemsYetTest.cs",
+"reason": "F527"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListControllerTest.cs",
+"reason": "F527"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsTest.cs",
+"reason": "F527"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastedStartDates/ForecastedStartDateAcceptanceTest.cs",
+"reason": "F527"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamMetricsControllerTest.cs",
+"reason": "F527"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/DeliveryFeatureSizeTest.cs",
+"reason": "F527"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/ForecastsKeptOnTheFeatures.cs",
+"reason": "F527"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/ForecastsOfTheFeaturesItIsShown.cs",
+"reason": "F527"
 }
 ],
 "verification": [
@@ -7387,10 +7574,11 @@
 "F52": "Rows read by the retained old include query on the same context",
 "F520": "The double the arranges go through, renamed by the S5 work (per-instance rows for in-memory arranges); the older name no longer exists",
 "F521": "S5 keeps the original-named GetPortfolioByIdAnExecuteAction overloads and moves their callers back to them; it deletes only the WithoutForecasts overloads this feature added",
-"F522": "Retired in S5 and the file deleted: its subject, the forecast members of a Feature, no longer exists; the oracle of this slice and the forecast-rows rule cover what it watched",
 "F523": "Feature leaves the list of types that build the aggregated forecast; list edit only",
 "F524": "The measured blockers of the rows that lost their navigations changed; the catalogue entries follow the measurement",
 "F525": "S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged",
+"F526": "Refresh fixtures that build services by hand register the forecast reader the dependency report asks (D16)",
+"F527": "S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged",
 "F53": "A choice that drops a start row or histogram, or loads start rows the old shape did not",
 "F54": "Replace(w, s) then reading back gives exactly w and s; replacing twice with the same input equals replacing once",
 "F55": "lists of 0..4 WhenForecast and 0..4 StartForecast with 0..3 histogram rows",

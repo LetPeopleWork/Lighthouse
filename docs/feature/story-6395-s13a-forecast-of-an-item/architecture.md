@@ -6985,14 +6985,6 @@ Extend
 Tests of the deleted overloads go with them
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReadersAskForTheForecastOfAnItemArchUnitTest\.cs
-
-Extend
-
-```text
-Retired in S5 and the file deleted: its subject, the forecast members of a Feature, no longer exists; the oracle of this slice and the forecast-rows rule cover what it watched
-```
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliveriesController\.cs
 
 Extend
@@ -7647,6 +7639,102 @@ Extend
 
 ```text
 S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitReadsItsSubsetTest\.cs
+
+Extend
+
+```text
+Refresh fixtures that build services by hand register the forecast reader the dependency report asks (D16)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpgradeFixture\.cs
+
+Extend
+
+```text
+Refresh fixtures that build services by hand register the forecast reader the dependency report asks (D16)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/RefreshesStayTheSameTest\.cs
+
+Extend
+
+```text
+Refresh fixtures that build services by hand register the forecast reader the dependency report asks (D16)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/TeamMetricsFollowTheTeamRefreshTest\.cs
+
+Extend
+
+```text
+Refresh fixtures that build services by hand register the forecast reader the dependency report asks (D16)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/FeatureHasNoChildWorkItemsYetTest\.cs
+
+Extend
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListControllerTest\.cs
+
+Extend
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListRowsTest\.cs
+
+Extend
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastedStartDates\/ForecastedStartDateAcceptanceTest\.cs
+
+Extend
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamMetricsControllerTest\.cs
+
+Extend
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/DeliveryFeatureSizeTest\.cs
+
+Extend
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsKeptOnTheFeatures\.cs
+
+Extend
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsOfTheFeaturesItIsShown\.cs
+
+Extend
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ItemsHoldNoForecastArchUnitTest\.cs
@@ -8372,16 +8460,6 @@ Extend
 
 ```text
 Existing owner edited in place: Tests of the deleted overloads go with them
-```
-
-ReadersAskForTheForecastOfAnItemArchUnitTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReadersAskForTheForecastOfAnItemArchUnitTest\.cs\:1
-
-Extend
-
-```text
-Retired in S5 and the file deleted: its subject, the forecast members of a Feature, no longer exists; the oracle of this slice and the forecast-rows rule cover what it watched
 ```
 
 DeliveriesController
@@ -9204,6 +9282,126 @@ Extend
 S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged
 ```
 
+UnitReadsItsSubsetTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitReadsItsSubsetTest\.cs\:1
+
+Extend
+
+```text
+Refresh fixtures that build services by hand register the forecast reader the dependency report asks (D16)
+```
+
+UpgradeFixture
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpgradeFixture\.cs\:1
+
+Extend
+
+```text
+Refresh fixtures that build services by hand register the forecast reader the dependency report asks (D16)
+```
+
+RefreshesStayTheSameTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/RefreshesStayTheSameTest\.cs\:1
+
+Extend
+
+```text
+Refresh fixtures that build services by hand register the forecast reader the dependency report asks (D16)
+```
+
+TeamMetricsFollowTheTeamRefreshTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/TeamMetricsFollowTheTeamRefreshTest\.cs\:1
+
+Extend
+
+```text
+Refresh fixtures that build services by hand register the forecast reader the dependency report asks (D16)
+```
+
+FeatureHasNoChildWorkItemsYetTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/FeatureHasNoChildWorkItemsYetTest\.cs\:1
+
+Extend
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+FeatureListControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListControllerTest\.cs\:1
+
+Extend
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+FeatureListRowsTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListRowsTest\.cs\:1
+
+Extend
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+ForecastedStartDateAcceptanceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastedStartDates\/ForecastedStartDateAcceptanceTest\.cs\:1
+
+Extend
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+TeamMetricsControllerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamMetricsControllerTest\.cs\:1
+
+Extend
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+DeliveryFeatureSizeTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/DeliveryFeatureSizeTest\.cs\:1
+
+Extend
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+ForecastsKeptOnTheFeatures
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsKeptOnTheFeatures\.cs\:1
+
+Extend
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+ForecastsOfTheFeaturesItIsShown
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsOfTheFeaturesItIsShown\.cs\:1
+
+Extend
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
 ##### Impact
 
 EF mapping and model snapshot
@@ -9904,16 +10102,6 @@ Changed
 
 ```text
 Tests of the deleted overloads go with them
-```
-
-architecture ratchet
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReadersAskForTheForecastOfAnItemArchUnitTest\.cs\:1
-
-Changed
-
-```text
-Retired in S5 and the file deleted: its subject, the forecast members of a Feature, no longer exists; the oracle of this slice and the forecast-rows rule cover what it watched
 ```
 
 production
@@ -10734,6 +10922,126 @@ Changed
 
 ```text
 S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UnitReadsItsSubsetTest\.cs\:1
+
+Changed
+
+```text
+Refresh fixtures that build services by hand register the forecast reader the dependency report asks (D16)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/UpgradeFixture\.cs\:1
+
+Changed
+
+```text
+Refresh fixtures that build services by hand register the forecast reader the dependency report asks (D16)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/RefreshesStayTheSameTest\.cs\:1
+
+Changed
+
+```text
+Refresh fixtures that build services by hand register the forecast reader the dependency report asks (D16)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/TeamMetricsFollowTheTeamRefreshTest\.cs\:1
+
+Changed
+
+```text
+Refresh fixtures that build services by hand register the forecast reader the dependency report asks (D16)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/FeatureHasNoChildWorkItemsYetTest\.cs\:1
+
+Changed
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListControllerTest\.cs\:1
+
+Changed
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeatureListRowsTest\.cs\:1
+
+Changed
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastedStartDates\/ForecastedStartDateAcceptanceTest\.cs\:1
+
+Changed
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamMetricsControllerTest\.cs\:1
+
+Changed
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/DeliveryFeatureSizeTest\.cs\:1
+
+Changed
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsKeptOnTheFeatures\.cs\:1
+
+Changed
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsOfTheFeaturesItIsShown\.cs\:1
+
+Changed
+
+```text
+S5 removes the forecast navigations: set-up moves to the store or to ids; assertions and expected values unchanged
 ```
 
 ##### Agreement
