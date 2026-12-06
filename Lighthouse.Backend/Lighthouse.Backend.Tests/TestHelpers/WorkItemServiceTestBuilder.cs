@@ -152,7 +152,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 // fixture that faked it would be hiding the one thing it does.
                 new DependencyRefreshReporter(
                     new DependencyDecision(new DependencyHonourPolicy(), ALicensedInstance()),
-                    new ForecastsArrangedForTheFeatures(),
+                    ForecastsArrangedForTheFeatures.AnsweringFrom(() => featureRepository.GetAll()),
                     Mock.Of<ILogger<DependencyRefreshReporter>>()),
                 new UpdateCancellationContext(),
                 clock,

@@ -463,6 +463,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             services.AddScoped<IDependencyHonourPolicy, DependencyHonourPolicy>();
             services.AddScoped<IDependencyDecision, DependencyDecision>();
             services.AddScoped<IDependencyRefreshReporter, DependencyRefreshReporter>();
+            services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>();
+            services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Contracts.IItemForecastReader>(provider => provider.GetRequiredService<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>());
 
             services.AddScoped<IBlackoutPeriodService, BlackoutPeriodService>();
             services.AddScoped<ForecastFilterRuleService>();
