@@ -140,15 +140,18 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
                 .Where(table => table != self && !IsOrDerivesFrom(type, table, byName));
         }
 
-        // A setter on an object the same method has just created fills in a new row; it is not a write of a stored one.
+        // A setter in a method that creates a row of that table fills in a new row, not a stored one. IL cannot tell the new object from another receiver of the same table, so this is a ceiling.
         private static IEnumerable<string> WritesInMethod(MethodDefinition method, IReadOnlyDictionary<string, string> ownerByEntity, Dictionary<string, TypeDefinition> byName)
         {
             var instructions = method.Body.Instructions;
             var created = instructions.Where(instruction => instruction.OpCode.Code == Code.Newobj).Select(instruction => ((MethodReference)instruction.Operand).DeclaringType).ToList();
 
+            var isConstructor = method.IsConstructor;
+
             return instructions
                 .Select(instruction => instruction.Operand)
                 .OfType<MethodReference>()
+                .Where(called => !(isConstructor && called.Name.StartsWith("set_", StringComparison.Ordinal) && IsOrDerivesFrom(method.DeclaringType, NameOf(called.DeclaringType), byName)))
                 .SelectMany(called => TablesWrittenBy(called, ownerByEntity, byName).Select(table => (Called: called, Table: table)))
                 .Where(write => ownerByEntity.ContainsKey(write.Table))
                 .Where(write => !write.Called.Name.StartsWith("set_", StringComparison.Ordinal) || !created.Any(type => type.FullName.Replace('/', '+') is var name && (name == write.Table || (byName.TryGetValue(name, out var known) && IsOrDerivesFrom(known, write.Table, byName)))))
@@ -246,7 +249,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
     /// <summary>The comparison of one list with the code, with the rule's fix hint, which says what the rule cannot see.</summary>
     internal static class TheListComparison
     {
-        public const string Ceiling = "Raw SQL text is not parsed, and a method on another context's entity (one that changes its own fields) is not seen as a write; only the calls named in the rule are.";
+        public const string Ceiling = "Raw SQL text is not parsed, and a method on another context's entity (one that changes its own fields) is not seen as a write; a setter in a method that also creates a row of that table is taken as filling the new row, even when it is called on another object; a setter that a constructor calls on its own object is not a write. Only the calls named in the rule are.";
 
         public static void AssertListMatches(IEnumerable<TableWrite> writes, WriterKind kind, IEnumerable<string> listed)
             => InlineBaseline.AssertMatches(
@@ -277,11 +280,9 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
 
 namespace Lighthouse.Backend.Modules.DataOwnershipFixtures.Beta
 {
-    public sealed class Gadget : IEntity
+    public sealed class Gadget : Alpha.GadgetBase, IEntity
     {
         public int Id { get; set; }
-
-        public string Name { get; set; } = string.Empty;
     }
 
     // Writes the table it owns: never named.
@@ -295,6 +296,18 @@ namespace Lighthouse.Backend.Modules.DataOwnershipFixtures.Beta
 
 namespace Lighthouse.Backend.Modules.DataOwnershipFixtures.Alpha
 {
+// A base shared by another context's entity: copying its own fields in its constructor writes nothing stored.
+    public abstract class GadgetBase
+    {
+        protected GadgetBase()
+        {
+        }
+
+        protected GadgetBase(GadgetBase other) => Name = other.Name;
+
+        public string Name { get; set; } = string.Empty;
+    }
+
     public sealed class Cog
     {
         public int Id { get; set; }
@@ -318,6 +331,27 @@ namespace Lighthouse.Backend.Modules.DataOwnershipFixtures.Alpha
     internal sealed class ClearsGadgetsWithOneStatement(DbSet<Beta.Gadget> gadgets)
     {
         public Task<int> Clear() => gadgets.ExecuteDeleteAsync();
+    }
+
+    internal sealed class UpdatesGadgetsThroughTheSet(DbSet<Beta.Gadget> gadgets)
+    {
+        public void Update(Beta.Gadget gadget) => gadgets.Update(gadget);
+    }
+
+    internal sealed class AttachesGadgetsThroughTheSet(DbSet<Beta.Gadget> gadgets)
+    {
+        public void Attach(Beta.Gadget gadget) => gadgets.Attach(gadget);
+    }
+
+    internal sealed class RenamesGadgetsWithOneStatement(DbSet<Beta.Gadget> gadgets)
+    {
+        public Task<int> Rename() => gadgets.ExecuteUpdateAsync(setters => setters.SetProperty(gadget => gadget.Name, "renamed"));
+    }
+
+    // Fills in a row it has just made: nothing stored is written.
+    internal sealed class FillsInANewGadget
+    {
+        public Beta.Gadget Make() => new() { Name = "new" };
     }
 
     internal sealed class RenamesAGadget

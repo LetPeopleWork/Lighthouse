@@ -629,6 +629,68 @@ A rule that fails the build for reads or own writes
 ###### Obligations
 
 
+##### Covers
+
+P2
+
+```text
+Planted writers update, attach and bulk-update another made-up context's table
+```
+
+```text
+Each is named with its table on the cross-context list
+```
+
+```text
+No way of writing a table slips past the rule
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/OnlyTheOwnerWritesItsTablesArchUnitTest\.cs
+
+AWriterOfAnotherContextsTable\_IsNamedWithItsTableOnTheListItBelongsOn
+
+```text
+A rule that reads only Add, Remove and ExecuteDelete
+```
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+A planted copy constructor sets its own fields and a planted method fills in a row it just made
+```
+
+```text
+Neither is named
+```
+
+```text
+No false alarm for code that writes nothing stored
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/OnlyTheOwnerWritesItsTablesArchUnitTest\.cs
+
+ReadingAnotherContextsTable\_WritingYourOwn\_FillingANewRow\_AndACopyConstructor\_AreNotNamed
+
+```text
+A rule that names constructors and new rows
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

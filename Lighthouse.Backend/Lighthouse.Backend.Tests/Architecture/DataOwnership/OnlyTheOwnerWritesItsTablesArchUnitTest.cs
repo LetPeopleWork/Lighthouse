@@ -52,6 +52,9 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
 
         [TestCase("Alpha.AddsGadgetsThroughTheSet", WriterKind.CrossContext)]
         [TestCase("Alpha.ClearsGadgetsWithOneStatement", WriterKind.CrossContext)]
+        [TestCase("Alpha.UpdatesGadgetsThroughTheSet", WriterKind.CrossContext)]
+        [TestCase("Alpha.AttachesGadgetsThroughTheSet", WriterKind.CrossContext)]
+        [TestCase("Alpha.RenamesGadgetsWithOneStatement", WriterKind.CrossContext)]
         [TestCase("Alpha.RenamesAGadget", WriterKind.CrossContext)]
         [TestCase("Alpha.RemovesGadgetsInsideALambda", WriterKind.CrossContext)]
         [TestCase("Alpha.AddsGadgetsThroughTheRepositoryPort", WriterKind.CrossContext)]
@@ -71,7 +74,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
         }
 
         [Test]
-        public void ReadingAnotherContextsTable_AndWritingYourOwn_AreNotNamed()
+        public void ReadingAnotherContextsTable_WritingYourOwn_FillingANewRow_AndACopyConstructor_AreNotNamed()
         {
             var namedWriters = TheMadeUpWrites().Select(write => write.Writer).ToHashSet(StringComparer.Ordinal);
             string[] writersOfTheirOwnTablesOrOnlyReaders =
@@ -79,6 +82,8 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
                 $"{TheFixturesNamespace}.Alpha.ReadsGadgets",
                 $"{TheFixturesNamespace}.Alpha.CogKeeper",
                 $"{TheFixturesNamespace}.Beta.GadgetKeeper",
+                $"{TheFixturesNamespace}.Alpha.FillsInANewGadget",
+                $"{TheFixturesNamespace}.Alpha.GadgetBase",
             ];
 
             Assert.That(
@@ -115,8 +120,9 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
                 "WHAT: a listed writer that no longer writes is not named. WHY: a list that never shrinks hides the progress and the next regression. HOW: fail on a listed entry that the code no longer offends, and name it.");
         }
 
-        private static IReadOnlyList<TableWrite> TheProductionWrites()
-            => OwnerOnlyWriteRule.WritesOfAnotherContextsTables(ProductionModule.Value, TheOwnersOfTheRealTables.ByEntity(), WriterRoots.OfTheProduct);
+        private static readonly Lazy<IReadOnlyList<TableWrite>> TheProductionWritesOnce = new(() => OwnerOnlyWriteRule.WritesOfAnotherContextsTables(ProductionModule.Value, TheOwnersOfTheRealTables.ByEntity(), WriterRoots.OfTheProduct));
+
+        private static IReadOnlyList<TableWrite> TheProductionWrites() => TheProductionWritesOnce.Value;
 
         private static IReadOnlyList<TableWrite> TheMadeUpWrites()
             => OwnerOnlyWriteRule.WritesOfAnotherContextsTables(TestModule.Value, TheMadeUpOwners.ByEntity, WriterRoots.OfTheMadeUpContexts, WriterRoots.OnlyTheMadeUpContexts);
