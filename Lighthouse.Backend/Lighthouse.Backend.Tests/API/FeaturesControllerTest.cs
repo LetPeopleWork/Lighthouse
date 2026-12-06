@@ -3,6 +3,8 @@ using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Dependencies;
+using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Access.Application;
@@ -559,6 +561,50 @@ namespace Lighthouse.Backend.Tests.API
             return feature;
         }
 
+        /// <summary>
+        /// The list of every Feature is read without its forecast rows, which Forecasting answers instead. A blocker
+        /// that still has work and has a stored completion forecast can be forecast, so the dependency on it is
+        /// honoured; judging it from the rows the list does not carry would call every unfinished blocker
+        /// unforecastable.
+        /// </summary>
+        [Test]
+        public async Task GetAllFeatures_ABlockerWithAStoredCompletionForecast_IsNotJudgedUnforecastable()
+        {
+            var portfolio = new Portfolio { Id = 1, Name = "Catalogue" };
+            var team = new Team { Id = 3, Name = "Search" };
+
+            var blocker = new Feature([(team, 4, 6)]) { Id = 4365, ReferenceId = "F-BLOCKER", Name = "Rebuild the search index" };
+            blocker.Portfolios.Add(portfolio);
+
+            var waiting = new Feature { Id = 4366, ReferenceId = TheFeatureThatWaits, Name = "Publish the partner catalogue" };
+            waiting.Portfolios.Add(portfolio);
+            waiting.ReplaceDependsOnReferences(
+                [new FeatureDependencyReference(waiting.Id, blocker.ReferenceId, DependencySource.TrackerLink)]);
+
+            features.Add(waiting);
+            features.Add(blocker);
+
+            var storedForecast = new ItemForecast(
+                blocker.Id,
+                [new WhenForecast(new Dictionary<int, int> { { 10, 100 } }) { TeamId = team.Id, HasSufficientData = true }],
+                []);
+            var forecasting = new Mock<IItemForecastReader>();
+            forecasting
+                .Setup(reader => reader.ForecastsOf(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<ForecastParts>()))
+                .ReturnsAsync((IReadOnlyCollection<int> ids, ForecastParts _) => ids.ToDictionary(
+                    id => id,
+                    id => id == blocker.Id ? storedForecast : ItemForecast.None(id)));
+
+            var subject = CreateSubject(forecasting.Object);
+
+            var response = await subject.GetAllFeatures();
+            var result = (response.Result as OkObjectResult)!.Value as List<FeatureDto>;
+            var waitingRow = result!.Single(dto => dto.ReferenceId == TheFeatureThatWaits);
+
+            Assert.That(waitingRow.DependsOn.Single().NotHonouredReason, Is.Null,
+                "The blocker still has work and a stored completion forecast, so it can be forecast and the dependency on it is honoured.");
+        }
+
         private static JsonElement MoveCommandNaming(int targetFeatureId)
             => JsonElement.Parse($"{{\"beforeFeatureId\":{targetFeatureId}}}");
 
@@ -602,7 +648,9 @@ namespace Lighthouse.Backend.Tests.API
             };
         }
 
-        private FeaturesController CreateSubject()
+        private FeaturesController CreateSubject() => CreateSubject(new ForecastsCarriedByTheFeatures());
+
+        private FeaturesController CreateSubject(IItemForecastReader itemForecasts)
         {
             var featurePositionMapMock = new Mock<IFeaturePositionMap>();
             featurePositionMapMock
@@ -620,7 +668,7 @@ namespace Lighthouse.Backend.Tests.API
                 .ReturnsAsync((ClaimsPrincipal _, IReadOnlyCollection<Feature> requested, ISet<int> _, CancellationToken _) =>
                     requested.ToDictionary(feature => feature.Id, _ => moveVerdict));
 
-            return new FeaturesController(featureRepositoryMock.Object, workItemRepositoryMock.Object, blackoutPeriodServiceMock.Object, rbacAdministrationServiceMock.Object, Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IBlockedItemService>(), featurePositionMapMock.Object, featureMoveAuthorizationMock.Object, featureRankingServiceMock.Object, featureOrderingPolicyProviderMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(DateTimeOffset.UtcNow), new Lighthouse.Backend.Modules.WorkItems.Application.Dependencies.DependencyDecision(new Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies.DependencyHonourPolicy(), Mock.Of<Lighthouse.Backend.Modules.Licensing.Contracts.ILicenseService>(licence => licence.CanUsePremiumFeatures())), new ForecastsCarriedByTheFeatures());
+            return new FeaturesController(featureRepositoryMock.Object, workItemRepositoryMock.Object, blackoutPeriodServiceMock.Object, rbacAdministrationServiceMock.Object, Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IBlockedItemService>(), featurePositionMapMock.Object, featureMoveAuthorizationMock.Object, featureRankingServiceMock.Object, featureOrderingPolicyProviderMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(DateTimeOffset.UtcNow), new Lighthouse.Backend.Modules.WorkItems.Application.Dependencies.DependencyDecision(new Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies.DependencyHonourPolicy(), Mock.Of<Lighthouse.Backend.Modules.Licensing.Contracts.ILicenseService>(licence => licence.CanUsePremiumFeatures())), itemForecasts);
         }
     }
 }
