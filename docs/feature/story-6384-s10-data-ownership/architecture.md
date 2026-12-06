@@ -1814,7 +1814,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/WorkItemsModule\.c
 Extend
 
 ```text
-Scoped registration of ITrackedWorkItemCount beside IDefaultSizeGuessStore (line 46).
+Scoped registration of ITrackedWorkItemCount in AddWorkItems beside ITeamDataService (line 25), the method that registers the TeamUpdater collaborators, so every container that builds AddWorkItems (Program.cs:1314, WorkItemsModuleTest:39, OneFreshnessValueTest:363, OneRefreshPerUnitTest:349) resolves it.
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Adapters\/Persistence\/TrackedWorkItemCountTest\.cs
@@ -2049,14 +2049,14 @@ CreateNew
 The only code allowed to hold the context ChangeTracker for this fact is a Work Items persistence adapter (DefaultSizeGuessStore precedent).
 ```
 
-AddScoped
+AddWorkItems
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/WorkItemsModule\.cs\:46
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/WorkItemsModule\.cs\:25
 
 Extend
 
 ```text
-The module owns its registrations.
+The module owns its registrations; AddWorkItems registers ITeamDataService and the TeamUpdater path, not AddDefaultSizeGuess.
 ```
 
 TrackedWorkItemCountTest
@@ -2223,12 +2223,12 @@ New adapter.
 
 registration
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/WorkItemsModule\.cs\:46
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/WorkItemsModule\.cs\:25
 
 Changed
 
 ```text
-One scoped registration.
+One scoped registration in AddWorkItems beside ITeamDataService.
 ```
 
 test
@@ -2309,6 +2309,36 @@ UnchangedCompatible
 
 ```text
 Assertions unchanged.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneRefreshPerUnitTest\.cs\:349
+
+UnchangedCompatible
+
+```text
+Calls only AddWorkItems over ServicePortHarness, which supplies LighthouseAppContext, and runs the real TeamUpdater (:267, :387); the port is registered there, so no edit.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/OneFreshnessValueTest\.cs\:363
+
+UnchangedCompatible
+
+```text
+Builds AddWorkItems over ServicePortHarness, which supplies LighthouseAppContext; gets the port with no edit.
+```
+
+composition\-root
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Program\.cs\:1314
+
+UnchangedCompatible
+
+```text
+Calls AddWorkItems; gets the port with no edit.
 ```
 
 ##### Agreement

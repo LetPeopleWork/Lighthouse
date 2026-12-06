@@ -2,7 +2,7 @@
 "counters": {
 "C": 2,
 "D": 16,
-"F": 258,
+"F": 264,
 "K": 17,
 "L": 3,
 "P": 6,
@@ -876,8 +876,8 @@
 {
 "decision": "Changed",
 "kind": "registration",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:46",
-"reason": "F253"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:25",
+"reason": "F261"
 },
 {
 "decision": "Changed",
@@ -926,6 +926,24 @@
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs:1",
 "reason": "F257"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneRefreshPerUnitTest.cs:349",
+"reason": "F262"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs:363",
+"reason": "F263"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "composition-root",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1314",
+"reason": "F264"
 }
 ],
 "reuse": [
@@ -991,9 +1009,9 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:46",
-"reason": "F243",
-"symbol": "AddScoped"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:25",
+"reason": "F260",
+"symbol": "AddWorkItems"
 },
 {
 "decision": "CreateNew",
@@ -1089,7 +1107,7 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs",
-"reason": "F230"
+"reason": "F259"
 },
 {
 "change": "Create",
@@ -1284,7 +1302,6 @@
 "F228": "Role port: how many of a team items the current scope tracks.",
 "F229": "Adapter counting tracked WorkItem entries by TeamId through the scoped context ChangeTracker.",
 "F23": "Maintainer sees every table assigned to one named owner context in code and in the architecture document.",
-"F230": "Scoped registration of ITrackedWorkItemCount beside IDefaultSizeGuessStore (line 46).",
 "F231": "Unit-level adapter test on relational SQLite: Added, Unchanged, Modified and pending-Deleted items of the team counted; stored-but-untracked items, saved-deleted items and other teams items not counted.",
 "F232": "Its member list (line 41) names Work Items types; the two new types join it.",
 "F233": "Builds TeamUpdater over a service provider; supplies ITrackedWorkItemCount where TeamUpdater now resolves it.",
@@ -1298,7 +1315,6 @@
 "F240": "Shape precedent for a Work Items Contracts role port with a persistence adapter over LighthouseAppContext; no existing port reports a tracked count, so ITrackedWorkItemCount is new.",
 "F241": "No port reports a scope-tracked count: IWorkItemRepository and the Work Items readers count or return stored rows, which differ from the tracked set on the skip path and after removals.",
 "F242": "The only code allowed to hold the context ChangeTracker for this fact is a Work Items persistence adapter (DefaultSizeGuessStore precedent).",
-"F243": "The module owns its registrations.",
 "F244": "Unit-level test of the new adapter beside DefaultSizeGuessStoreTest.",
 "F245": "Membership list gains the two new types.",
 "F246": "Existing tests of TeamUpdater supply the new port.",
@@ -1309,13 +1325,18 @@
 "F250": "Port scenario constructing TeamUpdater supplies the new port.",
 "F251": "New port.",
 "F252": "New adapter.",
-"F253": "One scoped registration.",
 "F254": "New adapter test.",
 "F255": "Two names added to the membership list.",
 "F256": "Assertions unchanged; only the provider supplies the port.",
 "F257": "Assertions unchanged.",
 "F258": "Assertions unchanged unless a registration row is added.",
+"F259": "Scoped registration of ITrackedWorkItemCount in AddWorkItems beside ITeamDataService (line 25), the method that registers the TeamUpdater collaborators, so every container that builds AddWorkItems (Program.cs:1314, WorkItemsModuleTest:39, OneFreshnessValueTest:363, OneRefreshPerUnitTest:349) resolves it.",
 "F26": "Maintainer removes an offender; the inline list must shrink in the same change, and the build fails both ways if it does not.",
+"F260": "The module owns its registrations; AddWorkItems registers ITeamDataService and the TeamUpdater path, not AddDefaultSizeGuess.",
+"F261": "One scoped registration in AddWorkItems beside ITeamDataService.",
+"F262": "Calls only AddWorkItems over ServicePortHarness, which supplies LighthouseAppContext, and runs the real TeamUpdater (:267, :387); the port is registered there, so no edit.",
+"F263": "Builds AddWorkItems over ServicePortHarness, which supplies LighthouseAppContext; gets the port with no edit.",
+"F264": "Calls AddWorkItems; gets the port with no edit.",
 "F27": "The maintainer sees FeaturePortfolio and DeliveryFeature pinned explicitly in the EF mapping with today's table, column, key and delete behaviour, and ForecastFingerprint mapped by Portfolio id with no navigation. NoPendingModelChangesTest is green and unmodified on both providers, which answers the spike's open checks R1 and R2; the answers are recorded in feature-delta.md. Nothing else changes.",
 "F28": "Removing Portfolio.Features later cannot rename a join column, the one trap that would force a non-expand-only schema change.",
 "F29": "The maintainer sees a table-ownership catalogue in code (entity, owning context, aggregate) and a completeness test that names an unowned mapped entity, an owner entry with no mapped entity, or a module entity whose namespace disagrees with its owner. The ownership table appears in ARCHITECTURE.md section 8, a new ADR records the rules, and ADR-270 gains one pointer line.",
