@@ -98,6 +98,13 @@ S5 removes Team.WorkItems only; WorkItem.Team stays (mapping becomes Entity<Work
 Carriers and owners: OwningContext (closed enum, test project, Architecture/DataOwnership) owns the context vocabulary; TableOwnership owns entity-to-owner facts; each ratchet list file owns its offender names; rule failures are NUnit assertion messages naming the offender (writer type and table, or Type.Navigation) and the direction (new or stale). No production carrier, effect, error type or per-process state is added; production edits are mapping and navigation removals only.
 ```
 
+#### D16
+
+```text
+S5 seam for the logged item count: a Work Items role port ITrackedWorkItemCount (Modules/WorkItems/Contracts, one query OfTeam(int teamId) -> int) implemented by TrackedWorkItemCount in Modules/WorkItems/Adapters/Persistence over the scoped LighthouseAppContext, counting ChangeTracker.Entries<WorkItem>() whose TeamId equals the team id (Added, Unchanged, Modified and not-yet-saved Deleted; Entries runs DetectChanges first), registered scoped in WorkItemsModule. TeamUpdater resolves it from the same scope and calls it at the two places it reads team.WorkItems.Count today (skip path; after UpdateTeamData and the write-back stage). Measured why this equals today: TeamUpdater loads the team tracked through IUnitReader.FindTeam -> TeamRepository.GetById (no AsNoTracking, no Include of WorkItems), so team.WorkItems holds only what EF relationship fix-up adds: every WorkItem tracked in that scope context with that TeamId, from WorkItemService.UpdateWorkItemsForTeam (workItemRepository.ItemsOfTeam, new items, removals detached at Save) and from any TeamDataRefreshed handler that loads the team items tracked in the same scope. Rejected: UpdateTeamData outcome carrying the count (TeamDataService cannot see what the event handlers track after it, and the skip path never calls it; it would also put a persistence fact in an application result); counting stored rows through IWorkItemRepository (gives the stored count, a different number). The count is a persistence-tracking fact, so its owner is a Work Items persistence adapter; the port lives in Work Items Contracts because TeamUpdater is outside the module.
+```
+Governed slices: S5
+
 ### Constraints
 
 #### K1
@@ -1786,6 +1793,94 @@ Extend
 Record that DefaultSizeGuess.Portfolio stays (insert-time fix-up) and the re-measured baseline count.
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Contracts\/ITrackedWorkItemCount\.cs
+
+Create
+
+```text
+Role port: how many of a team items the current scope tracks.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Adapters\/Persistence\/TrackedWorkItemCount\.cs
+
+Create
+
+```text
+Adapter counting tracked WorkItem entries by TeamId through the scoped context ChangeTracker.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/WorkItemsModule\.cs
+
+Extend
+
+```text
+Scoped registration of ITrackedWorkItemCount beside IDefaultSizeGuessStore (line 46).
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Adapters\/Persistence\/TrackedWorkItemCountTest\.cs
+
+Create
+
+```text
+Unit-level adapter test on relational SQLite: Added, Unchanged, Modified and pending-Deleted items of the team counted; stored-but-untracked items, saved-deleted items and other teams items not counted.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemsMembershipArchUnitTest\.cs
+
+Extend
+
+```text
+Its member list (line 41) names Work Items types; the two new types join it.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/TeamUpdaterTest\.cs
+
+Extend
+
+```text
+Builds TeamUpdater over a service provider; supplies ITrackedWorkItemCount where TeamUpdater now resolves it.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/RefreshLogKeepsTheSyncModeTest\.cs
+
+Extend
+
+```text
+Constructs TeamUpdater; same provider supply if needed.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/Slice01SkippedEntityLogTest\.cs
+
+Extend
+
+```text
+Constructs TeamUpdater; same provider supply if needed.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/PortfolioUpdaterTest\.cs
+
+Extend
+
+```text
+Constructs TeamUpdater; same provider supply if needed.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/WorkItemsModuleTest\.cs
+
+Extend
+
+```text
+Constructs TeamUpdater and checks module registrations; the new scoped registration may be asserted here.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/TeamMetricsFollowTheTeamRefreshTest\.cs
+
+Extend
+
+```text
+Constructs TeamUpdater at the port; same provider supply if needed.
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/TeamUpdaterLogsTheTrackedItemCountTest\.cs
 
 #### Verification
@@ -1793,7 +1888,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Backg
 ```text
 dotnet build Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Lighthouse.Migrations.Sqlite.csproj
 dotnet build Lighthouse.Backend/Lighthouse.Migrations.Postgres/Lighthouse.Migrations.Postgres.csproj
-dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~TeamUpdaterLogsTheTrackedItemCountTest|FullyQualifiedName~NoPendingModelChangesTest|FullyQualifiedName~Architecture.DataOwnership.NoNavigationIntoAnotherContextsEntityArchUnitTest|FullyQualifiedName~FetchShapingPropertyGuardTest"
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter "FullyQualifiedName~TeamUpdaterLogsTheTrackedItemCountTest|FullyQualifiedName~TrackedWorkItemCountTest|FullyQualifiedName~NoPendingModelChangesTest|FullyQualifiedName~Architecture.DataOwnership.NoNavigationIntoAnotherContextsEntityArchUnitTest|FullyQualifiedName~FetchShapingPropertyGuardTest|FullyQualifiedName~WorkItemsMembershipArchUnitTest|FullyQualifiedName~Update.TeamUpdaterTest"
 ```
 
 #### Supports
@@ -1807,15 +1902,15 @@ None.
 #### Public oracle
 
 ```text
-Run TeamUpdaterLogsTheTrackedItemCountTest: drive TeamUpdater for a team on the skip path (needs item types) and on the update path at the service level with its collaborators (no host), with a known number of the team items tracked in that scope and a different number stored; and read the EF model of Team.
+On relational SQLite through ServicePortHarness (no host): store N work items for a team; in the scope TeamUpdater runs in, track only a different set: load a subset of the stored items tracked and add one unsaved new item for that team (Added), so tracked k differs from stored N. Skip path: the team needs item types, TeamUpdater refreshes it, and the refresh log ItemCount is read. Update path: ITeamDataService is a test double that, inside the same scope, loads part of the team items tracked, adds one, removes one and saves, then returns a SyncOutcome; the refresh log ItemCount is read. Also read the EF model of Team.
 ```
 
 ```text
-The refresh log and log line carry the tracked item count on both paths, the same number the code logs today; the EF model of Team has no navigation to WorkItem; WorkItem still has its Team navigation and FK TeamId; NoPendingModelChangesTest green unmodified on both providers; rule (c) passes with 11 baseline entries.
+On both paths ItemCount equals the number of the team items tracked in that scope at the moment of the read (k on the skip path; the tracked number after the double runs on the update path), not the stored count N, written out as literal numbers that the pre-change code already logs; the EF model of Team has no WorkItems navigation; WorkItem keeps its Team navigation and TeamId FK; NoPendingModelChangesTest green unmodified; rule (c) passes with 11 entries.
 ```
 
 ```text
-Before the edit Team.WorkItems exists, so the model row fails; a replacement that reads the stored count makes the characterisation rows fail on the path where tracked and stored differ; leaving Team.WorkItems in the baseline after the removal makes rule (c) name it as stale.
+Before the edit Team.WorkItems exists, so the model row fails while the count rows pass (characterisation); a replacement counting stored rows logs N and fails; one counting only Unchanged entries misses the Added item and fails; one that ignores the team id counts another team tracked items (the scenario tracks one) and fails.
 ```
 
 ##### Promises
@@ -1924,6 +2019,126 @@ Extend
 The design notes on DefaultSizeGuess.Portfolio and the baseline count are recorded where the design keeps them.
 ```
 
+IDefaultSizeGuessStore
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Contracts\/IDefaultSizeGuessStore\.cs\:1
+
+Reuse
+
+```text
+Shape precedent for a Work Items Contracts role port with a persistence adapter over LighthouseAppContext; no existing port reports a tracked count, so ITrackedWorkItemCount is new.
+```
+
+ITrackedWorkItemCount
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Contracts\/ITrackedWorkItemCount\.cs\:1
+
+CreateNew
+
+```text
+No port reports a scope-tracked count: IWorkItemRepository and the Work Items readers count or return stored rows, which differ from the tracked set on the skip path and after removals.
+```
+
+TrackedWorkItemCount
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Adapters\/Persistence\/TrackedWorkItemCount\.cs\:1
+
+CreateNew
+
+```text
+The only code allowed to hold the context ChangeTracker for this fact is a Work Items persistence adapter (DefaultSizeGuessStore precedent).
+```
+
+AddScoped
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/WorkItemsModule\.cs\:46
+
+Extend
+
+```text
+The module owns its registrations.
+```
+
+TrackedWorkItemCountTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Adapters\/Persistence\/TrackedWorkItemCountTest\.cs\:1
+
+CreateNew
+
+```text
+Unit-level test of the new adapter beside DefaultSizeGuessStoreTest.
+```
+
+DefaultSizeGuessValues
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemsMembershipArchUnitTest\.cs\:41
+
+Extend
+
+```text
+Membership list gains the two new types.
+```
+
+TeamUpdater
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/TeamUpdaterTest\.cs\:1
+
+Extend
+
+```text
+Existing tests of TeamUpdater supply the new port.
+```
+
+TeamUpdater
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/RefreshLogKeepsTheSyncModeTest\.cs\:1
+
+Extend
+
+```text
+Existing test of TeamUpdater supplies the new port if its provider needs it.
+```
+
+TeamUpdater
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/Slice01SkippedEntityLogTest\.cs\:1
+
+Extend
+
+```text
+Existing test of TeamUpdater supplies the new port if its provider needs it.
+```
+
+TeamUpdater
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/PortfolioUpdaterTest\.cs\:1
+
+Extend
+
+```text
+Existing test constructing TeamUpdater supplies the new port if its provider needs it.
+```
+
+TeamUpdater
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/WorkItemsModuleTest\.cs\:1
+
+Extend
+
+```text
+Module test covers the new registration.
+```
+
+TeamUpdater
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/TeamMetricsFollowTheTeamRefreshTest\.cs\:1
+
+Extend
+
+```text
+Port scenario constructing TeamUpdater supplies the new port.
+```
+
 ##### Impact
 
 entity
@@ -1984,6 +2199,116 @@ Changed
 
 ```text
 Records DefaultSizeGuess.Portfolio kept and the re-measured baseline count.
+```
+
+port
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Contracts\/ITrackedWorkItemCount\.cs\:1
+
+Changed
+
+```text
+New port.
+```
+
+adapter
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Adapters\/Persistence\/TrackedWorkItemCount\.cs\:1
+
+Changed
+
+```text
+New adapter.
+```
+
+registration
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/WorkItemsModule\.cs\:46
+
+Changed
+
+```text
+One scoped registration.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Adapters\/Persistence\/TrackedWorkItemCountTest\.cs\:1
+
+Changed
+
+```text
+New adapter test.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemsMembershipArchUnitTest\.cs\:41
+
+Changed
+
+```text
+Two names added to the membership list.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/TeamUpdaterTest\.cs\:1
+
+UnchangedCompatible
+
+```text
+Assertions unchanged; only the provider supplies the port.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/RefreshLogKeepsTheSyncModeTest\.cs\:1
+
+UnchangedCompatible
+
+```text
+Assertions unchanged.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/Slice01SkippedEntityLogTest\.cs\:1
+
+UnchangedCompatible
+
+```text
+Assertions unchanged.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/PortfolioUpdaterTest\.cs\:1
+
+UnchangedCompatible
+
+```text
+Assertions unchanged.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/WorkItemsModuleTest\.cs\:1
+
+UnchangedCompatible
+
+```text
+Assertions unchanged unless a registration row is added.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WorkItems\/TeamMetricsFollowTheTeamRefreshTest\.cs\:1
+
+UnchangedCompatible
+
+```text
+Assertions unchanged.
 ```
 
 ##### Agreement

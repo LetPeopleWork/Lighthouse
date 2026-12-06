@@ -1,8 +1,8 @@
 {
 "counters": {
 "C": 2,
-"D": 15,
-"F": 226,
+"D": 16,
+"F": 258,
 "K": 17,
 "L": 3,
 "P": 6,
@@ -232,6 +232,13 @@
 {
 "id": "D15",
 "text": "F51"
+},
+{
+"id": "D16",
+"slices": [
+"S5"
+],
+"text": "F227"
 }
 ],
 "equality": [
@@ -800,13 +807,13 @@
 ]
 },
 "public_oracle": {
-"expected": "F209",
-"falsifier": "F210",
+"expected": "F238",
+"falsifier": "F239",
 "promises": [
 "P5",
 "P3"
 ],
-"stimulus": "F208"
+"stimulus": "F237"
 },
 "records": {
 "architectural_tests": [
@@ -853,6 +860,72 @@
 "kind": "document",
 "locator": "docs/feature/story-6384-s10-data-ownership/feature-delta.md:126",
 "reason": "F225"
+},
+{
+"decision": "Changed",
+"kind": "port",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/ITrackedWorkItemCount.cs:1",
+"reason": "F251"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/TrackedWorkItemCount.cs:1",
+"reason": "F252"
+},
+{
+"decision": "Changed",
+"kind": "registration",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:46",
+"reason": "F253"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Adapters/Persistence/TrackedWorkItemCountTest.cs:1",
+"reason": "F254"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs:41",
+"reason": "F255"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/TeamUpdaterTest.cs:1",
+"reason": "F256"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/RefreshLogKeepsTheSyncModeTest.cs:1",
+"reason": "F257"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/Slice01SkippedEntityLogTest.cs:1",
+"reason": "F257"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/PortfolioUpdaterTest.cs:1",
+"reason": "F257"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/WorkItemsModuleTest.cs:1",
+"reason": "F258"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs:1",
+"reason": "F257"
 }
 ],
 "reuse": [
@@ -897,6 +970,78 @@
 "locator": "docs/feature/story-6384-s10-data-ownership/feature-delta.md:126",
 "reason": "F219",
 "symbol": "R1"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IDefaultSizeGuessStore.cs:1",
+"reason": "F240",
+"symbol": "IDefaultSizeGuessStore"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/ITrackedWorkItemCount.cs:1",
+"reason": "F241",
+"symbol": "ITrackedWorkItemCount"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/TrackedWorkItemCount.cs:1",
+"reason": "F242",
+"symbol": "TrackedWorkItemCount"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs:46",
+"reason": "F243",
+"symbol": "AddScoped"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Adapters/Persistence/TrackedWorkItemCountTest.cs:1",
+"reason": "F244",
+"symbol": "TrackedWorkItemCountTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs:41",
+"reason": "F245",
+"symbol": "DefaultSizeGuessValues"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/TeamUpdaterTest.cs:1",
+"reason": "F246",
+"symbol": "TeamUpdater"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/RefreshLogKeepsTheSyncModeTest.cs:1",
+"reason": "F247",
+"symbol": "TeamUpdater"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/Slice01SkippedEntityLogTest.cs:1",
+"reason": "F247",
+"symbol": "TeamUpdater"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/PortfolioUpdaterTest.cs:1",
+"reason": "F248",
+"symbol": "TeamUpdater"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/WorkItemsModuleTest.cs:1",
+"reason": "F249",
+"symbol": "TeamUpdater"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs:1",
+"reason": "F250",
+"symbol": "TeamUpdater"
 }
 ]
 },
@@ -930,12 +1075,67 @@
 "change": "Extend",
 "path": "docs/feature/story-6384-s10-data-ownership/feature-delta.md",
 "reason": "F207"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/ITrackedWorkItemCount.cs",
+"reason": "F228"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/TrackedWorkItemCount.cs",
+"reason": "F229"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/WorkItemsModule.cs",
+"reason": "F230"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Adapters/Persistence/TrackedWorkItemCountTest.cs",
+"reason": "F231"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs",
+"reason": "F232"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/TeamUpdaterTest.cs",
+"reason": "F233"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/RefreshLogKeepsTheSyncModeTest.cs",
+"reason": "F234"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/Slice01SkippedEntityLogTest.cs",
+"reason": "F234"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/PortfolioUpdaterTest.cs",
+"reason": "F234"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/WorkItemsModuleTest.cs",
+"reason": "F235"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs",
+"reason": "F236"
 }
 ],
 "verification": [
 "dotnet build Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Lighthouse.Migrations.Sqlite.csproj",
 "dotnet build Lighthouse.Backend/Lighthouse.Migrations.Postgres/Lighthouse.Migrations.Postgres.csproj",
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~TeamUpdaterLogsTheTrackedItemCountTest|FullyQualifiedName~NoPendingModelChangesTest|FullyQualifiedName~Architecture.DataOwnership.NoNavigationIntoAnotherContextsEntityArchUnitTest|FullyQualifiedName~FetchShapingPropertyGuardTest\""
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~TeamUpdaterLogsTheTrackedItemCountTest|FullyQualifiedName~TrackedWorkItemCountTest|FullyQualifiedName~NoPendingModelChangesTest|FullyQualifiedName~Architecture.DataOwnership.NoNavigationIntoAnotherContextsEntityArchUnitTest|FullyQualifiedName~FetchShapingPropertyGuardTest|FullyQualifiedName~WorkItemsMembershipArchUnitTest|FullyQualifiedName~Update.TeamUpdaterTest\""
 ]
 }
 }
@@ -1062,10 +1262,7 @@
 "F205": "Line 226 names nameof(Team.WorkItems) in WhatTheSyncOwnsRatherThanTheOperator; the entry goes with the property.",
 "F206": "Team.WorkItems leaves the baseline (the S4 two-way check names it as stale otherwise).",
 "F207": "Record that DefaultSizeGuess.Portfolio stays (insert-time fix-up) and the re-measured baseline count.",
-"F208": "Run TeamUpdaterLogsTheTrackedItemCountTest: drive TeamUpdater for a team on the skip path (needs item types) and on the update path at the service level with its collaborators (no host), with a known number of the team items tracked in that scope and a different number stored; and read the EF model of Team.",
-"F209": "The refresh log and log line carry the tracked item count on both paths, the same number the code logs today; the EF model of Team has no navigation to WorkItem; WorkItem still has its Team navigation and FK TeamId; NoPendingModelChangesTest green unmodified on both providers; rule (c) passes with 11 baseline entries.",
 "F21": "R1 (navigation-only removal leaves both models equal to their snapshots), R2 (UsingEntity pin equals today's schema) and R3 (start-up Migrate accepts the model) are INDETERMINATE until S10-1 runs them. If R1 or R2 fails, the Story stops at (a)+(b) and records why.",
-"F210": "Before the edit Team.WorkItems exists, so the model row fails; a replacement that reads the stored count makes the characterisation rows fail on the path where tracked and stored differ; leaving Team.WorkItems in the baseline after the removal makes rule (c) name it as stale.",
 "F211": "None: per touched file, Team.cs, LighthouseAppContext.cs, TeamUpdater.cs and FetchShapingPropertyGuardTest.cs each hold one top-level type (not-applicable, nothing moves); NavigationsIntoAnotherContext.cs holds one type (not-applicable); feature-delta.md is a document. The characterisation of the logged count is the S5 oracle, committed before the edit.",
 "F212": "Logged item count, schema and all behaviour",
 "F213": "Owner of the logged count; only its source changes.",
@@ -1083,9 +1280,41 @@
 "F224": "One entry removed.",
 "F225": "Records DefaultSizeGuess.Portfolio kept and the re-measured baseline count.",
 "F226": "Team.WorkItems absent from the model and from the rule (c) baseline",
+"F227": "S5 seam for the logged item count: a Work Items role port ITrackedWorkItemCount (Modules/WorkItems/Contracts, one query OfTeam(int teamId) -> int) implemented by TrackedWorkItemCount in Modules/WorkItems/Adapters/Persistence over the scoped LighthouseAppContext, counting ChangeTracker.Entries<WorkItem>() whose TeamId equals the team id (Added, Unchanged, Modified and not-yet-saved Deleted; Entries runs DetectChanges first), registered scoped in WorkItemsModule. TeamUpdater resolves it from the same scope and calls it at the two places it reads team.WorkItems.Count today (skip path; after UpdateTeamData and the write-back stage). Measured why this equals today: TeamUpdater loads the team tracked through IUnitReader.FindTeam -> TeamRepository.GetById (no AsNoTracking, no Include of WorkItems), so team.WorkItems holds only what EF relationship fix-up adds: every WorkItem tracked in that scope context with that TeamId, from WorkItemService.UpdateWorkItemsForTeam (workItemRepository.ItemsOfTeam, new items, removals detached at Save) and from any TeamDataRefreshed handler that loads the team items tracked in the same scope. Rejected: UpdateTeamData outcome carrying the count (TeamDataService cannot see what the event handlers track after it, and the skip path never calls it; it would also put a persistence fact in an application result); counting stored rows through IWorkItemRepository (gives the stored count, a different number). The count is a persistence-tracking fact, so its owner is a Work Items persistence adapter; the port lives in Work Items Contracts because TeamUpdater is outside the module.",
+"F228": "Role port: how many of a team items the current scope tracks.",
+"F229": "Adapter counting tracked WorkItem entries by TeamId through the scoped context ChangeTracker.",
 "F23": "Maintainer sees every table assigned to one named owner context in code and in the architecture document.",
+"F230": "Scoped registration of ITrackedWorkItemCount beside IDefaultSizeGuessStore (line 46).",
+"F231": "Unit-level adapter test on relational SQLite: Added, Unchanged, Modified and pending-Deleted items of the team counted; stored-but-untracked items, saved-deleted items and other teams items not counted.",
+"F232": "Its member list (line 41) names Work Items types; the two new types join it.",
+"F233": "Builds TeamUpdater over a service provider; supplies ITrackedWorkItemCount where TeamUpdater now resolves it.",
+"F234": "Constructs TeamUpdater; same provider supply if needed.",
+"F235": "Constructs TeamUpdater and checks module registrations; the new scoped registration may be asserted here.",
+"F236": "Constructs TeamUpdater at the port; same provider supply if needed.",
+"F237": "On relational SQLite through ServicePortHarness (no host): store N work items for a team; in the scope TeamUpdater runs in, track only a different set: load a subset of the stored items tracked and add one unsaved new item for that team (Added), so tracked k differs from stored N. Skip path: the team needs item types, TeamUpdater refreshes it, and the refresh log ItemCount is read. Update path: ITeamDataService is a test double that, inside the same scope, loads part of the team items tracked, adds one, removes one and saves, then returns a SyncOutcome; the refresh log ItemCount is read. Also read the EF model of Team.",
+"F238": "On both paths ItemCount equals the number of the team items tracked in that scope at the moment of the read (k on the skip path; the tracked number after the double runs on the update path), not the stored count N, written out as literal numbers that the pre-change code already logs; the EF model of Team has no WorkItems navigation; WorkItem keeps its Team navigation and TeamId FK; NoPendingModelChangesTest green unmodified; rule (c) passes with 11 entries.",
+"F239": "Before the edit Team.WorkItems exists, so the model row fails while the count rows pass (characterisation); a replacement counting stored rows logs N and fails; one counting only Unchanged entries misses the Added item and fails; one that ignores the team id counts another team tracked items (the scenario tracks one) and fails.",
 "F24": "Not supplied.",
+"F240": "Shape precedent for a Work Items Contracts role port with a persistence adapter over LighthouseAppContext; no existing port reports a tracked count, so ITrackedWorkItemCount is new.",
+"F241": "No port reports a scope-tracked count: IWorkItemRepository and the Work Items readers count or return stored rows, which differ from the tracked set on the skip path and after removals.",
+"F242": "The only code allowed to hold the context ChangeTracker for this fact is a Work Items persistence adapter (DefaultSizeGuessStore precedent).",
+"F243": "The module owns its registrations.",
+"F244": "Unit-level test of the new adapter beside DefaultSizeGuessStoreTest.",
+"F245": "Membership list gains the two new types.",
+"F246": "Existing tests of TeamUpdater supply the new port.",
+"F247": "Existing test of TeamUpdater supplies the new port if its provider needs it.",
+"F248": "Existing test constructing TeamUpdater supplies the new port if its provider needs it.",
+"F249": "Module test covers the new registration.",
 "F25": "A contributor in one context writes another context's table or adds a navigation into its entity; the architecture tests fail in CI naming the writer or Type.Navigation.",
+"F250": "Port scenario constructing TeamUpdater supplies the new port.",
+"F251": "New port.",
+"F252": "New adapter.",
+"F253": "One scoped registration.",
+"F254": "New adapter test.",
+"F255": "Two names added to the membership list.",
+"F256": "Assertions unchanged; only the provider supplies the port.",
+"F257": "Assertions unchanged.",
+"F258": "Assertions unchanged unless a registration row is added.",
 "F26": "Maintainer removes an offender; the inline list must shrink in the same change, and the build fails both ways if it does not.",
 "F27": "The maintainer sees FeaturePortfolio and DeliveryFeature pinned explicitly in the EF mapping with today's table, column, key and delete behaviour, and ForecastFingerprint mapped by Portfolio id with no navigation. NoPendingModelChangesTest is green and unmodified on both providers, which answers the spike's open checks R1 and R2; the answers are recorded in feature-delta.md. Nothing else changes.",
 "F28": "Removing Portfolio.Features later cannot rename a join column, the one trap that would force a non-expand-only schema change.",
