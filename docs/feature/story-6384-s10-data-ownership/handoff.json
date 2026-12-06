@@ -378,6 +378,23 @@
 "expected": "F368",
 "stimulus": "F373",
 "user_result": "F374"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F85"
+],
+"still_passes_if": "F433",
+"test": "AWriterOfAnotherContextsTable_IsNamedWithItsTableOnTheListItBelongsOn",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
+},
+"expected": "F431",
+"stimulus": "F430",
+"user_result": "F432"
 }
 ],
 "S4": [
@@ -585,7 +602,7 @@
 "C": 2,
 "D": 16,
 "E": 6,
-"F": 429,
+"F": 433,
 "K": 17,
 "L": 3,
 "P": 6,
@@ -2166,6 +2183,10 @@
 "F428": "The kernel catalogue owns the measured blockers per kernel type; KernelCatalogueArchUnitTest names WorkItem as claiming HeldBy after Team.WorkItems goes, so the row drops it (stricter, not loosened).",
 "F429": "KernelBlocker.HeldBy removed from the WorkItem row; KernelCatalogueArchUnitTest passes with it removed (crafter probe, then restored).",
 "F43": "Ratchet lists follow ADR-268: inline C# lists naming each offender, compared both ways (a new offender is named, a listed entry that no longer offends is named), only shrink. Each list lives in its own crafter-owned file under Architecture/DataOwnership (not the oracle, not a support), and the oracle reaches it by its fully qualified type name, reading an absent type as an empty list. So the oracle compiles before craft, its RED run names every current offender, the crafter records that output as the list, and a later slice that shrinks the list edits only the list file, never an approved oracle. Each list position has a made-up offender in a fixture namespace (Lighthouse.Backend.Modules.DataOwnershipFixtures.*), as ContextContractsArchUnitTest plants Modules.ContextContractsFixtures.",
+"F430": "A planted writer adds a gadget through a repository port of its own, named like a repository, that is not the generic one",
+"F431": "It is named with its table on the cross-context list",
+"F432": "A write through any repository of another context's table is caught",
+"F433": "A rule that reads only the generic repository and the sets",
 "F44": "S10-1 pins both join tables with UsingEntity before any skip navigation goes, because EF names join columns after navigations and a rename is not expand-only. Pins use the shared-type Dictionary<string, object> join entity (no join navigations, so rule (c) sees no new pair) with today names from both snapshots: FeaturePortfolio(FeaturesId -> Features.Id cascade, PortfoliosId -> Portfolios.Id cascade, key FeaturesId+PortfoliosId, index PortfoliosId); DeliveryFeature(DeliveryId -> Deliveries.Id cascade, FeaturesId -> Features.Id cascade, key DeliveryId+FeaturesId, index FeaturesId). ForecastFingerprint maps HasOne<Portfolio>().WithOne().HasForeignKey<ForecastFingerprint>(PortfolioId) cascade, with the Portfolio property removed from the entity.",
 "F45": "No formal model. No model for rules (b), (c) and catalogue completeness: they are static facts about compiled IL and EF metadata with no shared mutable state, no multi-step protocol, no concurrency and no crash window; the checker is the architecture test itself. No model for schema equality (R1, R2, R3): EF model differ HasPendingModelChanges, run by NoPendingModelChangesTest on both providers and by start-up Migrate, is the checker; R1-R3 stay INDETERMINATE until S1 runs it. No liveness claim: nothing must eventually happen; every check is a single synchronous evaluation.",
 "F46": "Spike R1-R3 is the S1 check. R1 (navigation-only removal leaves both relational models equal to their snapshots), R2 (UsingEntity pin equals today schema), R3 (start-up Migrate accepts the model): open, owner S1 acceptance designer and crafter, answered by NoPendingModelChangesTest green and unmodified on both providers plus the migration container tests; answers recorded in feature-delta.md. If R1 or R2 fails the Story stops at (a)+(b), keeps rule (c) as a list with no removals and records why (product exit).",

@@ -691,6 +691,37 @@ A rule that names a type's own field changes or new rows
 ###### Obligations
 
 
+##### Covers
+
+P2
+
+```text
+A planted writer adds a gadget through a repository port of its own, named like a repository, that is not the generic one
+```
+
+```text
+It is named with its table on the cross-context list
+```
+
+```text
+A write through any repository of another context's table is caught
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/OnlyTheOwnerWritesItsTablesArchUnitTest\.cs
+
+AWriterOfAnotherContextsTable\_IsNamedWithItsTableOnTheListItBelongsOn
+
+```text
+A rule that reads only the generic repository and the sets
+```
+
+###### Obligations
+
+
 ### S4
 
 ##### Covers

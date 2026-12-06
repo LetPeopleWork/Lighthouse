@@ -58,6 +58,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
         [TestCase("Alpha.RenamesAGadget", WriterKind.CrossContext)]
         [TestCase("Alpha.RemovesGadgetsInsideALambda", WriterKind.CrossContext)]
         [TestCase("Alpha.AddsGadgetsThroughTheRepositoryPort", WriterKind.CrossContext)]
+        [TestCase("Alpha.AddsGadgetsThroughANamedRepository", WriterKind.CrossContext)]
         [TestCase("GadgetRepository", WriterKind.CrossContext)]
         [TestCase("PlatformLane.SweepsGadgets", WriterKind.PlatformByDesign)]
         [TestCase("RemovesGadgetsFromOutsideEveryModule", WriterKind.NotYetInAModule)]

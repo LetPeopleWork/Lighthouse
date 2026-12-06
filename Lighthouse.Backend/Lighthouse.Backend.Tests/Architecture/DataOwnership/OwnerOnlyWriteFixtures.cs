@@ -366,6 +366,16 @@ namespace Lighthouse.Backend.Modules.DataOwnershipFixtures.Alpha
         public Action Later(Beta.Gadget gadget) => () => gadgets.Remove(gadget);
     }
 
+    internal interface IGadgetRepository
+    {
+        void Add(Beta.Gadget item);
+    }
+
+    internal sealed class AddsGadgetsThroughANamedRepository(IGadgetRepository gadgets)
+    {
+        public void Add() => gadgets.Add(new Beta.Gadget());
+    }
+
     internal sealed class AddsGadgetsThroughTheRepositoryPort(IRepository<Beta.Gadget> gadgets)
     {
         public void Add() => gadgets.Add(new Beta.Gadget());
