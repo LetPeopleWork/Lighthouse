@@ -51,8 +51,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application
             // somebody's Release would then be days apart from the one the Lighthouse screen shows for
             // the same Delivery, which is the one thing this feature may never do. The screen and the
             // daily record both measure it over the whole set; so does this.
-            var forecasts = await forecastReader.ForecastsOf(
-                [.. deliveries.SelectMany(delivery => delivery.Features).Select(feature => feature.Id).Distinct()], ForecastParts.Completion);
+            var forecasts = await forecastReader.ForecastsOf(Delivery.FeatureIdsOf(deliveries), ForecastParts.Completion);
             var blackoutPeriods = projector.BlackoutPeriodsFor(deliveries, forecasts, today);
 
             foreach (var delivery in broadcasting)

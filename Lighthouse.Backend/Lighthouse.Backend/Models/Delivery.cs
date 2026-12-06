@@ -60,6 +60,10 @@ namespace Lighthouse.Backend.Models
         // place that can refuse.
         public IReadOnlyList<Feature> Features => features;
 
+        /// <summary>Each Feature of these Deliveries once, for a reader that asks about all of them together.</summary>
+        public static IReadOnlyCollection<int> FeatureIdsOf(IEnumerable<Delivery> deliveries)
+            => [.. deliveries.SelectMany(delivery => delivery.Features).Select(feature => feature.Id).Distinct()];
+
         // Named here rather than at each reader, so what an archived Delivery says about a team it
         // was waiting on is the same sentence a live one says.
         public IEnumerable<string> TeamsWithoutForecast(IReadOnlyDictionary<int, ItemForecast> forecasts) => features

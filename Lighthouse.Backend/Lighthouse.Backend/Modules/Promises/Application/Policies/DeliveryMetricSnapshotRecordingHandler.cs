@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -22,8 +23,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application.Policies
             try
             {
                 var deliveries = deliveryRepository.GetRecordableByPortfolioWithoutForecasts(domainEvent.PortfolioId);
-                var forecasts = await forecastReader.ForecastsOf(
-                    [.. deliveries.SelectMany(delivery => delivery.Features).Select(feature => feature.Id).Distinct()], ForecastParts.Completion);
+                var forecasts = await forecastReader.ForecastsOf(Delivery.FeatureIdsOf(deliveries), ForecastParts.Completion);
 
                 // Bug #5567: the recorded day, the forecast window start and the snapshot key are
                 // all the same instance calendar day, read once.

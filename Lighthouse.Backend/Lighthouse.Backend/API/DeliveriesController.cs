@@ -97,8 +97,7 @@ namespace Lighthouse.Backend.API
         }
 
         private Task<IReadOnlyDictionary<int, ItemForecast>> ForecastsOfTheFeaturesOf(IReadOnlyList<Delivery> deliveries)
-            => itemForecasts.ForecastsOf(
-                [.. deliveries.SelectMany(delivery => delivery.Features).Select(feature => feature.Id).Distinct()], ForecastParts.Completion);
+            => itemForecasts.ForecastsOf(Delivery.FeatureIdsOf(deliveries), ForecastParts.Completion);
 
         private static int DaysOfHistoryBehind(IReadOnlyDictionary<int, int> snapshotCounts, int deliveryId)
         {
