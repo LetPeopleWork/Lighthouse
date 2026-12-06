@@ -71,7 +71,7 @@ ItemForecast location and the transitional edge. The aggregate lives in Models/F
 #### D11
 
 ```text
-Load shape during the move. A route that asks IItemForecastReader must not also load the forecast rows through its repository read. The existing reads keep their forecast includes untouched until S5, so the tests that pin today's includes (FeatureListReaderRelationalTest, the write-back tests, the forecast round, FeatureDependencyRendering) stay as they are. S3 adds NEW named forecast-less reads that only the moved routes call, over forecast-less siblings of WholeFeaturesWhere and ListRead. Route to read: feature list (FeatureListRows via FeatureListService) calls FeaturesOfPortfolioWithoutForecasts and FeaturesOfTeamWithoutForecasts; FeaturesController GetAll calls a forecast-less GetAll read and its by-ids route FeaturesWithIdsWithoutForecasts; TeamMetrics calls FeaturesWithRealWorkForTeamWithoutForecasts; PortfolioMetrics calls the WithoutForecasts variants of its five portfolio-state reads (EveryFeatureOfPortfolio, DoneFeaturesOfPortfolio, DoingOrDoneFeaturesOfPortfolio, ToDoOrDoingFeaturesOfPortfolio, ToDoDoingOrDoneFeaturesOfPortfolio); TeamFeatureSizeMetrics: the crafter names the read it calls by grep and gives it the same variant. Any other read a moved route calls gets the same variant under the same rule. Deliveries, DeliveryRules and DeliverySources do NOT ask the port in S3: Delivery.CalculateMetrics, TeamsWithoutForecast and the likelihoods still read Feature's forecast rows inside Delivery until S4, so a forecast-less delivery read would change answers and a port read on top would read every row twice. They keep the delivery reads and their includes; a temporary Delivery member ItemForecastsOfItsFeatures(), beside CompletionForecastsOfItsFeatures, builds each Feature's ItemForecast from the rows the delivery read already loaded, and the three controllers' DTOs take those. Delivery stays on the S3 readers list until S4, so no rule moves. S4 moves Delivery to the port and drops both temporary members. Nothing reads Feature's forecast rows under a new name beyond that one Delivery member. Guard: the moved-route load-shape support file (MovedRoutesLoadForecastRowsOnceScenarios.cs, path and name kept) drives the application-service port, not an HTTP host, and counts the IndividualSimulationResult rows materialised through CapturedMaterialisations per route family above, expecting each forecast row once; the two existing feature-list scenario classes stay in the S3 verification. The S2/S3 ratchets do not see which read a route calls and claim nothing about it. S4 moves the unmoved consumers (round, Promises, Work Items, write-back, Delivery) and removes ConfirmForecastsAsOf from FeatureRepository; it removes no include. S5 approach: once the navigations are gone, an including read and its WithoutForecasts sibling load the same rows, so S5 drops the forecast include from the original-named reads (GetById, GetAll, GetByPortfolioAsync, GetRecordableByPortfolio and the Feature and Portfolio reads), moves every caller of a WithoutForecasts sibling back to the original-named read, and deletes the siblings, so each read shape has one member, the interfaces return to their pre-feature shape, and the tests that pinned the includes move with them. Interface growth is only the named WithoutForecasts reads on IFeatureRepository. Known double read until S5: DeliveriesController.Archive loads the delivery with GetById, which still includes the forecast rows, and then asks the port for the same features, so Archive reads each forecast row twice until S5 drops the include from GetById; the moved-route load guard does not count Archive until then, and the S5 load guard covers it. Guard coverage limit (host-accepted): the load guard drives the application services, no host; DeliveryRules validate and DeliverySources preview are read inside their controllers with no application service and are not covered by the guard. Further S3 growth, temporary and removed in S5 with the including reads: IUnitReader.FindPortfolioWithoutForecasts (a growth of the OrganisationSetup contract, with its UnitReader adapter) and a forecast-less member on IFeatureListReader. The two temporary Delivery members are the instance ItemForecastsOfItsFeatures and the static ItemForecastsOf, and S4 drops both. The including portfolio-state reads in FeatureRepository and the GetPortfolioByIdAnExecuteAction overloads in API/APIHelpers.cs have no production caller after S3; S5 deletes them. Readers ratchet and the includes: the rule counts an Include(f => f.Forecasts) expression as a use of Feature's forecast members, and the includes stay until S5, so S4 shrinks the ratchet's list to [DeliveryRepository, FeatureRepository, PortfolioRepository], not to empty; S5 empties it when it removes the includes. No rule is loosened and no string-based Include is used. Delivery reads in S4: the delivery routes and handlers (DeliveryMetricSnapshotRecordingHandler, DeliveryForecastPublishingHandler and Service, the three delivery controllers) use forecast-less delivery reads on IDeliveryRepository (GetByPortfolioWithoutForecasts, GetRecordableByPortfolioWithoutForecasts) and ask the port, so each forecast row is read once; the allowed interface growth now includes IDeliveryRepository, temporary, and S5 deletes the WithoutForecasts siblings after moving their callers to the original-named reads. The forecast round reads its Features without forecasts, so the dependency path (DependencyDecision, WhatTheForecastWaitsFor, DependencyFacts) takes the forecasts explicitly from the store's ForecastsToReplace.
+Load shape during the move. A route that asks IItemForecastReader must not also load the forecast rows through its repository read. The existing reads keep their forecast includes untouched until S5, so the tests that pin today's includes (FeatureListReaderRelationalTest, the write-back tests, the forecast round, FeatureDependencyRendering) stay as they are. S3 adds NEW named forecast-less reads that only the moved routes call, over forecast-less siblings of WholeFeaturesWhere and ListRead. Route to read: feature list (FeatureListRows via FeatureListService) calls FeaturesOfPortfolioWithoutForecasts and FeaturesOfTeamWithoutForecasts; FeaturesController GetAll calls a forecast-less GetAll read and its by-ids route FeaturesWithIdsWithoutForecasts; TeamMetrics calls FeaturesWithRealWorkForTeamWithoutForecasts; PortfolioMetrics calls the WithoutForecasts variants of its five portfolio-state reads (EveryFeatureOfPortfolio, DoneFeaturesOfPortfolio, DoingOrDoneFeaturesOfPortfolio, ToDoOrDoingFeaturesOfPortfolio, ToDoDoingOrDoneFeaturesOfPortfolio); TeamFeatureSizeMetrics: the crafter names the read it calls by grep and gives it the same variant. Any other read a moved route calls gets the same variant under the same rule. Deliveries, DeliveryRules and DeliverySources do NOT ask the port in S3: Delivery.CalculateMetrics, TeamsWithoutForecast and the likelihoods still read Feature's forecast rows inside Delivery until S4, so a forecast-less delivery read would change answers and a port read on top would read every row twice. They keep the delivery reads and their includes; a temporary Delivery member ItemForecastsOfItsFeatures(), beside CompletionForecastsOfItsFeatures, builds each Feature's ItemForecast from the rows the delivery read already loaded, and the three controllers' DTOs take those. Delivery stays on the S3 readers list until S4, so no rule moves. S4 moves Delivery to the port and drops both temporary members. Nothing reads Feature's forecast rows under a new name beyond that one Delivery member. Guard: the moved-route load-shape support file (MovedRoutesLoadForecastRowsOnceScenarios.cs, path and name kept) drives the application-service port, not an HTTP host, and counts the IndividualSimulationResult rows materialised through CapturedMaterialisations per route family above, expecting each forecast row once; the two existing feature-list scenario classes stay in the S3 verification. The S2/S3 ratchets do not see which read a route calls and claim nothing about it. S4 moves the unmoved consumers (round, Promises, Work Items, write-back, Delivery) and removes ConfirmForecastsAsOf from FeatureRepository; it removes no include. S5 approach: once the navigations are gone, an including read and its WithoutForecasts sibling load the same rows, so S5 drops the forecast include from the original-named reads (GetById, GetAll, GetByPortfolioAsync, GetRecordableByPortfolio and the Feature and Portfolio reads), moves every caller of a WithoutForecasts sibling back to the original-named read, and deletes the siblings, so each read shape has one member, the interfaces return to their pre-feature shape, and the tests that pinned the includes move with them. Interface growth is only the named WithoutForecasts reads on IFeatureRepository. Known double read until S5: DeliveriesController.Archive loads the delivery with GetById, which still includes the forecast rows, and then asks the port for the same features, so Archive reads each forecast row twice until S5 drops the include from GetById; the moved-route load guard does not count Archive until then, and the S5 load guard covers it. Guard coverage limit (host-accepted): the load guard drives the application services, no host; DeliveryRules validate and DeliverySources preview are read inside their controllers with no application service and are not covered by the guard. Further S3 growth, temporary and removed in S5 with the including reads: IUnitReader.FindPortfolioWithoutForecasts (a growth of the OrganisationSetup contract, with its UnitReader adapter) and a forecast-less member on IFeatureListReader. The two temporary Delivery members are the instance ItemForecastsOfItsFeatures and the static ItemForecastsOf, and S4 drops both. The including portfolio-state reads in FeatureRepository have no production caller after S3; S5 deletes them. In API/APIHelpers.cs the original-named GetPortfolioByIdAnExecuteAction overloads stay and take their callers back; S5 deletes the WithoutForecasts overloads this feature added. Readers ratchet and the includes: the rule counts an Include(f => f.Forecasts) expression as a use of Feature's forecast members, and the includes stay until S5, so S4 shrinks the ratchet's list to [DeliveryRepository, FeatureRepository, PortfolioRepository], not to empty; S5 empties it when it removes the includes. No rule is loosened and no string-based Include is used. Delivery reads in S4: the delivery routes and handlers (DeliveryMetricSnapshotRecordingHandler, DeliveryForecastPublishingHandler and Service, the three delivery controllers) use forecast-less delivery reads on IDeliveryRepository (GetByPortfolioWithoutForecasts, GetRecordableByPortfolioWithoutForecasts) and ask the port, so each forecast row is read once; the allowed interface growth now includes IDeliveryRepository, temporary, and S5 deletes the WithoutForecasts siblings after moving their callers to the original-named reads. The forecast round reads its Features without forecasts, so the dependency path (DependencyDecision, WhatTheForecastWaitsFor, DependencyFacts) takes the forecasts explicitly from the store's ForecastsToReplace.
 ```
 
 #### D12
@@ -83,7 +83,7 @@ The forecast reader port is Forecasting's published seam, so an edge into it has
 #### D13
 
 ```text
-Earlier oracles meet S5's removal of the navigations. Removing Feature.Forecasts, Feature.StartForecasts and the Feature and Team navigations of the completion and start rows stops three files from compiling that belong to earlier slices of this feature: ItemForecastReaderRelationalTest (S2 oracle), ForecastRowsAreReadThroughTheForecastStoreArchUnitTest (S2 support, already an S5 target because its list shrinks) and ReadersAskForTheForecastOfAnItemArchUnitTest (S3 oracle, already an S5 target because its list empties). Each of those three oracle approvals needs one narrow delta re-approval before the candidate close, as in the earlier story that shrank a ratchet; the edit in each is set-up or list only, with assertions and expected values unchanged. ItemForecastStoreMaterialisationTest (an S3 target and part of the load-shape guard) and 31 more test files and ItemForecast.cs, which reads the Team navigation of a row, are declared S5 targets; the set was measured by removing the members in a scratch checkout and compiling, and no other production file fails.
+Earlier approvals meet S5. Removing the forecast navigations and members changes files that belong to earlier slices of this feature, so each of these approvals needs one narrow delta re-approval before the candidate close, and the edit in each is set-up or list only with assertions and expected values unchanged: the S1 oracle ForecastLogicLivesInForecastingArchUnitTest (Feature leaves its list of builders of the aggregated forecast), the S2 oracle ItemForecastReaderRelationalTest (rows seeded by item id through the store), the S2 support ForecastRowsAreReadThroughTheForecastStoreArchUnitTest (made-up offenders rewritten, see the decision on that rule) and the S3 support MovedRoutesLoadForecastRowsOnceScenarios (rows seeded through the store). The S3 oracle ReadersAskForTheForecastOfAnItemArchUnitTest is not re-approved: it is retired. ItemForecastStoreMaterialisationTest (an S3 target in the load-shape guard), the other test files, KernelCatalogue.cs, and ItemForecast.cs, which read the Team navigation of a row, are declared S5 targets; the set was measured by removing the members in a scratch checkout and compiling, then by running the suite on the committed removal.
 ```
 
 #### D14
@@ -108,6 +108,18 @@ The dependency path asks the forecast port. Feature.CanBeForecast and the Depend
 
 ```text
 Known defect from the earlier slice that moved the features list route, not yet released. FeaturesController.GetAllFeatures judges dependencies on features read without their forecast rows and says every feature is loaded, so the dependency verdicts read Feature.CanBeForecast with no rows and every feature with remaining work counts as one that cannot be forecast. S5 fixes it through the decision above. S5 must prove it with one test in FeaturesControllerTest (an S5 target, not the frozen oracle) that fails on the commit before S5 and passes after: a feature with remaining work and a stored completion forecast is not judged as one that cannot be forecast.
+```
+
+#### D18
+
+```text
+The rule that the readers outside the API do not use the Feature's forecast members is retired in S5, and its file is deleted. Its subject, the forecast members of a Feature, no longer exists, so no type can use them and the compiler refuses any try. What it also watched is covered elsewhere and more strongly: the oracle of this slice makes an item name no forecast type and a forecast row hold no navigation to an item or a team, and the rule on forecast rows keeps every read of the stored rows inside the forecast store. Nothing it checked is lost: it named only types of Feature members, and no other item type or other member carries a forecast. Retiring it loosens no rule.
+```
+
+#### D19
+
+```text
+The rule that the forecast rows are read through the forecast store stays, with the list holding only the store. Its matcher named a navigation of Feature, which no longer exists, so it is rewritten to the shapes that can still reach the rows: asking the database context for a set of a row type (the completion rows, the start rows, the histogram rows or their common base type) and naming the histogram navigation of a row in an expression, which is what an include of histograms is. The made-up offenders are rewritten to those shapes, so a newcomer that reads the rows still fails and is named, and a type that only holds rows in memory is still not a reader.
 ```
 
 ### Constraints
@@ -6482,7 +6494,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastRowsAreRe
 Extend
 
 ```text
-Shrink the list to [ItemForecastStore]; never loosened
+The matcher and the made-up offenders are rewritten to the shapes that still reach the rows (a set of a row type asked from the context, the histogram navigation of a row named in an expression); the list stays the store alone
 ```
 
 ARCHITECTURE\.md
@@ -6909,12 +6921,12 @@ Extend
 Arrange only: seed forecasts through the store helper; assertions and expected values unchanged
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsCarriedByTheFeatures\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsArrangedForTheFeatures\.cs
 
 Extend
 
 ```text
-Rewritten without Feature.Forecasts and StartForecasts: a fake reader keyed by item id, fed from the rows the test seeds; its public shape stays so its users need no edit
+The double the arranges go through, renamed by the S5 work (per-instance rows for in-memory arranges); the older name no longer exists
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryJointForecastIntegrationTest\.cs
@@ -6962,7 +6974,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/APIHelpers\.cs
 Extend
 
 ```text
-Delete the GetPortfolioByIdAnExecuteAction overloads that have no production caller after S3
+S5 keeps the original-named GetPortfolioByIdAnExecuteAction overloads and moves their callers back to them; it deletes only the WithoutForecasts overloads this feature added
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Helpers\/ApiHelpersTest\.cs
@@ -6978,7 +6990,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReadersAskForTheF
 Extend
 
 ```text
-Empty the readers ratchet list when the forecast includes are removed; never loosened
+Retired in S5 and the file deleted: its subject, the forecast members of a Feature, no longer exists; the oracle of this slice and the forecast-rows rule cover what it watched
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliveriesController\.cs
@@ -7573,6 +7585,70 @@ Extend
 D16: the reporter reads forecasts from the async port, so ReportOn returns Task and WorkItemService awaits it; behaviour unchanged
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastLogicLivesInForecastingArchUnitTest\.cs
+
+Extend
+
+```text
+Feature leaves the list of types that build the aggregated forecast; list edit only
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogue\.cs
+
+Extend
+
+```text
+The measured blockers of the rows that lost their navigations changed; the catalogue entries follow the measurement
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice05LighterRoundsScenarios\.cs
+
+Extend
+
+```text
+S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice01WalkingSkeletonScenarios\.cs
+
+Extend
+
+```text
+S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice01ForecastRoundsRunOnTheirOwnThreadsScenarios\.cs
+
+Extend
+
+```text
+S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice03FeaturesListReadsScenarios\.cs
+
+Extend
+
+```text
+S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice04OneListPerOwnerScenarios\.cs
+
+Extend
+
+```text
+S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/MovedRoutesLoadForecastRowsOnceScenarios\.cs
+
+Extend
+
+```text
+S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ItemsHoldNoForecastArchUnitTest\.cs
 
 #### Verification
@@ -7832,10 +7908,10 @@ ForecastRowsAreReadThroughTheForecastStoreArchUnitTest
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastRowsAreReadThroughTheForecastStoreArchUnitTest\.cs\:1
 
-CreateNew
+Extend
 
 ```text
-No existing type owns this responsibility; new file placed per the module layout
+The matcher and the made-up offenders are rewritten to the shapes that still reach the rows (a set of a row type asked from the context, the histogram navigation of a row named in an expression); the list stays the store alone
 ```
 
 FeatureListParityOnPostgresTests
@@ -8218,14 +8294,14 @@ Extend
 Existing test; arrange edit only
 ```
 
-ForecastsCarriedByTheFeatures
+ForecastsArrangedForTheFeatures
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsCarriedByTheFeatures\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsArrangedForTheFeatures\.cs\:1
 
 Extend
 
 ```text
-Existing support or test edited in place: Rewritten without Feature.Forecasts and StartForecasts: a fake reader keyed by item id, fed from the rows the test seeds; its public shape stays so its users need no edit
+The double the arranges go through, renamed by the S5 work (per-instance rows for in-memory arranges); the older name no longer exists
 ```
 
 DeliveryJointForecastIntegrationTest
@@ -8285,7 +8361,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/APIHelpers\.cs\:1
 Extend
 
 ```text
-Existing owner edited in place: delete the GetPortfolioByIdAnExecuteAction overloads that have no production caller after S3
+S5 keeps the original-named GetPortfolioByIdAnExecuteAction overloads and moves their callers back to them; it deletes only the WithoutForecasts overloads this feature added
 ```
 
 ApiHelpersTest
@@ -8305,7 +8381,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReadersAskForTheF
 Extend
 
 ```text
-Existing ratchet owner; its inline list shrinks to empty
+Retired in S5 and the file deleted: its subject, the forecast members of a Feature, no longer exists; the oracle of this slice and the forecast-rows rule cover what it watched
 ```
 
 DeliveriesController
@@ -9048,6 +9124,86 @@ Extend
 D16: the reporter reads forecasts from the async port, so ReportOn returns Task and WorkItemService awaits it; behaviour unchanged
 ```
 
+ForecastLogicLivesInForecastingArchUnitTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastLogicLivesInForecastingArchUnitTest\.cs\:1
+
+Extend
+
+```text
+Feature leaves the list of types that build the aggregated forecast; list edit only
+```
+
+KernelCatalogue
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogue\.cs\:1
+
+Extend
+
+```text
+The measured blockers of the rows that lost their navigations changed; the catalogue entries follow the measurement
+```
+
+Slice05LighterRoundsScenarios
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice05LighterRoundsScenarios\.cs\:1
+
+Extend
+
+```text
+S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+Slice01WalkingSkeletonScenarios
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice01WalkingSkeletonScenarios\.cs\:1
+
+Extend
+
+```text
+S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+Slice01ForecastRoundsRunOnTheirOwnThreadsScenarios
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice01ForecastRoundsRunOnTheirOwnThreadsScenarios\.cs\:1
+
+Extend
+
+```text
+S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+Slice03FeaturesListReadsScenarios
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice03FeaturesListReadsScenarios\.cs\:1
+
+Extend
+
+```text
+S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+Slice04OneListPerOwnerScenarios
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice04OneListPerOwnerScenarios\.cs\:1
+
+Extend
+
+```text
+S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+MovedRoutesLoadForecastRowsOnceScenarios
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/MovedRoutesLoadForecastRowsOnceScenarios\.cs\:1
+
+Extend
+
+```text
+S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
 ##### Impact
 
 EF mapping and model snapshot
@@ -9334,10 +9490,10 @@ slice target
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastRowsAreReadThroughTheForecastStoreArchUnitTest\.cs\:1
 
-Migrated
+Changed
 
 ```text
-Test follows its code: arrange or location edit only, assertions and expected values unchanged
+The matcher and the made-up offenders are rewritten to the shapes that still reach the rows (a set of a row type asked from the context, the histogram navigation of a row named in an expression); the list stays the store alone
 ```
 
 slice target
@@ -9670,14 +9826,14 @@ Migrated
 Test follows its code: arrange or location edit only, assertions and expected values unchanged
 ```
 
-test support
+test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsCarriedByTheFeatures\.cs\:1
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsArrangedForTheFeatures\.cs\:1
 
-Migrated
+Changed
 
 ```text
-Rewritten without Feature.Forecasts and StartForecasts: a fake reader keyed by item id, fed from the rows the test seeds; its public shape stays so its users need no edit
+The double the arranges go through, renamed by the S5 work (per-instance rows for in-memory arranges); the older name no longer exists
 ```
 
 test support
@@ -9737,7 +9893,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/API\/APIHelpers\.cs\:1
 Changed
 
 ```text
-Delete the GetPortfolioByIdAnExecuteAction overloads that have no production caller after S3
+S5 keeps the original-named GetPortfolioByIdAnExecuteAction overloads and moves their callers back to them; it deletes only the WithoutForecasts overloads this feature added
 ```
 
 test
@@ -9757,7 +9913,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReadersAskForTheF
 Changed
 
 ```text
-Inline list emptied, compared both ways
+Retired in S5 and the file deleted: its subject, the forecast members of a Feature, no longer exists; the oracle of this slice and the forecast-rows rule cover what it watched
 ```
 
 production
@@ -10498,6 +10654,86 @@ Changed
 
 ```text
 D16: the reporter reads forecasts from the async port, so ReportOn returns Task and WorkItemService awaits it; behaviour unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastLogicLivesInForecastingArchUnitTest\.cs\:1
+
+Changed
+
+```text
+Feature leaves the list of types that build the aggregated forecast; list edit only
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogue\.cs\:1
+
+Changed
+
+```text
+The measured blockers of the rows that lost their navigations changed; the catalogue entries follow the measurement
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice05LighterRoundsScenarios\.cs\:1
+
+Changed
+
+```text
+S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice01WalkingSkeletonScenarios\.cs\:1
+
+Changed
+
+```text
+S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice01ForecastRoundsRunOnTheirOwnThreadsScenarios\.cs\:1
+
+Changed
+
+```text
+S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice03FeaturesListReadsScenarios\.cs\:1
+
+Changed
+
+```text
+S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/Slice04OneListPerOwnerScenarios\.cs\:1
+
+Changed
+
+```text
+S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/MovedRoutesLoadForecastRowsOnceScenarios\.cs\:1
+
+Changed
+
+```text
+S5 removes the forecast navigations: the list edit or set-up moves to the store or to ids; assertions and expected values unchanged
 ```
 
 ##### Agreement
