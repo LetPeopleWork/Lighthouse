@@ -25,6 +25,8 @@ namespace Lighthouse.Backend.Tests.Models
 
         // Hoisted rather than inline: CA1861 fires on constant arrays inside assertions, and the Sonar
         // gate allows zero new issues of any severity.
+        private static readonly string[] ExpectedTeamsInOrder = ["Alpha", "Zeta"];
+
         private static readonly double?[] ExpectedMarginalRowLikelihoods = [72, 95];
 
         // Cumulative probability at TargetDay: .90 / .80 / .95 - the three-way fixture from DISCUSS.
@@ -310,6 +312,35 @@ namespace Lighthouse.Backend.Tests.Models
                 Assert.That(metrics.WhenDistribution, Is.Not.Empty);
                 Assert.That(DateAt(metrics, 85), Is.EqualTo(Clock.TodayAsUtcMidnight.AddDays(50)));
             }
+        }
+
+        [Test]
+        public void CalculateMetrics_OneFeatureRestsOnTooLittleHistory_ReportsInsufficientData()
+        {
+            var enough = FeatureFor([new Row(TeamNamed(1, "Alpha"), 3, NinetyPercentByTargetDay)]);
+            var tooLittle = FeatureFor([new Row(TeamNamed(2, "Beta"), 3, NinetyPercentByTargetDay)]);
+            ForecastsArrangedForTheFeatures.Of(tooLittle).ReplaceCompletion(
+                [new WhenForecast(NinetyPercentByTargetDay) { TeamId = 2, NumberOfItems = 3, HasSufficientData = false }]);
+
+            var mixed = DeliveryOn(Clock.TodayAsUtcMidnight.AddDays(TargetDay), enough, tooLittle);
+            var allEnough = DeliveryOn(Clock.TodayAsUtcMidnight.AddDays(TargetDay), enough);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(mixed.CalculateMetrics(ForecastsArrangedForTheFeatures.OfEach(mixed.Features), Clock.Today, NoBlackoutPeriods, 70).HasSufficientData, Is.False);
+                Assert.That(allEnough.CalculateMetrics(ForecastsArrangedForTheFeatures.OfEach(allEnough.Features), Clock.Today, NoBlackoutPeriods, 70).HasSufficientData, Is.True);
+            }
+        }
+
+        [Test]
+        public void TeamsWithoutForecast_SeveralTeamsAcrossFeatures_NamesThemInAlphabeticalOrder()
+        {
+            var first = FeatureFor([new Row(TeamNamed(1, "Zeta"), 3, null)]);
+            var second = FeatureFor([new Row(TeamNamed(2, "Alpha"), 3, null)]);
+
+            var delivery = DeliveryOn(Clock.TodayAsUtcMidnight.AddDays(TargetDay), first, second);
+
+            Assert.That(delivery.TeamsWithoutForecast(ForecastsArrangedForTheFeatures.OfEach(delivery.Features)), Is.EqualTo(ExpectedTeamsInOrder));
         }
 
         private static DateTime DateAt(DeliveryMetricsProjection metrics, int percentile)
