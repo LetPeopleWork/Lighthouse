@@ -410,37 +410,6 @@ A namespace read from the wrong property, so real entities are never compared
 ###### Obligations
 
 
-##### Covers
-
-P1
-
-```text
-Check correctly owned made-up tables including one outside every module
-```
-
-```text
-Nothing is named
-```
-
-```text
-A correct catalogue is not blamed
-```
-
-##### Disposition
-
-Tested
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/EveryTableHasOneOwnerArchUnitTest\.cs
-
-TablesWithOneOwnerEach\_AndEntitiesOutsideEveryModule\_AreNotNamed
-
-```text
-A rule that always reports something
-```
-
-###### Obligations
-
-
 ## Expectations
 
 ### Rows

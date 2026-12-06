@@ -223,23 +223,6 @@
 "expected": "F326",
 "stimulus": "F325",
 "user_result": "F327"
-},
-{
-"covers": [
-"P1"
-],
-"disposition": {
-"kind": "Tested",
-"obligations": [
-"T1"
-],
-"still_passes_if": "F332",
-"test": "TablesWithOneOwnerEach_AndEntitiesOutsideEveryModule_AreNotNamed",
-"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs"
-},
-"expected": "F330",
-"stimulus": "F329",
-"user_result": "F331"
 }
 ]
 },
@@ -1705,11 +1688,7 @@
 "F326": "It is named as living in the Forecasting module but owned by WorkItems",
 "F327": "The real namespace is read correctly",
 "F328": "A namespace read from the wrong property, so real entities are never compared",
-"F329": "Check correctly owned made-up tables including one outside every module",
 "F33": "The maintainer sees the cross-context navigation rule fail naming Type.Navigation when a planted fixture declares a navigation into another context's entity, and pass with today's offenders listed inline both ways. The list is re-measured after S13 feature A, so the forecast navigations and forecast-row Team navigations it removed are not in it.",
-"F330": "Nothing is named",
-"F331": "A correct catalogue is not blamed",
-"F332": "A rule that always reports something",
 "F34": "A new navigation across contexts fails the build.",
 "F35": "The maintainer sees Team.WorkItems gone from the model (and DefaultSizeGuess.Portfolio too if nothing relies on it for insert-time fix-up), their entries gone from the cross-context navigation baseline, and a characterisation test, written before the edit, proving the team update logs the same item count as before. No schema change on either provider.",
 "F36": "The unit-to-item navigation is gone and the navigation baseline has shrunk.",

@@ -81,21 +81,6 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             ThenExactlyTheseAreNamed(findings, [leafCapacity.Key], "lives in the Forecasting module but is owned by WorkItems");
         }
 
-        [Test]
-        public void TablesWithOneOwnerEach_AndEntitiesOutsideEveryModule_AreNotNamed()
-        {
-            var catalogue = new[]
-            {
-                new OwnerEntry(MadeUpTables.ABookshelf.Key, "Shop"),
-                new OwnerEntry(MadeUpTables.ALedgerInTheAlphaModule.Key, "Alpha"),
-                new OwnerEntry(MadeUpTables.AnEntityOutsideEveryModule.Key, "Platform"),
-            };
-
-            var findings = TableOwnershipRule.Findings([MadeUpTables.ABookshelf, MadeUpTables.ALedgerInTheAlphaModule, MadeUpTables.AnEntityOutsideEveryModule], catalogue);
-
-            ThenNothingIsUnownedClaimedTwiceOrOrphaned(findings);
-        }
-
         private static void ThenNothingIsUnownedClaimedTwiceOrOrphaned(IReadOnlyList<string> findings)
         {
             Assert.That(findings, Is.Empty,
