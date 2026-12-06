@@ -2,7 +2,194 @@
 
 ## Slices
 
-None.
+### S1
+
+##### Covers
+
+P4
+
+```text
+Build the EF model of the Lighthouse database context in-process, with no host and no database, and read how the Feature-Portfolio and Delivery-Feature many-to-many tables are configured.
+```
+
+```text
+For both join tables the table name, the primary key, each foreign-key column and its delete behaviour come from the mapping code itself, not from an EF naming convention.
+```
+
+```text
+The maintainer can later remove a many-to-many navigation such as Portfolio.Features without EF silently renaming a join column, which would be a forbidden non-expand-only schema change.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/JoinTablesArePinnedTest\.cs
+
+JoinTableIsConfiguredExplicitlySoRemovingANavigationCannotRenameItsColumns
+
+```text
+A pin that is explicit but names the wrong column or delete behaviour still passes this row; the today's-names row and the no-pending-model-change check catch that.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+P6
+
+```text
+Build the EF model in-process and read the Feature-Portfolio and Delivery-Feature join entities.
+```
+
+```text
+FeaturePortfolio: table FeaturePortfolio, key (FeaturesId, PortfoliosId), FeaturesId to Feature and PortfoliosId to Portfolio, both required with cascade, index on PortfoliosId. DeliveryFeature: table DeliveryFeature, key (DeliveryId, FeaturesId), DeliveryId to Delivery and FeaturesId to Feature, both required with cascade, index on FeaturesId. Each is still the join of a many-to-many navigation.
+```
+
+```text
+Today's join tables keep their names, columns, keys, indexes and cascades, so linking and deleting Features, Portfolios and Deliveries behaves as before. Unlike the no-pending-model-change check, this fails even when a rename ships together with a generated migration.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/JoinTablesArePinnedTest\.cs
+
+JoinTableKeepsTodaysTableColumnsKeyIndexAndCascade
+
+```text
+A change of a join column's store type still passes; the no-pending-model-change check holds column types.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Build the EF model in-process and list every navigation of the forecast fingerprint, every navigation into it, and every property or field of the fingerprint type whose type is Portfolio, hidden ones included.
+```
+
+```text
+The list is empty: the forecast fingerprint holds no navigation to its Portfolio, and nothing navigates into it.
+```
+
+```text
+Forecasting refers to a Portfolio by its id only, so it cannot load or change Portfolio rows through its own record.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/JoinTablesArePinnedTest\.cs
+
+ForecastFingerprintHoldsNoNavigationToItsPortfolio
+
+```text
+A member typed as an interface of Portfolio or a collection of Portfolio, outside the EF model, would not be listed; none exists in the design.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+P6
+
+```text
+Build the EF model in-process and read the forecast fingerprint's foreign key to Portfolio.
+```
+
+```text
+The fingerprint is keyed by PortfolioId, refers to Portfolio by PortfolioId, the foreign key is required, and deleting a Portfolio cascades to its fingerprint.
+```
+
+```text
+Removing the navigation keeps the database link: a deleted Portfolio still takes its forecast fingerprint with it, and a Portfolio has at most one. Unlike the no-pending-model-change check, this fails even when the change ships with a generated migration.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/JoinTablesArePinnedTest\.cs
+
+ForecastFingerprintGoesWithItsPortfolioByThePortfolioId
+
+```text
+A change to the Fingerprint text column still passes; it is outside this slice and held by the no-pending-model-change check.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+Build both migration projects, then ask EF whether the current model of the Lighthouse database context differs from the latest migration snapshot, once for SQLite and once for PostgreSQL.
+```
+
+```text
+No pending model change on either provider, with the existing check left unmodified.
+```
+
+```text
+Nothing in either database changes: no migration, no renamed or dropped column, foreign key or cascade.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/NoPendingModelChangesTest\.cs
+
+TheSqliteMigrationsDescribeTheCurrentModel\; ThePostgresMigrationsDescribeTheCurrentModel
+
+```text
+A schema change shipped together with a new migration in both assemblies still passes; the today's-names rows above and the expand-only migration guard catch that.
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P6
+
+```text
+Call the API routes and read responses, snapshots and published events after the mapping edit.
+```
+
+```text
+Routes, DTO shapes, responses, events and snapshot values are unchanged.
+```
+
+```text
+Users and clients see no difference.
+```
+
+##### Disposition
+
+NotTested
+
+```text
+No new observation in this slice: the edit touches only the EF mapping and one entity property no code reads; the existing API, response-snapshot, cascade and E2E suites stay green and unmodified and hold this, run at the slice's full gates.
+```
+
+host\: full gates at slice end and the whole\-candidate review
 
 ## Expectations
 

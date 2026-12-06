@@ -1,9 +1,115 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F280",
+"test": "JoinTableIsConfiguredExplicitlySoRemovingANavigationCannotRenameItsColumns",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/JoinTablesArePinnedTest.cs"
+},
+"expected": "F278",
+"stimulus": "F277",
+"user_result": "F279"
+},
+{
+"covers": [
+"P4",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F284",
+"test": "JoinTableKeepsTodaysTableColumnsKeyIndexAndCascade",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/JoinTablesArePinnedTest.cs"
+},
+"expected": "F282",
+"stimulus": "F281",
+"user_result": "F283"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F288",
+"test": "ForecastFingerprintHoldsNoNavigationToItsPortfolio",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/JoinTablesArePinnedTest.cs"
+},
+"expected": "F286",
+"stimulus": "F285",
+"user_result": "F287"
+},
+{
+"covers": [
+"P4",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F292",
+"test": "ForecastFingerprintGoesWithItsPortfolioByThePortfolioId",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/JoinTablesArePinnedTest.cs"
+},
+"expected": "F290",
+"stimulus": "F289",
+"user_result": "F291"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F95",
+"L3/F96",
+"T4"
+],
+"still_passes_if": "F296",
+"test": "TheSqliteMigrationsDescribeTheCurrentModel; ThePostgresMigrationsDescribeTheCurrentModel",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/NoPendingModelChangesTest.cs"
+},
+"expected": "F294",
+"stimulus": "F293",
+"user_result": "F295"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "host: full gates at slice end and the whole-candidate review",
+"reason": "F300"
+},
+"expected": "F298",
+"stimulus": "F297",
+"user_result": "F299"
+}
+]
+},
 "counters": {
 "C": 2,
 "D": 16,
 "E": 6,
-"F": 276,
+"F": 300,
 "K": 17,
 "L": 3,
 "P": 6,
@@ -1403,10 +1509,34 @@
 "F274": "The logged count is checked for the cases the test builds; the oracle does not see counts for teams with archived, closed or cross-team items unless those are included.",
 "F275": "The EF model is unchanged on both providers (no schema or migration difference, same foreign keys and cascades, a Report still goes when its unit goes), and no API route, DTO shape, response, event, snapshot value, single-store or backup/restore behaviour changes (observable through ef-model-unchanged and backend-tests on the existing API, snapshot and backup classes).",
 "F276": "The model-unchanged probe sees the EF model, not HTTP responses or backup files; unchanged API, events and snapshots rest on the existing test classes, which may not cover every route.",
+"F277": "Build the EF model of the Lighthouse database context in-process, with no host and no database, and read how the Feature-Portfolio and Delivery-Feature many-to-many tables are configured.",
+"F278": "For both join tables the table name, the primary key, each foreign-key column and its delete behaviour come from the mapping code itself, not from an EF naming convention.",
+"F279": "The maintainer can later remove a many-to-many navigation such as Portfolio.Features without EF silently renaming a join column, which would be a forbidden non-expand-only schema change.",
 "F28": "Removing Portfolio.Features later cannot rename a join column, the one trap that would force a non-expand-only schema change.",
+"F280": "A pin that is explicit but names the wrong column or delete behaviour still passes this row; the today's-names row and the no-pending-model-change check catch that.",
+"F281": "Build the EF model in-process and read the Feature-Portfolio and Delivery-Feature join entities.",
+"F282": "FeaturePortfolio: table FeaturePortfolio, key (FeaturesId, PortfoliosId), FeaturesId to Feature and PortfoliosId to Portfolio, both required with cascade, index on PortfoliosId. DeliveryFeature: table DeliveryFeature, key (DeliveryId, FeaturesId), DeliveryId to Delivery and FeaturesId to Feature, both required with cascade, index on FeaturesId. Each is still the join of a many-to-many navigation.",
+"F283": "Today's join tables keep their names, columns, keys, indexes and cascades, so linking and deleting Features, Portfolios and Deliveries behaves as before. Unlike the no-pending-model-change check, this fails even when a rename ships together with a generated migration.",
+"F284": "A change of a join column's store type still passes; the no-pending-model-change check holds column types.",
+"F285": "Build the EF model in-process and list every navigation of the forecast fingerprint, every navigation into it, and every property or field of the fingerprint type whose type is Portfolio, hidden ones included.",
+"F286": "The list is empty: the forecast fingerprint holds no navigation to its Portfolio, and nothing navigates into it.",
+"F287": "Forecasting refers to a Portfolio by its id only, so it cannot load or change Portfolio rows through its own record.",
+"F288": "A member typed as an interface of Portfolio or a collection of Portfolio, outside the EF model, would not be listed; none exists in the design.",
+"F289": "Build the EF model in-process and read the forecast fingerprint's foreign key to Portfolio.",
 "F29": "The maintainer sees a table-ownership catalogue in code (entity, owning context, aggregate) and a completeness test that names an unowned mapped entity, an owner entry with no mapped entity, or a module entity whose namespace disagrees with its owner. The ownership table appears in ARCHITECTURE.md section 8, a new ADR records the rules, and ADR-270 gains one pointer line.",
+"F290": "The fingerprint is keyed by PortfolioId, refers to Portfolio by PortfolioId, the foreign key is required, and deleting a Portfolio cascades to its fingerprint.",
+"F291": "Removing the navigation keeps the database link: a deleted Portfolio still takes its forecast fingerprint with it, and a Portfolio has at most one. Unlike the no-pending-model-change check, this fails even when the change ships with a generated migration.",
+"F292": "A change to the Fingerprint text column still passes; it is outside this slice and held by the no-pending-model-change check.",
+"F293": "Build both migration projects, then ask EF whether the current model of the Lighthouse database context differs from the latest migration snapshot, once for SQLite and once for PostgreSQL.",
+"F294": "No pending model change on either provider, with the existing check left unmodified.",
+"F295": "Nothing in either database changes: no migration, no renamed or dropped column, foreign key or cascade.",
+"F296": "A schema change shipped together with a new migration in both assemblies still passes; the today's-names rows above and the expand-only migration guard catch that.",
+"F297": "Call the API routes and read responses, snapshots and published events after the mapping edit.",
+"F298": "Routes, DTO shapes, responses, events and snapshot values are unchanged.",
+"F299": "Users and clients see no difference.",
 "F3": "The Lighthouse maintainer and the CI build can rely on every database table (the 45 DbSets, the 8 entity tables without a DbSet and the 2 join tables) having exactly one named owner context. The catalogue is written in code and a completeness test fails, naming the entity, when a mapped table has no owner or an owner entry has no mapped table.",
 "F30": "Every table has one named owner, so contexts can be split later without guessing.",
+"F300": "No new observation in this slice: the edit touches only the EF mapping and one entity property no code reads; the existing API, response-snapshot, cascade and E2E suites stay green and unmodified and hold this, run at the slice's full gates.",
 "F31": "The maintainer sees the owner-only write rule fail naming the writer type and table when a planted fixture writes another context's table, and pass with today's three inline lists (cross-context writers, Platform writes by design, writers not yet in a module) compared both ways. A listed entry that no longer offends is named too. The ceiling (raw SQL text not parsed, methods on another context's entity not seen as writes) is stated in the test.",
 "F32": "A new cross-context write fails the build instead of passing unnoticed.",
 "F33": "The maintainer sees the cross-context navigation rule fail naming Type.Navigation when a planted fixture declares a navigation into another context's entity, and pass with today's offenders listed inline both ways. The list is re-measured after S13 feature A, so the forecast navigations and forecast-row Team navigations it removed are not in it.",
