@@ -71,7 +71,13 @@ ItemForecast location and the transitional edge. The aggregate lives in Models/F
 #### D11
 
 ```text
-Load shape during the move. A route that asks IItemForecastReader must not also load the forecast rows through its repository read. The existing reads keep their forecast includes untouched until S5, so the tests that pin today's includes (FeatureListReaderRelationalTest, the write-back tests, the forecast round, FeatureDependencyRendering) stay as they are. S3 adds NEW named forecast-less reads that only the moved routes call, over forecast-less siblings of WholeFeaturesWhere and ListRead. Route to read: feature list (FeatureListRows via FeatureListService) calls FeaturesOfPortfolioWithoutForecasts and FeaturesOfTeamWithoutForecasts; FeaturesController GetAll calls a forecast-less GetAll read and its by-ids route FeaturesWithIdsWithoutForecasts; TeamMetrics calls FeaturesWithRealWorkForTeamWithoutForecasts; PortfolioMetrics calls the WithoutForecasts variants of its five portfolio-state reads (EveryFeatureOfPortfolio, DoneFeaturesOfPortfolio, DoingOrDoneFeaturesOfPortfolio, ToDoOrDoingFeaturesOfPortfolio, ToDoDoingOrDoneFeaturesOfPortfolio); TeamFeatureSizeMetrics: the crafter names the read it calls by grep and gives it the same variant. Any other read a moved route calls gets the same variant under the same rule. Deliveries, DeliveryRules and DeliverySources do NOT ask the port in S3: Delivery.CalculateMetrics, TeamsWithoutForecast and the likelihoods still read Feature's forecast rows inside Delivery until S4, so a forecast-less delivery read would change answers and a port read on top would read every row twice. They keep the delivery reads and their includes; a temporary Delivery member ItemForecastsOfItsFeatures(), beside CompletionForecastsOfItsFeatures, builds each Feature's ItemForecast from the rows the delivery read already loaded, and the three controllers' DTOs take those. Delivery stays on the S3 readers list until S4, so no rule moves. S4 moves Delivery to the port and drops both temporary members. Nothing reads Feature's forecast rows under a new name beyond that one Delivery member. Guard: the moved-route load-shape support file (MovedRoutesLoadForecastRowsOnceScenarios.cs, path and name kept) drives the application-service port, not an HTTP host, and counts the IndividualSimulationResult rows materialised through CapturedMaterialisations per route family above, expecting each forecast row once; the two existing feature-list scenario classes stay in the S3 verification. The S2/S3 ratchets do not see which read a route calls and claim nothing about it. S4 moves the unmoved consumers (round, Promises, Work Items, write-back, Delivery) and removes ConfirmForecastsAsOf from FeatureRepository; it removes no include. S5 deletes the including reads, the forecast includes in FeatureRepository, PortfolioRepository and DeliveryRepository and their interface members, and the tests that pinned them move with them. Interface growth is only the named WithoutForecasts reads on IFeatureRepository. Guard coverage limit (host-accepted): the load guard drives the application services, no host; DeliveryRules validate and DeliverySources preview are read inside their controllers with no application service and are not covered by the guard. Further S3 growth, temporary and removed in S5 with the including reads: IUnitReader.FindPortfolioWithoutForecasts (a growth of the OrganisationSetup contract, with its UnitReader adapter) and a forecast-less member on IFeatureListReader. The two temporary Delivery members are the instance ItemForecastsOfItsFeatures and the static ItemForecastsOf, and S4 drops both. The including portfolio-state reads in FeatureRepository and the GetPortfolioByIdAnExecuteAction overloads in API/APIHelpers.cs have no production caller after S3; S5 deletes them. Readers ratchet and the includes: the rule counts an Include(f => f.Forecasts) expression as a use of Feature's forecast members, and the includes stay until S5, so S4 shrinks the ratchet's list to [DeliveryRepository, FeatureRepository, PortfolioRepository], not to empty; S5 empties it when it removes the includes. No rule is loosened and no string-based Include is used. Delivery reads in S4: the delivery routes and handlers (DeliveryMetricSnapshotRecordingHandler, DeliveryForecastPublishingHandler and Service, the three delivery controllers) use forecast-less delivery reads on IDeliveryRepository (GetByPortfolioWithoutForecasts, GetRecordableByPortfolioWithoutForecasts) and ask the port, so each forecast row is read once; the allowed interface growth now includes IDeliveryRepository, temporary, and S5 removes the including reads. The forecast round reads its Features without forecasts, so the dependency path (DependencyDecision, WhatTheForecastWaitsFor, DependencyFacts) takes the forecasts explicitly from the store's ForecastsToReplace.
+Load shape during the move. A route that asks IItemForecastReader must not also load the forecast rows through its repository read. The existing reads keep their forecast includes untouched until S5, so the tests that pin today's includes (FeatureListReaderRelationalTest, the write-back tests, the forecast round, FeatureDependencyRendering) stay as they are. S3 adds NEW named forecast-less reads that only the moved routes call, over forecast-less siblings of WholeFeaturesWhere and ListRead. Route to read: feature list (FeatureListRows via FeatureListService) calls FeaturesOfPortfolioWithoutForecasts and FeaturesOfTeamWithoutForecasts; FeaturesController GetAll calls a forecast-less GetAll read and its by-ids route FeaturesWithIdsWithoutForecasts; TeamMetrics calls FeaturesWithRealWorkForTeamWithoutForecasts; PortfolioMetrics calls the WithoutForecasts variants of its five portfolio-state reads (EveryFeatureOfPortfolio, DoneFeaturesOfPortfolio, DoingOrDoneFeaturesOfPortfolio, ToDoOrDoingFeaturesOfPortfolio, ToDoDoingOrDoneFeaturesOfPortfolio); TeamFeatureSizeMetrics: the crafter names the read it calls by grep and gives it the same variant. Any other read a moved route calls gets the same variant under the same rule. Deliveries, DeliveryRules and DeliverySources do NOT ask the port in S3: Delivery.CalculateMetrics, TeamsWithoutForecast and the likelihoods still read Feature's forecast rows inside Delivery until S4, so a forecast-less delivery read would change answers and a port read on top would read every row twice. They keep the delivery reads and their includes; a temporary Delivery member ItemForecastsOfItsFeatures(), beside CompletionForecastsOfItsFeatures, builds each Feature's ItemForecast from the rows the delivery read already loaded, and the three controllers' DTOs take those. Delivery stays on the S3 readers list until S4, so no rule moves. S4 moves Delivery to the port and drops both temporary members. Nothing reads Feature's forecast rows under a new name beyond that one Delivery member. Guard: the moved-route load-shape support file (MovedRoutesLoadForecastRowsOnceScenarios.cs, path and name kept) drives the application-service port, not an HTTP host, and counts the IndividualSimulationResult rows materialised through CapturedMaterialisations per route family above, expecting each forecast row once; the two existing feature-list scenario classes stay in the S3 verification. The S2/S3 ratchets do not see which read a route calls and claim nothing about it. S4 moves the unmoved consumers (round, Promises, Work Items, write-back, Delivery) and removes ConfirmForecastsAsOf from FeatureRepository; it removes no include. S5 approach: once the navigations are gone, an including read and its WithoutForecasts sibling load the same rows, so S5 drops the forecast include from the original-named reads (GetById, GetAll, GetByPortfolioAsync, GetRecordableByPortfolio and the Feature and Portfolio reads), moves every caller of a WithoutForecasts sibling back to the original-named read, and deletes the siblings, so each read shape has one member, the interfaces return to their pre-feature shape, and the tests that pinned the includes move with them. Interface growth is only the named WithoutForecasts reads on IFeatureRepository. Known double read until S5: DeliveriesController.Archive loads the delivery with GetById, which still includes the forecast rows, and then asks the port for the same features, so Archive reads each forecast row twice until S5 drops the include from GetById; the moved-route load guard does not count Archive until then, and the S5 load guard covers it. Guard coverage limit (host-accepted): the load guard drives the application services, no host; DeliveryRules validate and DeliverySources preview are read inside their controllers with no application service and are not covered by the guard. Further S3 growth, temporary and removed in S5 with the including reads: IUnitReader.FindPortfolioWithoutForecasts (a growth of the OrganisationSetup contract, with its UnitReader adapter) and a forecast-less member on IFeatureListReader. The two temporary Delivery members are the instance ItemForecastsOfItsFeatures and the static ItemForecastsOf, and S4 drops both. The including portfolio-state reads in FeatureRepository and the GetPortfolioByIdAnExecuteAction overloads in API/APIHelpers.cs have no production caller after S3; S5 deletes them. Readers ratchet and the includes: the rule counts an Include(f => f.Forecasts) expression as a use of Feature's forecast members, and the includes stay until S5, so S4 shrinks the ratchet's list to [DeliveryRepository, FeatureRepository, PortfolioRepository], not to empty; S5 empties it when it removes the includes. No rule is loosened and no string-based Include is used. Delivery reads in S4: the delivery routes and handlers (DeliveryMetricSnapshotRecordingHandler, DeliveryForecastPublishingHandler and Service, the three delivery controllers) use forecast-less delivery reads on IDeliveryRepository (GetByPortfolioWithoutForecasts, GetRecordableByPortfolioWithoutForecasts) and ask the port, so each forecast row is read once; the allowed interface growth now includes IDeliveryRepository, temporary, and S5 deletes the WithoutForecasts siblings after moving their callers to the original-named reads. The forecast round reads its Features without forecasts, so the dependency path (DependencyDecision, WhatTheForecastWaitsFor, DependencyFacts) takes the forecasts explicitly from the store's ForecastsToReplace.
+```
+
+#### D12
+
+```text
+The forecast reader port is Forecasting's published seam, so an edge into it has one owner, the contracts rule, and no per-module list names it. The Forecasting inbound rule (TheForecastingApplication_IsReachedFromOutsideOnly...) therefore exempts, by full type name, exactly the Forecasting types in the measured published set of ContextContractsMembership (compared both ways with the compiled closure), as it already exempts the events; the Contracts types that are not published (ILeafCapacityStore, CapacityStaging, LeafCapacityView, IForecastInputFingerprintStore) stay counted, and a made-up outside type reaching one of them still fails the rule. This follows the precedent that moved cross-context edges out of the module lists and the Organisation set-up decision that no downstream module list names an edge into set-up's Contracts. OtherOutsideTypesReachingTheApplication is not grown: it keeps its two-way comparison and its only-shrinks comment. The rule changes in S4, the slice where Promises first reaches the port, in the same commit as the edge. Rejected: listing the two Promises types (a loosening that gives the edge a second owner) and exempting the whole Contracts namespace (it would loosen the rule for unpublished types).
 ```
 
 ### Constraints
@@ -3998,7 +4004,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModule
 Extend
 
 ```text
-The inbound list of outside types reaching Forecasting's Application and Contracts gains DeliveryForecastPublishingService and DeliveryMetricSnapshotRecordingHandler, the two Promises readers that ask the port. The rule is unchanged.
+The Forecasting inbound rule changes: it exempts, by full type name, the Forecasting types of the measured published set beside the events, so the Promises readers reach the port by right; unpublished Contracts types stay counted. OtherOutsideTypesReachingTheApplication is not grown. Gains one fixture test (an outside type reaching an unpublished Contracts type still fails, one reaching a published type passes) with its made-up types in the file's existing fixture namespaces.
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest\.cs
@@ -4007,6 +4013,238 @@ Extend
 
 ```text
 WhatTheOtherContextsReach gains Forecasting:ForecastParts and Forecasting:IItemForecastReader, the two Forecasting contract types Promises now reaches; the failure message counts five Forecasting types. The list is still compared with the published set both ways.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ModuleRules\.cs
+
+Extend
+
+```text
+WithoutTheEvents gains a sibling that also leaves out the published types of a context, read from ContextContractsMembership.Entries as full names; the shared rule helper is the one place that builds such exemptions.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliveryJointRollupDtoTest\.cs
+
+Create
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliveryUnknownForecastDtoTest\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliveryWithLikelihoodDtoTest\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryJointForecastIntegrationTest\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastRealityCheck\/RealityCheckAtThePortTest\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/RecurringBlackoutRulesWriteBackIntegrationTest\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/Refinement\/RefinementAtThePortTest\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogue\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/PortFixtures\/PortFixtureLifetimes\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/DeliveryFeatureSizeTest\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/DeliveryJointForecastTest\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/Forecast\/AggregatedBeyondTheHorizonTest\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/Forecast\/DeliveryCompletionForecastTest\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/Forecast\/FeatureForecastWindowTest\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/InstanceDayAnchorEntityTest\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/BlackoutForecastShiftWriteBackTest\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerServiceTest\.BeyondTheHorizon\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerServiceTest\.StartDates\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerServiceTest\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveryForecastPublishingServiceTest\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveryMetricValuesProjectorTest\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/Policies\/DeliveryForecastPublishingHandlerTest\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/Policies\/DeliveryMetricSnapshotRecordingHandlerTest\.cs
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsOfTheFeaturesItIsShown\.cs
+
+Create
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/DeliveryWithLikelihoodDto\.cs
+
+Extend
+
+```text
+Changed by the S4 move of Delivery and the write-back readers to the forecast port
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/FeatureForecastWindow\.cs
+
+Extend
+
+```text
+Changed by the S4 move of Delivery and the write-back readers to the forecast port
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/ItemForecast\.cs
+
+Extend
+
+```text
+Changed by the S4 move of Delivery and the write-back readers to the forecast port
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/WriteBack\/IWriteBackTriggerService\.cs
+
+Extend
+
+```text
+Changed by the S4 move of Delivery and the write-back readers to the forecast port
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastRoundWritesThroughTheStoreRelationalTest\.cs
@@ -4757,14 +4995,14 @@ Extend
 The one inline published-set list; it gains two Seed entries for the Forecasting reader port. No second list.
 ```
 
-OtherOutsideTypesReachingTheApplication
+TheForecastingApplication\_IsReachedFromOutsideOnlyByTheApiTheCompositionRootRefinementAndTheListedTypes
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModuleBoundariesArchUnitTest\.cs\:109
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModuleBoundariesArchUnitTest\.cs\:191
 
 Extend
 
 ```text
-The one inline inbound list of the Forecasting rule; it gains the two Promises readers. No second list.
+The one inbound rule for Forecasting's Application and Contracts; it takes the published-set exemption. No second rule or list.
 ```
 
 WhatTheOtherContextsReach
@@ -4775,6 +5013,296 @@ Extend
 
 ```text
 The one inline list of what other contexts reach in FlowMetrics and Forecasting; it gains two entries. No second list.
+```
+
+WithoutTheEvents
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ModuleRules\.cs\:84
+
+Extend
+
+```text
+Existing exemption helper for events; the published-type exemption is built beside it from the same prefix, so one mechanism.
+```
+
+DeliveryJointRollupDtoTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliveryJointRollupDtoTest\.cs\:1
+
+CreateNew
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+DeliveryUnknownForecastDtoTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliveryUnknownForecastDtoTest\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+DeliveryWithLikelihoodDtoTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliveryWithLikelihoodDtoTest\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+DeliveryJointForecastIntegrationTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryJointForecastIntegrationTest\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+RealityCheckAtThePortTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastRealityCheck\/RealityCheckAtThePortTest\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+RecurringBlackoutRulesWriteBackIntegrationTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/RecurringBlackoutRulesWriteBackIntegrationTest\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+RefinementAtThePortTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/Refinement\/RefinementAtThePortTest\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+KernelCatalogue
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogue\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+PortFixtureLifetimes
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/PortFixtures\/PortFixtureLifetimes\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+DeliveryFeatureSizeTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/DeliveryFeatureSizeTest\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+DeliveryJointForecastTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/DeliveryJointForecastTest\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+AggregatedBeyondTheHorizonTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/Forecast\/AggregatedBeyondTheHorizonTest\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+DeliveryCompletionForecastTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/Forecast\/DeliveryCompletionForecastTest\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+FeatureForecastWindowTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/Forecast\/FeatureForecastWindowTest\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+InstanceDayAnchorEntityTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/InstanceDayAnchorEntityTest\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+BlackoutForecastShiftWriteBackTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/BlackoutForecastShiftWriteBackTest\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+WriteBackTriggerServiceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerServiceTest\.BeyondTheHorizon\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+WriteBackTriggerServiceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerServiceTest\.StartDates\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+WriteBackTriggerServiceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerServiceTest\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+DeliveryForecastPublishingServiceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveryForecastPublishingServiceTest\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+DeliveryMetricValuesProjectorTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveryMetricValuesProjectorTest\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+DeliveryForecastPublishingHandlerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/Policies\/DeliveryForecastPublishingHandlerTest\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+DeliveryMetricSnapshotRecordingHandlerTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/Policies\/DeliveryMetricSnapshotRecordingHandlerTest\.cs\:1
+
+Extend
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+ForecastsOfTheFeaturesItIsShown
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsOfTheFeaturesItIsShown\.cs\:1
+
+CreateNew
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+DeliveryWithLikelihoodDto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/DeliveryWithLikelihoodDto\.cs\:1
+
+Extend
+
+```text
+Changed by the S4 move of Delivery and the write-back readers to the forecast port
+```
+
+FeatureForecastWindow
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/FeatureForecastWindow\.cs\:1
+
+Extend
+
+```text
+Changed by the S4 move of Delivery and the write-back readers to the forecast port
+```
+
+ItemForecast
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/ItemForecast\.cs\:1
+
+Extend
+
+```text
+Changed by the S4 move of Delivery and the write-back readers to the forecast port
+```
+
+IWriteBackTriggerService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/WriteBack\/IWriteBackTriggerService\.cs\:1
+
+Extend
+
+```text
+Changed by the S4 move of Delivery and the write-back readers to the forecast port
 ```
 
 ##### Impact
@@ -5486,7 +6014,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModule
 Changed
 
 ```text
-Two Promises types join the listed outside callers of Forecasting's published seam; no rule or pattern is loosened.
+The rule's front-door pattern changes to leave out the published Forecasting types; the list and its comparison are unchanged; the fixture proves an unpublished Contracts type is still counted.
 ```
 
 test
@@ -5497,6 +6025,296 @@ Changed
 
 ```text
 Two entries added in sort order and the message wording updated; no rule loosened.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ModuleRules\.cs\:84
+
+Changed
+
+```text
+Adds one helper; existing callers of WithoutTheEvents keep their behaviour.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliveryJointRollupDtoTest\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliveryUnknownForecastDtoTest\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliveryWithLikelihoodDtoTest\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryJointForecastIntegrationTest\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastRealityCheck\/RealityCheckAtThePortTest\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/RecurringBlackoutRulesWriteBackIntegrationTest\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/Refinement\/RefinementAtThePortTest\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogue\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/PortFixtures\/PortFixtureLifetimes\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/DeliveryFeatureSizeTest\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/DeliveryJointForecastTest\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/Forecast\/AggregatedBeyondTheHorizonTest\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/Forecast\/DeliveryCompletionForecastTest\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/Forecast\/FeatureForecastWindowTest\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/InstanceDayAnchorEntityTest\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/BlackoutForecastShiftWriteBackTest\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerServiceTest\.BeyondTheHorizon\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerServiceTest\.StartDates\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/WriteBack\/WriteBackTriggerServiceTest\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveryForecastPublishingServiceTest\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveryMetricValuesProjectorTest\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/Policies\/DeliveryForecastPublishingHandlerTest\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/Policies\/DeliveryMetricSnapshotRecordingHandlerTest\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/ForecastsOfTheFeaturesItIsShown\.cs\:1
+
+Changed
+
+```text
+Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/DeliveryWithLikelihoodDto\.cs\:1
+
+Changed
+
+```text
+Changed by the S4 move of Delivery and the write-back readers to the forecast port
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/FeatureForecastWindow\.cs\:1
+
+Changed
+
+```text
+Changed by the S4 move of Delivery and the write-back readers to the forecast port
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Forecast\/ItemForecast\.cs\:1
+
+Changed
+
+```text
+Changed by the S4 move of Delivery and the write-back readers to the forecast port
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Application\/WriteBack\/IWriteBackTriggerService\.cs\:1
+
+Changed
+
+```text
+Changed by the S4 move of Delivery and the write-back readers to the forecast port
 ```
 
 ##### Agreement
@@ -6131,6 +6949,22 @@ Extend
 
 ```text
 Empty the readers ratchet list when the forecast includes are removed; never loosened
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliveriesController\.cs
+
+Extend
+
+```text
+S5 moves this caller from the forecast-less or including delivery read to the one remaining read of its shape (Archive and the free-tier count in the controller; GetRecordableByPortfolio in the updater), so no route reads forecast rows twice
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/PortfolioUpdater\.cs
+
+Extend
+
+```text
+S5 moves this caller from the forecast-less or including delivery read to the one remaining read of its shape (Archive and the free-tier count in the controller; GetRecordableByPortfolio in the updater), so no route reads forecast rows twice
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ItemsHoldNoForecastArchUnitTest\.cs
@@ -6868,6 +7702,26 @@ Extend
 Existing ratchet owner; its inline list shrinks to empty
 ```
 
+DeliveriesController
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliveriesController\.cs\:1
+
+Extend
+
+```text
+S5 moves this caller from the forecast-less or including delivery read to the one remaining read of its shape (Archive and the free-tier count in the controller; GetRecordableByPortfolio in the updater), so no route reads forecast rows twice
+```
+
+PortfolioUpdater
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/PortfolioUpdater\.cs\:1
+
+Extend
+
+```text
+S5 moves this caller from the forecast-less or including delivery read to the one remaining read of its shape (Archive and the free-tier count in the controller; GetRecordableByPortfolio in the updater), so no route reads forecast rows twice
+```
+
 ##### Impact
 
 EF mapping and model snapshot
@@ -7578,6 +8432,26 @@ Changed
 
 ```text
 Inline list emptied, compared both ways
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DeliveriesController\.cs\:1
+
+Changed
+
+```text
+S5 moves this caller from the forecast-less or including delivery read to the one remaining read of its shape (Archive and the free-tier count in the controller; GetRecordableByPortfolio in the updater), so no route reads forecast rows twice
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/BackgroundServices\/Update\/PortfolioUpdater\.cs\:1
+
+Changed
+
+```text
+S5 moves this caller from the forecast-less or including delivery read to the one remaining read of its shape (Archive and the free-tier count in the controller; GetRecordableByPortfolio in the updater), so no route reads forecast rows twice
 ```
 
 ##### Agreement
