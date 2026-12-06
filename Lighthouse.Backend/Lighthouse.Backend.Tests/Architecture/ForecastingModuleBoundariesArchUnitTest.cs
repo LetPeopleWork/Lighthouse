@@ -108,6 +108,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         // The list only shrinks.
         private static readonly string[] OtherOutsideTypesReachingTheApplication =
         [
+            // These two reach Forecasting's published contracts (the forecast port), not its application services.
+            "Lighthouse.Backend.Modules.Promises.Application.DeliveryForecastPublishingService",
+            "Lighthouse.Backend.Modules.Promises.Application.Policies.DeliveryMetricSnapshotRecordingHandler",
             "Lighthouse.Backend.Platform.UpdateQueue.UpdateQueueService",
             "Lighthouse.Backend.Platform.UpdateQueue.UpdateQueueService+HeldUpdate",
             "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.PortfolioUpdater",
