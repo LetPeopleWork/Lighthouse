@@ -19,7 +19,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var delivery = DeliveryWith(ForecastableFeature(), UnforecastableFeature("Team Pulsar"));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsCarriedByTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
 
             using (Assert.EnterMultipleScope())
             {
@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var delivery = DeliveryWith(ForecastableFeature(), ForecastableFeature());
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsCarriedByTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
 
             using (Assert.EnterMultipleScope())
             {
@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 UnforecastableFeature("Team Pulsar"),
                 UnforecastableFeature("Team Voyager"));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsCarriedByTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
 
             Assert.That(dto.TeamsWithoutForecast, Is.EqualTo(TwoMissingTeams));
         }
@@ -61,7 +61,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var delivery = DeliveryWith(UnforecastableFeature("Team Pulsar"));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsCarriedByTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
 
             var featureLikelihood = dto.FeatureLikelihoods.Single();
 
@@ -82,7 +82,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 UnforecastableFeature("Team Pulsar", hasSufficientData: false),
                 UnforecastableFeature("Team Voyager", hasSufficientData: true));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsCarriedByTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
 
             // One insufficient contributor is enough - every feature must be sufficient, not merely one.
             Assert.That(dto.HasSufficientData, Is.False);
@@ -95,7 +95,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 UnforecastableFeature("Team Pulsar"),
                 UnforecastableFeature("Team Voyager"));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsCarriedByTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
 
             Assert.That(dto.HasSufficientData, Is.True);
         }
@@ -108,7 +108,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
 
             var delivery = DeliveryWith(insufficient, UnforecastableFeature("Team Pulsar"));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsCarriedByTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
 
             Assert.That(dto.HasSufficientData, Is.False);
         }
@@ -123,7 +123,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 ForecastableFeature(),
                 UnforecastableFeature("Team Pulsar", hasSufficientData: false));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsCarriedByTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient, NoBlackoutPeriods);
 
             Assert.That(dto.HasSufficientData, Is.False);
         }
@@ -140,7 +140,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 new WhenForecast([]) { Team = pulsar, TeamId = pulsar.Id },
             ]);
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(DeliveryWith(feature), ForecastsCarriedByTheFeatures.OfEach(DeliveryWith(feature).Features), TestToday.Ambient, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(DeliveryWith(feature), ForecastsArrangedForTheFeatures.OfEach(DeliveryWith(feature).Features), TestToday.Ambient, NoBlackoutPeriods);
 
             Assert.That(dto.FeatureLikelihoods.Single().TeamsWithoutForecast, Is.EqualTo(TwoMissingTeams));
         }
@@ -162,7 +162,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 new WhenForecast(new Dictionary<int, int> { { 10, 100 } }) { Team = forecasting, TeamId = forecasting.Id, HasSufficientData = true },
             ]);
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(DeliveryWith(feature), ForecastsCarriedByTheFeatures.OfEach(DeliveryWith(feature).Features), TestToday.Ambient, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(DeliveryWith(feature), ForecastsArrangedForTheFeatures.OfEach(DeliveryWith(feature).Features), TestToday.Ambient, NoBlackoutPeriods);
 
             using (Assert.EnterMultipleScope())
             {

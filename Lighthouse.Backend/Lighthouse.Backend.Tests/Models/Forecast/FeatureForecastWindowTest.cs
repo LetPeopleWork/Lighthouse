@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
             var early = AFeatureFinishingOn(10, "PAY-1");
             var late = AFeatureFinishingOn(40, "PAY-2");
 
-            var end = FeatureForecastWindow.EndFor(Today, [ForecastsCarriedByTheFeatures.Of(early), ForecastsCarriedByTheFeatures.Of(late)]);
+            var end = FeatureForecastWindow.EndFor(Today, [ForecastsArrangedForTheFeatures.Of(early), ForecastsArrangedForTheFeatures.Of(late)]);
 
             Assert.That(end, Is.EqualTo(Today.AddDays((40 * 2) + TwoWeeksOfHeadroom)));
         }

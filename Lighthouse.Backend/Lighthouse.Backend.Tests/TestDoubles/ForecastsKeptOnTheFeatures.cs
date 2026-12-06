@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.TestDoubles
 
             IReadOnlyDictionary<int, ItemForecast> answer = itemIds.Distinct().ToDictionary(
                 id => id,
-                id => held.FirstOrDefault(feature => feature.Id == id) is { } carrier ? ForecastsCarriedByTheFeatures.Of(carrier) : ItemForecast.None(id));
+                id => held.FirstOrDefault(feature => feature.Id == id) is { } carrier ? ForecastsArrangedForTheFeatures.Of(carrier) : ItemForecast.None(id));
 
             return Task.FromResult(answer);
         }

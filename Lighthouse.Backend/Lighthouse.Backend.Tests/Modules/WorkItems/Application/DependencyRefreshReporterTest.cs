@@ -99,7 +99,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             var reporter = new DependencyRefreshReporter(
                 new DependencyDecision(new DependencyHonourPolicy(), licenseService.Object),
-                new ForecastsCarriedByTheFeatures([.. portfolio.Features]),
+                new ForecastsArrangedForTheFeatures([.. portfolio.Features]),
                 logger.Object);
 
             await reporter.ReportOn(portfolio);

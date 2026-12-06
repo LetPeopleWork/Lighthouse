@@ -32,8 +32,8 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
             var sixInTenFinish = AFeatureWhoseRunsFinishOnDay40(finished: 60);
             var everyRunFinishes = AFeatureWhoseRunsFinishOnDay40(finished: Runs);
 
-            var beyond = FeatureForecastWindow.EndFor(Today, [ForecastsCarriedByTheFeatures.Of(sixInTenFinish)]);
-            var withADay = FeatureForecastWindow.EndFor(Today, [ForecastsCarriedByTheFeatures.Of(everyRunFinishes)]);
+            var beyond = FeatureForecastWindow.EndFor(Today, [ForecastsArrangedForTheFeatures.Of(sixInTenFinish)]);
+            var withADay = FeatureForecastWindow.EndFor(Today, [ForecastsArrangedForTheFeatures.Of(everyRunFinishes)]);
 
             using (Assert.EnterMultipleScope())
             {

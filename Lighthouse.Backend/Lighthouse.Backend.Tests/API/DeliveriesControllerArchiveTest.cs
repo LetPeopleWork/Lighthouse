@@ -89,7 +89,7 @@ namespace Lighthouse.Backend.Tests.API
             var closureRecord = GivenClosureRecord();
 
             var expected = new DeliveryMetricValuesProjector(blackoutPeriodServiceMock.Object)
-                .Project(delivery, ForecastsCarriedByTheFeatures.OfEach(delivery.Features), TestToday.Ambient);
+                .Project(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), TestToday.Ambient);
 
             await CreateSubject().ArchiveDelivery(DeliveryId, null);
 

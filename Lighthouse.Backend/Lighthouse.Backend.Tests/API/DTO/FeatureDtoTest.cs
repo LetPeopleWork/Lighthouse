@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 },
             };
 
-            var subject = new FeatureDto(feature, ForecastsCarriedByTheFeatures.Of(feature), TestToday.Clock, blackoutPeriods, false, null);
+            var subject = new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, blackoutPeriods, false, null);
 
             var expectedDate = subject.Forecasts.Single(f => f.Probability == 85).ExpectedDate;
             Assert.That(expectedDate, Is.EqualTo(Today.AddDays(12)));
@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var feature = ForecastedFeature();
 
-            var subject = new FeatureDto(feature, ForecastsCarriedByTheFeatures.Of(feature), TestToday.Clock, Array.Empty<BlackoutPeriod>(), false, null);
+            var subject = new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, Array.Empty<BlackoutPeriod>(), false, null);
 
             var expectedDate = subject.Forecasts.Single(f => f.Probability == 85).ExpectedDate;
             Assert.That(expectedDate, Is.EqualTo(Today.AddDays(WorkingDaysToCompletion)));
@@ -154,7 +154,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             feature.Portfolios.Add(new Portfolio { Id = 2, Name = "Readable" });
 
             var (full, row) = BothDtosFor(feature, new HashSet<int> { 2 });
-            var unrestricted = new FeatureDto(feature, ForecastsCarriedByTheFeatures.Of(feature), TestToday.Clock, [], false, null, null);
+            var unrestricted = new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, [], false, null, null);
 
             using (Assert.EnterMultipleScope())
             {
@@ -168,13 +168,13 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var readable = readablePortfolioIds ?? feature.Portfolios.Select(portfolio => portfolio.Id).ToHashSet();
             return (
-                new FeatureDto(feature, ForecastsCarriedByTheFeatures.Of(feature), TestToday.Clock, [], false, null, readable),
-                new FeatureListRowDto(feature, ForecastsCarriedByTheFeatures.Of(feature), TestToday.Clock, [], false, readable));
+                new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, [], false, null, readable),
+                new FeatureListRowDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, [], false, readable));
         }
 
         private FeatureDto CreateSubject(Feature feature)
         {
-            return new FeatureDto(feature, ForecastsCarriedByTheFeatures.Of(feature), TestToday.Clock, Array.Empty<BlackoutPeriod>(), false, null);
+            return new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, Array.Empty<BlackoutPeriod>(), false, null);
         }
     }
 }

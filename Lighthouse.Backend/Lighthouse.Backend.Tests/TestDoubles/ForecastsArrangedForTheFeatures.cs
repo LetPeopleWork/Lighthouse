@@ -8,7 +8,7 @@ namespace Lighthouse.Backend.Tests.TestDoubles
     /// Answers the forecast port from the rows the given Features carry, so an arrangement that fills a Feature's rows
     /// keeps its meaning. A Feature it was not given has nothing forecast.
     /// </summary>
-    public sealed class ForecastsCarriedByTheFeatures(params Feature[] features) : IItemForecastReader
+    public sealed class ForecastsArrangedForTheFeatures(params Feature[] features) : IItemForecastReader
     {
         public Task<IReadOnlyDictionary<int, ItemForecast>> ForecastsOf(IReadOnlyCollection<int> itemIds, ForecastParts parts)
         {

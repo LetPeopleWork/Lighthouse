@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 FeatureFor("Alpha", 1, remaining: 5, SixtyPercentByTargetDay, hasSufficientData: true),
                 FeatureFor("Beta", 2, remaining: 5, NinetyFivePercentByTargetDay, hasSufficientData: false));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsCarriedByTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods);
 
             using (Assert.EnterMultipleScope())
             {
@@ -78,7 +78,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             // "not enough data" on a delivery that is DONE.
             var delivery = DeliveryWith(FinishedFeature("Alpha", 1), FinishedFeature("Beta", 2));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsCarriedByTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods);
 
             using (Assert.EnterMultipleScope())
             {
@@ -100,7 +100,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 FeatureFor("Alpha", 2, remaining: 5, SixtyPercentByTargetDay, hasSufficientData: true),
                 FeatureFor("Beta", 3, remaining: 5, NinetyFivePercentByTargetDay, hasSufficientData: false));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsCarriedByTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods);
 
             using (Assert.EnterMultipleScope())
             {
@@ -121,7 +121,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 FinishedFeature("Legacy", 1),
                 FeatureFor("Alpha", 2, remaining: 5, EightyPercentByTargetDay, hasSufficientData: true));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsCarriedByTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods);
 
             Assert.That(dto.HasSufficientData, Is.True);
         }
@@ -136,7 +136,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 FinishedFeature("Legacy", 1),
                 FeatureFor("Alpha", 2, remaining: 5, SixtyPercentByTargetDay, hasSufficientData: false));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsCarriedByTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods);
 
             Assert.That(dto.HasSufficientData, Is.False);
         }
@@ -150,7 +150,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 FeatureFor("Alpha", 1, remaining: 5, SixtyPercentByTargetDay, hasSufficientData: true),
                 FeatureFor("Beta", 2, remaining: 5, NinetyFivePercentByTargetDay, hasSufficientData: true));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsCarriedByTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods);
 
             Assert.That(dto.HasSufficientData, Is.True);
         }
@@ -164,7 +164,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 FeatureFor("Alpha", 1, remaining: 5, SixtyPercentByTargetDay, hasSufficientData: false),
                 FeatureFor("Beta", 2, remaining: 5, NinetyFivePercentByTargetDay, hasSufficientData: true));
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsCarriedByTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), Clock.Today, NoBlackoutPeriods);
 
             Assert.That(dto.HasSufficientData, Is.False);
         }
@@ -175,7 +175,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             // The other empty-AND case, and the only one today's `?? featureLikelihoods.All(...)`
             // fallback ever reaches. AC-02.1 keeps the answer; deleting GetLeastLikelyFeature deletes
             // the fallback with it, so this pins the value rather than the expression.
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(DeliveryWith(), ForecastsCarriedByTheFeatures.OfEach(DeliveryWith().Features), Clock.Today, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(DeliveryWith(), ForecastsArrangedForTheFeatures.OfEach(DeliveryWith().Features), Clock.Today, NoBlackoutPeriods);
 
             Assert.That(dto.HasSufficientData, Is.True);
         }
@@ -198,7 +198,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 new WhenForecast(NinetyFivePercentByTargetDay) { Team = beta, TeamId = beta.Id, NumberOfItems = 0, HasSufficientData = false },
             ]);
 
-            var dto = DeliveryWithLikelihoodDto.FromDelivery(DeliveryWith(feature), ForecastsCarriedByTheFeatures.OfEach(DeliveryWith(feature).Features), Clock.Today, NoBlackoutPeriods);
+            var dto = DeliveryWithLikelihoodDto.FromDelivery(DeliveryWith(feature), ForecastsArrangedForTheFeatures.OfEach(DeliveryWith(feature).Features), Clock.Today, NoBlackoutPeriods);
 
             Assert.That(dto.HasSufficientData, Is.False);
         }

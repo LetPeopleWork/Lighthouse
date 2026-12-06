@@ -648,7 +648,7 @@ namespace Lighthouse.Backend.Tests.API
             };
         }
 
-        private FeaturesController CreateSubject() => CreateSubject(new ForecastsCarriedByTheFeatures());
+        private FeaturesController CreateSubject() => CreateSubject(new ForecastsArrangedForTheFeatures());
 
         private FeaturesController CreateSubject(IItemForecastReader itemForecasts)
         {

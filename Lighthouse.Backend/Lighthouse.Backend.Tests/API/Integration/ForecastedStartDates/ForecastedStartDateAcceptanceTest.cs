@@ -236,7 +236,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastedStartDates
         protected void GivenTheForecastIsNowWaitingFor(Feature waiting, Feature blocker)
         {
             var features = ServiceProvider.GetRequiredService<IRepository<Feature>>();
-            var waits = ServiceProvider.GetRequiredService<IWhatTheForecastWaitsFor>().Of(features.GetAll().ToList(), ForecastsCarriedByTheFeatures.OfEach(features.GetAll()));
+            var waits = ServiceProvider.GetRequiredService<IWhatTheForecastWaitsFor>().Of(features.GetAll().ToList(), ForecastsArrangedForTheFeatures.OfEach(features.GetAll()));
 
             Assert.That(
                 waits.Of(waiting.ReferenceId),

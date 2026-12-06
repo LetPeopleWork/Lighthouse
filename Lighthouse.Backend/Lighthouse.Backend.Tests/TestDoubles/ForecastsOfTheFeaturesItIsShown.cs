@@ -15,6 +15,6 @@ namespace Lighthouse.Backend.Tests.TestDoubles
         public void Show(IEnumerable<Feature> features) => shown = [.. features];
 
         public Task<IReadOnlyDictionary<int, ItemForecast>> ForecastsOf(IReadOnlyCollection<int> itemIds, ForecastParts parts)
-            => new ForecastsCarriedByTheFeatures(shown).ForecastsOf(itemIds, parts);
+            => new ForecastsArrangedForTheFeatures(shown).ForecastsOf(itemIds, parts);
     }
 }

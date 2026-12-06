@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Tests.API
                 blackoutPeriodServiceMock.Object,
                 blockedItemServiceMock.Object,
                 TestToday.Clock,
-                new ForecastsCarriedByTheFeatures());
+                new ForecastsArrangedForTheFeatures());
         }
 
         [TestCaseSource(nameof(SystemsThatOfferNothing))]

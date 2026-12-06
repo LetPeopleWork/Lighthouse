@@ -539,7 +539,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
 
             var handler = new DeliveryMetricSnapshotRecordingHandler(
                 deliveryRepository.Object,
-                new ForecastsCarriedByTheFeatures([.. deliveries.SelectMany(delivery => delivery.Features)]),
+                new ForecastsArrangedForTheFeatures([.. deliveries.SelectMany(delivery => delivery.Features)]),
                 snapshotRepository.Object,
                 new DeliveryMetricValuesProjector(blackoutPeriodService.Object),
                 clock,

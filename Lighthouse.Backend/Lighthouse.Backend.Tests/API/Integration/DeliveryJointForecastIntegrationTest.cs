@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var trackedBefore = DatabaseContext.ChangeTracker.Entries<WhenForecast>().Count();
             var trackedResultsBefore = DatabaseContext.ChangeTracker.Entries<IndividualSimulationResult>().Count();
 
-            DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsCarriedByTheFeatures.OfEach(delivery.Features), DateOnly.FromDateTime(InstanceToday), []);
+            DeliveryWithLikelihoodDto.FromDelivery(delivery, ForecastsArrangedForTheFeatures.OfEach(delivery.Features), DateOnly.FromDateTime(InstanceToday), []);
 
             using (Assert.EnterMultipleScope())
             {

@@ -157,7 +157,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         private void ResolveWriteBack(Portfolio portfolio)
         {
             using var scope = factory.Services.CreateScope();
-            var subject = ActivatorUtilities.CreateInstance<WriteBackTriggerService>(scope.ServiceProvider, new ForecastsCarriedByTheFeatures([.. portfolio.Features]));
+            var subject = ActivatorUtilities.CreateInstance<WriteBackTriggerService>(scope.ServiceProvider, new ForecastsArrangedForTheFeatures([.. portfolio.Features]));
             capturedUpdates.AddRange(subject.ResolveForecastWriteBackForPortfolio(portfolio).GetAwaiter().GetResult());
         }
 

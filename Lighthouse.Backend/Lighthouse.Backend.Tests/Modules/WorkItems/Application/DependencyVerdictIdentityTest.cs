@@ -92,7 +92,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var positions = features.Select((feature, index) => (feature.Id, Place: index + 1)).ToDictionary(entry => entry.Id, entry => entry.Place);
             var licence = Mock.Of<ILicenseService>(l => l.CanUsePremiumFeatures());
 
-            return [.. new DependencyDecision(new DependencyHonourPolicy(), licence).About(features, ForecastsCarriedByTheFeatures.OfEach(features), positions).Verdicts
+            return [.. new DependencyDecision(new DependencyHonourPolicy(), licence).About(features, ForecastsArrangedForTheFeatures.OfEach(features), positions).Verdicts
                 .Select(verdict => $"{verdict.DependentReferenceId}>{verdict.BlockerReferenceId}:{verdict.Reason}:{verdict.BlockerPositionedBelow}")
                 .Order(StringComparer.Ordinal)];
         }

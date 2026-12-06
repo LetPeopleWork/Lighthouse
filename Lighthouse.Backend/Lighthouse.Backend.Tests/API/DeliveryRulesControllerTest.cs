@@ -36,7 +36,7 @@ namespace Lighthouse.Backend.Tests.API
                 blackoutPeriodServiceMock.Object,
                 Mock.Of<Lighthouse.Backend.Modules.WorkItems.Contracts.IBlockedItemService>(),
                 TestToday.Clock,
-                new ForecastsCarriedByTheFeatures());
+                new ForecastsArrangedForTheFeatures());
         }
 
         [Test]

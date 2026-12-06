@@ -100,13 +100,13 @@ namespace Lighthouse.Backend.Tests.API.DTO
 
         private static bool? OnTheFeaturePayload(Feature feature)
         {
-            var dto = new FeatureDto(feature, ForecastsCarriedByTheFeatures.Of(feature), TestToday.Clock, [], false, null);
+            var dto = new FeatureDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, [], false, null);
             return ReadTheFlag(dto);
         }
 
         private static bool? OnTheListRow(Feature feature)
         {
-            var dto = new FeatureListRowDto(feature, ForecastsCarriedByTheFeatures.Of(feature), TestToday.Clock, [], false, new HashSet<int>());
+            var dto = new FeatureListRowDto(feature, ForecastsArrangedForTheFeatures.Of(feature), TestToday.Clock, [], false, new HashSet<int>());
             return ReadTheFlag(dto);
         }
 

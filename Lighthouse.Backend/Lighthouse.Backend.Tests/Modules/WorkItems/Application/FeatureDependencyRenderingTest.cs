@@ -66,7 +66,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         }
 
         private FeatureDependencyRendering ARendering()
-            => new(readerMock.Object, rbacMock.Object, decisionMock.Object, new ForecastsCarriedByTheFeatures());
+            => new(readerMock.Object, rbacMock.Object, decisionMock.Object, new ForecastsArrangedForTheFeatures());
 
         private static Feature AFeature(string referenceId, int portfolioId)
         {

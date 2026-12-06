@@ -58,7 +58,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
             var billing = AFeatureWorkedBy(1, (payments, PaymentsFinishOn, 80));
             var invoices = AFeatureWorkedBy(2, (platform, PlatformFinishOn, 75));
 
-            var delivery = DeliveryCompletionForecast.Build([billing, invoices], ForecastsCarriedByTheFeatures.OfEach([billing, invoices]));
+            var delivery = DeliveryCompletionForecast.Build([billing, invoices], ForecastsArrangedForTheFeatures.OfEach([billing, invoices]));
 
             Assert.That(delivery, Is.Not.Null, "Both Teams have a forecast, so the Delivery has one too.");
             TheCombinationCarriesTheUnfinishedRuns(delivery!);

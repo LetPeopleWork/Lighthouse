@@ -68,7 +68,7 @@ namespace Lighthouse.Backend.Tests.API
             var blackouts = new Mock<IBlackoutPeriodService>();
             blackouts.Setup(service => service.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
 
-            return new FeatureListRows(blackouts.Object, blockedMock.Object, new FakeLighthouseClock(Now), new ForecastsCarriedByTheFeatures(checkout));
+            return new FeatureListRows(blackouts.Object, blockedMock.Object, new FakeLighthouseClock(Now), new ForecastsArrangedForTheFeatures(checkout));
         }
 
         private FeatureListRead ARead(FeatureMoveVerdict verdict)

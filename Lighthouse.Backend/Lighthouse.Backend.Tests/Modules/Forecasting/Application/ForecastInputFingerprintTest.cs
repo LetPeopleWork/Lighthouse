@@ -407,7 +407,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 var licence = new Mock<ILicenseService>();
                 licence.Setup(service => service.CanUsePremiumFeatures()).Returns(premiumLicence);
 
-                return new WhatTheForecastWaitsFor(new DependencyDecision(new DependencyHonourPolicy(), licence.Object)).Of(features, ForecastsCarriedByTheFeatures.OfEach(features));
+                return new WhatTheForecastWaitsFor(new DependencyDecision(new DependencyHonourPolicy(), licence.Object)).Of(features, ForecastsArrangedForTheFeatures.OfEach(features));
             }
         }
     }
