@@ -2,7 +2,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
 {
     /// <summary>
     /// No entity navigates into an entity that another context owns. Read from the database model, built from the mapping code with no
-    /// connection: every navigation and skip navigation counts, private and field-backed ones too, and so does every public property
+    /// connection: every navigation and skip navigation counts, private and field-backed ones too, and so does every property, private ones included,
     /// of an entity type that the model does not map but that returns another context's entity. The owner of each entity comes from
     /// the table ownership catalogue. Today's offenders are listed by name as "Type.Navigation" in the static list Offenders of
     /// NavigationsIntoAnotherContext and compared with the model both ways: a navigation not on the list fails and is named, and a
@@ -26,6 +26,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
         [TestCase("Crate.Forklifts")]
         [TestCase("Forklift.Crates")]
         [TestCase("Crate.PalletsOnTheSide")]
+        [TestCase("Crate.PalletsKeptQuietly")]
         public void ANavigationIntoAnotherContextsEntity_IsNamedAsTypeAndNavigation(string plantedNavigation)
         {
             var named = TheMadeUpDatabaseModel.Offenders();

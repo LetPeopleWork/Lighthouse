@@ -739,15 +739,15 @@ The rule counted only public mapped navigations, or only compared one direction 
 P3
 
 ```text
-A made-up model plants a public navigation, a private navigation, a many-to-many collection and an unmapped collection property into another made-up context's entity, plus same-context ones
+A made-up model plants a public navigation, a private navigation, a many-to-many collection, an unmapped public collection property and an unmapped private collection property into another made-up context's entity
 ```
 
 ```text
-Each planted cross-context one is named as Type.Navigation, the same-context ones are not
+Each planted cross-context one is named as Type.Navigation
 ```
 
 ```text
-Hiding a navigation or leaving it unmapped does not hide it from the rule; allowed same-context navigations never fail the build
+Hiding a navigation by making it private or leaving it unmapped does not hide it from the rule
 ```
 
 ##### Disposition
@@ -759,7 +759,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/No
 ANavigationIntoAnotherContextsEntity\_IsNamedAsTypeAndNavigation
 
 ```text
-The rule skipped private navigations, skip navigations or unmapped properties, or named same-context pairs
+The rule skipped private navigations, skip navigations or unmapped public or private properties
 ```
 
 ###### Obligations
@@ -823,6 +823,70 @@ The slice adds only a test rule; the unchanged schema is observed by the unmodif
 ```
 
 S1\-and\-S5\-acceptance
+
+##### Covers
+
+P3
+
+```text
+A made-up model has navigations and unmapped collection properties between entities of the same made-up context
+```
+
+```text
+None of them is named
+```
+
+```text
+Allowed navigations inside one context never fail the build
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/NoNavigationIntoAnotherContextsEntityArchUnitTest\.cs
+
+ANavigationWithinOneContext\_MappedOrNot\_IsNotNamed
+
+```text
+The rule named every navigation, whatever the owners of both ends
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+A listed entry names a navigation that the model no longer has
+```
+
+```text
+The comparison fails and names the stale entry
+```
+
+```text
+The maintainer must delete a removed navigation from the list in the same change, so the list only shrinks
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/NoNavigationIntoAnotherContextsEntityArchUnitTest\.cs
+
+AListedNavigationThatNoLongerExists\_FailsTheListComparisonNamingIt
+
+```text
+The comparison only checked for unlisted offenders
+```
+
+###### Obligations
+
+None.
 
 ## Expectations
 

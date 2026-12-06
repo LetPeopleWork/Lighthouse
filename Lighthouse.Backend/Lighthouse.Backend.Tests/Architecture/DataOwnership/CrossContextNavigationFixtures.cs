@@ -14,8 +14,8 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
     /// The rule that no entity navigates into an entity another context owns, applied to any database model and any table catalogue so
     /// the real model and the made-up model meet the same code. An offender is named "Type.Navigation". Two passes find them: every
     /// navigation and skip navigation of the model, private and field-backed ones included because the model holds them, and
-    /// every public property of an entity type that the model does not map but that returns another context's entity or a collection of
-    /// it. The ceiling: a navigation that the model does not know and that is not public is not seen, and the far end of a many-to-many declared on one side only has no member in code and is not named on its own.
+    /// every property of an entity type, private ones included, that the model does not map but that returns another context's entity or a collection of
+    /// it. The ceiling: a navigation that the model does not know and that is not public is not seen (a field that the model does not map is not a property and is not read), and the far end of a many-to-many declared on one side only has no member in code and is not named on its own.
     /// </summary>
     internal static class NavigationIntoAnotherContextRule
     {
@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             }
 
             return entity.ClrType
-                .GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                .GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                 .Where(property => entity.FindProperty(property.Name) is null && entity.FindNavigation(property.Name) is null && entity.FindSkipNavigation(property.Name) is null)
                 .Where(property => ElementTypeOf(property.PropertyType) is { FullName: { } target } && ownerByEntity.TryGetValue(target, out var targetOwner) && targetOwner != owner)
                 .Select(property => $"{NameOf(entity)}.{property.Name}");
@@ -82,7 +82,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
     /// </summary>
     internal static class TheRealDatabaseModelAndItsBaseline
     {
-        private const string BaselineTypeName = "Lighthouse.Backend.Tests.Architecture.DataOwnership.NavigationsIntoAnotherContext";
+        private static string BaselineTypeName => string.Join(".", "Lighthouse", "Backend", "Tests", "Architecture", "DataOwnership", "NavigationsIntoAnotherContext");
 
         public static IModel Model()
         {
@@ -180,6 +180,11 @@ namespace Lighthouse.Backend.Modules.DataOwnershipFixtures.Warehouse
         // Planted: the model does not map it, and it still hands out the other context's entities.
         [NotMapped]
         public IEnumerable<Dock.Pallet> PalletsOnTheSide => Pallet is null ? [] : [Pallet];
+
+        // Planted: the same, kept private.
+        private IEnumerable<Dock.Pallet> PalletsKeptQuietly => Pallet is null ? [] : [Pallet];
+
+        public int HowManyPalletsAreKeptQuietly => PalletsKeptQuietly.Count();
 
         // Within one context, unmapped: never named.
         [NotMapped]

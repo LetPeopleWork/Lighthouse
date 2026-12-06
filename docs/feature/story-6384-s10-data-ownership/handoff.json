@@ -414,13 +414,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F383",
+"still_passes_if": "F395",
 "test": "ANavigationIntoAnotherContextsEntity_IsNamedAsTypeAndNavigation",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NoNavigationIntoAnotherContextsEntityArchUnitTest.cs"
 },
-"expected": "F381",
-"stimulus": "F380",
-"user_result": "F382"
+"expected": "F393",
+"stimulus": "F392",
+"user_result": "F394"
 },
 {
 "covers": [
@@ -448,6 +448,34 @@
 "expected": "F389",
 "stimulus": "F388",
 "user_result": "F390"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F399",
+"test": "ANavigationWithinOneContext_MappedOrNot_IsNotNamed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NoNavigationIntoAnotherContextsEntityArchUnitTest.cs"
+},
+"expected": "F397",
+"stimulus": "F396",
+"user_result": "F398"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F403",
+"test": "AListedNavigationThatNoLongerExists_FailsTheListComparisonNamingIt",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NoNavigationIntoAnotherContextsEntityArchUnitTest.cs"
+},
+"expected": "F401",
+"stimulus": "F400",
+"user_result": "F402"
 }
 ]
 },
@@ -455,7 +483,7 @@
 "C": 2,
 "D": 16,
 "E": 6,
-"F": 391,
+"F": 403,
 "K": 17,
 "L": 3,
 "P": 6,
@@ -1967,10 +1995,6 @@
 "F378": "The maintainer sees a new cross-context navigation fail the build by name, and a removed one force the list to shrink",
 "F379": "The rule counted only public mapped navigations, or only compared one direction of the list",
 "F38": "Logical ownership only (D-6264-13): database FKs, cascades, joins and the single store stay; no physical separation, no schema change, no migration, no API or DTO change, no new domain event.",
-"F380": "A made-up model plants a public navigation, a private navigation, a many-to-many collection and an unmapped collection property into another made-up context's entity, plus same-context ones",
-"F381": "Each planted cross-context one is named as Type.Navigation, the same-context ones are not",
-"F382": "Hiding a navigation or leaving it unmapped does not hide it from the rule; allowed same-context navigations never fail the build",
-"F383": "The rule skipped private navigations, skip navigations or unmapped properties, or named same-context pairs",
 "F384": "An unlisted planted offender and a stale listed entry are compared with the list",
 "F385": "The failure message names Crate.Pallet for the unlisted one and names the stale entry",
 "F386": "The maintainer reads the failure and knows which navigation to remove or which line to delete",
@@ -1980,8 +2004,20 @@
 "F39": "Owner vocabulary: the ADR-270 contexts (Organisation set-up, Tracker integration, Work Items, Forecasting, Promises, Flow metrics, Access, Licensing, Refinement, Reports) plus the Platform lane, which owns only UsageDataConsents. Owners follow the S08 aggregates (Q4, Q5, Q8, Q11) as tabled in feature-delta.md section Ownership table. Every mapped entity type, including the 8 entity tables without a DbSet and the 2 join tables, has exactly one owner.",
 "F390": "Nothing a user or client sees changes",
 "F391": "The slice adds only a test rule; the unchanged schema is observed by the unmodified model-equality test of the mapping slices",
+"F392": "A made-up model plants a public navigation, a private navigation, a many-to-many collection, an unmapped public collection property and an unmapped private collection property into another made-up context's entity",
+"F393": "Each planted cross-context one is named as Type.Navigation",
+"F394": "Hiding a navigation by making it private or leaving it unmapped does not hide it from the rule",
+"F395": "The rule skipped private navigations, skip navigations or unmapped public or private properties",
+"F396": "A made-up model has navigations and unmapped collection properties between entities of the same made-up context",
+"F397": "None of them is named",
+"F398": "Allowed navigations inside one context never fail the build",
+"F399": "The rule named every navigation, whatever the owners of both ends",
 "F4": "The CI build fails, naming the writer, when code in one context writes a table owned by another context. Today's cross-context writers, the Platform-by-design writers and the writers not yet in a module are listed by name in inline lists that are compared both ways and only ever shrink.",
 "F40": "One authority for ownership: the test-side catalogue Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnership.cs (entity CLR type or shared join name -> owning context -> aggregate), with the owning context a closed enum OwningContext in its own file. ARCHITECTURE.md section 8 sub-section Who owns each table is its human view; when they disagree the code wins and section 8 is fixed in the same change. No test reads the prose.",
+"F400": "A listed entry names a navigation that the model no longer has",
+"F401": "The comparison fails and names the stale entry",
+"F402": "The maintainer must delete a removed navigation from the list in the same change, so the list only shrinks",
+"F403": "The comparison only checked for unlisted offenders",
 "F41": "Rule (b) owner-only writes: IL walk through IlDependencies (lambdas and async state machines counted against their writer, as AccessTablesSingleReaderArchUnitTest does). A write of table T is a call to a DbSet<T> or Set<T>() mutator (Add*, Update*, Remove*, Attach*), ExecuteUpdate*/ExecuteDelete* over IQueryable<T>, a write member of IRepository<T>, or a property setter of T. Writer context = namespace Modules.<C>; a RepositoryBase<T> subclass is the adapter of T owner; LighthouseAppContext is exempt. Three lists by type and table, compared both ways: cross-context writers, Platform writes by design, writers not yet in a module. Ceiling stated in the test summary: raw SQL text is not parsed; a method on another context entity is not seen as a write. Existing per-table single-writer and port rules stay.",
 "F42": "Rule (c) no navigation into another context entity: reads the EF model built the way NoPendingModelChangesTest builds it (no connection opened). Every navigation and skip navigation whose declaring and target entity types have different owners in TableOwnership is an offender named Type.Navigation; hidden (private or field-backed) navigations count because they are in the model. A reflection pass adds unmapped public properties of entity types that return another context entity or a collection of it. Same-owner navigations (Portfolio.OwningTeam, Portfolio.Teams, connection to its options) are not offenders by definition.",
 "F43": "Ratchet lists follow ADR-268: inline C# lists naming each offender, compared both ways (a new offender is named, a listed entry that no longer offends is named), only shrink. Each list lives in its own crafter-owned file under Architecture/DataOwnership (not the oracle, not a support), and the oracle reaches it by its fully qualified type name, reading an absent type as an empty list. So the oracle compiles before craft, its RED run names every current offender, the crafter records that output as the list, and a later slice that shrinks the list edits only the list file, never an approved oracle. Each list position has a made-up offender in a fixture namespace (Lighthouse.Backend.Modules.DataOwnershipFixtures.*), as ContextContractsArchUnitTest plants Modules.ContextContractsFixtures.",

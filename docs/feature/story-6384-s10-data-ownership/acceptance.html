@@ -800,13 +800,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P3</p>
 
-<pre><code>A made-up model plants a public navigation, a private navigation, a many-to-many collection and an unmapped collection property into another made-up context&#x27;s entity, plus same-context ones
+<pre><code>A made-up model plants a public navigation, a private navigation, a many-to-many collection, an unmapped public collection property and an unmapped private collection property into another made-up context&#x27;s entity
 </code></pre>
 
-<pre><code>Each planted cross-context one is named as Type.Navigation, the same-context ones are not
+<pre><code>Each planted cross-context one is named as Type.Navigation
 </code></pre>
 
-<pre><code>Hiding a navigation or leaving it unmapped does not hide it from the rule; allowed same-context navigations never fail the build
+<pre><code>Hiding a navigation by making it private or leaving it unmapped does not hide it from the rule
 </code></pre>
 
 <h5>Disposition</h5>
@@ -817,7 +817,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>ANavigationIntoAnotherContextsEntity_IsNamedAsTypeAndNavigation</p>
 
-<pre><code>The rule skipped private navigations, skip navigations or unmapped properties, or named same-context pairs
+<pre><code>The rule skipped private navigations, skip navigations or unmapped public or private properties
 </code></pre>
 
 <h6>Obligations</h6>
@@ -873,6 +873,62 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 </code></pre>
 
 <p>S1-and-S5-acceptance</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A made-up model has navigations and unmapped collection properties between entities of the same made-up context
+</code></pre>
+
+<pre><code>None of them is named
+</code></pre>
+
+<pre><code>Allowed navigations inside one context never fail the build
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NoNavigationIntoAnotherContextsEntityArchUnitTest.cs</p>
+
+<p>ANavigationWithinOneContext_MappedOrNot_IsNotNamed</p>
+
+<pre><code>The rule named every navigation, whatever the owners of both ends
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A listed entry names a navigation that the model no longer has
+</code></pre>
+
+<pre><code>The comparison fails and names the stale entry
+</code></pre>
+
+<pre><code>The maintainer must delete a removed navigation from the list in the same change, so the list only shrinks
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NoNavigationIntoAnotherContextsEntityArchUnitTest.cs</p>
+
+<p>AListedNavigationThatNoLongerExists_FailsTheListComparisonNamingIt</p>
+
+<pre><code>The comparison only checked for unlisted offenders
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h2>Expectations</h2>
 
