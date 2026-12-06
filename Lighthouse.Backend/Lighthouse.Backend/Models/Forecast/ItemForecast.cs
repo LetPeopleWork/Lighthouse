@@ -55,6 +55,22 @@ namespace Lighthouse.Backend.Models.Forecast
                 : FeatureStart.ExpectedFrom(acrossEveryTeam);
         }
 
+        /// <summary>
+        /// When work on an item begins: the day it began once it has, never a prediction then, and otherwise what
+        /// the simulation expects, or nothing when a team that must still finish has no honest distribution. The
+        /// simulation is never told what is in flight; this is decided on the way out, so nothing about how a
+        /// forecast is produced depends on it.
+        /// </summary>
+        public FeatureStart StartOf(Feature item)
+        {
+            if (item.WorkHasBegun)
+            {
+                return item.ObservedStart;
+            }
+
+            return LeafUnitsWithoutForecast(item.FeatureWork).Any() ? FeatureStart.NotKnown : WhenWorkBegins();
+        }
+
         /// <summary>What the simulation expects of one contributing team, or nothing if it has no answer.</summary>
         public StartForecast? StartForecastFor(Team team)
             => SomethingToSay(startRows.Find(forecast => forecast.TeamId == team.Id));

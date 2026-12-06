@@ -39,7 +39,7 @@ namespace Lighthouse.Backend.API.DTO
                 Forecasts.AddRange(forecast.Completion().CreateForecastDtos(clock.Today, blackoutPeriods, TheUsualPercentiles));
             }
 
-            StartForecast = new FeatureStartDto(feature.WhenWorkBeginsAccordingTo(forecast), clock.Today, blackoutPeriods, TheUsualPercentiles);
+            StartForecast = new FeatureStartDto(forecast.StartOf(feature), clock.Today, blackoutPeriods, TheUsualPercentiles);
 
             foreach (var team in feature.Teams.DistinctBy(team => team.Id))
             {

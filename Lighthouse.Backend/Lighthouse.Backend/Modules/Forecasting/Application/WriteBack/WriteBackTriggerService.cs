@@ -305,13 +305,13 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application.WriteBack
 
         /// <summary>
         /// When work on the Feature begins. Which of the two answers that is - the day it actually began,
-        /// or the day the simulation expects it to - is the Feature's decision, not this service's. The
+        /// or the day the simulation expects it to - is decided by the forecast of the item, not this service. The
         /// table shows the same verdict from the same place, so a roadmap bar cannot end up starting on a
         /// forecast while the screen beside it shows the real day.
         /// </summary>
         private string? ResolveStartValue(WriteBackMappingDefinition mapping, Feature feature, ItemForecast forecast)
         {
-            var start = feature.WhenWorkBeginsAccordingTo(forecast);
+            var start = forecast.StartOf(feature);
 
             return start.Source switch
             {
