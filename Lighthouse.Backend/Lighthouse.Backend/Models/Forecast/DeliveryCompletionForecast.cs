@@ -20,7 +20,7 @@ namespace Lighthouse.Backend.Models.Forecast
             var rows = ContributingRows(features, forecasts);
 
             // A row with no trials is the same gap as no row: Min drops it, which would turn that team
-            // into a certainty. the teams without a forecast catch it first only when they can NAME the
+            // into a certainty. The teams without a forecast catch it first only when they can NAME the
             // team, and that depends on the caller's EF includes - so re-derive it here from the rows.
             if (rows.Exists(row => row.Forecast is null || row.Forecast.TotalTrials == 0))
             {
