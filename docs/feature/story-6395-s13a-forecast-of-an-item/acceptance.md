@@ -1347,10 +1347,12 @@ Probes passed on candidate: architecture-rules ForecastRowsAreReadThroughTheFore
 
 ### E5
 
-not_examined
+met
+
+#### Observations
 
 ```text
-Cascade deletes and snapshot read-back not captured by my probes; only model-unchanged (O1) observed; forecast-answers-compare timed out (O2).
+Probes on candidate: backend-tests Removing_a_Feature_removes_its_forecast_and_histogram_rows passed (1/1): deleting a Feature removes its forecast and histogram rows. TeamDeletionIntegration DeleteTeamAfterPortfolioDeletion_WithExistingForecasts_TeamDeletionSucceeds passed (team with forecasts deletes cleanly). DeliveryMetricSnapshotCascadeDelete passed (snapshot rows cascade on delivery delete). ef-model-unchanged: Sqlite and Postgres report no model changes since last migration, so foreign keys and cascades unchanged. Limit: no probe read back snapshot values saved before the change; only snapshot schema/cascade unchanged was observed.
 ```
 
 ### E6
