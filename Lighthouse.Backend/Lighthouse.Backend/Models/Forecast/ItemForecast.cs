@@ -36,7 +36,7 @@ namespace Lighthouse.Backend.Models.Forecast
                 return 100;
             }
 
-            if (LeafUnitsWithoutForecast(work).Any())
+            if (!CanBeForecast(work))
             {
                 return null;
             }
@@ -67,7 +67,7 @@ namespace Lighthouse.Backend.Models.Forecast
                 return item.ObservedStart;
             }
 
-            return LeafUnitsWithoutForecast(item.FeatureWork).Any() ? FeatureStart.NotKnown : WhenWorkBegins();
+            return CanBeForecast(item.FeatureWork) ? WhenWorkBegins() : FeatureStart.NotKnown;
         }
 
         /// <summary>What the simulation expects of one contributing team, or nothing if it has no answer.</summary>
