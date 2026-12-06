@@ -620,7 +620,7 @@
 "C": 1,
 "D": 20,
 "E": 6,
-"F": 529,
+"F": 531,
 "K": 4,
 "L": 4,
 "P": 3,
@@ -7021,6 +7021,42 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F530"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F530"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F530"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F530"
+],
+"verdict": "met"
+},
+"E5": {
+"reason": "F531",
+"verdict": "not_examined"
+},
+"E6": {
+"observations": [
+"F530"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -7472,6 +7508,8 @@
 "F528": "The rule that the forecast rows are read through the forecast store stays, with the list holding only the store. Its matcher named a navigation of Feature, which no longer exists, so it is rewritten to the shapes that can still reach the rows: asking the database context for a set of a row type (the completion rows, the start rows, the histogram rows or their common base type) and naming the histogram navigation of a row in an expression, which is what an include of histograms is. The made-up offenders are rewritten to those shapes, so a newcomer that reads the rows still fails and is named, and a type that only holds rows in memory is still not a reader. Known and accepted leftover: the test AnIncludeInALambda_IsReportedAgainstTheTypeThatWroteIt keeps its old name although its fixture now asks the context for a set inside a lambda; the name is left as it is because renaming it would change a name the earlier review approved, and the assertion still proves what its name says about lambdas.\n",
 "F529": "The expected rows of the S2 reader test now come from the rows the test seeded, keyed by the item id, and the comparison with the old read is retired because the old read no longer exists. Give_each_item_the_rows_the_read_it_replaces_gave used to compare the port's answer with the rows that the Feature's forecast navigations carried after the old include. S5 removes those navigations, so that source cannot be read. The include loaded every completion and start row whose item id equals the item's id, narrowed per choice of rows (all completion rows; every start row; only the start row of the item itself; with or without histograms). The test seeds its rows with exactly that key, so filtering the seeded rows by item id and by the same per-choice narrowing gives the same set. The evidence that the two were equal comes from before S5: the S2 oracle in its approved form compared the port with the include's rows, and the S2 craft and review recorded it green against the real port while the include still existed. This is the only expectation in that oracle whose source changed; the history of the file from the approved form to now shows one changed assertion, and the other edits are set-up and list edits. The remaining proof that the port still returns what the include returned is that earlier S2 run, which cannot be repeated once the navigations are gone.\n",
 "F53": "A choice that drops a start row or histogram, or loads start rows the old shape did not",
+"F530": "Probes passed on candidate: architecture-rules ForecastRowsAreReadThroughTheForecastStore 8/8 (made-up offenders named); backend-tests ItemsHoldNoForecast 9/9 (no forecast type on item, rows hold no item/team navigation); ItemForecastReaderRelational 26/26 (every ForecastParts choice matches old include shape, batched count equals single); MovedRoutesLoadForecastRowsOnce 6/6; ForecastUpdater 66/66 (round, events, failure paths); ef-model-unchanged: no model changes on Sqlite and Postgres. Not directly observed: cascade delete, snapshot values, refresh-path no-SELECT as separate probes; forecast-answers-compare hit 120s limit with no output.",
+"F531": "Cascade deletes and snapshot read-back not captured by my probes; only model-unchanged (O1) observed; forecast-answers-compare timed out (O2).",
 "F54": "Replace(w, s) then reading back gives exactly w and s; replacing twice with the same input equals replacing once",
 "F55": "lists of 0..4 WhenForecast and 0..4 StartForecast with 0..3 histogram rows",
 "F56": "empty lists",

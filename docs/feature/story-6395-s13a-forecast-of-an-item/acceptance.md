@@ -1305,4 +1305,60 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+Probes passed on candidate: architecture-rules ForecastRowsAreReadThroughTheForecastStore 8/8 (made-up offenders named); backend-tests ItemsHoldNoForecast 9/9 (no forecast type on item, rows hold no item/team navigation); ItemForecastReaderRelational 26/26 (every ForecastParts choice matches old include shape, batched count equals single); MovedRoutesLoadForecastRowsOnce 6/6; ForecastUpdater 66/66 (round, events, failure paths); ef-model-unchanged: no model changes on Sqlite and Postgres. Not directly observed: cascade delete, snapshot values, refresh-path no-SELECT as separate probes; forecast-answers-compare hit 120s limit with no output.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Probes passed on candidate: architecture-rules ForecastRowsAreReadThroughTheForecastStore 8/8 (made-up offenders named); backend-tests ItemsHoldNoForecast 9/9 (no forecast type on item, rows hold no item/team navigation); ItemForecastReaderRelational 26/26 (every ForecastParts choice matches old include shape, batched count equals single); MovedRoutesLoadForecastRowsOnce 6/6; ForecastUpdater 66/66 (round, events, failure paths); ef-model-unchanged: no model changes on Sqlite and Postgres. Not directly observed: cascade delete, snapshot values, refresh-path no-SELECT as separate probes; forecast-answers-compare hit 120s limit with no output.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+Probes passed on candidate: architecture-rules ForecastRowsAreReadThroughTheForecastStore 8/8 (made-up offenders named); backend-tests ItemsHoldNoForecast 9/9 (no forecast type on item, rows hold no item/team navigation); ItemForecastReaderRelational 26/26 (every ForecastParts choice matches old include shape, batched count equals single); MovedRoutesLoadForecastRowsOnce 6/6; ForecastUpdater 66/66 (round, events, failure paths); ef-model-unchanged: no model changes on Sqlite and Postgres. Not directly observed: cascade delete, snapshot values, refresh-path no-SELECT as separate probes; forecast-answers-compare hit 120s limit with no output.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+Probes passed on candidate: architecture-rules ForecastRowsAreReadThroughTheForecastStore 8/8 (made-up offenders named); backend-tests ItemsHoldNoForecast 9/9 (no forecast type on item, rows hold no item/team navigation); ItemForecastReaderRelational 26/26 (every ForecastParts choice matches old include shape, batched count equals single); MovedRoutesLoadForecastRowsOnce 6/6; ForecastUpdater 66/66 (round, events, failure paths); ef-model-unchanged: no model changes on Sqlite and Postgres. Not directly observed: cascade delete, snapshot values, refresh-path no-SELECT as separate probes; forecast-answers-compare hit 120s limit with no output.
+```
+
+### E5
+
+not_examined
+
+```text
+Cascade deletes and snapshot read-back not captured by my probes; only model-unchanged (O1) observed; forecast-answers-compare timed out (O2).
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+Probes passed on candidate: architecture-rules ForecastRowsAreReadThroughTheForecastStore 8/8 (made-up offenders named); backend-tests ItemsHoldNoForecast 9/9 (no forecast type on item, rows hold no item/team navigation); ItemForecastReaderRelational 26/26 (every ForecastParts choice matches old include shape, batched count equals single); MovedRoutesLoadForecastRowsOnce 6/6; ForecastUpdater 66/66 (round, events, failure paths); ef-model-unchanged: no model changes on Sqlite and Postgres. Not directly observed: cascade delete, snapshot values, refresh-path no-SELECT as separate probes; forecast-answers-compare hit 120s limit with no output.
+```
