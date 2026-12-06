@@ -82,7 +82,25 @@ namespace Lighthouse.Backend.Tests.Architecture
         /// front door is about everything else.
         /// </summary>
         public static string WithoutTheEvents(string frontDoor, string context)
-            => EventsOf(context) is { } events ? $"{EventExemptionPrefix}{events})(?:[+/].*)?$)(?:{frontDoor})" : frontDoor;
+            => Exempting(EventsOf(context) is { } events ? [events] : [], frontDoor);
+
+        /// <summary>
+        /// A front-door pattern that leaves out the context's own event types and every other type the context publishes in
+        /// its Contracts: what a context publishes is there for others to reach, so the rule about who may reach its front
+        /// door is about the types it keeps to itself.
+        /// </summary>
+        public static string WithoutTheEventsAndThePublishedTypes(string frontDoor, string context)
+        {
+            var published = ContextContractsMembership.Entries
+                .Where(entry => entry.Type.Area == context && !entry.Type.OldNamespace.EndsWith(".Models.Events", StringComparison.Ordinal))
+                .Select(entry => Regex.Escape($"{ContextContractsMembership.ContractsOf(context)}.{entry.Type.Name}"))
+                .Order(StringComparer.Ordinal);
+
+            return Exempting([.. (EventsOf(context) is { } events ? [events] : Array.Empty<string>()), .. published], frontDoor);
+        }
+
+        private static string Exempting(IReadOnlyCollection<string> exemptFullNames, string frontDoor)
+            => exemptFullNames.Count == 0 ? frontDoor : $"{EventExemptionPrefix}{string.Join("|", exemptFullNames)})(?:[+/].*)?$)(?:{frontDoor})";
 
         // A pattern that starts like this exempts whole types by full name, so it is matched against the type's full name;
         // every other pattern is about namespaces.

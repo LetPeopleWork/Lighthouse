@@ -6,6 +6,7 @@ using Lighthouse.Backend.ForecastingModuleBoundariesFixtures.AdaptersNewcomer;
 using Lighthouse.Backend.ForecastingModuleBoundariesFixtures.ApplicationNewcomer;
 using Lighthouse.Backend.ForecastingModuleBoundariesFixtures.CompositionRoot;
 using Lighthouse.Backend.ForecastingModuleBoundariesFixtures.DomainNewcomer;
+using Lighthouse.Backend.ForecastingModuleBoundariesFixtures.UnpublishedContractReader;
 using Lighthouse.Backend.ForecastingModuleBoundariesFixtures.FormerCallers;
 using Lighthouse.Backend.ForecastingModuleBoundariesFixtures.ListedCallers;
 using Lighthouse.Backend.Models;
@@ -108,9 +109,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         // The list only shrinks.
         private static readonly string[] OtherOutsideTypesReachingTheApplication =
         [
-            // These two reach Forecasting's published contracts (the forecast port), not its application services.
-            "Lighthouse.Backend.Modules.Promises.Application.DeliveryForecastPublishingService",
-            "Lighthouse.Backend.Modules.Promises.Application.Policies.DeliveryMetricSnapshotRecordingHandler",
             "Lighthouse.Backend.Platform.UpdateQueue.UpdateQueueService",
             "Lighthouse.Backend.Platform.UpdateQueue.UpdateQueueService+HeldUpdate",
             "Lighthouse.Backend.Services.Implementation.BackgroundServices.Update.PortfolioUpdater",
@@ -197,12 +195,30 @@ namespace Lighthouse.Backend.Tests.Architecture
                 ProductionModule.Value,
                 OtherOutsideTypesReachingTheApplication,
                 ForecastingModule,
-                ModuleRules.WithoutTheEvents(ForecastingApplication, "Forecasting"),
+                ModuleRules.WithoutTheEventsAndThePublishedTypes(ForecastingApplication, "Forecasting"),
                 ForecastingsLegalCallers,
                 TheCompositionRootAndItsNestedTypes,
                 ModuleRules.AnyNamespace);
 
             verdict.Check();
+        }
+
+        [Test]
+        public void AnOutsideTypeReachingAContractForecastingDoesNotPublish_FailsForecastingsApplicationRuleAndIsNamed()
+        {
+            var verdict = ForecastingsApplicationRuleOverTheOutsideFixture("UnpublishedContractReader");
+
+            ThenTheRuleFailsNamingOnlyTheNewcomer(
+                verdict, typeof(AReaderOfAnUnpublishedForecastingContract).FullName!, "Lighthouse.Backend.Modules.Forecasting.Contracts.ILeafCapacityStore");
+        }
+
+        [Test]
+        public void AnOutsideTypeReachingTheForecastPort_PassesForecastingsApplicationRule()
+        {
+            var verdict = ForecastingsApplicationRuleOverTheOutsideFixture("PublishedPortReader");
+
+            Assert.That(verdict.Dependents, Is.Empty, "the forecast port is published, so reaching it is not reaching Forecasting's Application");
+            Assert.DoesNotThrow(verdict.Check);
         }
 
         [Test]
@@ -408,6 +424,17 @@ namespace Lighthouse.Backend.Tests.Architecture
                 wordingIsRequired: false);
 
         // The Application rule's text names who may call the module, so it must take the module's wording.
+        // The real Forecasting namespaces and published set, reached from one made-up outside namespace of the test module.
+        private static InboundVerdict ForecastingsApplicationRuleOverTheOutsideFixture(string outsideNamespace)
+            => ForecastingsApplicationRule(
+                TestModule.Value,
+                [],
+                ForecastingModule,
+                ModuleRules.WithoutTheEventsAndThePublishedTypes(ForecastingApplication, "Forecasting"),
+                ForecastingsLegalCallers,
+                TheCompositionRootAndItsNestedTypes,
+                $@"^Lighthouse\.Backend\.ForecastingModuleBoundariesFixtures\.{outsideNamespace}(\.|$)");
+
         private static InboundVerdict ForecastingsApplicationRule(
             ModuleDefinition module,
             IReadOnlyCollection<string> listed,
@@ -836,6 +863,22 @@ namespace Lighthouse.Backend.ForecastingModuleBoundariesFixtures.ApplicationNewc
 
             return global::Lighthouse.Backend.Modules.ForecastingFixtures.ModuleBoundaries.Application.AForecastAnswerService.Answer(14);
         }
+    }
+}
+
+namespace Lighthouse.Backend.ForecastingModuleBoundariesFixtures.UnpublishedContractReader
+{
+    internal sealed class AReaderOfAnUnpublishedForecastingContract(global::Lighthouse.Backend.Modules.Forecasting.Contracts.ILeafCapacityStore store)
+    {
+        public object Store { get; } = store;
+    }
+}
+
+namespace Lighthouse.Backend.ForecastingModuleBoundariesFixtures.PublishedPortReader
+{
+    internal sealed class AReaderOfTheForecastPort(global::Lighthouse.Backend.Modules.Forecasting.Contracts.IItemForecastReader forecasts)
+    {
+        public object Forecasts { get; } = forecasts;
     }
 }
 
