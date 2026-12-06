@@ -2165,14 +2165,6 @@ Extend
 Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryJointForecastIntegrationTest\.cs
-
-Extend
-
-```text
-Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
-```
-
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioMetricsControllerTests\.cs
 
 Extend
@@ -2713,16 +2705,6 @@ Extend
 Existing test edited in place for wiring only
 ```
 
-DeliveryJointForecastIntegrationTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryJointForecastIntegrationTest\.cs\:1
-
-Extend
-
-```text
-Existing test edited in place for wiring only
-```
-
 PortfolioMetricsControllerTests
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/PortfolioMetricsControllerTests\.cs\:1
@@ -3238,16 +3220,6 @@ Wiring-only edit forced by the changed reader constructors
 test
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/FeaturesControllerTest\.cs\:1
-
-Migrated
-
-```text
-Wiring-only edit forced by the changed reader constructors
-```
-
-test
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryJointForecastIntegrationTest\.cs\:1
 
 Migrated
 
@@ -4082,14 +4054,6 @@ Moves to the forecast port in S4 (reads or arranges forecasts through IItemForec
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliveryWithLikelihoodDtoTest\.cs
-
-Extend
-
-```text
-Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryJointForecastIntegrationTest\.cs
 
 Extend
 
@@ -5090,16 +5054,6 @@ Moves to the forecast port in S4 (reads or arranges forecasts through IItemForec
 DeliveryWithLikelihoodDtoTest
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/DTO\/DeliveryWithLikelihoodDtoTest\.cs\:1
-
-Extend
-
-```text
-Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
-```
-
-DeliveryJointForecastIntegrationTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryJointForecastIntegrationTest\.cs\:1
 
 Extend
 
@@ -6111,16 +6065,6 @@ Moves to the forecast port in S4 (reads or arranges forecasts through IItemForec
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryJointForecastIntegrationTest\.cs\:1
-
-Changed
-
-```text
-Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
-```
-
-test
-
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastRealityCheck\/RealityCheckAtThePortTest\.cs\:1
 
 Changed
@@ -6929,14 +6873,6 @@ Extend
 The double the arranges go through, renamed by the S5 work (per-instance rows for in-memory arranges); the older name no longer exists
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryJointForecastIntegrationTest\.cs
-
-Extend
-
-```text
-Arrange only: seeds forecasts through the store or the port instead of Feature's forecast members; assertions unchanged
-```
-
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveryForecastPublishingServiceTest\.cs
 
 Extend
@@ -7041,14 +6977,6 @@ Extend
 S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/BlackoutForecastShiftDeliveryIntegrationTest\.cs
-
-Extend
-
-```text
-S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
-```
-
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryArchiveClosurePinIntegrationTest\.cs
 
 Extend
@@ -7074,14 +7002,6 @@ S5 removes the forecast navigations: set-up moves to the store or to ids (rows s
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/FastWithManyFeaturesAcceptanceTest\.cs
-
-Extend
-
-```text
-S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/MultiTeamJointForecastDeliveryIntegrationTest\.cs
 
 Extend
 
@@ -8392,16 +8312,6 @@ Extend
 The double the arranges go through, renamed by the S5 work (per-instance rows for in-memory arranges); the older name no longer exists
 ```
 
-DeliveryJointForecastIntegrationTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryJointForecastIntegrationTest\.cs\:1
-
-Extend
-
-```text
-Existing support or test edited in place: Arrange only: seeds forecasts through the store or the port instead of Feature's forecast members; assertions unchanged
-```
-
 DeliveryForecastPublishingServiceTest
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveryForecastPublishingServiceTest\.cs\:1
@@ -8532,16 +8442,6 @@ Extend
 S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
 ```
 
-BlackoutForecastShiftDeliveryIntegrationTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/BlackoutForecastShiftDeliveryIntegrationTest\.cs\:1
-
-Extend
-
-```text
-S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
-```
-
 DeliveryArchiveClosurePinIntegrationTest
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryArchiveClosurePinIntegrationTest\.cs\:1
@@ -8575,16 +8475,6 @@ S5 removes the forecast navigations: set-up moves to the store or to ids (rows s
 FastWithManyFeaturesAcceptanceTest
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/FastWithManyFeaturesAcceptanceTest\.cs\:1
-
-Extend
-
-```text
-S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
-```
-
-MultiTeamJointForecastDeliveryIntegrationTest
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/MultiTeamJointForecastDeliveryIntegrationTest\.cs\:1
 
 Extend
 
@@ -10036,16 +9926,6 @@ The double the arranges go through, renamed by the S5 work (per-instance rows fo
 
 test support
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryJointForecastIntegrationTest\.cs\:1
-
-Migrated
-
-```text
-Arrange only: seeds forecasts through the store or the port instead of Feature's forecast members; assertions unchanged
-```
-
-test support
-
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Promises\/Application\/DeliveryForecastPublishingServiceTest\.cs\:1
 
 Migrated
@@ -10176,16 +10056,6 @@ S5 removes the forecast navigations: set-up moves to the store or to ids (rows s
 
 test
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/BlackoutForecastShiftDeliveryIntegrationTest\.cs\:1
-
-Changed
-
-```text
-S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
-```
-
-test
-
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/DeliveryArchiveClosurePinIntegrationTest\.cs\:1
 
 Changed
@@ -10217,16 +10087,6 @@ S5 removes the forecast navigations: set-up moves to the store or to ids (rows s
 test
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/FastWithManyFeatures\/FastWithManyFeaturesAcceptanceTest\.cs\:1
-
-Changed
-
-```text
-S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
-```
-
-test
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/MultiTeamJointForecastDeliveryIntegrationTest\.cs\:1
 
 Changed
 

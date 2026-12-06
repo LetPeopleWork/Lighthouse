@@ -1870,12 +1870,6 @@
 {
 "decision": "Migrated",
 "kind": "test",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs:1",
-"reason": "F314"
-},
-{
-"decision": "Migrated",
-"kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:1",
 "reason": "F314"
 },
@@ -2183,12 +2177,6 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs:1",
-"reason": "F308",
-"symbol": "DeliveryJointForecastIntegrationTest"
-},
-{
-"decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:1",
 "reason": "F308",
 "symbol": "PortfolioMetricsControllerTests"
@@ -2461,11 +2449,6 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs",
-"reason": "F302"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs",
 "reason": "F302"
 },
 {
@@ -3035,12 +3018,6 @@
 "decision": "Changed",
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs:1",
-"reason": "F429"
-},
-{
-"decision": "Changed",
-"kind": "test",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs:1",
 "reason": "F429"
 },
 {
@@ -3635,12 +3612,6 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs:1",
-"reason": "F429",
-"symbol": "DeliveryJointForecastIntegrationTest"
-},
-{
-"decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckAtThePortTest.cs:1",
 "reason": "F429",
 "symbol": "RealityCheckAtThePortTest"
@@ -4159,11 +4130,6 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs",
-"reason": "F429"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs",
 "reason": "F429"
 },
 {
@@ -4696,12 +4662,6 @@
 {
 "decision": "Migrated",
 "kind": "test support",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs:1",
-"reason": "F317"
-},
-{
-"decision": "Migrated",
-"kind": "test support",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs:1",
 "reason": "F317"
 },
@@ -4780,12 +4740,6 @@
 {
 "decision": "Changed",
 "kind": "test",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftDeliveryIntegrationTest.cs:1",
-"reason": "F505"
-},
-{
-"decision": "Changed",
-"kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs:1",
 "reason": "F505"
 },
@@ -4805,12 +4759,6 @@
 "decision": "Changed",
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/FastWithManyFeaturesAcceptanceTest.cs:1",
-"reason": "F505"
-},
-{
-"decision": "Changed",
-"kind": "test",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/MultiTeamJointForecastDeliveryIntegrationTest.cs:1",
 "reason": "F505"
 },
 {
@@ -5669,12 +5617,6 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs:1",
-"reason": "F319",
-"symbol": "DeliveryJointForecastIntegrationTest"
-},
-{
-"decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs:1",
 "reason": "F319",
 "symbol": "DeliveryForecastPublishingServiceTest"
@@ -5753,12 +5695,6 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftDeliveryIntegrationTest.cs:1",
-"reason": "F505",
-"symbol": "BlackoutForecastShiftDeliveryIntegrationTest"
-},
-{
-"decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs:1",
 "reason": "F505",
 "symbol": "DeliveryArchiveClosurePinIntegrationTest"
@@ -5780,12 +5716,6 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/FastWithManyFeaturesAcceptanceTest.cs:1",
 "reason": "F505",
 "symbol": "FastWithManyFeaturesAcceptanceTest"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/MultiTeamJointForecastDeliveryIntegrationTest.cs:1",
-"reason": "F505",
-"symbol": "MultiTeamJointForecastDeliveryIntegrationTest"
 },
 {
 "decision": "Extend",
@@ -6591,11 +6521,6 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs",
-"reason": "F317"
-},
-{
-"change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs",
 "reason": "F317"
 },
@@ -6661,11 +6586,6 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftDeliveryIntegrationTest.cs",
-"reason": "F505"
-},
-{
-"change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs",
 "reason": "F505"
 },
@@ -6682,11 +6602,6 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/FastWithManyFeaturesAcceptanceTest.cs",
-"reason": "F505"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/MultiTeamJointForecastDeliveryIntegrationTest.cs",
 "reason": "F505"
 },
 {

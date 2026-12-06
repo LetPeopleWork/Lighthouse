@@ -2082,13 +2082,6 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <pre><code>Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
 </code></pre>
 
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs</p>
-
-<p>Extend</p>
-
-<pre><code>Wiring only: constructor arguments, sync-to-async awaits; assertions and expected values unchanged
-</code></pre>
-
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs</p>
 
 <p>Extend</p>
@@ -2572,15 +2565,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>Existing test edited in place for wiring only
 </code></pre>
 
-<p>DeliveryJointForecastIntegrationTest</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs:1</p>
-
-<p>Extend</p>
-
-<pre><code>Existing test edited in place for wiring only
-</code></pre>
-
 <p>PortfolioMetricsControllerTests</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioMetricsControllerTests.cs:1</p>
@@ -3045,15 +3029,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <p>test</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs:1</p>
-
-<p>Migrated</p>
-
-<pre><code>Wiring-only edit forced by the changed reader constructors
-</code></pre>
-
-<p>test</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs:1</p>
 
 <p>Migrated</p>
 
@@ -3795,13 +3770,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs</p>
-
-<p>Extend</p>
-
-<pre><code>Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
-</code></pre>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs</p>
 
 <p>Extend</p>
 
@@ -4697,15 +4665,6 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <p>DeliveryWithLikelihoodDtoTest</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/DeliveryWithLikelihoodDtoTest.cs:1</p>
-
-<p>Extend</p>
-
-<pre><code>Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
-</code></pre>
-
-<p>DeliveryJointForecastIntegrationTest</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs:1</p>
 
 <p>Extend</p>
 
@@ -5616,15 +5575,6 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 
 <p>test</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs:1</p>
-
-<p>Changed</p>
-
-<pre><code>Moves to the forecast port in S4 (reads or arranges forecasts through IItemForecastReader or the store instead of the Feature navigations)
-</code></pre>
-
-<p>test</p>
-
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckAtThePortTest.cs:1</p>
 
 <p>Changed</p>
@@ -6345,13 +6295,6 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <pre><code>The double the arranges go through, renamed by the S5 work (per-instance rows for in-memory arranges); the older name no longer exists
 </code></pre>
 
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs</p>
-
-<p>Extend</p>
-
-<pre><code>Arrange only: seeds forecasts through the store or the port instead of Feature&#x27;s forecast members; assertions unchanged
-</code></pre>
-
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs</p>
 
 <p>Extend</p>
@@ -6443,13 +6386,6 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
 </code></pre>
 
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftDeliveryIntegrationTest.cs</p>
-
-<p>Extend</p>
-
-<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
-</code></pre>
-
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs</p>
 
 <p>Extend</p>
@@ -6472,13 +6408,6 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/FastWithManyFeaturesAcceptanceTest.cs</p>
-
-<p>Extend</p>
-
-<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
-</code></pre>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/MultiTeamJointForecastDeliveryIntegrationTest.cs</p>
 
 <p>Extend</p>
 
@@ -7643,15 +7572,6 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <pre><code>The double the arranges go through, renamed by the S5 work (per-instance rows for in-memory arranges); the older name no longer exists
 </code></pre>
 
-<p>DeliveryJointForecastIntegrationTest</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs:1</p>
-
-<p>Extend</p>
-
-<pre><code>Existing support or test edited in place: Arrange only: seeds forecasts through the store or the port instead of Feature&#x27;s forecast members; assertions unchanged
-</code></pre>
-
 <p>DeliveryForecastPublishingServiceTest</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs:1</p>
@@ -7769,15 +7689,6 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
 </code></pre>
 
-<p>BlackoutForecastShiftDeliveryIntegrationTest</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftDeliveryIntegrationTest.cs:1</p>
-
-<p>Extend</p>
-
-<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
-</code></pre>
-
 <p>DeliveryArchiveClosurePinIntegrationTest</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs:1</p>
@@ -7808,15 +7719,6 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <p>FastWithManyFeaturesAcceptanceTest</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/FastWithManyFeaturesAcceptanceTest.cs:1</p>
-
-<p>Extend</p>
-
-<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
-</code></pre>
-
-<p>MultiTeamJointForecastDeliveryIntegrationTest</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/MultiTeamJointForecastDeliveryIntegrationTest.cs:1</p>
 
 <p>Extend</p>
 
@@ -9123,15 +9025,6 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 
 <p>test support</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryJointForecastIntegrationTest.cs:1</p>
-
-<p>Migrated</p>
-
-<pre><code>Arrange only: seeds forecasts through the store or the port instead of Feature&#x27;s forecast members; assertions unchanged
-</code></pre>
-
-<p>test support</p>
-
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Promises/Application/DeliveryForecastPublishingServiceTest.cs:1</p>
 
 <p>Migrated</p>
@@ -9249,15 +9142,6 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 
 <p>test</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftDeliveryIntegrationTest.cs:1</p>
-
-<p>Changed</p>
-
-<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
-</code></pre>
-
-<p>test</p>
-
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryArchiveClosurePinIntegrationTest.cs:1</p>
 
 <p>Changed</p>
@@ -9286,15 +9170,6 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <p>test</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/FastWithManyFeaturesAcceptanceTest.cs:1</p>
-
-<p>Changed</p>
-
-<pre><code>S5 removes the forecast navigations: set-up moves to the store or to ids (rows seeded by item id, Team and Feature set through TeamId and FeatureId); assertions and expected values unchanged
-</code></pre>
-
-<p>test</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/MultiTeamJointForecastDeliveryIntegrationTest.cs:1</p>
 
 <p>Changed</p>
 
