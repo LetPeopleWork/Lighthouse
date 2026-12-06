@@ -382,6 +382,19 @@ Every table has one owning context (ADR-292). The authority is the code: `Archit
 | Reports | `Reports`, `ReportNotes` | Report |
 | Platform lane (no context) | `UsageDataConsents` | none |
 
+Two rules keep the ownership true, both read from the compiled code and the EF model, in
+`Architecture/DataOwnership/`:
+
+- **Only the owner writes its tables.** A write is an add, update, attach or remove on a set or a repository, a bulk
+  `ExecuteUpdate` or `ExecuteDelete`, or a property setter on a loaded row. Today's exceptions are listed by name, in
+  three lists: writes into another context's table, Platform-lane writes, and writers not yet in a module. A new
+  exception fails the build; a fixed one must leave its list.
+- **No entity navigates into another context's entity.** It refers to it by id instead. Today's navigations that
+  still cross a context boundary are listed as a baseline that may only shrink. `Team` no longer reaches its Work
+  Items: the refresh log counts them through the Work Items port `ITrackedWorkItemCount`.
+
+Neither rule sees raw SQL, or a method on another context's entity that changes that entity's own fields.
+
 ---
 
 ## 9. Secret encryption & key custody
