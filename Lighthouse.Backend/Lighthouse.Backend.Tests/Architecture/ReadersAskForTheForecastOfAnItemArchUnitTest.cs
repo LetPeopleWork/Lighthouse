@@ -53,12 +53,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         /// Types outside the API that use the Feature's forecast members today. Delete an entry when its type stops
         /// using them; never add one.
         /// </summary>
-        private static readonly string[] TypesThatUseTheMembers =
-        [
-            "Lighthouse.Backend.Services.Implementation.Repositories.DeliveryRepository",
-            "Lighthouse.Backend.Services.Implementation.Repositories.FeatureRepository",
-            "Lighthouse.Backend.Services.Implementation.Repositories.PortfolioRepository",
-        ];
+        private static readonly string[] TypesThatUseTheMembers = [];
 
         private static readonly Lazy<ModuleDefinition> FixtureModule = new(() => IlDependencies.ReadModule(typeof(AsksTheFeatureForItsLikelihood).Assembly));
 

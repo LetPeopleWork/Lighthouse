@@ -44,9 +44,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] TypesThatReadTheRows =
         [
             "Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore",
-            "Lighthouse.Backend.Services.Implementation.Repositories.DeliveryRepository",
-            "Lighthouse.Backend.Services.Implementation.Repositories.FeatureRepository",
-            "Lighthouse.Backend.Services.Implementation.Repositories.PortfolioRepository",
         ];
 
         private static readonly Lazy<ModuleDefinition> FixtureModule = new(() => IlDependencies.ReadModule(typeof(IncludesTheCompletionRows).Assembly));

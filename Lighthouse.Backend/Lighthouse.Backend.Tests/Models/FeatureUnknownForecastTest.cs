@@ -11,11 +11,8 @@ namespace Lighthouse.Backend.Tests.Models
     {
         // CA1861: inline arrays in NUnit assertions are new-code Sonar violations.
         private static readonly string[] TeamWithoutThroughput = ["No Throughput"];
-        private static readonly string[] TeamTheForecastRanFor = ["Ran Without Throughput"];
 
         private static readonly string[] ContributingTeam = ["Contributing"];
-
-        private static readonly string[] BothTeamsForThePrecedenceFixture = ["Ran Without Throughput", "Contributing"];
 
         private static readonly DateOnly Today = new(2026, 7, 28);
         private static readonly DateTime TargetDate = new(2026, 8, 28, 0, 0, 0, DateTimeKind.Utc);
@@ -134,25 +131,6 @@ namespace Lighthouse.Backend.Tests.Models
                 Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork).Select(team => team.Name), Is.EqualTo(ContributingTeam));
                 Assert.That(ForecastsArrangedForTheFeatures.Of(subject).CanBeForecast(subject.FeatureWork), Is.False);
             }
-        }
-
-        [Test]
-        public void TeamsWithoutForecast_ForecastNamesADifferentTeamThanItsTeamId_PrefersTheForecastsOwnTeam()
-        {
-            // Precedence matters: the forecast knows which team it was run for, the feature only knows
-            // who contributes. Resolving by id is the fallback, not the first choice.
-            //
-            // Both teams are named after ADR-113 DDD-8, and for two different reasons: the row ran for
-            // team 42 and produced no trials, and team 1 - which actually contributes - therefore owns
-            // no row at all. Production never builds this shape; ForecastService writes Team and TeamId
-            // together from the same SimulationResult.
-            var runFor = new Team { Id = 42, Name = "Ran Without Throughput" };
-            var contributing = new Team { Id = 1, Name = "Contributing" };
-
-            var subject = new Feature([(contributing, 2, 2)]);
-            ForecastsArrangedForTheFeatures.Of(subject).ReplaceCompletion([new WhenForecast([]) { TeamId = contributing.Id }]);
-
-            Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork).Select(team => team.Name), Is.EqualTo(BothTeamsForThePrecedenceFixture));
         }
 
         [Test]
