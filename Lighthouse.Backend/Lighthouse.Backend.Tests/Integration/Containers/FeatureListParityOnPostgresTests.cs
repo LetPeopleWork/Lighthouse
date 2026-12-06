@@ -147,36 +147,38 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             checkout.FeatureWork.Add(new FeatureWork(atlas, 3, 3, checkout));
             checkout.FeatureWork.Add(new FeatureWork(borealis, 2, 2, checkout));
             checkout.Portfolios.AddRange([platform, payments]);
-            AddForecasts(checkout, atlas, borealis);
 
             var search = new Feature(atlas, 2) { Name = "Search", ReferenceId = "SEARCH-1", Order = "2" };
             search.Portfolios.Add(platform);
-            AddForecasts(search, atlas);
 
             var paymentProvider = new Feature(borealis, 2) { Name = "Payment provider", ReferenceId = "PAYMENTS-1", Order = "3" };
             paymentProvider.Portfolios.Add(payments);
-            AddForecasts(paymentProvider, borealis);
 
             context.Features.AddRange(checkout, search, paymentProvider);
+            await context.SaveChangesAsync();
+
+            AddForecasts(context, checkout, atlas, borealis);
+            AddForecasts(context, search, atlas);
+            AddForecasts(context, paymentProvider, borealis);
             await context.SaveChangesAsync();
 
             return (platform.Id, atlas.Id);
         }
 
-        private static void AddForecasts(Feature feature, params Team[] teams)
+        private static void AddForecasts(LighthouseAppContext context, Feature feature, params Team[] teams)
         {
             var createdAt = new DateTime(2026, 10, 24, 9, 0, 0, DateTimeKind.Utc);
 
             foreach (var team in teams)
             {
-                var completion = new WhenForecast { TotalTrials = 100, CreationTime = createdAt };
+                var completion = new WhenForecast { FeatureId = feature.Id, TeamId = team.Id, TotalTrials = 100, CreationTime = createdAt };
                 completion.SimulationResults.Add(new IndividualSimulationResult { Key = 10 + team.Name.Length, Value = 60 });
                 completion.SimulationResults.Add(new IndividualSimulationResult { Key = 20 + team.Name.Length, Value = 40 });
-                ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(completion);
-                ForecastsArrangedForTheFeatures.StartRowsOf(feature).Add(new StartForecast(new Dictionary<int, int> { [3] = 100 }, team, 100, createdAt));
+                context.Set<WhenForecast>().Add(completion);
+                context.Set<StartForecast>().Add(new StartForecast(new Dictionary<int, int> { [3] = 100 }, team, 100, createdAt) { FeatureId = feature.Id });
             }
 
-            ForecastsArrangedForTheFeatures.StartRowsOf(feature).Add(new StartForecast(new Dictionary<int, int> { [2] = 60, [6] = 40 }, null, 100, createdAt));
+            context.Set<StartForecast>().Add(new StartForecast(new Dictionary<int, int> { [2] = 60, [6] = 40 }, null, 100, createdAt) { FeatureId = feature.Id });
         }
 
         private static WorkTrackingSystemConnection AConnection(string owner)
