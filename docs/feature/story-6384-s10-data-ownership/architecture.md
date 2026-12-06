@@ -1897,6 +1897,14 @@ Extend
 Constructs TeamUpdater at the port; same provider supply if needed.
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogue\.cs
+
+Extend
+
+```text
+The WorkItem row loses HeldBy once no kept Models type references WorkItem.
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/TeamUpdaterLogsTheTrackedItemCountTest\.cs
 
 #### Verification
@@ -2155,6 +2163,16 @@ Extend
 Port scenario constructing TeamUpdater supplies the new port.
 ```
 
+KernelCatalogue
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogue\.cs\:410
+
+Extend
+
+```text
+The kernel catalogue owns the measured blockers per kernel type; KernelCatalogueArchUnitTest names WorkItem as claiming HeldBy after Team.WorkItems goes, so the row drops it (stricter, not loosened).
+```
+
 ##### Impact
 
 entity
@@ -2355,6 +2373,16 @@ UnchangedCompatible
 
 ```text
 Calls AddWorkItems; gets the port with no edit.
+```
+
+test\-catalogue
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/KernelCatalogue\.cs\:410
+
+Changed
+
+```text
+KernelBlocker.HeldBy removed from the WorkItem row; KernelCatalogueArchUnitTest passes with it removed (crafter probe, then restored).
 ```
 
 ##### Agreement

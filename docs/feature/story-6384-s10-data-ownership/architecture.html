@@ -1840,6 +1840,13 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>Constructs TeamUpdater at the port; same provider supply if needed.
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The WorkItem row loses HeldBy once no kept Models type references WorkItem.
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/TeamUpdaterLogsTheTrackedItemCountTest.cs</p>
 
 <h4>Verification</h4>
@@ -2072,6 +2079,15 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>Port scenario constructing TeamUpdater supplies the new port.
 </code></pre>
 
+<p>KernelCatalogue</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:410</p>
+
+<p>Extend</p>
+
+<pre><code>The kernel catalogue owns the measured blockers per kernel type; KernelCatalogueArchUnitTest names WorkItem as claiming HeldBy after Team.WorkItems goes, so the row drops it (stricter, not loosened).
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>entity</p>
@@ -2252,6 +2268,15 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <p>UnchangedCompatible</p>
 
 <pre><code>Calls AddWorkItems; gets the port with no edit.
+</code></pre>
+
+<p>test-catalogue</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:410</p>
+
+<p>Changed</p>
+
+<pre><code>KernelBlocker.HeldBy removed from the WorkItem row; KernelCatalogueArchUnitTest passes with it removed (crafter probe, then restored).
 </code></pre>
 
 <h5>Agreement</h5>

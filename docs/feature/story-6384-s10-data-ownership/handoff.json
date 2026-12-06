@@ -585,7 +585,7 @@
 "C": 2,
 "D": 16,
 "E": 6,
-"F": 426,
+"F": 429,
 "K": 17,
 "L": 3,
 "P": 6,
@@ -1534,6 +1534,12 @@
 "kind": "composition-root",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Program.cs:1314",
 "reason": "F264"
+},
+{
+"decision": "Changed",
+"kind": "test-catalogue",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:410",
+"reason": "F429"
 }
 ],
 "reuse": [
@@ -1650,6 +1656,12 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs:1",
 "reason": "F250",
 "symbol": "TeamUpdater"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs:410",
+"reason": "F428",
+"symbol": "KernelCatalogue"
 }
 ]
 },
@@ -1738,6 +1750,11 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WorkItems/TeamMetricsFollowTheTeamRefreshTest.cs",
 "reason": "F236"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/KernelCatalogue.cs",
+"reason": "F427"
 }
 ],
 "verification": [
@@ -2145,6 +2162,9 @@
 "F424": "The Postgres migrations are compared with the model after the Team side of the relationship is removed",
 "F425": "No pending model changes on Postgres, with the test file unmodified",
 "F426": "No schema change for Postgres installations",
+"F427": "The WorkItem row loses HeldBy once no kept Models type references WorkItem.",
+"F428": "The kernel catalogue owns the measured blockers per kernel type; KernelCatalogueArchUnitTest names WorkItem as claiming HeldBy after Team.WorkItems goes, so the row drops it (stricter, not loosened).",
+"F429": "KernelBlocker.HeldBy removed from the WorkItem row; KernelCatalogueArchUnitTest passes with it removed (crafter probe, then restored).",
 "F43": "Ratchet lists follow ADR-268: inline C# lists naming each offender, compared both ways (a new offender is named, a listed entry that no longer offends is named), only shrink. Each list lives in its own crafter-owned file under Architecture/DataOwnership (not the oracle, not a support), and the oracle reaches it by its fully qualified type name, reading an absent type as an empty list. So the oracle compiles before craft, its RED run names every current offender, the crafter records that output as the list, and a later slice that shrinks the list edits only the list file, never an approved oracle. Each list position has a made-up offender in a fixture namespace (Lighthouse.Backend.Modules.DataOwnershipFixtures.*), as ContextContractsArchUnitTest plants Modules.ContextContractsFixtures.",
 "F44": "S10-1 pins both join tables with UsingEntity before any skip navigation goes, because EF names join columns after navigations and a rename is not expand-only. Pins use the shared-type Dictionary<string, object> join entity (no join navigations, so rule (c) sees no new pair) with today names from both snapshots: FeaturePortfolio(FeaturesId -> Features.Id cascade, PortfoliosId -> Portfolios.Id cascade, key FeaturesId+PortfoliosId, index PortfoliosId); DeliveryFeature(DeliveryId -> Deliveries.Id cascade, FeaturesId -> Features.Id cascade, key DeliveryId+FeaturesId, index FeaturesId). ForecastFingerprint maps HasOne<Portfolio>().WithOne().HasForeignKey<ForecastFingerprint>(PortfolioId) cascade, with the Portfolio property removed from the entity.",
 "F45": "No formal model. No model for rules (b), (c) and catalogue completeness: they are static facts about compiled IL and EF metadata with no shared mutable state, no multi-step protocol, no concurrency and no crash window; the checker is the architecture test itself. No model for schema equality (R1, R2, R3): EF model differ HasPendingModelChanges, run by NoPendingModelChangesTest on both providers and by start-up Migrate, is the checker; R1-R3 stay INDETERMINATE until S1 runs it. No liveness claim: nothing must eventually happen; every check is a single synchronous evaluation.",
