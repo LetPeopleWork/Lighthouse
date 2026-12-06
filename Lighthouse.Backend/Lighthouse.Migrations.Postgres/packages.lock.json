@@ -681,8 +681,8 @@
       },
       "Serilog": {
         "type": "Transitive",
-        "resolved": "4.4.0",
-        "contentHash": "ZC6Le3rr4TVJJjS4KsQAesxeF1EhW9qcZmmG7eP5Y2G3+gTGkJEUXkq4+tZNPtyp05I0wWOxnIjwtxFweJsObw=="
+        "resolved": "4.4.1",
+        "contentHash": "tHAtWZZYxlkbgil6fptT4ehPwtIFB1C7gNGqweY/G6xYyNZ1+stsHGi7QpMwFpPx2p2VJzUJ0hIKwRKYVt0S0w=="
       },
       "Serilog.AspNetCore": {
         "type": "Transitive",
@@ -700,10 +700,10 @@
       },
       "Serilog.Expressions": {
         "type": "Transitive",
-        "resolved": "5.0.0",
-        "contentHash": "QhZjXtUcA2QfQRA60m+DfyIfidKsQV7HBstbYEDqzJKMbJH/KnKthkkjciRuYrmFE+scWv1JibC5LlXrdtOUmw==",
+        "resolved": "5.1.0",
+        "contentHash": "axPczsb3Updv6rG3Tyf9m7r97DzmaibMSa+eTE3z21dmvi/e9UUpWrhf8mTFaBZghPULkdHTSdY0uyaPVK/3Vw==",
         "dependencies": {
-          "Serilog": "4.0.0"
+          "Serilog": "4.4.1"
         }
       },
       "Serilog.Extensions.Hosting": {
@@ -1013,7 +1013,7 @@
           "OpenTelemetry.Extensions.Hosting": "[1.21.0, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.21.0, )",
           "Serilog.AspNetCore": "[11.0.0, )",
-          "Serilog.Expressions": "[5.0.0, )",
+          "Serilog.Expressions": "[5.1.0, )",
           "Serilog.Settings.Configuration": "[11.0.0, )",
           "Serilog.Sinks.File": "[7.0.0, )",
           "StackExchange.Redis": "[3.4.35, )",
