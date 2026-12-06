@@ -600,7 +600,7 @@ A list that never shrinks
 
 ##### Covers
 
-P6
+P2
 
 ```text
 The check reads compiled code only; planted readers and owners
@@ -611,7 +611,7 @@ Reads and own-table writes are not named
 ```
 
 ```text
-Nothing a user sees changes
+The rule fails the build only for real cross-context writes
 ```
 
 ##### Disposition
@@ -620,7 +620,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/OnlyTheOwnerWritesItsTablesArchUnitTest\.cs
 
-ReadingAnotherContextsTable\_AndWritingYourOwn\_AreNotNamed
+ReadingAnotherContextsTable\_WritingYourOwn\_FillingANewRow\_AndACopyConstructor\_AreNotNamed
 
 ```text
 A rule that fails the build for reads or own writes
@@ -662,7 +662,7 @@ A rule that reads only Add, Remove and ExecuteDelete
 
 ##### Covers
 
-P6
+P2
 
 ```text
 A planted copy constructor sets its own fields and a planted method fills in a row it just made

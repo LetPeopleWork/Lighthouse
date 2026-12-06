@@ -678,7 +678,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Covers</h5>
 
-<p>P6</p>
+<p>P2</p>
 
 <pre><code>The check reads compiled code only; planted readers and owners
 </code></pre>
@@ -686,7 +686,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Reads and own-table writes are not named
 </code></pre>
 
-<pre><code>Nothing a user sees changes
+<pre><code>The rule fails the build only for real cross-context writes
 </code></pre>
 
 <h5>Disposition</h5>
@@ -695,7 +695,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs</p>
 
-<p>ReadingAnotherContextsTable_AndWritingYourOwn_AreNotNamed</p>
+<p>ReadingAnotherContextsTable_WritingYourOwn_FillingANewRow_AndACopyConstructor_AreNotNamed</p>
 
 <pre><code>A rule that fails the build for reads or own writes
 </code></pre>
@@ -732,7 +732,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Covers</h5>
 
-<p>P6</p>
+<p>P2</p>
 
 <pre><code>A planted copy constructor sets its own fields and a planted method fills in a row it just made
 </code></pre>
