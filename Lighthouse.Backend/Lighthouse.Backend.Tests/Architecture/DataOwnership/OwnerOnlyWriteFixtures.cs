@@ -137,7 +137,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             return type.Methods
                 .Where(method => method.HasBody)
                 .SelectMany(method => WritesInMethod(method, ownerByEntity, byName))
-                .Where(table => table != self && !IsOrDerivesFrom(type, table, byName));
+                .Where(table => table != self);
         }
 
         // A setter in a method that creates a row of that table fills in a new row, not a stored one. IL cannot tell the new object from another receiver of the same table, so this is a ceiling.
