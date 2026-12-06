@@ -8,6 +8,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
     {
         private static readonly string[] TeamWithoutThroughput = ["No Throughput"];
         private static readonly string[] TheNewlySyncedTeam = ["Beta"];
+        private static readonly string[] ContributingTeam = ["Contributing"];
 
         [Test]
         public void None_AnswersWhatAnItemWithoutRowsAnswers()
@@ -185,6 +186,65 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
                 Assert.That(latest.FeatureId, Is.EqualTo(subject.ItemId));
                 Assert.That(subject.WhenWorkBegins().Forecast!.GetProbability(85), Is.EqualTo(9));
             }
+        }
+
+        [Test]
+        public void LeafUnitsWithoutForecast_ARowNamingNoTeamOfTheItem_LeavesTheContributingTeamUnforecast()
+        {
+            var contributing = new Team { Id = 1, Name = "Contributing" };
+            var subject = AnItemWith([new WhenForecast([]) { TeamId = 999 }], []);
+
+            var units = new Feature([(contributing, 2, 2)]).FeatureWork;
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(subject.LeafUnitsWithoutForecast(units).Select(team => team.Name), Is.EqualTo(ContributingTeam));
+                Assert.That(subject.CanBeForecast(units), Is.False);
+            }
+        }
+
+        [Test]
+        public void LeafUnitsWithoutForecast_APairWithNoRemainingWorkAndNoRow_IsNotNamed()
+        {
+            var alpha = new Team { Id = 1, Name = "Alpha" };
+            var beta = new Team { Id = 2, Name = "Beta" };
+            var subject = AnItemWith([ForecastFor(beta, new Dictionary<int, int> { { 10, 10000 } })], []);
+
+            var units = new Feature([(alpha, 0, 5), (beta, 3, 5)]).FeatureWork;
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(subject.LeafUnitsWithoutForecast(units), Is.Empty);
+                Assert.That(subject.CanBeForecast(units), Is.True);
+            }
+        }
+
+        [Test]
+        public void ReplaceCompletion_CalledAgain_ReplacesTheRowsRatherThanAddingToThem()
+        {
+            var team = new Team { Id = 1, Name = "Team" };
+            var subject = AnItemWith([], []);
+            var units = new Feature([(team, 3, 3)]).FeatureWork;
+
+            subject.ReplaceCompletion([ForecastFor(team, [])]);
+            subject.ReplaceCompletion([ForecastFor(team, new Dictionary<int, int> { { 5, 100 } })]);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(subject.CanBeForecast(units), Is.True);
+                Assert.That(subject.CompletionRowOf(team.Id)!.TotalTrials, Is.EqualTo(100));
+            }
+        }
+
+        [Test]
+        public void ReplaceStarts_CalledAgain_ReplacesWhatWasThereRatherThanAddingToIt()
+        {
+            var subject = AnItemWith([], []);
+
+            subject.ReplaceStarts([new StartForecast(new Dictionary<int, int> { [4] = 10 }, null, DateTime.UtcNow)]);
+            subject.ReplaceStarts([new StartForecast(new Dictionary<int, int> { [9] = 10 }, null, DateTime.UtcNow)]);
+
+            Assert.That(subject.WhenWorkBegins().Forecast!.GetProbability(85), Is.EqualTo(9));
         }
 
         private static ItemForecast AnItemWith(List<WhenForecast> completion, List<StartForecast> starts)
