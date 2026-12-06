@@ -4001,6 +4001,14 @@ Extend
 The inbound list of outside types reaching Forecasting's Application and Contracts gains DeliveryForecastPublishingService and DeliveryMetricSnapshotRecordingHandler, the two Promises readers that ask the port. The rule is unchanged.
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest\.cs
+
+Extend
+
+```text
+WhatTheOtherContextsReach gains Forecasting:ForecastParts and Forecasting:IItemForecastReader, the two Forecasting contract types Promises now reaches; the failure message counts five Forecasting types. The list is still compared with the published set both ways.
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastRoundWritesThroughTheStoreRelationalTest\.cs
 
 #### Verification
@@ -4759,6 +4767,16 @@ Extend
 The one inline inbound list of the Forecasting rule; it gains the two Promises readers. No second list.
 ```
 
+WhatTheOtherContextsReach
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest\.cs\:19
+
+Extend
+
+```text
+The one inline list of what other contexts reach in FlowMetrics and Forecasting; it gains two entries. No second list.
+```
+
 ##### Impact
 
 forecast round write path
@@ -5469,6 +5487,16 @@ Changed
 
 ```text
 Two Promises types join the listed outside callers of Forecasting's published seam; no rule or pattern is loosened.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest\.cs\:19
+
+Changed
+
+```text
+Two entries added in sort order and the message wording updated; no rule loosened.
 ```
 
 ##### Agreement

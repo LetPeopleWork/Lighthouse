@@ -3726,6 +3726,13 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>The inbound list of outside types reaching Forecasting&#x27;s Application and Contracts gains DeliveryForecastPublishingService and DeliveryMetricSnapshotRecordingHandler, the two Promises readers that ask the port. The rule is unchanged.
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>WhatTheOtherContextsReach gains Forecasting:ForecastParts and Forecasting:IItemForecastReader, the two Forecasting contract types Promises now reaches; the failure message counts five Forecasting types. The list is still compared with the published set both ways.
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs</p>
 
 <h4>Verification</h4>
@@ -4408,6 +4415,15 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <pre><code>The one inline inbound list of the Forecasting rule; it gains the two Promises readers. No second list.
 </code></pre>
 
+<p>WhatTheOtherContextsReach</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest.cs:19</p>
+
+<p>Extend</p>
+
+<pre><code>The one inline list of what other contexts reach in FlowMetrics and Forecasting; it gains two entries. No second list.
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>forecast round write path</p>
@@ -5047,6 +5063,15 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <p>Changed</p>
 
 <pre><code>Two Promises types join the listed outside callers of Forecasting&#x27;s published seam; no rule or pattern is loosened.
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FlowMetricsAndForecastingPublishTheirContractsArchUnitTest.cs:19</p>
+
+<p>Changed</p>
+
+<pre><code>Two entries added in sort order and the message wording updated; no rule loosened.
 </code></pre>
 
 <h5>Agreement</h5>
