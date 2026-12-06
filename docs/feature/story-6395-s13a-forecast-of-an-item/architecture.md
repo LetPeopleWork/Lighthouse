@@ -3985,6 +3985,22 @@ Extend
 Forecast-less delivery reads (GetByPortfolioWithoutForecasts, GetRecordableByPortfolioWithoutForecasts); temporary, S5 removes the including reads
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsMembership\.cs
+
+Extend
+
+```text
+The published-set list of Forecasting gains Seed entries ForecastParts and IItemForecastReader, because Promises' two readers now ask the forecast reader port in Forecasting's Contracts. The list is compared both ways with the measured closure; the rule is unchanged.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModuleBoundariesArchUnitTest\.cs
+
+Extend
+
+```text
+The inbound list of outside types reaching Forecasting's Application and Contracts gains DeliveryForecastPublishingService and DeliveryMetricSnapshotRecordingHandler, the two Promises readers that ask the port. The rule is unchanged.
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastRoundWritesThroughTheStoreRelationalTest\.cs
 
 #### Verification
@@ -4723,6 +4739,26 @@ Extend
 Same owner, edited in place or split out: Forecast-less delivery reads (GetByPortfolioWithoutForecasts, GetRecordableByPortfolioWithoutForecasts); temporary, S5 removes the including reads
 ```
 
+Entries
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsMembership\.cs\:44
+
+Extend
+
+```text
+The one inline published-set list; it gains two Seed entries for the Forecasting reader port. No second list.
+```
+
+OtherOutsideTypesReachingTheApplication
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModuleBoundariesArchUnitTest\.cs\:109
+
+Extend
+
+```text
+The one inline inbound list of the Forecasting rule; it gains the two Promises readers. No second list.
+```
+
 ##### Impact
 
 forecast round write path
@@ -5413,6 +5449,26 @@ Changed
 
 ```text
 Forecast-less delivery reads (GetByPortfolioWithoutForecasts, GetRecordableByPortfolioWithoutForecasts); temporary, S5 removes the including reads
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsMembership\.cs\:56
+
+Changed
+
+```text
+Two Seed entries added for the new Promises-to-Forecasting contract edge; the both-ways comparison against the compiled closure stays strict.
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModuleBoundariesArchUnitTest\.cs\:109
+
+Changed
+
+```text
+Two Promises types join the listed outside callers of Forecasting's published seam; no rule or pattern is loosened.
 ```
 
 ##### Agreement

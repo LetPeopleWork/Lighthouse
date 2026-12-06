@@ -356,7 +356,7 @@
 "C": 1,
 "D": 11,
 "E": 6,
-"F": 415,
+"F": 421,
 "K": 4,
 "L": 4,
 "P": 3,
@@ -2698,6 +2698,18 @@
 "kind": "slice target",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IDeliveryRepository.cs:1",
 "reason": "F412"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:56",
+"reason": "F420"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs:109",
+"reason": "F421"
 }
 ],
 "reuse": [
@@ -3102,6 +3114,18 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IDeliveryRepository.cs:1",
 "reason": "F415",
 "symbol": "IDeliveryRepository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:44",
+"reason": "F418",
+"symbol": "Entries"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs:109",
+"reason": "F419",
+"symbol": "OtherOutsideTypesReachingTheApplication"
 }
 ]
 },
@@ -3445,6 +3469,16 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Services/Interfaces/Repositories/IDeliveryRepository.cs",
 "reason": "F412"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs",
+"reason": "F416"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs",
+"reason": "F417"
 }
 ],
 "verification": [
@@ -5033,7 +5067,13 @@
 "F413": "Same owner, edited in place or split out: Wiring only: composes or seeds the forecast store; assertions unchanged",
 "F414": "Same owner, edited in place or split out: The round reads Features without forecasts, so the dependency path takes the forecasts explicitly",
 "F415": "Same owner, edited in place or split out: Forecast-less delivery reads (GetByPortfolioWithoutForecasts, GetRecordableByPortfolioWithoutForecasts); temporary, S5 removes the including reads",
+"F416": "The published-set list of Forecasting gains Seed entries ForecastParts and IItemForecastReader, because Promises' two readers now ask the forecast reader port in Forecasting's Contracts. The list is compared both ways with the measured closure; the rule is unchanged.",
+"F417": "The inbound list of outside types reaching Forecasting's Application and Contracts gains DeliveryForecastPublishingService and DeliveryMetricSnapshotRecordingHandler, the two Promises readers that ask the port. The rule is unchanged.",
+"F418": "The one inline published-set list; it gains two Seed entries for the Forecasting reader port. No second list.",
+"F419": "The one inline inbound list of the Forecasting rule; it gains the two Promises readers. No second list.",
 "F42": "Forecast round saves for an item the refresh removed",
+"F420": "Two Seed entries added for the new Promises-to-Forecasting contract edge; the both-ways comparison against the compiled closure stays strict.",
+"F421": "Two Promises types join the listed outside callers of Forecasting's published seam; no rule or pattern is loosened.",
 "F44": "ForecastsOf(ids, parts) as seen by a caller: per id, the completion rows, start rows and histograms for the chosen part",
 "F45": "How the rows were fetched (query count, split query), and rows of parts the choice does not load.",
 "F46": "Two ItemForecasts are equal when, for the item and every leaf unit id, Completion, start rows, WhenWorkBegins and LikelihoodFor give the same values; identity of row objects is not compared.",
