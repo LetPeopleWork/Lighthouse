@@ -349,6 +349,287 @@
 "stimulus": "F332",
 "user_result": "F334"
 }
+],
+"S5": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F439",
+"test": "AnItem_NamesNoForecastType",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ItemsHoldNoForecastArchUnitTest.cs"
+},
+"expected": "F437",
+"stimulus": "F436",
+"user_result": "F438"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F443",
+"test": "AForecastRow_HoldsNoNavigationToItsItemOrItsTeam",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ItemsHoldNoForecastArchUnitTest.cs"
+},
+"expected": "F441",
+"stimulus": "F440",
+"user_result": "F442"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F447",
+"test": "AMadeUpItemNamingAForecastType_FailsAndIsNamedWithTheTypeItNames",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ItemsHoldNoForecastArchUnitTest.cs"
+},
+"expected": "F445",
+"stimulus": "F444",
+"user_result": "F446"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F451",
+"test": "TheForecastRows_AreReadOnlyByTheTypesOnTheList",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastRowsAreReadThroughTheForecastStoreArchUnitTest.cs"
+},
+"expected": "F449",
+"stimulus": "F448",
+"user_result": "F450"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F455",
+"test": "ReadersAskForTheForecastOfAnItemArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReadersAskForTheForecastOfAnItemArchUnitTest.cs"
+},
+"expected": "F453",
+"stimulus": "F452",
+"user_result": "F454"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F459",
+"test": "Loading_a_Feature_to_refresh_it_reads_none_of_its_forecast_rows",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ForecastRowsAreNotLoadedUnlessAskedRelationalTest.cs"
+},
+"expected": "F457",
+"stimulus": "F456",
+"user_result": "F458"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F463",
+"test": "Loading_a_Portfolio_by_its_id_reads_none_of_the_forecast_rows_of_its_Features",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ForecastRowsAreNotLoadedUnlessAskedRelationalTest.cs"
+},
+"expected": "F461",
+"stimulus": "F460",
+"user_result": "F462"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F467",
+"test": "Asking_Forecasting_for_the_forecast_of_a_Feature_reads_its_forecast_rows",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ForecastRowsAreNotLoadedUnlessAskedRelationalTest.cs"
+},
+"expected": "F465",
+"stimulus": "F464",
+"user_result": "F466"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F471",
+"test": "NoPendingModelChangesTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests"
+},
+"expected": "F469",
+"stimulus": "F468",
+"user_result": "F470"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "crafter and host, design kpi13-measurements procedure",
+"reason": "F475"
+},
+"expected": "F473",
+"stimulus": "F472",
+"user_result": "F474"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F66"
+],
+"still_passes_if": "F479",
+"test": "Removing_a_Feature_whose_forecast_was_replaced_meanwhile_saves_and_leaves_none_of_its_forecast_rows",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ForecastRowsAreNotLoadedUnlessAskedRelationalTest.cs"
+},
+"expected": "F477",
+"stimulus": "F476",
+"user_result": "F478"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F67"
+],
+"still_passes_if": "F483",
+"test": "Removing_a_Feature_removes_its_forecast_and_histogram_rows",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ForecastRowsAreNotLoadedUnlessAskedRelationalTest.cs"
+},
+"expected": "F481",
+"stimulus": "F480",
+"user_result": "F482"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"L2/F56"
+],
+"still_passes_if": "F487",
+"test": "Replacing_a_forecast_through_the_store_stores_exactly_the_rows_of_the_last_replace",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ForecastRowsAreNotLoadedUnlessAskedRelationalTest.cs"
+},
+"expected": "F485",
+"stimulus": "F484",
+"user_result": "F486"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F491",
+"test": "ItemForecastTest.Replace_CalledAgain_ReplacesTheRowsAndPointsThemAtTheItem",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ItemForecastTest.cs"
+},
+"expected": "F489",
+"stimulus": "F488",
+"user_result": "F490"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F61",
+"L3/F62"
+],
+"still_passes_if": "F495",
+"test": "ItemForecastTest.None_AnswersWhatAnItemWithoutRowsAnswers",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ItemForecastTest.cs"
+},
+"expected": "F493",
+"stimulus": "F492",
+"user_result": "F494"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F61",
+"L3/F62"
+],
+"still_passes_if": "F499",
+"test": "ItemForecastReaderRelationalTest.Answer_an_item_with_nothing_stored_and_an_unknown_item_with_an_empty_forecast",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs"
+},
+"expected": "F497",
+"stimulus": "F496",
+"user_result": "F498"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F61",
+"L3/F62",
+"L3/F63"
+],
+"still_passes_if": "F503",
+"test": "A_Feature_whose_forecast_was_replaced_by_no_rows_is_answered_as_having_no_forecast",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ForecastRowsAreNotLoadedUnlessAskedRelationalTest.cs"
+},
+"expected": "F501",
+"stimulus": "F500",
+"user_result": "F502"
+}
 ]
 },
 "counters": {
@@ -356,7 +637,7 @@
 "C": 1,
 "D": 12,
 "E": 6,
-"F": 435,
+"F": 503,
 "K": 4,
 "L": 4,
 "P": 3,
@@ -5632,14 +5913,82 @@
 "F433": "The rule's front-door pattern changes to leave out the published Forecasting types; the list and its comparison are unchanged; the fixture proves an unpublished Contracts type is still counted.",
 "F434": "Adds one helper; existing callers of WithoutTheEvents keep their behaviour.",
 "F435": "S5 moves this caller from the forecast-less or including delivery read to the one remaining read of its shape (Archive and the free-tier count in the controller; GetRecordableByPortfolio in the updater), so no route reads forecast rows twice",
+"F436": "Check the built backend for any item that names a forecast type",
+"F437": "No item names a completion row, a start row, a histogram row or the forecast of an item; the list of exceptions is empty and compared both ways",
+"F438": "The forecast of an item is kept apart from the item, so loading or saving an item never drags its forecast along",
+"F439": "An item that names a forecast type only through a type outside the forecast family, such as a new forecast class that does not derive from the forecast base",
 "F44": "ForecastsOf(ids, parts) as seen by a caller: per id, the completion rows, start rows and histograms for the chosen part",
+"F440": "Check the built backend for any forecast row member that navigates to its item or its team",
+"F441": "No completion, start or histogram row holds a navigation to the item or the team; they keep only the keys; the list is empty and compared both ways",
+"F442": "A forecast row is stored with the keys of its item and team only",
+"F443": "A row that navigates to its item through an interface or base type other than the item or the team",
+"F444": "Run both rules over made-up items and rows, with empty lists and with lists naming a gone offender",
+"F445": "Each made-up offender is named with the forecast type or member it holds; an item or row holding only keys is not named; a listed entry that no longer offends fails until it is deleted; lists written exactly as found pass",
+"F446": "A new item that holds a forecast, or a row that navigates back, is caught and named",
+"F447": "A rule that names the offending item but not the forecast type it names",
+"F448": "Check the built backend for the types that include or ask for the forecast rows",
+"F449": "Only the item forecast store reads the forecast rows; the list holds exactly the store, compared both ways",
 "F45": "How the rows were fetched (query count, split query), and rows of parts the choice does not load.",
+"F450": "The forecast rows are read in one place",
+"F451": "Nothing near: a list left with a repository on it after the includes are gone fails as stale, so it passes only when shrunk",
+"F452": "Check the built backend for readers that use the forecast members of an item",
+"F453": "No reader uses them; the list is empty, compared both ways",
+"F454": "Every reader asks Forecasting for the forecast of an item",
+"F455": "A reader that reaches the forecast rows through the context set rather than the item, which the forecast-store rule catches instead",
+"F456": "On a relational database holding two forecast Features, load one Feature by its reference id as the refresh does",
+"F457": "The Feature is loaded and none of its completion, start or histogram rows are read",
+"F458": "Refreshing a Feature does not read its forecast",
+"F459": "A load that reads no forecast row only because the Feature has none; the seed gives each Feature completion, start and histogram rows",
 "F46": "Two ItemForecasts are equal when, for the item and every leaf unit id, Completion, start rows, WhenWorkBegins and LikelihoodFor give the same values; identity of row objects is not compared.",
+"F460": "On the same database, load the Portfolio of both Features by its id",
+"F461": "The Portfolio is loaded and no forecast row of its Features is read",
+"F462": "Loading a Portfolio does not read the forecasts of its Features",
+"F463": "A Portfolio load that reads the forecast rows later through a lazy read after the measured step",
+"F464": "Ask Forecasting's reader for the completion and start forecast of one Feature",
+"F465": "Its one completion row and one start row are read once each",
+"F466": "Only a reader that asks Forecasting loads the forecast rows",
+"F467": "A reader that reads the right number of rows but of another Feature",
+"F468": "Compare the model with the migrations of both database providers",
+"F469": "No pending model change, or one empty expand-only migration",
 "F47": "For every ForecastParts choice and every seeded set of items, ForecastsOf returns for each id exactly the rows the old include for that shape returned",
+"F470": "The stored data and its keys and cascades are unchanged",
+"F471": "A changed delete behaviour hidden in an empty migration; the relational cascade rows observe it",
+"F472": "Measure the forecast rows read by the refresh and Portfolio loads on a copy of the restored development database",
+"F473": "The after-numbers are recorded beside the before-numbers",
+"F474": "The maintainer sees how many fewer forecast rows a refresh reads",
+"F475": "A measurement on a restored database, not a test of the build; the design gives it to the crafter and the host",
+"F476": "Load a Feature for a refresh, let a forecast round replace its forecast through the store meanwhile, then remove the Feature and save",
+"F477": "The save raises no concurrency failure; none of the Feature's completion, start or histogram rows remain; the other Feature keeps its histogram rows",
+"F478": "A refresh that removes a Feature does not fail when a forecast ran at the same time",
+"F479": "A save that succeeds by leaving the new forecast rows orphaned; the remaining-row counts catch it",
 "F48": "item count 0..5, each with 0..3 completion rows, 0..3 start rows (null and non-null TeamId), 0..3 histogram rows",
+"F480": "Remove a Feature that has forecast rows and save",
+"F481": "Its completion, start and histogram rows are removed by the database; the other Feature's histogram rows stay",
+"F482": "Removing a Feature leaves no forecast of it behind",
+"F483": "A cascade that removes the completion and start rows but leaves their histograms; the histogram count catches it",
+"F484": "Replace a Feature's forecast through the store twice: no rows then no rows, four rows twice, four rows then two, two rows then none; then read the stored rows back",
+"F485": "Exactly the completion and start rows and histograms of the last replace are stored, none of the earlier ones kept and none lost, also when the lists are empty or shorter",
+"F486": "A new forecast replaces the old one in full and is stored as it was computed",
+"F487": "A store that keeps old rows whose histogram matches a new row exactly; the cases use different histograms per replace",
+"F488": "Replace the completion rows of a forecast twice in memory, then the start rows",
+"F489": "The forecast answers from the last rows only, and the rows point at the item",
 "F49": "item with no rows",
+"F490": "A forecast round's new rows replace the old ones",
+"F491": "A replace that appends rows with no trials; the stored round-trip row above catches it",
+"F492": "Ask a forecast with no rows for its completion, its start and a team's forecasts",
+"F493": "No completion trials, an unknown start, no completion or start forecast for the team",
+"F494": "An item never forecast shows no forecast",
+"F495": "An empty forecast that answers a likelihood above 0; the S5 port row below asserts the likelihood",
+"F496": "Ask Forecasting's reader, with every choice of parts, for an item with nothing stored and an unknown item",
+"F497": "Both are answered, each as an item with no forecast",
+"F498": "An item with no stored forecast shows no forecast on every screen",
+"F499": "A reader that answers both like the empty forecast but that empty forecast itself answering wrongly; the domain row above pins it",
 "F5": "Loading a Feature on the refresh path and loading a Portfolio read no forecast rows; only a reader that asks the forecast reader port loads them.",
 "F50": "start row with null TeamId",
+"F500": "Replace a Feature's forecast through the store with no rows, then ask Forecasting's reader for it",
+"F501": "No completion trials, an unknown start, and a likelihood of 0 for day 30",
+"F502": "A Feature whose forecast was cleared shows no date and a 0 percent likelihood",
+"F503": "A likelihood of 0 only for day 30 while other days answer above 0; with no rows no day has trials",
 "F51": "drop items then rows; seeded manual halving",
 "F52": "Rows read by the retained old include query on the same context",
 "F53": "A choice that drops a start row or histogram, or loads start rows the old shape did not",

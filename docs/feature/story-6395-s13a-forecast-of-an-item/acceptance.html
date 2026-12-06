@@ -737,6 +737,473 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S5</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Check the built backend for any item that names a forecast type
+</code></pre>
+
+<pre><code>No item names a completion row, a start row, a histogram row or the forecast of an item; the list of exceptions is empty and compared both ways
+</code></pre>
+
+<pre><code>The forecast of an item is kept apart from the item, so loading or saving an item never drags its forecast along
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ItemsHoldNoForecastArchUnitTest.cs</p>
+
+<p>AnItem_NamesNoForecastType</p>
+
+<pre><code>An item that names a forecast type only through a type outside the forecast family, such as a new forecast class that does not derive from the forecast base
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Check the built backend for any forecast row member that navigates to its item or its team
+</code></pre>
+
+<pre><code>No completion, start or histogram row holds a navigation to the item or the team; they keep only the keys; the list is empty and compared both ways
+</code></pre>
+
+<pre><code>A forecast row is stored with the keys of its item and team only
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ItemsHoldNoForecastArchUnitTest.cs</p>
+
+<p>AForecastRow_HoldsNoNavigationToItsItemOrItsTeam</p>
+
+<pre><code>A row that navigates to its item through an interface or base type other than the item or the team
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Run both rules over made-up items and rows, with empty lists and with lists naming a gone offender
+</code></pre>
+
+<pre><code>Each made-up offender is named with the forecast type or member it holds; an item or row holding only keys is not named; a listed entry that no longer offends fails until it is deleted; lists written exactly as found pass
+</code></pre>
+
+<pre><code>A new item that holds a forecast, or a row that navigates back, is caught and named
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ItemsHoldNoForecastArchUnitTest.cs</p>
+
+<p>AMadeUpItemNamingAForecastType_FailsAndIsNamedWithTheTypeItNames</p>
+
+<pre><code>A rule that names the offending item but not the forecast type it names
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Check the built backend for the types that include or ask for the forecast rows
+</code></pre>
+
+<pre><code>Only the item forecast store reads the forecast rows; the list holds exactly the store, compared both ways
+</code></pre>
+
+<pre><code>The forecast rows are read in one place
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastRowsAreReadThroughTheForecastStoreArchUnitTest.cs</p>
+
+<p>TheForecastRows_AreReadOnlyByTheTypesOnTheList</p>
+
+<pre><code>Nothing near: a list left with a repository on it after the includes are gone fails as stale, so it passes only when shrunk
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Check the built backend for readers that use the forecast members of an item
+</code></pre>
+
+<pre><code>No reader uses them; the list is empty, compared both ways
+</code></pre>
+
+<pre><code>Every reader asks Forecasting for the forecast of an item
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReadersAskForTheForecastOfAnItemArchUnitTest.cs</p>
+
+<p>ReadersAskForTheForecastOfAnItemArchUnitTest</p>
+
+<pre><code>A reader that reaches the forecast rows through the context set rather than the item, which the forecast-store rule catches instead
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>On a relational database holding two forecast Features, load one Feature by its reference id as the refresh does
+</code></pre>
+
+<pre><code>The Feature is loaded and none of its completion, start or histogram rows are read
+</code></pre>
+
+<pre><code>Refreshing a Feature does not read its forecast
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ForecastRowsAreNotLoadedUnlessAskedRelationalTest.cs</p>
+
+<p>Loading_a_Feature_to_refresh_it_reads_none_of_its_forecast_rows</p>
+
+<pre><code>A load that reads no forecast row only because the Feature has none; the seed gives each Feature completion, start and histogram rows
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>On the same database, load the Portfolio of both Features by its id
+</code></pre>
+
+<pre><code>The Portfolio is loaded and no forecast row of its Features is read
+</code></pre>
+
+<pre><code>Loading a Portfolio does not read the forecasts of its Features
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ForecastRowsAreNotLoadedUnlessAskedRelationalTest.cs</p>
+
+<p>Loading_a_Portfolio_by_its_id_reads_none_of_the_forecast_rows_of_its_Features</p>
+
+<pre><code>A Portfolio load that reads the forecast rows later through a lazy read after the measured step
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Ask Forecasting&#x27;s reader for the completion and start forecast of one Feature
+</code></pre>
+
+<pre><code>Its one completion row and one start row are read once each
+</code></pre>
+
+<pre><code>Only a reader that asks Forecasting loads the forecast rows
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ForecastRowsAreNotLoadedUnlessAskedRelationalTest.cs</p>
+
+<p>Asking_Forecasting_for_the_forecast_of_a_Feature_reads_its_forecast_rows</p>
+
+<pre><code>A reader that reads the right number of rows but of another Feature
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Compare the model with the migrations of both database providers
+</code></pre>
+
+<pre><code>No pending model change, or one empty expand-only migration
+</code></pre>
+
+<pre><code>The stored data and its keys and cascades are unchanged
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests</p>
+
+<p>NoPendingModelChangesTest</p>
+
+<pre><code>A changed delete behaviour hidden in an empty migration; the relational cascade rows observe it
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Measure the forecast rows read by the refresh and Portfolio loads on a copy of the restored development database
+</code></pre>
+
+<pre><code>The after-numbers are recorded beside the before-numbers
+</code></pre>
+
+<pre><code>The maintainer sees how many fewer forecast rows a refresh reads
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>A measurement on a restored database, not a test of the build; the design gives it to the crafter and the host
+</code></pre>
+
+<p>crafter and host, design kpi13-measurements procedure</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<pre><code>Load a Feature for a refresh, let a forecast round replace its forecast through the store meanwhile, then remove the Feature and save
+</code></pre>
+
+<pre><code>The save raises no concurrency failure; none of the Feature&#x27;s completion, start or histogram rows remain; the other Feature keeps its histogram rows
+</code></pre>
+
+<pre><code>A refresh that removes a Feature does not fail when a forecast ran at the same time
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ForecastRowsAreNotLoadedUnlessAskedRelationalTest.cs</p>
+
+<p>Removing_a_Feature_whose_forecast_was_replaced_meanwhile_saves_and_leaves_none_of_its_forecast_rows</p>
+
+<pre><code>A save that succeeds by leaving the new forecast rows orphaned; the remaining-row counts catch it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Remove a Feature that has forecast rows and save
+</code></pre>
+
+<pre><code>Its completion, start and histogram rows are removed by the database; the other Feature&#x27;s histogram rows stay
+</code></pre>
+
+<pre><code>Removing a Feature leaves no forecast of it behind
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ForecastRowsAreNotLoadedUnlessAskedRelationalTest.cs</p>
+
+<p>Removing_a_Feature_removes_its_forecast_and_histogram_rows</p>
+
+<pre><code>A cascade that removes the completion and start rows but leaves their histograms; the histogram count catches it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Replace a Feature&#x27;s forecast through the store twice: no rows then no rows, four rows twice, four rows then two, two rows then none; then read the stored rows back
+</code></pre>
+
+<pre><code>Exactly the completion and start rows and histograms of the last replace are stored, none of the earlier ones kept and none lost, also when the lists are empty or shorter
+</code></pre>
+
+<pre><code>A new forecast replaces the old one in full and is stored as it was computed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ForecastRowsAreNotLoadedUnlessAskedRelationalTest.cs</p>
+
+<p>Replacing_a_forecast_through_the_store_stores_exactly_the_rows_of_the_last_replace</p>
+
+<pre><code>A store that keeps old rows whose histogram matches a new row exactly; the cases use different histograms per replace
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Replace the completion rows of a forecast twice in memory, then the start rows
+</code></pre>
+
+<pre><code>The forecast answers from the last rows only, and the rows point at the item
+</code></pre>
+
+<pre><code>A forecast round&#x27;s new rows replace the old ones
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ItemForecastTest.cs</p>
+
+<p>ItemForecastTest.Replace_CalledAgain_ReplacesTheRowsAndPointsThemAtTheItem</p>
+
+<pre><code>A replace that appends rows with no trials; the stored round-trip row above catches it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Ask a forecast with no rows for its completion, its start and a team&#x27;s forecasts
+</code></pre>
+
+<pre><code>No completion trials, an unknown start, no completion or start forecast for the team
+</code></pre>
+
+<pre><code>An item never forecast shows no forecast
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/ItemForecastTest.cs</p>
+
+<p>ItemForecastTest.None_AnswersWhatAnItemWithoutRowsAnswers</p>
+
+<pre><code>An empty forecast that answers a likelihood above 0; the S5 port row below asserts the likelihood
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Ask Forecasting&#x27;s reader, with every choice of parts, for an item with nothing stored and an unknown item
+</code></pre>
+
+<pre><code>Both are answered, each as an item with no forecast
+</code></pre>
+
+<pre><code>An item with no stored forecast shows no forecast on every screen
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ItemForecastReaderRelationalTest.cs</p>
+
+<p>ItemForecastReaderRelationalTest.Answer_an_item_with_nothing_stored_and_an_unknown_item_with_an_empty_forecast</p>
+
+<pre><code>A reader that answers both like the empty forecast but that empty forecast itself answering wrongly; the domain row above pins it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Replace a Feature&#x27;s forecast through the store with no rows, then ask Forecasting&#x27;s reader for it
+</code></pre>
+
+<pre><code>No completion trials, an unknown start, and a likelihood of 0 for day 30
+</code></pre>
+
+<pre><code>A Feature whose forecast was cleared shows no date and a 0 percent likelihood
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Adapters/Persistence/ForecastRowsAreNotLoadedUnlessAskedRelationalTest.cs</p>
+
+<p>A_Feature_whose_forecast_was_replaced_by_no_rows_is_answered_as_having_no_forecast</p>
+
+<pre><code>A likelihood of 0 only for day 30 while other days answer above 0; with no rows no day has trials
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
