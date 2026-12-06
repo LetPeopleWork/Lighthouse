@@ -1485,23 +1485,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 
 <h5>Reuse</h5>
 
-<p>MembersReferencingIn</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs:74</p>
-
-<p>Reuse</p>
-
-<pre><code>Finds member references (DbSet mutators, ExecuteUpdate, setters) per type with lambdas and state machines attributed to the writer.
-</code></pre>
-
-<p>WritesIntoAnotherContextsTable</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WritesIntoAnotherContextsTable.cs:1</p>
-
-<p>CreateNew</p>
-
-<pre><code>No list of cross-context table writers exists; per-table single-writer rules cover single tables only.
-</code></pre>
+<p>None.</p>
 
 <h5>Impact</h5>
 
@@ -1523,6 +1507,11 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <p>prefactoring</p>
 
 <pre><code>Per touched file: WritesIntoAnotherContextsTable.cs is new (not-applicable); no existing file is touched.
+</code></pre>
+
+<p>reuse</p>
+
+<pre><code>The one S3 target, WritesIntoAnotherContextsTable.cs, is a new list file declared once as a Create target. Nothing existing could hold the list: per-table single-writer rules cover single tables only. The IlDependencies reuse row names a code owner that S3 reads, not a target.
 </code></pre>
 
 <h5>Boundaries</h5>

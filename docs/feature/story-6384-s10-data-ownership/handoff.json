@@ -385,7 +385,7 @@
 "C": 2,
 "D": 16,
 "E": 6,
-"F": 370,
+"F": 371,
 "K": 17,
 "L": 3,
 "P": 6,
@@ -1110,20 +1110,10 @@
 {
 "analysis": "prefactoring",
 "reason": "F194"
-}
-],
-"reuse": [
-{
-"decision": "Reuse",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs:74",
-"reason": "F192",
-"symbol": "MembersReferencingIn"
 },
 {
-"decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WritesIntoAnotherContextsTable.cs:1",
-"reason": "F193",
-"symbol": "WritesIntoAnotherContextsTable"
+"analysis": "reuse",
+"reason": "F371"
 }
 ]
 },
@@ -1714,8 +1704,6 @@
 "F19": "Rigor per slice (maintainer, 2026-12-05): thorough for S10-1 and S10-5, standard for S10-2, S10-3, S10-4. AFK chain S13 A, S10 A, S13 B, S10 B. No review window: behaviour-free.",
 "F190": "Pass with today code and the three lists. Cross-context list at HEAD (grep-measured, the RED run gives the exact list): FeatureRankingService -> Features; TeamRepository -> FeatureWork; DemoBlockedHistoryBackfillHandler -> WorkItemBlockedTransitions and -> FeatureBlockedTransitions; WorkItemService -> Teams and -> Portfolios (FetchFingerprint); ForecastInputFingerprintStore -> Portfolios: 7 entries. Platform list includes SecretCustodyService -> OAuthCredentials and -> WorkTrackingSystemConnectionOption, DemoDataService per table, Platform seeders; not-yet-in-module list includes writing API controllers, OrphanedFeatureCleanupService and the Services seeders; their counts are not measured until RED. Fixture rows: a planted writer of another context table is named with writer type and table; a planted stale entry is named. The test summary states the ceiling.",
 "F191": "Before craft the lists are absent, so the RED run names every current offender; removing one list entry names that writer and table; a planted fixture that adds or ExecuteUpdates another context table is named; a listed entry whose write is gone is named as stale.",
-"F192": "Finds member references (DbSet mutators, ExecuteUpdate, setters) per type with lambdas and state machines attributed to the writer.",
-"F193": "No list of cross-context table writers exists; per-table single-writer rules cover single tables only.",
 "F194": "Per touched file: WritesIntoAnotherContextsTable.cs is new (not-applicable); no existing file is touched.",
 "F195": "The inline baseline of Type.Navigation offenders, filled from the RED run output.",
 "F196": "Run NoNavigationIntoAnotherContextsEntityArchUnitTest: walk every navigation and skip navigation of the LighthouseAppContext EF model (no connection) plus a reflection pass over unmapped public properties of entity types, owners from TableOwnership, compared both ways with the baseline it reaches by type name; plus a planted fixture model in Modules.DataOwnershipFixtures.",
@@ -1903,6 +1891,7 @@
 "F369": "No false alarm for code that writes nothing stored",
 "F37": "Paradigm object_oriented, settled by CLAUDE.md and the touched code (EF entities, NUnit fixtures). Rules (b) and (c) and the catalogue are test-side architecture code: they read compiled IL (Mono.Cecil through IlDependencies) and the EF model, start no host and change no production behaviour.",
 "F370": "A rule that names constructors and new rows",
+"F371": "The one S3 target, WritesIntoAnotherContextsTable.cs, is a new list file declared once as a Create target. Nothing existing could hold the list: per-table single-writer rules cover single tables only. The IlDependencies reuse row names a code owner that S3 reads, not a target.",
 "F38": "Logical ownership only (D-6264-13): database FKs, cascades, joins and the single store stay; no physical separation, no schema change, no migration, no API or DTO change, no new domain event.",
 "F39": "Owner vocabulary: the ADR-270 contexts (Organisation set-up, Tracker integration, Work Items, Forecasting, Promises, Flow metrics, Access, Licensing, Refinement, Reports) plus the Platform lane, which owns only UsageDataConsents. Owners follow the S08 aggregates (Q4, Q5, Q8, Q11) as tabled in feature-delta.md section Ownership table. Every mapped entity type, including the 8 entity tables without a DbSet and the 2 join tables, has exactly one owner.",
 "F4": "The CI build fails, naming the writer, when code in one context writes a table owned by another context. Today's cross-context writers, the Platform-by-design writers and the writers not yet in a module are listed by name in inline lists that are compared both ways and only ever shrink.",
