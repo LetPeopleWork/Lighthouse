@@ -1198,6 +1198,13 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>One pointer line to the section 8 table as the per-table form of its Owns column.
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnershipEntry.cs</p>
+
+<p>Create</p>
+
+<pre><code>Record for one catalogue entry (entity, owning context, aggregate), split from TableOwnership.cs by the one-type-per-file rule.
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs</p>
 
 <h4>Verification</h4>
@@ -1291,6 +1298,15 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <pre><code>Maintainer decision: a new ADR for the ownership rules, not folded into ADR-291 or ADR-270.
 </code></pre>
 
+<p>TableOwnershipEntry</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnershipEntry.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>Part of the new catalogue; no existing type describes one table-to-owner entry.
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>test-catalogue</p>
@@ -1336,6 +1352,15 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests
 <p>Changed</p>
 
 <pre><code>New ADR.
+</code></pre>
+
+<p>test-catalogue</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnershipEntry.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>New file, read only by TableOwnership and the ownership rules.
 </code></pre>
 
 <h5>Agreement</h5>

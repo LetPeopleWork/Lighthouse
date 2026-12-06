@@ -1203,6 +1203,14 @@ Extend
 One pointer line to the section 8 table as the per-table form of its Owns column.
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/TableOwnershipEntry\.cs
+
+Create
+
+```text
+Record for one catalogue entry (entity, owning context, aggregate), split from TableOwnership.cs by the one-type-per-file rule.
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/EveryTableHasOneOwnerArchUnitTest\.cs
 
 #### Verification
@@ -1305,6 +1313,16 @@ CreateNew
 Maintainer decision: a new ADR for the ownership rules, not folded into ADR-291 or ADR-270.
 ```
 
+TableOwnershipEntry
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/TableOwnershipEntry\.cs\:1
+
+CreateNew
+
+```text
+Part of the new catalogue; no existing type describes one table-to-owner entry.
+```
+
 ##### Impact
 
 test\-catalogue
@@ -1355,6 +1373,16 @@ Changed
 
 ```text
 New ADR.
+```
+
+test\-catalogue
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/TableOwnershipEntry\.cs\:1
+
+Changed
+
+```text
+New file, read only by TableOwnership and the ownership rules.
 ```
 
 ##### Agreement

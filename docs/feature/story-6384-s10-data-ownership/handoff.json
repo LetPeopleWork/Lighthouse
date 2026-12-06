@@ -230,7 +230,7 @@
 "C": 2,
 "D": 16,
 "E": 6,
-"F": 332,
+"F": 335,
 "K": 17,
 "L": 3,
 "P": 6,
@@ -839,6 +839,12 @@
 "kind": "document",
 "locator": "docs/product/architecture/adr-292-every-table-has-one-owning-context-and-only-that-context-writes-or-navigates-into-it.md:1",
 "reason": "F186"
+},
+{
+"decision": "Changed",
+"kind": "test-catalogue",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnershipEntry.cs:1",
+"reason": "F335"
 }
 ],
 "not_applicable": [
@@ -877,6 +883,12 @@
 "locator": "docs/product/architecture/adr-292-every-table-has-one-owning-context-and-only-that-context-writes-or-navigates-into-it.md:1",
 "reason": "F182",
 "symbol": "Ownership"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnershipEntry.cs:1",
+"reason": "F334",
+"symbol": "TableOwnershipEntry"
 }
 ]
 },
@@ -908,6 +920,11 @@
 "change": "Extend",
 "path": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
 "reason": "F174"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnershipEntry.cs",
+"reason": "F333"
 }
 ],
 "verification": [
@@ -1689,6 +1706,9 @@
 "F327": "The real namespace is read correctly",
 "F328": "A namespace read from the wrong property, so real entities are never compared",
 "F33": "The maintainer sees the cross-context navigation rule fail naming Type.Navigation when a planted fixture declares a navigation into another context's entity, and pass with today's offenders listed inline both ways. The list is re-measured after S13 feature A, so the forecast navigations and forecast-row Team navigations it removed are not in it.",
+"F333": "Record for one catalogue entry (entity, owning context, aggregate), split from TableOwnership.cs by the one-type-per-file rule.",
+"F334": "Part of the new catalogue; no existing type describes one table-to-owner entry.",
+"F335": "New file, read only by TableOwnership and the ownership rules.",
 "F34": "A new navigation across contexts fails the build.",
 "F35": "The maintainer sees Team.WorkItems gone from the model (and DefaultSizeGuess.Portfolio too if nothing relies on it for insert-time fix-up), their entries gone from the cross-context navigation baseline, and a characterisation test, written before the edit, proving the team update logs the same item count as before. No schema change on either provider.",
 "F36": "The unit-to-item navigation is gone and the navigation baseline has shrunk.",
