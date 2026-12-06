@@ -1,4 +1,3 @@
-using Lighthouse.Backend.Tests.TestDoubles;
 using System.Data.Common;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
@@ -73,6 +72,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
 
         private int deliveryId;
 
+        private readonly Dictionary<int, (List<WhenForecast> Completion, List<StartForecast> Starts)> seeded = [];
+
         private static IEnumerable<TestCaseData> EveryChoiceAgainstTheReadItReplaces()
         {
             yield return new TestCaseData(CompletionAndStarts, EveryFeatureById).SetName("Completion and starts give what the read of every feature by id gave");
@@ -127,7 +128,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
 
             Assert.That(
                 theRead.Select(feature => (feature.ReferenceId, WhatItShows(answers.GetValueOrDefault(feature.Id), feature.Id))),
-                Is.EqualTo(theRead.Select(feature => (feature.ReferenceId, WhatItShows(new ItemForecast(feature.Id, ForecastsArrangedForTheFeatures.CompletionRowsOf(feature), ForecastsArrangedForTheFeatures.StartRowsOf(feature)), feature.Id)))),
+                Is.EqualTo(theRead.Select(feature => (feature.ReferenceId, WhatItShows(TheRowsSeededFor(feature.Id, parts), feature.Id)))),
                 $"The reader answered {parts} with other rows than {oldRead} carried. Each choice must return exactly the completion rows, start rows and histograms its old read returned, so no reader sees a different forecast.");
         }
 
@@ -281,20 +282,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
             var portfolio = new Portfolio { Name = "Payments", WorkTrackingSystemConnection = AConnection("Payments") };
 
             var checkout = AnItem("Checkout", "CHECKOUT-1", "1", (team1, 3), (team2, 2));
-            ForecastsArrangedForTheFeatures.CompletionRowsOf(checkout).Add(ACompletion(team1, 200, new() { [10] = 120, [14] = 80 }));
-            ForecastsArrangedForTheFeatures.CompletionRowsOf(checkout).Add(ACompletion(team2, 200, new() { [12] = 200 }));
-            ForecastsArrangedForTheFeatures.StartRowsOf(checkout).Add(AStart(null, 200, new() { [2] = 150, [4] = 50 }));
-            ForecastsArrangedForTheFeatures.StartRowsOf(checkout).Add(AStart(team1, 200, new() { [1] = 200 }));
-            ForecastsArrangedForTheFeatures.StartRowsOf(checkout).Add(AStart(team2, 200, new() { [3] = 200 }));
-
             var search = AnItem("Search", "SEARCH-1", "2", (team1, 1));
-            ForecastsArrangedForTheFeatures.CompletionRowsOf(search).Add(ACompletion(team1, 100, new() { [7] = 100 }));
-            ForecastsArrangedForTheFeatures.StartRowsOf(search).Add(AStart(null, 100, new() { [1] = 100 }));
-
             var planning = AnItem("Planning", "PLANNING-1", "3", (team2, 4));
-            ForecastsArrangedForTheFeatures.StartRowsOf(planning).Add(AStart(null, 50, new() { [5] = 50 }));
-            ForecastsArrangedForTheFeatures.StartRowsOf(planning).Add(AStart(team2, 50, new() { [6] = 50 }));
-
             var empty = AnItem("Empty", "EMPTY-1", "4", (team1, 1));
 
             var features = new[] { checkout, search, planning, empty };
@@ -307,6 +296,23 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
             context.Deliveries.Add(delivery);
             await context.SaveChangesAsync();
 
+            // The rows name their item and team by id, so they are stored once both have one.
+            Seed(checkout,
+                [ACompletion(team1, 200, new() { [10] = 120, [14] = 80 }), ACompletion(team2, 200, new() { [12] = 200 })],
+                [AStart(null, 200, new() { [2] = 150, [4] = 50 }), AStart(team1, 200, new() { [1] = 200 }), AStart(team2, 200, new() { [3] = 200 })]);
+            Seed(search, [ACompletion(team1, 100, new() { [7] = 100 })], [AStart(null, 100, new() { [1] = 100 })]);
+            Seed(planning, [], [AStart(null, 50, new() { [5] = 50 }), AStart(team2, 50, new() { [6] = 50 })]);
+            await context.SaveChangesAsync();
+
+            void Seed(Feature item, List<WhenForecast> completion, List<StartForecast> starts)
+            {
+                completion.ForEach(row => row.FeatureId = item.Id);
+                starts.ForEach(row => row.FeatureId = item.Id);
+                context.Set<WhenForecast>().AddRange(completion);
+                context.Set<StartForecast>().AddRange(starts);
+                seeded[item.Id] = (completion, starts);
+            }
+
             (atlas, borealis) = (new Team { Id = team1.Id, Name = team1.Name }, new Team { Id = team2.Id, Name = team2.Name });
             (checkoutId, searchId, planningId, emptyId) = (checkout.Id, search.Id, planning.Id, empty.Id);
             (portfolioId, deliveryId) = (portfolio.Id, delivery.Id);
@@ -317,7 +323,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
 
         private static WhenForecast ACompletion(Team team, int runs, Dictionary<int, int> histogram)
         {
-            var row = new WhenForecast { TotalTrials = runs, CreationTime = WhenItWasSimulated.AddHours(histogram.Keys.Min()) };
+            var row = new WhenForecast { TeamId = team.Id, TotalTrials = runs, CreationTime = WhenItWasSimulated.AddHours(histogram.Keys.Min()) };
             row.SimulationResults.AddRange(histogram.Select(day => new IndividualSimulationResult { Key = day.Key, Value = day.Value }));
 
             return row;
@@ -325,6 +331,23 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
 
         private static StartForecast AStart(Team? team, int runs, Dictionary<int, int> histogram)
             => new(histogram, team, runs, WhenItWasSimulated.AddHours(histogram.Keys.Min()));
+
+        // The rows each old read gave: the completion rows always, the item's own start row and the team start rows
+        // where the read loaded them, and the histograms unless the read left them out.
+        private ItemForecast TheRowsSeededFor(int itemId, string parts)
+        {
+            var (completion, starts) = seeded.GetValueOrDefault(itemId, ([], []));
+            var withHistograms = parts is CompletionAndStarts or CompletionAndItemStart or Completion;
+            var itemStart = parts is CompletionAndStarts or CompletionAndItemStart or CompletionAndStartsWithoutHistograms;
+            var teamStarts = parts is CompletionAndStarts or CompletionAndStartsWithoutHistograms;
+
+            return new ItemForecast(
+                itemId,
+                [.. completion.Select(row => withHistograms ? row : new WhenForecast { TeamId = row.TeamId, FeatureId = row.FeatureId, TotalTrials = row.TotalTrials, CreationTime = row.CreationTime, NumberOfItems = row.NumberOfItems })],
+                [.. starts
+                    .Where(row => row.TeamId is null ? itemStart : teamStarts)
+                    .Select(row => withHistograms ? row : new StartForecast { TeamId = row.TeamId, FeatureId = row.FeatureId, TotalTrials = row.TotalTrials, CreationTime = row.CreationTime })]);
+        }
 
         private static WorkTrackingSystemConnection AConnection(string owner)
             => new() { Name = $"{owner} Connection", WorkTrackingSystem = WorkTrackingSystems.Jira, AuthenticationMethodKey = "pat" };
