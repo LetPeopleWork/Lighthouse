@@ -637,7 +637,7 @@
 "C": 1,
 "D": 17,
 "E": 6,
-"F": 513,
+"F": 514,
 "K": 4,
 "L": 4,
 "P": 3,
@@ -5187,6 +5187,18 @@
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs:1",
 "reason": "F513"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Dependencies/IDependencyRefreshReporter.cs:1",
+"reason": "F514"
+},
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
+"reason": "F514"
 }
 ],
 "not_applicable": [
@@ -6035,6 +6047,18 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs:1",
 "reason": "F513",
 "symbol": "WorkItemServiceTestBuilder"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Dependencies/IDependencyRefreshReporter.cs:1",
+"reason": "F514",
+"symbol": "IDependencyRefreshReporter"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1",
+"reason": "F514",
+"symbol": "WorkItemService"
 }
 ]
 },
@@ -6751,6 +6775,16 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemServiceTestBuilder.cs",
 "reason": "F513"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Dependencies/IDependencyRefreshReporter.cs",
+"reason": "F514"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs",
+"reason": "F514"
 }
 ],
 "verification": [
@@ -7210,6 +7244,7 @@
 "F511": "S5 deletes the WithoutForecasts siblings this feature added and moves every caller back to the original-named read",
 "F512": "S5 takes the forecast-dependent parts off Feature: the dependency path and the start of a Feature ask the forecast port or ItemForecast instead of Feature members",
 "F513": "S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged",
+"F514": "D16: the reporter reads forecasts from the async port, so ReportOn returns Task and WorkItemService awaits it; behaviour unchanged",
 "F52": "Rows read by the retained old include query on the same context",
 "F53": "A choice that drops a start row or histogram, or loads start rows the old shape did not",
 "F54": "Replace(w, s) then reading back gives exactly w and s; replacing twice with the same input equals replacing once",

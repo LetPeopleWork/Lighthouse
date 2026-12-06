@@ -6895,6 +6895,20 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <pre><code>S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Dependencies/IDependencyRefreshReporter.cs</p>
+
+<p>Extend</p>
+
+<pre><code>D16: the reporter reads forecasts from the async port, so ReportOn returns Task and WorkItemService awaits it; behaviour unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>D16: the reporter reads forecasts from the async port, so ReportOn returns Task and WorkItemService awaits it; behaviour unchanged
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ItemsHoldNoForecastArchUnitTest.cs</p>
 
 <h4>Verification</h4>
@@ -8206,6 +8220,24 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <pre><code>S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
 </code></pre>
 
+<p>IDependencyRefreshReporter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Dependencies/IDependencyRefreshReporter.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>D16: the reporter reads forecasts from the async port, so ReportOn returns Task and WorkItemService awaits it; behaviour unchanged
+</code></pre>
+
+<p>WorkItemService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1</p>
+
+<p>Extend</p>
+
+<pre><code>D16: the reporter reads forecasts from the async port, so ReportOn returns Task and WorkItemService awaits it; behaviour unchanged
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>EF mapping and model snapshot</p>
@@ -9493,6 +9525,24 @@ pwsh Lighthouse.Backend/Test-Fast.ps1
 <p>Changed</p>
 
 <pre><code>S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/Dependencies/IDependencyRefreshReporter.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>D16: the reporter reads forecasts from the async port, so ReportOn returns Task and WorkItemService awaits it; behaviour unchanged
+</code></pre>
+
+<p>production</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/WorkItemService.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>D16: the reporter reads forecasts from the async port, so ReportOn returns Task and WorkItemService awaits it; behaviour unchanged
 </code></pre>
 
 <h5>Agreement</h5>

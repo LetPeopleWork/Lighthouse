@@ -7557,6 +7557,22 @@ Extend
 S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/IDependencyRefreshReporter\.cs
+
+Extend
+
+```text
+D16: the reporter reads forecasts from the async port, so ReportOn returns Task and WorkItemService awaits it; behaviour unchanged
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/WorkItemService\.cs
+
+Extend
+
+```text
+D16: the reporter reads forecasts from the async port, so ReportOn returns Task and WorkItemService awaits it; behaviour unchanged
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ItemsHoldNoForecastArchUnitTest\.cs
 
 #### Verification
@@ -9012,6 +9028,26 @@ Extend
 S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
 ```
 
+IDependencyRefreshReporter
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/IDependencyRefreshReporter\.cs\:1
+
+Extend
+
+```text
+D16: the reporter reads forecasts from the async port, so ReportOn returns Task and WorkItemService awaits it; behaviour unchanged
+```
+
+WorkItemService
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/WorkItemService\.cs\:1
+
+Extend
+
+```text
+D16: the reporter reads forecasts from the async port, so ReportOn returns Task and WorkItemService awaits it; behaviour unchanged
+```
+
 ##### Impact
 
 EF mapping and model snapshot
@@ -10442,6 +10478,26 @@ Changed
 
 ```text
 S5 keeps the reads of the original names: set-up and mocks follow the callers back to them, and the dependency path asks the forecast port; assertions and expected values unchanged
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/Dependencies\/IDependencyRefreshReporter\.cs\:1
+
+Changed
+
+```text
+D16: the reporter reads forecasts from the async port, so ReportOn returns Task and WorkItemService awaits it; behaviour unchanged
+```
+
+production
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/WorkItemService\.cs\:1
+
+Changed
+
+```text
+D16: the reporter reads forecasts from the async port, so ReportOn returns Task and WorkItemService awaits it; behaviour unchanged
 ```
 
 ##### Agreement
