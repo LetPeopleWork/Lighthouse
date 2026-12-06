@@ -19,23 +19,11 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 .Setup(r => r.FeaturesWorkedOnBy(It.IsAny<IReadOnlyCollection<int>>()))
                 .Returns((IReadOnlyCollection<int> teamIds) => held.Where(feature => feature.FeatureWork.Any(work => teamIds.Contains(work.TeamId))).ToList());
             repository
-                .Setup(r => r.FeaturesWorkedOnByWithoutForecasts(It.IsAny<IReadOnlyCollection<int>>()))
-                .Returns((IReadOnlyCollection<int> teamIds) => held.Where(feature => feature.FeatureWork.Any(work => teamIds.Contains(work.TeamId))).ToList());
-            repository
                 .Setup(r => r.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>()))
                 .Returns((IReadOnlyCollection<int> featureIds) => held.Where(feature => featureIds.Contains(feature.Id)).ToList());
             repository
                 .Setup(r => r.FeaturesWithReferenceIds(It.IsAny<IReadOnlyCollection<string>>()))
                 .Returns((IReadOnlyCollection<string> referenceIds) => held.Where(feature => referenceIds.Contains(feature.ReferenceId)).ToList());
-            repository
-                .Setup(r => r.FeaturesWithReferenceIdsWithoutForecasts(It.IsAny<IReadOnlyCollection<string>>()))
-                .Returns((IReadOnlyCollection<string> referenceIds) => held.Where(feature => referenceIds.Contains(feature.ReferenceId)).ToList());
-            repository
-                .Setup(r => r.FeaturesWithRealWorkForTeamWithoutForecasts(It.IsAny<int>(), It.IsAny<StateCategories?>()))
-                .Returns((int teamId, StateCategories? onlyIn) => held.Where(feature =>
-                    (onlyIn == null || feature.StateCategory == onlyIn) &&
-                    !feature.IsUsingDefaultFeatureSize &&
-                    feature.FeatureWork.Any(work => work.TeamId == teamId && work.TotalWorkItems > 0)).ToList());
             repository
                 .Setup(r => r.FeaturesWithRealWorkForTeam(It.IsAny<int>(), It.IsAny<StateCategories?>()))
                 .Returns((int teamId, StateCategories? onlyIn) => held.Where(feature =>
@@ -69,25 +57,6 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                     .Where(f => f.StateCategory == StateCategories.Done || f.StateCategory == StateCategories.ToDo || f.StateCategory == StateCategories.Doing).ToList());
             repository
                 .Setup(r => r.EveryFeatureOfPortfolio(It.IsAny<int>()))
-                .Returns((int portfolioId) => OfPortfolio(features(), portfolioId).ToList());
-            repository
-                .Setup(r => r.DoneFeaturesOfPortfolioWithoutForecasts(It.IsAny<int>()))
-                .Returns((int portfolioId) => OfPortfolio(features(), portfolioId)
-                    .Where(f => f.StateCategory == StateCategories.Done).ToList());
-            repository
-                .Setup(r => r.DoingOrDoneFeaturesOfPortfolioWithoutForecasts(It.IsAny<int>()))
-                .Returns((int portfolioId) => OfPortfolio(features(), portfolioId)
-                    .Where(f => f.StateCategory == StateCategories.Doing || f.StateCategory == StateCategories.Done).ToList());
-            repository
-                .Setup(r => r.ToDoOrDoingFeaturesOfPortfolioWithoutForecasts(It.IsAny<int>()))
-                .Returns((int portfolioId) => OfPortfolio(features(), portfolioId)
-                    .Where(f => f.StateCategory == StateCategories.ToDo || f.StateCategory == StateCategories.Doing).ToList());
-            repository
-                .Setup(r => r.ToDoDoingOrDoneFeaturesOfPortfolioWithoutForecasts(It.IsAny<int>()))
-                .Returns((int portfolioId) => OfPortfolio(features(), portfolioId)
-                    .Where(f => f.StateCategory == StateCategories.Done || f.StateCategory == StateCategories.ToDo || f.StateCategory == StateCategories.Doing).ToList());
-            repository
-                .Setup(r => r.EveryFeatureOfPortfolioWithoutForecasts(It.IsAny<int>()))
                 .Returns((int portfolioId) => OfPortfolio(features(), portfolioId).ToList());
         }
 

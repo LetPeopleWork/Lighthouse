@@ -197,8 +197,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                     $"{feature.Id} {feature.ReferenceId} {entry.State}",
                     $"portfolios {Loaded(entry.Collection(f => f.Portfolios).IsLoaded)} {string.Join(",", feature.Portfolios.Select(portfolio => portfolio.Name).Order(StringComparer.Ordinal))}",
                     $"work {Loaded(entry.Collection(f => f.FeatureWork).IsLoaded)} {string.Join(",", feature.FeatureWork.Select(work => $"{(context.Entry(work).Reference(w => w.Team).IsLoaded ? work.Team.Name : "Team not loaded")}:{work.TotalWorkItems}").Order(StringComparer.Ordinal))}",
-                    $"forecasts {Loaded(entry.Collection(f => f.Forecasts).IsLoaded)} {string.Join(",", feature.Forecasts.Select(forecast => SimulationOf(context, forecast)).Order(StringComparer.Ordinal))}",
-                    $"start forecasts {Loaded(entry.Collection(f => f.StartForecasts).IsLoaded)} {string.Join(",", feature.StartForecasts.Select(forecast => SimulationOf(context, forecast)).Order(StringComparer.Ordinal))}",
+                    $"forecasts {Loaded(entry.Collection(f => ForecastsArrangedForTheFeatures.CompletionRowsOf(f)).IsLoaded)} {string.Join(",", ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Select(forecast => SimulationOf(context, forecast)).Order(StringComparer.Ordinal))}",
+                    $"start forecasts {Loaded(entry.Collection(f => ForecastsArrangedForTheFeatures.StartRowsOf(f)).IsLoaded)} {string.Join(",", ForecastsArrangedForTheFeatures.StartRowsOf(feature).Select(forecast => SimulationOf(context, forecast)).Order(StringComparer.Ordinal))}",
                     $"depends on {Loaded(entry.Collection(f => f.DependsOnReferences).IsLoaded)} {string.Join(",", feature.DependsOnReferences.Select(reference => reference.ReferenceId).Order(StringComparer.Ordinal))}");
             }));
         }
@@ -291,14 +291,14 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             foreach (var team in teams)
             {
-                var completion = new WhenForecast { Team = team, TotalTrials = 100, CreationTime = createdAt };
+                var completion = new WhenForecast { TotalTrials = 100, CreationTime = createdAt };
                 completion.SimulationResults.Add(new IndividualSimulationResult { Key = 10 + team.Name.Length, Value = 60 });
                 completion.SimulationResults.Add(new IndividualSimulationResult { Key = 20 + team.Name.Length, Value = 40 });
-                feature.Forecasts.Add(completion);
-                feature.StartForecasts.Add(new StartForecast(new Dictionary<int, int> { [3] = 100 }, team, 100, createdAt));
+                ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(completion);
+                ForecastsArrangedForTheFeatures.StartRowsOf(feature).Add(new StartForecast(new Dictionary<int, int> { [3] = 100 }, team, 100, createdAt));
             }
 
-            feature.StartForecasts.Add(new StartForecast(new Dictionary<int, int> { [2] = 60, [6] = 40 }, null, 100, createdAt));
+            ForecastsArrangedForTheFeatures.StartRowsOf(feature).Add(new StartForecast(new Dictionary<int, int> { [2] = 60, [6] = 40 }, null, 100, createdAt));
         }
 
         private static WorkTrackingSystemConnection AConnection(string owner)

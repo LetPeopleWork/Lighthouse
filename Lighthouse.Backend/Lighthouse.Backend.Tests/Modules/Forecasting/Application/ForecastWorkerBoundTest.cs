@@ -112,7 +112,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                     $"An instance given {cores} cores ran {draws.MostRunsHeldAtOnce} runs at once, not {workers}, which leaves the pages nothing to answer on.");
                 Assert.That(draws.RunsBegun, Is.EqualTo(Trials),
                     "Bounding how many run at once must not drop any of the runs.");
-                Assert.That(feature.Forecast.GetProbability(85), Is.EqualTo(AFewDaysOfWork),
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(85), Is.EqualTo(AFewDaysOfWork),
                     "A bounded forecast still finishes with the answer the work implies.");
             }
         }
@@ -178,7 +178,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             await forecast.RunsOver(new DrawsFromAPinnedStartingNumber(6311), OnePortfolioForecast.Limits(1_000, 1_000, cores), feature);
 
-            return TheFourPercentiles.Select(feature.Forecast.GetProbability).ToList();
+            return TheFourPercentiles.Select(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability).ToList();
         }
     }
 }

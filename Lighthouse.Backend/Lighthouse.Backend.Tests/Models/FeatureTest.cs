@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var subject = CreateSubject();
 
-            var likelihood = subject.GetLikelhoodForDate(Clock.TodayAsUtcMidnight.AddDays(17), Clock.Today, NoBlackoutPeriods);
+            var likelihood = ForecastsArrangedForTheFeatures.Of(subject).LikelihoodOn(Clock.TodayAsUtcMidnight.AddDays(17), Clock.Today, NoBlackoutPeriods, subject.FeatureWork);
 
             Assert.That(likelihood, Is.EqualTo(100));
         }
@@ -90,9 +90,9 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var subject = CreateSubject();
             subject.FeatureWork.Add(new FeatureWork { RemainingWorkItems = 0, TotalWorkItems = 5 });
-            subject.Forecasts.Add(MostlySlowForecast());
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(subject).Add(MostlySlowForecast());
 
-            var likelihood = subject.GetLikelhoodForDate(Clock.TodayAsUtcMidnight.AddDays(1), Clock.Today, NoBlackoutPeriods);
+            var likelihood = ForecastsArrangedForTheFeatures.Of(subject).LikelihoodOn(Clock.TodayAsUtcMidnight.AddDays(1), Clock.Today, NoBlackoutPeriods, subject.FeatureWork);
 
             Assert.That(likelihood, Is.EqualTo(100));
         }
@@ -107,9 +107,9 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var subject = CreateSubject();
             subject.FeatureWork.Add(new FeatureWork { RemainingWorkItems = 5, TotalWorkItems = 5 });
-            subject.Forecasts.Add(MostlySlowForecast());
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(subject).Add(MostlySlowForecast());
 
-            var likelihood = subject.GetLikelhoodForDate(default, Clock.Today, NoBlackoutPeriods);
+            var likelihood = ForecastsArrangedForTheFeatures.Of(subject).LikelihoodOn(default, Clock.Today, NoBlackoutPeriods, subject.FeatureWork);
 
             Assert.That(likelihood, Is.EqualTo(100));
         }
@@ -222,15 +222,13 @@ namespace Lighthouse.Backend.Tests.Models
             var forecast1 = new WhenForecast { NumberOfItems = 5 };
             var forecast2 = new WhenForecast { NumberOfItems = 10 };
 
-            subject.SetFeatureForecasts([forecast1, forecast2]);
+            ForecastsArrangedForTheFeatures.Of(subject).ReplaceCompletion([forecast1, forecast2]);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(subject.Forecasts, Has.Count.EqualTo(2));
-                Assert.That(subject.Forecasts[0].FeatureId, Is.EqualTo(42));
-                Assert.That(subject.Forecasts[1].FeatureId, Is.EqualTo(42));
-                Assert.That(subject.Forecasts[0].Feature, Is.SameAs(subject));
-                Assert.That(subject.Forecasts[1].Feature, Is.SameAs(subject));
+                Assert.That(ForecastsArrangedForTheFeatures.CompletionRowsOf(subject), Has.Count.EqualTo(2));
+                Assert.That(ForecastsArrangedForTheFeatures.CompletionRowsOf(subject)[0].FeatureId, Is.EqualTo(42));
+                Assert.That(ForecastsArrangedForTheFeatures.CompletionRowsOf(subject)[1].FeatureId, Is.EqualTo(42));
             }
         }
 

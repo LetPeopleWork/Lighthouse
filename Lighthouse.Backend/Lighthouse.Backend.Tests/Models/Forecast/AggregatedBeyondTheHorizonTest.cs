@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
             var platform = TeamNamed(2, "Platform");
             var billing = AFeatureWorkedBy(1, (payments, PaymentsFinishOn, 80), (platform, PlatformFinishOn, 75));
 
-            TheCombinationCarriesTheUnfinishedRuns(billing.Forecast);
+            TheCombinationCarriesTheUnfinishedRuns(ForecastsArrangedForTheFeatures.Of(billing).Completion());
         }
 
         [Test]
@@ -77,7 +77,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
                 (TeamNamed(1, "Payments"), PaymentsFinishOn, RunsEachTeamSimulated),
                 (TeamNamed(2, "Platform"), PlatformFinishOn, RunsEachTeamSimulated));
 
-            var forecast = billing.Forecast;
+            var forecast = ForecastsArrangedForTheFeatures.Of(billing).Completion();
 
             using (Assert.EnterMultipleScope())
             {
@@ -124,9 +124,8 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
         {
             var feature = new Feature(work.Select(entry => (entry.Team, 10, 12))) { Id = id, Name = $"Feature {id}" };
 
-            feature.SetFeatureForecasts(work.Select(entry => new WhenForecast(new Dictionary<int, int> { [entry.Day] = entry.Finished })
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion(work.Select(entry => new WhenForecast(new Dictionary<int, int> { [entry.Day] = entry.Finished })
             {
-                Team = entry.Team,
                 TeamId = entry.Team.Id,
                 NumberOfItems = 10,
                 HasSufficientData = true,

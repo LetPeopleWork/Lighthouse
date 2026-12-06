@@ -252,7 +252,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.CycleTimeOutliers
             var closedFeatures = ClosedFeatures(BaselineStart.AddDays(1), 1, baselineCycleTimes)
                 .Concat(ClosedFeatures(RangeStart.AddDays(1), 501, shownCycleTimes))
                 .ToList();
-            featuresOfThePortfolio.Setup(repository => repository.DoneFeaturesOfPortfolioWithoutForecasts(portfolio.Id)).Returns(closedFeatures);
+            featuresOfThePortfolio.Setup(repository => repository.DoneFeaturesOfPortfolio(portfolio.Id)).Returns(closedFeatures);
             return portfolio;
         }
 

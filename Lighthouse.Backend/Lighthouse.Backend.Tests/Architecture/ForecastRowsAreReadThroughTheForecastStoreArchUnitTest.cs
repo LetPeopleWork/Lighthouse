@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Tests.Architecture.ForecastRowFixtures;
@@ -184,12 +185,12 @@ namespace Lighthouse.Backend.Tests.Architecture.ForecastRowFixtures
 {
     internal sealed class IncludesTheCompletionRows
     {
-        public IQueryable<Feature> Read(IQueryable<Feature> features) => features.Include(feature => feature.Forecasts);
+        public IQueryable<Feature> Read(IQueryable<Feature> features) => features.Include(feature => ForecastsArrangedForTheFeatures.CompletionRowsOf(feature));
     }
 
     internal sealed class IncludesTheStartRowsInALambda
     {
-        public Func<IQueryable<Feature>, IQueryable<Feature>> Read { get; } = features => features.Include(feature => feature.StartForecasts);
+        public Func<IQueryable<Feature>, IQueryable<Feature>> Read { get; } = features => features.Include(feature => ForecastsArrangedForTheFeatures.StartRowsOf(feature));
     }
 
     internal sealed class AsksTheContextForTheStartRows
@@ -199,7 +200,7 @@ namespace Lighthouse.Backend.Tests.Architecture.ForecastRowFixtures
 
     internal sealed class CountsTheRowsOffAFeatureInMemory
     {
-        public int Count(Feature feature) => feature.Forecasts.Count + feature.StartForecasts.Count;
+        public int Count(Feature feature) => ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Count + ForecastsArrangedForTheFeatures.StartRowsOf(feature).Count;
     }
 
     internal sealed class UnrelatedToForecastRows

@@ -118,7 +118,7 @@ namespace Lighthouse.Backend.Tests.API
             forecast.TeamId = team.Id;
 
             var feature = new Feature();
-            feature.Forecasts.Add(forecast);
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(forecast);
             feature.FeatureWork.Add(new FeatureWork { Team = team, TeamId = team.Id, RemainingWorkItems = 12 });
 
             var delivery = new Delivery
@@ -129,7 +129,7 @@ namespace Lighthouse.Backend.Tests.API
             };
             delivery.ReplaceFeatures([feature]);
 
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioWithoutForecasts(portfolioId))
+            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
                 .Returns(Shown([delivery]));
 
             var controller = CreateSubject();
@@ -509,7 +509,7 @@ namespace Lighthouse.Backend.Tests.API
             };
             // The row has to name the pair's team since Story #5587's LEFT JOIN.
             forecast.TeamId = team.Id;
-            feature.Forecasts.Add(forecast);
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(forecast);
 
             var featureWork = new FeatureWork(team, 20, 100, feature); // 80% progress (80/100 completed)
             feature.FeatureWork.Add(featureWork);
@@ -520,7 +520,7 @@ namespace Lighthouse.Backend.Tests.API
             };
             delivery.ReplaceFeatures([feature]);
 
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioWithoutForecasts(portfolioId))
+            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
                 .Returns(Shown([delivery]));
 
             var controller = CreateSubject();
@@ -561,7 +561,7 @@ namespace Lighthouse.Backend.Tests.API
             var deliveryWithout = new Delivery("No Snapshots", TestToday.FrozenNow.UtcDateTime.AddDays(30), portfolioId) { Id = 10 };
             var deliveryWith = new Delivery("Four Snapshots", TestToday.FrozenNow.UtcDateTime.AddDays(60), portfolioId) { Id = 20 };
 
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioWithoutForecasts(portfolioId))
+            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
                 .Returns(Shown([deliveryWithout, deliveryWith]));
             deliveryMetricSnapshotRepositoryMock
                 .Setup(x => x.GetSnapshotCountsByDelivery(It.IsAny<IEnumerable<int>>()))
@@ -592,7 +592,7 @@ namespace Lighthouse.Backend.Tests.API
                 new("Q2 Release", TestToday.FrozenNow.UtcDateTime.AddDays(90), portfolioId)
             };
 
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioWithoutForecasts(portfolioId))
+            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
                 .Returns(Shown(expectedDeliveries));
 
             var controller = CreateSubject();
@@ -624,7 +624,7 @@ namespace Lighthouse.Backend.Tests.API
                 new("Hotfix Release", TestToday.FrozenNow.UtcDateTime.AddDays(10), portfolioId)
             };
 
-            deliveryRepositoryMock.Setup(x => x.GetByPortfolioWithoutForecasts(portfolioId))
+            deliveryRepositoryMock.Setup(x => x.GetByPortfolioAsync(portfolioId))
                 .Returns(Shown(expectedDeliveries));
 
             var controller = CreateSubject();

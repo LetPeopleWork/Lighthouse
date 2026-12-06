@@ -56,12 +56,11 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
             var forecast = new WhenForecast(new Dictionary<int, int> { [TheDayTheFinishingRunsFinish] = finished })
             {
                 TotalTrials = Runs,
-                Team = team,
                 TeamId = team.Id,
             };
 
-            feature.Forecasts.Clear();
-            feature.Forecasts.Add(forecast);
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Clear();
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(forecast);
 
             return feature;
         }

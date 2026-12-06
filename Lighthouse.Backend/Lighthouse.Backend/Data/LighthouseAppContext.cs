@@ -267,19 +267,18 @@ namespace Lighthouse.Backend.Data
                 .HasIndex(fw => new { fw.FeatureId, fw.TeamId })
                 .IsUnique();
 
-            modelBuilder.Entity<Feature>()
-                .HasMany(f => f.Forecasts)
-                .WithOne(wf => wf.Feature)
+            modelBuilder.Entity<WhenForecast>()
+                .HasOne<Feature>()
+                .WithMany()
                 .HasForeignKey(wf => wf.FeatureId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // A second collection of forecasts on the same Feature, and deliberately of a different
-            // type: the completion aggregate reads Forecasts without filtering, so start rows have to be
-            // somewhere it cannot reach. Both live in the ForecastBase table, so the two foreign keys
-            // need columns of their own - left to convention EF would invent FeatureId1 and TeamId1.
-            modelBuilder.Entity<Feature>()
-                .HasMany(f => f.StartForecasts)
-                .WithOne(sf => sf.Feature)
+            // Start rows are a type of their own so the completion rows never fold a start day in. Both live
+            // in the ForecastBase table, so the two foreign keys need columns of their own - left to
+            // convention EF would invent FeatureId1 and TeamId1.
+            modelBuilder.Entity<StartForecast>()
+                .HasOne<Feature>()
+                .WithMany()
                 .HasForeignKey(sf => sf.FeatureId)
                 .OnDelete(DeleteBehavior.Cascade);
 
@@ -298,7 +297,7 @@ namespace Lighthouse.Backend.Data
             // design. A Feature would then report one team's start as its own until the next forecast
             // happened to rewrite it, silently and with no way for a reader to tell.
             modelBuilder.Entity<StartForecast>()
-                .HasOne(sf => sf.Team)
+                .HasOne<Team>()
                 .WithMany()
                 .HasForeignKey(sf => sf.TeamId)
                 .OnDelete(DeleteBehavior.Cascade);
@@ -517,7 +516,7 @@ namespace Lighthouse.Backend.Data
                 .OnDelete(DeleteBehavior.SetNull);
 
             modelBuilder.Entity<WhenForecast>()
-                .HasOne(wf => wf.Team)
+                .HasOne<Team>()
                 .WithMany()
                 .HasForeignKey(wf => wf.TeamId)
                 .OnDelete(DeleteBehavior.SetNull);

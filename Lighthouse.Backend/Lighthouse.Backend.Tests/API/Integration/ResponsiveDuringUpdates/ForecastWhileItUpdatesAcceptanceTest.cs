@@ -263,7 +263,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ResponsiveDuringUpdates
             using var scope = Factory.Services.CreateScope();
             var feature = scope.ServiceProvider.GetRequiredService<IRepository<Feature>>().GetAll()
                 .Single(candidate => candidate.Portfolios.Any(owner => owner.Id == portfolio.Id));
-            var forecast = feature.Forecasts.Single();
+            var forecast = ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Single();
 
             var histogram = string.Join(", ", forecast.SimulationResults
                 .OrderBy(day => day.Key)

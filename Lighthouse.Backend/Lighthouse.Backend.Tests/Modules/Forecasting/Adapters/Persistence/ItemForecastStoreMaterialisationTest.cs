@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -75,13 +76,13 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
             var portfolio = new Portfolio { Name = "Payments", WorkTrackingSystemConnection = AConnection("Payments") };
 
             var checkout = AnItem("Checkout", "CHECKOUT-1", "1", team);
-            checkout.Forecasts.Add(ACompletion(team, new() { [10] = 120, [14] = 80 }));
-            checkout.StartForecasts.Add(AStart(null, new() { [2] = 150, [4] = 50 }));
-            checkout.StartForecasts.Add(AStart(team, new() { [1] = 100, [3] = 100 }));
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(checkout).Add(ACompletion(team, new() { [10] = 120, [14] = 80 }));
+            ForecastsArrangedForTheFeatures.StartRowsOf(checkout).Add(AStart(null, new() { [2] = 150, [4] = 50 }));
+            ForecastsArrangedForTheFeatures.StartRowsOf(checkout).Add(AStart(team, new() { [1] = 100, [3] = 100 }));
 
             var search = AnItem("Search", "SEARCH-1", "2", team);
-            search.Forecasts.Add(ACompletion(team, new() { [7] = 100 }));
-            search.StartForecasts.Add(AStart(null, new() { [1] = 60, [5] = 40 }));
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(search).Add(ACompletion(team, new() { [7] = 100 }));
+            ForecastsArrangedForTheFeatures.StartRowsOf(search).Add(AStart(null, new() { [1] = 60, [5] = 40 }));
 
             checkout.Portfolios.Add(portfolio);
             search.Portfolios.Add(portfolio);
@@ -97,7 +98,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
 
         private static WhenForecast ACompletion(Team team, Dictionary<int, int> histogram)
         {
-            var row = new WhenForecast { Team = team, TotalTrials = 100, CreationTime = WhenItWasSimulated };
+            var row = new WhenForecast { TotalTrials = 100, CreationTime = WhenItWasSimulated };
             row.SimulationResults.AddRange(histogram.Select(day => new IndividualSimulationResult { Key = day.Key, Value = day.Value }));
 
             return row;

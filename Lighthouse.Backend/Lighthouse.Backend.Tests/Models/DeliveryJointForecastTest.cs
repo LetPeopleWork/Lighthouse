@@ -102,7 +102,7 @@ namespace Lighthouse.Backend.Tests.Models
             // 100 % that is MEANT is returned by an explicit rule, never fallen into.
             var team = TeamNamed(1, "Alpha");
             var finished = new Feature([(team, 0, 5)]);
-            finished.SetFeatureForecasts([new WhenForecast(new Dictionary<int, int> { { 0, 0 } })]);
+            ForecastsArrangedForTheFeatures.Of(finished).ReplaceCompletion([new WhenForecast(new Dictionary<int, int> { { 0, 0 } })]);
 
             var delivery = DeliveryOn(Clock.TodayAsUtcMidnight.AddDays(TargetDay), finished);
 
@@ -126,8 +126,8 @@ namespace Lighthouse.Backend.Tests.Models
             // short-circuit fires but nothing touches the histogram. Guard 3 moves them to today.
             var team = TeamNamed(1, "Alpha");
             var finished = new Feature([(team, 0, 5)]);
-            finished.SetFeatureForecasts([
-                new WhenForecast(new Dictionary<int, int> { { 50, 10000 } }) { Team = team, TeamId = team.Id, HasSufficientData = true },
+            ForecastsArrangedForTheFeatures.Of(finished).ReplaceCompletion([
+                new WhenForecast(new Dictionary<int, int> { { 50, 10000 } }) { TeamId = team.Id, HasSufficientData = true },
             ]);
 
             var delivery = DeliveryOn(Clock.TodayAsUtcMidnight.AddDays(TargetDay), finished);
@@ -335,7 +335,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var team = TeamNamed(teamId, teamName);
             var feature = new Feature([(team, 3, 3)]);
-            feature.SetFeatureForecasts([new WhenForecast([]) { Team = team, TeamId = team.Id, HasSufficientData = true }]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast([]) { TeamId = team.Id, HasSufficientData = true }]);
 
             return feature;
         }
@@ -347,11 +347,10 @@ namespace Lighthouse.Backend.Tests.Models
             // Each Feature has an id of its own, as it does once stored: the forecasts are answered by id.
             var feature = new Feature(rows.Select(row => (row.Team, row.Remaining, row.Remaining + 3))) { Id = Interlocked.Increment(ref lastFeatureId) };
 
-            feature.SetFeatureForecasts(rows
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion(rows
                 .Where(row => row.Histogram is not null)
                 .Select(row => new WhenForecast(row.Histogram!)
                 {
-                    Team = row.Team,
                     TeamId = row.Team.Id,
                     NumberOfItems = row.Remaining,
                     HasSufficientData = true,

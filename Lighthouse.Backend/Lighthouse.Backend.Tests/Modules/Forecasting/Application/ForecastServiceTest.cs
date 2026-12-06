@@ -283,10 +283,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature.Forecast.GetProbability(50), Is.EqualTo(35));
-                Assert.That(feature.Forecast.GetProbability(70), Is.EqualTo(35));
-                Assert.That(feature.Forecast.GetProbability(85), Is.EqualTo(35));
-                Assert.That(feature.Forecast.GetProbability(95), Is.EqualTo(35));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(50), Is.EqualTo(35));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(70), Is.EqualTo(35));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(85), Is.EqualTo(35));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(95), Is.EqualTo(35));
             }
         }
 
@@ -307,7 +307,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(outcome, Is.InstanceOf<ForecastRunOutcome.Computed>());
-                Assert.That(feature.Forecast.GetProbability(50), Is.EqualTo(35));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(50), Is.EqualTo(35));
                 featureRepositoryMock.Verify(x => x.Save(), Times.Once);
             }
         }
@@ -323,8 +323,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var firstRun = await subject.UpdateForecastsForPortfolio(portfolio, TheInstanceDay);
             var recorded = ((ForecastRunOutcome.Computed)firstRun).FreshFingerprint;
             TheRecordedFingerprintIs(portfolio, recorded);
-            var forecastsBefore = feature.Forecasts.ToList();
-            var startForecastsBefore = feature.StartForecasts.ToList();
+            var forecastsBefore = ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).ToList();
+            var startForecastsBefore = ForecastsArrangedForTheFeatures.StartRowsOf(feature).ToList();
             featureRepositoryMock.Invocations.Clear();
             portfolioRepositoryMock.Invocations.Clear();
             fingerprintStoreMock.Invocations.Clear();
@@ -335,8 +335,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(((ForecastRunOutcome.ConfirmedUnchanged)outcome).FeatureIds, Is.EquivalentTo(new[] { feature.Id }));
-                Assert.That(feature.Forecasts, Is.EqualTo(forecastsBefore).Using((IEqualityComparer)ReferenceEqualityComparer.Instance));
-                Assert.That(feature.StartForecasts, Is.EqualTo(startForecastsBefore).Using((IEqualityComparer)ReferenceEqualityComparer.Instance));
+                Assert.That(ForecastsArrangedForTheFeatures.CompletionRowsOf(feature), Is.EqualTo(forecastsBefore).Using((IEqualityComparer)ReferenceEqualityComparer.Instance));
+                Assert.That(ForecastsArrangedForTheFeatures.StartRowsOf(feature), Is.EqualTo(startForecastsBefore).Using((IEqualityComparer)ReferenceEqualityComparer.Instance));
                 Assert.That(portfolio.ForecastInputFingerprint, Is.EqualTo(recorded));
                 featureRepositoryMock.Verify(x => x.Save(), Times.Never);
                 portfolioRepositoryMock.VerifyNoOtherCalls();
@@ -395,7 +395,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(outcome, Is.EqualTo(new ForecastRunOutcome.Computed(TheRunMark, null)), "The run has nothing to record, so the mark has to stay where it was put.");
-                Assert.That(feature.Forecast.GetProbability(50), Is.EqualTo(35));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(50), Is.EqualTo(35));
                 featureRepositoryMock.Verify(x => x.Save(), Times.Once);
                 loggerMock.Verify(
                     logger => logger.Log(LogLevel.Warning, It.IsAny<EventId>(), It.IsAny<It.IsAnyType>(), It.IsAny<Exception?>(), It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
@@ -450,7 +450,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(((ForecastRunOutcome.Computed)outcome).RunMark, Is.Null);
-                Assert.That(feature.Forecast.GetProbability(50), Is.EqualTo(35));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(50), Is.EqualTo(35));
                 featureRepositoryMock.Verify(x => x.Save(), Times.Once);
             }
         }
@@ -499,8 +499,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature.Forecast.GetProbability(50), Is.EqualTo(35));
-                Assert.That(ofAnotherTeam.Forecasts, Is.Empty);
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(50), Is.EqualTo(35));
+                Assert.That(ForecastsArrangedForTheFeatures.CompletionRowsOf(ofAnotherTeam), Is.Empty);
             }
         }
 
@@ -521,14 +521,14 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature1.Forecast.GetProbability(50), Is.EqualTo(35));
-                Assert.That(feature1.Forecast.GetProbability(70), Is.EqualTo(35));
-                Assert.That(feature1.Forecast.GetProbability(85), Is.EqualTo(35));
-                Assert.That(feature1.Forecast.GetProbability(95), Is.EqualTo(35));
-                Assert.That(feature2.Forecast.GetProbability(50), Is.EqualTo(55));
-                Assert.That(feature2.Forecast.GetProbability(70), Is.EqualTo(55));
-                Assert.That(feature2.Forecast.GetProbability(85), Is.EqualTo(55));
-                Assert.That(feature2.Forecast.GetProbability(95), Is.EqualTo(55));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(50), Is.EqualTo(35));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(70), Is.EqualTo(35));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(85), Is.EqualTo(35));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(95), Is.EqualTo(35));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(50), Is.EqualTo(55));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(70), Is.EqualTo(55));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(85), Is.EqualTo(55));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(95), Is.EqualTo(55));
             }
         }
 
@@ -550,10 +550,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature2.Forecast.GetProbability(50), Is.LessThan(feature1.Forecast.GetProbability(50)));
-                Assert.That(feature2.Forecast.GetProbability(70), Is.LessThan(feature1.Forecast.GetProbability(70)));
-                Assert.That(feature2.Forecast.GetProbability(85), Is.LessThan(feature1.Forecast.GetProbability(85)));
-                Assert.That(feature2.Forecast.GetProbability(95), Is.LessThan(feature1.Forecast.GetProbability(95)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(50), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(50)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(70), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(70)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(85), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(85)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(95), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(95)));
             }
         }
 
@@ -575,20 +575,20 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature2.Forecast.GetProbability(50), Is.LessThan(feature1.Forecast.GetProbability(50)));
-                Assert.That(feature2.Forecast.GetProbability(70), Is.LessThan(feature1.Forecast.GetProbability(70)));
-                Assert.That(feature2.Forecast.GetProbability(85), Is.LessThan(feature1.Forecast.GetProbability(85)));
-                Assert.That(feature2.Forecast.GetProbability(95), Is.LessThan(feature1.Forecast.GetProbability(95)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(50), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(50)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(70), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(70)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(85), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(85)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(95), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(95)));
 
-                Assert.That(feature2.Forecast.GetProbability(50), Is.LessThan(feature3.Forecast.GetProbability(50)));
-                Assert.That(feature2.Forecast.GetProbability(70), Is.LessThan(feature3.Forecast.GetProbability(70)));
-                Assert.That(feature2.Forecast.GetProbability(85), Is.LessThan(feature3.Forecast.GetProbability(85)));
-                Assert.That(feature2.Forecast.GetProbability(95), Is.LessThan(feature3.Forecast.GetProbability(95)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(50), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(50)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(70), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(70)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(85), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(85)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(95), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(95)));
 
-                Assert.That(feature1.Forecast.GetProbability(50), Is.LessThan(feature3.Forecast.GetProbability(50)));
-                Assert.That(feature1.Forecast.GetProbability(70), Is.LessThan(feature3.Forecast.GetProbability(70)));
-                Assert.That(feature1.Forecast.GetProbability(85), Is.LessThan(feature3.Forecast.GetProbability(85)));
-                Assert.That(feature1.Forecast.GetProbability(95), Is.LessThan(feature3.Forecast.GetProbability(95)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(50), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(50)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(70), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(70)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(85), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(85)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(95), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(95)));
             }
         }
 
@@ -610,20 +610,20 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature2.Forecast.GetProbability(50), Is.LessThan(feature1.Forecast.GetProbability(50)));
-                Assert.That(feature2.Forecast.GetProbability(70), Is.LessThan(feature1.Forecast.GetProbability(70)));
-                Assert.That(feature2.Forecast.GetProbability(85), Is.LessThan(feature1.Forecast.GetProbability(85)));
-                Assert.That(feature2.Forecast.GetProbability(95), Is.LessThan(feature1.Forecast.GetProbability(95)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(50), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(50)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(70), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(70)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(85), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(85)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(95), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(95)));
 
-                Assert.That(feature3.Forecast.GetProbability(50), Is.LessThan(feature2.Forecast.GetProbability(50)));
-                Assert.That(feature3.Forecast.GetProbability(70), Is.LessThan(feature2.Forecast.GetProbability(70)));
-                Assert.That(feature3.Forecast.GetProbability(85), Is.LessThan(feature2.Forecast.GetProbability(85)));
-                Assert.That(feature3.Forecast.GetProbability(95), Is.LessThan(feature2.Forecast.GetProbability(95)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(50), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(50)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(70), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(70)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(85), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(85)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(95), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(95)));
 
-                Assert.That(feature3.Forecast.GetProbability(50), Is.LessThan(feature1.Forecast.GetProbability(50)));
-                Assert.That(feature3.Forecast.GetProbability(70), Is.LessThan(feature1.Forecast.GetProbability(70)));
-                Assert.That(feature3.Forecast.GetProbability(85), Is.LessThan(feature1.Forecast.GetProbability(85)));
-                Assert.That(feature3.Forecast.GetProbability(95), Is.LessThan(feature1.Forecast.GetProbability(95)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(50), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(50)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(70), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(70)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(85), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(85)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(95), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(95)));
             }
         }
 
@@ -645,10 +645,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature2.Forecast.GetProbability(50), Is.LessThan(feature1.Forecast.GetProbability(50)));
-                Assert.That(feature2.Forecast.GetProbability(70), Is.LessThan(feature1.Forecast.GetProbability(70)));
-                Assert.That(feature2.Forecast.GetProbability(85), Is.LessThan(feature1.Forecast.GetProbability(85)));
-                Assert.That(feature2.Forecast.GetProbability(95), Is.LessThan(feature1.Forecast.GetProbability(95)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(50), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(50)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(70), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(70)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(85), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(85)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(95), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(95)));
             }
         }
 
@@ -671,15 +671,15 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature2.Forecast.GetProbability(50), Is.LessThan(feature1.Forecast.GetProbability(50)));
-                Assert.That(feature2.Forecast.GetProbability(70), Is.LessThan(feature1.Forecast.GetProbability(70)));
-                Assert.That(feature2.Forecast.GetProbability(85), Is.LessThan(feature1.Forecast.GetProbability(85)));
-                Assert.That(feature2.Forecast.GetProbability(95), Is.LessThan(feature1.Forecast.GetProbability(95)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(50), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(50)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(70), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(70)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(85), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(85)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(95), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(95)));
 
-                Assert.That(feature3.Forecast.GetProbability(50), Is.LessThan(feature1.Forecast.GetProbability(50)));
-                Assert.That(feature3.Forecast.GetProbability(70), Is.LessThan(feature1.Forecast.GetProbability(70)));
-                Assert.That(feature3.Forecast.GetProbability(85), Is.LessThan(feature1.Forecast.GetProbability(85)));
-                Assert.That(feature3.Forecast.GetProbability(95), Is.LessThan(feature1.Forecast.GetProbability(95)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(50), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(50)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(70), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(70)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(85), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(85)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(95), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(95)));
             }
         }
 
@@ -702,15 +702,15 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature1.Forecast.GetProbability(50), Is.LessThan(feature2.Forecast.GetProbability(50)));
-                Assert.That(feature1.Forecast.GetProbability(70), Is.LessThan(feature2.Forecast.GetProbability(70)));
-                Assert.That(feature1.Forecast.GetProbability(85), Is.LessThan(feature2.Forecast.GetProbability(85)));
-                Assert.That(feature1.Forecast.GetProbability(95), Is.LessThan(feature2.Forecast.GetProbability(95)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(50), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(50)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(70), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(70)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(85), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(85)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(95), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature2).Completion().GetProbability(95)));
 
-                Assert.That(feature1.Forecast.GetProbability(50), Is.LessThan(feature3.Forecast.GetProbability(50)));
-                Assert.That(feature1.Forecast.GetProbability(70), Is.LessThan(feature3.Forecast.GetProbability(70)));
-                Assert.That(feature1.Forecast.GetProbability(85), Is.LessThan(feature3.Forecast.GetProbability(85)));
-                Assert.That(feature1.Forecast.GetProbability(95), Is.LessThan(feature3.Forecast.GetProbability(95)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(50), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(50)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(70), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(70)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(85), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(85)));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(95), Is.LessThan(ForecastsArrangedForTheFeatures.Of(feature3).Completion().GetProbability(95)));
             }
         }
 
@@ -731,10 +731,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature1.Forecast.GetProbability(50), Is.EqualTo(20));
-                Assert.That(feature1.Forecast.GetProbability(70), Is.EqualTo(20));
-                Assert.That(feature1.Forecast.GetProbability(85), Is.EqualTo(20));
-                Assert.That(feature1.Forecast.GetProbability(95), Is.EqualTo(20));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(50), Is.EqualTo(20));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(70), Is.EqualTo(20));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(85), Is.EqualTo(20));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature1).Completion().GetProbability(95), Is.EqualTo(20));
             }
         }
 
@@ -750,7 +750,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             await subject.UpdateForecastsForPortfolio(project, DateOnly.MinValue);
 
-            Assert.That(feature.Forecast.NumberOfItems, Is.EqualTo(20));
+            Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().NumberOfItems, Is.EqualTo(20));
         }
 
         [Test]
@@ -769,10 +769,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature.Forecast.GetProbability(50), Is.EqualTo(15));
-                Assert.That(feature.Forecast.GetProbability(70), Is.EqualTo(15));
-                Assert.That(feature.Forecast.GetProbability(85), Is.EqualTo(15));
-                Assert.That(feature.Forecast.GetProbability(95), Is.EqualTo(15));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(50), Is.EqualTo(15));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(70), Is.EqualTo(15));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(85), Is.EqualTo(15));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(95), Is.EqualTo(15));
             }
         }
 
@@ -791,10 +791,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature.Forecast.GetProbability(50), Is.Zero);
-                Assert.That(feature.Forecast.GetProbability(70), Is.Zero);
-                Assert.That(feature.Forecast.GetProbability(85), Is.Zero);
-                Assert.That(feature.Forecast.GetProbability(95), Is.Zero);
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(50), Is.Zero);
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(70), Is.Zero);
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(85), Is.Zero);
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(95), Is.Zero);
             }
         }
 
@@ -869,7 +869,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             await subject.UpdateForecastsForPortfolio(CreatePortfolio(feature), TheInstanceDay);
 
-            var teamsForecast = feature.Forecasts.Single(forecast => forecast.Team == team);
+            var teamsForecast = ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Single(forecast => forecast.TeamId == team.Id);
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(teamsForecast.FilterApplied, Is.True);
@@ -887,7 +887,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             {
                 fingerprintStoreMock.Verify(x => x.TryMarkRunning(UnitId.ForPortfolio(portfolio.Id), recorded, It.IsAny<CancellationToken>()), Times.Once);
                 Assert.That(computed.FreshFingerprint, Is.Not.Null.And.Not.EqualTo(recorded));
-                Assert.That(feature.Forecast.GetProbability(50), Is.EqualTo(35));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(50), Is.EqualTo(35));
                 Assert.That(portfolio.ForecastInputFingerprint, Is.EqualTo(recorded));
                 featureRepositoryMock.Verify(x => x.Save(), Times.Once);
             }
@@ -917,7 +917,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(sharedFeature.Forecasts, Is.Not.Empty);
+                Assert.That(ForecastsArrangedForTheFeatures.CompletionRowsOf(sharedFeature), Is.Not.Empty);
                 featureRepositoryMock.Verify(x => x.Save(), Times.Once);
             }
         }

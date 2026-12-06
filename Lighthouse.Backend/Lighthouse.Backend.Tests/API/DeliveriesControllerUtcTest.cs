@@ -289,7 +289,7 @@ namespace Lighthouse.Backend.Tests.API
                 new Delivery("Delivery 2", TestToday.FrozenNow.UtcDateTime.AddDays(60), portfolioId)
             };
 
-            deliveryRepository.Setup(x => x.GetByPortfolioWithoutForecasts(portfolioId))
+            deliveryRepository.Setup(x => x.GetByPortfolioAsync(portfolioId))
                 .Returns(Shown(deliveries));
 
             // Act

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.WriteBack;
@@ -57,8 +58,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             var feature = CreateFeature("PAY-480", StateCategories.Doing, payments, remainingItems: 240, totalItems: 250);
             feature.AddOrUpdateWorkForTeam(platform, 240, 250);
 
-            feature.Forecasts.Add(ATeamsForecast(feature, payments, finished: 80));
-            feature.Forecasts.Add(ATeamsForecast(feature, platform, finished: 75));
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(ATeamsForecast(feature, payments, finished: 80));
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(ATeamsForecast(feature, platform, finished: 75));
 
             return feature;
         }
@@ -68,10 +69,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             var forecast = new WhenForecast
             {
                 TeamId = team.Id,
-                Team = team,
                 NumberOfItems = 240,
                 FeatureId = feature.Id,
-                Feature = feature,
                 TotalTrials = RunsEachTeamSimulated,
             };
             forecast.SimulationResults.Add(new IndividualSimulationResult { Key = TheDayTheFinishingRunsFinish, Value = finished });

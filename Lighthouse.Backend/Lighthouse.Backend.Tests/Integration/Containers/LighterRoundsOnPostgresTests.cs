@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -201,12 +202,16 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             using var scope = Factory.Services.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
 
-            var feature = await context.Features.AsNoTracking()
-                .Include(candidate => candidate.Forecasts).ThenInclude(forecast => forecast.SimulationResults)
-                .Include(candidate => candidate.StartForecasts).ThenInclude(forecast => forecast.SimulationResults)
-                .SingleAsync(candidate => candidate.Name == featureName);
+            var featureId = await context.Features.AsNoTracking()
+                .Where(candidate => candidate.Name == featureName)
+                .Select(candidate => candidate.Id)
+                .SingleAsync();
+            var completion = await context.Set<WhenForecast>().AsNoTracking().Include(forecast => forecast.SimulationResults)
+                .Where(forecast => forecast.FeatureId == featureId).ToListAsync();
+            var starts = await context.Set<StartForecast>().AsNoTracking().Include(forecast => forecast.SimulationResults)
+                .Where(forecast => forecast.FeatureId == featureId).ToListAsync();
 
-            return string.Join("; ", feature.Forecasts.Cast<ForecastBase>().Concat(feature.StartForecasts)
+            return string.Join("; ", completion.Cast<ForecastBase>().Concat(starts)
                 .OrderBy(forecast => forecast.Id)
                 .Select(forecast => $"{forecast.Id}@{forecast.CreationTime:O} {forecast.TotalTrials} runs [{string.Join(", ", forecast.SimulationResults.OrderBy(day => day.Key).Select(day => $"{day.Key}:{day.Value}"))}]"));
         }

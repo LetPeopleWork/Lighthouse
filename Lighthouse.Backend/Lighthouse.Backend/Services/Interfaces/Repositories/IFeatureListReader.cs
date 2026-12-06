@@ -10,9 +10,7 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
     {
         /// <summary>
         /// The Features of one Portfolio in forecast order, each with its Portfolios, its work per Team and those
-        /// Teams, what it depends on, and every completion forecast with its histogram - the row's dates fold all of
-        /// them. Of the start forecasts only the Feature's own is read, histogram included; the ones per Team are
-        /// left in the database because a row never shows them.
+        /// Teams, and what it depends on. Nothing is tracked.
         /// </summary>
         IReadOnlyList<Feature> FeaturesOfPortfolio(int portfolioId);
 
@@ -21,17 +19,10 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         /// </summary>
         IReadOnlyList<Feature> FeaturesOfTeam(int teamId);
 
-        /// <summary>The same Features as <see cref="FeaturesOfPortfolio"/>, read without any forecast row, for a reader that asks the forecast port for them.</summary>
-        IReadOnlyList<Feature> FeaturesOfPortfolioWithoutForecasts(int portfolioId);
-
-        /// <summary>The same Features as <see cref="FeaturesOfTeam"/>, read without any forecast row.</summary>
-        IReadOnlyList<Feature> FeaturesOfTeamWithoutForecasts(int teamId);
-
         /// <summary>
-        /// Every Feature held, in forecast order, with its Portfolios, its work per Team and those Teams, what
-        /// it depends on, and the header of each completion forecast, but none of the simulation results
-        /// behind them and no start forecasts. That is everything the dependency decision reads, and a
-        /// small part of what reading a Feature whole costs. Nothing is tracked, yet a Team or Portfolio
+        /// Every Feature held, in forecast order, with its Portfolios, its work per Team and those Teams, and what
+        /// it depends on. With the forecasts it asks Forecasting for, that is everything the dependency decision
+        /// reads. Nothing is tracked, yet a Team or Portfolio
         /// shared by several Features is still one object, as in a tracked read. Read only: nothing returned
         /// here may be saved.
         /// </summary>

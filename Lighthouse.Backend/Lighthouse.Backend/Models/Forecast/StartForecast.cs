@@ -5,8 +5,8 @@ namespace Lighthouse.Backend.Models.Forecast
     /// these per contributing Team, and one for the Feature itself.
     ///
     /// It is a sibling of <see cref="WhenForecast"/> rather than another of them, and that is the whole
-    /// point. <see cref="Feature.Forecast"/> aggregates every entry of <see cref="Feature.Forecasts"/>
-    /// without asking what it is, so a start distribution landing in that collection would be folded
+    /// point. <see cref="ItemForecast.Completion"/> folds every completion row of an item without
+    /// asking what it is, so a start distribution landing among them would be folded
     /// into the completion forecast on every Feature, silently, on the most load-bearing number the
     /// product emits. A separate type cannot land there at all: the collection is typed, and no filter
     /// has to stay correct for that to keep being true.
@@ -37,7 +37,6 @@ namespace Lighthouse.Backend.Models.Forecast
         public StartForecast(Dictionary<int, int> daysWorkBeganOn, Team? team, DateTime creationTime) : this(daysWorkBeganOn, creationTime)
         {
             TeamId = team?.Id;
-            Team = team;
         }
 
         /// <param name="runsSimulated">
@@ -50,10 +49,6 @@ namespace Lighthouse.Backend.Models.Forecast
 
         public int FeatureId { get; set; }
 
-        public Feature Feature { get; set; }
-
         public int? TeamId { get; set; }
-
-        public Team? Team { get; set; }
     }
 }

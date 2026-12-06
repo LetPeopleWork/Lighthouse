@@ -145,7 +145,6 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(aggregate.Team, Is.Null);
                 Assert.That(aggregate.TeamId, Is.Null);
             }
         }
@@ -252,7 +251,6 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
                 ExcludedSummary = excludedSummary,
                 NumberOfItems = numberOfItems,
                 CreationTime = creationTime ?? DateTime.UtcNow,
-                Team = team,
                 TeamId = team?.Id,
             };
         }

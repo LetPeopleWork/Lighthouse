@@ -231,7 +231,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 feature => feature.ReferenceId,
                 feature => ThePercentilesLighthouseShows.ToDictionary(
                     percentile => percentile,
-                    feature.Forecast.GetProbability));
+                    ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability));
         }
 
         private static List<Feature> TheThreeFeatures(Team team) => TheFeatures(team, [7, 5, 9]);

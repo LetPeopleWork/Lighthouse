@@ -15,8 +15,8 @@ using Moq;
 namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 {
     /// <summary>
-    /// What a forecast round gathers on a real relational database: the Features the Teams work in, tracked so the
-    /// round can replace their forecasts, read without any histogram; and the Teams a Portfolio's Features name.
+    /// What a forecast round gathers on a real relational database: the Features the Teams work in, tracked; and the
+    /// Teams a Portfolio's Features name. Their forecasts come from the forecast store.
     /// </summary>
     [TestFixture]
     [Category("epic-6400-fast-with-many-features")]
@@ -30,8 +30,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         private static readonly string[] PlatformAndPayments = ["Platform", "Payments"];
         private static readonly string[] JustAtlas = ["Atlas"];
         private static readonly string[] JustSearch = ["SEARCH-1"];
-        private static readonly int[] TwoHundredTrials = [200];
-
+    
         private int atlasId;
         private int borealisId;
         private int platformId;
@@ -86,7 +85,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
         [Test]
         [Category("contract-shape:unbounded-preservation")]
-        public void Each_Feature_brings_what_a_round_reads_and_the_headers_of_the_forecasts_it_replaces()
+        public void Each_Feature_brings_what_a_round_reads()
         {
             var read = TheFeaturesWorkedOnBy([atlasId], out _);
             var checkout = read.Single(feature => feature.ReferenceId == "CHECKOUT-1");
@@ -96,53 +95,6 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 Assert.That(checkout.Portfolios.Select(portfolio => portfolio.Name), Is.EquivalentTo(PlatformAndPayments));
                 Assert.That(checkout.FeatureWork.Select(work => work.Team.Name), Is.EqualTo(JustAtlas));
                 Assert.That(checkout.DependsOnReferences.Select(reference => reference.ReferenceId), Is.EqualTo(JustSearch));
-                Assert.That(checkout.Forecasts.Select(forecast => forecast.TotalTrials), Is.EqualTo(TwoHundredTrials));
-                Assert.That(checkout.StartForecasts, Has.Count.EqualTo(1));
-            }
-        }
-
-        [Test]
-        [Category("contract-shape:bounded-change")]
-        public void No_histogram_of_any_forecast_is_read()
-        {
-            var read = TheFeaturesWorkedOnBy([atlasId], out _);
-
-            var forecasts = read.SelectMany(feature => feature.Forecasts).Cast<ForecastBase>()
-                .Concat(read.SelectMany(feature => feature.StartForecasts)).ToList();
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(forecasts, Is.Not.Empty);
-                Assert.That(forecasts.SelectMany(forecast => forecast.SimulationResults), Is.Empty);
-            }
-        }
-
-        [Test]
-        [Category("contract-shape:bounded-change")]
-        public async Task Replacing_the_forecasts_that_were_read_and_saving_leaves_no_old_forecast_or_histogram_behind()
-        {
-            var read = TheFeaturesWorkedOnBy([atlasId], out var context);
-            var checkout = read.Single(feature => feature.ReferenceId == "CHECKOUT-1");
-            var replacement = new WhenForecast { Team = checkout.FeatureWork[0].Team, TotalTrials = 50, CreationTime = DateTime.UtcNow };
-
-            checkout.SetFeatureForecasts([replacement]);
-            checkout.SetStartForecasts([]);
-            await context.SaveChangesAsync();
-
-            using var afterwards = AContext();
-            var stored = afterwards.Features.Include(feature => feature.Forecasts).Include(feature => feature.StartForecasts)
-                .Single(feature => feature.ReferenceId == "CHECKOUT-1");
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(stored.Forecasts.Select(forecast => forecast.TotalTrials), Is.EqualTo(new List<int> { 50 }));
-                Assert.That(stored.StartForecasts, Is.Empty);
-                Assert.That(afterwards.Set<IndividualSimulationResult>().Count(row => !afterwards.Set<ForecastBase>().Any(forecast => forecast.Id == row.ForecastId)), Is.Zero,
-                    "A histogram row outlived the forecast it belonged to.");
-                Assert.That(afterwards.Set<IndividualSimulationResult>().Count(row =>
-                    afterwards.Set<WhenForecast>().Any(forecast => forecast.Id == row.ForecastId && forecast.FeatureId == stored.Id)
-                    || afterwards.Set<StartForecast>().Any(forecast => forecast.Id == row.ForecastId && forecast.FeatureId == stored.Id)), Is.Zero,
-                    "The replaced Feature still has histogram rows.");
             }
         }
 
@@ -236,11 +188,9 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             };
             checkout.FeatureWork.Add(new FeatureWork(atlas, 3, 3, checkout));
             checkout.Portfolios.AddRange([platform, payments]);
-            AddForecasts(checkout, atlas);
 
             var search = new Feature([(atlas, 2, 2), (borealis, 1, 1)]) { Name = "Search", ReferenceId = "SEARCH-1", Order = "2" };
             search.Portfolios.Add(platform);
-            AddForecasts(search, atlas);
 
             var billing = new Feature(borealis, 4) { Name = "Billing", ReferenceId = "BILLING-1", Order = "3" };
             billing.Portfolios.Add(platform);
@@ -256,14 +206,6 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             platformId = platform.Id;
             paymentsId = payments.Id;
             lonelyId = lonely.Id;
-        }
-
-        private static void AddForecasts(Feature feature, Team team)
-        {
-            var completion = new WhenForecast { Team = team, TotalTrials = 200, CreationTime = DateTime.UtcNow };
-            completion.SimulationResults.Add(new IndividualSimulationResult { Key = 9, Value = 200 });
-            feature.Forecasts.Add(completion);
-            feature.StartForecasts.Add(new StartForecast(new Dictionary<int, int> { [3] = 200 }, team, 200, DateTime.UtcNow));
         }
 
         private static WorkTrackingSystemConnection AConnection(string owner)

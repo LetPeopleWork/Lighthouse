@@ -648,7 +648,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting All Features For Size Chart for Team {TeamName} between {StartDate} and {EndDate}", team.Name, startDate.Date, endDate.Date);
 
-            var teamFeatures = featureRepository.FeaturesWithRealWorkForTeamWithoutForecasts(team.Id, onlyIn: null)
+            var teamFeatures = featureRepository.FeaturesWithRealWorkForTeam(team.Id, onlyIn: null)
                 .Where(f =>
                     f.StateCategory == StateCategories.Done ||
                     f.StateCategory == StateCategories.ToDo ||
@@ -662,7 +662,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting Size Percentiles for Team {TeamName} between {StartDate} and {EndDate}", team.Name, startDate.Date, endDate.Date);
 
-            var doneFeatures = featureRepository.FeaturesWithRealWorkForTeamWithoutForecasts(team.Id, onlyIn: StateCategories.Done);
+            var doneFeatures = featureRepository.FeaturesWithRealWorkForTeam(team.Id, onlyIn: StateCategories.Done);
 
             var sizes = ClosedInDateRange(doneFeatures, startDate, endDate)
                 .Select(f => f.SizeFor(team.Id))

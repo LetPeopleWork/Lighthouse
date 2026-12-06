@@ -160,7 +160,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             var forecast = await context.Features.AsNoTracking()
                 .Where(feature => feature.Portfolios.Any(owner => owner.Id == portfolioId))
-                .SelectMany(feature => feature.Forecasts)
+                .SelectMany(feature => ForecastsArrangedForTheFeatures.CompletionRowsOf(feature))
                 .Include(stored => stored.SimulationResults)
                 .SingleAsync();
 

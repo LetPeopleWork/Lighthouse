@@ -61,11 +61,11 @@ namespace Lighthouse.Backend.Tests.API
 
             // Mirrors FeatureRepository, which orders by FeatureComparer before returning -
             // the controller no longer re-sorts what the repository already sorted.
-            featureRepositoryMock.Setup(x => x.GetAllWithoutForecasts())
+            featureRepositoryMock.Setup(x => x.GetAll())
                 .Returns(() => features.Union(parentFeatures).OrderBy(f => f, new FeatureComparer()).ToList());
-            featureRepositoryMock.Setup(x => x.FeaturesWithIdsWithoutForecasts(It.IsAny<IReadOnlyCollection<int>>()))
+            featureRepositoryMock.Setup(x => x.FeaturesWithIds(It.IsAny<IReadOnlyCollection<int>>()))
                 .Returns((IReadOnlyCollection<int> ids) => features.Union(parentFeatures).Where(f => ids.Contains(f.Id)).OrderBy(f => f, new FeatureComparer()).ToList());
-            featureRepositoryMock.Setup(x => x.FeaturesWithReferenceIdsWithoutForecasts(It.IsAny<IReadOnlyCollection<string>>()))
+            featureRepositoryMock.Setup(x => x.FeaturesWithReferenceIds(It.IsAny<IReadOnlyCollection<string>>()))
                 .Returns((IReadOnlyCollection<string> references) => features.Union(parentFeatures).Where(f => references.Contains(f.ReferenceId)).OrderBy(f => f, new FeatureComparer()).ToList());
 
             featureRepositoryMock.Setup(x => x.WholeGraphWithoutHistograms())

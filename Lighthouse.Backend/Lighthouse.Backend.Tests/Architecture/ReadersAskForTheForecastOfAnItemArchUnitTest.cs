@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Tests.Architecture.ForecastReaderFixtures;
@@ -219,12 +220,12 @@ namespace Lighthouse.Backend.Tests.Architecture.ForecastReaderFixtures
 {
     internal sealed class AsksTheFeatureForItsLikelihood
     {
-        public double? Read(Feature feature) => feature.GetLikelhoodForDate(DateTime.UtcNow, DateOnly.FromDateTime(DateTime.UtcNow), []);
+        public double? Read(Feature feature) => ForecastsArrangedForTheFeatures.Of(feature).LikelihoodOn(DateTime.UtcNow, DateOnly.FromDateTime(DateTime.UtcNow), [], feature.FeatureWork);
     }
 
     internal sealed class NamesTheForecastRowsInALambda
     {
-        public Func<IEnumerable<Feature>, IEnumerable<WhenForecast>> Read { get; } = features => features.SelectMany(feature => feature.Forecasts);
+        public Func<IEnumerable<Feature>, IEnumerable<WhenForecast>> Read { get; } = features => features.SelectMany(feature => ForecastsArrangedForTheFeatures.CompletionRowsOf(feature));
     }
 
     internal sealed class ReadsTheStartOfWorkInAnAsyncMethod
@@ -232,13 +233,13 @@ namespace Lighthouse.Backend.Tests.Architecture.ForecastReaderFixtures
         public async Task<FeatureStart> Read(Feature feature)
         {
             await Task.Yield();
-            return feature.WhenWorkBegins;
+            return ForecastsArrangedForTheFeatures.Of(feature).StartOf(feature);
         }
     }
 
     internal sealed class OnlyAsksWhetherTheFeatureCanBeForecast
     {
-        public bool Read(Feature feature) => feature.CanBeForecast;
+        public bool Read(Feature feature) => ForecastsArrangedForTheFeatures.Of(feature).CanBeForecast(feature.FeatureWork);
     }
 
     internal sealed class UnrelatedToTheFeatureForecast
@@ -251,6 +252,6 @@ namespace Lighthouse.Backend.Tests.Architecture.ForecastReaderFixtures.Api
 {
     internal sealed class AnApiTypeThatStillAsksTheFeature
     {
-        public WhenForecast Read(Feature feature) => feature.Forecast;
+        public WhenForecast Read(Feature feature) => ForecastsArrangedForTheFeatures.Of(feature).Completion();
     }
 }

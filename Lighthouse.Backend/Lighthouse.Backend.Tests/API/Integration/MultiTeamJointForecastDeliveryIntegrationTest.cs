@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -70,7 +71,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             forecastTeamA.TeamId = teamA.Id;
             var forecastTeamB = SingleTeamForecast();
             forecastTeamB.TeamId = teamB.Id;
-            feature.SetFeatureForecasts([forecastTeamA, forecastTeamB]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([forecastTeamA, forecastTeamB]);
 
             var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
             portfolio.UpdateFeatures([feature]);

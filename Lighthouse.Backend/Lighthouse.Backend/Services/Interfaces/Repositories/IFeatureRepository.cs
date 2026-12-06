@@ -6,9 +6,6 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
     {
         IEnumerable<Feature> GetAll();
 
-        /// <summary>The same Features as <see cref="GetAll"/>, read without any forecast row, for a reader that asks the forecast port for them.</summary>
-        IReadOnlyList<Feature> GetAllWithoutForecasts();
-
         Feature? GetById(int id);
 
         void Add(Feature item);
@@ -17,8 +14,8 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
 
         /// <summary>
         /// The reference id of every Feature held, and nothing else about them. Reading a Feature brings
-        /// its Portfolios, its work per team and every simulation result of every forecast with it, which
-        /// is a great deal of reading to answer whether an id names something this instance holds.
+        /// its Portfolios, its work per team and what it depends on with it, which is a great deal of
+        /// reading to answer whether an id names something this instance holds.
         /// </summary>
         IReadOnlyCollection<string> GetAllReferenceIds();
 
@@ -37,9 +34,6 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         /// </summary>
         IReadOnlyList<Feature> FeaturesWithReferenceIds(IReadOnlyCollection<string> referenceIds);
 
-        /// <summary>The same Features as <see cref="FeaturesWithReferenceIds"/>, read without any forecast row, for a reader that asks the forecast port for them.</summary>
-        IReadOnlyList<Feature> FeaturesWithReferenceIdsWithoutForecasts(IReadOnlyCollection<string> referenceIds);
-
         /// <summary>
         /// The Features holding these ids and no others, in forecast order, each read whole as
         /// <see cref="GetAll"/> reads it and tracked. An id nothing holds simply has no Feature
@@ -54,16 +48,11 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         Feature? FeatureWithReferenceId(string referenceId);
 
         /// <summary>
-        /// The Features any of these Teams has work in, in forecast order, tracked so a forecast round can
-        /// replace their forecasts and save. Read with their Portfolios, their work per Team and those Teams,
-        /// what they depend on, and the header of every completion and start forecast, but none of the
-        /// simulation results behind them: a round that replaces a forecast has no use for the histogram it
-        /// replaces, and one that finds nothing changed never needs it.
+        /// The Features any of these Teams has work in, in forecast order, tracked. Read with their Portfolios,
+        /// their work per Team and those Teams, and what they depend on; a forecast round takes their forecasts
+        /// from the forecast store.
         /// </summary>
         IReadOnlyList<Feature> FeaturesWorkedOnBy(IReadOnlyCollection<int> teamIds);
-
-        /// <summary>The same Features, read without their forecast rows, for a round that takes them from the forecast store.</summary>
-        IReadOnlyList<Feature> FeaturesWorkedOnByWithoutForecasts(IReadOnlyCollection<int> teamIds);
 
         /// <summary>
         /// The Features in which this Team has at least one work item, leaving out those still on the
@@ -71,27 +60,6 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         /// and tracked. With <paramref name="onlyIn"/> set, only the Features in that state category.
         /// </summary>
         IReadOnlyList<Feature> FeaturesWithRealWorkForTeam(int teamId, StateCategories? onlyIn);
-
-        /// <summary>The same Features as <see cref="FeaturesWithRealWorkForTeam"/>, read without any forecast row, for a reader that asks the forecast port for them.</summary>
-        IReadOnlyList<Feature> FeaturesWithRealWorkForTeamWithoutForecasts(int teamId, StateCategories? onlyIn);
-
-        /// <summary>The same Features as <see cref="DoneFeaturesOfPortfolio"/>, read without any forecast row.</summary>
-        IReadOnlyList<Feature> DoneFeaturesOfPortfolioWithoutForecasts(int portfolioId);
-
-        /// <summary>The same Features as <see cref="DoingOrDoneFeaturesOfPortfolio"/>, read without any forecast row.</summary>
-        IReadOnlyList<Feature> DoingOrDoneFeaturesOfPortfolioWithoutForecasts(int portfolioId);
-
-        /// <summary>The same Features as <see cref="ToDoOrDoingFeaturesOfPortfolio"/>, read without any forecast row.</summary>
-        IReadOnlyList<Feature> ToDoOrDoingFeaturesOfPortfolioWithoutForecasts(int portfolioId);
-
-        /// <summary>The same Features as <see cref="ToDoDoingOrDoneFeaturesOfPortfolio"/>, read without any forecast row.</summary>
-        IReadOnlyList<Feature> ToDoDoingOrDoneFeaturesOfPortfolioWithoutForecasts(int portfolioId);
-
-        /// <summary>The same Features as <see cref="EveryFeatureOfPortfolio"/>, read without any forecast row.</summary>
-        IReadOnlyList<Feature> EveryFeatureOfPortfolioWithoutForecasts(int portfolioId);
-
-        /// <summary>The same Features as <see cref="FeaturesWithIds"/>, read without any forecast row.</summary>
-        IReadOnlyList<Feature> FeaturesWithIdsWithoutForecasts(IReadOnlyCollection<int> featureIds);
 
         /// <summary>
         /// The Done Features of this Portfolio, in forecast order, each read whole as
@@ -120,7 +88,7 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         /// <summary>
         /// Every Feature of this Portfolio, in forecast order, each read whole as
         /// <see cref="GetAll"/> reads it and tracked. Unlike the list read of the same
-        /// Portfolio, it carries every start forecast and the change tracker sees it.
+        /// Portfolio, the change tracker sees it.
         /// </summary>
         IReadOnlyList<Feature> EveryFeatureOfPortfolio(int portfolioId);
 

@@ -133,7 +133,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 foreach (var team in teams.Where(_ => random.Next(2) == 0))
                 {
                     feature.FeatureWork.Add(new FeatureWork(team, random.Next(0, 5), 5, feature));
-                    feature.Forecasts.Add(new WhenForecast { Team = team, TotalTrials = random.Next(4) == 0 ? 0 : 200, CreationTime = DateTime.UtcNow });
+                    ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(new WhenForecast { TotalTrials = random.Next(4) == 0 ? 0 : 200, CreationTime = DateTime.UtcNow });
                 }
 
                 feature.Portfolios.AddRange(portfolios.Where(_ => random.Next(3) == 0).DefaultIfEmpty(portfolios[0]));

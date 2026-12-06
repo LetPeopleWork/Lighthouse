@@ -125,9 +125,9 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 feature.ReferenceId,
                 $"portfolios={string.Join(",", feature.Portfolios.Select(portfolio => portfolio.Name).Order(StringComparer.Ordinal))}",
                 $"teams={string.Join(",", feature.FeatureWork.Select(work => $"{work.Team.Name}:{work.TotalWorkItems}").Order(StringComparer.Ordinal))}",
-                $"p50={feature.Forecast.GetPercentile(50)} p85={feature.Forecast.GetPercentile(85)}",
-                $"completions={string.Join(",", feature.Forecasts.Select(forecast => HistogramOf(forecast)).Order(StringComparer.Ordinal))}",
-                $"start={string.Join(",", feature.StartForecasts.Where(forecast => !withoutTeamStartForecasts || forecast.TeamId is null).Select(forecast => HistogramOf(forecast)))}")));
+                $"p50={ForecastsArrangedForTheFeatures.Of(feature).Completion().GetPercentile(50)} p85={ForecastsArrangedForTheFeatures.Of(feature).Completion().GetPercentile(85)}",
+                $"completions={string.Join(",", ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Select(forecast => HistogramOf(forecast)).Order(StringComparer.Ordinal))}",
+                $"start={string.Join(",", ForecastsArrangedForTheFeatures.StartRowsOf(feature).Where(forecast => !withoutTeamStartForecasts || forecast.TeamId is null).Select(forecast => HistogramOf(forecast)))}")));
 
         private static string HistogramOf(ForecastBase forecast)
             => $"{forecast.TotalTrials}[{string.Join(";", forecast.SimulationResults.OrderBy(day => day.Key).Select(day => $"{day.Key}:{day.Value}"))}]";
@@ -169,14 +169,14 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             foreach (var team in teams)
             {
-                var completion = new WhenForecast { Team = team, TotalTrials = 100, CreationTime = createdAt };
+                var completion = new WhenForecast { TotalTrials = 100, CreationTime = createdAt };
                 completion.SimulationResults.Add(new IndividualSimulationResult { Key = 10 + team.Name.Length, Value = 60 });
                 completion.SimulationResults.Add(new IndividualSimulationResult { Key = 20 + team.Name.Length, Value = 40 });
-                feature.Forecasts.Add(completion);
-                feature.StartForecasts.Add(new StartForecast(new Dictionary<int, int> { [3] = 100 }, team, 100, createdAt));
+                ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(completion);
+                ForecastsArrangedForTheFeatures.StartRowsOf(feature).Add(new StartForecast(new Dictionary<int, int> { [3] = 100 }, team, 100, createdAt));
             }
 
-            feature.StartForecasts.Add(new StartForecast(new Dictionary<int, int> { [2] = 60, [6] = 40 }, null, 100, createdAt));
+            ForecastsArrangedForTheFeatures.StartRowsOf(feature).Add(new StartForecast(new Dictionary<int, int> { [2] = 60, [6] = 40 }, null, 100, createdAt));
         }
 
         private static WorkTrackingSystemConnection AConnection(string owner)

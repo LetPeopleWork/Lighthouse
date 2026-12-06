@@ -2,8 +2,7 @@ namespace Lighthouse.Backend.Models.Forecast
 {
     /// <summary>
     /// What the simulation said about one item: its completion rows, one per contributing team, and its start rows,
-    /// plus the rules that read them. Both lists are the item's own rows, shared and not copied, so a row added
-    /// through the item stays visible here.
+    /// plus the rules that read them. The rows hold the key of their item and their team, never the item or the team.
     /// </summary>
     public sealed class ItemForecast
     {
@@ -95,7 +94,7 @@ namespace Lighthouse.Backend.Models.Forecast
 
             var withoutThroughput = completionRows
                 .Where(forecast => forecast.TotalTrials == 0)
-                .Select(forecast => forecast.Team ?? work.Select(unit => unit.Team).FirstOrDefault(team => team.Id == forecast.TeamId));
+                .Select(forecast => work.Select(unit => unit.Team).FirstOrDefault(team => team.Id == forecast.TeamId));
 
             // A pair added by work-item sync after the last forecast run has no row at all, which
             // is strictly worse than a zero-trial one - nothing has been simulated for it.
@@ -152,9 +151,8 @@ namespace Lighthouse.Backend.Models.Forecast
         public bool CanBeForecast(IReadOnlyCollection<FeatureWork> work)
             => !LeafUnitsWithoutForecast(work).Any();
 
-        // A row names its team through the navigation just after a run, and through the id alone once read back.
         private static bool IsRowOfTeam(WhenForecast forecast, int teamId)
-            => (forecast.Team?.Id ?? forecast.TeamId) == teamId;
+            => forecast.TeamId == teamId;
 
         // A distribution built from no runs at all is not an answer: every percentile off an empty histogram
         // reads as day zero, which every date projection turns into today.

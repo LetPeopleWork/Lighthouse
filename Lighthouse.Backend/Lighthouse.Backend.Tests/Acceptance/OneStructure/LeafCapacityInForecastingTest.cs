@@ -520,7 +520,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 using var reading = installation.NewScope();
                 var features = reading.ServiceProvider.GetRequiredService<IRepository<Portfolio>>().GetAll().Single(candidate => candidate.Name == Checkout).Features;
                 return string.Join("; ", features.OrderBy(feature => feature.ReferenceId, StringComparer.Ordinal)
-                    .Select(feature => $"{feature.ReferenceId} {string.Join(" ", TheFourPercentiles.Select(percentile => $"{percentile}%: {feature.Forecast.GetProbability(percentile)} days"))}"));
+                    .Select(feature => $"{feature.ReferenceId} {string.Join(" ", TheFourPercentiles.Select(percentile => $"{percentile}%: {ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(percentile)} days"))}"));
             });
             return new PortfolioForecast(forecasts, fingerprint);
         }

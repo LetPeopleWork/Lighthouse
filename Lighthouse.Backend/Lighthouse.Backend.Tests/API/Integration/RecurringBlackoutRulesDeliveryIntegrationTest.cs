@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using System.Net;
 using System.Net.Http.Json;
@@ -282,7 +283,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 // The row has to name its team: since Story #5587 the delivery rollup enumerates FROM
                 // FeatureWork and LEFT JOINs Forecasts, so a row naming no team covers no contributing pair.
                 forecast.TeamId = team.Id;
-                feature.SetFeatureForecasts([forecast]);
+                ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([forecast]);
                 features.Add(feature);
             }
 

@@ -191,9 +191,9 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(workedOn.Count, Is.EqualTo(2));
-                featureRepositoryMock.Verify(r => r.FeaturesWithReferenceIdsWithoutForecasts(It.IsAny<IReadOnlyCollection<string>>()), Times.Never);
+                featureRepositoryMock.Verify(r => r.FeaturesWithReferenceIds(It.IsAny<IReadOnlyCollection<string>>()), Times.Never);
                 featureRepositoryMock.Verify(r => r.GetAll(), Times.Never);
-                featureRepositoryMock.Verify(r => r.FeaturesWithRealWorkForTeamWithoutForecasts(It.IsAny<int>(), It.IsAny<StateCategories?>()), Times.Never);
+                featureRepositoryMock.Verify(r => r.FeaturesWithRealWorkForTeam(It.IsAny<int>(), It.IsAny<StateCategories?>()), Times.Never);
                 featureRepositoryMock.Verify(r => r.WholeGraphWithoutHistograms(), Times.Never);
                 featureRepositoryMock.VerifyNoOtherCalls();
             }

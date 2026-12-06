@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             };
 
             var feature = new Feature();
-            feature.SetFeatureForecasts(new List<WhenForecast> { forecast });
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion(new List<WhenForecast> { forecast });
 
             var subject = CreateSubject(feature);
 
@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         private static Feature ForecastedFeature()
         {
             var feature = new Feature();
-            feature.SetFeatureForecasts([DeterministicForecast(WorkingDaysToCompletion)]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([DeterministicForecast(WorkingDaysToCompletion)]);
             return feature;
         }
 
@@ -135,7 +135,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var forecastCreationTime = TestToday.FrozenNow.DateTime;
             var feature = new Feature();
-            feature.SetFeatureForecasts(new List<WhenForecast> { new() { CreationTime = forecastCreationTime } });
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion(new List<WhenForecast> { new() { CreationTime = forecastCreationTime } });
 
             var (_, row) = BothDtosFor(feature);
 

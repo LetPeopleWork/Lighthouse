@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -104,11 +105,11 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(checkout.Forecasts, Has.Count.EqualTo(2));
-                Assert.That(checkout.Forecasts.SelectMany(forecast => forecast.SimulationResults).ToList(), Has.Count.EqualTo(2));
-                Assert.That(checkout.StartForecasts, Has.Count.EqualTo(1));
-                Assert.That(checkout.StartForecasts.Single().TeamId, Is.Null);
-                Assert.That(checkout.StartForecasts.Single().SimulationResults, Has.Count.EqualTo(1));
+                Assert.That(ForecastsArrangedForTheFeatures.CompletionRowsOf(checkout), Has.Count.EqualTo(2));
+                Assert.That(ForecastsArrangedForTheFeatures.CompletionRowsOf(checkout).SelectMany(forecast => forecast.SimulationResults).ToList(), Has.Count.EqualTo(2));
+                Assert.That(ForecastsArrangedForTheFeatures.StartRowsOf(checkout), Has.Count.EqualTo(1));
+                Assert.That(ForecastsArrangedForTheFeatures.StartRowsOf(checkout).Single().TeamId, Is.Null);
+                Assert.That(ForecastsArrangedForTheFeatures.StartRowsOf(checkout).Single().SimulationResults, Has.Count.EqualTo(1));
             }
         }
 
@@ -189,13 +190,13 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         {
             foreach (var team in teams)
             {
-                var completion = new WhenForecast { Team = team, TotalTrials = 200, CreationTime = DateTime.UtcNow };
+                var completion = new WhenForecast { TotalTrials = 200, CreationTime = DateTime.UtcNow };
                 completion.SimulationResults.Add(new IndividualSimulationResult { Key = 9, Value = 200 });
-                feature.Forecasts.Add(completion);
-                feature.StartForecasts.Add(new StartForecast(new Dictionary<int, int> { [3] = 200 }, team, 200, DateTime.UtcNow));
+                ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(completion);
+                ForecastsArrangedForTheFeatures.StartRowsOf(feature).Add(new StartForecast(new Dictionary<int, int> { [3] = 200 }, team, 200, DateTime.UtcNow));
             }
 
-            feature.StartForecasts.Add(new StartForecast(new Dictionary<int, int> { [2] = 200 }, null, 200, DateTime.UtcNow));
+            ForecastsArrangedForTheFeatures.StartRowsOf(feature).Add(new StartForecast(new Dictionary<int, int> { [2] = 200 }, null, 200, DateTime.UtcNow));
         }
 
         private static WorkTrackingSystemConnection AConnection(string owner)

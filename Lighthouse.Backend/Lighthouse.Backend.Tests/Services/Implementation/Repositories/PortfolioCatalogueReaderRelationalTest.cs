@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -93,8 +94,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(features, Is.Not.Empty);
-                Assert.That(features.SelectMany(feature => feature.Forecasts), Is.Empty);
-                Assert.That(features.SelectMany(feature => feature.StartForecasts), Is.Empty);
+                Assert.That(features.SelectMany(feature => ForecastsArrangedForTheFeatures.CompletionRowsOf(feature)), Is.Empty);
+                Assert.That(features.SelectMany(feature => ForecastsArrangedForTheFeatures.StartRowsOf(feature)), Is.Empty);
                 Assert.That(context.ChangeTracker.Entries<WhenForecast>(), Is.Empty);
                 Assert.That(context.ChangeTracker.Entries<IndividualSimulationResult>(), Is.Empty);
             }
@@ -145,7 +146,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 Assert.That(one!.Name, Is.EqualTo("Platform"));
                 Assert.That(one.Features.Select(feature => feature.Name), Is.EquivalentTo(CheckoutThenSearch));
                 Assert.That(one.Teams.Select(team => team.Name), Is.EquivalentTo(AtlasThenBorealis));
-                Assert.That(one.Features.SelectMany(feature => feature.Forecasts), Is.Empty);
+                Assert.That(one.Features.SelectMany(feature => ForecastsArrangedForTheFeatures.CompletionRowsOf(feature)), Is.Empty);
             }
         }
 
@@ -162,7 +163,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         {
             var features = TheRepository(out _).GetById(platformId)!.Features;
 
-            Assert.That(features.SelectMany(feature => feature.Forecasts), Is.Not.Empty);
+            Assert.That(features.SelectMany(feature => ForecastsArrangedForTheFeatures.CompletionRowsOf(feature)), Is.Not.Empty);
         }
 
         [Test]
@@ -265,10 +266,10 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         {
             foreach (var team in teams)
             {
-                var completion = new WhenForecast { Team = team, TotalTrials = 200, CreationTime = DateTime.UtcNow };
+                var completion = new WhenForecast { TotalTrials = 200, CreationTime = DateTime.UtcNow };
                 completion.SimulationResults.Add(new IndividualSimulationResult { Key = 9, Value = 200 });
-                feature.Forecasts.Add(completion);
-                feature.StartForecasts.Add(new StartForecast(new Dictionary<int, int> { [3] = 200 }, team, 200, DateTime.UtcNow));
+                ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(completion);
+                ForecastsArrangedForTheFeatures.StartRowsOf(feature).Add(new StartForecast(new Dictionary<int, int> { [3] = 200 }, team, 200, DateTime.UtcNow));
             }
         }
 

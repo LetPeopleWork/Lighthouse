@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -395,7 +396,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.QuietWriteBack
                         var simulation = new SimulationResult();
                         simulation.SimulationResults[workingDaysToCompletion] = 100;
                         var feature = features.GetById(held.Id)!;
-                        feature.SetFeatureForecasts([new WhenForecast(simulation, DateTime.UtcNow) { HasSufficientData = true }]);
+                        ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast(simulation, DateTime.UtcNow) { HasSufficientData = true }]);
                         features.Update(feature);
                     }
 

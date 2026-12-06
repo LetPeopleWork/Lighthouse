@@ -49,22 +49,6 @@ namespace Lighthouse.Backend.Models
             }
         }
 
-        public WhenForecast Forecast
-        {
-            get
-            {
-                return new AggregatedWhenForecast(Forecasts);
-            }
-        }
-
-        public List<WhenForecast> Forecasts { get; set; } = [];
-
-        // When the simulation expects work on this Feature to begin - one entry per contributing Team,
-        // plus one for the Feature itself whose TeamId is null. Deliberately not in Forecasts: the
-        // Forecast property above folds that collection into one distribution without asking what is in
-        // it, so a start day in there would move every completion date in the product.
-        public List<StartForecast> StartForecasts { get; set; } = [];
-
         public List<FeatureWork> FeatureWork { get; } = new List<FeatureWork>();
 
         public List<Portfolio> Portfolios { get; } = [];
@@ -129,12 +113,6 @@ namespace Lighthouse.Backend.Models
         [NotMapped]
         public IEnumerable<Team> Teams => FeatureWork.Select(t => t.Team);
 
-        [NotMapped]
-        public bool CanBeForecast => !TeamsWithoutForecast.Any();
-
-        [NotMapped]
-        public FeatureStart WhenWorkBegins => Forecasting().StartOf(this);
-
         /// <summary>
         /// The state settles whether work has begun; the dates only supply the value. A Feature being worked
         /// on, or already finished, has started, and a prediction of when work will start is false about
@@ -156,25 +134,6 @@ namespace Lighthouse.Backend.Models
         [NotMapped]
         public FeatureStart ObservedStart
             => (StartedDate ?? CreatedDate) is { } begunOn ? FeatureStart.On(begunOn) : FeatureStart.NotKnown;
-
-        /// <summary>What the simulation expects of one contributing team, or nothing if it has no answer.</summary>
-        public StartForecast? StartForecastFor(Team team)
-            => Forecasting().StartForecastFor(team);
-
-        /// <summary>What the simulation expects of one contributing team's completion, mirroring the above.</summary>
-        public WhenForecast? CompletionForecastFor(Team team)
-            => Forecasting().CompletionForecastFor(team);
-
-        // A team that must still finish but has no throughput leaves the feature with no honest
-        // completion distribution. A feature with no remaining work is exempt - it carries
-        // ForecastService's day-0 sentinel, which has no trials either, but is a fact, not a forecast.
-        [NotMapped]
-        public IEnumerable<Team> TeamsWithoutForecast => Forecasting().LeafUnitsWithoutForecast(FeatureWork);
-
-        private ItemForecast Forecasting() => new(Id, Forecasts, StartForecasts);
-
-        public double? GetLikelhoodForDate(DateTime date, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
-            => Forecasting().LikelihoodOn(date, today, blackoutPeriods, FeatureWork);
 
         public void AddOrUpdateWorkForTeam(Team team, int remainingWork, int totalItems)
         {
@@ -216,30 +175,6 @@ namespace Lighthouse.Backend.Models
             }
 
             return -1;
-        }
-
-        public void SetFeatureForecasts(IEnumerable<WhenForecast> forecasts)
-        {
-            Forecasting().ReplaceCompletion(forecasts.Select(forecast =>
-            {
-                forecast.Feature = this;
-                return forecast;
-            }));
-        }
-
-        /// <summary>
-        /// Mirrors <see cref="SetFeatureForecasts"/>, and is called in the same pass. A forecast is
-        /// current state rather than history, so both collections are cleared and rewritten in full on
-        /// every run; a refresh that wrote one without the other would leave a Feature saying it starts
-        /// on a day that has nothing to do with the day it says it finishes.
-        /// </summary>
-        public void SetStartForecasts(IEnumerable<StartForecast> startForecasts)
-        {
-            Forecasting().ReplaceStarts(startForecasts.Select(startForecast =>
-            {
-                startForecast.Feature = this;
-                return startForecast;
-            }));
         }
 
         public void ClearFeatureWork()

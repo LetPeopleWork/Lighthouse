@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Dependencies;
@@ -75,8 +76,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 Assert.That(checkout.Portfolios.Select(portfolio => portfolio.Name), Is.EquivalentTo(PlatformAndPayments));
                 Assert.That(checkout.FeatureWork.Select(work => work.Team.Name), Is.EqualTo(JustAtlas));
                 Assert.That(checkout.DependsOnReferences.Select(reference => reference.ReferenceId), Is.EqualTo(JustSearch));
-                Assert.That(checkout.Forecasts.Select(forecast => forecast.TotalTrials), Is.EqualTo(TwoHundredTrials));
-                Assert.That(checkout.CanBeForecast, Is.True);
+                Assert.That(ForecastsArrangedForTheFeatures.CompletionRowsOf(checkout).Select(forecast => forecast.TotalTrials), Is.EqualTo(TwoHundredTrials));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(checkout).CanBeForecast(checkout.FeatureWork), Is.True);
             }
         }
 
@@ -88,8 +89,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(read.SelectMany(feature => feature.Forecasts).SelectMany(forecast => forecast.SimulationResults), Is.Empty);
-                Assert.That(read.SelectMany(feature => feature.StartForecasts), Is.Empty);
+                Assert.That(read.SelectMany(feature => ForecastsArrangedForTheFeatures.CompletionRowsOf(feature)).SelectMany(forecast => forecast.SimulationResults), Is.Empty);
+                Assert.That(read.SelectMany(feature => ForecastsArrangedForTheFeatures.StartRowsOf(feature)), Is.Empty);
             }
         }
 
@@ -160,10 +161,10 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
         private static void AddForecasts(Feature feature, Team team)
         {
-            var completion = new WhenForecast { Team = team, TotalTrials = 200, CreationTime = DateTime.UtcNow };
+            var completion = new WhenForecast { TotalTrials = 200, CreationTime = DateTime.UtcNow };
             completion.SimulationResults.Add(new IndividualSimulationResult { Key = 9, Value = 200 });
-            feature.Forecasts.Add(completion);
-            feature.StartForecasts.Add(new StartForecast(new Dictionary<int, int> { [3] = 200 }, team, 200, DateTime.UtcNow));
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(completion);
+            ForecastsArrangedForTheFeatures.StartRowsOf(feature).Add(new StartForecast(new Dictionary<int, int> { [3] = 200 }, team, 200, DateTime.UtcNow));
         }
 
         private static WorkTrackingSystemConnection AConnection(string owner)

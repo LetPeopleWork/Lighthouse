@@ -77,8 +77,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
         {
             Resolve(AMixOfRepeatedAndEmptyReferences);
 
-            repository.Verify(r => r.FeaturesWithReferenceIdsWithoutForecasts(It.Is<IReadOnlyCollection<string>>(asked => asked.SequenceEqual(CheckoutThenSearchIds))), Times.Once);
-            repository.Verify(r => r.FeaturesWithReferenceIdsWithoutForecasts(It.IsAny<IReadOnlyCollection<string>>()), Times.Once);
+            repository.Verify(r => r.FeaturesWithReferenceIds(It.Is<IReadOnlyCollection<string>>(asked => asked.SequenceEqual(CheckoutThenSearchIds))), Times.Once);
+            repository.Verify(r => r.FeaturesWithReferenceIds(It.IsAny<IReadOnlyCollection<string>>()), Times.Once);
         }
 
         [Test]

@@ -104,7 +104,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         public void FromDelivery_AForecastableFeatureIsInsufficientAndAnotherIsUnknown_ReportsInsufficientData()
         {
             var insufficient = ForecastableFeature();
-            insufficient.Forecasts.Single().HasSufficientData = false;
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(insufficient).Single().HasSufficientData = false;
 
             var delivery = DeliveryWith(insufficient, UnforecastableFeature("Team Pulsar"));
 
@@ -135,9 +135,9 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var voyager = new Team { Id = 12, Name = "Team Voyager" };
 
             var feature = new Feature([(voyager, 3, 3), (pulsar, 2, 2)]);
-            feature.SetFeatureForecasts([
-                new WhenForecast([]) { Team = voyager, TeamId = voyager.Id },
-                new WhenForecast([]) { Team = pulsar, TeamId = pulsar.Id },
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([
+                new WhenForecast([]) { TeamId = voyager.Id },
+                new WhenForecast([]) { TeamId = pulsar.Id },
             ]);
 
             var dto = DeliveryWithLikelihoodDto.FromDelivery(DeliveryWith(feature), ForecastsArrangedForTheFeatures.OfEach(DeliveryWith(feature).Features), TestToday.Ambient, NoBlackoutPeriods);
@@ -158,8 +158,8 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var newlySynced = new Team { Id = 22, Name = "Team Pulsar" };
 
             var feature = new Feature([(forecasting, 3, 3), (newlySynced, 2, 2)]);
-            feature.SetFeatureForecasts([
-                new WhenForecast(new Dictionary<int, int> { { 10, 100 } }) { Team = forecasting, TeamId = forecasting.Id, HasSufficientData = true },
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([
+                new WhenForecast(new Dictionary<int, int> { { 10, 100 } }) { TeamId = forecasting.Id, HasSufficientData = true },
             ]);
 
             var dto = DeliveryWithLikelihoodDto.FromDelivery(DeliveryWith(feature), ForecastsArrangedForTheFeatures.OfEach(DeliveryWith(feature).Features), TestToday.Ambient, NoBlackoutPeriods);
@@ -190,7 +190,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var team = new Team { Id = 1, Name = "Team Gravity" };
             var feature = new Feature([(team, 5, 5)]) { Id = 1 };
-            feature.SetFeatureForecasts([new WhenForecast(new Dictionary<int, int> { { 10, 100 } }) { Team = team, TeamId = team.Id, HasSufficientData = true }]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast(new Dictionary<int, int> { { 10, 100 } }) { TeamId = team.Id, HasSufficientData = true }]);
 
             return feature;
         }
@@ -199,7 +199,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var team = new Team { Id = teamName.GetHashCode(StringComparison.Ordinal), Name = teamName };
             var feature = new Feature([(team, 3, 3)]) { Id = 2 };
-            feature.SetFeatureForecasts([new WhenForecast([]) { Team = team, TeamId = team.Id, HasSufficientData = hasSufficientData }]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast([]) { TeamId = team.Id, HasSufficientData = hasSufficientData }]);
 
             return feature;
         }

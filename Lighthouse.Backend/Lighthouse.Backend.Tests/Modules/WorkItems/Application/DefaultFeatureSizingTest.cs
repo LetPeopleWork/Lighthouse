@@ -257,7 +257,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             public void TheFeatureIsForecastToNeedNoTime()
             {
-                Assert.That(TheRefreshedFeature().Forecast.GetProbability(85), Is.LessThanOrEqualTo(0),
+                Assert.That(ForecastsArrangedForTheFeatures.Of(TheRefreshedFeature()).Completion().GetProbability(85), Is.LessThanOrEqualTo(0),
                     "Feature F should be forecast to need no days, because it counts as 0 remaining Work Items and the forecast takes that as it comes. Give it no invented work, so the forecast has nothing to wait for.");
             }
 

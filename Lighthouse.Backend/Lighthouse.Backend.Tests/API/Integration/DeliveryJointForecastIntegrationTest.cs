@@ -81,7 +81,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             var forecast = NinetyPercentByTargetDay();
             forecast.TeamId = team.Id;
-            feature.SetFeatureForecasts([forecast]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([forecast]);
 
             return feature;
         }

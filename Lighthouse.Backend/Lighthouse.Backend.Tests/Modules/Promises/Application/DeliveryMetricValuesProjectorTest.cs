@@ -202,7 +202,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var feature = new Feature([(team, 4, 10)]) { Id = 11, ReferenceId = "FTR-11", Name = "Checkout", Order = "1" };
             var simulationResult = new SimulationResult();
             simulationResult.SimulationResults[40] = 100;
-            feature.SetFeatureForecasts([new WhenForecast(simulationResult, DateTime.UtcNow) { TeamId = team.Id, HasSufficientData = true }]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast(simulationResult, DateTime.UtcNow) { TeamId = team.Id, HasSufficientData = true }]);
             var delivery = new Delivery { Id = 3, Name = "Q1 Release", PortfolioId = PortfolioId, Date = clock.TodayAsUtcMidnight.AddDays(1) };
             delivery.ReplaceFeatures([feature]);
 
@@ -291,7 +291,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var simulationResult = new SimulationResult();
             simulationResult.SimulationResults[20] = 95;
             simulationResult.SimulationResults[100] = 5;
-            feature.SetFeatureForecasts([new WhenForecast(simulationResult, DateTime.UtcNow) { TeamId = team.Id, HasSufficientData = true }]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast(simulationResult, DateTime.UtcNow) { TeamId = team.Id, HasSufficientData = true }]);
 
             return feature;
         }
@@ -301,7 +301,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
             var snapshot = new DeliveryMetricSnapshot { DeliveryId = delivery.Id, RecordedDay = clock.Today };
 
             var deliveryRepositoryMock = new Mock<IDeliveryRepository>();
-            deliveryRepositoryMock.Setup(repository => repository.GetRecordableByPortfolioWithoutForecasts(PortfolioId)).Returns(new RecordableDeliveries([delivery]));
+            deliveryRepositoryMock.Setup(repository => repository.GetRecordableByPortfolio(PortfolioId)).Returns(new RecordableDeliveries([delivery]));
 
             var snapshotRepositoryMock = new Mock<IDeliveryMetricSnapshotRepository>();
             snapshotRepositoryMock.Setup(repository => repository.GetOrCreateForDay(delivery.Id, clock.Today)).Returns(snapshot);
@@ -323,7 +323,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var team = new Team { Id = 7, Name = TeamNames[0] };
             var feature = new Feature([(team, 4, 10)]) { Id = 11, ReferenceId = "FTR-11", Name = "Checkout", Order = "1" };
-            feature.SetFeatureForecasts([ForecastOf(team, hasSufficientData)]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([ForecastOf(team, hasSufficientData)]);
 
             return DeliveryWith(feature);
         }

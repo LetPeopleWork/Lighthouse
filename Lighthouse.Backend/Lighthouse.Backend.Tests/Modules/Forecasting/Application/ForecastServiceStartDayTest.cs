@@ -179,9 +179,9 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(alpha.Forecasts, Has.Count.EqualTo(1), "one completion row, for the one team");
-                Assert.That(alpha.StartForecasts, Has.Count.EqualTo(2), "one per team, plus the Feature's own");
-                Assert.That(alpha.Forecast.GetProbability(85), Is.EqualTo(2),
+                Assert.That(ForecastsArrangedForTheFeatures.CompletionRowsOf(alpha), Has.Count.EqualTo(1), "one completion row, for the one team");
+                Assert.That(ForecastsArrangedForTheFeatures.StartRowsOf(alpha), Has.Count.EqualTo(2), "one per team, plus the Feature's own");
+                Assert.That(ForecastsArrangedForTheFeatures.Of(alpha).Completion().GetProbability(85), Is.EqualTo(2),
                     "five items at three a day finishes on the second day, and nothing about that moved");
             }
         }
@@ -196,11 +196,11 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         {
             var silent = ATeamDelivering(9, NothingMeasured, featureWip: 1);
             var alpha = AFeature(1, Alpha, (silent, 5));
-            alpha.SetStartForecasts([new StartForecast(new Dictionary<int, int> { [7] = 1 }, null, TestToday.FrozenNow.UtcDateTime)]);
+            ForecastsArrangedForTheFeatures.Of(alpha).ReplaceStarts([new StartForecast(new Dictionary<int, int> { [7] = 1 }, null, TestToday.FrozenNow.UtcDateTime)]);
 
             await TheForecastRunsOver(alpha);
 
-            Assert.That(alpha.StartForecasts, Is.Empty);
+            Assert.That(ForecastsArrangedForTheFeatures.StartRowsOf(alpha), Is.Empty);
         }
 
         [Test]
@@ -213,8 +213,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(alpha.StartForecasts.Count(forecast => forecast.TeamId == team.Id), Is.EqualTo(1));
-                Assert.That(alpha.StartForecasts.Count(forecast => forecast.TeamId is null), Is.EqualTo(1));
+                Assert.That(ForecastsArrangedForTheFeatures.StartRowsOf(alpha).Count(forecast => forecast.TeamId == team.Id), Is.EqualTo(1));
+                Assert.That(ForecastsArrangedForTheFeatures.StartRowsOf(alpha).Count(forecast => forecast.TeamId is null), Is.EqualTo(1));
             }
         }
 
@@ -339,11 +339,11 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         private RunChartData TheThroughputOf(Team team) => teamMetrics.Object.GetForecastThroughputStatus(team, team.GetThroughputSettings, team.ForecastFilterRuleSetJson, ThroughputFilterMode.RespectTeamSetting).Throughput;
 
         private static StartForecast TheStartOf(Feature feature, Team? team = null)
-            => feature.StartForecasts.Single(forecast => forecast.TeamId == team?.Id);
+            => ForecastsArrangedForTheFeatures.StartRowsOf(feature).Single(forecast => forecast.TeamId == team?.Id);
 
         private static int TheDayItStarts(Feature feature, Team? team = null)
             => TheStartOf(feature, team).GetProbability(85);
 
-        private static int TheDayItFinishes(Feature feature) => feature.Forecast.GetProbability(85);
+        private static int TheDayItFinishes(Feature feature) => ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(85);
     }
 }

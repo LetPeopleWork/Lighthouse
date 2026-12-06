@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -444,7 +445,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
 
             if (withAForecast)
             {
-                feature.Forecasts.Add(new WhenForecast { NumberOfItems = remainingWork });
+                ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(new WhenForecast { NumberOfItems = remainingWork });
             }
 
             seed.Features.Add(feature);

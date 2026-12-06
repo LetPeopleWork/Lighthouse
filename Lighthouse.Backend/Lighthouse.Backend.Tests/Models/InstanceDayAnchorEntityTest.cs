@@ -46,16 +46,16 @@ namespace Lighthouse.Backend.Tests.Models
             var feature = new Feature(team, 10);
 
             // 40% of the simulations finish in 9 days, the rest need 10.
-            feature.Forecasts.Add(ForecastFrom(team, new Dictionary<int, int> { { 9, 40 }, { 10, 60 } }));
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(ForecastFrom(team, new Dictionary<int, int> { { 9, 40 }, { 10, 60 } }));
 
             // 2026-08-06 is nine days after the Zurich day (2026-07-28) but ten after the UTC day,
             // so the anchor alone decides which side of the distribution the target lands on.
             var target = new DateTime(2026, 8, 6, 0, 0, 0, DateTimeKind.Utc);
 
-            var fromInstanceDay = feature.GetLikelhoodForDate(target, clock.Today, []);
+            var fromInstanceDay = ForecastsArrangedForTheFeatures.Of(feature).LikelihoodOn(target, clock.Today, [], feature.FeatureWork);
 
             clock.SetZone(TimeZoneInfo.Utc);
-            var fromUtcDay = feature.GetLikelhoodForDate(target, clock.Today, []);
+            var fromUtcDay = ForecastsArrangedForTheFeatures.Of(feature).LikelihoodOn(target, clock.Today, [], feature.FeatureWork);
 
             using (Assert.EnterMultipleScope())
             {
@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Tests.Models
             var delivery = new Delivery("Zone boundary", TestToday.AFutureDate, 1);
             var team = ContributingTeam();
             var feature = new Feature(team, 10);
-            feature.Forecasts.Add(ForecastFrom(team, new Dictionary<int, int> { { 10, 100 } }));
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(ForecastFrom(team, new Dictionary<int, int> { { 10, 100 } }));
             delivery.ReplaceFeatures([feature]);
 
             var metrics = delivery.CalculateMetrics(ForecastsArrangedForTheFeatures.OfEach(delivery.Features), clock.Today, [], 85);

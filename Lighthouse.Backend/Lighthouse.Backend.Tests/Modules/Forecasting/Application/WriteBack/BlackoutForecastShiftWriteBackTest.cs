@@ -124,7 +124,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             var written = capturedUpdates.Single().Value;
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature.Forecast.GetProbability(85), Is.EqualTo(WorkingDaysToCompletion));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(85), Is.EqualTo(WorkingDaysToCompletion));
                 Assert.That(written, Is.EqualTo("2026-03-22"));
             }
         }
@@ -219,7 +219,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
                 ReferenceId = "FEAT-1",
                 StateCategory = StateCategories.Doing,
             };
-            feature.SetFeatureForecasts([forecast]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([forecast]);
 
             var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
             portfolio.UpdateFeatures([feature]);

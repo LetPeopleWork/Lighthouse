@@ -536,8 +536,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.SkipUnchangedForecasts
                 .Where(feature => feature.Portfolios.Any(owner => owner.Id == portfolioId))
                 .OrderBy(feature => feature.ReferenceId, StringComparer.Ordinal);
 
-            return [.. features.SelectMany(feature => feature.Forecasts.Select(forecast => AsStored(feature.ReferenceId, $"completion {forecast.TeamId}", forecast))
-                .Concat(feature.StartForecasts.Select(forecast => AsStored(feature.ReferenceId, $"start {forecast.TeamId}", forecast))))];
+            return [.. features.SelectMany(feature => ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Select(forecast => AsStored(feature.ReferenceId, $"completion {forecast.TeamId}", forecast))
+                .Concat(ForecastsArrangedForTheFeatures.StartRowsOf(feature).Select(forecast => AsStored(feature.ReferenceId, $"start {forecast.TeamId}", forecast))))];
         }
 
         private static StoredForecast AsStored(string referenceId, string kind, ForecastBase forecast)

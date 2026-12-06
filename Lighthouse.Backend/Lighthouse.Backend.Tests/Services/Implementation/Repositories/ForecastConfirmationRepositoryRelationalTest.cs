@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
@@ -503,12 +504,12 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         {
             var feature = new Feature(team, 3) { Name = referenceId, ReferenceId = referenceId, Order = "1" };
 
-            var completion = new WhenForecast { Team = team, TotalTrials = 200, CreationTime = ComputedAtSix };
+            var completion = new WhenForecast { TotalTrials = 200, CreationTime = ComputedAtSix };
             completion.SimulationResults.Add(new IndividualSimulationResult { Key = days, Value = 200 });
-            feature.Forecasts.Add(completion);
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(completion);
 
             var start = new StartForecast(new Dictionary<int, int> { [days - 3] = 200 }, team, 200, ComputedAtSix);
-            feature.StartForecasts.Add(start);
+            ForecastsArrangedForTheFeatures.StartRowsOf(feature).Add(start);
 
             return feature;
         }
@@ -522,14 +523,16 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         {
             using var context = AContext();
 
-            return [.. context.Features
-                .Include(feature => feature.Forecasts).ThenInclude(forecast => forecast.SimulationResults)
-                .Include(feature => feature.StartForecasts).ThenInclude(forecast => forecast.SimulationResults)
-                .Where(feature => featureIds.Contains(feature.Id))
+            var completion = context.Set<WhenForecast>().Include(forecast => forecast.SimulationResults)
+                .Where(forecast => featureIds.Contains(forecast.FeatureId))
                 .AsEnumerable()
-                .SelectMany(feature => feature.Forecasts.Cast<ForecastBase>().Select(forecast => AsStored(feature.Id, "completion", forecast))
-                    .Concat(feature.StartForecasts.Select(forecast => AsStored(feature.Id, "start", forecast))))
-                .OrderBy(row => row.FeatureId).ThenBy(row => row.Kind)];
+                .Select(forecast => AsStored(forecast.FeatureId, "completion", forecast));
+            var starts = context.Set<StartForecast>().Include(forecast => forecast.SimulationResults)
+                .Where(forecast => featureIds.Contains(forecast.FeatureId))
+                .AsEnumerable()
+                .Select(forecast => AsStored(forecast.FeatureId, "start", forecast));
+
+            return [.. completion.Concat(starts).OrderBy(row => row.FeatureId).ThenBy(row => row.Kind)];
         }
 
         private static StoredForecast AsStored(int featureId, string kind, ForecastBase forecast)

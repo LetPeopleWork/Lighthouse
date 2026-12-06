@@ -30,7 +30,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             return GetFromCacheIfExists(portfolio, $"Throughput_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var portfolioFeatures = featureRepository.DoneFeaturesOfPortfolioWithoutForecasts(portfolio.Id);
+                var portfolioFeatures = featureRepository.DoneFeaturesOfPortfolio(portfolio.Id);
 
                 return new RunChartData(GenerateThroughputRunChart(startDate, endDate, portfolioFeatures));
             }, logger);
@@ -80,7 +80,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         private CycleTimeItemSource<Feature> CycleTimeItemsOf(Portfolio portfolio) => new(
             (startDate, endDate) => GetFeaturesClosedInDateRange(portfolio, startDate, endDate).ToList(),
-            () => featureRepository.DoingOrDoneFeaturesOfPortfolioWithoutForecasts(portfolio.Id),
+            () => featureRepository.DoingOrDoneFeaturesOfPortfolio(portfolio.Id),
             AssociateSyncedTransitions);
 
         public ProcessBehaviourChart GetFeatureSizeProcessBehaviourChart(Portfolio portfolio, DateTime startDate, DateTime endDate, DateOnly? asOf = null)
@@ -154,7 +154,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             return GetFromCacheIfExists(portfolio, $"FeaturesInProgressOverTime_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var features = featureRepository.DoingOrDoneFeaturesOfPortfolioWithoutForecasts(portfolio.Id);
+                var features = featureRepository.DoingOrDoneFeaturesOfPortfolio(portfolio.Id);
 
                 return new RunChartData(GenerateWorkInProgressByDay(startDate, endDate, features));
             }, logger);
@@ -169,7 +169,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting Total Work Item Age Over Time for Portfolio {PortfolioName} between {StartDate} and {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
-            var features = featureRepository.DoingOrDoneFeaturesOfPortfolioWithoutForecasts(portfolio.Id);
+            var features = featureRepository.DoingOrDoneFeaturesOfPortfolio(portfolio.Id);
 
             var wiaOverTime = GenerateTotalWorkItemAgeByDay(
                 startDate,
@@ -187,7 +187,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             return GetFromCacheIfExists(portfolio, $"StartedItems_{startDate:yyyy-MM-dd}_{endDate:yyyy-MM-dd}", () =>
             {
-                var startedItems = featureRepository.DoingOrDoneFeaturesOfPortfolioWithoutForecasts(portfolio.Id);
+                var startedItems = featureRepository.DoingOrDoneFeaturesOfPortfolio(portfolio.Id);
 
                 return new RunChartData(GenerateStartedRunChart(startDate, endDate, startedItems));
             }, logger);
@@ -219,7 +219,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             return GetFromCacheIfExists(portfolio, $"WipSnapshot_{asOfDate:yyyy-MM-dd}", () =>
             {
-                var features = featureRepository.DoingOrDoneFeaturesOfPortfolioWithoutForecasts(portfolio.Id);
+                var features = featureRepository.DoingOrDoneFeaturesOfPortfolio(portfolio.Id);
 
                 return GenerateWorkInProgressByDay(asOfDate, asOfDate, features)[0].OfType<Feature>();
             }
@@ -263,7 +263,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
             // Features in an open state category (To Do OR Doing) are eligible to read as blocked — a
             // feature can sit in To Do because it is blocked. Done/Unknown are excluded. The blocked-rule
             // match is applied by the caller via IBlockedItemService.
-            return featureRepository.ToDoOrDoingFeaturesOfPortfolioWithoutForecasts(portfolio.Id);
+            return featureRepository.ToDoOrDoingFeaturesOfPortfolio(portfolio.Id);
         }
 
         public IEnumerable<PercentileValue> GetCycleTimePercentilesForPortfolio(Portfolio portfolio, DateTime startDate, DateTime endDate)
@@ -415,7 +415,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         private List<WorkItem> ResolveCumulativeStateTimeCandidates(Portfolio portfolio, DateTime startDate, DateTime endDate)
         {
-            var portfolioFeatures = featureRepository.EveryFeatureOfPortfolioWithoutForecasts(portfolio.Id);
+            var portfolioFeatures = featureRepository.EveryFeatureOfPortfolio(portfolio.Id);
             var itemsWithTransitions = AssociateSyncedTransitionsPreservingCurrentState(portfolioFeatures);
 
             return itemsWithTransitions
@@ -543,7 +543,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             logger.LogDebug("Getting All Features For Size Chart for Portfolio {PortfolioName} between {StartDate} and {EndDate}", portfolio.Name, startDate.Date, endDate.Date);
 
-            var allFeatures = featureRepository.ToDoDoingOrDoneFeaturesOfPortfolioWithoutForecasts(portfolio.Id);
+            var allFeatures = featureRepository.ToDoDoingOrDoneFeaturesOfPortfolio(portfolio.Id);
 
             return InSizeChartWindow(allFeatures, startDate, endDate).ToList();
         }
@@ -573,7 +573,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             var totalWorkItemAge = GetFromCacheIfExists(portfolio, $"TotalWorkItemAge_{endDate:yyyy-MM-dd}", () =>
              {
-                 var features = featureRepository.DoingOrDoneFeaturesOfPortfolioWithoutForecasts(portfolio.Id);
+                 var features = featureRepository.DoingOrDoneFeaturesOfPortfolio(portfolio.Id);
 
                  var (values, _) = GenerateTotalWorkItemAgeByDay(endDate, endDate, features);
                  return new InfoMetric(values[0]);
@@ -724,7 +724,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         private IEnumerable<Feature> GetFeaturesClosedInDateRange(Portfolio portfolio, DateTime startDate, DateTime endDate)
         {
-            var closedFeaturesOfPortfolio = featureRepository.DoneFeaturesOfPortfolioWithoutForecasts(portfolio.Id);
+            var closedFeaturesOfPortfolio = featureRepository.DoneFeaturesOfPortfolio(portfolio.Id);
 
             return ClosedInDateRange(closedFeaturesOfPortfolio, startDate, endDate);
         }

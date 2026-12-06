@@ -598,10 +598,9 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var team = new Team { Id = 1, Name = "Alpha" };
             var feature = new Feature([(team, 3, 6)]);
-            feature.SetFeatureForecasts([
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([
                 new WhenForecast(new Dictionary<int, int> { { 5, 9000 }, { 15, 1000 } })
                 {
-                    Team = team,
                     TeamId = team.Id,
                     NumberOfItems = 3,
                     HasSufficientData = true,
@@ -615,7 +614,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application
         {
             var team = new Team { Id = 2, Name = "Meridian" };
             var feature = new Feature([(team, 3, 6)]);
-            feature.SetFeatureForecasts([new WhenForecast([]) { Team = team, TeamId = team.Id, HasSufficientData = true }]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast([]) { TeamId = team.Id, HasSufficientData = true }]);
 
             return feature;
         }

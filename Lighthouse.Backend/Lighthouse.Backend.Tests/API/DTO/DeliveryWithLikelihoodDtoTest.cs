@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             forecast.TeamId = team.Id;
 
             var feature = new Feature();
-            feature.Forecasts.Add(forecast);
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(forecast);
             feature.FeatureWork.Add(new FeatureWork { Team = team, TeamId = team.Id, RemainingWorkItems = 12 });
 
             var delivery = new Delivery
@@ -126,11 +126,11 @@ namespace Lighthouse.Backend.Tests.API.DTO
             forecast2.TeamId = team.Id;
 
             var feature1 = new Feature { Id = 1 };
-            feature1.Forecasts.Add(forecast1);
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature1).Add(forecast1);
             feature1.FeatureWork.Add(new FeatureWork { Team = team, TeamId = team.Id, RemainingWorkItems = 12 });
 
             var feature2 = new Feature { Id = 2 };
-            feature2.Forecasts.Add(forecast2);
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature2).Add(forecast2);
             feature2.FeatureWork.Add(new FeatureWork { Team = team, TeamId = team.Id, RemainingWorkItems = 12 });
 
             var delivery = new Delivery
@@ -187,11 +187,11 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 .Invoke(forecast2, [simulationResult2]);
 
             var feature1 = new Feature { Id = 1 };
-            feature1.Forecasts.Add(forecast1);
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature1).Add(forecast1);
             feature1.FeatureWork.Add(new FeatureWork { RemainingWorkItems = 12 });
 
             var feature2 = new Feature { Id = 2 };
-            feature2.Forecasts.Add(forecast2);
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature2).Add(forecast2);
             feature2.FeatureWork.Add(new FeatureWork { RemainingWorkItems = 12 });
 
             var feature3 = new Feature { Id = 3 }; // No forecast
@@ -233,11 +233,11 @@ namespace Lighthouse.Backend.Tests.API.DTO
             insufficientForecast.HasSufficientData = false;
 
             var sufficientFeature = new Feature { Id = 1 };
-            sufficientFeature.Forecasts.Add(sufficientForecast);
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(sufficientFeature).Add(sufficientForecast);
             sufficientFeature.FeatureWork.Add(new FeatureWork { RemainingWorkItems = 12 });
 
             var governingFeature = new Feature { Id = 2 };
-            governingFeature.Forecasts.Add(insufficientForecast);
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(governingFeature).Add(insufficientForecast);
             governingFeature.FeatureWork.Add(new FeatureWork { RemainingWorkItems = 12 });
 
             var delivery = new Delivery { Id = 1, Name = "Q1 Release", Date = deliveryDate };

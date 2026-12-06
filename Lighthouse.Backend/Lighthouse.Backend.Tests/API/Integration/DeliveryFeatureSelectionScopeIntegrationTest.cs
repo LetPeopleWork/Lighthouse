@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
@@ -316,7 +317,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             var simulation = new SimulationResult();
             simulation.SimulationResults[10] = 9000;
             simulation.SimulationResults[20] = 1000;
-            feature.SetFeatureForecasts([new WhenForecast(simulation, DateTime.UtcNow) { HasSufficientData = true, TeamId = team.Id }]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast(simulation, DateTime.UtcNow) { HasSufficientData = true, TeamId = team.Id }]);
 
             return feature;
         }

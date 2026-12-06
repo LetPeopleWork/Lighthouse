@@ -92,9 +92,9 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(forecast.GetLikelihood(TargetDay), Is.LessThanOrEqualTo(checkout.Forecast.GetLikelihood(TargetDay)));
-                Assert.That(forecast.GetLikelihood(TargetDay), Is.LessThanOrEqualTo(reporting.Forecast.GetLikelihood(TargetDay)));
-                Assert.That(forecast.GetLikelihood(TargetDay), Is.EqualTo(checkout.Forecast.GetLikelihood(TargetDay)).Within(0.001), "equality is legitimate");
+                Assert.That(forecast.GetLikelihood(TargetDay), Is.LessThanOrEqualTo(ForecastsArrangedForTheFeatures.Of(checkout).Completion().GetLikelihood(TargetDay)));
+                Assert.That(forecast.GetLikelihood(TargetDay), Is.LessThanOrEqualTo(ForecastsArrangedForTheFeatures.Of(reporting).Completion().GetLikelihood(TargetDay)));
+                Assert.That(forecast.GetLikelihood(TargetDay), Is.EqualTo(ForecastsArrangedForTheFeatures.Of(checkout).Completion().GetLikelihood(TargetDay)).Within(0.001), "equality is legitimate");
             }
         }
 
@@ -109,10 +109,9 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
             var beta = TeamNamed(2, "Beta");
 
             var shared = new Feature([(alpha, 3, 6), (beta, 4, 8)]);
-            shared.SetFeatureForecasts([
+            ForecastsArrangedForTheFeatures.Of(shared).ReplaceCompletion([
                 new WhenForecast(new Dictionary<int, int> { { 10, 9000 }, { 20, 1000 } })
                 {
-                    Team = alpha,
                     TeamId = alpha.Id,
                     NumberOfItems = 3,
                     CreationTime = new DateTime(2026, 7, 20, 6, 0, 0, DateTimeKind.Utc),
@@ -122,7 +121,6 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
                 },
                 new WhenForecast(new Dictionary<int, int> { { 12, 8000 }, { 25, 2000 } })
                 {
-                    Team = beta,
                     TeamId = beta.Id,
                     NumberOfItems = 4,
                     CreationTime = new DateTime(2026, 7, 27, 6, 0, 0, DateTimeKind.Utc),
@@ -132,7 +130,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
                 },
             ]);
 
-            var expected = shared.Forecast;
+            var expected = ForecastsArrangedForTheFeatures.Of(shared).Completion();
 
             var forecast = DeliveryCompletionForecast.Build([shared], ForecastsArrangedForTheFeatures.OfEach([shared]))!;
 
@@ -243,8 +241,8 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
             var beta = TeamNamed(2, "Beta");
 
             var checkout = new Feature([(beta, 3, 6)]);
-            checkout.SetFeatureForecasts([
-                new WhenForecast(BetaOnCheckout) { Team = beta, TeamId = beta.Id, HasSufficientData = true },
+            ForecastsArrangedForTheFeatures.Of(checkout).ReplaceCompletion([
+                new WhenForecast(BetaOnCheckout) { TeamId = beta.Id, HasSufficientData = true },
                 new WhenForecast(new Dictionary<int, int> { { 0, 0 } }),
             ]);
 
@@ -271,13 +269,12 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
             var beta = TeamNamed(2, "Beta");
 
             var checkout = new Feature([(alpha, 3, 6), (beta, 3, 6)]) { Id = 1 };
-            checkout.SetFeatureForecasts([
+            ForecastsArrangedForTheFeatures.Of(checkout).ReplaceCompletion([
                 // Alpha's row must carry a CreationTime too. Left unset it defaults to DateTime.MinValue,
                 // which wins the minimum ACROSS carriers and hides whatever the bucket composed - the
                 // assertion would then hold for every implementation, including one that composes nothing.
                 new WhenForecast(AlphaOnCheckout)
                 {
-                    Team = alpha,
                     TeamId = alpha.Id,
                     HasSufficientData = true,
                     ExcludedSummary = AlphaExcludedSummary,
@@ -286,7 +283,6 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
                 },
                 new WhenForecast(BetaOnCheckout)
                 {
-                    Team = beta,
                     TeamId = beta.Id,
                     HasSufficientData = true,
                     FilterApplied = true,
@@ -297,10 +293,9 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
             ]);
 
             var reporting = new Feature([(beta, 4, 7)]) { Id = 2 };
-            reporting.SetFeatureForecasts([
+            ForecastsArrangedForTheFeatures.Of(reporting).ReplaceCompletion([
                 new WhenForecast(BetaOnReporting)
                 {
-                    Team = beta,
                     TeamId = beta.Id,
                     // One thin row in the bucket. The carrier ANDs, so the delivery inherits it - an
                     // implementation that ORed would report sufficient off this row's sibling.
@@ -346,7 +341,7 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
 
             var checkout = new Feature([(alpha, 3, 6)]);
             checkout.FeatureWork[0].Team = null!;
-            checkout.SetFeatureForecasts([
+            ForecastsArrangedForTheFeatures.Of(checkout).ReplaceCompletion([
                 new WhenForecast(new Dictionary<int, int>()) { TeamId = alpha.Id },
             ]);
 
@@ -364,8 +359,8 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
             var beta = TeamNamed(2, "Beta");
 
             var checkout = new Feature([(alpha, 3, 6)]);
-            checkout.SetFeatureForecasts([
-                new WhenForecast(BetaOnCheckout) { Team = beta, TeamId = alpha.Id, HasSufficientData = true },
+            ForecastsArrangedForTheFeatures.Of(checkout).ReplaceCompletion([
+                new WhenForecast(BetaOnCheckout) { TeamId = alpha.Id, HasSufficientData = true },
             ]);
 
             var rows = DeliveryCompletionForecast.ContributingRows([checkout], ForecastsArrangedForTheFeatures.OfEach([checkout]));
@@ -419,11 +414,10 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
         {
             var feature = new Feature(rows.Select(row => (row.Team, row.Remaining, row.Remaining + 3)));
 
-            feature.SetFeatureForecasts(rows
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion(rows
                 .Where(row => row.Histogram is not null)
                 .Select(row => new WhenForecast(row.Histogram!)
                 {
-                    Team = row.Team,
                     TeamId = row.Team.Id,
                     NumberOfItems = row.Remaining,
                     HasSufficientData = true,

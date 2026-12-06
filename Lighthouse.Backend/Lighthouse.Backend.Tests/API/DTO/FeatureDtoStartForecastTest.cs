@@ -77,7 +77,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature.StartForecasts, Is.Not.Empty, "the forecast the read has to pass over");
+                Assert.That(ForecastsArrangedForTheFeatures.StartRowsOf(feature), Is.Not.Empty, "the forecast the read has to pass over");
                 Assert.That(dto.StartForecast.Source, Is.EqualTo("Observed"));
                 Assert.That(dto.StartForecast.ObservedDate, Is.EqualTo(startedOn));
                 Assert.That(dto.StartForecast.Percentiles, Is.Empty);
@@ -95,7 +95,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var silent = ATeam(2);
 
             var feature = new Feature([(measured, 5, 5), (silent, 3, 3)]) { Name = "Shared", ReferenceId = "SHARED" };
-            feature.SetFeatureForecasts([ACompletionFor(measured, 11)]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([ACompletionFor(measured, 11)]);
 
             var dto = TheReadOf(feature);
 
@@ -120,8 +120,8 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var second = ATeam(2);
 
             var feature = new Feature([(first, 5, 5), (second, 3, 3)]) { Name = "Shared", ReferenceId = "SHARED" };
-            feature.SetFeatureForecasts([ACompletionFor(first, 11), ACompletionFor(second, 14)]);
-            feature.SetStartForecasts(
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([ACompletionFor(first, 11), ACompletionFor(second, 14)]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceStarts(
             [
                 new StartForecast(ADistributionOn(4), null, DateTime.UtcNow),
                 new StartForecast(ADistributionOn(4), first, DateTime.UtcNow),
@@ -163,7 +163,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var team = ATeam(1);
 
             var feature = new Feature([(team, 5, 5), (team, 3, 3)]) { Name = "Doubled", ReferenceId = "DOUBLED" };
-            feature.SetFeatureForecasts([ACompletionFor(team, 11)]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([ACompletionFor(team, 11)]);
 
             Assert.That(TheReadOf(feature).TeamForecasts, Has.Count.EqualTo(1));
         }
@@ -177,7 +177,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var team = ATeam(1);
             var withoutStarts = AForecastableFeature(team, startsOnDay: 4, finishesOnDay: 11);
-            withoutStarts.SetStartForecasts([]);
+            ForecastsArrangedForTheFeatures.Of(withoutStarts).ReplaceStarts([]);
 
             var withStarts = AForecastableFeature(team, startsOnDay: 4, finishesOnDay: 11);
 
@@ -201,15 +201,15 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var simulation = new SimulationResult();
             simulation.SimulationResults[day] = 100;
 
-            return new WhenForecast(simulation, DateTime.UtcNow) { TeamId = team.Id, Team = team };
+            return new WhenForecast(simulation, DateTime.UtcNow) { TeamId = team.Id };
         }
 
         private static Feature AForecastableFeature(Team team, int startsOnDay, int finishesOnDay)
         {
             var feature = new Feature(team, 5) { Name = "Alpha", ReferenceId = "ALPHA" };
 
-            feature.SetFeatureForecasts([ACompletionFor(team, finishesOnDay)]);
-            feature.SetStartForecasts(
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([ACompletionFor(team, finishesOnDay)]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceStarts(
             [
                 new StartForecast(ADistributionOn(startsOnDay), null, DateTime.UtcNow),
                 new StartForecast(ADistributionOn(startsOnDay), team, DateTime.UtcNow),

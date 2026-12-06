@@ -77,7 +77,7 @@ namespace Lighthouse.Backend.API
         [HttpGet]
         public async Task<ActionResult<List<FeatureDto>>> GetAllFeatures()
         {
-            var features = await FeatureDtosOf(featureRepository.GetAllWithoutForecasts(), everyFeatureIsLoaded: true);
+            var features = await FeatureDtosOf(featureRepository.GetAll().ToList(), everyFeatureIsLoaded: true);
 
             return Ok(features);
         }
@@ -91,7 +91,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest();
             }
 
-            var featureDetails = await FeatureDtosOf(featureRepository.FeaturesWithIdsWithoutForecasts(featureIds));
+            var featureDetails = await FeatureDtosOf(featureRepository.FeaturesWithIds(featureIds));
 
             return Ok(featureDetails);
         }
@@ -105,7 +105,7 @@ namespace Lighthouse.Backend.API
                 return BadRequest();
             }
 
-            var featureDetails = await FeatureDtosOf(featureRepository.FeaturesWithReferenceIdsWithoutForecasts(featureReferences));
+            var featureDetails = await FeatureDtosOf(featureRepository.FeaturesWithReferenceIds(featureReferences));
 
             return Ok(featureDetails);
         }

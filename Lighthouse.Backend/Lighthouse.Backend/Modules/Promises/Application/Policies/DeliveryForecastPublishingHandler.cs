@@ -31,7 +31,7 @@ namespace Lighthouse.Backend.Modules.Promises.Application.Policies
 
             try
             {
-                var deliveries = deliveryRepository.GetRecordableByPortfolioWithoutForecasts(domainEvent.PortfolioId);
+                var deliveries = deliveryRepository.GetRecordableByPortfolio(domainEvent.PortfolioId);
 
                 // A Portfolio with no Delivery has nothing to publish, and publishing reads the histograms of
                 // every forecast of its Features.

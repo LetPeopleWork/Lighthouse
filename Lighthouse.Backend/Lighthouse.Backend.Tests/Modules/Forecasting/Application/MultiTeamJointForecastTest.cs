@@ -42,18 +42,18 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                foreach (var contributor in feature.Forecasts)
+                foreach (var contributor in ForecastsArrangedForTheFeatures.CompletionRowsOf(feature))
                 {
                     Assert.That(contributor.GetProbability(70), Is.EqualTo(2), "contributing team p70");
                 }
 
-                Assert.That(feature.Forecast.GetProbability(70), Is.EqualTo(3), "joint p70");
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(70), Is.EqualTo(3), "joint p70");
 
                 foreach (var percentile in new[] { 50, 70, 85, 95 })
                 {
-                    foreach (var contributor in feature.Forecasts)
+                    foreach (var contributor in ForecastsArrangedForTheFeatures.CompletionRowsOf(feature))
                     {
-                        Assert.That(feature.Forecast.GetProbability(percentile), Is.GreaterThanOrEqualTo(contributor.GetProbability(percentile)), $"p{percentile}");
+                        Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(percentile), Is.GreaterThanOrEqualTo(contributor.GetProbability(percentile)), $"p{percentile}");
                     }
                 }
             }
@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             await subject.UpdateForecastsForPortfolio(CreatePortfolio(feature), DateOnly.MinValue);
 
-            Assert.That(feature.Forecast.GetProbability(85), Is.EqualTo(6));
+            Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(85), Is.EqualTo(6));
         }
 
         private ForecastService CreateSubject(IDrawStreamFactory draws)

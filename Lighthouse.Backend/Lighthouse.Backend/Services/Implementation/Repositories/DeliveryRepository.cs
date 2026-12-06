@@ -41,19 +41,6 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 [.. GetAllDeliveriesWithIncludes().Where(x => x.PortfolioId == portfolioId && x.ArchivedOn == null)]);
         }
 
-        public IEnumerable<Delivery> GetByPortfolioWithoutForecasts(int portfolioId)
-        {
-            return GetAllDeliveriesWithoutForecasts()
-                    .Where(x => x.PortfolioId == portfolioId)
-                    .ToList();
-        }
-
-        public RecordableDeliveries GetRecordableByPortfolioWithoutForecasts(int portfolioId)
-        {
-            return new RecordableDeliveries(
-                [.. GetAllDeliveriesWithoutForecasts().Where(x => x.PortfolioId == portfolioId && x.ArchivedOn == null)]);
-        }
-
         /// <summary>
         /// Saves what a background pass worked out, and lets go of any Delivery somebody changed while
         /// that pass was running instead of writing over them. The pass is holding copies it read
@@ -159,16 +146,8 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
 #pragma warning disable S8733
             return Context.Deliveries
                     .Include(d => d.Portfolio)
-                    .Include(d => d.Features).ThenInclude(f => f.Forecasts).ThenInclude(f => f.SimulationResults)
                     .Include(d => d.Features).ThenInclude(f => f.FeatureWork).ThenInclude(fw => fw.Team);
 #pragma warning restore S8733
-        }
-
-        private IQueryable<Delivery> GetAllDeliveriesWithoutForecasts()
-        {
-            return Context.Deliveries
-                    .Include(d => d.Portfolio)
-                    .Include(d => d.Features).ThenInclude(f => f.FeatureWork).ThenInclude(fw => fw.Team);
         }
     }
 }

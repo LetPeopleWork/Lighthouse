@@ -73,11 +73,11 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
                     "Nothing at Debug says how many runs reached the horizon. " +
                     $"Reported: {string.Join(" | ", WhatWasLoggedAt(LogLevel.Debug))}");
 
-                Assert.That(forecast.TheSlowOne.Forecast.TotalTrials, Is.EqualTo(TheRunsAForecastMakes),
+                Assert.That(ForecastsArrangedForTheFeatures.Of(forecast.TheSlowOne).Completion().TotalTrials, Is.EqualTo(TheRunsAForecastMakes),
                     "The runs that gave up on the Feature nobody could get through were dropped from its count, " +
                     "so none of its percentiles can say it lies beyond the horizon.");
 
-                Assert.That(forecast.TheOrdinaryOne.Forecast.GetProbability(85), Is.GreaterThan(0),
+                Assert.That(ForecastsArrangedForTheFeatures.Of(forecast.TheOrdinaryOne).Completion().GetProbability(85), Is.GreaterThan(0),
                     "The Portfolio's other Feature lost its forecast because a different Team could not finish.");
             }
         }

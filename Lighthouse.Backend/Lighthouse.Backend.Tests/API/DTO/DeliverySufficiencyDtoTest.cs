@@ -193,9 +193,9 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var beta = new Team { Id = 2, Name = "Beta" };
 
             var feature = new Feature([(alpha, 5, 8), (beta, 0, 3)]);
-            feature.SetFeatureForecasts([
-                new WhenForecast(EightyPercentByTargetDay) { Team = alpha, TeamId = alpha.Id, NumberOfItems = 5, HasSufficientData = true },
-                new WhenForecast(NinetyFivePercentByTargetDay) { Team = beta, TeamId = beta.Id, NumberOfItems = 0, HasSufficientData = false },
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([
+                new WhenForecast(EightyPercentByTargetDay) { TeamId = alpha.Id, NumberOfItems = 5, HasSufficientData = true },
+                new WhenForecast(NinetyFivePercentByTargetDay) { TeamId = beta.Id, NumberOfItems = 0, HasSufficientData = false },
             ]);
 
             var dto = DeliveryWithLikelihoodDto.FromDelivery(DeliveryWith(feature), ForecastsArrangedForTheFeatures.OfEach(DeliveryWith(feature).Features), Clock.Today, NoBlackoutPeriods);
@@ -221,8 +221,8 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var team = new Team { Id = teamId, Name = teamName };
             var feature = new Feature([(team, remaining, remaining + 3)]) { Id = teamId };
-            feature.SetFeatureForecasts([
-                new WhenForecast(histogram) { Team = team, TeamId = team.Id, NumberOfItems = remaining, HasSufficientData = hasSufficientData },
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([
+                new WhenForecast(histogram) { TeamId = team.Id, NumberOfItems = remaining, HasSufficientData = hasSufficientData },
             ]);
 
             return feature;
@@ -235,7 +235,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var team = new Team { Id = teamId, Name = teamName };
             var feature = new Feature([(team, 0, 5)]) { Id = teamId };
-            feature.SetFeatureForecasts([new WhenForecast(new Dictionary<int, int> { { 0, 0 } })]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast(new Dictionary<int, int> { { 0, 0 } })]);
 
             return feature;
         }
@@ -244,7 +244,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         {
             var team = new Team { Id = teamId, Name = teamName };
             var feature = new Feature([(team, 3, 3)]) { Id = teamId };
-            feature.SetFeatureForecasts([new WhenForecast([]) { Team = team, TeamId = team.Id, HasSufficientData = true }]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast([]) { TeamId = team.Id, HasSufficientData = true }]);
 
             return feature;
         }

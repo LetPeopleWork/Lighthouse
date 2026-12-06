@@ -72,10 +72,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
             return benchmark.Features
                 .Select(feature => new BaselinePercentiles(
                     feature.ReferenceId,
-                    feature.Forecast.GetProbability(50),
-                    feature.Forecast.GetProbability(70),
-                    feature.Forecast.GetProbability(85),
-                    feature.Forecast.GetProbability(95)))
+                    ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(50),
+                    ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(70),
+                    ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(85),
+                    ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability(95)))
                 .ToArray();
         }
 

@@ -42,7 +42,7 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType<PortfolioDeliveriesDto>(StatusCodes.Status200OK)]
         public async Task<IActionResult> GetByPortfolio(int portfolioId)
         {
-            var deliveries = deliveryRepository.GetByPortfolioWithoutForecasts(portfolioId).ToList();
+            var deliveries = deliveryRepository.GetByPortfolioAsync(portfolioId).ToList();
             var active = deliveries.Where(delivery => delivery.ArchivedOn == null).ToList();
             var archived = deliveries.Where(delivery => delivery.ArchivedOn != null).ToList();
 

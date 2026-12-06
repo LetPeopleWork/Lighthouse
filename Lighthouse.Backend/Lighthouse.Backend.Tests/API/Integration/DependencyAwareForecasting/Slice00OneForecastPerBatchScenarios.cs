@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
@@ -461,7 +462,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
                         var simulation = new SimulationResult();
                         simulation.SimulationResults[workingDays] = 100;
                         var feature = features.GetById(held.Id)!;
-                        feature.SetFeatureForecasts([new WhenForecast(simulation, DateTime.UtcNow) { HasSufficientData = true }]);
+                        ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast(simulation, DateTime.UtcNow) { HasSufficientData = true }]);
                         features.Update(feature);
                     }
 

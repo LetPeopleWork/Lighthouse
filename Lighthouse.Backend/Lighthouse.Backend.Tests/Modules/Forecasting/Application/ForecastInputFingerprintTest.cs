@@ -383,7 +383,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 feature.Portfolios.Add(portfolio);
 
                 // A Feature the last forecast could not simulate for one of its Teams cannot be waited on.
-                feature.Forecasts = [.. work.Select(row => AStoredForecast(row.Team.Id, canBeForecast))];
+                ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).AddRange(work.Select(row => AStoredForecast(row.Team.Id, canBeForecast)));
 
                 return feature;
             }

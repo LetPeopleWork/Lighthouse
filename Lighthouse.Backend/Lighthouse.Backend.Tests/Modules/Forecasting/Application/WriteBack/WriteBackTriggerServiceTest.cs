@@ -1057,10 +1057,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             var forecast = new WhenForecast
             {
                 TeamId = team.Id,
-                Team = team,
                 NumberOfItems = remainingItems,
                 FeatureId = feature.Id,
-                Feature = feature,
                 TotalTrials = 100,
             };
 
@@ -1069,7 +1067,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
                 forecast.SimulationResults.Add(new IndividualSimulationResult { Key = kvp.Key, Value = kvp.Value });
             }
 
-            feature.Forecasts.Add(forecast);
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(forecast);
 
             return feature;
         }

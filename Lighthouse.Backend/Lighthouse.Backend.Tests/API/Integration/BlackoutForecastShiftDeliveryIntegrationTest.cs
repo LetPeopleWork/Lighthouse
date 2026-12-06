@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -96,7 +97,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             // #5587 the delivery rollup enumerates FROM FeatureWork and LEFT JOINs Forecasts.
             var forecast = DeterministicForecast(WorkingDaysToCompletion);
             forecast.TeamId = team.Id;
-            feature.SetFeatureForecasts([forecast]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([forecast]);
 
             var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
             portfolio.UpdateFeatures([feature]);
@@ -124,7 +125,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             forecastTeamA.TeamId = teamA.Id;
             var forecastTeamB = DeterministicForecast(WorkingDaysToCompletion - 3);
             forecastTeamB.TeamId = teamB.Id;
-            feature.SetFeatureForecasts([forecastTeamA, forecastTeamB]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([forecastTeamA, forecastTeamB]);
 
             var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
             portfolio.UpdateFeatures([feature]);

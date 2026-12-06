@@ -95,7 +95,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             simulation.SimulationResults[TargetDays] = 9000;
             simulation.SimulationResults[TailDays] = 1000;
 
-            feature.SetFeatureForecasts([new WhenForecast(simulation, TestToday.FrozenNow.UtcDateTime) { TeamId = team.Id, HasSufficientData = true }]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast(simulation, TestToday.FrozenNow.UtcDateTime) { TeamId = team.Id, HasSufficientData = true }]);
 
             return feature;
         }

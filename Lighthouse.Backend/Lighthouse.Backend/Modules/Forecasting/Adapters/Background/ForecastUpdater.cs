@@ -336,7 +336,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.Background
             }
 
             var withItsFeatures = new Portfolio { Id = portfolio.Id, Name = portfolio.Name, WorkTrackingSystemConnection = connection };
-            withItsFeatures.UpdateFeatures(serviceProvider.GetRequiredService<IFeatureRepository>().FeaturesOfPortfolioWithoutForecasts(portfolio.Id));
+            withItsFeatures.UpdateFeatures(serviceProvider.GetRequiredService<IFeatureRepository>().FeaturesOfPortfolio(portfolio.Id));
 
             return (connection, await serviceProvider.GetRequiredService<IWriteBackTriggerService>().ResolveForecastWriteBackForPortfolio(withItsFeatures));
         }

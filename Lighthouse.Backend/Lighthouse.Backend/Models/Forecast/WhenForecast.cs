@@ -19,16 +19,11 @@
             TotalTrials = Math.Max(TotalTrials, simulationResult.RunsSimulated);
             NumberOfItems = simulationResult.InitialRemainingItems;
             TeamId = simulationResult.Team?.Id;
-            Team = simulationResult.Team;
         }
 
         public int FeatureId { get; set; }
 
-        public Feature Feature { get; set; }
-
         public int? TeamId { get; set; }
-
-        public Team? Team { get; set; }
 
         public int NumberOfItems { get; set; } = 0;
 

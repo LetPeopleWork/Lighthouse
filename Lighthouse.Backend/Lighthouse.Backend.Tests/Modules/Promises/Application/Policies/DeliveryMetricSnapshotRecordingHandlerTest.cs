@@ -524,7 +524,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
 
             var deliveryRepository = new Mock<IDeliveryRepository>();
             deliveryRepository
-                .Setup(repository => repository.GetRecordableByPortfolioWithoutForecasts(It.IsAny<int>()))
+                .Setup(repository => repository.GetRecordableByPortfolio(It.IsAny<int>()))
                 .Returns(new RecordableDeliveries(deliveries));
 
             var snapshotRepository = new Mock<IDeliveryMetricSnapshotRepository>();
@@ -660,7 +660,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             featureRepository.Add(feature);
             await featureRepository.Save();
 
-            feature.SetFeatureForecasts([SingleOutcomeForecast(team, KnownForecastDays)]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([SingleOutcomeForecast(team, KnownForecastDays)]);
             await featureRepository.Save();
 
             var delivery = new Delivery("Release 1", DateTime.UtcNow.AddDays(KnownForecastDays), portfolio.Id);
@@ -712,7 +712,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Application.Policies
             featureRepository.Add(emptyFeature);
             await featureRepository.Save();
 
-            inProgressFeature.SetFeatureForecasts([SingleOutcomeForecast(team, KnownForecastDays)]);
+            ForecastsArrangedForTheFeatures.Of(inProgressFeature).ReplaceCompletion([SingleOutcomeForecast(team, KnownForecastDays)]);
             await featureRepository.Save();
 
             var delivery = new Delivery("Release 1", DateTime.UtcNow.AddDays(KnownForecastDays), portfolio.Id);

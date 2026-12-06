@@ -282,9 +282,9 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             foreach (var team in teams)
             {
-                var completion = new WhenForecast { Team = team, TotalTrials = 100, CreationTime = createdAt };
+                var completion = new WhenForecast { TotalTrials = 100, CreationTime = createdAt };
                 completion.SimulationResults.Add(new IndividualSimulationResult { Key = 10 + team.Name.Length, Value = 60 });
-                feature.Forecasts.Add(completion);
+                ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(completion);
             }
         }
 

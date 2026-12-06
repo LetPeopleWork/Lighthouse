@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 
@@ -26,7 +27,7 @@ namespace Lighthouse.Backend.Tests.Models
             feature.StateCategory = StateCategories.Doing;
             feature.StartedDate = TheDayWorkBegan;
 
-            var start = feature.WhenWorkBegins;
+            var start = ForecastsArrangedForTheFeatures.Of(feature).StartOf(feature);
 
             using (Assert.EnterMultipleScope())
             {
@@ -44,7 +45,7 @@ namespace Lighthouse.Backend.Tests.Models
             feature.StartedDate = TheDayWorkBegan;
             feature.CreatedDate = TheDayTheFeatureWasCreated;
 
-            var start = feature.WhenWorkBegins;
+            var start = ForecastsArrangedForTheFeatures.Of(feature).StartOf(feature);
 
             Assert.That(start.ObservedDate, Is.EqualTo(TheDayWorkBegan));
         }
@@ -65,7 +66,7 @@ namespace Lighthouse.Backend.Tests.Models
             feature.StartedDate = null;
             feature.CreatedDate = TheDayTheFeatureWasCreated;
 
-            var start = feature.WhenWorkBegins;
+            var start = ForecastsArrangedForTheFeatures.Of(feature).StartOf(feature);
 
             using (Assert.EnterMultipleScope())
             {
@@ -87,11 +88,11 @@ namespace Lighthouse.Backend.Tests.Models
             feature.StateCategory = StateCategories.Done;
             feature.StartedDate = TheDayWorkBegan;
 
-            var start = feature.WhenWorkBegins;
+            var start = ForecastsArrangedForTheFeatures.Of(feature).StartOf(feature);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature.StartForecasts, Has.Count.EqualTo(1), "a prediction survived the run and was available");
+                Assert.That(ForecastsArrangedForTheFeatures.StartRowsOf(feature), Has.Count.EqualTo(1), "a prediction survived the run and was available");
                 Assert.That(start.Source, Is.EqualTo(StartDateSource.Observed));
                 Assert.That(start.ObservedDate, Is.EqualTo(TheDayWorkBegan));
                 Assert.That(start.Forecast, Is.Null);
@@ -112,7 +113,7 @@ namespace Lighthouse.Backend.Tests.Models
             feature.StartedDate = null;
             feature.CreatedDate = TheDayTheFeatureWasCreated;
 
-            var start = feature.WhenWorkBegins;
+            var start = ForecastsArrangedForTheFeatures.Of(feature).StartOf(feature);
 
             using (Assert.EnterMultipleScope())
             {
@@ -135,11 +136,11 @@ namespace Lighthouse.Backend.Tests.Models
             feature.StartedDate = null;
             feature.CreatedDate = null;
 
-            var start = feature.WhenWorkBegins;
+            var start = ForecastsArrangedForTheFeatures.Of(feature).StartOf(feature);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature.StartForecasts.Single().TotalTrials, Is.EqualTo(10), "a prediction was available to fall through to");
+                Assert.That(ForecastsArrangedForTheFeatures.StartRowsOf(feature).Single().TotalTrials, Is.EqualTo(10), "a prediction was available to fall through to");
                 Assert.That(start.Source, Is.EqualTo(StartDateSource.Unknown));
                 Assert.That(start.ObservedDate, Is.Null);
                 Assert.That(start.Forecast, Is.Null);
@@ -157,7 +158,7 @@ namespace Lighthouse.Backend.Tests.Models
             feature.StateCategory = StateCategories.ToDo;
             feature.StartedDate = TheDayWorkBegan;
 
-            Assert.That(feature.WhenWorkBegins.Source, Is.EqualTo(StartDateSource.Forecast));
+            Assert.That(ForecastsArrangedForTheFeatures.Of(feature).StartOf(feature).Source, Is.EqualTo(StartDateSource.Forecast));
         }
 
         /// <summary>
@@ -173,7 +174,7 @@ namespace Lighthouse.Backend.Tests.Models
             feature.StateCategory = StateCategories.Unknown;
             feature.StartedDate = TheDayWorkBegan;
 
-            Assert.That(feature.WhenWorkBegins.Source, Is.EqualTo(StartDateSource.Forecast));
+            Assert.That(ForecastsArrangedForTheFeatures.Of(feature).StartOf(feature).Source, Is.EqualTo(StartDateSource.Forecast));
         }
 
         [Test]
@@ -181,7 +182,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var feature = AForecastableFeature();
 
-            var start = feature.WhenWorkBegins;
+            var start = ForecastsArrangedForTheFeatures.Of(feature).StartOf(feature);
 
             using (Assert.EnterMultipleScope())
             {
@@ -197,11 +198,11 @@ namespace Lighthouse.Backend.Tests.Models
             var team = new Team { Id = 1, Name = "Team" };
             var feature = new Feature(team, 5);
 
-            var start = feature.WhenWorkBegins;
+            var start = ForecastsArrangedForTheFeatures.Of(feature).StartOf(feature);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature.CanBeForecast, Is.False);
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).CanBeForecast(feature.FeatureWork), Is.False);
                 Assert.That(start.Source, Is.EqualTo(StartDateSource.Unknown));
                 Assert.That(start.Forecast, Is.Null);
             }
@@ -224,14 +225,14 @@ namespace Lighthouse.Backend.Tests.Models
             var silent = new Team { Id = 2, Name = "Never delivered" };
 
             var feature = new Feature([(measured, 5, 5), (silent, 3, 3)]);
-            feature.SetFeatureForecasts([AsJustForecast(measured, 10)]);
-            feature.SetStartForecasts([new StartForecast(new Dictionary<int, int> { [4] = 10 }, null, DateTime.UtcNow)]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([AsJustForecast(measured, 10)]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceStarts([new StartForecast(new Dictionary<int, int> { [4] = 10 }, null, DateTime.UtcNow)]);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature.CanBeForecast, Is.False, "one of its teams has no measured delivery");
-                Assert.That(feature.StartForecasts.Single().TotalTrials, Is.EqualTo(10), "yet a start was recorded");
-                Assert.That(feature.WhenWorkBegins.Source, Is.EqualTo(StartDateSource.Unknown));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).CanBeForecast(feature.FeatureWork), Is.False, "one of its teams has no measured delivery");
+                Assert.That(ForecastsArrangedForTheFeatures.StartRowsOf(feature).Single().TotalTrials, Is.EqualTo(10), "yet a start was recorded");
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).StartOf(feature).Source, Is.EqualTo(StartDateSource.Unknown));
             }
         }
 
@@ -243,18 +244,18 @@ namespace Lighthouse.Backend.Tests.Models
         public void AStartDistributionWithNoRunsBehindIt_IsNotAnAnswer()
         {
             var feature = AForecastableFeature();
-            feature.SetStartForecasts([new StartForecast(new Dictionary<int, int>(), null, DateTime.UtcNow)]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceStarts([new StartForecast(new Dictionary<int, int>(), null, DateTime.UtcNow)]);
 
-            Assert.That(feature.WhenWorkBegins.Source, Is.EqualTo(StartDateSource.Unknown));
+            Assert.That(ForecastsArrangedForTheFeatures.Of(feature).StartOf(feature).Source, Is.EqualTo(StartDateSource.Unknown));
         }
 
         [Test]
         public void AFeatureWithOnlyPerTeamRows_HasNoAnswerOfItsOwn()
         {
             var feature = AForecastableFeature();
-            feature.SetStartForecasts([new StartForecast(new Dictionary<int, int> { [4] = 10 }, DateTime.UtcNow) { TeamId = 1 }]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceStarts([new StartForecast(new Dictionary<int, int> { [4] = 10 }, DateTime.UtcNow) { TeamId = 1 }]);
 
-            Assert.That(feature.WhenWorkBegins.Source, Is.EqualTo(StartDateSource.Unknown));
+            Assert.That(ForecastsArrangedForTheFeatures.Of(feature).StartOf(feature).Source, Is.EqualTo(StartDateSource.Unknown));
         }
 
         [Test]
@@ -262,12 +263,12 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var feature = AForecastableFeature();
 
-            feature.SetStartForecasts([new StartForecast(new Dictionary<int, int> { [9] = 10 }, null, DateTime.UtcNow)]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceStarts([new StartForecast(new Dictionary<int, int> { [9] = 10 }, null, DateTime.UtcNow)]);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature.StartForecasts, Has.Count.EqualTo(1));
-                Assert.That(feature.WhenWorkBegins.Forecast!.GetProbability(85), Is.EqualTo(9));
+                Assert.That(ForecastsArrangedForTheFeatures.StartRowsOf(feature), Has.Count.EqualTo(1));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).StartOf(feature).Forecast!.GetProbability(85), Is.EqualTo(9));
             }
         }
 
@@ -277,12 +278,11 @@ namespace Lighthouse.Backend.Tests.Models
             var feature = AForecastableFeature();
             feature.Id = 42;
 
-            feature.SetStartForecasts([new StartForecast(new Dictionary<int, int> { [1] = 1 }, null, DateTime.UtcNow)]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceStarts([new StartForecast(new Dictionary<int, int> { [1] = 1 }, null, DateTime.UtcNow)]);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature.StartForecasts[0].Feature, Is.SameAs(feature));
-                Assert.That(feature.StartForecasts[0].FeatureId, Is.EqualTo(42));
+                Assert.That(ForecastsArrangedForTheFeatures.StartRowsOf(feature)[0].FeatureId, Is.EqualTo(42));
             }
         }
 
@@ -299,14 +299,14 @@ namespace Lighthouse.Backend.Tests.Models
             var team = new Team { Id = 7, Name = "Never delivered" };
             var feature = new Feature(team, 5);
 
-            feature.SetFeatureForecasts([new WhenForecast(new SimulationResult(team, feature, 5), DateTime.UtcNow)]);
-            feature.SetStartForecasts([new StartForecast(new Dictionary<int, int>(), team, DateTime.UtcNow)]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast(new SimulationResult(team, feature, 5), DateTime.UtcNow)]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceStarts([new StartForecast(new Dictionary<int, int>(), team, DateTime.UtcNow)]);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature.Forecasts.Single().TotalTrials, Is.Zero, "the row is there, it just has nothing behind it");
-                Assert.That(feature.CompletionForecastFor(team), Is.Null);
-                Assert.That(feature.StartForecastFor(team), Is.Null);
+                Assert.That(ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Single().TotalTrials, Is.Zero, "the row is there, it just has nothing behind it");
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).CompletionForecastFor(team), Is.Null);
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).StartForecastFor(team), Is.Null);
             }
         }
 
@@ -317,12 +317,12 @@ namespace Lighthouse.Backend.Tests.Models
             var other = new Team { Id = 8, Name = "Other" };
 
             var feature = new Feature(team, 5);
-            feature.SetStartForecasts([new StartForecast(new Dictionary<int, int> { [3] = 10 }, team, DateTime.UtcNow)]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceStarts([new StartForecast(new Dictionary<int, int> { [3] = 10 }, team, DateTime.UtcNow)]);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature.StartForecastFor(team)!.GetProbability(85), Is.EqualTo(3));
-                Assert.That(feature.StartForecastFor(other), Is.Null);
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).StartForecastFor(team)!.GetProbability(85), Is.EqualTo(3));
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).StartForecastFor(other), Is.Null);
             }
         }
 
@@ -336,20 +336,20 @@ namespace Lighthouse.Backend.Tests.Models
             var team = new Team { Id = 7, Name = "Team" };
             var feature = new Feature(team, 5);
 
-            feature.SetFeatureForecasts([AsJustForecast(team, 4)]);
-            Assert.That(feature.CompletionForecastFor(team), Is.Not.Null, "found through the team itself");
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([AsJustForecast(team, 4)]);
+            Assert.That(ForecastsArrangedForTheFeatures.Of(feature).CompletionForecastFor(team), Is.Not.Null, "found through the team itself");
 
-            feature.SetFeatureForecasts([AsReadBackFromTheStore(team.Id, 6)]);
-            Assert.That(feature.CompletionForecastFor(team), Is.Not.Null, "and through its id alone");
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([AsReadBackFromTheStore(team.Id, 6)]);
+            Assert.That(ForecastsArrangedForTheFeatures.Of(feature).CompletionForecastFor(team), Is.Not.Null, "and through its id alone");
         }
 
         /// <summary>A row as it comes back from the store, where only the team's id survives.</summary>
         private static WhenForecast AsReadBackFromTheStore(int teamId, int day)
-            => new(ASimulationFinishingOn(day), DateTime.UtcNow) { TeamId = teamId, Team = null };
+            => new(ASimulationFinishingOn(day), DateTime.UtcNow) { TeamId = teamId };
 
         /// <summary>A row as it is the moment a forecast has just run, carrying the team itself.</summary>
         private static WhenForecast AsJustForecast(Team team, int day)
-            => new(ASimulationFinishingOn(day), DateTime.UtcNow) { TeamId = team.Id, Team = team };
+            => new(ASimulationFinishingOn(day), DateTime.UtcNow) { TeamId = team.Id };
 
         private static SimulationResult ASimulationFinishingOn(int day)
         {
@@ -368,8 +368,8 @@ namespace Lighthouse.Backend.Tests.Models
             var team = new Team { Id = 1, Name = "Team" };
             var feature = new Feature(team, 5);
 
-            feature.SetFeatureForecasts([AsJustForecast(team, 10)]);
-            feature.SetStartForecasts([new StartForecast(new Dictionary<int, int> { [4] = 10 }, null, DateTime.UtcNow)]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([AsJustForecast(team, 10)]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceStarts([new StartForecast(new Dictionary<int, int> { [4] = 10 }, null, DateTime.UtcNow)]);
 
             return feature;
         }

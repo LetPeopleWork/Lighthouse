@@ -104,7 +104,7 @@ namespace Lighthouse.Backend.API
         [ProducesResponseType(StatusCodes.Status502BadGateway)]
         public async Task<IActionResult> Preview(int portfolioId, string sourceKey, [FromBody] PreviewDeliverySourceRequest request)
         {
-            var portfolio = units.FindPortfolioWithoutForecasts(portfolioId);
+            var portfolio = units.FindPortfolio(portfolioId);
             if (portfolio == null)
             {
                 return NotFound(PortfolioNotFound(portfolioId));

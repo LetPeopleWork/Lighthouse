@@ -1,6 +1,5 @@
 ﻿using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -16,11 +15,6 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         public FeatureRepository(LighthouseAppContext context, IFeatureOrdering featureOrdering, ILogger<FeatureRepository> logger) : base(context, (context) => context.Features, logger)
         {
             this.featureOrdering = featureOrdering;
-        }
-
-        public IReadOnlyList<Feature> GetAllWithoutForecasts()
-        {
-            return [.. featureOrdering.Order(GetFeatures(withForecasts: false).ToList())];
         }
 
         public override IEnumerable<Feature> GetAll()
@@ -71,22 +65,9 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 .AsNoTrackingWithIdentityResolution()
                 .Include(f => f.Portfolios)
                 .Include(f => f.FeatureWork).ThenInclude(rw => rw.Team)
-                .Include(f => f.Forecasts)
                 .Include(f => f.DependsOnReferences)
                 .ToList();
 #pragma warning restore S8733
-
-            return featureOrdering.Order(features).ToList();
-        }
-
-        public IReadOnlyList<Feature> FeaturesWorkedOnByWithoutForecasts(IReadOnlyCollection<int> teamIds)
-        {
-            var features = Context.Features
-                .Where(feature => feature.FeatureWork.Any(work => teamIds.Contains(work.TeamId)))
-                .Include(f => f.Portfolios)
-                .Include(f => f.FeatureWork).ThenInclude(rw => rw.Team)
-                .Include(f => f.DependsOnReferences)
-                .ToList();
 
             return featureOrdering.Order(features).ToList();
         }
@@ -99,8 +80,6 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
                 .Where(feature => feature.FeatureWork.Any(work => teamIds.Contains(work.TeamId)))
                 .Include(f => f.Portfolios)
                 .Include(f => f.FeatureWork).ThenInclude(rw => rw.Team)
-                .Include(f => f.Forecasts)
-                .Include(f => f.StartForecasts)
                 .Include(f => f.DependsOnReferences)
                 .ToList();
 #pragma warning restore S8733
@@ -110,7 +89,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
 
         // A Feature sized by its Portfolio's default carries made-up work for Teams that never had any,
         // so it is left out explicitly rather than trusted to show this Team a share of zero. The state
-        // goes into the same query because every match is loaded whole, forecasts included.
+        // goes into the same query because every match is loaded whole.
         public IReadOnlyList<Feature> FeaturesWithRealWorkForTeam(int teamId, StateCategories? onlyIn)
             => WholeFeaturesWhere(f =>
                 (onlyIn == null || f.StateCategory == onlyIn) &&
@@ -145,71 +124,20 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         private List<Feature> WholeFeaturesWhere(Expression<Func<Feature, bool>> predicate)
             => [.. GetAllByPredicate(predicate)];
 
-        private List<Feature> FeaturesWhereWithoutForecasts(Expression<Func<Feature, bool>> predicate)
-            => [.. featureOrdering.Order(GetFeatures(withForecasts: false).Where(predicate).AsEnumerable())];
-
-        public IReadOnlyList<Feature> FeaturesWithRealWorkForTeamWithoutForecasts(int teamId, StateCategories? onlyIn)
-            => FeaturesWhereWithoutForecasts(f =>
-                (onlyIn == null || f.StateCategory == onlyIn) &&
-                !f.IsUsingDefaultFeatureSize &&
-                f.FeatureWork.Any(fw => fw.TeamId == teamId && fw.TotalWorkItems > 0));
-
-        public IReadOnlyList<Feature> DoneFeaturesOfPortfolioWithoutForecasts(int portfolioId)
-            => FeaturesWhereWithoutForecasts(f =>
-                f.Portfolios.Any(p => p.Id == portfolioId) &&
-                f.StateCategory == StateCategories.Done);
-
-        public IReadOnlyList<Feature> DoingOrDoneFeaturesOfPortfolioWithoutForecasts(int portfolioId)
-            => FeaturesWhereWithoutForecasts(f =>
-                f.Portfolios.Any(p => p.Id == portfolioId) &&
-                (f.StateCategory == StateCategories.Doing || f.StateCategory == StateCategories.Done));
-
-        public IReadOnlyList<Feature> ToDoOrDoingFeaturesOfPortfolioWithoutForecasts(int portfolioId)
-            => FeaturesWhereWithoutForecasts(f =>
-                f.Portfolios.Any(p => p.Id == portfolioId) &&
-                (f.StateCategory == StateCategories.ToDo || f.StateCategory == StateCategories.Doing));
-
-        public IReadOnlyList<Feature> ToDoDoingOrDoneFeaturesOfPortfolioWithoutForecasts(int portfolioId)
-            => FeaturesWhereWithoutForecasts(f =>
-                f.Portfolios.Any(p => p.Id == portfolioId) &&
-                (f.StateCategory == StateCategories.Done ||
-                 f.StateCategory == StateCategories.ToDo ||
-                 f.StateCategory == StateCategories.Doing));
-
-        public IReadOnlyList<Feature> EveryFeatureOfPortfolioWithoutForecasts(int portfolioId)
-            => FeaturesWhereWithoutForecasts(f => f.Portfolios.Any(p => p.Id == portfolioId));
-
-        public IReadOnlyList<Feature> FeaturesWithIdsWithoutForecasts(IReadOnlyCollection<int> featureIds)
-            => FeaturesWhereWithoutForecasts(feature => featureIds.Contains(feature.Id));
-
         public IReadOnlyList<Feature> FeaturesOfPortfolio(int portfolioId)
             => ListRead(Context.Features.Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == portfolioId)));
 
         public IReadOnlyList<Feature> FeaturesOfTeam(int teamId)
             => ListRead(Context.Features.Where(feature => feature.FeatureWork.Any(work => work.TeamId == teamId)));
 
-        public IReadOnlyList<Feature> FeaturesOfPortfolioWithoutForecasts(int portfolioId)
-            => ListRead(Context.Features.Where(feature => feature.Portfolios.Any(portfolio => portfolio.Id == portfolioId)), withForecasts: false);
-
-        public IReadOnlyList<Feature> FeaturesOfTeamWithoutForecasts(int teamId)
-            => ListRead(Context.Features.Where(feature => feature.FeatureWork.Any(work => work.TeamId == teamId)), withForecasts: false);
-
-        private List<Feature> ListRead(IQueryable<Feature> owned, bool withForecasts = true)
+        private List<Feature> ListRead(IQueryable<Feature> owned)
         {
             // Split queries are configured globally for every relational provider (DatabaseConfigurator), so S8733's Cartesian explosion cannot occur.
 #pragma warning disable S8733
-            IQueryable<Feature> read = owned
+            var features = owned
                 .AsNoTrackingWithIdentityResolution()
                 .Include(f => f.Portfolios)
-                .Include(f => f.FeatureWork).ThenInclude(rw => rw.Team);
-
-            IQueryable<Feature> withItsForecasts = withForecasts
-                ? read
-                    .Include(f => f.Forecasts).ThenInclude(f => f.SimulationResults)
-                    .Include(f => f.StartForecasts.Where(start => start.TeamId == null)).ThenInclude(f => f.SimulationResults)
-                : read;
-
-            var features = withItsForecasts
+                .Include(f => f.FeatureWork).ThenInclude(rw => rw.Team)
                 .Include(f => f.DependsOnReferences)
                 .ToList();
 #pragma warning restore S8733
@@ -244,41 +172,20 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             return WholeFeaturesWhere(feature => referenceIds.Contains(feature.ReferenceId));
         }
 
-        public IReadOnlyList<Feature> FeaturesWithReferenceIdsWithoutForecasts(IReadOnlyCollection<string> referenceIds)
-        {
-            if (referenceIds.Count == 0)
-            {
-                return [];
-            }
-
-            return FeaturesWhereWithoutForecasts(feature => referenceIds.Contains(feature.ReferenceId));
-        }
-
         public IReadOnlyList<Feature> FeaturesWithIds(IReadOnlyCollection<int> featureIds)
             => WholeFeaturesWhere(feature => featureIds.Contains(feature.Id));
 
         public Feature? FeatureWithReferenceId(string referenceId)
             => GetByPredicate(feature => feature.ReferenceId == referenceId);
 
-        private IQueryable<Feature> GetFeatures(bool withForecasts = true)
+        private IQueryable<Feature> GetFeatures()
         {
             // Split queries are configured globally for every relational provider (DatabaseConfigurator), so S8733's Cartesian explosion cannot occur.
 #pragma warning disable S8733
-            IQueryable<Feature> read = Context.Features
+            return Context.Features
                 .Include(f => f.Portfolios)
-                .Include(f => f.FeatureWork).ThenInclude(rw => rw.Team);
-
-            // The reads that ask the forecast port for the rows leave them out here, so each row is read once.
-            IQueryable<Feature> withItsForecasts = withForecasts
-                ? read
-                    .Include(f => f.Forecasts).ThenInclude(f => f.SimulationResults)
-                    // Loaded beside Forecasts rather than left to lazy loading, which is off: a Feature read
-                    // through here without this reports no start dates at all, everywhere in the product,
-                    // while any test holding the entity in the change tracker still sees them.
-                    .Include(f => f.StartForecasts).ThenInclude(f => f.SimulationResults)
-                : read;
-
-            return withItsForecasts.Include(f => f.DependsOnReferences);
+                .Include(f => f.FeatureWork).ThenInclude(rw => rw.Team)
+                .Include(f => f.DependsOnReferences);
 #pragma warning restore S8733
         }
     }

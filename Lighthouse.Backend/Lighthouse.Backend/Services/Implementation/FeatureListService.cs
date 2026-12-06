@@ -24,12 +24,12 @@ namespace Lighthouse.Backend.Services.Implementation
 
         public async Task<FeatureListRead> ForPortfolioAsync(ClaimsPrincipal user, int portfolioId, CancellationToken cancellationToken)
         {
-            return await ListOf(user, reader.FeaturesOfPortfolioWithoutForecasts(portfolioId), cancellationToken);
+            return await ListOf(user, reader.FeaturesOfPortfolio(portfolioId), cancellationToken);
         }
 
         public async Task<FeatureListRead> ForTeamAsync(ClaimsPrincipal user, int teamId, CancellationToken cancellationToken)
         {
-            return await ListOf(user, reader.FeaturesOfTeamWithoutForecasts(teamId), cancellationToken);
+            return await ListOf(user, reader.FeaturesOfTeam(teamId), cancellationToken);
         }
 
         private async Task<FeatureListRead> ListOf(ClaimsPrincipal user, IReadOnlyList<Feature> held, CancellationToken cancellationToken)

@@ -135,7 +135,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         {
             var teamIds = teams.Select(team => team.Id).ToList();
 
-            return featureRepository.FeaturesWorkedOnByWithoutForecasts(teamIds).ToList();
+            return featureRepository.FeaturesWorkedOnBy(teamIds).ToList();
         }
 
         /// <summary>

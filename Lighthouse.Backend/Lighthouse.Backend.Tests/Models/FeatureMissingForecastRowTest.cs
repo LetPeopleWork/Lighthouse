@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 
@@ -29,7 +30,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var subject = FeatureWithNewlySyncedTeam();
 
-            Assert.That(subject.TeamsWithoutForecast.Select(team => team.Name), Is.EqualTo(TheNewlySyncedTeam));
+            Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork).Select(team => team.Name), Is.EqualTo(TheNewlySyncedTeam));
         }
 
         [Test]
@@ -37,7 +38,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var subject = FeatureWithNewlySyncedTeam();
 
-            Assert.That(subject.CanBeForecast, Is.False);
+            Assert.That(ForecastsArrangedForTheFeatures.Of(subject).CanBeForecast(subject.FeatureWork), Is.False);
         }
 
         [Test]
@@ -48,7 +49,7 @@ namespace Lighthouse.Backend.Tests.Models
             // story removes one grain up.
             var subject = FeatureWithNewlySyncedTeam();
 
-            Assert.That(subject.GetLikelhoodForDate(TargetDate, Today, []), Is.Null);
+            Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LikelihoodOn(TargetDate, Today, [], subject.FeatureWork), Is.Null);
         }
 
         [Test]
@@ -61,12 +62,12 @@ namespace Lighthouse.Backend.Tests.Models
             var beta = TeamNamed(2, "Beta");
 
             var subject = new Feature([(alpha, 0, 5), (beta, 3, 5)]);
-            subject.SetFeatureForecasts([ForecastFor(beta, new Dictionary<int, int> { { 10, 10000 } })]);
+            ForecastsArrangedForTheFeatures.Of(subject).ReplaceCompletion([ForecastFor(beta, new Dictionary<int, int> { { 10, 10000 } })]);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(subject.TeamsWithoutForecast, Is.Empty);
-                Assert.That(subject.CanBeForecast, Is.True);
+                Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork), Is.Empty);
+                Assert.That(ForecastsArrangedForTheFeatures.Of(subject).CanBeForecast(subject.FeatureWork), Is.True);
             }
         }
 
@@ -82,9 +83,9 @@ namespace Lighthouse.Backend.Tests.Models
 
             var subject = new Feature([(alpha, 3, 5)]);
             subject.FeatureWork.Add(new FeatureWork { TeamId = 99, RemainingWorkItems = 3, TotalWorkItems = 3 });
-            subject.SetFeatureForecasts([ForecastFor(alpha, new Dictionary<int, int> { { 10, 10000 } })]);
+            ForecastsArrangedForTheFeatures.Of(subject).ReplaceCompletion([ForecastFor(alpha, new Dictionary<int, int> { { 10, 10000 } })]);
 
-            Assert.That(subject.TeamsWithoutForecast, Is.Empty);
+            Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork), Is.Empty);
         }
 
         [Test]
@@ -94,15 +95,15 @@ namespace Lighthouse.Backend.Tests.Models
             var beta = TeamNamed(2, "Beta");
 
             var subject = new Feature([(alpha, 3, 5), (beta, 4, 6)]);
-            subject.SetFeatureForecasts([
+            ForecastsArrangedForTheFeatures.Of(subject).ReplaceCompletion([
                 ForecastFor(alpha, new Dictionary<int, int> { { 10, 10000 } }),
                 ForecastFor(beta, new Dictionary<int, int> { { 12, 10000 } }),
             ]);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(subject.TeamsWithoutForecast, Is.Empty);
-                Assert.That(subject.CanBeForecast, Is.True);
+                Assert.That(ForecastsArrangedForTheFeatures.Of(subject).LeafUnitsWithoutForecast(subject.FeatureWork), Is.Empty);
+                Assert.That(ForecastsArrangedForTheFeatures.Of(subject).CanBeForecast(subject.FeatureWork), Is.True);
             }
         }
 
@@ -112,7 +113,7 @@ namespace Lighthouse.Backend.Tests.Models
             var newlySynced = TeamNamed(2, "Beta");
 
             var feature = new Feature([(alpha, 3, 5), (newlySynced, 3, 3)]);
-            feature.SetFeatureForecasts([ForecastFor(alpha, new Dictionary<int, int> { { 10, 10000 } })]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([ForecastFor(alpha, new Dictionary<int, int> { { 10, 10000 } })]);
 
             return feature;
         }
@@ -126,7 +127,6 @@ namespace Lighthouse.Backend.Tests.Models
         {
             return new WhenForecast(histogram)
             {
-                Team = team,
                 TeamId = team.Id,
                 HasSufficientData = true,
             };

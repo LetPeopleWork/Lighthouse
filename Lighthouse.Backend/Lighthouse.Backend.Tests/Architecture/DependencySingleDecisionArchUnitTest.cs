@@ -936,7 +936,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             await forecastService.UpdateForecastsForPortfolio(portfolio, DateOnly.MinValue);
 
             return features
-                .SelectMany(feature => ThePercentilesLighthouseShows.Select(feature.Forecast.GetProbability))
+                .SelectMany(feature => ThePercentilesLighthouseShows.Select(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability))
                 .ToArray();
         }
 

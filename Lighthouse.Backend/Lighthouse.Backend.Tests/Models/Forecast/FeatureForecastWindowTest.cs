@@ -80,11 +80,10 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
             var feature = new Feature(team, 480) { Name = $"Feature {referenceId}", ReferenceId = referenceId };
 
             var forecast = AForecastFinishingOn(day, finished: Runs);
-            forecast.Team = team;
             forecast.TeamId = team.Id;
 
-            feature.Forecasts.Clear();
-            feature.Forecasts.Add(forecast);
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Clear();
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(forecast);
 
             return feature;
         }

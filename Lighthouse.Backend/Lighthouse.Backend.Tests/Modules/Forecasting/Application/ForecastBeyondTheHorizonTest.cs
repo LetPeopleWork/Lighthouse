@@ -166,10 +166,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             using var draws = new CountedDrawStream(runsInTenThatDrawTheFirstDay: 6);
             await forecast.RunsOver(draws, OnePortfolioForecast.Limits(Trials, TheDaysARunMayCover), first, second);
 
-            var whenWorkOnTheSecondBegins = second.StartForecasts.Single(start => start.TeamId is null);
+            var whenWorkOnTheSecondBegins = ForecastsArrangedForTheFeatures.StartRowsOf(second).Single(start => start.TeamId is null);
 
             var startOnTheWire = JsonSerializer.SerializeToNode(
-                new FeatureStartDto(second.WhenWorkBegins, Today, [], 50, 85), AsTheWireSendsIt);
+                new FeatureStartDto(ForecastsArrangedForTheFeatures.Of(second).StartOf(second), Today, [], 50, 85), AsTheWireSendsIt);
 
             using (Assert.EnterMultipleScope())
             {
@@ -202,9 +202,9 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(billing.Forecast.TotalTrials, Is.EqualTo(Trials),
+                Assert.That(ForecastsArrangedForTheFeatures.Of(billing).Completion().TotalTrials, Is.EqualTo(Trials),
                     "No run could start either Feature, and the runs were dropped instead of counted as beyond.");
-                Assert.That(TheBeyondFlagOnTheWire(billing.Forecast, 50), Is.True);
+                Assert.That(TheBeyondFlagOnTheWire(ForecastsArrangedForTheFeatures.Of(billing).Completion(), 50), Is.True);
             }
         }
 
@@ -225,13 +225,13 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(billing.Forecast.TotalTrials, Is.EqualTo(Trials),
+                Assert.That(ForecastsArrangedForTheFeatures.Of(billing).Completion().TotalTrials, Is.EqualTo(Trials),
                     "The forecast combined across the two Teams dropped the runs Payments never finished.");
-                Assert.That(TheRunsThatFinished(billing.Forecast), Is.EqualTo(Trials * 6 / 10),
+                Assert.That(TheRunsThatFinished(ForecastsArrangedForTheFeatures.Of(billing).Completion()), Is.EqualTo(Trials * 6 / 10),
                     "Platform finished every run and Payments six in ten, so the Feature finished six in ten.");
-                Assert.That(TheBeyondFlagOnTheWire(billing.Forecast, 50), Is.False,
+                Assert.That(TheBeyondFlagOnTheWire(ForecastsArrangedForTheFeatures.Of(billing).Completion(), 50), Is.False,
                     "Payments finished six of every ten runs and Platform all of them, so the 50% percentile has a day.");
-                Assert.That(TheBeyondFlagOnTheWire(billing.Forecast, 70), Is.True,
+                Assert.That(TheBeyondFlagOnTheWire(ForecastsArrangedForTheFeatures.Of(billing).Completion(), 70), Is.True,
                     "Payments never finished in four of every ten runs, so the Feature did not either.");
             }
         }
@@ -255,7 +255,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(feature.Forecast.TotalTrials, Is.Zero);
+                Assert.That(ForecastsArrangedForTheFeatures.Of(feature).Completion().TotalTrials, Is.Zero);
                 Assert.That(draws.RunsBegun, Is.Zero, "A Team with nothing to draw from was simulated anyway.");
             }
         }
@@ -288,7 +288,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             {
                 Assert.That(draws.FurthestDayDrawn, Is.LessThanOrEqualTo(FiveYearsOfSimulatedDays),
                     "A run went on simulating past five years.");
-                Assert.That(TheBeyondFlagOnTheWire(billing.Forecast, 85), Is.True);
+                Assert.That(TheBeyondFlagOnTheWire(ForecastsArrangedForTheFeatures.Of(billing).Completion(), 85), Is.True);
             }
         }
 
@@ -318,7 +318,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             using var draws = new CountedDrawStream(tenthsThatFinish);
             await forecast.RunsOver(draws, OnePortfolioForecast.Limits(Trials, TheDaysARunMayCover), feature);
 
-            return feature.Forecast;
+            return ForecastsArrangedForTheFeatures.Of(feature).Completion();
         }
 
         private static async Task<List<int>> TheSeededPercentilesWith(ForecastSimulationLimits limits)
@@ -329,7 +329,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             await forecast.RunsOver(new DrawsFromAPinnedStartingNumber(6311), limits, feature);
 
-            return TheFourPercentiles.Select(feature.Forecast.GetProbability).ToList();
+            return TheFourPercentiles.Select(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability).ToList();
         }
 
         private static int TheRunsThatFinished(WhenForecast forecast)

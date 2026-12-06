@@ -114,7 +114,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(AnItemWith([AsJustForecast(team, 4)], []).CompletionForecastFor(team), Is.Not.Null, "found through the team itself");
-                Assert.That(AnItemWith([new WhenForecast(ASimulationFinishingOn(6), DateTime.UtcNow) { TeamId = team.Id, Team = null }], []).CompletionForecastFor(team), Is.Not.Null, "and through its id alone");
+                Assert.That(AnItemWith([new WhenForecast(ASimulationFinishingOn(6), DateTime.UtcNow) { TeamId = team.Id }], []).CompletionForecastFor(team), Is.Not.Null, "and through its id alone");
             }
         }
 
@@ -251,10 +251,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
             => new(42, completion, starts);
 
         private static WhenForecast ForecastFor(Team team, Dictionary<int, int> histogram)
-            => new(histogram) { Team = team, TeamId = team.Id, HasSufficientData = true };
+            => new(histogram) { TeamId = team.Id, HasSufficientData = true };
 
         private static WhenForecast AsJustForecast(Team team, int day)
-            => new(ASimulationFinishingOn(day), DateTime.UtcNow) { TeamId = team.Id, Team = team };
+            => new(ASimulationFinishingOn(day), DateTime.UtcNow) { TeamId = team.Id };
 
         private static SimulationResult ASimulationFinishingOn(int day)
         {

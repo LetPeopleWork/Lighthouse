@@ -386,8 +386,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
 
             if (!held.Completed)
             {
-                feature.SetFeatureForecasts(teams.Select(ACompletionForecastFor));
-                feature.SetStartForecasts([.. teams.Select(team => new StartForecast(AStartHistogram, team, Now.UtcDateTime)), new StartForecast(AStartHistogram, null, Now.UtcDateTime)]);
+                ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion(teams.Select(ACompletionForecastFor));
+                ForecastsArrangedForTheFeatures.Of(feature).ReplaceStarts([.. teams.Select(team => new StartForecast(AStartHistogram, team, Now.UtcDateTime)), new StartForecast(AStartHistogram, null, Now.UtcDateTime)]);
             }
 
             return feature;
@@ -396,7 +396,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
         private static WhenForecast ACompletionForecastFor(Team team)
             => new(ACompletionHistogram)
             {
-                Team = team,
                 TeamId = team.Id,
                 NumberOfItems = ItemsLeftOnAnOpenFeature,
                 HasSufficientData = true,

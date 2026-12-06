@@ -318,7 +318,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Invoke(forecast, [new Dictionary<int, int> { { 10, 40 }, { 20, 60 } }]);
 
             var feature = new Feature { Id = 1, Name = "Feature", Order = "1000", Type = "Epic", State = "New" };
-            feature.Forecasts.Add(forecast);
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(forecast);
             feature.FeatureWork.Add(new FeatureWork { Team = team, TeamId = team.Id, TotalWorkItems = 10, RemainingWorkItems = 4 });
 
             var delivery = new Delivery("Q1 Release", TestToday.AFutureDate, PortfolioId) { Id = DeliveryId };

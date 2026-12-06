@@ -115,7 +115,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             itemForecastStoreMock = new Mock<IItemForecastStore>();
             featureRepositoryMock = new Mock<IFeatureRepository>();
             featureRepositoryMock
-                .Setup(x => x.FeaturesOfPortfolioWithoutForecasts(It.IsAny<int>()))
+                .Setup(x => x.FeaturesOfPortfolio(It.IsAny<int>()))
                 .Returns([]);
             itemForecastStoreMock
                 .Setup(x => x.ConfirmForecastsAsOf(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
@@ -210,7 +210,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             var portfolio = CreatePortfolio();
             var storedFeature = new Feature { Name = "Stored", Id = idCounter++ };
             forecastInputsMock.Setup(x => x.OneWithoutForecasts(portfolio.Id)).Returns(portfolio);
-            featureRepositoryMock.Setup(x => x.FeaturesOfPortfolioWithoutForecasts(portfolio.Id)).Returns([storedFeature]);
+            featureRepositoryMock.Setup(x => x.FeaturesOfPortfolio(portfolio.Id)).Returns([storedFeature]);
 
             Portfolio? resolved = null;
             writeBackTriggerServiceMock
@@ -237,7 +237,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
 
             CreateSubject().TriggerUpdate(portfolio.Id);
 
-            featureRepositoryMock.Verify(x => x.FeaturesOfPortfolioWithoutForecasts(It.IsAny<int>()), Times.Never);
+            featureRepositoryMock.Verify(x => x.FeaturesOfPortfolio(It.IsAny<int>()), Times.Never);
             writeBackTriggerServiceMock.Verify(x => x.ResolveForecastWriteBackForPortfolio(It.IsAny<Portfolio>()), Times.Never);
             domainEventDispatcherMock.Verify(x => x.PublishAsync(It.IsAny<PortfolioForecastsUpdated>(), It.IsAny<CancellationToken>()), Times.Once);
         }
@@ -266,7 +266,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
             var portfolio = CreatePortfolio();
             forecastInputsMock.Setup(x => x.OneWithoutForecasts(portfolio.Id)).Returns(portfolio);
             TheForecastAnswers(new ForecastRunOutcome.Computed(TheRunMark, "fresh"));
-            featureRepositoryMock.Setup(x => x.FeaturesOfPortfolioWithoutForecasts(It.IsAny<int>())).Throws(new InvalidOperationException("database is locked"));
+            featureRepositoryMock.Setup(x => x.FeaturesOfPortfolio(It.IsAny<int>())).Throws(new InvalidOperationException("database is locked"));
             var recorded = CaptureTheFinishedRound();
 
             CreateSubject().TriggerUpdate(portfolio.Id);
@@ -293,7 +293,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
         {
             var portfolio = CreatePortfolio();
             forecastInputsMock.Setup(x => x.OneWithoutForecasts(portfolio.Id)).Returns(portfolio);
-            featureRepositoryMock.Setup(x => x.FeaturesOfPortfolioWithoutForecasts(It.IsAny<int>())).Throws(new OperationCanceledException());
+            featureRepositoryMock.Setup(x => x.FeaturesOfPortfolio(It.IsAny<int>())).Throws(new OperationCanceledException());
 
             CreateSubject().TriggerUpdate(portfolio.Id);
 
@@ -313,7 +313,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
 
             CreateSubject().TriggerUpdate(portfolio.Id);
 
-            featureRepositoryMock.Verify(x => x.FeaturesOfPortfolioWithoutForecasts(It.IsAny<int>()), Times.Never);
+            featureRepositoryMock.Verify(x => x.FeaturesOfPortfolio(It.IsAny<int>()), Times.Never);
             writeBackTriggerServiceMock.Verify(x => x.ResolveForecastWriteBackForPortfolio(It.IsAny<Portfolio>()), Times.Never);
         }
 
@@ -1344,7 +1344,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Background
         /// <summary>Staging a forecast write-back reads the Portfolio's Features; confirming a forecast is the only other thing a round does to them.</summary>
         private void VerifyNothingWasConfirmed()
         {
-            featureRepositoryMock.Verify(x => x.FeaturesOfPortfolioWithoutForecasts(It.IsAny<int>()), Times.AtMost(int.MaxValue));
+            featureRepositoryMock.Verify(x => x.FeaturesOfPortfolio(It.IsAny<int>()), Times.AtMost(int.MaxValue));
             featureRepositoryMock.VerifyNoOtherCalls();
             itemForecastStoreMock.VerifyNoOtherCalls();
         }

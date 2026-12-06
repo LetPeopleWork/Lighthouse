@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Tests.TestDoubles;
 using System.Data.Common;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
@@ -126,7 +127,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
 
             Assert.That(
                 theRead.Select(feature => (feature.ReferenceId, WhatItShows(answers.GetValueOrDefault(feature.Id), feature.Id))),
-                Is.EqualTo(theRead.Select(feature => (feature.ReferenceId, WhatItShows(new ItemForecast(feature.Id, feature.Forecasts, feature.StartForecasts), feature.Id)))),
+                Is.EqualTo(theRead.Select(feature => (feature.ReferenceId, WhatItShows(new ItemForecast(feature.Id, ForecastsArrangedForTheFeatures.CompletionRowsOf(feature), ForecastsArrangedForTheFeatures.StartRowsOf(feature)), feature.Id)))),
                 $"The reader answered {parts} with other rows than {oldRead} carried. Each choice must return exactly the completion rows, start rows and histograms its old read returned, so no reader sees a different forecast.");
         }
 
@@ -280,19 +281,19 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
             var portfolio = new Portfolio { Name = "Payments", WorkTrackingSystemConnection = AConnection("Payments") };
 
             var checkout = AnItem("Checkout", "CHECKOUT-1", "1", (team1, 3), (team2, 2));
-            checkout.Forecasts.Add(ACompletion(team1, 200, new() { [10] = 120, [14] = 80 }));
-            checkout.Forecasts.Add(ACompletion(team2, 200, new() { [12] = 200 }));
-            checkout.StartForecasts.Add(AStart(null, 200, new() { [2] = 150, [4] = 50 }));
-            checkout.StartForecasts.Add(AStart(team1, 200, new() { [1] = 200 }));
-            checkout.StartForecasts.Add(AStart(team2, 200, new() { [3] = 200 }));
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(checkout).Add(ACompletion(team1, 200, new() { [10] = 120, [14] = 80 }));
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(checkout).Add(ACompletion(team2, 200, new() { [12] = 200 }));
+            ForecastsArrangedForTheFeatures.StartRowsOf(checkout).Add(AStart(null, 200, new() { [2] = 150, [4] = 50 }));
+            ForecastsArrangedForTheFeatures.StartRowsOf(checkout).Add(AStart(team1, 200, new() { [1] = 200 }));
+            ForecastsArrangedForTheFeatures.StartRowsOf(checkout).Add(AStart(team2, 200, new() { [3] = 200 }));
 
             var search = AnItem("Search", "SEARCH-1", "2", (team1, 1));
-            search.Forecasts.Add(ACompletion(team1, 100, new() { [7] = 100 }));
-            search.StartForecasts.Add(AStart(null, 100, new() { [1] = 100 }));
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(search).Add(ACompletion(team1, 100, new() { [7] = 100 }));
+            ForecastsArrangedForTheFeatures.StartRowsOf(search).Add(AStart(null, 100, new() { [1] = 100 }));
 
             var planning = AnItem("Planning", "PLANNING-1", "3", (team2, 4));
-            planning.StartForecasts.Add(AStart(null, 50, new() { [5] = 50 }));
-            planning.StartForecasts.Add(AStart(team2, 50, new() { [6] = 50 }));
+            ForecastsArrangedForTheFeatures.StartRowsOf(planning).Add(AStart(null, 50, new() { [5] = 50 }));
+            ForecastsArrangedForTheFeatures.StartRowsOf(planning).Add(AStart(team2, 50, new() { [6] = 50 }));
 
             var empty = AnItem("Empty", "EMPTY-1", "4", (team1, 1));
 
@@ -316,7 +317,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
 
         private static WhenForecast ACompletion(Team team, int runs, Dictionary<int, int> histogram)
         {
-            var row = new WhenForecast { Team = team, TotalTrials = runs, CreationTime = WhenItWasSimulated.AddHours(histogram.Keys.Min()) };
+            var row = new WhenForecast { TotalTrials = runs, CreationTime = WhenItWasSimulated.AddHours(histogram.Keys.Min()) };
             row.SimulationResults.AddRange(histogram.Select(day => new IndividualSimulationResult { Key = day.Key, Value = day.Value }));
 
             return row;

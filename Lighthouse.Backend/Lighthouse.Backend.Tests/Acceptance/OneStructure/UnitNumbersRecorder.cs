@@ -218,7 +218,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
                 foreach (var feature in portfolio.Features)
                 {
-                    lines[$"{unit} | Feature {feature.ReferenceId} When forecast 50/70/85/95"] = string.Join(" ", TheFourPercentiles.Select(feature.Forecast.GetProbability));
+                    lines[$"{unit} | Feature {feature.ReferenceId} When forecast 50/70/85/95"] = string.Join(" ", TheFourPercentiles.Select(ForecastsArrangedForTheFeatures.Of(feature).Completion().GetProbability));
                 }
             }
 

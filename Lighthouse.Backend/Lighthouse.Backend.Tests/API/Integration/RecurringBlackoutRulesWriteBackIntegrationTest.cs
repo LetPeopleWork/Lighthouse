@@ -225,7 +225,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 ReferenceId = "FEAT-1",
                 StateCategory = StateCategories.Doing,
             };
-            feature.SetFeatureForecasts([DeterministicForecast(workingDays)]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([DeterministicForecast(workingDays)]);
 
             var portfolio = new Portfolio { Name = "Test Portfolio", WorkTrackingSystemConnection = connection };
             portfolio.UpdateFeatures([feature]);
