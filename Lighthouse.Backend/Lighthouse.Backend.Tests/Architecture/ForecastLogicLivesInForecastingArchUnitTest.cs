@@ -29,7 +29,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         /// </summary>
         private static readonly string[] TypesThatBuildItOutsideTheItemForecast =
         [
-            "Lighthouse.Backend.Models.Feature",
             "Lighthouse.Backend.Models.Forecast.DeliveryCompletionForecast",
         ];
 

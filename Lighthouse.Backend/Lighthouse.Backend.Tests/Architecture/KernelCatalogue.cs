@@ -229,7 +229,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Owned("Forecast.StartDateSource", "Forecasting", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy),
             CatalogueRow.Owned("Forecast.StartForecast", "Forecasting", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.InfraReached),
             CatalogueRow.Owned("Forecast.SufficiencyReason", "Forecasting", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy),
-            CatalogueRow.Owned("Forecast.WhenForecast", "Forecasting", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached),
+            CatalogueRow.Owned("Forecast.WhenForecast", "Forecasting", Entity, KernelBlocker.Entity, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached),
             CatalogueRow.Owned("IWorkItemQueryOwner", "WorkItems", Shared, KernelBlocker.HeldBy, KernelBlocker.Shared),
             CatalogueRow.Owned("IWorkTrackingSystemOptionsOwner", "OrganisationSetup", Shared, KernelBlocker.HeldBy, KernelBlocker.Shared),
             CatalogueRow.Owned("IncomingSetting", "OrganisationSetup", Held, KernelBlocker.HeldBy),

@@ -1,4 +1,3 @@
-using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Tests.Architecture.ForecastRowFixtures;
@@ -9,11 +8,10 @@ using Mono.Cecil.Cil;
 namespace Lighthouse.Backend.Tests.Architecture
 {
     /// <summary>
-    /// The stored forecast rows of an item are read through one place. A type reads them when it includes the
-    /// rows through the Feature (an Include on its completion or start rows) or asks the database context for their
-    /// sets. The types that still do so are held where they are today, by name, and the list may only shrink: it is
-    /// compared in both directions, so a newcomer fails and an entry that no longer reads the rows fails until it is
-    /// deleted. The comparison is driven here with made-up types in a fixture namespace, because the two failure
+    /// The stored forecast rows of an item are read through one place. A type reads them when it asks the database
+    /// context for their sets or includes the histogram of a row. The types that still do so are held where they are
+    /// today, by name, and the list may only shrink: it is compared in both directions, so a newcomer fails and an
+    /// entry that no longer reads the rows fails until it is deleted. The comparison is driven here with made-up types in a fixture namespace, because the two failure
     /// directions cannot be shown on the real code without breaking it. The database context itself is not a reader:
     /// it only maps the rows to their tables.
     /// </summary>
@@ -28,10 +26,11 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string FixtureNamespace = @"^Lighthouse\.Backend\.Tests\.Architecture\.ForecastRowFixtures$";
 
-        private static readonly string[] NavigationsToTheRows = ["get_Forecasts", "get_StartForecasts"];
+        private const string TheHistogramOfARow = "get_SimulationResults";
 
         private static readonly string[] RowTypes =
         [
+            typeof(ForecastBase).FullName!,
             typeof(WhenForecast).FullName!,
             typeof(StartForecast).FullName!,
             typeof(IndividualSimulationResult).FullName!,
@@ -108,6 +107,14 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
+        public void AnIncludeOfTheHistogramOnRowsHandedIn_IsReported()
+        {
+            Assert.That(
+                TypesThatReadTheRowsIn(FixtureModule.Value, FixtureNamespace),
+                Does.Contain(typeof(IncludesTheHistogramOfRowsItWasHanded).FullName));
+        }
+
+        [Test]
         public void AnIncludeInALambda_IsReportedAgainstTheTypeThatWroteIt()
         {
             var readers = TypesThatReadTheRowsIn(FixtureModule.Value, FixtureNamespace);
@@ -145,8 +152,8 @@ namespace Lighthouse.Backend.Tests.Architecture
                 listed,
                 "The forecast rows of an item are read through Forecasting's reader and store: ask IItemForecastReader instead of including or setting the rows here.");
 
-        // Read from the compiled IL: a type reads the rows when one of its methods, lambdas or async methods names a
-        // navigation to them inside an expression (which is what an Include is) or asks the context for a set of them.
+        // Read from the compiled IL: a type reads the rows when one of its methods, lambdas or async methods asks the
+        // context for a set of them or names the histogram of a row inside an expression (which is what an Include is).
         // A lambda or async method counts for the type that wrote it.
         private static List<string> TypesThatReadTheRowsIn(ModuleDefinition module, string namespacePattern)
             => module.Types
@@ -161,13 +168,15 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static bool ReadsTheRows(MethodDefinition method)
             => method.HasBody
-                && method.Body.Instructions.Any(instruction => NamesANavigationToTheRows(instruction) || AsksForASetOfTheRows(instruction));
+                && method.Body.Instructions.Any(instruction => AsksForASetOfTheRows(instruction) || IncludesTheHistogramOfARow(instruction));
 
-        private static bool NamesANavigationToTheRows(Instruction instruction)
+        // An expression tree names a member by its token, and the compiler takes the token from the type that
+        // declares the member, whichever row type the lambda was written against.
+        private static bool IncludesTheHistogramOfARow(Instruction instruction)
             => instruction.OpCode == OpCodes.Ldtoken
                 && instruction.Operand is MethodReference navigation
-                && navigation.DeclaringType.FullName == typeof(Feature).FullName
-                && NavigationsToTheRows.Contains(navigation.Name);
+                && navigation.Name == TheHistogramOfARow
+                && RowTypes.Contains(navigation.DeclaringType.FullName);
 
         private static bool AsksForASetOfTheRows(Instruction instruction)
             => instruction.Operand is GenericInstanceMethod { Name: nameof(DbContext.Set) } asked
@@ -182,12 +191,12 @@ namespace Lighthouse.Backend.Tests.Architecture.ForecastRowFixtures
 {
     internal sealed class IncludesTheCompletionRows
     {
-        public IQueryable<Feature> Read(IQueryable<Feature> features) => features.Include(feature => ForecastsArrangedForTheFeatures.CompletionRowsOf(feature));
+        public IQueryable<WhenForecast> Read(DbContext context) => context.Set<WhenForecast>().Include(row => row.SimulationResults);
     }
 
     internal sealed class IncludesTheStartRowsInALambda
     {
-        public Func<IQueryable<Feature>, IQueryable<Feature>> Read { get; } = features => features.Include(feature => ForecastsArrangedForTheFeatures.StartRowsOf(feature));
+        public Func<DbContext, IQueryable<StartForecast>> Read { get; } = context => context.Set<StartForecast>();
     }
 
     internal sealed class AsksTheContextForTheStartRows
@@ -195,9 +204,14 @@ namespace Lighthouse.Backend.Tests.Architecture.ForecastRowFixtures
         public DbSet<StartForecast> Rows(DbContext context) => context.Set<StartForecast>();
     }
 
+    internal sealed class IncludesTheHistogramOfRowsItWasHanded
+    {
+        public IQueryable<WhenForecast> Read(IQueryable<WhenForecast> rows) => rows.Include(row => row.SimulationResults);
+    }
+
     internal sealed class CountsTheRowsOffAFeatureInMemory
     {
-        public int Count(Feature feature) => ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Count + ForecastsArrangedForTheFeatures.StartRowsOf(feature).Count;
+        public int Count(IReadOnlyList<WhenForecast> rows) => rows.Count;
     }
 
     internal sealed class UnrelatedToForecastRows
