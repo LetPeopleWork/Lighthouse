@@ -477,13 +477,115 @@
 "stimulus": "F400",
 "user_result": "F402"
 }
+],
+"S5": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F407",
+"test": "The_refresh_history_counts_the_Work_Items_the_skipped_refresh_holds_of_the_Team_rather_than_those_stored_when_the_Team_reads_no_item_types",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/TeamUpdaterLogsTheTrackedItemCountTest.cs"
+},
+"expected": "F405",
+"stimulus": "F404",
+"user_result": "F406"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F411",
+"test": "The_refresh_history_counts_the_Work_Items_the_Team_holds_after_its_data_update_rather_than_those_stored_when_the_update_removed_one",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/TeamUpdaterLogsTheTrackedItemCountTest.cs"
+},
+"expected": "F409",
+"stimulus": "F408",
+"user_result": "F410"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F415",
+"test": "A_Team_reaches_its_Work_Items_only_from_the_Work_Item_side_of_the_model",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/TeamUpdaterLogsTheTrackedItemCountTest.cs"
+},
+"expected": "F413",
+"stimulus": "F412",
+"user_result": "F414"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5",
+"T3",
+"L2/F90",
+"L2/F91",
+"L2/F92"
+],
+"still_passes_if": "F419",
+"test": "EveryNavigationIntoAnotherContextsEntity_IsOnTheBaseline_AndEveryListedNavigationStillExists",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NoNavigationIntoAnotherContextsEntityArchUnitTest.cs"
+},
+"expected": "F417",
+"stimulus": "F416",
+"user_result": "F418"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F95"
+],
+"still_passes_if": "F423",
+"test": "TheSqliteMigrationsDescribeTheCurrentModel",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/NoPendingModelChangesTest.cs"
+},
+"expected": "F421",
+"stimulus": "F420",
+"user_result": "F422"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F96"
+],
+"still_passes_if": "F423",
+"test": "ThePostgresMigrationsDescribeTheCurrentModel",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/NoPendingModelChangesTest.cs"
+},
+"expected": "F425",
+"stimulus": "F424",
+"user_result": "F426"
+}
 ]
 },
 "counters": {
 "C": 2,
 "D": 16,
 "E": 6,
-"F": 403,
+"F": 426,
 "K": 17,
 "L": 3,
 "P": 6,
@@ -2018,8 +2120,31 @@
 "F401": "The comparison fails and names the stale entry",
 "F402": "The maintainer must delete a removed navigation from the list in the same change, so the list only shrinks",
 "F403": "The comparison only checked for unlisted offenders",
+"F404": "A Team that reads no item types has five stored Work Items; in the scope its refresh runs in, two of them are loaded, one new Work Item of the Team is added but not stored, and one Work Item of another Team is loaded; the Team is refreshed and skipped",
+"F405": "The Team's one refresh history row is successful and counts 3 Work Items, not the 5 stored, not 2 (only unchanged ones) and not 4 (another Team's held item included)",
+"F406": "The maintainer reads the same item count in Refresh History for a skipped Team as before the Team stopped reaching its Work Items",
+"F407": "A count of the Team's held Work Items that also counts not-yet-saved deleted ones (the skipped scenario deletes none)",
+"F408": "A Team with item types has five stored Work Items; its data update, inside the refresh scope, loads three of them, adds a new one, removes one it loaded and saves; then the refresh finishes",
+"F409": "The Team's one refresh history row is successful and counts 3 Work Items, not the 5 stored and not 0 (the count read before the data update)",
 "F41": "Rule (b) owner-only writes: IL walk through IlDependencies (lambdas and async state machines counted against their writer, as AccessTablesSingleReaderArchUnitTest does). A write of table T is a call to a DbSet<T> or Set<T>() mutator (Add*, Update*, Remove*, Attach*), ExecuteUpdate*/ExecuteDelete* over IQueryable<T>, a write member of IRepository<T>, or a property setter of T. Writer context = namespace Modules.<C>; a RepositoryBase<T> subclass is the adapter of T owner; LighthouseAppContext is exempt. Three lists by type and table, compared both ways: cross-context writers, Platform writes by design, writers not yet in a module. Ceiling stated in the test summary: raw SQL text is not parsed; a method on another context entity is not seen as a write. Existing per-table single-writer and port rules stay.",
+"F410": "The maintainer reads the same item count in Refresh History after a Team refresh as before",
+"F411": "A count that keeps only Unchanged entries (every held item is Unchanged after the save; the skipped-refresh row catches it)",
+"F412": "The database model of the application is read",
+"F413": "A Team has no navigation, plain or skip, to Work Items; a Work Item reaches its Team only as Team by TeamId",
+"F414": "The maintainer sees Team.WorkItems gone from the model while the Work Item keeps its Team and stored key",
+"F415": "A WorkItems property kept on Team but left out of the model; the cross-context navigation rule over compiled code names that",
+"F416": "The cross-context navigation rule walks the compiled code and the model once Team.WorkItems is gone",
+"F417": "The rule passes with Team.WorkItems off its inline baseline, 11 entries; the entry left on the list is named as stale; a planted navigation is named as Type.Navigation",
+"F418": "The maintainer sees the navigation baseline shrink by Team.WorkItems in the same change, and the build fails both ways if it does not",
+"F419": "A baseline that drops Team.WorkItems while the property stays hidden from the model only; the rule reads compiled code, so it is still named",
 "F42": "Rule (c) no navigation into another context entity: reads the EF model built the way NoPendingModelChangesTest builds it (no connection opened). Every navigation and skip navigation whose declaring and target entity types have different owners in TableOwnership is an offender named Type.Navigation; hidden (private or field-backed) navigations count because they are in the model. A reflection pass adds unmapped public properties of entity types that return another context entity or a collection of it. Same-owner navigations (Portfolio.OwningTeam, Portfolio.Teams, connection to its options) are not offenders by definition.",
+"F420": "The SQLite migrations are compared with the model after the Team side of the relationship is removed",
+"F421": "No pending model changes on SQLite, with the test file unmodified",
+"F422": "No schema change for SQLite installations",
+"F423": "A change in navigation names only, which leaves no relational trace",
+"F424": "The Postgres migrations are compared with the model after the Team side of the relationship is removed",
+"F425": "No pending model changes on Postgres, with the test file unmodified",
+"F426": "No schema change for Postgres installations",
 "F43": "Ratchet lists follow ADR-268: inline C# lists naming each offender, compared both ways (a new offender is named, a listed entry that no longer offends is named), only shrink. Each list lives in its own crafter-owned file under Architecture/DataOwnership (not the oracle, not a support), and the oracle reaches it by its fully qualified type name, reading an absent type as an empty list. So the oracle compiles before craft, its RED run names every current offender, the crafter records that output as the list, and a later slice that shrinks the list edits only the list file, never an approved oracle. Each list position has a made-up offender in a fixture namespace (Lighthouse.Backend.Modules.DataOwnershipFixtures.*), as ContextContractsArchUnitTest plants Modules.ContextContractsFixtures.",
 "F44": "S10-1 pins both join tables with UsingEntity before any skip navigation goes, because EF names join columns after navigations and a rename is not expand-only. Pins use the shared-type Dictionary<string, object> join entity (no join navigations, so rule (c) sees no new pair) with today names from both snapshots: FeaturePortfolio(FeaturesId -> Features.Id cascade, PortfoliosId -> Portfolios.Id cascade, key FeaturesId+PortfoliosId, index PortfoliosId); DeliveryFeature(DeliveryId -> Deliveries.Id cascade, FeaturesId -> Features.Id cascade, key DeliveryId+FeaturesId, index FeaturesId). ForecastFingerprint maps HasOne<Portfolio>().WithOne().HasForeignKey<ForecastFingerprint>(PortfolioId) cascade, with the Portfolio property removed from the entity.",
 "F45": "No formal model. No model for rules (b), (c) and catalogue completeness: they are static facts about compiled IL and EF metadata with no shared mutable state, no multi-step protocol, no concurrency and no crash window; the checker is the architecture test itself. No model for schema equality (R1, R2, R3): EF model differ HasPendingModelChanges, run by NoPendingModelChangesTest on both providers and by start-up Migrate, is the checker; R1-R3 stay INDETERMINATE until S1 runs it. No liveness claim: nothing must eventually happen; every check is a single synchronous evaluation.",

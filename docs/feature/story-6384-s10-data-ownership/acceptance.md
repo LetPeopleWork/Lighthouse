@@ -888,6 +888,200 @@ The comparison only checked for unlisted offenders
 
 None.
 
+### S5
+
+##### Covers
+
+P5
+
+```text
+A Team that reads no item types has five stored Work Items; in the scope its refresh runs in, two of them are loaded, one new Work Item of the Team is added but not stored, and one Work Item of another Team is loaded; the Team is refreshed and skipped
+```
+
+```text
+The Team's one refresh history row is successful and counts 3 Work Items, not the 5 stored, not 2 (only unchanged ones) and not 4 (another Team's held item included)
+```
+
+```text
+The maintainer reads the same item count in Refresh History for a skipped Team as before the Team stopped reaching its Work Items
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/TeamUpdaterLogsTheTrackedItemCountTest\.cs
+
+The\_refresh\_history\_counts\_the\_Work\_Items\_the\_skipped\_refresh\_holds\_of\_the\_Team\_rather\_than\_those\_stored\_when\_the\_Team\_reads\_no\_item\_types
+
+```text
+A count of the Team's held Work Items that also counts not-yet-saved deleted ones (the skipped scenario deletes none)
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+A Team with item types has five stored Work Items; its data update, inside the refresh scope, loads three of them, adds a new one, removes one it loaded and saves; then the refresh finishes
+```
+
+```text
+The Team's one refresh history row is successful and counts 3 Work Items, not the 5 stored and not 0 (the count read before the data update)
+```
+
+```text
+The maintainer reads the same item count in Refresh History after a Team refresh as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/TeamUpdaterLogsTheTrackedItemCountTest\.cs
+
+The\_refresh\_history\_counts\_the\_Work\_Items\_the\_Team\_holds\_after\_its\_data\_update\_rather\_than\_those\_stored\_when\_the\_update\_removed\_one
+
+```text
+A count that keeps only Unchanged entries (every held item is Unchanged after the save; the skipped-refresh row catches it)
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+The database model of the application is read
+```
+
+```text
+A Team has no navigation, plain or skip, to Work Items; a Work Item reaches its Team only as Team by TeamId
+```
+
+```text
+The maintainer sees Team.WorkItems gone from the model while the Work Item keeps its Team and stored key
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/TeamUpdaterLogsTheTrackedItemCountTest\.cs
+
+A\_Team\_reaches\_its\_Work\_Items\_only\_from\_the\_Work\_Item\_side\_of\_the\_model
+
+```text
+A WorkItems property kept on Team but left out of the model; the cross-context navigation rule over compiled code names that
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The cross-context navigation rule walks the compiled code and the model once Team.WorkItems is gone
+```
+
+```text
+The rule passes with Team.WorkItems off its inline baseline, 11 entries; the entry left on the list is named as stale; a planted navigation is named as Type.Navigation
+```
+
+```text
+The maintainer sees the navigation baseline shrink by Team.WorkItems in the same change, and the build fails both ways if it does not
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/NoNavigationIntoAnotherContextsEntityArchUnitTest\.cs
+
+EveryNavigationIntoAnotherContextsEntity\_IsOnTheBaseline\_AndEveryListedNavigationStillExists
+
+```text
+A baseline that drops Team.WorkItems while the property stays hidden from the model only; the rule reads compiled code, so it is still named
+```
+
+###### Obligations
+
+
+
+
+
+
+##### Covers
+
+P5
+
+```text
+The SQLite migrations are compared with the model after the Team side of the relationship is removed
+```
+
+```text
+No pending model changes on SQLite, with the test file unmodified
+```
+
+```text
+No schema change for SQLite installations
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/NoPendingModelChangesTest\.cs
+
+TheSqliteMigrationsDescribeTheCurrentModel
+
+```text
+A change in navigation names only, which leaves no relational trace
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+The Postgres migrations are compared with the model after the Team side of the relationship is removed
+```
+
+```text
+No pending model changes on Postgres, with the test file unmodified
+```
+
+```text
+No schema change for Postgres installations
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Data\/NoPendingModelChangesTest\.cs
+
+ThePostgresMigrationsDescribeTheCurrentModel
+
+```text
+A change in navigation names only, which leaves no relational trace
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
