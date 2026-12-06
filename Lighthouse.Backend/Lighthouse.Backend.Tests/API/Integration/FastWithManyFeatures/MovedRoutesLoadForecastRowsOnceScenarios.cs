@@ -64,17 +64,33 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
         public void RemoveTheScenariosDatabase() => harness.Dispose();
 
         [Test]
-        public void The_Deliveries_of_Northwind_Platform_read_the_forecast_rows_of_their_Features_once()
+        public async Task The_Deliveries_of_Northwind_Platform_read_the_forecast_rows_of_their_Features_once()
         {
             GivenADeliveryHoldingTheTwoOpenFeatures();
             using var scope = harness.NewScope();
             var deliveries = scope.ServiceProvider.GetRequiredService<IDeliveryRepository>();
 
             materialised.StartListening();
-            var shown = deliveries.GetByPortfolioAsync(portfolioId).SelectMany(delivery => delivery.Features).Select(feature => feature.Id).Distinct().ToList();
+            var shown = deliveries.GetByPortfolioAsync(portfolioId).ToList();
+            await AskTheForecastPortForTheCompletionOf(scope, Delivery.FeatureIdsOf(shown));
             materialised.StopListening();
 
-            ThenEachForecastRowWasReadOnce(shown.Count * HistogramRowsOfACompletionForecast, "the Deliveries of Northwind Platform");
+            ThenEachForecastRowWasReadOnce(Delivery.FeatureIdsOf(shown).Count * HistogramRowsOfACompletionForecast, "the Deliveries of Northwind Platform");
+        }
+
+        [Test]
+        public async Task Archiving_a_Delivery_of_Northwind_Platform_reads_the_forecast_rows_of_its_Features_once()
+        {
+            var deliveryId = GivenADeliveryHoldingTheTwoOpenFeatures();
+            using var scope = harness.NewScope();
+            var deliveries = scope.ServiceProvider.GetRequiredService<IDeliveryRepository>();
+
+            materialised.StartListening();
+            var archived = deliveries.GetById(deliveryId)!;
+            await AskTheForecastPortForTheCompletionOf(scope, Delivery.FeatureIdsOf([archived]));
+            materialised.StopListening();
+
+            ThenEachForecastRowWasReadOnce(Delivery.FeatureIdsOf([archived]).Count * HistogramRowsOfACompletionForecast, "the Delivery of Northwind Platform being archived");
         }
 
         [Test]
@@ -139,6 +155,9 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
 
         private static async Task AskTheForecastPortFor(IServiceScope scope, List<Feature> shown)
             => await scope.ServiceProvider.GetRequiredService<IItemForecastReader>().ForecastsOf([.. shown.Select(feature => feature.Id)], ForecastParts.CompletionAndStarts);
+
+        private static async Task AskTheForecastPortForTheCompletionOf(IServiceScope scope, IReadOnlyCollection<int> featureIds)
+            => await scope.ServiceProvider.GetRequiredService<IItemForecastReader>().ForecastsOf(featureIds, ForecastParts.Completion);
 
         private void ThenEachForecastRowWasReadOnce(int rowsOfTheItemsShown, string whatIsShown)
         {
@@ -250,7 +269,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
             context.Set<StartForecast>().Add(new StartForecast(AStartHistogram, null, Today) { FeatureId = featureId });
         }
 
-        private void GivenADeliveryHoldingTheTwoOpenFeatures()
+        private int GivenADeliveryHoldingTheTwoOpenFeatures()
         {
             using var scope = harness.NewScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
@@ -260,6 +279,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
             delivery.ReplaceFeatures(features);
             context.Deliveries.Add(delivery);
             context.SaveChanges();
+
+            return delivery.Id;
         }
     }
 }
