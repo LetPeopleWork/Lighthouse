@@ -88,7 +88,7 @@ Improvement-work rules:
 - [ ] Mutation last, on frozen code, per slice; the touched area's score does not drop.
 - [ ] ARCHITECTURE.md and changed ADRs updated in the same change.
 - [ ] No user-facing release notes.
-- [ ] Payoff proven: KPI 13 before and after on the restored dev database.
+- [x] Payoff proven: KPI 13 before and after on the restored dev database. Done for feature A: the refresh path loads 8,043 fewer rows (`design/kpi13-measurements.md`). B5 still owes its after-run for the unit side.
 
 Epic per-Story checklist:
 

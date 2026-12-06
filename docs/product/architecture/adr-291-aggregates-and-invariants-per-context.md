@@ -163,7 +163,7 @@ of the additional-field and write-back tables as Organisation set-up, marked "ta
 
 | Root | Consistency boundary | Today / target |
 |---|---|---|
-| Item above the leaf (today `Feature`) | The item, its remaining work per leaf unit (`FeatureWork`) and its dependency references | Today `Feature` also holds forecasts and forecast logic. Target: `FeatureWork` stays inside, written with the item by the roll-up, holding the leaf unit's id only |
+| Item above the leaf (today `Feature`) | The item, its remaining work per leaf unit (`FeatureWork`) and its dependency references | Since S13 A (2026-12-06) `Feature` no longer holds forecasts or forecast logic. Target: `FeatureWork` stays inside, written with the item by the roll-up, holding the leaf unit's id only |
 | Leaf item (today `WorkItem`) | The item only | Root only (seed; no rule spans two items) |
 | State transitions, blocked spells | Separate append-only records keyed by item id (any level) | Today and target (already FK-only, `LighthouseAppContext.cs:436-510`); written once by the capture handlers, never changed |
 
@@ -175,15 +175,15 @@ references read-only, rewritten only by the reconciler. The sync stays untokened
 | Reference today | Where | Target | Removed by |
 |---|---|---|---|
 | `FeatureWork.Team` → Team, and `Feature.Teams` through it | `Models/FeatureWork.cs`; `LighthouseAppContext.cs:254-258` | `FeatureWork` holds the leaf unit's id; readers get the name through `IUnitReader` | S13 #6395 |
-| `Feature.Forecasts`, `Feature.StartForecasts` | `Models/Feature.cs`; `LighthouseAppContext.cs:270-284, 306-310` | Move to the Forecast aggregate (Forecasting), by item id | S13 #6395 |
-| Forecast logic on `Feature` (`AggregatedWhenForecast`, `GetLikelhoodForDate`, `TeamsWithoutForecast`, `WhenWorkBegins`) | `Models/Feature.cs` | Moves to Forecasting | S13 #6395 |
+| `Feature.Forecasts`, `Feature.StartForecasts` | `Models/Feature.cs`; `LighthouseAppContext.cs:270-284, 306-310` | **Done for the item side** (S13 A, 2026-12-06): moved to the `ItemForecast` aggregate (Forecasting), by item id; `Feature` holds no forecast navigation | S13 #6395 |
+| Forecast logic on `Feature` (`AggregatedWhenForecast`, `GetLikelhoodForDate`, `TeamsWithoutForecast`, `WhenWorkBegins`) | `Models/Feature.cs` | **Done** (S13 A, 2026-12-06): moved to `ItemForecast` in Forecasting | S13 #6395 |
 | `Feature.Portfolios` | see Organisation set-up | — | S13 #6395 / S10 #6384 |
 
 ### Forecasting
 
 | Root | Consistency boundary | Today / target |
 |---|---|---|
-| Forecast of an item | The when-forecast, the start-forecast and their results for one item, referring to it by id (today always a Feature, so `FeatureId`) | **Target**; S13 #6395 builds it first, as the first extension table of its kind. Today held by `Feature`. Named for "the forecast of an item", not "of a Feature" |
+| Forecast of an item | The when-forecast, the start-forecast and their results for one item, referring to it by id (today always a Feature, so `FeatureId`) | **Built** by S13 A (2026-12-06) as `ItemForecast`, the first extension table of its kind, read through `IItemForecastReader` and written through `IItemForecastStore`; `Feature` no longer holds it. Named for "the forecast of an item", not "of a Feature" |
 | LeafCapacity | Single row, keyed by the leaf unit's id | Today; `FeatureWip` is its VO |
 | ForecastFingerprint | Single row, keyed by unit id | Today (keyed by Portfolio id); target names the key as unit id |
 
@@ -194,8 +194,8 @@ the forecast and start-forecast sets are replaced together in one pass.
 
 | Reference today | Where | Target | Removed by |
 |---|---|---|---|
-| `WhenForecast.Feature`, `StartForecast.Feature` | `Models/Forecast/WhenForecast.cs:27`, `StartForecast.cs:53` | Item id | S13 #6395 |
-| `WhenForecast.Team`, `StartForecast.Team` | `WhenForecast.cs:31`, `StartForecast.cs:57`; `LighthouseAppContext.cs:300-304, 519-523` | Unit id (general rule 1) | S10 #6384; S13 #6395 where it already touches that code |
+| `WhenForecast.Feature`, `StartForecast.Feature` | `Models/Forecast/WhenForecast.cs:27`, `StartForecast.cs:53` | Item id. **Done** (S13 A, 2026-12-06) | S13 #6395 |
+| `WhenForecast.Team`, `StartForecast.Team` | `WhenForecast.cs:31`, `StartForecast.cs:57`; `LighthouseAppContext.cs:300-304, 519-523` | Unit id (general rule 1). **Done** for these two rows by S13 A (2026-12-06): they hold the Team by id only | S10 #6384; S13 #6395 where it already touches that code |
 | `LeafCapacity.Team` | `Modules/Forecasting/Domain/LeafCapacity.cs:14`; `LighthouseAppContext.cs:343` | Unit id (general rule 1) | S10 #6384; S13 #6395 where it already touches that code |
 | `ForecastFingerprint.Portfolio` | `LighthouseAppContext.cs:352` | Unit id (general rule 1) | S10 #6384; S13 #6395 where it already touches that code |
 
