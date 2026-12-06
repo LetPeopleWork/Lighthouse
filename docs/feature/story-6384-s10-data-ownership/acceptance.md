@@ -691,6 +691,139 @@ A rule that names a type's own field changes or new rows
 ###### Obligations
 
 
+### S4
+
+##### Covers
+
+P3
+
+```text
+The build compares every navigation of the database model, hidden ones and unmapped navigation-shaped properties included, between entities of different owning contexts with the list of today's offenders
+```
+
+```text
+The twelve offenders pass listed inline; a new one fails naming Type.Navigation; a listed one that is gone fails naming it, so the list only shrinks
+```
+
+```text
+The maintainer sees a new cross-context navigation fail the build by name, and a removed one force the list to shrink
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/NoNavigationIntoAnotherContextsEntityArchUnitTest\.cs
+
+EveryNavigationIntoAnotherContextsEntity\_IsOnTheBaseline\_AndEveryListedNavigationStillExists
+
+```text
+The rule counted only public mapped navigations, or only compared one direction of the list
+```
+
+###### Obligations
+
+
+
+
+
+
+
+
+
+
+
+
+##### Covers
+
+P3
+
+```text
+A made-up model plants a public navigation, a private navigation, a many-to-many collection and an unmapped collection property into another made-up context's entity, plus same-context ones
+```
+
+```text
+Each planted cross-context one is named as Type.Navigation, the same-context ones are not
+```
+
+```text
+Hiding a navigation or leaving it unmapped does not hide it from the rule; allowed same-context navigations never fail the build
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/NoNavigationIntoAnotherContextsEntityArchUnitTest\.cs
+
+ANavigationIntoAnotherContextsEntity\_IsNamedAsTypeAndNavigation
+
+```text
+The rule skipped private navigations, skip navigations or unmapped properties, or named same-context pairs
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+An unlisted planted offender and a stale listed entry are compared with the list
+```
+
+```text
+The failure message names Crate.Pallet for the unlisted one and names the stale entry
+```
+
+```text
+The maintainer reads the failure and knows which navigation to remove or which line to delete
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/NoNavigationIntoAnotherContextsEntityArchUnitTest\.cs
+
+AnUnlistedNavigationIntoAnotherContextsEntity\_FailsTheListComparisonNamingTypeAndNavigation
+
+```text
+The failure message named only a count or one side of the comparison
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+No schema, API, event or snapshot change in this slice
+```
+
+```text
+Not observed by this oracle
+```
+
+```text
+Nothing a user or client sees changes
+```
+
+##### Disposition
+
+NotTested
+
+```text
+The slice adds only a test rule; the unchanged schema is observed by the unmodified model-equality test of the mapping slices
+```
+
+S1\-and\-S5\-acceptance
+
 ## Expectations
 
 ### Rows

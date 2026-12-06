@@ -757,6 +757,123 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The build compares every navigation of the database model, hidden ones and unmapped navigation-shaped properties included, between entities of different owning contexts with the list of today&#x27;s offenders
+</code></pre>
+
+<pre><code>The twelve offenders pass listed inline; a new one fails naming Type.Navigation; a listed one that is gone fails naming it, so the list only shrinks
+</code></pre>
+
+<pre><code>The maintainer sees a new cross-context navigation fail the build by name, and a removed one force the list to shrink
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NoNavigationIntoAnotherContextsEntityArchUnitTest.cs</p>
+
+<p>EveryNavigationIntoAnotherContextsEntity_IsOnTheBaseline_AndEveryListedNavigationStillExists</p>
+
+<pre><code>The rule counted only public mapped navigations, or only compared one direction of the list
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A made-up model plants a public navigation, a private navigation, a many-to-many collection and an unmapped collection property into another made-up context&#x27;s entity, plus same-context ones
+</code></pre>
+
+<pre><code>Each planted cross-context one is named as Type.Navigation, the same-context ones are not
+</code></pre>
+
+<pre><code>Hiding a navigation or leaving it unmapped does not hide it from the rule; allowed same-context navigations never fail the build
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NoNavigationIntoAnotherContextsEntityArchUnitTest.cs</p>
+
+<p>ANavigationIntoAnotherContextsEntity_IsNamedAsTypeAndNavigation</p>
+
+<pre><code>The rule skipped private navigations, skip navigations or unmapped properties, or named same-context pairs
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An unlisted planted offender and a stale listed entry are compared with the list
+</code></pre>
+
+<pre><code>The failure message names Crate.Pallet for the unlisted one and names the stale entry
+</code></pre>
+
+<pre><code>The maintainer reads the failure and knows which navigation to remove or which line to delete
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NoNavigationIntoAnotherContextsEntityArchUnitTest.cs</p>
+
+<p>AnUnlistedNavigationIntoAnotherContextsEntity_FailsTheListComparisonNamingTypeAndNavigation</p>
+
+<pre><code>The failure message named only a count or one side of the comparison
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>No schema, API, event or snapshot change in this slice
+</code></pre>
+
+<pre><code>Not observed by this oracle
+</code></pre>
+
+<pre><code>Nothing a user or client sees changes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>The slice adds only a test rule; the unchanged schema is observed by the unmodified model-equality test of the mapping slices
+</code></pre>
+
+<p>S1-and-S5-acceptance</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
