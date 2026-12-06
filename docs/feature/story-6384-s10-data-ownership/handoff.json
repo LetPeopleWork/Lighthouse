@@ -1,25 +1,1088 @@
 {
 "counters": {
-"F": 36,
+"C": 2,
+"D": 15,
+"F": 226,
+"K": 17,
+"L": 3,
 "P": 6,
-"S": 5
+"S": 5,
+"T": 5,
+"Y": 7
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Architecture.DataOwnership.EveryTableHasOneOwnerArchUnitTest",
+"id": "T1",
+"obligation": "F150",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Architecture.DataOwnership.OnlyTheOwnerWritesItsTablesArchUnitTest",
+"id": "T2",
+"obligation": "F151",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Architecture.DataOwnership.NoNavigationIntoAnotherContextsEntityArchUnitTest",
+"id": "T3",
+"obligation": "F152",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NoNavigationIntoAnotherContextsEntityArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F73",
+"driven_ports": [
+"F71",
+"F72"
+],
+"driving_port": "F70"
+},
+"claims": [
+{
+"admitted_input": "F100",
+"bypass": "F102",
+"constructor": "TableOwnership catalogue entries",
+"consumer": "completeness test, rule (b), rule (c)",
+"harm": "F99",
+"id": "C1",
+"owner": "TableOwnership",
+"proposition": "F98",
+"public_observation": "F101"
+},
+{
+"admitted_input": "F105",
+"bypass": "F107",
+"constructor": "IL walk and model walk",
+"consumer": "CI build",
+"harm": "F104",
+"id": "C2",
+"owner": "rule (b) and rule (c) tests",
+"proposition": "F103",
+"public_observation": "F106"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F112",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F111"
+},
+{
+"axis": "Inhabitation",
+"basis": "F113",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F111"
+},
+{
+"axis": "PublicReachability",
+"basis": "F114",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F111"
+},
+{
+"axis": "Safety",
+"basis": "F116",
+"design": "Pass",
+"runtime": "Indeterminate",
+"subject": "F115"
+},
+{
+"axis": "Liveness",
+"basis": "F117",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F111"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"text": "F52"
+},
+{
+"id": "K2",
+"text": "F53"
+},
+{
+"id": "K3",
+"text": "F54"
+},
+{
+"id": "K4",
+"text": "F55"
+},
+{
+"id": "K5",
+"text": "F56"
+},
+{
+"id": "K6",
+"text": "F57"
+},
+{
+"id": "K7",
+"text": "F58"
+},
+{
+"id": "K8",
+"text": "F59"
+},
+{
+"id": "K9",
+"text": "F60"
+},
+{
+"id": "K10",
+"text": "F13"
+},
+{
+"id": "K11",
+"text": "F14"
+},
+{
+"id": "K12",
+"text": "F15"
+},
+{
+"id": "K13",
+"text": "F16"
+},
+{
+"id": "K14",
+"text": "F17"
+},
+{
+"id": "K15",
+"text": "F18"
+},
+{
+"id": "K16",
+"text": "F19"
+},
+{
+"id": "K17",
+"text": "F20"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F37"
+},
+{
+"id": "D2",
+"text": "F38"
+},
+{
+"id": "D3",
+"text": "F39"
+},
+{
+"id": "D4",
+"text": "F40"
+},
+{
+"id": "D5",
+"text": "F41"
+},
+{
+"id": "D6",
+"text": "F42"
+},
+{
+"id": "D7",
+"text": "F43"
+},
+{
+"id": "D8",
+"text": "F44"
+},
+{
+"id": "D9",
+"text": "F45"
+},
+{
+"id": "D10",
+"text": "F46"
+},
+{
+"id": "D11",
+"text": "F47"
+},
+{
+"id": "D12",
+"text": "F48"
+},
+{
+"id": "D13",
+"text": "F49"
+},
+{
+"id": "D14",
+"text": "F50"
+},
+{
+"id": "D15",
+"text": "F51"
+}
+],
+"equality": [
+{
+"definition": "F82",
+"under": "relational model"
+},
+{
+"definition": "F83",
+"under": "ratchet list"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Invariant",
+"layer": "Infrastructure",
+"owner": "TableOwnership",
+"statement": "F84",
+"treatment": {
+"cases": [
+"F85",
+"F86",
+"F87"
+],
+"kind": "Finite",
+"reason": "F88"
+}
+},
+{
+"id": "L2",
+"kind": "Invariant",
+"layer": "Infrastructure",
+"owner": "InlineBaseline",
+"statement": "F89",
+"treatment": {
+"cases": [
+"F90",
+"F91",
+"F92"
+],
+"kind": "Finite",
+"reason": "F93"
+}
+},
+{
+"id": "L3",
+"kind": "Refinement",
+"layer": "Infrastructure",
+"owner": "LighthouseAppContext",
+"statement": "F94",
+"treatment": {
+"cases": [
+"F95",
+"F96"
+],
+"kind": "Finite",
+"reason": "F97"
+}
+}
+],
+"not_applicable": [
+{
+"analysis": "contract_tests",
+"reason": "F68"
+},
+{
+"analysis": "agreement",
+"reason": "F69"
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F75",
+"description": "F74",
+"result_type": "NUnit outcome with named entities"
+},
+{
+"cannot_distinguish": "F77",
+"description": "F76",
+"result_type": "NUnit outcome naming writer and table"
+},
+{
+"cannot_distinguish": "F79",
+"description": "F78",
+"result_type": "NUnit outcome naming Type.Navigation"
+},
+{
+"cannot_distinguish": "F81",
+"description": "F80",
+"result_type": "NoPendingModelChangesTest pass or fail"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs:14",
+"reason": "F61",
+"symbol": "IlDependencies"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/InlineBaseline.cs:9",
+"reason": "F62",
+"symbol": "InlineBaseline"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/NoPendingModelChangesTest.cs:17",
+"reason": "F63",
+"symbol": "NoPendingModelChangesTest"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs:2",
+"reason": "F64",
+"symbol": "ContextContractsFixtures"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs:1",
+"reason": "F65",
+"symbol": "ContextContractsMembership"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnership.cs:1",
+"reason": "F66",
+"symbol": "TableOwnership"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EachCrossContextEdgeHasOneOwningRuleArchUnitTest.cs:1",
+"reason": "F67",
+"symbol": "EachCrossContextEdgeHasOneOwningRuleArchUnitTest"
+}
+],
+"risks": [
+{
+"allowed": "F120",
+"forbidden": "F121",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "S1 crafter; S13 feature B",
+"preserved": "F119",
+"residue": "F122",
+"source": "F118"
+},
+{
+"allowed": "F125",
+"forbidden": "F126",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "S1 crafter, host",
+"preserved": "F124",
+"residue": "F127",
+"source": "F123"
+},
+{
+"allowed": "F120",
+"forbidden": "F130",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "S5 crafter",
+"preserved": "F129",
+"residue": "F131",
+"source": "F128"
+},
+{
+"allowed": "F134",
+"forbidden": "F135",
+"id": "Y4",
+"kind": "Bypass",
+"owner": "Epic 6511",
+"preserved": "F133",
+"residue": "F136",
+"source": "F132"
+},
+{
+"allowed": "F120",
+"forbidden": "F139",
+"id": "Y5",
+"kind": "SinglePointOfFailure",
+"owner": "S2 reviewer, maintainer",
+"preserved": "F138",
+"residue": "F140",
+"source": "F137"
+},
+{
+"allowed": "F143",
+"forbidden": "F144",
+"id": "Y6",
+"kind": "Stressor",
+"owner": "S3 and S4 crafters",
+"preserved": "F142",
+"residue": "F145",
+"source": "F141"
+},
+{
+"allowed": "F120",
+"forbidden": "F148",
+"id": "Y7",
+"kind": "Stressor",
+"owner": "host",
+"preserved": "F147",
+"residue": "F149",
+"source": "F146"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"state": "F108"
+},
+{
+"kind": "Excluded",
+"state": "F109"
+},
+{
+"kind": "Unknown",
+"owner": "rule (b) ceiling; shrinks as entities move into modules",
+"state": "F110"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/JoinTablesArePinnedTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/NoPendingModelChangesTest.cs",
+"move": "F159",
+"preserved": "F160",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~NoPendingModelChangesTest"
+]
+},
+"public_oracle": {
+"expected": "F157",
+"falsifier": "F158",
+"promises": [
+"P4",
+"P6"
+],
+"stimulus": "F156"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Data.JoinTablesArePinnedTest|FullyQualifiedName~NoPendingModelChangesTest\"",
+"id": "T4",
+"obligation": "F169",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/JoinTablesArePinnedTest.cs"
+}
+],
+"impact": [
+{
+"decision": "UnchangedCompatible",
+"kind": "ef-mapping",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:311",
+"reason": "F165"
+},
+{
+"decision": "Changed",
+"kind": "entity",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/ForecastFingerprint.cs:14",
+"reason": "F166"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "migration-snapshot",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Migrations/LighthouseAppContextModelSnapshot.cs:40",
+"reason": "F167"
+},
+{
+"decision": "Changed",
+"kind": "document",
+"locator": "docs/feature/story-6384-s10-data-ownership/feature-delta.md:126",
+"reason": "F168"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:311",
+"reason": "F161",
+"symbol": "OnModelCreating"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/ForecastFingerprint.cs:14",
+"reason": "F162",
+"symbol": "ForecastFingerprint"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/JoinTablesArePinnedTest.cs:1",
+"reason": "F163",
+"symbol": "JoinTablesArePinnedTest"
+},
+{
+"decision": "Extend",
+"locator": "docs/feature/story-6384-s10-data-ownership/feature-delta.md:126",
+"reason": "F164",
+"symbol": "R1"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs",
+"reason": "F153"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/ForecastFingerprint.cs",
+"reason": "F154"
+},
+{
+"change": "Extend",
+"path": "docs/feature/story-6384-s10-data-ownership/feature-delta.md",
+"reason": "F155"
+}
+],
+"verification": [
+"dotnet build Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Lighthouse.Migrations.Sqlite.csproj",
+"dotnet build Lighthouse.Backend/Lighthouse.Migrations.Postgres/Lighthouse.Migrations.Postgres.csproj",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~Data.JoinTablesArePinnedTest|FullyQualifiedName~NoPendingModelChangesTest\""
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs",
+"public_oracle": {
+"expected": "F176",
+"falsifier": "F177",
+"promises": [
+"P1",
+"P6"
+],
+"stimulus": "F175"
+},
+"records": {
+"impact": [
+{
+"decision": "Changed",
+"kind": "test-catalogue",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnership.cs:1",
+"reason": "F183"
+},
+{
+"decision": "Changed",
+"kind": "test-enum",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OwningContext.cs:1",
+"reason": "F183"
+},
+{
+"decision": "Changed",
+"kind": "document",
+"locator": "ARCHITECTURE.md:345",
+"reason": "F184"
+},
+{
+"decision": "Changed",
+"kind": "document",
+"locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:1",
+"reason": "F185"
+},
+{
+"decision": "Changed",
+"kind": "document",
+"locator": "docs/product/architecture/adr-292-every-table-has-one-owning-context-and-only-that-context-writes-or-navigates-into-it.md:1",
+"reason": "F186"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F187"
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnership.cs:1",
+"reason": "F178",
+"symbol": "TableOwnership"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OwningContext.cs:1",
+"reason": "F179",
+"symbol": "OwningContext"
+},
+{
+"decision": "Extend",
+"locator": "ARCHITECTURE.md:345",
+"reason": "F180",
+"symbol": "Persistence"
+},
+{
+"decision": "Extend",
+"locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:1",
+"reason": "F181",
+"symbol": "Owns"
+},
+{
+"decision": "CreateNew",
+"locator": "docs/product/architecture/adr-292-every-table-has-one-owning-context-and-only-that-context-writes-or-navigates-into-it.md:1",
+"reason": "F182",
+"symbol": "Ownership"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnershipFixtures.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnership.cs",
+"reason": "F170"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OwningContext.cs",
+"reason": "F171"
+},
+{
+"change": "Extend",
+"path": "ARCHITECTURE.md",
+"reason": "F172"
+},
+{
+"change": "Create",
+"path": "docs/product/architecture/adr-292-every-table-has-one-owning-context-and-only-that-context-writes-or-navigates-into-it.md",
+"reason": "F173"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
+"reason": "F174"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Architecture.DataOwnership.EveryTableHasOneOwnerArchUnitTest"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs",
+"public_oracle": {
+"expected": "F190",
+"falsifier": "F191",
+"promises": [
+"P2",
+"P6"
+],
+"stimulus": "F189"
+},
+"records": {
+"impact": [
+{
+"decision": "Changed",
+"kind": "test-baseline",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WritesIntoAnotherContextsTable.cs:1",
+"reason": "F183"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F194"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/IlDependencies.cs:74",
+"reason": "F192",
+"symbol": "MembersReferencingIn"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WritesIntoAnotherContextsTable.cs:1",
+"reason": "F193",
+"symbol": "WritesIntoAnotherContextsTable"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OwnerOnlyWriteFixtures.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/WritesIntoAnotherContextsTable.cs",
+"reason": "F188"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Architecture.DataOwnership.OnlyTheOwnerWritesItsTablesArchUnitTest"
+]
+},
+"S4": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NoNavigationIntoAnotherContextsEntityArchUnitTest.cs",
+"public_oracle": {
+"expected": "F197",
+"falsifier": "F198",
+"promises": [
+"P3",
+"P6"
+],
+"stimulus": "F196"
+},
+"records": {
+"impact": [
+{
+"decision": "Changed",
+"kind": "test-baseline",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs:1",
+"reason": "F183"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F201"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/NoPendingModelChangesTest.cs:17",
+"reason": "F199",
+"symbol": "NoPendingModelChangesTest"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs:1",
+"reason": "F200",
+"symbol": "NavigationsIntoAnotherContext"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/CrossContextNavigationFixtures.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs",
+"reason": "F195"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Architecture.DataOwnership.NoNavigationIntoAnotherContextsEntityArchUnitTest"
+]
+},
+"S5": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/TeamUpdaterLogsTheTrackedItemCountTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/TeamUpdaterTest.cs",
+"move": "F211",
+"preserved": "F212",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~TeamUpdaterTest"
+]
+},
+"public_oracle": {
+"expected": "F209",
+"falsifier": "F210",
+"promises": [
+"P5",
+"P3"
+],
+"stimulus": "F208"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter FullyQualifiedName~Architecture.DataOwnership.NoNavigationIntoAnotherContextsEntityArchUnitTest",
+"id": "T5",
+"obligation": "F226",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NoNavigationIntoAnotherContextsEntityArchUnitTest.cs"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "entity",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs:31",
+"reason": "F220"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "ef-mapping",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:432",
+"reason": "F221"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "service",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs:76",
+"reason": "F222"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FetchShapingPropertyGuardTest.cs:226",
+"reason": "F223"
+},
+{
+"decision": "Changed",
+"kind": "test-baseline",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs:1",
+"reason": "F224"
+},
+{
+"decision": "Changed",
+"kind": "document",
+"locator": "docs/feature/story-6384-s10-data-ownership/feature-delta.md:126",
+"reason": "F225"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs:76",
+"reason": "F213",
+"symbol": "TeamUpdater"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs:31",
+"reason": "F214",
+"symbol": "Team"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Domain/DefaultSizeGuess.cs:34",
+"reason": "F215",
+"symbol": "ForNewPortfolio"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs:432",
+"reason": "F216",
+"symbol": "OnModelCreating"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FetchShapingPropertyGuardTest.cs:224",
+"reason": "F217",
+"symbol": "WhatTheSyncOwnsRatherThanTheOperator"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs:1",
+"reason": "F218",
+"symbol": "NavigationsIntoAnotherContext"
+},
+{
+"decision": "Extend",
+"locator": "docs/feature/story-6384-s10-data-ownership/feature-delta.md:126",
+"reason": "F219",
+"symbol": "R1"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Team.cs",
+"reason": "F202"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Data/LighthouseAppContext.cs",
+"reason": "F203"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Services/Implementation/BackgroundServices/Update/TeamUpdater.cs",
+"reason": "F204"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FetchShapingPropertyGuardTest.cs",
+"reason": "F205"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/NavigationsIntoAnotherContext.cs",
+"reason": "F206"
+},
+{
+"change": "Extend",
+"path": "docs/feature/story-6384-s10-data-ownership/feature-delta.md",
+"reason": "F207"
+}
+],
+"verification": [
+"dotnet build Lighthouse.Backend/Lighthouse.Migrations.Sqlite/Lighthouse.Migrations.Sqlite.csproj",
+"dotnet build Lighthouse.Backend/Lighthouse.Migrations.Postgres/Lighthouse.Migrations.Postgres.csproj",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"FullyQualifiedName~TeamUpdaterLogsTheTrackedItemCountTest|FullyQualifiedName~NoPendingModelChangesTest|FullyQualifiedName~Architecture.DataOwnership.NoNavigationIntoAnotherContextsEntityArchUnitTest|FullyQualifiedName~FetchShapingPropertyGuardTest\""
+]
+}
+}
 },
 "facts": {
 "F1": "S10 feature A (Story 6384, Epic 6511): data ownership per context, logical only. Pin both join tables, write the table-ownership catalogue with a completeness test, add the owner-only write rule (b) and the cross-context navigation rule (c) as ratchets that list today's offenders by name, and remove Team.WorkItems. Behaviour-free: no schema change, no API change.",
 "F10": "Feature B rows S10-6..S10-9 (W1 manual rank port, W3 and W2 demo backfill and FeatureWork clean-up, the connection-by-id callers, removing the unit-to-connection navigation) are a separate nwdes feature that runs after S13 feature B, and are not part of this feature.",
+"F100": "EF model entity types of LighthouseAppContext",
+"F101": "completeness test names unowned or orphan entries",
+"F102": "tables written only by raw SQL with no mapped entity are outside the EF model; none known today",
+"F103": "No new cross-context write or navigation passes CI unnamed",
+"F104": "Silent coupling across contexts that blocks a later split",
+"F105": "compiled IL and EF model",
+"F106": "test failure naming writer and table or Type.Navigation",
+"F107": "raw SQL text; methods on another context entity; reflection or dynamic writes; code outside the Lighthouse.Backend assembly",
+"F108": "listed cross-context writer, Platform writer or not-yet-in-module writer; listed cross-context navigation",
+"F109": "unlisted cross-context write or navigation; stale list entry; mapped entity with no owner or two owners; join column renamed",
 "F11": "Physical separation of any kind (database, schema, table prefix or file per context) and any removal or replacement of foreign keys, cascades or joins in the database. Any schema change, API route or DTO change, new migration, or new domain event.",
+"F110": "writes by raw SQL text or through another context entity method",
+"F111": "ownership catalogue and rules",
+"F112": "Rules fail on any unlisted offender, planted fixtures prove each direction; not yet built.",
+"F113": "Today model admits a complete owner assignment (ownership table covers 45 DbSets, 8 no-DbSet tables, 2 joins); lists are produced from the RED run.",
+"F114": "Reached through the filtered dotnet test argv each slice declares.",
+"F115": "schema unchanged (R1-R3)",
+"F116": "FK properties exist for every removed navigation and join names are read from both snapshots; EF differ not yet run (S1).",
+"F117": "No liveness claim: each check is one synchronous evaluation with nothing that must eventually happen.",
+"F118": "Assumption: EF names join columns only from configuration once pinned. Negation: a later skip-navigation removal still renames a join column.",
+"F119": "FeaturePortfolio and DeliveryFeature columns",
 "F12": "Resolving W4 (Teams.FetchFingerprint) and W5 (Portfolios.ForecastInputFingerprint): they stay on the rule (b) exception list; W4 is resolved by Epic 6455 and W5 by the contract step of Epic 6474. Also out: LeafCapacity.Team removal (insert-time FK fix-up) and the Q8 additional-field and write-back tables moving to Organisation set-up (Epic 6349).",
+"F120": "none",
+"F121": "non-expand-only rename",
+"F122": "NoPendingModelChangesTest catches any rename on both providers",
+"F123": "Assumption: navigation removal changes no schema. Negation: R1 fails on a provider.",
+"F124": "schema",
+"F125": "stop at (a)+(b), rule (c) as list with no removals",
+"F126": "generating a migration to make it pass",
+"F127": "product exit recorded in feature-delta.md",
+"F128": "Assumption: TeamUpdater logged count equals tracked count. Negation: replacement reads the stored count.",
+"F129": "logged item count on skip and update paths",
 "F13": "Logical ownership only; database FKs and cascades stay; no physical separation (Epic decision D-6264-13).",
+"F130": "a different logged number",
+"F131": "S5 characterisation oracle written before the edit",
+"F132": "Raw SQL, reflection, dynamic writes and entity methods of another context are invisible to rule (b)",
+"F133": "existing per-table single-writer and port rules",
+"F134": "stated ceiling in the test summary",
+"F135": "claiming full write coverage",
+"F136": "raw insert listed by type; entity-method writes shrink as S13 and module moves land",
+"F137": "TableOwnership is the one owner authority; a wrong assignment makes both rules judge wrongly",
+"F138": "S08 aggregate ownership",
+"F139": "section 8 and catalogue disagreeing",
 "F14": "Eleven contexts are the owner vocabulary (D-6264-16); owners follow S08's aggregates (Q4, Q5, Q8, Q11) and ADR-270; every table has exactly one owner, the Platform lane holding only UsageDataConsents.",
+"F140": "human review against S08 session-decisions; completeness test catches missing or orphan entries only",
+"F141": "Second stressor set (walkthrough, not executed): baseline type renamed or moved so the oracle reads it as empty.",
+"F142": "rule strictness",
+"F143": "build goes red naming every offender",
+"F144": "silent pass",
+"F145": "fails safe: an empty list can only add failures",
+"F146": "Second stressor set (walkthrough): S13 feature B removes Portfolio.Features before S1 lands.",
+"F147": "join column FeaturesId",
+"F148": "rename",
+"F149": "ordering fixed by maintainer: S10 A before S13 B; S1 is the first slice",
 "F15": "Two nwdes features because the Story needs more than five slices: this feature A (S10-1..5) and feature B (S10-6..9). Feature B runs after S13 feature B (maintainer, DESIGN hold 2026-12-05).",
+"F150": "Every mapped table has one owner; module entity namespace agrees with owner (S2)",
+"F151": "Only the owner context writes its tables, three lists both ways (S3)",
+"F152": "No navigation into another context entity, hidden ones included, baseline both ways (S4)",
+"F153": "UsingEntity pins for FeaturePortfolio (line 311-313) and DeliveryFeature (line 602-604) with today names; ForecastFingerprint mapping (line 351) by Portfolio id without navigation.",
+"F154": "Remove the Portfolio navigation property (line 14); its only reader is the mapping line.",
+"F155": "Record the R1, R2, R3 answers in the spike table.",
+"F156": "Build both migration projects, then run JoinTablesArePinnedTest and NoPendingModelChangesTest on the EF model of LighthouseAppContext (Sqlite relational model, no host).",
+"F157": "FeaturePortfolio has columns FeaturesId and PortfoliosId, key (FeaturesId, PortfoliosId), FKs to Features and Portfolios with cascade, configured explicitly; DeliveryFeature has DeliveryId and FeaturesId, key (DeliveryId, FeaturesId), FKs cascade, configured explicitly; ForecastFingerprint has an FK PortfolioId to Portfolio with cascade and no navigation; NoPendingModelChangesTest green unmodified on both providers.",
+"F158": "Before the edit ForecastFingerprint still navigates to Portfolio, so the oracle fails naming ForecastFingerprint.Portfolio; a pin with a wrong column name or delete behaviour fails the oracle and NoPendingModelChangesTest; a join left to convention fails the explicit-configuration check.",
+"F159": "None: per touched file, LighthouseAppContext.cs holds one top-level type (not-applicable, nothing moves); ForecastFingerprint.cs holds one type (not-applicable); feature-delta.md is a document (not-applicable).",
 "F16": "Pin both join tables with UsingEntity before any skip navigation goes, because EF names join columns after navigations and a rename is not expand-only; S10-1 lands before S13 feature B removes Portfolio.Features (maintainer, DESIGN hold).",
+"F160": "All behaviour; no move is made",
+"F161": "The one owner of the EF mapping; pins and the id-only mapping go where the relationships are configured today.",
+"F162": "Forecasting entity loses its navigation; id-only shape already used by ConnectionMappingRecord (HasOne<T>().WithMany().HasForeignKey).",
+"F163": "No test today pins join-table names or explicit configuration; NoPendingModelChangesTest checks equality but not that the join is configured independently of navigations.",
+"F164": "The spike table already holds R1-R3 with INDETERMINATE; S1 fills the result column.",
+"F165": "Relational model equal on both providers (checked by NoPendingModelChangesTest); only configuration explicitness changes.",
+"F166": "Navigation property removed; no code reads it except the mapping line (grep of .Portfolio near ForecastFingerprint).",
+"F167": "Snapshots unchanged in both assemblies; no migration generated.",
+"F168": "R1-R3 results recorded.",
+"F169": "Join tables configured explicitly with today names; ForecastFingerprint by id only; no pending model change on either provider",
 "F17": "Rules (b) and (c) are IL and EF-model architecture tests with inline lists compared both ways (ADR-268); repository-level and runtime enforcement are rejected. Rule (c) counts hidden navigations. No formal model: they are static facts about compiled code and EF metadata.",
+"F170": "The catalogue: entity type or join name -> owning context -> aggregate, one entry per mapped table.",
+"F171": "Closed enum of the ten contexts plus the Platform lane; one type per file.",
+"F172": "Section 8 Persistence gains sub-section Who owns each table, the human view of TableOwnership.",
+"F173": "New ADR for the ownership rules; number re-read from origin/main at write time and the path renamed if it moved (then report to host).",
+"F174": "One pointer line to the section 8 table as the per-table form of its Owns column.",
+"F175": "Run EveryTableHasOneOwnerArchUnitTest: it enumerates the entity types of the LighthouseAppContext EF model (no connection) and compares them with TableOwnership, which it reaches by fully qualified type name, and checks the planted fixture owner pairs.",
+"F176": "Pass with today model: every mapped entity type (45 DbSets, 8 without DbSet, 2 joins) has exactly one owner; no entry without a mapped type; every entity under Modules.<C>.Domain is owned by C. Fixture rows: an unowned planted entity, an orphan entry and a namespace-disagreeing pair are each named.",
+"F177": "Before craft TableOwnership is absent, so the test fails naming every mapped entity as unowned; deleting one catalogue entry names that entity; adding an entry for a type not in the model names it; owning LeafCapacity by Work Items names the namespace disagreement.",
+"F178": "No existing owner of table-to-context facts (see shared reuse); test-side because only architecture tests read it.",
+"F179": "No closed context vocabulary type exists; ContextContractsMembership uses strings per module namespace and has no Platform lane or non-module owners.",
 "F18": "A new ADR (number from origin/main when written) records the ownership rules, not folded into ADR-291 (maintainer, DESIGN hold). W4 stays on the exception list with no separate follow-up Story.",
+"F180": "Section 8 Persistence is the existing home for table facts; it gains one sub-section, no new document.",
+"F181": "ADR-270 owns the context map and its Owns column; one pointer line, no restated table.",
+"F182": "Maintainer decision: a new ADR for the ownership rules, not folded into ADR-291 or ADR-270.",
+"F183": "New file.",
+"F184": "Section 8 gains the ownership table.",
+"F185": "One pointer line.",
+"F186": "New ADR.",
+"F187": "Per touched file: TableOwnership.cs, OwningContext.cs and the new ADR are new files (not-applicable, nothing to move); ARCHITECTURE.md and adr-270 are documents with no types (not-applicable).",
+"F188": "The three inline lists (cross-context writers, Platform writes by design, writers not yet in a module), filled from the RED run output.",
+"F189": "Run OnlyTheOwnerWritesItsTablesArchUnitTest: IL walk of Lighthouse.Backend through IlDependencies for writes of each TableOwnership table, writer context from its Modules.<C> namespace, compared both ways with the three lists it reaches by type name; plus planted fixtures in Modules.DataOwnershipFixtures.",
 "F19": "Rigor per slice (maintainer, 2026-12-05): thorough for S10-1 and S10-5, standard for S10-2, S10-3, S10-4. AFK chain S13 A, S10 A, S13 B, S10 B. No review window: behaviour-free.",
+"F190": "Pass with today code and the three lists. Cross-context list at HEAD (grep-measured, the RED run gives the exact list): FeatureRankingService -> Features; TeamRepository -> FeatureWork; DemoBlockedHistoryBackfillHandler -> WorkItemBlockedTransitions and -> FeatureBlockedTransitions; WorkItemService -> Teams and -> Portfolios (FetchFingerprint); ForecastInputFingerprintStore -> Portfolios: 7 entries. Platform list includes SecretCustodyService -> OAuthCredentials and -> WorkTrackingSystemConnectionOption, DemoDataService per table, Platform seeders; not-yet-in-module list includes writing API controllers, OrphanedFeatureCleanupService and the Services seeders; their counts are not measured until RED. Fixture rows: a planted writer of another context table is named with writer type and table; a planted stale entry is named. The test summary states the ceiling.",
+"F191": "Before craft the lists are absent, so the RED run names every current offender; removing one list entry names that writer and table; a planted fixture that adds or ExecuteUpdates another context table is named; a listed entry whose write is gone is named as stale.",
+"F192": "Finds member references (DbSet mutators, ExecuteUpdate, setters) per type with lambdas and state machines attributed to the writer.",
+"F193": "No list of cross-context table writers exists; per-table single-writer rules cover single tables only.",
+"F194": "Per touched file: WritesIntoAnotherContextsTable.cs is new (not-applicable); no existing file is touched.",
+"F195": "The inline baseline of Type.Navigation offenders, filled from the RED run output.",
+"F196": "Run NoNavigationIntoAnotherContextsEntityArchUnitTest: walk every navigation and skip navigation of the LighthouseAppContext EF model (no connection) plus a reflection pass over unmapped public properties of entity types, owners from TableOwnership, compared both ways with the baseline it reaches by type name; plus a planted fixture model in Modules.DataOwnershipFixtures.",
+"F197": "Pass with the baseline. Expected at HEAD after S1 (re-measured; S13 feature A removed the forecast navigations): FeatureWork.Team, Feature.Portfolios, Portfolio.Features, Team.WorkItems, WorkItem.Team, Team.WorkTrackingSystemConnection, Portfolio.WorkTrackingSystemConnection, Delivery.Portfolio, Delivery.Features, LeafCapacity.Team, DefaultSizeGuess.Portfolio, Feature.Teams: 12 entries. Fixture rows: a planted public navigation and a planted private field-backed navigation into another context entity are each named as Type.Navigation; a planted stale entry is named.",
+"F198": "Before craft the baseline is absent, so the RED run names all 12; removing one entry names it; a hidden navigation that the rule skipped would leave the private fixture unnamed and fail; a same-owner navigation (Portfolio.OwningTeam) reported as offender fails the exact-set comparison.",
+"F199": "Model-building recipe without a connection reused to obtain the EF model.",
 "F2": "Every table has one named owner context, and a build fails when code writes another context's table or adds a navigation into it, so the contexts can be split later without guessing who owns what.",
 "F20": "S13 feature A has shipped since the design measure (b354940a4): the Feature to WhenForecast/StartForecast navigations and the forecast rows' Team navigations are gone, so the rule (c) baseline starts shorter than the design's list of about 20; the two-way check yields the exact list and the delivering slices record the re-measured counts.",
+"F200": "No navigation baseline exists; ContextContracts edges are namespace edges and exempt the Models kernel.",
+"F201": "Per touched file: NavigationsIntoAnotherContext.cs is new (not-applicable); no existing file is touched.",
+"F202": "Remove the WorkItems collection navigation (line 31).",
+"F203": "Mapping at line 431-433 becomes Entity<WorkItem>().HasOne(wi => wi.Team).WithMany(), FK and delete behaviour unchanged.",
+"F204": "Lines 76 and 89 read team.WorkItems.Count; replaced by the same tracked count without the navigation.",
+"F205": "Line 226 names nameof(Team.WorkItems) in WhatTheSyncOwnsRatherThanTheOperator; the entry goes with the property.",
+"F206": "Team.WorkItems leaves the baseline (the S4 two-way check names it as stale otherwise).",
+"F207": "Record that DefaultSizeGuess.Portfolio stays (insert-time fix-up) and the re-measured baseline count.",
+"F208": "Run TeamUpdaterLogsTheTrackedItemCountTest: drive TeamUpdater for a team on the skip path (needs item types) and on the update path at the service level with its collaborators (no host), with a known number of the team items tracked in that scope and a different number stored; and read the EF model of Team.",
+"F209": "The refresh log and log line carry the tracked item count on both paths, the same number the code logs today; the EF model of Team has no navigation to WorkItem; WorkItem still has its Team navigation and FK TeamId; NoPendingModelChangesTest green unmodified on both providers; rule (c) passes with 11 baseline entries.",
 "F21": "R1 (navigation-only removal leaves both models equal to their snapshots), R2 (UsingEntity pin equals today's schema) and R3 (start-up Migrate accepts the model) are INDETERMINATE until S10-1 runs them. If R1 or R2 fails, the Story stops at (a)+(b) and records why.",
+"F210": "Before the edit Team.WorkItems exists, so the model row fails; a replacement that reads the stored count makes the characterisation rows fail on the path where tracked and stored differ; leaving Team.WorkItems in the baseline after the removal makes rule (c) name it as stale.",
+"F211": "None: per touched file, Team.cs, LighthouseAppContext.cs, TeamUpdater.cs and FetchShapingPropertyGuardTest.cs each hold one top-level type (not-applicable, nothing moves); NavigationsIntoAnotherContext.cs holds one type (not-applicable); feature-delta.md is a document. The characterisation of the logged count is the S5 oracle, committed before the edit.",
+"F212": "Logged item count, schema and all behaviour",
+"F213": "Owner of the logged count; only its source changes.",
+"F214": "Organisation set-up entity loses its navigation into Work Items (Q11, non-loading half).",
+"F215": "Kept unchanged: relies on the Portfolio navigation for insert-time key fix-up, so DefaultSizeGuess.Portfolio stays.",
+"F216": "The one owner of the Team to WorkItem relationship mapping.",
+"F217": "The guard keeps its rule; its list loses the removed property.",
+"F218": "Created by S4 (absent at design time, so recorded as new here); S5 only removes the Team.WorkItems entry from it.",
+"F219": "The design notes on DefaultSizeGuess.Portfolio and the baseline count are recorded where the design keeps them.",
 "F22": "Whether W2 (Team deletion deleting FeatureWork rows) can be resolved depends on a unit-deleted event that may not exist; settled in feature B, not here.",
+"F220": "Navigation removed; readers TeamUpdater:76,89, mapping :432 and FetchShapingPropertyGuardTest:226 are all targets (grep of team.WorkItems, nameof(Team.WorkItems), Include over WorkItems: no other reader).",
+"F221": "Relational model equal on both providers; checked by NoPendingModelChangesTest.",
+"F222": "Same logged number; pinned by the characterisation oracle.",
+"F223": "Entry removed with the property; the guard is otherwise unchanged.",
+"F224": "One entry removed.",
+"F225": "Records DefaultSizeGuess.Portfolio kept and the re-measured baseline count.",
+"F226": "Team.WorkItems absent from the model and from the rule (c) baseline",
 "F23": "Maintainer sees every table assigned to one named owner context in code and in the architecture document.",
 "F24": "Not supplied.",
 "F25": "A contributor in one context writes another context's table or adds a navigation into its entity; the architecture tests fail in CI naming the writer or Type.Navigation.",
@@ -35,12 +1098,75 @@
 "F34": "A new navigation across contexts fails the build.",
 "F35": "The maintainer sees Team.WorkItems gone from the model (and DefaultSizeGuess.Portfolio too if nothing relies on it for insert-time fix-up), their entries gone from the cross-context navigation baseline, and a characterisation test, written before the edit, proving the team update logs the same item count as before. No schema change on either provider.",
 "F36": "The unit-to-item navigation is gone and the navigation baseline has shrunk.",
+"F37": "Paradigm object_oriented, settled by CLAUDE.md and the touched code (EF entities, NUnit fixtures). Rules (b) and (c) and the catalogue are test-side architecture code: they read compiled IL (Mono.Cecil through IlDependencies) and the EF model, start no host and change no production behaviour.",
+"F38": "Logical ownership only (D-6264-13): database FKs, cascades, joins and the single store stay; no physical separation, no schema change, no migration, no API or DTO change, no new domain event.",
+"F39": "Owner vocabulary: the ADR-270 contexts (Organisation set-up, Tracker integration, Work Items, Forecasting, Promises, Flow metrics, Access, Licensing, Refinement, Reports) plus the Platform lane, which owns only UsageDataConsents. Owners follow the S08 aggregates (Q4, Q5, Q8, Q11) as tabled in feature-delta.md section Ownership table. Every mapped entity type, including the 8 entity tables without a DbSet and the 2 join tables, has exactly one owner.",
 "F4": "The CI build fails, naming the writer, when code in one context writes a table owned by another context. Today's cross-context writers, the Platform-by-design writers and the writers not yet in a module are listed by name in inline lists that are compared both ways and only ever shrink.",
+"F40": "One authority for ownership: the test-side catalogue Lighthouse.Backend.Tests/Architecture/DataOwnership/TableOwnership.cs (entity CLR type or shared join name -> owning context -> aggregate), with the owning context a closed enum OwningContext in its own file. ARCHITECTURE.md section 8 sub-section Who owns each table is its human view; when they disagree the code wins and section 8 is fixed in the same change. No test reads the prose.",
+"F41": "Rule (b) owner-only writes: IL walk through IlDependencies (lambdas and async state machines counted against their writer, as AccessTablesSingleReaderArchUnitTest does). A write of table T is a call to a DbSet<T> or Set<T>() mutator (Add*, Update*, Remove*, Attach*), ExecuteUpdate*/ExecuteDelete* over IQueryable<T>, a write member of IRepository<T>, or a property setter of T. Writer context = namespace Modules.<C>; a RepositoryBase<T> subclass is the adapter of T owner; LighthouseAppContext is exempt. Three lists by type and table, compared both ways: cross-context writers, Platform writes by design, writers not yet in a module. Ceiling stated in the test summary: raw SQL text is not parsed; a method on another context entity is not seen as a write. Existing per-table single-writer and port rules stay.",
+"F42": "Rule (c) no navigation into another context entity: reads the EF model built the way NoPendingModelChangesTest builds it (no connection opened). Every navigation and skip navigation whose declaring and target entity types have different owners in TableOwnership is an offender named Type.Navigation; hidden (private or field-backed) navigations count because they are in the model. A reflection pass adds unmapped public properties of entity types that return another context entity or a collection of it. Same-owner navigations (Portfolio.OwningTeam, Portfolio.Teams, connection to its options) are not offenders by definition.",
+"F43": "Ratchet lists follow ADR-268: inline C# lists naming each offender, compared both ways (a new offender is named, a listed entry that no longer offends is named), only shrink. Each list lives in its own crafter-owned file under Architecture/DataOwnership (not the oracle, not a support), and the oracle reaches it by its fully qualified type name, reading an absent type as an empty list. So the oracle compiles before craft, its RED run names every current offender, the crafter records that output as the list, and a later slice that shrinks the list edits only the list file, never an approved oracle. Each list position has a made-up offender in a fixture namespace (Lighthouse.Backend.Modules.DataOwnershipFixtures.*), as ContextContractsArchUnitTest plants Modules.ContextContractsFixtures.",
+"F44": "S10-1 pins both join tables with UsingEntity before any skip navigation goes, because EF names join columns after navigations and a rename is not expand-only. Pins use the shared-type Dictionary<string, object> join entity (no join navigations, so rule (c) sees no new pair) with today names from both snapshots: FeaturePortfolio(FeaturesId -> Features.Id cascade, PortfoliosId -> Portfolios.Id cascade, key FeaturesId+PortfoliosId, index PortfoliosId); DeliveryFeature(DeliveryId -> Deliveries.Id cascade, FeaturesId -> Features.Id cascade, key DeliveryId+FeaturesId, index FeaturesId). ForecastFingerprint maps HasOne<Portfolio>().WithOne().HasForeignKey<ForecastFingerprint>(PortfolioId) cascade, with the Portfolio property removed from the entity.",
+"F45": "No formal model. No model for rules (b), (c) and catalogue completeness: they are static facts about compiled IL and EF metadata with no shared mutable state, no multi-step protocol, no concurrency and no crash window; the checker is the architecture test itself. No model for schema equality (R1, R2, R3): EF model differ HasPendingModelChanges, run by NoPendingModelChangesTest on both providers and by start-up Migrate, is the checker; R1-R3 stay INDETERMINATE until S1 runs it. No liveness claim: nothing must eventually happen; every check is a single synchronous evaluation.",
+"F46": "Spike R1-R3 is the S1 check. R1 (navigation-only removal leaves both relational models equal to their snapshots), R2 (UsingEntity pin equals today schema), R3 (start-up Migrate accepts the model): open, owner S1 acceptance designer and crafter, answered by NoPendingModelChangesTest green and unmodified on both providers plus the migration container tests; answers recorded in feature-delta.md. If R1 or R2 fails the Story stops at (a)+(b), keeps rule (c) as a list with no removals and records why (product exit).",
+"F47": "Open item W2 (Team deletion deleting FeatureWork rows) is not decided here: owner feature B (story-6384-s10-data-ownership-shrink, slice S10-7), settled by whether a unit-deleted event exists. In feature A TeamRepository -> FeatureWork is a listed cross-context writer.",
+"F48": "The new ADR for the ownership rules is a product document written in S2 at docs/product/architecture with the next number on origin/main at write time (292 on origin/main f54f52524 today), not folded into ADR-291; ADR-270 gains one pointer line to the section 8 table. That file is the ADR authority; nwdes records no second ADR body for it.",
+"F49": "S5 keeps DefaultSizeGuess.Portfolio: DefaultSizeGuess.ForNewPortfolio (Modules/WorkItems/Domain/DefaultSizeGuess.cs:34-36) sets Portfolio on an unsaved Portfolio so EF fills PortfolioId at insert, called by DefaultSizeGuessStore.StageForNewPortfolio from PortfoliosController create. That is insert-time fix-up, the condition under which the design keeps it, like LeafCapacity.Team. It stays on the rule (c) baseline.",
 "F5": "The CI build fails, naming the offender as Type.Navigation, when an entity gains a navigation into an entity of another context. Today's offenders are listed by name in an inline baseline compared both ways that only ever shrinks, and hiding a navigation does not remove it from the rule.",
+"F50": "S5 removes Team.WorkItems only; WorkItem.Team stays (mapping becomes Entity<WorkItem>().HasOne(wi => wi.Team).WithMany(), keeping FK TeamId, required-ness and delete behaviour). TeamUpdater logs the count of the team items tracked in that scope today (team.WorkItems.Count on the skip path and after UpdateTeamData); the replacement reads the same tracked count without the navigation, never the stored count. A characterisation oracle written before the edit pins both paths.",
+"F51": "Carriers and owners: OwningContext (closed enum, test project, Architecture/DataOwnership) owns the context vocabulary; TableOwnership owns entity-to-owner facts; each ratchet list file owns its offender names; rule failures are NUnit assertion messages naming the offender (writer type and table, or Type.Navigation) and the direction (new or stale). No production carrier, effect, error type or per-process state is added; production edits are mapping and navigation removals only.",
+"F52": "NoPendingModelChangesTest green and unmodified on both providers after every mapping edit; build Lighthouse.Migrations.Sqlite and Lighthouse.Migrations.Postgres first (HintPath references) or the test answers about a missing assembly.",
+"F53": "Behaviour-free: API routes, DTO shapes, responses, E2E, events, snapshot values, FKs, cascades (a Report still goes when its unit goes), single store and backup/restore unchanged; existing tests green unmodified except files declared as targets.",
+"F54": "No schema change on either provider; a join-column rename is never allowed. Any unavoidable mapping change would be expand-only through Create-Migration.ps1 and ExpandOnlyMigrationGuard, which this feature does not expect.",
+"F55": "No rule or list is loosened; existing per-table single-writer, port and ContextContracts rules stay unchanged; the Models-kernel exemption is unchanged.",
+"F56": "One oracle file per slice, new, never shared; an earlier slice oracle or support of this feature is never edited; ratchet lists live in crafter-owned list files so a later slice shrinks them without touching an approved oracle.",
+"F57": "Verification runs filtered to the slice oracle (plus NoPendingModelChangesTest where the mapping changes), never the whole Architecture namespace: its testhost needs about 13 GB. Live-connector categories never run.",
+"F58": "Population bounds: today 45 DbSets, 8 entity tables without a DbSet, 2 join tables; the completeness test enumerates the EF model itself (no fixed count), so the bound is whatever the model maps. No input range applies: the rules read compiled code, not user input.",
+"F59": "Test rules from .claude/skills/test-writing win over nWave defaults (no nine-run timing, no PBT density); no nWave scenario tags in code; comments only for a why, never internal ids. Default per-test budget; no derogation, no infrastructure suite.",
 "F6": "Both join tables (FeaturePortfolio and DeliveryFeature) are pinned explicitly with today's table, column, key and delete behaviour, so removing a navigation later cannot rename a join column. ForecastFingerprint no longer navigates to Portfolio and refers to it by id only.",
+"F60": "Deviation from feature-delta.md rule (c) baseline: Portfolio.Teams is not an offender (Portfolio and Team are both Organisation set-up), and the S13 feature A navigations are gone; expected baseline at S4 is 12 entries, 11 after S5. The two-way check decides the exact list.",
+"F61": "Mono.Cecil IL walk (ReadModule, DependentsIn, MembersReferencingIn) already counts lambdas and async state machines against their writer; rule (b) reuses it rather than a second walker.",
+"F62": "Existing two-way inline baseline comparison (ADR-268) used by the ratchets; rules (b) and (c) compare their lists through it rather than a new comparer.",
+"F63": "The schema-equality checker for R1 and R2 on both providers, unmodified; rule (c) and the completeness test build the EF model the same way (no connection).",
+"F64": "Pattern only: planted offenders in a made-up Modules.<Fixture> namespace so a rule must name them; the new rules plant their own fixtures in Modules.DataOwnershipFixtures, no shared fixture file.",
+"F65": "Namespace-to-context mapping (ContractsOf, module namespaces) reused to derive a writer context from Modules.<C>; no second namespace table.",
+"F66": "No existing owner of entity-to-context facts: ContextContractsMembership maps namespaces, KernelCatalogue lists kernel types, ContextOwnedModelsTypesLiveInTheirModuleArchUnitTest names a few moved types; none says which context owns a table, and kernel entities in Models have no namespace owner.",
+"F67": "Left unchanged: it owns namespace edges between contexts; rules (b) and (c) are about tables and entity navigations, which it cannot see because entities live in the Models kernel; no edge list is duplicated.",
+"F68": "No parties that change apart: every touched type is in the one Lighthouse.Backend deployable or its test project and changes in the same commit; no wire, DTO or persisted format changes (schema equality is checked by NoPendingModelChangesTest).",
+"F69": "No shared contract changes: no DTO, route, wire format, event or schema; the join-table pin and navigation removals keep the relational model equal on both providers, and the catalogue is read only by this feature tests.",
 "F7": "Team no longer exposes WorkItems as a navigation, and the item count the team update logs stays the same number it logs today.",
+"F70": "Developer and CI architecture-test run: dotnet test of Lighthouse.Backend.Tests filtered to Architecture.DataOwnership and NoPendingModelChangesTest (in-process boundary)",
+"F71": "Compiled Lighthouse.Backend assembly read as IL through IlDependencies",
+"F72": "EF Core model of LighthouseAppContext (Sqlite and Postgres providers), built without a connection",
+"F73": "Test project -> production assembly and EF model, read-only; production code never references the catalogue or the rules.",
+"F74": "Catalogue completeness verdict: the set of mapped entity types without an owner, owner entries without a mapped type, and module entities whose namespace context differs from their owner",
+"F75": "whether an owner assignment is semantically right; that is the S08 authority, reviewed by humans",
+"F76": "Rule (b) verdict: (writer type, table) pairs where the writer context differs from the table owner, split into new offenders and stale list entries",
+"F77": "writes through raw SQL text, and writes through a method of another context entity (stated ceiling)",
+"F78": "Rule (c) verdict: Type.Navigation entries whose declaring and target owners differ, split into new and stale",
+"F79": "in-memory non-entity types (SimulationResult) and FK-only edges, which are allowed",
 "F8": "Nothing the user sees or any client sees changes: no schema change on either provider, no API route, DTO shape or response change, foreign keys and cascades unchanged (a Report still goes when its unit goes), events and snapshot values unchanged, single store and backup/restore unchanged.",
-"F9": "Feature A rows S10-1..S10-5: pin both join tables, remove ForecastFingerprint.Portfolio, the TableOwnership catalogue with its completeness test, rule (b) owner-only writes and rule (c) no cross-context navigation as ratchets listing today's offenders by name, and removal of Team.WorkItems (and DefaultSizeGuess.Portfolio if nothing relies on it). Documentation: ARCHITECTURE.md section 8 ownership table, one new ADR, one pointer line in ADR-270. Persona: the Lighthouse maintainer and the CI build; no end-user change."
+"F80": "Schema equality per provider: HasPendingModelChanges against the provider migration snapshot",
+"F81": "navigation names left stale in the snapshot text, which EF does not compare",
+"F82": "Two mappings are equal when EF model differ reports no pending change on both providers: same tables, columns, keys, indexes, FKs and delete behaviour; navigation names are not part of equality.",
+"F83": "A list equals the measurement when the set of offenders the rule finds equals the set of names listed (order-free set equality, both directions).",
+"F84": "Completeness: owners(TableOwnership) = mappedEntities(EF model) as sets, and each mapped entity has exactly one owner.",
+"F85": "today model: no unowned entity, no orphan entry",
+"F86": "planted: catalogue entry for a type not in the model is named",
+"F87": "planted: module entity in Modules.<C>.Domain with owner other than C is named",
+"F88": "Finite domain: the mapped entity set of one compiled model.",
+"F89": "Ratchet two-way law: verdict passes iff found offenders = listed offenders; a new offender and a stale entry are each named.",
+"F9": "Feature A rows S10-1..S10-5: pin both join tables, remove ForecastFingerprint.Portfolio, the TableOwnership catalogue with its completeness test, rule (b) owner-only writes and rule (c) no cross-context navigation as ratchets listing today's offenders by name, and removal of Team.WorkItems (and DefaultSizeGuess.Portfolio if nothing relies on it). Documentation: ARCHITECTURE.md section 8 ownership table, one new ADR, one pointer line in ADR-270. Persona: the Lighthouse maintainer and the CI build; no end-user change.",
+"F90": "listed set equals found set: pass",
+"F91": "planted fixture offender not listed: named as new",
+"F92": "listed entry no longer found: named as stale",
+"F93": "Finite set comparison over one compiled assembly and model; each direction has a planted witness.",
+"F94": "Navigation-only removal and an explicit UsingEntity pin with today names leave the relational model equal on both providers (R1, R2).",
+"F95": "Sqlite: no pending model changes after S1 and after S5",
+"F96": "Postgres: no pending model changes after S1 and after S5",
+"F97": "Two providers, checked by the EF differ, not generated input.",
+"F98": "Every mapped table has exactly one owner context",
+"F99": "A context split later must guess ownership; a table could be claimed twice or by none"
 },
 "product": {
 "decisions": [
