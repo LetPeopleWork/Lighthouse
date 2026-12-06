@@ -75,6 +75,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             SetupServiceProviderMock<IRepository<Team>>(teamRepoMock.Object);
             SetupServiceProviderMock<IUnitReader>(new UnitReader(teamRepoMock.Object, UnitRepositoryDoubles.Portfolios().Object));
             SetupServiceProviderMock(teamDataServiceMock.Object);
+            SetupServiceProviderMock(Mock.Of<ITrackedWorkItemCount>());
             SetupServiceProviderMock(appSettingServiceMock.Object);
 
             new TeamUpdater(new Mock<ILogger<TeamUpdater>>().Object, ServiceScopeFactory, UpdateQueueService, Time).TriggerUpdate(team.Id);

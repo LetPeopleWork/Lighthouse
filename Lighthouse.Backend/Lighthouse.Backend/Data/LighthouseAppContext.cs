@@ -440,9 +440,9 @@ namespace Lighthouse.Backend.Data
                 .Property<SettingSource>("storedEstimationSource")
                 .HasColumnName(nameof(Portfolio.EstimationSource));
 
-            modelBuilder.Entity<Team>()
-                .HasMany(t => t.WorkItems)
-                .WithOne(wi => wi.Team);
+            modelBuilder.Entity<WorkItem>()
+                .HasOne(wi => wi.Team)
+                .WithMany();
 
             modelBuilder.Entity<WorkItemStateTransition>()
                 .HasOne<WorkItem>()

@@ -478,6 +478,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
 
             services.AddScoped<IWorkItemService, WorkItemService>();
             services.AddScoped<ITeamDataService, TeamDataService>();
+            services.AddScoped<ITrackedWorkItemCount, TrackedWorkItemCount>();
             services.AddScoped<IRefreshLogService, RefreshLogService>();
             services.AddScoped(_ => NothingToWriteBack());
             services.AddScoped(_ => NothingStagedToWriteBack());

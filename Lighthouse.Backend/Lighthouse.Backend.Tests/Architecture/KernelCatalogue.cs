@@ -407,7 +407,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Owned("Validation.ConnectionValidationResult", "TrackerIntegration", Wire, KernelBlocker.Wire),
             CatalogueRow.Owned("WithinSleSnapshot", "FlowMetrics", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.InfraReached),
             CatalogueRow.Owned("WithinSleSnapshotOrigin", "FlowMetrics", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy),
-            CatalogueRow.Owned("WorkItem", "WorkItems", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached),
+            CatalogueRow.Owned("WorkItem", "WorkItems", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.Shared, KernelBlocker.InfraReached),
             CatalogueRow.Owned("WorkItemBase", "WorkItems", Shared, KernelBlocker.HeldBy, KernelBlocker.Shared, KernelBlocker.InfraReached, KernelBlocker.PathPinned),
             CatalogueRow.Owned("WorkItemBlockedTransition", "WorkItems", Entity, KernelBlocker.Entity, KernelBlocker.Wire, KernelBlocker.Shared, KernelBlocker.InfraReached),
             CatalogueRow.Owned("WorkItemRules.AdditionalFieldRuleHealing", "WorkItems", Shared, KernelBlocker.HeldBy, KernelBlocker.Shared),

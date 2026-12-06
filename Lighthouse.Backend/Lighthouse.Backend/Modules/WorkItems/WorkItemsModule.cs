@@ -23,6 +23,7 @@ namespace Lighthouse.Backend.Modules.WorkItems
             serviceCollection.AddScoped<IDependencyRefreshReporter, DependencyRefreshReporter>();
             serviceCollection.AddScoped<FeatureDependencyRendering>();
             serviceCollection.AddScoped<ITeamDataService, TeamDataService>();
+            serviceCollection.AddScoped<ITrackedWorkItemCount, TrackedWorkItemCount>();
             serviceCollection.AddScoped<IWorkItemService, WorkItemService>();
             serviceCollection.AddScoped<IRefreshLogStore, RefreshLogStore>();
             serviceCollection.AddScoped<IRefreshLogService, RefreshLogService>();

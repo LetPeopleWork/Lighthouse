@@ -131,6 +131,18 @@ Epic per-Story checklist:
 - **Tracked-count reader.** `TeamUpdater.cs:73, 86` logs `team.WorkItems.Count`, which counts the items tracked in
   that scope, not the items stored. On the skip path the two can differ. Removing `Team.WorkItems` must keep the
   logged number; a characterisation test comes first.
+  **Done in S10-5 (2026-12-06):** the count now comes from the Work Items port `ITrackedWorkItemCount`, whose
+  persistence adapter counts the Work Items of the Team that the refresh's own context tracks (added, unchanged,
+  modified and removed-but-not-saved), which is what EF's relationship fix-up put into `Team.WorkItems`. The
+  characterisation oracle passed before and after the edit. `Team.WorkItems` is gone; the mapping now runs from the
+  Work Item side, with the same foreign key and delete behaviour, and `NoPendingModelChangesTest` stays green on both
+  providers. With it gone no kept Models type references `WorkItem`, so the kernel catalogue's WorkItem row lost
+  `HeldBy`.
+- **`DefaultSizeGuess.Portfolio` stays.** `DefaultSizeGuessStore.StageForNewPortfolio` keys the guess through the
+  unsaved Portfolio, so EF fills `PortfolioId` in the save that creates the Portfolio. It stays on the rule (c)
+  baseline until a slice changes that save order.
+- **Rule (c) baseline re-measured after S10-5: 11 entries** (12 before; S13 feature A had already removed the forecast
+  navigations). The two-way check in `NoNavigationIntoAnotherContextsEntityArchUnitTest` passes with that list.
 
 **What still needs a run (slice S10-1):**
 

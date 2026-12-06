@@ -28,8 +28,6 @@ namespace Lighthouse.Backend.Models
 
         public override int BlockedStalenessThresholdDays { get; set; }
 
-        public List<WorkItem> WorkItems { get; } = [];
-
         protected override int? ParentOverrideConnectionDefault => WorkTrackingSystemConnection?.ParentOverrideForTeams;
 
         protected override ParentSources? ParentSourcesConnectionDefault => WorkTrackingSystemConnection?.ParentSourcesForTeams;

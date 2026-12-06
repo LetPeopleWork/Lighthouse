@@ -17,7 +17,6 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             "LeafCapacity.Team",
             "Portfolio.Features",
             "Portfolio.WorkTrackingSystemConnection",
-            "Team.WorkItems",
             "Team.WorkTrackingSystemConnection",
             "WorkItem.Team",
         ];

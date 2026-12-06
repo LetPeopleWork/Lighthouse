@@ -70,10 +70,12 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
 
             try
             {
+                var trackedWorkItems = serviceProvider.GetRequiredService<ITrackedWorkItemCount>();
+
                 if (eligibility is RefreshEligibility.Skip)
                 {
                     outcome = KeptBecauseItNeedsItemTypes(team.Name);
-                    itemCount = team.WorkItems.Count;
+                    itemCount = trackedWorkItems.OfTeam(team.Id);
                     success = true;
                     return;
                 }
@@ -86,7 +88,7 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
                     team.WorkTrackingSystemConnection,
                     writeBackTriggerService.ResolveWriteBackForTeam(team));
 
-                itemCount = team.WorkItems.Count;
+                itemCount = trackedWorkItems.OfTeam(team.Id);
                 success = true;
             }
             catch (OperationCanceledException)
