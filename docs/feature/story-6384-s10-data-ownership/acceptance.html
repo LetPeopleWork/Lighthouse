@@ -321,6 +321,224 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>host: full gates at slice end and the whole-candidate review</p>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Compare every table of the database model with the ownership catalogue
+</code></pre>
+
+<pre><code>Every table has exactly one owner entry and every entry names a table; with the catalogue absent every table is named as unowned
+</code></pre>
+
+<pre><code>The maintainer and CI see any unowned table or orphan entry named
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs</p>
+
+<p>EveryTableOfTheDatabaseHasExactlyOneOwner_AndEveryCatalogueEntryNamesATable</p>
+
+<pre><code>A check that only counts entries instead of comparing names
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the tables the check sees from the database model
+</code></pre>
+
+<pre><code>The two join tables and the entity table without a set are among them
+</code></pre>
+
+<pre><code>A table cannot slip out of the ownership check unseen
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs</p>
+
+<p>TheTablesTheCheckReads_IncludeTheJoinTablesAndTheTableWithoutASet</p>
+
+<pre><code>Enumerating only the entities that have a set, which still passes while joins are unowned
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Check a made-up model against a made-up catalogue missing one table
+</code></pre>
+
+<pre><code>Only that table is named, as having no owner
+</code></pre>
+
+<pre><code>The unowned table is named
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs</p>
+
+<p>ATableThatIsInTheModelButNotInTheCatalogue_IsNamedAsUnowned</p>
+
+<pre><code>A rule that never reports unowned tables, or reports every table
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Check a catalogue holding an entry for a table the model lacks
+</code></pre>
+
+<pre><code>Only that entry is named, as naming no table
+</code></pre>
+
+<pre><code>The stale entry is named
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs</p>
+
+<p>ACatalogueEntryThatNamesNoTable_IsNamedAsOrphaned</p>
+
+<pre><code>A one-way check that only looks from model to catalogue
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Check a catalogue with two entries for one table
+</code></pre>
+
+<pre><code>That table is named as claimed twice
+</code></pre>
+
+<pre><code>A double claim is named
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs</p>
+
+<p>ATableClaimedByTwoEntries_IsNamedAsClaimedTwice</p>
+
+<pre><code>A set-based comparison that hides duplicate entries
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Own a made-up module entity by another context, next to an entity outside every module
+</code></pre>
+
+<pre><code>Only the module entity is named, as living in one module but owned by another
+</code></pre>
+
+<pre><code>A namespace-disagreeing owner is named
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs</p>
+
+<p>AnEntityInOneModulesDomain_OwnedByAnotherContext_IsNamedAsDisagreeing</p>
+
+<pre><code>A rule that ignores namespaces, or flags entities outside modules
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Own the real forecasting capacity entity by Work Items
+</code></pre>
+
+<pre><code>It is named as living in the Forecasting module but owned by WorkItems
+</code></pre>
+
+<pre><code>The real namespace is read correctly
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs</p>
+
+<p>AnEntityInTheForecastingDomain_OwnedByWorkItems_IsNamedAsDisagreeing</p>
+
+<pre><code>A namespace read from the wrong property, so real entities are never compared
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Check correctly owned made-up tables including one outside every module
+</code></pre>
+
+<pre><code>Nothing is named
+</code></pre>
+
+<pre><code>A correct catalogue is not blamed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs</p>
+
+<p>TablesWithOneOwnerEach_AndEntitiesOutsideEveryModule_AreNotNamed</p>
+
+<pre><code>A rule that always reports something
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

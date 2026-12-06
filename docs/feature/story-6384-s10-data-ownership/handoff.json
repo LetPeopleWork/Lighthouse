@@ -103,13 +103,151 @@
 "stimulus": "F297",
 "user_result": "F299"
 }
+],
+"S2": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F85"
+],
+"still_passes_if": "F304",
+"test": "EveryTableOfTheDatabaseHasExactlyOneOwner_AndEveryCatalogueEntryNamesATable",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs"
+},
+"expected": "F302",
+"stimulus": "F301",
+"user_result": "F303"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F85"
+],
+"still_passes_if": "F308",
+"test": "TheTablesTheCheckReads_IncludeTheJoinTablesAndTheTableWithoutASet",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs"
+},
+"expected": "F306",
+"stimulus": "F305",
+"user_result": "F307"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F86"
+],
+"still_passes_if": "F312",
+"test": "ATableThatIsInTheModelButNotInTheCatalogue_IsNamedAsUnowned",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs"
+},
+"expected": "F310",
+"stimulus": "F309",
+"user_result": "F311"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F86"
+],
+"still_passes_if": "F316",
+"test": "ACatalogueEntryThatNamesNoTable_IsNamedAsOrphaned",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs"
+},
+"expected": "F314",
+"stimulus": "F313",
+"user_result": "F315"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F86"
+],
+"still_passes_if": "F320",
+"test": "ATableClaimedByTwoEntries_IsNamedAsClaimedTwice",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs"
+},
+"expected": "F318",
+"stimulus": "F317",
+"user_result": "F319"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F87"
+],
+"still_passes_if": "F324",
+"test": "AnEntityInOneModulesDomain_OwnedByAnotherContext_IsNamedAsDisagreeing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs"
+},
+"expected": "F322",
+"stimulus": "F321",
+"user_result": "F323"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F87"
+],
+"still_passes_if": "F328",
+"test": "AnEntityInTheForecastingDomain_OwnedByWorkItems_IsNamedAsDisagreeing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs"
+},
+"expected": "F326",
+"stimulus": "F325",
+"user_result": "F327"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F332",
+"test": "TablesWithOneOwnerEach_AndEntitiesOutsideEveryModule_AreNotNamed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/EveryTableHasOneOwnerArchUnitTest.cs"
+},
+"expected": "F330",
+"stimulus": "F329",
+"user_result": "F331"
+}
 ]
 },
 "counters": {
 "C": 2,
 "D": 16,
 "E": 6,
-"F": 300,
+"F": 332,
 "K": 17,
 "L": 3,
 "P": 6,
@@ -1537,9 +1675,41 @@
 "F3": "The Lighthouse maintainer and the CI build can rely on every database table (the 45 DbSets, the 8 entity tables without a DbSet and the 2 join tables) having exactly one named owner context. The catalogue is written in code and a completeness test fails, naming the entity, when a mapped table has no owner or an owner entry has no mapped table.",
 "F30": "Every table has one named owner, so contexts can be split later without guessing.",
 "F300": "No new observation in this slice: the edit touches only the EF mapping and one entity property no code reads; the existing API, response-snapshot, cascade and E2E suites stay green and unmodified and hold this, run at the slice's full gates.",
+"F301": "Compare every table of the database model with the ownership catalogue",
+"F302": "Every table has exactly one owner entry and every entry names a table; with the catalogue absent every table is named as unowned",
+"F303": "The maintainer and CI see any unowned table or orphan entry named",
+"F304": "A check that only counts entries instead of comparing names",
+"F305": "Read the tables the check sees from the database model",
+"F306": "The two join tables and the entity table without a set are among them",
+"F307": "A table cannot slip out of the ownership check unseen",
+"F308": "Enumerating only the entities that have a set, which still passes while joins are unowned",
+"F309": "Check a made-up model against a made-up catalogue missing one table",
 "F31": "The maintainer sees the owner-only write rule fail naming the writer type and table when a planted fixture writes another context's table, and pass with today's three inline lists (cross-context writers, Platform writes by design, writers not yet in a module) compared both ways. A listed entry that no longer offends is named too. The ceiling (raw SQL text not parsed, methods on another context's entity not seen as writes) is stated in the test.",
+"F310": "Only that table is named, as having no owner",
+"F311": "The unowned table is named",
+"F312": "A rule that never reports unowned tables, or reports every table",
+"F313": "Check a catalogue holding an entry for a table the model lacks",
+"F314": "Only that entry is named, as naming no table",
+"F315": "The stale entry is named",
+"F316": "A one-way check that only looks from model to catalogue",
+"F317": "Check a catalogue with two entries for one table",
+"F318": "That table is named as claimed twice",
+"F319": "A double claim is named",
 "F32": "A new cross-context write fails the build instead of passing unnoticed.",
+"F320": "A set-based comparison that hides duplicate entries",
+"F321": "Own a made-up module entity by another context, next to an entity outside every module",
+"F322": "Only the module entity is named, as living in one module but owned by another",
+"F323": "A namespace-disagreeing owner is named",
+"F324": "A rule that ignores namespaces, or flags entities outside modules",
+"F325": "Own the real forecasting capacity entity by Work Items",
+"F326": "It is named as living in the Forecasting module but owned by WorkItems",
+"F327": "The real namespace is read correctly",
+"F328": "A namespace read from the wrong property, so real entities are never compared",
+"F329": "Check correctly owned made-up tables including one outside every module",
 "F33": "The maintainer sees the cross-context navigation rule fail naming Type.Navigation when a planted fixture declares a navigation into another context's entity, and pass with today's offenders listed inline both ways. The list is re-measured after S13 feature A, so the forecast navigations and forecast-row Team navigations it removed are not in it.",
+"F330": "Nothing is named",
+"F331": "A correct catalogue is not blamed",
+"F332": "A rule that always reports something",
 "F34": "A new navigation across contexts fails the build.",
 "F35": "The maintainer sees Team.WorkItems gone from the model (and DefaultSizeGuess.Portfolio too if nothing relies on it for insert-time fix-up), their entries gone from the cross-context navigation baseline, and a characterisation test, written before the edit, proving the team update logs the same item count as before. No schema change on either provider.",
 "F36": "The unit-to-item navigation is gone and the navigation baseline has shrunk.",
