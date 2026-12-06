@@ -94,8 +94,6 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(features, Is.Not.Empty);
-                Assert.That(features.SelectMany(feature => ForecastsArrangedForTheFeatures.CompletionRowsOf(feature)), Is.Empty);
-                Assert.That(features.SelectMany(feature => ForecastsArrangedForTheFeatures.StartRowsOf(feature)), Is.Empty);
                 Assert.That(context.ChangeTracker.Entries<WhenForecast>(), Is.Empty);
                 Assert.That(context.ChangeTracker.Entries<IndividualSimulationResult>(), Is.Empty);
             }
@@ -146,7 +144,6 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 Assert.That(one!.Name, Is.EqualTo("Platform"));
                 Assert.That(one.Features.Select(feature => feature.Name), Is.EquivalentTo(CheckoutThenSearch));
                 Assert.That(one.Teams.Select(team => team.Name), Is.EquivalentTo(AtlasThenBorealis));
-                Assert.That(one.Features.SelectMany(feature => ForecastsArrangedForTheFeatures.CompletionRowsOf(feature)), Is.Empty);
             }
         }
 

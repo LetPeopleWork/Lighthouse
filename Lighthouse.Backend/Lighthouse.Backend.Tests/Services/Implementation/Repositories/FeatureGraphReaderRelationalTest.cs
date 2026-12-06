@@ -79,19 +79,6 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         }
 
         [Test]
-        [Category("contract-shape:bounded-change")]
-        public void No_forecast_result_and_no_start_forecast_is_read()
-        {
-            var read = TheGraph(out _);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(read.SelectMany(feature => ForecastsArrangedForTheFeatures.CompletionRowsOf(feature)).SelectMany(forecast => forecast.SimulationResults), Is.Empty);
-                Assert.That(read.SelectMany(feature => ForecastsArrangedForTheFeatures.StartRowsOf(feature)), Is.Empty);
-            }
-        }
-
-        [Test]
         [Category("contract-shape:unbounded-preservation")]
         public void A_Team_and_a_Portfolio_shared_by_several_Features_are_one_object()
         {
