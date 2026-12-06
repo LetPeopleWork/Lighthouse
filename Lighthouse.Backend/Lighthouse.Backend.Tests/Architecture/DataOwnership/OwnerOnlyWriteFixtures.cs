@@ -131,14 +131,9 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
         }
 
         private static IEnumerable<string> WritesIn(TypeDefinition type, IReadOnlyDictionary<string, string> ownerByEntity, Dictionary<string, TypeDefinition> byName)
-        {
-            var self = IlDependencies.DeclaringTypeOf(NameOf(type));
-
-            return type.Methods
+            => type.Methods
                 .Where(method => method.HasBody)
-                .SelectMany(method => WritesInMethod(method, ownerByEntity, byName))
-                .Where(table => table != self);
-        }
+                .SelectMany(method => WritesInMethod(method, ownerByEntity, byName));
 
         // A setter in a method that creates a row of that table fills in a new row, not a stored one. IL cannot tell the new object from another receiver of the same table, so this is a ceiling.
         private static IEnumerable<string> WritesInMethod(MethodDefinition method, IReadOnlyDictionary<string, string> ownerByEntity, Dictionary<string, TypeDefinition> byName)
