@@ -50,7 +50,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void TheAggregatedForecast_IsBuiltOutsideTheItemForecastOnlyByTheTypesOnTheList()
         {
-            Assert.That(TypesThatBuildItOutsideTheItemForecast, Has.Length.EqualTo(2).And.Unique);
+            Assert.That(TypesThatBuildItOutsideTheItemForecast, Has.Length.EqualTo(1).And.Unique);
 
             AssertOnlyTheItemForecastBuildsIt(ProductionModule.Value, AnyNamespace, TypesThatBuildItOutsideTheItemForecast);
         }
