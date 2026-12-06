@@ -512,6 +512,197 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The maintainer runs the owner-only write check on today&#x27;s code with the three lists absent
+</code></pre>
+
+<pre><code>Each list fails, naming every current writer of another context&#x27;s table as writer and table; a listed writer that no longer writes is named too
+</code></pre>
+
+<pre><code>A new cross-context write fails the build naming who writes which table; a removed offender must leave its list
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs</p>
+
+<p>EveryWriteOfAnotherContextsTableByAnotherContext_IsOnTheCrossContextList_AndEveryListedWriterStillWrites</p>
+
+<pre><code>A check that accepts an unlisted writer or ignores a stale list entry
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Same check for the Platform lane
+</code></pre>
+
+<pre><code>The list is compared both ways with the code
+</code></pre>
+
+<pre><code>Platform writes are pinned by name and only shrink
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs</p>
+
+<p>EveryWriteOfAnotherContextsTableByThePlatformLane_IsOnThePlatformList_AndEveryListedWriterStillWrites</p>
+
+<pre><code>Platform writers merged into the cross-context list
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Same check for code in no module
+</code></pre>
+
+<pre><code>The list is compared both ways with the code
+</code></pre>
+
+<pre><code>Writers not yet in a module are pinned by name and only shrink
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs</p>
+
+<p>EveryWriteOfATableByCodeInNoModule_IsOnTheNotYetInAModuleList_AndEveryListedWriterStillWrites</p>
+
+<pre><code>Controllers and seeders left unlisted
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Planted writers in made-up contexts write a table another made-up context owns, by every kind of write
+</code></pre>
+
+<pre><code>Each planted writer is named with its table on the right list
+</code></pre>
+
+<pre><code>The rule is shown to catch each way of writing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs</p>
+
+<p>AWriterOfAnotherContextsTable_IsNamedWithItsTableOnTheListItBelongsOn</p>
+
+<pre><code>A rule that misses ExecuteDelete, setters, lambdas or repository ports
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>An unlisted planted writer is compared with an empty list
+</code></pre>
+
+<pre><code>The failure names Writer -&gt; Table
+</code></pre>
+
+<pre><code>The maintainer sees who and what, without reading IL
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs</p>
+
+<p>AnUnlistedWriterOfAnotherContextsTable_FailsTheListComparisonNamingWriterAndTable</p>
+
+<pre><code>A failure that does not name writer or table
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A stale entry is compared with the code
+</code></pre>
+
+<pre><code>The failure names the stale entry
+</code></pre>
+
+<pre><code>A fixed offender must leave the list
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs</p>
+
+<p>AListedWriterThatNoLongerWrites_FailsTheListComparisonNamingIt</p>
+
+<pre><code>A list that never shrinks
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The check reads compiled code only; planted readers and owners
+</code></pre>
+
+<pre><code>Reads and own-table writes are not named
+</code></pre>
+
+<pre><code>Nothing a user sees changes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs</p>
+
+<p>ReadingAnotherContextsTable_AndWritingYourOwn_AreNotNamed</p>
+
+<pre><code>A rule that fails the build for reads or own writes
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

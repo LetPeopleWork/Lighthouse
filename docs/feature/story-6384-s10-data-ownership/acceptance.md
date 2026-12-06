@@ -410,6 +410,225 @@ A namespace read from the wrong property, so real entities are never compared
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P2
+
+```text
+The maintainer runs the owner-only write check on today's code with the three lists absent
+```
+
+```text
+Each list fails, naming every current writer of another context's table as writer and table; a listed writer that no longer writes is named too
+```
+
+```text
+A new cross-context write fails the build naming who writes which table; a removed offender must leave its list
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/OnlyTheOwnerWritesItsTablesArchUnitTest\.cs
+
+EveryWriteOfAnotherContextsTableByAnotherContext\_IsOnTheCrossContextList\_AndEveryListedWriterStillWrites
+
+```text
+A check that accepts an unlisted writer or ignores a stale list entry
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Same check for the Platform lane
+```
+
+```text
+The list is compared both ways with the code
+```
+
+```text
+Platform writes are pinned by name and only shrink
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/OnlyTheOwnerWritesItsTablesArchUnitTest\.cs
+
+EveryWriteOfAnotherContextsTableByThePlatformLane\_IsOnThePlatformList\_AndEveryListedWriterStillWrites
+
+```text
+Platform writers merged into the cross-context list
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Same check for code in no module
+```
+
+```text
+The list is compared both ways with the code
+```
+
+```text
+Writers not yet in a module are pinned by name and only shrink
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/OnlyTheOwnerWritesItsTablesArchUnitTest\.cs
+
+EveryWriteOfATableByCodeInNoModule\_IsOnTheNotYetInAModuleList\_AndEveryListedWriterStillWrites
+
+```text
+Controllers and seeders left unlisted
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Planted writers in made-up contexts write a table another made-up context owns, by every kind of write
+```
+
+```text
+Each planted writer is named with its table on the right list
+```
+
+```text
+The rule is shown to catch each way of writing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/OnlyTheOwnerWritesItsTablesArchUnitTest\.cs
+
+AWriterOfAnotherContextsTable\_IsNamedWithItsTableOnTheListItBelongsOn
+
+```text
+A rule that misses ExecuteDelete, setters, lambdas or repository ports
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+An unlisted planted writer is compared with an empty list
+```
+
+```text
+The failure names Writer -> Table
+```
+
+```text
+The maintainer sees who and what, without reading IL
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/OnlyTheOwnerWritesItsTablesArchUnitTest\.cs
+
+AnUnlistedWriterOfAnotherContextsTable\_FailsTheListComparisonNamingWriterAndTable
+
+```text
+A failure that does not name writer or table
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A stale entry is compared with the code
+```
+
+```text
+The failure names the stale entry
+```
+
+```text
+A fixed offender must leave the list
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/OnlyTheOwnerWritesItsTablesArchUnitTest\.cs
+
+AListedWriterThatNoLongerWrites\_FailsTheListComparisonNamingIt
+
+```text
+A list that never shrinks
+```
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+The check reads compiled code only; planted readers and owners
+```
+
+```text
+Reads and own-table writes are not named
+```
+
+```text
+Nothing a user sees changes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/DataOwnership\/OnlyTheOwnerWritesItsTablesArchUnitTest\.cs
+
+ReadingAnotherContextsTable\_AndWritingYourOwn\_AreNotNamed
+
+```text
+A rule that fails the build for reads or own writes
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

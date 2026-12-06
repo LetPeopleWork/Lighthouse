@@ -224,13 +224,134 @@
 "stimulus": "F325",
 "user_result": "F327"
 }
+],
+"S3": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F85"
+],
+"still_passes_if": "F339",
+"test": "EveryWriteOfAnotherContextsTableByAnotherContext_IsOnTheCrossContextList_AndEveryListedWriterStillWrites",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
+},
+"expected": "F337",
+"stimulus": "F336",
+"user_result": "F338"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F86"
+],
+"still_passes_if": "F343",
+"test": "EveryWriteOfAnotherContextsTableByThePlatformLane_IsOnThePlatformList_AndEveryListedWriterStillWrites",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
+},
+"expected": "F341",
+"stimulus": "F340",
+"user_result": "F342"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F87"
+],
+"still_passes_if": "F346",
+"test": "EveryWriteOfATableByCodeInNoModule_IsOnTheNotYetInAModuleList_AndEveryListedWriterStillWrites",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
+},
+"expected": "F341",
+"stimulus": "F344",
+"user_result": "F345"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F90"
+],
+"still_passes_if": "F350",
+"test": "AWriterOfAnotherContextsTable_IsNamedWithItsTableOnTheListItBelongsOn",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
+},
+"expected": "F348",
+"stimulus": "F347",
+"user_result": "F349"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F91"
+],
+"still_passes_if": "F354",
+"test": "AnUnlistedWriterOfAnotherContextsTable_FailsTheListComparisonNamingWriterAndTable",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
+},
+"expected": "F352",
+"stimulus": "F351",
+"user_result": "F353"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F92"
+],
+"still_passes_if": "F358",
+"test": "AListedWriterThatNoLongerWrites_FailsTheListComparisonNamingIt",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
+},
+"expected": "F356",
+"stimulus": "F355",
+"user_result": "F357"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F95"
+],
+"still_passes_if": "F362",
+"test": "ReadingAnotherContextsTable_AndWritingYourOwn_AreNotNamed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/DataOwnership/OnlyTheOwnerWritesItsTablesArchUnitTest.cs"
+},
+"expected": "F360",
+"stimulus": "F359",
+"user_result": "F361"
+}
 ]
 },
 "counters": {
 "C": 2,
 "D": 16,
 "E": 6,
-"F": 335,
+"F": 362,
 "K": 17,
 "L": 3,
 "P": 6,
@@ -1709,9 +1830,36 @@
 "F333": "Record for one catalogue entry (entity, owning context, aggregate), split from TableOwnership.cs by the one-type-per-file rule.",
 "F334": "Part of the new catalogue; no existing type describes one table-to-owner entry.",
 "F335": "New file, read only by TableOwnership and the ownership rules.",
+"F336": "The maintainer runs the owner-only write check on today's code with the three lists absent",
+"F337": "Each list fails, naming every current writer of another context's table as writer and table; a listed writer that no longer writes is named too",
+"F338": "A new cross-context write fails the build naming who writes which table; a removed offender must leave its list",
+"F339": "A check that accepts an unlisted writer or ignores a stale list entry",
 "F34": "A new navigation across contexts fails the build.",
+"F340": "Same check for the Platform lane",
+"F341": "The list is compared both ways with the code",
+"F342": "Platform writes are pinned by name and only shrink",
+"F343": "Platform writers merged into the cross-context list",
+"F344": "Same check for code in no module",
+"F345": "Writers not yet in a module are pinned by name and only shrink",
+"F346": "Controllers and seeders left unlisted",
+"F347": "Planted writers in made-up contexts write a table another made-up context owns, by every kind of write",
+"F348": "Each planted writer is named with its table on the right list",
+"F349": "The rule is shown to catch each way of writing",
 "F35": "The maintainer sees Team.WorkItems gone from the model (and DefaultSizeGuess.Portfolio too if nothing relies on it for insert-time fix-up), their entries gone from the cross-context navigation baseline, and a characterisation test, written before the edit, proving the team update logs the same item count as before. No schema change on either provider.",
+"F350": "A rule that misses ExecuteDelete, setters, lambdas or repository ports",
+"F351": "An unlisted planted writer is compared with an empty list",
+"F352": "The failure names Writer -> Table",
+"F353": "The maintainer sees who and what, without reading IL",
+"F354": "A failure that does not name writer or table",
+"F355": "A stale entry is compared with the code",
+"F356": "The failure names the stale entry",
+"F357": "A fixed offender must leave the list",
+"F358": "A list that never shrinks",
+"F359": "The check reads compiled code only; planted readers and owners",
 "F36": "The unit-to-item navigation is gone and the navigation baseline has shrunk.",
+"F360": "Reads and own-table writes are not named",
+"F361": "Nothing a user sees changes",
+"F362": "A rule that fails the build for reads or own writes",
 "F37": "Paradigm object_oriented, settled by CLAUDE.md and the touched code (EF entities, NUnit fixtures). Rules (b) and (c) and the catalogue are test-side architecture code: they read compiled IL (Mono.Cecil through IlDependencies) and the EF model, start no host and change no production behaviour.",
 "F38": "Logical ownership only (D-6264-13): database FKs, cascades, joins and the single store stay; no physical separation, no schema change, no migration, no API or DTO change, no new domain event.",
 "F39": "Owner vocabulary: the ADR-270 contexts (Organisation set-up, Tracker integration, Work Items, Forecasting, Promises, Flow metrics, Access, Licensing, Refinement, Reports) plus the Platform lane, which owns only UsageDataConsents. Owners follow the S08 aggregates (Q4, Q5, Q8, Q11) as tabled in feature-delta.md section Ownership table. Every mapped entity type, including the 8 entity tables without a DbSet and the 2 join tables, has exactly one owner.",
