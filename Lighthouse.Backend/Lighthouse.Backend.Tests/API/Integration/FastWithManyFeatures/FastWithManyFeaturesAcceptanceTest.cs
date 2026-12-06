@@ -327,9 +327,20 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             var portfolio = context.Portfolios.Include(p => p.Features).Single(p => p.Id == portfolioId);
 
-            foreach (var held in features)
+            var stored = features.Select(held => (Held: held, Feature: AStoredFeature(context, held))).ToList();
+            portfolio.Features.AddRange(stored.Select(entry => entry.Feature));
+            context.SaveChanges();
+
+            // The forecast rows name their Feature by id, so they are stored once each Feature has one.
+            foreach (var (held, feature) in stored.Where(entry => !entry.Held.Completed))
             {
-                portfolio.Features.Add(AStoredFeature(context, held));
+                var teams = held.WorkedOnBy.Select(id => context.Teams.Single(team => team.Id == id)).ToList();
+                var completion = teams.Select(ACompletionForecastFor).ToList();
+                var starts = teams.Select(team => new StartForecast(AStartHistogram, team, Now.UtcDateTime)).Append(new StartForecast(AStartHistogram, null, Now.UtcDateTime)).ToList();
+                completion.ForEach(row => row.FeatureId = feature.Id);
+                starts.ForEach(row => row.FeatureId = feature.Id);
+                context.Set<WhenForecast>().AddRange(completion);
+                context.Set<StartForecast>().AddRange(starts);
             }
 
             context.SaveChanges();
@@ -382,12 +393,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
             foreach (var team in teams)
             {
                 feature.AddOrUpdateWorkForTeam(team, held.Completed ? 0 : ItemsLeftOnAnOpenFeature, TotalItemsOfEveryFeature);
-            }
-
-            if (!held.Completed)
-            {
-                ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion(teams.Select(ACompletionForecastFor));
-                ForecastsArrangedForTheFeatures.Of(feature).ReplaceStarts([.. teams.Select(team => new StartForecast(AStartHistogram, team, Now.UtcDateTime)), new StartForecast(AStartHistogram, null, Now.UtcDateTime)]);
             }
 
             return feature;

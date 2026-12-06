@@ -349,33 +349,6 @@ namespace Lighthouse.Backend.Tests.Models.Forecast
         }
 
         [Test]
-        public void ContributingRows_ForecastNamesADifferentTeamThanItsTeamId_BelongsToTheTeamItRanFor()
-        {
-            // The join takes Team?.Id before TeamId, matching Feature.TeamFor: the forecast knows which
-            // team it was run for, the id is the fallback. Swapping that precedence would hand Beta's
-            // row to Alpha's pair - a shape production never writes (ForecastService sets both from one
-            // SimulationResult) but which decides which pair a row is matched against.
-            var alpha = TeamNamed(1, "Alpha");
-            var beta = TeamNamed(2, "Beta");
-
-            var checkout = new Feature([(alpha, 3, 6)]);
-            ForecastsArrangedForTheFeatures.Of(checkout).ReplaceCompletion([
-                new WhenForecast(BetaOnCheckout) { TeamId = alpha.Id, HasSufficientData = true },
-            ]);
-
-            var rows = DeliveryCompletionForecast.ContributingRows([checkout], ForecastsArrangedForTheFeatures.OfEach([checkout]));
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(rows, Has.Count.EqualTo(1));
-                Assert.That(rows[0].TeamId, Is.EqualTo(alpha.Id));
-
-                // Alpha's pair owns no row of its own, because the only row belongs to Beta.
-                Assert.That(rows[0].Forecast, Is.Null);
-            }
-        }
-
-        [Test]
         public void Build_BucketWhoseRowsExcludeNothing_LeavesTheExcludedSummaryUnset()
         {
             // null, not "". The DTO passes ExcludedSummary straight to WhenForecastDto, where an empty

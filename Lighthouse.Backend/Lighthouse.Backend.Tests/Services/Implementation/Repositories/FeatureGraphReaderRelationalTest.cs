@@ -30,7 +30,6 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         private static readonly string[] PlatformAndPayments = ["Platform", "Payments"];
         private static readonly string[] JustAtlas = ["Atlas"];
         private static readonly string[] JustSearch = ["SEARCH-1"];
-        private static readonly int[] TwoHundredTrials = [200];
 
         private int checkoutId;
 
@@ -76,8 +75,6 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 Assert.That(checkout.Portfolios.Select(portfolio => portfolio.Name), Is.EquivalentTo(PlatformAndPayments));
                 Assert.That(checkout.FeatureWork.Select(work => work.Team.Name), Is.EqualTo(JustAtlas));
                 Assert.That(checkout.DependsOnReferences.Select(reference => reference.ReferenceId), Is.EqualTo(JustSearch));
-                Assert.That(ForecastsArrangedForTheFeatures.CompletionRowsOf(checkout).Select(forecast => forecast.TotalTrials), Is.EqualTo(TwoHundredTrials));
-                Assert.That(ForecastsArrangedForTheFeatures.Of(checkout).CanBeForecast(checkout.FeatureWork), Is.True);
             }
         }
 
@@ -147,24 +144,26 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             };
             checkout.FeatureWork.Add(new FeatureWork(team, 3, 3, checkout));
             checkout.Portfolios.AddRange([platform, payments]);
-            AddForecasts(checkout, team);
 
             var search = new Feature(team, 2) { Name = "Search", ReferenceId = "SEARCH-1", Order = "2" };
             search.Portfolios.Add(platform);
-            AddForecasts(search, team);
 
             context.Features.AddRange(checkout, search);
+            await context.SaveChangesAsync();
+
+            AddForecasts(context, checkout, team);
+            AddForecasts(context, search, team);
             await context.SaveChangesAsync();
 
             checkoutId = checkout.Id;
         }
 
-        private static void AddForecasts(Feature feature, Team team)
+        private static void AddForecasts(LighthouseAppContext context, Feature feature, Team team)
         {
-            var completion = new WhenForecast { TotalTrials = 200, CreationTime = DateTime.UtcNow };
+            var completion = new WhenForecast { FeatureId = feature.Id, TeamId = team.Id, TotalTrials = 200, CreationTime = DateTime.UtcNow };
             completion.SimulationResults.Add(new IndividualSimulationResult { Key = 9, Value = 200 });
-            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(completion);
-            ForecastsArrangedForTheFeatures.StartRowsOf(feature).Add(new StartForecast(new Dictionary<int, int> { [3] = 200 }, team, 200, DateTime.UtcNow));
+            context.Set<WhenForecast>().Add(completion);
+            context.Set<StartForecast>().Add(new StartForecast(new Dictionary<int, int> { [3] = 200 }, team, 200, DateTime.UtcNow) { FeatureId = feature.Id });
         }
 
         private static WorkTrackingSystemConnection AConnection(string owner)

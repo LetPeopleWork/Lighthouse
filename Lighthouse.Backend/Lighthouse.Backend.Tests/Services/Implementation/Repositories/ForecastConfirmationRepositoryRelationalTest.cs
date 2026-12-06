@@ -492,26 +492,28 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var team = new Team { Name = "FSS", WorkTrackingSystemConnection = AConnection("FSS") };
             context.Teams.Add(team);
 
-            var cardVault = AForecastFeature(team, "PAY-88", 9);
-            var refunds = AForecastFeature(team, "PAY-90", 14);
+            var cardVault = AForecastFeature(team, "PAY-88");
+            var refunds = AForecastFeature(team, "PAY-90");
             context.Features.AddRange(cardVault, refunds);
+            await context.SaveChangesAsync();
+
+            AddForecasts(context, cardVault, team, 9);
+            AddForecasts(context, refunds, team, 14);
             await context.SaveChangesAsync();
 
             return (cardVault.Id, refunds.Id);
         }
 
-        private static Feature AForecastFeature(Team team, string referenceId, int days)
+        private static Feature AForecastFeature(Team team, string referenceId)
+            => new(team, 3) { Name = referenceId, ReferenceId = referenceId, Order = "1" };
+
+        private static void AddForecasts(LighthouseAppContext context, Feature feature, Team team, int days)
         {
-            var feature = new Feature(team, 3) { Name = referenceId, ReferenceId = referenceId, Order = "1" };
-
-            var completion = new WhenForecast { TotalTrials = 200, CreationTime = ComputedAtSix };
+            var completion = new WhenForecast { FeatureId = feature.Id, TeamId = team.Id, TotalTrials = 200, CreationTime = ComputedAtSix };
             completion.SimulationResults.Add(new IndividualSimulationResult { Key = days, Value = 200 });
-            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(completion);
+            context.Set<WhenForecast>().Add(completion);
 
-            var start = new StartForecast(new Dictionary<int, int> { [days - 3] = 200 }, team, 200, ComputedAtSix);
-            ForecastsArrangedForTheFeatures.StartRowsOf(feature).Add(start);
-
-            return feature;
+            context.Set<StartForecast>().Add(new StartForecast(new Dictionary<int, int> { [days - 3] = 200 }, team, 200, ComputedAtSix) { FeatureId = feature.Id });
         }
 
         private static WorkTrackingSystemConnection AConnection(string owner)

@@ -76,18 +76,20 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
             var portfolio = new Portfolio { Name = "Payments", WorkTrackingSystemConnection = AConnection("Payments") };
 
             var checkout = AnItem("Checkout", "CHECKOUT-1", "1", team);
-            ForecastsArrangedForTheFeatures.CompletionRowsOf(checkout).Add(ACompletion(team, new() { [10] = 120, [14] = 80 }));
-            ForecastsArrangedForTheFeatures.StartRowsOf(checkout).Add(AStart(null, new() { [2] = 150, [4] = 50 }));
-            ForecastsArrangedForTheFeatures.StartRowsOf(checkout).Add(AStart(team, new() { [1] = 100, [3] = 100 }));
-
             var search = AnItem("Search", "SEARCH-1", "2", team);
-            ForecastsArrangedForTheFeatures.CompletionRowsOf(search).Add(ACompletion(team, new() { [7] = 100 }));
-            ForecastsArrangedForTheFeatures.StartRowsOf(search).Add(AStart(null, new() { [1] = 60, [5] = 40 }));
 
             checkout.Portfolios.Add(portfolio);
             search.Portfolios.Add(portfolio);
 
             context.Features.AddRange(checkout, search);
+            await context.SaveChangesAsync();
+
+            // The rows name their item and team by id, so they are stored once both have one.
+            context.Set<WhenForecast>().AddRange(ACompletion(checkout, team, new() { [10] = 120, [14] = 80 }), ACompletion(search, team, new() { [7] = 100 }));
+            context.Set<StartForecast>().AddRange(
+                AStart(checkout, null, new() { [2] = 150, [4] = 50 }),
+                AStart(checkout, team, new() { [1] = 100, [3] = 100 }),
+                AStart(search, null, new() { [1] = 60, [5] = 40 }));
             await context.SaveChangesAsync();
 
             (checkoutId, searchId) = (checkout.Id, search.Id);
@@ -96,16 +98,16 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Adapters.Persistence
         private static Feature AnItem(string name, string referenceId, string order, Team team)
             => new([(team, 1, 1)]) { Name = name, ReferenceId = referenceId, Order = order };
 
-        private static WhenForecast ACompletion(Team team, Dictionary<int, int> histogram)
+        private static WhenForecast ACompletion(Feature item, Team team, Dictionary<int, int> histogram)
         {
-            var row = new WhenForecast { TotalTrials = 100, CreationTime = WhenItWasSimulated };
+            var row = new WhenForecast { FeatureId = item.Id, TeamId = team.Id, TotalTrials = 100, CreationTime = WhenItWasSimulated };
             row.SimulationResults.AddRange(histogram.Select(day => new IndividualSimulationResult { Key = day.Key, Value = day.Value }));
 
             return row;
         }
 
-        private static StartForecast AStart(Team? team, Dictionary<int, int> histogram)
-            => new(histogram, team, 100, WhenItWasSimulated);
+        private static StartForecast AStart(Feature item, Team? team, Dictionary<int, int> histogram)
+            => new(histogram, team, 100, WhenItWasSimulated) { FeatureId = item.Id };
 
         private static WorkTrackingSystemConnection AConnection(string owner)
             => new() { Name = $"{owner} Connection", WorkTrackingSystem = WorkTrackingSystems.Jira, AuthenticationMethodKey = "pat" };

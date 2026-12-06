@@ -159,15 +159,6 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
         [Test]
         [Category("contract-shape:pure-function")]
-        public void The_plain_read_still_brings_the_forecasts()
-        {
-            var features = TheRepository(out _).GetById(platformId)!.Features;
-
-            Assert.That(features.SelectMany(feature => ForecastsArrangedForTheFeatures.CompletionRowsOf(feature)), Is.Not.Empty);
-        }
-
-        [Test]
-        [Category("contract-shape:pure-function")]
         public async Task The_owning_Team_comes_back_even_when_it_works_none_of_the_Features()
         {
             int portfolioId;
@@ -246,30 +237,32 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             checkout.FeatureWork.Add(new FeatureWork(atlas, 3, 3, checkout));
             checkout.FeatureWork.Add(new FeatureWork(borealis, 2, 2, checkout));
             checkout.Portfolios.Add(platform);
-            AddForecasts(checkout, atlas, borealis);
 
             var search = new Feature(atlas, 2) { Name = "Search", ReferenceId = "SEARCH-1", Order = "2" };
             search.Portfolios.Add(platform);
-            AddForecasts(search, atlas);
 
             var paymentProvider = new Feature(borealis, 2) { Name = "Payment provider", ReferenceId = "PAYMENTS-1", Order = "3" };
             paymentProvider.Portfolios.Add(payments);
-            AddForecasts(paymentProvider, borealis);
 
             context.Features.AddRange(checkout, search, paymentProvider);
+            await context.SaveChangesAsync();
+
+            AddForecasts(context, checkout, atlas, borealis);
+            AddForecasts(context, search, atlas);
+            AddForecasts(context, paymentProvider, borealis);
             await context.SaveChangesAsync();
 
             platformId = platform.Id;
         }
 
-        private static void AddForecasts(Feature feature, params Team[] teams)
+        private static void AddForecasts(LighthouseAppContext context, Feature feature, params Team[] teams)
         {
             foreach (var team in teams)
             {
-                var completion = new WhenForecast { TotalTrials = 200, CreationTime = DateTime.UtcNow };
+                var completion = new WhenForecast { FeatureId = feature.Id, TeamId = team.Id, TotalTrials = 200, CreationTime = DateTime.UtcNow };
                 completion.SimulationResults.Add(new IndividualSimulationResult { Key = 9, Value = 200 });
-                ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(completion);
-                ForecastsArrangedForTheFeatures.StartRowsOf(feature).Add(new StartForecast(new Dictionary<int, int> { [3] = 200 }, team, 200, DateTime.UtcNow));
+                context.Set<WhenForecast>().Add(completion);
+                context.Set<StartForecast>().Add(new StartForecast(new Dictionary<int, int> { [3] = 200 }, team, 200, DateTime.UtcNow) { FeatureId = feature.Id });
             }
         }
 

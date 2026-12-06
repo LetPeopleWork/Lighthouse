@@ -99,22 +99,6 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
         [Test]
         [Category("contract-shape:bounded-change")]
-        public void Every_completion_forecast_is_read_with_its_histogram_and_only_the_Features_own_start_forecast_is()
-        {
-            var checkout = TheFeaturesOf(atlasId, out _).Single(feature => feature.ReferenceId == "CHECKOUT-1");
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(ForecastsArrangedForTheFeatures.CompletionRowsOf(checkout), Has.Count.EqualTo(2));
-                Assert.That(ForecastsArrangedForTheFeatures.CompletionRowsOf(checkout).SelectMany(forecast => forecast.SimulationResults).ToList(), Has.Count.EqualTo(2));
-                Assert.That(ForecastsArrangedForTheFeatures.StartRowsOf(checkout), Has.Count.EqualTo(1));
-                Assert.That(ForecastsArrangedForTheFeatures.StartRowsOf(checkout).Single().TeamId, Is.Null);
-                Assert.That(ForecastsArrangedForTheFeatures.StartRowsOf(checkout).Single().SimulationResults, Has.Count.EqualTo(1));
-            }
-        }
-
-        [Test]
-        [Category("contract-shape:bounded-change")]
         public void Nothing_read_is_tracked_so_nothing_can_reach_a_save()
         {
             TheFeaturesOf(atlasId, out var context);
@@ -169,34 +153,36 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             checkout.FeatureWork.Add(new FeatureWork(atlas, 3, 3, checkout));
             checkout.FeatureWork.Add(new FeatureWork(borealis, 2, 2, checkout));
             checkout.Portfolios.AddRange([platform, payments]);
-            AddForecasts(checkout, atlas, borealis);
 
             var search = new Feature(atlas, 2) { Name = "Search", ReferenceId = "SEARCH-1", Order = "2" };
             search.Portfolios.Add(platform);
-            AddForecasts(search, atlas);
 
             var paymentProvider = new Feature(borealis, 2) { Name = "Payment provider", ReferenceId = "PAYMENTS-1", Order = "3" };
             paymentProvider.Portfolios.Add(payments);
-            AddForecasts(paymentProvider, borealis);
 
             context.Features.AddRange(checkout, search, paymentProvider);
+            await context.SaveChangesAsync();
+
+            AddForecasts(context, checkout, atlas, borealis);
+            AddForecasts(context, search, atlas);
+            AddForecasts(context, paymentProvider, borealis);
             await context.SaveChangesAsync();
 
             atlasId = atlas.Id;
             borealisId = borealis.Id;
         }
 
-        private static void AddForecasts(Feature feature, params Team[] teams)
+        private static void AddForecasts(LighthouseAppContext context, Feature feature, params Team[] teams)
         {
             foreach (var team in teams)
             {
-                var completion = new WhenForecast { TotalTrials = 200, CreationTime = DateTime.UtcNow };
+                var completion = new WhenForecast { FeatureId = feature.Id, TeamId = team.Id, TotalTrials = 200, CreationTime = DateTime.UtcNow };
                 completion.SimulationResults.Add(new IndividualSimulationResult { Key = 9, Value = 200 });
-                ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(completion);
-                ForecastsArrangedForTheFeatures.StartRowsOf(feature).Add(new StartForecast(new Dictionary<int, int> { [3] = 200 }, team, 200, DateTime.UtcNow));
+                context.Set<WhenForecast>().Add(completion);
+                context.Set<StartForecast>().Add(new StartForecast(new Dictionary<int, int> { [3] = 200 }, team, 200, DateTime.UtcNow) { FeatureId = feature.Id });
             }
 
-            ForecastsArrangedForTheFeatures.StartRowsOf(feature).Add(new StartForecast(new Dictionary<int, int> { [2] = 200 }, null, 200, DateTime.UtcNow));
+            context.Set<StartForecast>().Add(new StartForecast(new Dictionary<int, int> { [2] = 200 }, null, 200, DateTime.UtcNow) { FeatureId = feature.Id });
         }
 
         private static WorkTrackingSystemConnection AConnection(string owner)

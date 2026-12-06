@@ -443,13 +443,14 @@ namespace Lighthouse.Backend.Tests.Services.Implementation
                 feature.AddOrUpdateWorkForTeam(otherTeam, remainingWork, remainingWork);
             }
 
-            if (withAForecast)
-            {
-                ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(new WhenForecast { NumberOfItems = remainingWork });
-            }
-
             seed.Features.Add(feature);
             await seed.SaveChangesAsync();
+
+            if (withAForecast)
+            {
+                seed.Set<WhenForecast>().Add(new WhenForecast { FeatureId = feature.Id, NumberOfItems = remainingWork });
+                await seed.SaveChangesAsync();
+            }
         }
 
         private async Task<WorkTrackingSystemConnection> AConnection(string owner)
