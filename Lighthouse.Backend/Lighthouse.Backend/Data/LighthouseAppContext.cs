@@ -308,9 +308,21 @@ namespace Lighthouse.Backend.Data
                 .HasForeignKey(isr => isr.ForecastId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            // EF names the columns of a many-to-many table after the navigations on either side, so dropping one of
+            // them would rename a column. Stating the table here keeps today's schema whichever navigations remain.
             modelBuilder.Entity<Feature>()
                 .HasMany(f => f.Portfolios)
-                .WithMany(p => p.Features);
+                .WithMany(p => p.Features)
+                .UsingEntity(
+                    "FeaturePortfolio",
+                    toPortfolio => toPortfolio.HasOne(typeof(Portfolio)).WithMany().HasForeignKey("PortfoliosId").OnDelete(DeleteBehavior.Cascade),
+                    toFeature => toFeature.HasOne(typeof(Feature)).WithMany().HasForeignKey("FeaturesId").OnDelete(DeleteBehavior.Cascade),
+                    join =>
+                    {
+                        join.ToTable("FeaturePortfolio");
+                        join.HasKey("FeaturesId", "PortfoliosId");
+                        join.HasIndex("PortfoliosId");
+                    });
 
             modelBuilder.Entity<Feature>()
                 .HasMany(f => f.DependsOnReferences)
@@ -348,7 +360,7 @@ namespace Lighthouse.Backend.Data
             {
                 fingerprint.HasKey(f => f.PortfolioId);
                 fingerprint.Property(f => f.PortfolioId).ValueGeneratedNever();
-                fingerprint.HasOne(f => f.Portfolio).WithOne().HasForeignKey<ForecastFingerprint>(f => f.PortfolioId).OnDelete(DeleteBehavior.Cascade);
+                fingerprint.HasOne<Portfolio>().WithOne().HasForeignKey<ForecastFingerprint>(f => f.PortfolioId).OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Entity<Team>()
@@ -601,7 +613,17 @@ namespace Lighthouse.Backend.Data
 
             modelBuilder.Entity<Delivery>()
                 .HasMany(d => d.Features)
-                .WithMany();
+                .WithMany()
+                .UsingEntity(
+                    "DeliveryFeature",
+                    toFeature => toFeature.HasOne(typeof(Feature)).WithMany().HasForeignKey("FeaturesId").OnDelete(DeleteBehavior.Cascade),
+                    toDelivery => toDelivery.HasOne(typeof(Delivery)).WithMany().HasForeignKey("DeliveryId").OnDelete(DeleteBehavior.Cascade),
+                    join =>
+                    {
+                        join.ToTable("DeliveryFeature");
+                        join.HasKey("DeliveryId", "FeaturesId");
+                        join.HasIndex("FeaturesId");
+                    });
 
             // The navigation hands out a read-only view, so EF has to reach the list behind it to fill it.
             modelBuilder.Entity<Delivery>()

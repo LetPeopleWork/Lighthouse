@@ -11,8 +11,6 @@ namespace Lighthouse.Backend.Modules.Forecasting.Domain
 
         public int PortfolioId { get; private set; }
 
-        public Portfolio? Portfolio { get; }
-
         public string? Fingerprint { get; private set; }
 
         public static ForecastFingerprint For(int portfolioId, string? fingerprint) => new() { PortfolioId = portfolioId, Fingerprint = fingerprint };

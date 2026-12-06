@@ -134,11 +134,11 @@ Epic per-Story checklist:
 
 **What still needs a run (slice S10-1):**
 
-| # | Question | Check | Result today |
+| # | Question | Check | Result |
 |---|---|---|---|
-| R1 | A navigation-only removal leaves both providers' relational model equal to its snapshot | `NoPendingModelChangesTest` (both providers) green, unmodified, after removing `ForecastFingerprint.Portfolio` | INDETERMINATE (not run) |
-| R2 | The explicit `UsingEntity` pin of `FeaturePortfolio` and `DeliveryFeature` equals today's schema | same test, after the pin | INDETERMINATE (not run) |
-| R3 | Start-up `Migrate()` accepts the model (same `HasPendingModelChanges` comparison) | the existing migration container tests and one dev start | INDETERMINATE (not run) |
+| R1 | A navigation-only removal leaves both providers' relational model equal to its snapshot | `NoPendingModelChangesTest` (both providers) green, unmodified, after removing `ForecastFingerprint.Portfolio` | **Yes** (S10-1, 2026-12-06): both providers green, no migration, snapshots untouched. Measured in one run together with R2's pin; each edit was not run alone. |
+| R2 | The explicit `UsingEntity` pin of `FeaturePortfolio` and `DeliveryFeature` equals today's schema | same test, after the pin | **Yes** (S10-1, 2026-12-06): both providers green with `UsingEntity` stating today's table, columns, key, index and cascade. The check can fail: renaming the pinned `DeliveryFeature` table turned both provider rows red, then restored. |
+| R3 | Start-up `Migrate()` accepts the model (same `HasPendingModelChanges` comparison) | the existing migration container tests and one dev start | **Yes for the tests** (S10-1, 2026-12-06): the filtered full `dotnet test` (container migration tests on Postgres with Docker, host start-ups on SQLite) passed 17910, failed 0, skipped 2. The dev start: not measured. |
 
 `ForecastFingerprint.Portfolio` is the spike's navigation because its only reader is the mapping line, and its row
 is inserted by raw SQL with the id (`ForecastInputFingerprintStore.cs`), so no fix-up depends on it. If R1 or R2
