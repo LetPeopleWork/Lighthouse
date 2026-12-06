@@ -28,9 +28,11 @@ namespace Lighthouse.Backend.Tests.Architecture
             "FlowMetrics:IThroughputFilter",
             "FlowMetrics:OutlierVerdict",
             "FlowMetrics:UpperNaturalProcessLimit",
+            "Forecasting:ForecastParts",
             "Forecasting:ForecastRunOutcome",
             "Forecasting:IForecastFilterRuleService",
             "Forecasting:IForecastService",
+            "Forecasting:IItemForecastReader",
         ];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(LighthouseAppContext).Assembly));
@@ -70,7 +72,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(
                 published,
                 Is.EqualTo(WhatTheOtherContextsReach),
-                $"The published types of Flow metrics and Forecasting were read as [{string.Join(" | ", published)}]. Expected the ten Flow metrics types and the three Forecasting types that the other contexts reach. Why it matters: an empty or shrunk list lets every check below pass without looking at anything. How to fix: keep the map of what each context publishes complete for these two contexts.");
+                $"The published types of Flow metrics and Forecasting were read as [{string.Join(" | ", published)}]. Expected the ten Flow metrics types and the five Forecasting types that the other contexts reach. Why it matters: an empty or shrunk list lets every check below pass without looking at anything. How to fix: keep the map of what each context publishes complete for these two contexts.");
         }
 
         [Test]
